@@ -86,15 +86,25 @@ public sealed partial class LandPlan
         foreach (Vector2 vent in _plan.Vents.SelectMany(v => v.Places).SelectMany(v => v).Select(v => new Vector2(v[0], v[1]) / 1000).OrderBy(v => (v - middle).LengthSquared()).Take(3)) Aim(vent);
         foreach (Vector2 other in _plan.Starts.Where(s => s != start).Select(s => new Vector2(s.Land[0], s.Land[1]) / 1000).OrderBy(s => (s - middle).LengthSquared()).Take(1)) Aim(other);
         if (Enumerable.Range(0, 48).Select(n => At(middle + Vector2.FromAngle(n * Mathf.Tau / 48) * reach * 0.8f)).Where(c => _road[c] is > 0 and < 55).OrderBy(c => _road[c]).Take(1).ToArray() is [int beside]) Aim(Middle(_way[beside]));
-        foreach (Vector2 end in ends)
+        var ways = new List<Vector2[]>();
+        foreach (Vector2 end in ends.Take(4))
         {
-            Vector2 way = end - middle, side = way.Orthogonal() * Some(-0.30f, 0.30f);
-            Curve(middle - side, middle + way.Normalized() * 7, end, end + way - side * 2, HomeLine.Wheels, 1, ends: true);
+            // The first two begin at the edge of the yard, the others leave one of them on the way: a star from one point is a drawing and no way.
+            Vector2 way = end - middle, begin = middle + way.Normalized().Rotated(Some(-0.6f, 0.6f)) * 15;
+            if (ways.Count >= 2) begin = ways.SelectMany(w => w).Where(p => (p - middle).Length() is > 20 and < 52).OrderBy(p => (p - end).LengthSquared()).FirstOrDefault(begin);
+            Vector2 on = end - begin, side = on.Orthogonal() * (Chance2() ? 0.55f : -0.55f);
+            var line = new Vector2[13];
+            for (int k = 0; k < line.Length; k++) line[k] = begin.CubicInterpolate(end, begin - on - side, end + on - side, k / 12f);
+            ways.Add(line);
+            float strong = ways.Count == 1 ? 1 : ways.Count == 2 ? 0.8f : 0.5f;
+            Curve(begin - on - side, begin, end, end + on - side, HomeLine.Wheels, strong, ends: true);
         }
-        // Two pieces of a way around.
+
+        bool Chance2() => _luck.NextSingle() < 0.5f;
+        // A piece of a way around.
         int from = _luck.Next(many);
-        foreach (int n in (int[])[from, from + 2 + _luck.Next(2)])
-            Curve(spots[(n + many - 1) % many], spots[n % many], spots[(n + 1) % many], spots[(n + 2) % many], HomeLine.Wheels, 0.75f, true, true);
+        foreach (int n in (int[])[from])
+            Curve(spots[(n + many - 1) % many], spots[n % many], spots[(n + 1) % many], spots[(n + 2) % many], HomeLine.Wheels, 0.5f, true, true);
 
         void Aim(Vector2 at)
         {
@@ -102,17 +112,18 @@ public sealed partial class LandPlan
             if (way.Length() < 14 || ends.Any(e => Math.Abs((e - middle).AngleTo(way)) < 0.5f)) return; // two side by side are one
             ends.Add(middle + way.Normalized() * Math.Min(way.Length(), reach * Some(1.25f, 1.5f)));
         }
-        for (int n = 0; style.Fire && n < 60 && into.Count(l => l.Kind == HomeLine.Path) < 34; n++)
+        int before = _fires.Count;
+        for (int n = 0; style.Fire && n < 60 && _fires.Count - before < 3; n++)
         {
             // Where the ground has torn open: short, crooked, and never on a way.
             Vector2 at = middle + Vector2.FromAngle(Some(0, Mathf.Tau)) * reach * Some(0.42f, 1.0f), way = Vector2.FromAngle(first + 1.1f + Some(-0.4f, 0.4f));
             if (_fires.Any(f => new Vector2(f.X - at.X, f.Z - at.Y).Length() < 26) || into.Any(l => l.Kind == HomeLine.Wheels && (Geometry2D.GetClosestPointToSegment(at, l.From, l.To) - at).Length() < 11) || !(_kind[At(at)] == "packed" || IsGreen(_kind[At(at)])) || _ground[At(at)] < Dry + 0.4f) continue;
-            const int parts = 7;
-            Vector2 last = at - way * 9;
+            int parts = _luck.Next(3, 9);
+            Vector2 last = at - way * parts * 1.3f;
             for (int k = 0; k < parts; k++)
             {
-                Vector2 next = last + way * 2.6f + way.Orthogonal() * Some(-1.5f, 1.5f);
-                Straight(last, next, HomeLine.Path, k is 0 or parts - 1 ? 0.35f : 1);
+                Vector2 next = last + way * 2.6f + way.Orthogonal() * Some(-1.9f, 1.9f);
+                Straight(last, next, HomeLine.Path, k == 0 || k == parts - 1 ? 0.3f : Some(0.45f, 0.8f));
                 last = next;
             }
             _fires.Add(new Vector3(at.X, _land.HeightAt(at.X, at.Y), at.Y));
@@ -123,14 +134,23 @@ public sealed partial class LandPlan
             Vector2 a = spots[n], b = spots[(n + 2) % many];
             if (n % 2 == 1) Curve(a - (b - a).Orthogonal() * 0.4f, a, b, b - (b - a).Orthogonal() * 0.4f, HomeLine.Path, 0.8f);
         }
+        var dug = new List<Vector2>();
         for (int n = 0; n < style.Ditches; n++)
         {
             // It winds past the middle to the marsh, and smaller ones run into it.
             Vector2 along = Vector2.FromAngle(first + n * 2.1f + Some(-0.3f, 0.3f)), side = along.Orthogonal(), at = middle + side * reach * Some(0.42f, 0.62f);
             var bed = new List<Vector2>();
             float swing = Some(7, 12), turn = Some(0, 6), wave = Some(46, 64);
-            for (float u = -0.95f * reach; u <= 0.95f * reach; u += 3) bed.Add(at + along * u + side * swing * Mathf.Sin(u * Mathf.Tau / wave + turn) * Mathf.SmoothStep(0, 0.6f, Math.Abs(u) / reach + 0.35f));
-            for (int k = 1; k < bed.Count; k++) Straight(bed[k - 1], bed[k], HomeLine.Ditch, Math.Min(1, 0.3f + 0.06f * k));
+            for (float u = -0.95f * reach; u <= 1.35f * reach; u += 3) bed.Add(at + along * u + side * swing * 2.2f * (Landscape.Noise(u, turn * 100, wave, 86) + 0.35f * Landscape.Noise(u, turn * 100, wave * 0.37f, 87)) * Mathf.SmoothStep(0, 0.6f, Math.Abs(u) / reach + 0.35f));
+            int last_ = bed.Count - 1;
+            for (int k = 1; k < bed.Count; k++)
+            {
+                if (dug.Any(d => (d - bed[k]).Length() < 9)) { last_ = k; Straight(bed[k - 1], dug.MinBy(d => (d - bed[k]).LengthSquared()), HomeLine.Ditch, Math.Min(1, 0.15f + 0.05f * k)); break; } // it runs into the other one
+                Straight(bed[k - 1], bed[k], HomeLine.Ditch, Math.Min(1, 0.15f + 0.05f * k));
+            }
+            bed.RemoveRange(last_, bed.Count - last_);
+            dug.AddRange(bed);
+            if (bed.Count < 8) continue;
             for (int k = 0; k < 3; k++)
             {
                 int into_ = (int)(bed.Count * (0.25f + 0.25f * k + Some(-0.07f, 0.07f)));
@@ -140,7 +160,7 @@ public sealed partial class LandPlan
                 {
                     way = way.Rotated(Some(-0.22f, 0.22f));
                     Vector2 next = last + way * 3;
-                    if ((next - middle).Length() < 20) break;
+                    if ((next - middle).Length() < 20 || dug.Any(d => (d - next).Length() < 5 && m > 1)) break;
                     Straight(last, next, HomeLine.Ditch, 0.62f - 0.48f * m / parts);
                     last = next;
                 }

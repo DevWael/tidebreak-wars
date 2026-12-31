@@ -6,7 +6,7 @@
 // The rows of HomeStyle.cs:              bay   coral ember estua fjord great malac nile  salt  storm sunk  wadd  white
 const float RISES[13]   = float[13](      0.80, 0.70, 1.00, 0.80, 1.00, 0.55, 0.80, 0.60, 0.50, 1.00, 0.85, 0.55, 0.80); // how much the ground rolls
 const float TUFTS[13]   = float[13](      0.55, 0.50, 0.30, 0.70, 0.75, 0.40, 0.60, 0.34, 0.36, 0.75, 0.44, 0.60, 0.16); // how much of it carries clumps of grass or scrub
-const float DUNES[13]   = float[13](      0.00, 0.30, 0.00, 0.00, 0.00, 0.00, 0.00, 0.90, 0.40, 0.00, 0.60, 0.00, 0.85); // waves of sand or snow, some m wide
+const float DUNES[13]   = float[13](      0.00, 0.30, 0.00, 0.00, 0.00, 0.00, 0.00, 0.90, 0.40, 0.00, 0.60, 0.00, 0.52); // waves of sand or snow, some m wide
 const float ROCKS[13]   = float[13](      0.10, 0.08, 0.75, 0.16, 0.55, 0.03, 0.08, 0.22, 0.22, 0.45, 0.42, 0.03, 0.25);
 const float PLATES[13]  = float[13](      0.00, 0.00, 0.90, 0.00, 0.00, 0.18, 0.00, 0.10, 0.85, 0.00, 0.90, 0.00, 0.00); // broken ground, plates some m wide
 const float POOLS[13]   = float[13](      0.10, 0.00, 0.00, 0.25, 0.10, 0.45, 0.30, 0.00, 0.00, 0.16, 0.00, 0.85, 0.00); // wet hollows
@@ -15,15 +15,15 @@ const float TINT[13]    = float[13](      0.45, 0.74, 0.72, 0.58, 0.74, 0.60, 0.
 const float EARTH[13]   = float[13](      0.70, 0.90, 0.00, 0.70, 0.00, 0.80, 1.00, 1.00, 0.90, 0.00, 1.00, 0.70, 0.00); // steep banks are earth and no rock
 const float GREEN[13]   = float[13](      1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 1.00, 0.00, 0.00, 1.00, 0.00, 1.00, 1.00); // the ground is green or white, and what is bare in it goes back to that
 // What grows in broad drifts: long grass and flowers, sea grass, heather, dry grass.
-const vec4 SPREAD[13] = vec4[13](vec4(0.230, 0.230, 0.070, 0.45), vec4(0.110, 0.165, 0.045, 0.60), vec4(0.0), vec4(0.0), vec4(0.165, 0.088, 0.105, 0.62), vec4(0.0), vec4(0.060, 0.115, 0.030, 0.50),
-	vec4(0.300, 0.235, 0.115, 0.35), vec4(0.0), vec4(0.178, 0.086, 0.130, 0.50), vec4(0.0), vec4(0.110, 0.135, 0.048, 0.40), vec4(0.0));
+const vec4 SPREAD[13] = vec4[13](vec4(0.230, 0.230, 0.070, 0.45), vec4(0.110, 0.165, 0.045, 0.60), vec4(0.0), vec4(0.0), vec4(0.165, 0.088, 0.105, 0.50), vec4(0.0), vec4(0.060, 0.115, 0.030, 0.50),
+	vec4(0.300, 0.235, 0.115, 0.35), vec4(0.0), vec4(0.178, 0.086, 0.130, 0.42), vec4(0.0), vec4(0.110, 0.135, 0.048, 0.40), vec4(0.0));
 // Dry and high, usual, low and moist, the clumps.
 const vec3 HIGH[13] = vec3[13](vec3(0.250, 0.232, 0.112), vec3(0.500, 0.430, 0.300), vec3(0.150, 0.122, 0.100), vec3(0.270, 0.205, 0.092), vec3(0.220, 0.215, 0.145), vec3(0.300, 0.245, 0.130), vec3(0.235, 0.215, 0.110),
 	vec3(0.470, 0.375, 0.235), vec3(0.480, 0.420, 0.330), vec3(0.225, 0.215, 0.120), vec3(0.430, 0.345, 0.225), vec3(0.235, 0.240, 0.115), vec3(0.560, 0.610, 0.680));
 const vec3 MEAN[13] = vec3[13](vec3(0.150, 0.190, 0.074), vec3(0.215, 0.225, 0.100), vec3(0.082, 0.070, 0.062), vec3(0.190, 0.142, 0.068), vec3(0.135, 0.168, 0.070), vec3(0.205, 0.170, 0.092), vec3(0.128, 0.172, 0.062),
-	vec3(0.370, 0.285, 0.170), vec3(0.330, 0.270, 0.195), vec3(0.138, 0.172, 0.076), vec3(0.320, 0.245, 0.155), vec3(0.150, 0.190, 0.078), vec3(0.440, 0.495, 0.570));
+	vec3(0.370, 0.285, 0.170), vec3(0.330, 0.270, 0.195), vec3(0.138, 0.172, 0.076), vec3(0.320, 0.245, 0.155), vec3(0.150, 0.190, 0.078), vec3(0.480, 0.510, 0.550));
 const vec3 DEEP[13] = vec3[13](vec3(0.098, 0.135, 0.054), vec3(0.150, 0.168, 0.072), vec3(0.046, 0.042, 0.041), vec3(0.125, 0.088, 0.050), vec3(0.090, 0.092, 0.062), vec3(0.128, 0.112, 0.068), vec3(0.085, 0.122, 0.046),
-	vec3(0.265, 0.205, 0.125), vec3(0.225, 0.185, 0.140), vec3(0.092, 0.115, 0.058), vec3(0.215, 0.165, 0.108), vec3(0.092, 0.110, 0.060), vec3(0.330, 0.400, 0.490));
+	vec3(0.265, 0.205, 0.125), vec3(0.225, 0.185, 0.140), vec3(0.092, 0.115, 0.058), vec3(0.215, 0.165, 0.108), vec3(0.092, 0.110, 0.060), vec3(0.390, 0.440, 0.505));
 const vec3 TUFT[13] = vec3[13](vec3(0.115, 0.165, 0.048), vec3(0.140, 0.185, 0.060), vec3(0.105, 0.118, 0.046), vec3(0.250, 0.170, 0.055), vec3(0.150, 0.090, 0.098), vec3(0.260, 0.215, 0.095), vec3(0.090, 0.150, 0.040),
 	vec3(0.185, 0.185, 0.095), vec3(0.180, 0.175, 0.105), vec3(0.128, 0.120, 0.066), vec3(0.190, 0.180, 0.100), vec3(0.130, 0.170, 0.058), vec3(0.190, 0.170, 0.125));
 
@@ -85,12 +85,15 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	if (steep > 0.0) {
 		float lump = paper_at(ground + 17.0, 7.0, size), crumb = paper_at(ground.yx + 7.0, 2.1, size), layer = 0.5 + 0.5 * sin(form.x * 7.0 + 9.0 * paper_at(ground, 23.0, 0.2));
 		// Often it lies in the shade, where only the blue of the sky gets: so its own colour is warm.
-		vec3 earth = mix(DEEP[coast], HIGH[coast], clamp(0.30 + 0.35 * layer + 1.1 * (lump - 0.5), 0.0, 1.0)) * (0.55 + 0.9 * crumb) * vec3(1.95, 1.36, 0.80);
+		vec3 earth = mix(DEEP[coast], HIGH[coast], clamp(0.30 + 0.35 * layer + 1.1 * (lump - 0.5), 0.0, 1.0)) * (0.55 + 0.9 * crumb) * vec3(1.55, 1.24, 0.90);
 		colour = mix(colour, earth, 0.94 * steep);
 		lean *= 1.0 - 0.8 * steep;
 	}
 	if (much <= 0.004) return colour;
-	float small = paper_at(ground + 5.0, 19.0, size), fine = paper_at(ground.yx + 2.0, 6.7, size), grit = paper_at(ground + 3.0, 2.3, size);
+	// Each is two pictures of different size, turned against each other: one alone comes back every few m, and from above that is a weave or a grid of dots.
+	vec2 turned_ = mat2(0.79, 0.61, -0.61, 0.79) * ground;
+	float small = 0.5 + 0.72 * (paper_at(ground + 5.0, 19.0, size) + paper_at(turned_ + 9.0, 31.0, size) - 1.0), fine = 0.5 + 0.72 * (paper_at(ground.yx + 2.0, 6.7, size) + paper_at(turned_ + 4.0, 10.3, size) - 1.0);
+	float grit = 0.5 + 0.72 * (paper_at(ground + 3.0, 2.3, size) + paper_at(turned_, 3.7, size) - 1.0) * smoothstep(0.11, 0.04, size);
 	// Soft rises: no triangle moves, but the light lies on them.
 	float roll = rolling(ground), step_ = 2.5;
 	vec2 rise = vec2(rolling(ground + vec2(step_, 0.0)), rolling(ground + vec2(0.0, step_))) - roll;
@@ -103,17 +106,17 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	own = mix(own, DEEP[coast], smoothstep(-0.12, -0.60, drift));
 	float light = dot(colour, vec3(0.30, 0.59, 0.11)), is = dot(own, vec3(0.30, 0.59, 0.11));
 	float grain = clamp(light / max(dot(MEAN[coast], vec3(0.30, 0.59, 0.11)), 0.02), 0.75, 1.3); // what the map says, light or dark, stays a little
-	colour = mix(colour, own * mix(1.0, grain, 0.45) * (0.90 + 0.40 * (grit - 0.5) + 0.30 * (fine - 0.5)), mix(TINT[coast], 0.90, bare * GREEN[coast]) * much);
+	colour = mix(colour, own * mix(1.0, grain, 0.45 * (1.0 - bare * GREEN[coast])) * (0.90 + 0.40 * (grit - 0.5) + 0.30 * (fine - 0.5)), mix(TINT[coast], coast == 12 ? 1.0 : 0.90, bare * GREEN[coast]) * much);
 	colour = mix(colour, SPREAD[coast].rgb * (0.80 + 0.8 * (grit - 0.25)), SPREAD[coast].a * much * smoothstep(0.50, 0.60, paper_at(mat2(0.28, 0.96, -0.96, 0.28) * ground + 80.0, 127.0, 1.0) + 0.45 * (small - 0.5) + 0.35 * (fine - 0.5)));
 
 	Near n = Near(0.0, vec2(0.0), colour, 0.0, 1.0);
 	float patch_ = smoothstep(-0.35, 0.45, high + 1.1 * (small - 0.5)), group = smoothstep(0.40, 0.62, paper_at(mat2(0.6, 0.8, -0.8, 0.6) * ground, 61.0, size) + 0.3 * (fine - 0.5));
 
-	float dunes = DUNES[coast] * much;
+	float dunes = DUNES[coast] * min(1.0, much * 2.0); // as strong beside the base as in it
 	if (dunes > 0.0) {
 		// The wind has blown it into waves: long on this side, short and steep on that one. They fork, and fade away.
 		vec2 way = normalize(vec2(0.80, 0.60));
-		float bend = 9.0 * paper_at(ground, 197.0, 8.0) + 1.6 * paper_at(ground.yx, 71.0, 4.0), see = dunes * smoothstep(0.30, 0.62, paper_at(ground.yx + 40.0, 139.0, size) + 0.25 * (small - 0.5));
+		float bend = 9.0 * paper_at(ground, 197.0, 8.0) + 3.0 * paper_at(ground.yx, 71.0, 4.0), see = dunes * smoothstep(0.38, 0.72, paper_at(ground.yx + 40.0, 139.0, size) + 0.25 * (small - 0.5));
 		float phase = dot(ground, way) * 6.2832 / 7.5 + bend * 2.2, wave = sin(phase + 0.7 * sin(phase)), tiny = dot(ground, way) * 6.2832 / 0.85 + bend * 2.0 + 9.0 * small;
 		rise += way * cos(phase + 0.7 * sin(phase)) * 0.26 * see;
 		rise += way * cos(tiny) * 0.08 * see * shows(0.42, size);
@@ -131,13 +134,13 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	if (coast == 2) {
 		// Tongues of black lava that came down here long ago: a hard skin in ropes and folds, over the soil, with fire in its deepest cracks.
 		vec2 bent = ground + 26.0 * (vec2(rolling(ground * 1.7), rolling(ground.yx * 1.7 + 60.0)) - 0.5);
-		float tongue = paper_at(mat2(0.80, 0.60, -0.60, 0.80) * bent * vec2(1.0, 0.55), 151.0, 2.0) + 0.16 * (fine - 0.5) + 0.10 * (small - 0.5), skin = smoothstep(0.535, 0.560, tongue) * much;
+		float tongue = paper_at(mat2(0.80, 0.60, -0.60, 0.80) * bent * vec2(1.0, 0.55), 151.0, 2.0) + 0.16 * (fine - 0.5) + 0.10 * (small - 0.5), skin = smoothstep(0.525, 0.575, tongue) * much;
 		if (skin > 0.0) {
 			vec2 folds = ground + 9.0 * (textureLod(paper_map, ground / 43.0, 0.0).rg - 0.5);
 			float rope = sin(dot(folds, vec2(0.6, 0.8)) * 6.2832 / 1.5 + 7.0 * small), see = shows(0.7, size);
 			colour = mix(colour, vec3(0.030, 0.028, 0.030) * (1.0 + 0.45 * rope * see) * (0.7 + 0.9 * grit) + 0.022 * smoothstep(0.45, 0.70, fine), 0.90 * skin);
 			rise += vec2(0.6, 0.8) * cos(dot(folds, vec2(0.6, 0.8)) * 6.2832 / 1.5 + 7.0 * small) * 0.30 * skin * see;
-			colour = mix(colour, mix(vec3(0.090, 0.110, 0.034), vec3(0.165, 0.175, 0.060), fine), 0.78 * skin * smoothstep(0.50, 0.62, paper_at(ground.yx + 50.0, 53.0, size) + 0.5 * (fine - 0.5))); // moss
+			colour = mix(colour, mix(vec3(0.090, 0.110, 0.034), vec3(0.165, 0.175, 0.060), fine), 0.66 * skin * smoothstep(0.44, 0.68, paper_at(ground.yx + 50.0, 53.0, size) + 0.5 * (fine - 0.5))); // moss
 			vec3 crack = cracks(folds, 4.6, 0.20, size, 731);
 			n.dark *= 1.0 - 0.5 * crack.x * skin;
 			rise += crack.yz * 0.6 * skin;
@@ -159,7 +162,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		colour = mix(colour, mix(vec3(0.115, 0.150, 0.048), vec3(0.240, 0.190, 0.115), smoothstep(0.35, 0.60, small)), 0.80 * dyke * much);
 		rise += vec2(0.0, 0.10) * row * much;
 		n.dark *= 1.0 - 0.28 * smoothstep(1.7, 1.0, edge) * (1.0 - dyke) * much;
-		paddy = luck.z > 0.76 ? (1.0 - dyke) * much * smoothstep(0.34, 0.44, small + 0.12 * (fine - 0.5) + 0.20 * luck.w) : 0.0;
+		paddy = luck.z > 0.90 ? (1.0 - dyke) * much * smoothstep(0.34, 0.44, small + 0.12 * (fine - 0.5) + 0.20 * luck.w) : 0.0;
 	}
 	if (coast == 10) {
 		// The old town goes on under the sand: walls of its houses, a hand high, and floors of slabs. Wind has laid some open and covered others.
@@ -202,16 +205,16 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	}
 
 	// Water that stands in the hollows, and mud around it.
-	float pools = POOLS[coast] * much, deep = pools * smoothstep(0.02, -0.55, high + 0.55 * (small - 0.5) + 0.35 * (fine - 0.5) + 0.55), mud = smoothstep(0.02, 0.44, deep), water = max(smoothstep(0.38, 0.66, deep), 0.85 * paddy);
+	float pools = POOLS[coast] * much, deep = pools * smoothstep(0.02, -0.55, high + 0.55 * (small - 0.5) + 0.35 * (fine - 0.5) + 0.55), mud = smoothstep(0.02, 0.44, deep), water = max(smoothstep(0.38, 0.66, deep), 0.62 * paddy);
 
 	vec4 line = line_at(at, ground);
 	float strong = clamp(line.z, 0.0, 1.0) * smoothstep(flood - 0.1, flood + 0.3, form.x), side = 0.0;
 	if (line.y == 3.0) {
 		// A ditch: long grass at its edge, two banks, and dark water below.
-		float d = (line.x + 0.5 * (small - 0.5) + 0.35 * (fine - 0.5)) / max(sqrt(strong), 0.1); // it begins and ends narrow
-		float bed = smoothstep(0.75, 0.45, d) * strong, bank = smoothstep(1.7, 0.9, d) * strong;
+		float d = (line.x + 0.5 * (small - 0.5) + 0.35 * (fine - 0.5)) / max(strong * (0.8 + 0.5 * small), 0.1); // it begins and ends narrow
+		float bed = smoothstep(0.90, 0.35, d) * step(0.04, strong) * 0.85, bank = smoothstep(1.9, 0.7, d) * min(1.0, strong * 2.0);
 		colour = mix(colour, TUFT[coast] * vec3(0.72, 0.78, 0.70), 0.55 * smoothstep(3.0, 1.5, d) * strong);
-		colour = mix(colour, vec3(0.062, 0.054, 0.036), 0.80 * bank);
+		colour = mix(colour, vec3(0.062, 0.054, 0.036), 0.62 * bank);
 		n.cover *= 1.0 - bank;
 		water = max(water * (1.0 - bank), bed);
 		mud = max(mud, bank);
@@ -225,7 +228,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		colour = mix(colour, mix(vec3(0.72, 0.15, 0.015), vec3(1.45, 0.58, 0.10), smoothstep(0.14, -0.10, d)), glow);
 	} else if (line.y > 0.5) {
 		bool wheels = line.y == 1.0;
-		float d = line.x + 0.55 * (small - 0.5) + 0.25 * (fine - 0.5), worn = smoothstep(wheels ? 2.5 : 0.9, wheels ? 1.1 : 0.3, d + 1.2 * (fine - 0.5)) * strong;
+		float d = line.x + 0.55 * (small - 0.5) + 0.25 * (fine - 0.5), worn = smoothstep(wheels ? 1.7 + 1.3 * strong : 0.9, wheels ? 1.1 : 0.3, d + 1.2 * (fine - 0.5)) * strong;
 		vec3 dirt = coast == 2 ? vec3(0.150, 0.125, 0.105) : coast == 12 ? vec3(0.40, 0.46, 0.55) : mix(HIGH[coast], dot(HIGH[coast], vec3(0.30, 0.59, 0.11)) * vec3(1.22, 1.0, 0.70), 0.7) * 0.92;
 		colour = mix(colour, dirt * (0.84 + 0.5 * (grit - 0.35)), (wheels ? 0.80 : 0.60) * worn);
 		n.cover *= 1.0 - 0.85 * worn;
