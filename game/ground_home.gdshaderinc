@@ -1,0 +1,215 @@
+// The ground on which a player builds: soft rises, dry and green patches, tufts, stones, cracks, dunes, worn ways and ditches, on each coast in its own way.
+// Only ground_paint.glsl works it out, once for each page, so it costs nothing for a picture. LandPlan.Base.cs says where ways and ditches run.
+// home_map, one point for each 2 m. r: how much it is home. g and b: the way to the nearest line, 128 + 8 x m. a: 64 x its kind + how strong it is.
+// What is large differs softly, what is small may differ more: units must be found at once.
+
+// The rows of HomeStyle.cs:              bay   coral ember estua fjord great malac nile  salt  storm sunk  wadd  white
+const float RISES[13]   = float[13](      0.80, 0.70, 1.00, 0.80, 1.00, 0.55, 0.80, 0.60, 0.50, 1.00, 0.85, 0.55, 0.80); // how much the ground rolls
+const float TUFTS[13]   = float[13](      0.55, 0.50, 0.30, 0.70, 0.75, 0.40, 0.60, 0.34, 0.36, 0.75, 0.44, 0.60, 0.16); // how much of it carries clumps of grass or scrub
+const float DUNES[13]   = float[13](      0.00, 0.30, 0.00, 0.00, 0.00, 0.00, 0.00, 0.90, 0.40, 0.00, 0.60, 0.00, 0.85); // waves of sand or snow, some m wide
+const float ROCKS[13]   = float[13](      0.10, 0.08, 0.75, 0.16, 0.55, 0.03, 0.08, 0.22, 0.22, 0.45, 0.42, 0.03, 0.25);
+const float PLATES[13]  = float[13](      0.00, 0.00, 0.90, 0.00, 0.00, 0.18, 0.00, 0.10, 0.85, 0.00, 0.90, 0.00, 0.00); // broken ground, plates some m wide
+const float POOLS[13]   = float[13](      0.10, 0.00, 0.00, 0.25, 0.10, 0.45, 0.30, 0.00, 0.00, 0.16, 0.00, 0.85, 0.00); // wet hollows
+const float LITTER[13]  = float[13](      0.00, 0.35, 0.00, 1.00, 0.00, 0.80, 0.15, 0.00, 0.00, 0.00, 0.10, 0.00, 0.00); // leaves, straw, shells
+const float TINT[13]    = float[13](      0.45, 0.62, 0.72, 0.58, 0.50, 0.60, 0.45, 0.60, 0.66, 0.42, 0.66, 0.42, 0.35); // how much of the colours below
+const float EARTH[13]   = float[13](      0.70, 0.90, 0.00, 0.70, 0.00, 0.80, 1.00, 1.00, 0.90, 0.00, 1.00, 0.70, 0.00); // steep banks are earth and no rock
+// Dry and high, usual, low and moist, the clumps.
+const vec3 HIGH[13] = vec3[13](vec3(0.250, 0.232, 0.112), vec3(0.420, 0.355, 0.235), vec3(0.150, 0.122, 0.100), vec3(0.270, 0.205, 0.092), vec3(0.205, 0.195, 0.130), vec3(0.300, 0.245, 0.130), vec3(0.235, 0.215, 0.110),
+	vec3(0.470, 0.375, 0.235), vec3(0.480, 0.420, 0.330), vec3(0.225, 0.215, 0.120), vec3(0.430, 0.345, 0.225), vec3(0.235, 0.240, 0.115), vec3(0.560, 0.610, 0.680));
+const vec3 MEAN[13] = vec3[13](vec3(0.150, 0.190, 0.074), vec3(0.240, 0.215, 0.120), vec3(0.082, 0.070, 0.062), vec3(0.190, 0.142, 0.068), vec3(0.135, 0.150, 0.082), vec3(0.205, 0.170, 0.092), vec3(0.128, 0.172, 0.062),
+	vec3(0.370, 0.285, 0.170), vec3(0.330, 0.270, 0.195), vec3(0.138, 0.172, 0.076), vec3(0.320, 0.245, 0.155), vec3(0.150, 0.190, 0.078), vec3(0.440, 0.495, 0.570));
+const vec3 DEEP[13] = vec3[13](vec3(0.098, 0.135, 0.054), vec3(0.150, 0.168, 0.072), vec3(0.046, 0.042, 0.041), vec3(0.125, 0.088, 0.050), vec3(0.090, 0.092, 0.062), vec3(0.128, 0.112, 0.068), vec3(0.085, 0.122, 0.046),
+	vec3(0.265, 0.205, 0.125), vec3(0.225, 0.185, 0.140), vec3(0.092, 0.115, 0.058), vec3(0.215, 0.165, 0.108), vec3(0.092, 0.110, 0.060), vec3(0.330, 0.400, 0.490));
+const vec3 TUFT[13] = vec3[13](vec3(0.115, 0.165, 0.048), vec3(0.140, 0.185, 0.060), vec3(0.105, 0.118, 0.046), vec3(0.250, 0.170, 0.055), vec3(0.125, 0.092, 0.080), vec3(0.260, 0.215, 0.095), vec3(0.090, 0.150, 0.040),
+	vec3(0.185, 0.185, 0.095), vec3(0.180, 0.175, 0.105), vec3(0.128, 0.120, 0.066), vec3(0.190, 0.180, 0.100), vec3(0.130, 0.170, 0.058), vec3(0.190, 0.170, 0.125));
+
+float row_of_home(float at, float wide, float size) { return sin(at * 6.28318 / wide) * smoothstep(2.6, 5.2, wide / size); } // see row_of
+float paper_at(vec2 at, float wide, float size) { return textureLod(paper_map, at / wide, max(log2(size * 256.0 / wide), 0.0)).r; }
+// Three turned layers, so that nothing comes back in a grid.
+float rolling(vec2 at) {
+	return 0.62 * paper_at(mat2(0.80, 0.60, -0.60, 0.80) * at + 31.0, 233.0, 9.0) + 0.38 * paper_at(mat2(0.28, 0.96, -0.96, 0.28) * at, 131.0, 5.0);
+}
+
+// Clumps of grass or scrub, or low bushes: round, ragged, dark at the foot and light on top. wide: of the field that holds one, in m.
+void clumps(inout Near n, vec2 at, float wide, float much, float size, vec3 own, vec3 land, int kind) {
+	float see = shows(wide * 0.30, size);
+	if (see <= 0.0 || much <= 0.0) return;
+	vec2 p = at / wide;
+	ivec2 here = ivec2(ceil(p - 1.5));
+	float torn = paper_at(at, wide * 2.3, size), torn_too = paper_at(at.yx + 9.0, wide * 0.9, size);
+	for (int z = 0; z <= 1; z++) for (int x = 0; x <= 1; x++) {
+		vec4 luck = chance(here + ivec2(x, z), kind), more = chance(here + ivec2(x, z), kind + 1);
+		if (luck.x > much) continue;
+		float round_it = wide * (0.13 + 0.25 * luck.y * luck.y);
+		vec2 off = (p - vec2(here + ivec2(x, z)) - 0.15 - 0.7 * more.xy) * wide;
+		float d = length(off * vec2(1.0, 0.8 + 0.5 * luck.z)) / round_it + 1.1 * (torn - 0.5) + 1.5 * (torn_too - 0.5);
+		if (d > 2.0) continue;
+		n.dark *= 1.0 - 0.38 * see * smoothstep(1.7, 0.9, d);
+		vec3 is = mix(own, dot(own, vec3(0.30, 0.59, 0.11)) * vec3(1.32, 1.05, 0.50), 0.7 * more.z * more.z) * (0.62 + 0.55 * smoothstep(1.0, 0.1, d) + 0.7 * (torn_too - 0.5)) * (0.82 + 0.36 * more.w);
+		lay(n, 0.05 * smoothstep(1.0, 0.3, d), -off / round_it * 0.62 * smoothstep(0.0, 0.7, d), mix(is, land, 0.12), smoothstep(1.0, 1.0 - 0.16 - 1.2 * size / round_it, d) * see * 0.94);
+	}
+}
+
+// The nearest line: how far off it is in m, its kind and how strong it is. Each of the four points around knows a point of the line, and which way it lies there.
+vec4 line_at(vec2 at, vec2 ground) {
+	ivec2 whole = textureSize(home_map, 0);
+	vec2 p = at * vec2(whole) - 0.5, part = fract(p);
+	ivec2 first = ivec2(floor(p));
+	float far = 99.0, kind = 0.0, strong = 0.0, all = 0.0;
+	for (int z = 0; z <= 1; z++) for (int x = 0; x <= 1; x++) {
+		vec4 told = texelFetch(home_map, clamp(first + ivec2(x, z), ivec2(0), whole - 1), 0) * 255.0;
+		float weight = (x == 0 ? 1.0 - part.x : part.x) * (z == 0 ? 1.0 - part.y : part.y);
+		if (told.a < 1.0) continue;
+		vec2 to = (told.gb - 128.0) / 8.0, off = (part - vec2(float(x), float(z))) * 2.0 - to; // 2 m for each point
+		float d = length(to) > 0.3 ? abs(dot(off, normalize(to))) : length(off) * 0.7;
+		if (weight > 0.001 && d < far) { far = d; kind = floor(told.a / 64.0 + 0.001); }
+		strong += weight * mod(told.a, 64.0) / 63.0;
+		all += weight;
+	}
+	return vec4(far, kind, strong, all);
+}
+
+// lean: as in pages, east turned round. stands: how high it is, so that no wet mud shines through.
+vec3 home(vec3 colour, inout vec2 lean, inout float rough, inout float stands, vec2 ground, vec2 at, vec4 form, vec3 up, float size, int coast, float flood) {
+	float is_home = textureLod(home_map, at, 0.0).r;
+	float much = is_home * smoothstep(flood - 0.15, flood + 0.35, form.x) * smoothstep(0.80, 0.93, up.y);
+	// On a steep bank the grains of the ground are drawn out long: there it is earth in layers, with rills.
+	float steep = smoothstep(0.90, 0.78, up.y) * smoothstep(flood - 0.6, flood + 0.3, form.x) * EARTH[coast];
+	if (steep > 0.0) {
+		float layer = paper_at(vec2(form.x * 6.0, dot(ground, vec2(0.7, 0.7)) * 0.25), 16.0, 0.2), rill = paper_at(ground + 17.0, 5.0, size);
+		colour = mix(colour, mix(DEEP[coast], HIGH[coast], 0.25 + 0.9 * (layer - 0.25)) * (0.75 + 0.5 * rill) * vec3(1.60, 1.36, 1.02), 0.92 * steep); // often it lies in the shade, where only the blue of the sky gets
+		lean *= 1.0 - 0.8 * steep;
+	}
+	if (much <= 0.004) return colour;
+	float small = paper_at(ground + 5.0, 19.0, size), fine = paper_at(ground.yx + 2.0, 6.7, size), grit = paper_at(ground + 3.0, 2.3, size);
+	// Soft rises: no triangle moves, but the light lies on them.
+	float roll = rolling(ground), step_ = 2.5;
+	vec2 rise = vec2(rolling(ground + vec2(step_, 0.0)), rolling(ground + vec2(0.0, step_))) - roll;
+	rise *= 9.0 * RISES[coast] / step_;
+	float high = (roll - 0.5) * 4.0; // about -1 to 1
+
+	// The colours: dry on the rises, moist in the hollows, with an edge of tufts.
+	float drift = high + 0.9 * (small - 0.5) + 0.8 * (fine - 0.5);
+	vec3 own = mix(MEAN[coast], HIGH[coast], smoothstep(0.10, 0.55, drift));
+	own = mix(own, DEEP[coast], smoothstep(-0.12, -0.60, drift));
+	float light = dot(colour, vec3(0.30, 0.59, 0.11)), is = dot(own, vec3(0.30, 0.59, 0.11));
+	float grain = clamp(light / max(dot(MEAN[coast], vec3(0.30, 0.59, 0.11)), 0.02), 0.75, 1.3); // what the map says, light or dark, stays a little
+	colour = mix(colour, own * mix(1.0, grain, 0.45) * (0.90 + 0.40 * (grit - 0.5) + 0.30 * (fine - 0.5)), TINT[coast] * much);
+
+	Near n = Near(0.0, vec2(0.0), colour, 0.0, 1.0);
+	float patch_ = smoothstep(-0.35, 0.45, high + 1.1 * (small - 0.5)), group = smoothstep(0.40, 0.62, paper_at(mat2(0.6, 0.8, -0.8, 0.6) * ground, 61.0, size) + 0.3 * (fine - 0.5));
+
+	float dunes = DUNES[coast] * much;
+	if (dunes > 0.0) {
+		// The wind has blown it into waves: long on this side, short and steep on that one. They fork, and fade away.
+		vec2 way = normalize(vec2(0.80, 0.60));
+		float bend = 11.0 * paper_at(ground, 97.0, size) + 4.0 * paper_at(ground.yx, 41.0, size), see = dunes * smoothstep(0.30, 0.62, paper_at(ground.yx + 40.0, 139.0, size) + 0.25 * (small - 0.5));
+		float phase = dot(ground, way) * 6.2832 / 5.2 + bend * 2.2, wave = sin(phase + 0.7 * sin(phase)), tiny = dot(ground, way) * 6.2832 / 0.85 + bend * 7.0;
+		rise += way * cos(phase + 0.7 * sin(phase)) * 0.20 * see;
+		rise += way * cos(tiny) * 0.16 * see * shows(0.42, size);
+		colour *= 1.0 + see * (0.13 * wave + 0.05 * sin(tiny) * shows(0.42, size));
+	}
+	float plates = PLATES[coast] * much * smoothstep(0.30, 0.62, 1.0 - patch_ + 0.5 * (group - 0.4));
+	if (plates > 0.0) {
+		vec2 bent = ground + (textureLod(paper_map, ground / 9.0, 0.0).rg - 0.5) * 1.6;
+		vec3 large = cracks(bent, 3.1, 0.13, size, 701), less = cracks(bent + 3.0, 1.05, 0.045, size, 703);
+		vec3 both = (large + 0.7 * less) * plates;
+		n.dark *= 1.0 - 0.62 * clamp(both.x, 0.0, 1.0);
+		rise += both.yz * 0.7;
+		if (coast == 8) colour = mix(colour, vec3(0.62, 0.60, 0.56), 0.55 * plates * smoothstep(0.35, 0.62, small)); // salt lies on it
+	}
+	if (coast == 2) {
+		// Tongues of black lava that came down here long ago: a hard skin in ropes and folds, over the soil, with fire in its deepest cracks.
+		vec2 bent = ground + 26.0 * (vec2(rolling(ground * 1.7), rolling(ground.yx * 1.7 + 60.0)) - 0.5);
+		float tongue = paper_at(mat2(0.80, 0.60, -0.60, 0.80) * bent * vec2(1.0, 0.55), 151.0, 2.0) + 0.16 * (fine - 0.5) + 0.10 * (small - 0.5), skin = smoothstep(0.535, 0.560, tongue) * much;
+		if (skin > 0.0) {
+			vec2 folds = ground + 9.0 * (textureLod(paper_map, ground / 43.0, 0.0).rg - 0.5);
+			float rope = sin(dot(folds, vec2(0.6, 0.8)) * 6.2832 / 1.5 + 7.0 * small), see = shows(0.7, size);
+			colour = mix(colour, vec3(0.030, 0.028, 0.030) * (1.0 + 0.45 * rope * see) * (0.7 + 0.9 * grit) + 0.022 * smoothstep(0.45, 0.70, fine), 0.90 * skin);
+			rise += vec2(0.6, 0.8) * cos(dot(folds, vec2(0.6, 0.8)) * 6.2832 / 1.5 + 7.0 * small) * 0.30 * skin * see;
+			colour = mix(colour, mix(vec3(0.090, 0.110, 0.034), vec3(0.165, 0.175, 0.060), fine), 0.78 * skin * smoothstep(0.50, 0.62, paper_at(ground.yx + 50.0, 53.0, size) + 0.5 * (fine - 0.5))); // moss
+			vec3 crack = cracks(folds, 4.6, 0.20, size, 731);
+			n.dark *= 1.0 - 0.5 * crack.x * skin;
+			rise += crack.yz * 0.6 * skin;
+			float fire = smoothstep(0.35, 0.8, crack.x) * skin * smoothstep(0.62, 0.68, tongue + 0.05 * (small - 0.5)) * smoothstep(0.42, 0.56, paper_at(ground + 9.0, 39.0, size));
+			colour = mix(colour, mix(vec3(0.62, 0.17, 0.02), vec3(1.35, 0.46, 0.06), smoothstep(0.6, 1.0, crack.x)), fire);
+		}
+	}
+	if (coast == 10) {
+		// The old town goes on under the sand: walls of its houses, a hand high, and floors of slabs. Wind has laid some open and covered others.
+		float turn = 0.42;
+		vec2 p = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * (ground + 0.7 * (textureLod(paper_map, ground / 29.0, 0.0).rg - 0.5)), lot = floor(p / vec2(15.0, 11.0)), in_lot = fract(p / vec2(15.0, 11.0)) * vec2(15.0, 11.0);
+		vec4 luck = chance(ivec2(lot) + 300, 741);
+		float open_ = smoothstep(0.55, 0.63, paper_at(ground + 21.0, 149.0, 2.0) + 0.20 * (fine - 0.5) + 0.12 * (small - 0.5) + 0.10 * (luck.x - 0.5)) * much;
+		if (open_ > 0.0) {
+			// The street lies along the lots; each house has two or three rooms.
+			vec2 room = in_lot - vec2(3.0, 0.4), far = abs(room - vec2(5.8, 4.9)) - vec2(5.8, 4.9);
+			float outer = abs(max(far.x, far.y)), inner = min(abs(room.x - 3.4 - 4.5 * luck.y), room.x > 3.4 + 4.5 * luck.y ? abs(room.y - 3.0 - 3.6 * luck.z) : 99.0);
+			if (max(far.x, far.y) > 0.0) inner = 99.0;
+			float wall = min(outer, inner), stone_ = floor(dot(in_lot, vec2(1.0, 1.0)) / 0.9), gone = step(0.24, chance(ivec2(floor(p / 1.1)), 743).x), top = smoothstep(0.46 + 0.5 * size, 0.40, wall) * gone;
+			bool house = max(far.x, far.y) < 0.0, street = in_lot.x < 3.0;
+			vec2 slab = street ? vec2(1.5, 0.95) : vec2(0.9), tile = floor(p / slab), in_tile = abs(fract(p / slab) - 0.5) * slab;
+			vec4 own_luck = chance(ivec2(tile) + 900, 745);
+			float joint = smoothstep(0.07 + size, 0.03, min(slab.x, slab.y) * 0.0 + min(slab.x * 0.5 - in_tile.x, slab.y * 0.5 - in_tile.y)) * shows(0.5, size), laid = (street ? 0.85 : luck.w > 0.35 ? 0.75 : 0.0) * step(0.18, own_luck.x) * smoothstep(0.25, 0.6, paper_at(ground.yx + 6.0, 17.0, size) + 0.25);
+			colour = mix(colour, vec3(0.44, 0.40, 0.32) * (0.72 + 0.42 * own_luck.y) * (1.0 - 0.5 * joint) * (0.85 + 0.4 * (grit - 0.4)), 0.78 * laid * open_);
+			n.dark *= 1.0 - 0.45 * open_ * gone * smoothstep(1.1, 0.45, wall) * (1.0 - top);
+			colour = mix(colour, vec3(0.56, 0.50, 0.39) * (0.80 + 0.5 * (fine - 0.3)), (0.92 - 0.30 * smoothstep(0.05, 0.14, size)) * top * open_); // from high above it is only a breath
+			rise += (chance(ivec2(floor(p / 1.1)), 747).xy - 0.5) * 0.35 * top * open_;
+			n.high = max(n.high, 0.0);
+		}
+	}
+	float grows = TUFTS[coast] * much;
+	clumps(n, ground, 2.7, grows * (0.10 + 0.75 * group), size, TUFT[coast], colour, 711);
+	clumps(n, ground + 1.7, 1.15, grows * (0.16 + 0.70 * group * (0.4 + patch_)), size, TUFT[coast] * 1.12, colour, 715);
+	float stony = ROCKS[coast] * much * smoothstep(0.15, 0.75, high + 0.9 * (small - 0.5) + 0.35);
+	vec3 stone = coast == 2 ? vec3(0.035, 0.033, 0.034) : colour * 1.1;
+	stones(n, ground + 0.7, 2.3, stony * 0.50, size, stone, 721);
+	stones(n, ground + 5.1, 0.80, stony * 0.75, size, stone, 725);
+	if (coast == 2) n.own = mix(n.own, n.own * 0.45, n.cover * step(0.06, n.high)); // black rock
+	float loose = LITTER[coast] * much;
+	if (loose > 0.0) {
+		// From above it is a breath of colour that has gathered in drifts.
+		float lies = smoothstep(0.50, 0.68, paper_at(ground.yx + 13.0, 31.0, size) + 0.5 * (fine - 0.5) + 0.3 * (grit - 0.5));
+		vec3 leaf = coast == 3 ? mix(vec3(0.42, 0.20, 0.035), vec3(0.46, 0.33, 0.06), small) : coast == 5 ? vec3(0.40, 0.33, 0.17) : coast == 1 ? vec3(0.52, 0.47, 0.37) : vec3(0.26, 0.19, 0.09);
+		colour = mix(colour, leaf * (0.8 + 0.8 * (grit - 0.2)), 0.42 * loose * lies);
+		if (coast == 5) { float row = row_of_home(dot(ground, vec2(0.91, 0.41)) + 1.4 * small, 1.3, size); colour *= 1.0 + 0.16 * loose * row * smoothstep(0.35, 0.6, group); }
+	}
+
+	// Water that stands in the hollows, and mud around it.
+	float pools = POOLS[coast] * much, deep = pools * smoothstep(0.02, -0.55, high + 0.55 * (small - 0.5) + 0.35 * (fine - 0.5) + 0.55), mud = smoothstep(0.10, 0.45, deep), water = smoothstep(0.42, 0.52, deep);
+
+	vec4 line = line_at(at, ground);
+	float strong = clamp(line.z, 0.0, 1.0) * smoothstep(flood - 0.1, flood + 0.3, form.x), side = 0.0;
+	if (line.y == 3.0) {
+		// A ditch: long grass at its edge, two banks, and dark water below.
+		float d = (line.x + 0.5 * (small - 0.5) + 0.35 * (fine - 0.5)) / max(sqrt(strong), 0.1); // it begins and ends narrow
+		float bed = smoothstep(0.75, 0.45, d) * strong, bank = smoothstep(1.7, 0.9, d) * strong;
+		colour = mix(colour, TUFT[coast] * vec3(0.72, 0.78, 0.70), 0.55 * smoothstep(3.0, 1.5, d) * strong);
+		colour = mix(colour, vec3(0.062, 0.054, 0.036), 0.80 * bank);
+		n.cover *= 1.0 - bank;
+		water = max(water * (1.0 - bank), bed);
+		mud = max(mud, bank);
+	} else if (line.y > 0.5) {
+		bool wheels = line.y == 1.0;
+		float d = line.x + 0.55 * (small - 0.5) + 0.25 * (fine - 0.5), worn = smoothstep(wheels ? 2.5 : 0.9, wheels ? 1.1 : 0.3, d + 1.2 * (fine - 0.5)) * strong;
+		vec3 dirt = coast == 2 ? vec3(0.150, 0.125, 0.105) : coast == 12 ? vec3(0.40, 0.46, 0.55) : mix(HIGH[coast], dot(HIGH[coast], vec3(0.30, 0.59, 0.11)) * vec3(1.22, 1.0, 0.70), 0.7) * 0.92;
+		colour = mix(colour, dirt * (0.84 + 0.5 * (grit - 0.35)), (wheels ? 0.80 : 0.60) * worn);
+		n.cover *= 1.0 - 0.85 * worn;
+		n.dark = mix(n.dark, 1.0, 0.8 * worn);
+		if (wheels) {
+			// Two ruts, and between them what the wheels have left standing.
+			float rut = smoothstep(0.42, 0.14, abs(line.x + 0.20 * (small - 0.5) - 0.95)) * strong;
+			colour *= 1.0 - 0.46 * rut * (0.6 + 0.8 * small);
+			colour = mix(colour, TUFT[coast], 0.38 * smoothstep(0.50, 0.15, line.x) * strong * smoothstep(0.38, 0.6, fine) * (coast == 12 || coast == 2 ? 0.2 : 1.0));
+			mud = max(mud, POOLS[coast] * rut * smoothstep(0.45, 0.62, small));
+			water = max(water, POOLS[coast] * rut * smoothstep(0.58, 0.66, small));
+		}
+	}
+	colour = mix(colour, n.own * (0.85 + 0.3 * grit), n.cover) * n.dark;
+	colour *= mix(vec3(1.0), vec3(0.66, 0.62, 0.56), mud);
+	colour = mix(colour, mix(vec3(0.105, 0.135, 0.150), vec3(0.200, 0.245, 0.270), smoothstep(0.35, 0.62, 0.6 * small + 0.4 * paper_at(ground.yx, 47.0, 0.5))), 0.90 * water);
+	lean = mix(lean * (1.0 - 0.6 * n.cover) + vec2(-rise.x - n.lean.x, rise.y + n.lean.y) * mix(much, 1.0, n.cover), vec2(0.0), water);
+	rough = mix(mix(rough, 0.55, 0.7 * mud), 0.10, water);
+	stands = max(stands, n.high * n.cover);
+	return colour;
+}
