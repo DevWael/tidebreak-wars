@@ -10,7 +10,7 @@ A real-time strategy game where the sea floods and drains the map every eight mi
 
 | The game today, at low water | The same place at high water |
 | --- | --- |
-| ![Wadden Sea at low water: dry seabed with creeks between two bases](../design/shots/ebb.jpg) | ![The same coast at high water: the low ground is open sea](../design/shots/flood.jpg) |
+| ![Storm Coast at low water: tanks on the dry sand before the old sea fort](../design/shots/ebb.jpg) | ![The same place at high water: warships where the tanks were](../design/shots/flood.jpg) |
 
 You build a base and your own army. Naval yards stand in the harbour, and sea legs lift a building above the water:
 
@@ -20,9 +20,9 @@ You build a base and your own army. Naval yards stand in the harbour, and sea le
 
 Clouds lie over the map at first. They pull back where your units go:
 
-![Fifteen seconds into a match: the own shore, and clouds over everything else](../design/shots/hidden.jpg)
+![The first seconds of a match: the own shore, a place for the first plant, and clouds over everything else](../design/shots/hidden.jpg)
 
-**Status:** version 0.28. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
+**Status:** version 0.31. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](roadmap.md).
 
@@ -101,6 +101,8 @@ Every country has its own paint, and its flag flies over its base. Marks on hull
 Every country also has a weapon of its own: rods from orbit, three missiles from a submarine, a railgun and a burning beam that you lead with the mouse, a storm of lightning, the largest bomb from a giant bomber, sixty rockets, a wall of water, a storm of volcanic ash, and a swarm of drones. All ten are measured to be about equally strong. [How they work](countries.md#weapons-of-mass-destruction).
 
 ![The ten national weapons at work](../design/shots/weapons.jpg)
+
+Above: the United States, France, Germany, Pakistan and Ukraine. Below: Russia, China, Egypt, North Korea and Iran.
 
 | The launch | Three seconds after the hit |
 | --- | --- |
