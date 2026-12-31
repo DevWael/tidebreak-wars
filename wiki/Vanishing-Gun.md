@@ -14,27 +14,19 @@
 <tr><td><b>Needs</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 </table>
 
-There is nothing. There is a gun. There is nothing.
+This turret lies under a lid in the ground until something comes into range. Nobody sees it from further than 28 m before it fires, and while it's down it takes less than half damage.
+
+You're paying for reach. With the French bonus the gun hits at 88 m, further than any tank or ordinary turret, and further than a locked-down [Halberd](Halberd). Its damage is low for 1,800: a [Sentinel Turret](Sentinel-Turret) does nearly three times as much to a tank and costs 720. So build Sentinels first and put one of these behind them, on high ground if you have it.
+
+It only sees 80 m, so something else has to spot for the last few metres. The gun stays up as long as it has a target. It's artillery that finds it a hard nut, since it can stay underground while the shells fall.
+
+It can't hit anything closer than 14 m and is nearly useless against soldiers.
 
 <br clear="right">
 
 ![Vanishing Gun up close](images/near-vanishing-gun.webp)
 
-## What it is
-
-It lies under a round lid. When something comes near, it rises, shoots once and goes down again. Down there it takes less than half of a hit, and nobody sees it until it shoots.
-
 ![Vanishing Gun in battle](images/battle-vanishing-gun.webp)
-
-## How to use it
-
-- Beside a road, not at its end.
-- With another gun in sight that everybody looks at.
-- On high ground: it reaches 84 m.
-
-## What beats it and what it beats
-
-Tanks, vehicles, ships. Soldiers beside it are too close for it. Scouts find the lid.
 
 ## Numbers
 

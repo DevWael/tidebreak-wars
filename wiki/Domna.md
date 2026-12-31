@@ -13,44 +13,31 @@
 <tr><td><b>Made in</b></td><td><a href="Casting-Pit">Casting Pit</a></td></tr>
 </table>
 
-A blast furnace that stands up. There is only one.
+The Soviet giant is a blast furnace on six legs, which is also what the word means in Russian. It walks over cliffs, walls and houses in a straight line, and soldiers and tanks under its feet are crushed. You get one in a match. If it falls, there won't be another.
+
+You order it by building a [Casting Pit](Casting-Pit). Work on the Domna begins as soon as the pit is placed, takes another 7,000 and 3 minutes 40, and every player on the map hears it start. Expect visitors. If the pit is destroyed before the giant wakes, the money is gone.
 
 <br clear="right">
 
 ![Domna up close](images/near-domna.webp)
 
-## What it is
+## In a base
 
-Six legs, three chimneys, a glowing door, a hammer on one arm and a ladle on the other. The workers of a steel town did not want to leave their furnace to the sea. So they took it along.
-
-The ladle throws burning slag up to 74 m. The hammer is for what is near, and nothing that it hits is a building afterwards. It is born in a [Casting Pit](Casting-Pit), costs 7,000 and has 17,000 strength.
+The ladle throws burning slag up to 74 m and sets the ground alight. The hammer works at the same time as the ladle, reaches 24 metres and hits for 1,500, which flattens most things in a base in two or three blows. Eruption drops burning rocks on the richest cluster of enemies nearby. The crew fires it when enough is standing together, so you can leave it alone unless you want a particular moment.
 
 ![Domna in battle](images/battle-domna.webp)
 
-## Its special ability
+## Land and sea
 
-With the Eruption burning rocks fall on the enemy for five seconds. Use it on a base or on a crowd that cannot run.
+It can cross the sea, but in deep water the fire goes out. Until it's back on shallow ground there is no slag and no Eruption, it walks at two thirds of its speed, and every hit hurts it a quarter more. Ships and submarines are waiting for exactly that. At 3 m/s a long swim takes minutes, so go at low water if the route allows it.
 
-## How to use it
+## Losing pieces
 
-- Walk straight to the base. It is slow, so choose the shortest way.
-- Bring [Sappers](Sappers). There is a lot to repair.
-- Let your tanks deal with artillery, which is what hurts it.
-- Do not stand in deep water for long.
+Different enemies shoot at different parts. Soldiers and ships go for a leg, and with one leg gone the giant limps at about half speed. Aircraft aim at the chimneys, which Eruption needs, and artillery aims at the ladle. If you know the enemy likes artillery, bring [Boars](Boar) or [Mules](Mule) to hunt it, because without the ladle the Domna has to walk up to everything it wants to break.
 
-## What beats it and what it beats
+Repairs work at only a quarter of the usual speed. [Sappers](Sappers) are still worth taking for the long walk. When it finally goes down it falls away from whoever killed it and crushes a strip of 44 metres, your own tanks included.
 
-Buildings, tanks, soldiers. Artillery and ships that keep away beat it slowly. Its parts can be shot off: the hammer, the ladle, the chimneys, a leg.
-
-## At low and at high water
-
-It walks everywhere. In deep water its fire goes out, and without fire it is a tall building. It is better to go at low water.
-
-## Good together with
-
-- [Bulwark](Bulwark) and [Flak Tower](Flak-Tower) near its pit.
-- [Boar](Boar) and [Comet](Comet) against artillery and bombers.
-- [Icebreaker](Icebreaker) of Russia, so the tanks can follow it.
+In 54 test matches between Medium computers on Wadden Sea in which somebody had a Domna, its owner won 55%. On Salt Coast, where it was mostly the losing side that built one, none of 24 were won, so don't count on it to turn a match around.
 
 ## Numbers
 

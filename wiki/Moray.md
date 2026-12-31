@@ -14,40 +14,25 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-A hunter below the water. It hears others before they hear it.
+Build this submarine if the enemy has a fleet, and leave it if he hasn't. It carries torpedoes and nothing else, so it can't touch a target on land.
+
+At sea it's the better hunter. It hears other submarines from 55 m, while a [Pike](Pike) has to come within about 23 m to hear the Moray. Two of them firing together sink a Pike with one salvo. In test fights, two Morays lying in wait beat three Pikes, which cost about the same, roughly two times in three.
 
 <br clear="right">
 
 ![Moray up close](images/near-moray.webp)
 
-## What it is
+## Lying in wait
 
-Dark, smooth, a line of blue light along the side. The mouth is always a little open, as with the fish. It finds other submarines up to 55 m away, and sonar finds it only from much nearer than others.
-
-It has torpedoes and nothing else. What stands on land is no business of a fish.
+Park one in the deep channel outside the enemy's harbour and let the ships come to you. It needs 2.5 m of water to stay under. As the sea goes out it looks for a deeper place on its own if it has no orders. If it's caught in the shallows it comes up, and then everybody can see it.
 
 ![Moray in battle](images/battle-moray.webp)
 
-## How to use it
+## Being hunted
 
-- Put one in front of your harbour and one in front of theirs.
-- Hunt submarines first, large ships after that.
-- Stay in deep water, and still.
-- The ability hides it for ten seconds.
+A torpedo that hits shows where you are for three seconds. Silent Running ends that at once and halves the distance at which you can be found, but you crawl and can't fire for ten seconds. Use it after the salvo, while the tubes are loading anyway.
 
-## What beats it and what it beats
-
-Ships and submarines. A scout drone on a sweep finds it. It can do nothing against the shore.
-
-## At low and at high water
-
-Deep channels stay deep at low water. There it can hide all day.
-
-## Good together with
-
-- [Lamplighter](Lamplighter) above it.
-- [Dovecote](Dovecote), which it guards.
-- [Harpoon Pier](Harpoon-Pier), which holds a ship until it arrives.
+Scout drones are what you should worry about, since a sweep finds you from 60 m. In a straight fight against [Lamplighters](Lamplighter) for the same money you'd lose narrowly.
 
 ## Numbers
 

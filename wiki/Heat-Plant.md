@@ -12,25 +12,15 @@
 <tr><td><b>Built by</b></td><td><a href="Command-Bastion">Command Bastion</a></td></tr>
 </table>
 
-Three chimneys, three boilers. The Soviet Union runs on it.
+The Soviet power plant gives 50 power, the same as NATO's [Fusion Plant](Fusion-Plant). It has 2,000 health to the other's 1,600, and takes up a good deal more ground.
+
+A shortage slows your factories to half speed and switches off [Flak Towers](Flak-Tower), so aircraft are what you have to fear while it lasts. The [Pillbox](Pillbox), [Fire Gate](Fire-Gate) and [Siege Mortar](Siege-Mortar) carry on, and so does a [Storm Coil](Storm-Coil) with [Sappers](Sappers) beside it.
+
+Keep oil works well away from your plants. When one explodes, a Heat Plant next door loses almost half its health.
 
 <br clear="right">
 
 ![Heat Plant up close](images/near-heat-plant.webp)
-
-## What it is
-
-It makes the power of the base. It is of brick, it is warm, and the cats know that. Without enough power everything works at half speed and some defences stop. The [Pillbox](Pillbox) does not care.
-
-## How to use it
-
-- First building, and always one more than you need.
-- Spread them. One bomb should not find two.
-- In the middle of the base, not at the shore.
-
-## What beats it and what it beats
-
-Fast vehicles, bombers, artillery. It has a little more strength than the one of NATO, and that is one more bomb.
 
 ## Numbers
 

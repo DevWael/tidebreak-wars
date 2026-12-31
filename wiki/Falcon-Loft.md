@@ -14,27 +14,17 @@
 <tr><td><b>Needs</b></td><td><a href="Foundry">Foundry</a></td></tr>
 </table>
 
-Five falcons sit on the tower and wait for a reason.
+Five drones sit on this tower, fly out at whatever comes within 95 m, and return to reload. That's a very long reach for a turret. It hits a [Halberd](Halberd) or a [Refractor](Refractor) well before they can answer, and only proper artillery outranges it.
+
+The damage is modest and spread over nine seconds, so it wears attackers down more than it stops them. Put a [Pillbox](Pillbox) in front. It also shoots at drones and helicopters, but not at jets.
+
+Lasers are the weak spot. A [Lightkeeper](Lightkeeper) can stop all five drones, and near a [Hush](Hush) half of them miss. It needs power and a [Foundry](Foundry).
 
 <br clear="right">
 
 ![Falcon Loft up close](images/near-falcon-loft.webp)
 
-## What it is
-
-A round tower of small windows, a great bird on the roof, and five drones that rise by themselves when something comes near. They strike, come home and load. They fly 95 m.
-
 ![Falcon Loft in battle](images/battle-falcon-loft.webp)
-
-## How to use it
-
-- Early and in the middle: it reaches all doors of the base.
-- With a gun for what has a laser.
-- Near a vent it hunts raiders.
-
-## What beats it and what it beats
-
-Soldiers and vehicles. Lasers, jammers and large groups are too much for five.
 
 ## Numbers
 

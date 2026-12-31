@@ -13,40 +13,23 @@
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a> or <a href="Dry-Dock">Dry Dock</a></td></tr>
 </table>
 
-A dark boat that drives up the beach. You see it when it is already there.
+North Korea builds these in place of the [Mule](Mule), for the same price. The boat drives on land and water, and enemies don't see it until it's within 50 m or shoots. At night it gets closer still, about 30 m.
+
+You need nothing but a [Foundry](Foundry) or a [Dry Dock](Dry-Dock), so the first raid can leave in the opening minutes.
 
 <br clear="right">
 
 ![Sea Tigers up close](images/near-sea-tigers.webp)
 
-## What it is
+## A raid
 
-Low, blue-black, a small cabin with yellow windows, and at the back people sit on their bags and say nothing. The boat has wheels in its belly, so the beach is not the end of the way.
+Four or five are enough for an extractor or a lone power plant. Go round by the water, come ashore behind the target and leave as soon as tanks or [Skiff Lancers](Skiff-Lancer) turn up. Surge Boost gives four seconds of extra speed for that. The crew's explosive charges are better against buildings than against anything armoured.
 
-Enemies see it only from 50 m or when it shoots.
+With 430 health against the Mule's 700, they lose a straight fight. They can't shoot at aircraft at all, and a [Hammerhead](Hammerhead) overhead will finish a whole group.
+
+A [Gull Drone](Gull-Drone) on a sweep finds them before they arrive. If the enemy has a few of those, split up and go for two places, so that he can only meet one of the groups in time.
 
 ![Sea Tigers in battle](images/battle-sea-tigers.webp)
-
-## How to use it
-
-- Go around by water and come out behind the base.
-- Hit what is alone: an extractor, a refinery, a power plant.
-- Leave with the ability, back into the sea.
-- Two groups at two places are worse for the enemy than one large one.
-
-## What beats it and what it beats
-
-Buildings, soldiers and small ships. Tanks and turrets are too strong. Scout drones find it early.
-
-## At low and at high water
-
-At high water every coast is a door. At low water it drives over the low ground, where nobody expects a boat.
-
-## Good together with
-
-- [Night Net](Night-Net), which closes the lane behind it.
-- [Mole](Mole), who comes from below at the same time.
-- [Turtle](Turtle) at the front.
 
 ## Numbers
 

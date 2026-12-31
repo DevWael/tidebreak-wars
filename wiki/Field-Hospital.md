@@ -7,24 +7,15 @@ Field Hospital
 <tr><td><b>Health</b></td><td>1,000</td></tr>
 </table>
 
-Tents with a red roof. Soldiers get well here, and those far away do as well.
+Take this if you fight with soldiers, and skip it if you don't. It heals all soldiers of your side by 1% of their health a second, wherever they are, once they've gone five seconds without being hit.
+
+Within 45 m they get 5% a second. A badly hurt squad is ready again in about 20 seconds, less than half the time it needs beside a [Barracks](Barracks) or [Drill Hall](Drill-Hall).
+
+Vehicles get nothing from it. For those, look for a fort.
 
 <br clear="right">
 
 ![Field Hospital up close](images/near-field-hospital.webp)
-
-## What it is
-
-Whoever holds it has all soldiers of the side healed, slowly, wherever they are, when nobody shoots at them. Beside it they heal much faster.
-
-## How to use it
-
-- Worth the way when you have many soldiers.
-- Send hurt squads there instead of home.
-
-## What beats it and what it beats
-
-It cannot be destroyed.
 
 ## Numbers
 

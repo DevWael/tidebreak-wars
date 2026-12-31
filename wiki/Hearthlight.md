@@ -13,37 +13,21 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-A workshop with a kitchen and a lighthouse. Ships come back from it whole.
+Keep it two ship lengths behind the fleet and it repairs everything within 36 m at 1.5% a second, even while it's moving and even under fire. A [Lamplighter](Lamplighter) that pulls back to it at half health is whole again in a little over half a minute, and you save the trip to the [Naval Yard](Naval-Yard).
+
+It works on more than ships. Vehicles on the beach and buildings near the shore are repaired too, and for buildings that saves money.
 
 <br clear="right">
 
 ![Hearthlight up close](images/near-hearthlight.webp)
 
-## What it is
+## As a power plant
 
-Two chimneys, two cranes, warm windows, a smell of soup. It repairs all ships near it. When it lies close to your base, a cable goes over, and the base has more power.
+Lying still within 110 m of your main building, a factory or a yard, it feeds 45 power into the base. That's nearly a [Fusion Plant](Fusion-Plant). It isn't a reason to build one, since a plant costs 665 and this costs 1,150, but it's a nice bonus while the fleet is at home. Watch the number when you sail: if your turrets were living off the ship, they go dark as it leaves.
+
+It has no gun. An [Iron Zeppelin](Iron-Zeppelin) is the usual end of it, so leave a Lamplighter close by. If the water leaves it stranded near the base, it carries on repairing and giving power.
 
 ![Hearthlight in battle](images/battle-hearthlight.webp)
-
-## How to use it
-
-- Keep it behind the fleet and bring the hurt ones to it.
-- At the beginning let it lie at home. It saves a power plant.
-- Move it early. It is slow and has no weapon.
-
-## What beats it and what it beats
-
-Everybody beats it. It wins by what others do afterwards.
-
-## At low and at high water
-
-It stops when the water is gone. In the channel beside the base it still repairs and still gives power.
-
-## Good together with
-
-- [Lamplighter](Lamplighter) and [Coxswain](Coxswain).
-- [Windmill Coil](Windmill-Coil): together they feed half a base.
-- [Stork](Stork), for those on land.
 
 ## Numbers
 

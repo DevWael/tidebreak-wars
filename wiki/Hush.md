@@ -12,40 +12,23 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-It flies in the middle of your army, and the missiles forget where they wanted to go.
+Half of all missiles aimed at your units go wide while a Hush is within 48 m of them, and enemy drones that come that close stop shooting and crash. It also works on torpedoes, so it's as useful over ships as over tanks.
+
+Whether it's worth 900 depends on what you're facing. Against [Missile Teams](Missile-Team), [Hornets](Hornets) or [Drone Trucks](Drone-Truck) it saves you several tanks. Unguided rockets don't care about it, and that includes [Grenadiers](Grenadiers) and the [Thunderhead](Thunderhead). You'd want a [Lightkeeper](Lightkeeper) for those. The two work well in the same group.
 
 <br clear="right">
 
 ![Hush up close](images/near-hush.webp)
 
-## What it is
+## Flying it
 
-A small white machine with two large rotors and a dish on its back. It says nothing on all channels, very loudly.
+Keep it above the middle of the army. It's much faster than the tanks below, so give it an escort order by right-clicking one of them, or it'll arrive first.
 
-Enemy drones near it crash. Half of all missiles aimed at your units there miss.
+The Hush flies at 14 m, too high for rifles and for the gun of a [Mule](Mule). Real anti-air and fighters are another matter, and it has only 320 health. A [Flak Tower](Flak-Tower) fires plain shells, which can't be jammed.
+
+At home it can guard a building from hackers. Nobody can break into anything that's inside the circle.
 
 ![Hush in battle](images/battle-hush.webp)
-
-## How to use it
-
-- Above the tanks, a little behind the first ones.
-- Take it along against [Grenadiers](Grenadiers), [drone trucks](Drone-Truck) and [Hornets](Hornets).
-- The ability makes the silence half as wide again for eight seconds.
-- Let it hang over an important building when hackers are around.
-
-## What beats it and what it beats
-
-Drones and missiles. It has no weapon, and a few rifles are enough.
-
-## At low and at high water
-
-The sea is the same to it. It can guard ships as well as tanks.
-
-## Good together with
-
-- [Halberd](Halberd) and [Panther](Panther).
-- [Dovecote](Dovecote), against flak ships with missiles.
-- [Lightkeeper](Lightkeeper) for the missiles that still come.
 
 ## Numbers
 

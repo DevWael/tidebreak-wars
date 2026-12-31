@@ -1,26 +1,7 @@
-A small gun that stands where a workshop walked by.
+You can't build this one. A [[Workshop Walker]] puts it up with its ability, and after {field-turret.lasts} seconds it's gone again. It costs nothing and uses no power.
 
-## What it is
+The gun is about as good as a squad and a half of [[Riflemen]] against people, reaches {field-turret.range} and can hit low drones. Against tanks it does very little, and with {field-turret.health} health it falls to two or three hits.
 
-Three legs, one short gun, and a sticker that says who built it. It comes out of the [[Workshop Walker]] in one piece and works for {field-turret.lasts} seconds. Then it falls over, and nobody is sad.
+Have the walker set it up slightly ahead of your tanks just before a fight, so that it draws some of the first shots. The next one is ready ten seconds before the old one disappears.
 
-It costs nothing and needs no power.
-
-## How to use it
-
-- Put it up at the edge of a fight, so the enemy has one more thing to shoot at.
-- Two walkers have two turrets.
-- Put it in front of the repair, not behind it.
-
-## What beats it and what it beats
-
-It helps against soldiers, vehicles and drones. A tank breaks it in a few shots.
-
-## At low and at high water
-
-It stands where it was put. When the sea comes, its time is over anyway.
-
-## Good together with
-
-- [[Workshop Walker]].
-- [[Panther]].
+The walker can also repair it. The sea stops it, but by then you'll want to be gone yourself.

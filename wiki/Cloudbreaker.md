@@ -13,40 +13,25 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-It flies in a circle, and what is in the circle has a bad day.
+For 3,000 you get a gunship that circles over one spot and doesn't stop firing until it's shot down or you call it away. It never has to reload, and no other NATO aircraft does anything like as much damage to soldiers and buildings.
 
 <br clear="right">
 
 ![Cloudbreaker up close](images/near-cloudbreaker.webp)
 
-## What it is
+## When to buy one
 
-Four propellers, a broad white belly, and all guns on one side. The pilot flies to the left, all the time. The gunners look out of the window and work.
+Wait until you know what the enemy has against aircraft. In a test against a small base with no anti-air, one Cloudbreaker destroyed about 6,850 worth of buildings and units in 90 seconds. Two [Skyguards](Skyguard-Battery) brought that down to 800, and it was usually lost. It flies at 16 m/s, so it won't escape once they start.
 
-It needs no airfield to come back to. Where you send it, it stays.
+Clear the anti-air with artillery or [Nightjars](Nightjar), and only then send it in. Its guns reach 50 m, and a Skyguard 95 m.
 
 ![Cloudbreaker in battle](images/battle-cloudbreaker.webp)
 
-## How to use it
+## Other uses
 
-- Send it over a place that you want to have: a vent, a ford, a road.
-- Break the anti-air there first.
-- Use it to defend, too. A circle over your own base is a strong roof.
-- The ability doubles the fire for ten seconds.
+It holds a ford at low water better than most turrets do, because the whole attack has to pass underneath. Over your own base it will take apart anything that gets through on the ground. It can't fire at other aircraft, though. Keep a couple of [Kestrels](Kestrel) close if the enemy has fighters.
 
-## What beats it and what it beats
-
-Soldiers, vehicles, buildings and ships. Fighters and anti-air win, because it does not run.
-
-## At low and at high water
-
-A circle over the only dry way at low water stops an army.
-
-## Good together with
-
-- [Kestrel](Kestrel) beside it.
-- [Ghost Bomber](Ghost-Bomber) or [Nightjar](Nightjar) for the flak.
-- [Riflemen](Riflemen), who take the place afterwards.
+With no orders and about a third of its health left it flies home to the [Airfield](Airfield) for repairs. It won't do that while it's carrying out an attack order, so keep an eye on it.
 
 ## Numbers
 

@@ -14,39 +14,23 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-She has a falcon of steel on her glove, and it comes back.
+The Falconer sends a mechanical falcon at targets up to 74 m away and gets it back a moment later. She also sees 120 m, further than most scouts on the ground, so she's a good spotter for [Drone Trucks](Drone-Truck).
+
+Shoot soldiers and light vehicles with her from behind your own line. The bird needs five seconds between strikes. That isn't enough to stop a tank or a charging squad, and with 280 health she won't survive either.
 
 <br clear="right">
 
 ![Falconer up close](images/near-falconer.webp)
 
-## What it is
+## Taking drones
 
-The bird is a machine. It has eyes, claws, a small charge, and it knows her whistle. It flies 74 m, strikes and returns to the glove.
+If an enemy drone comes within 62 m, she calls it over in three seconds. It's yours for as long as she lives and it stays close, but she can only hold one at a time. A [Shrike](Shrike) costs NATO 650, so that's a nice thing to get for nothing. Being hit interrupts her, and the enemy can see where she is the whole time.
 
-She also calls the birds of others. An enemy drone near her listens for three seconds and then belongs to her.
+It doesn't work on the drones a Drone Truck fires, nor on a [Hush](Hush).
+
+Two or three Falconers among [Conscripts](Conscripts) are plenty. A house is a good spot for them, since soldiers inside see and shoot further and take much less damage.
 
 ![Falconer in battle](images/battle-falconer.webp)
-
-## How to use it
-
-- Stay far behind. The falcon reaches further than nearly every soldier.
-- Watch: she sees 120 m, so she is a scout as well.
-- When enemy drones come, bring her there. Each one that she takes counts twice.
-
-## What beats it and what it beats
-
-Soldiers, vehicles and drones. While the bird is away she can do nothing, and then rifles are enough. Tanks take one hit and arrive.
-
-## At low and at high water
-
-She swims, the bird does not. Send her over at low water.
-
-## Good together with
-
-- [Drone Truck](Drone-Truck), for even more in the air.
-- [Simurgh](Simurgh).
-- [Conscripts](Conscripts) who stand between her and the rifles.
 
 ## Numbers
 

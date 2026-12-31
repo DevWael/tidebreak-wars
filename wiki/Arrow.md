@@ -13,40 +13,25 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-The fastest thing in the game. One bomb, one photo.
+Nothing in the game is faster. The Arrow crosses a base at 76 m/s, drops a single very large bomb and is gone, and half the shots fired at it miss anyway.
+
+Use Arrows on anti-air. One bomb nearly finishes a [Skyguard Battery](Skyguard-Battery), and two are enough for a [Flak Tower](Flak-Tower), a power plant or a [Radar Uplink](Radar-Uplink). A [Pillbox](Pillbox) just about survives two. Send a pair at the same turret with your bombers some ten seconds behind, and they'll fly through the gap.
+
+Don't aim it at anything that drives. The bomb takes long enough to fall that a tank will have moved on.
 
 <br clear="right">
 
 ![Arrow up close](images/near-arrow.webp)
 
-## What it is
+## The photo
 
-Black, thin, hot at the edges. When you hear it, it is over the sea again. It flies 76 m/s, and half of all shots miss it.
-
-It shows everything under its way for twelve seconds and drops one very large bomb at the end. Then it needs 45 seconds on the ground.
+Everything within 44 m of its flight path stays visible to you for twelve seconds. Pick the approach with that in mind: a line right across the middle of the base shows you far more than the shortest way in. Artillery and the [Beeline](Beeline) can use those twelve seconds, as both shoot further than they see.
 
 ![Arrow in battle](images/battle-arrow.webp)
 
-## How to use it
+## The price
 
-- Draw the way over the part of the base that you want to see.
-- Take a building as the target, never a unit that drives.
-- Send it first, everybody else ten seconds later.
-- Two of them break a radar, a power plant or most turrets. A factory needs three or four.
-
-## What beats it and what it beats
-
-Buildings and turrets. Units drive away from the bomb. Many anti-air turrets together do hit it.
-
-## At low and at high water
-
-It does not look down.
-
-## Good together with
-
-- [Ghost Bomber](Ghost-Bomber), which uses the photo.
-- [Dovecote](Dovecote) and [Beeline](Beeline), which reach far and see little.
-- [Orbital Uplink](Orbital-Uplink): the photo shows where the line should go.
+It costs 2,400, has 420 health and spends 45 seconds on the ground after each bomb, taking up a place on the [Airfield](Airfield) that a bomber could use. A [Ghost Bomber](Ghost-Bomber) is a little over half the price and does more damage per trip if both bombs land. Buy Arrows when the other side has plenty of turrets, and leave them if it hasn't.
 
 ## Numbers
 

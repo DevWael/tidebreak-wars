@@ -14,39 +14,23 @@
 <tr><td><b>Needs</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-A ship full of barrels, and all of them point up.
+Your fleet needs one of these as soon as aircraft or missiles show up, because no other Soviet warship can shoot upwards. The Bristler hits planes and drones out to 95 m and picks missiles and rockets out of the air within 48 m, whoever they were meant for.
+
+It's no use against ships. Forty barrels all point at the sky and not one can be lowered, so keep it in the middle of the group with [Splinters](Splinter) or a [Groundswell](Groundswell) around it. Torpedoes and shells get through too. A [Moray](Moray) will sink it without any trouble if nobody is hunting submarines.
 
 <br clear="right">
 
 ![Bristler up close](images/near-bristler.webp)
 
-## What it is
+## How many
 
-It looks like a sea urchin that joined the navy. Forty barrels stand on a red ball in the middle and turn all the time.
-
-It shoots down aircraft and drones up to 95 m and stops missiles and rockets near it. About ships it can do nothing.
+It stops roughly one missile a second. That's plenty against a [Nightjar](Nightjar) or two and a few [Missile Teams](Missile-Team) on the shore. The six drones of a [Dovecote](Dovecote) arrive together and some of them will get through. Against a fleet that has several of those, a second Bristler is worth its 1,200.
 
 ![Bristler in battle](images/battle-bristler.webp)
 
-## How to use it
+## Next to the base
 
-- One in every fleet, in the middle.
-- Put it near the shore where your base is thin. It guards houses as well.
-- Do not let it sail in front.
-
-## What beats it and what it beats
-
-Everything in the air. Every ship and every submarine beats it.
-
-## At low and at high water
-
-It stops when the water is gone, but it still shoots. In a channel beside the base it is a good turret.
-
-## Good together with
-
-- [Groundswell](Groundswell) and [Pike](Pike).
-- [Oxcart](Oxcart) full of people.
-- [Flak Tower](Flak-Tower) on land.
+The protection doesn't stop at the waterline. Anchored close to your shore it covers buildings as well, with a longer arm than a [Flak Tower](Flak-Tower) and without using any power. It goes on firing when the tide leaves it lying on the mud, although it can't get away from tanks then. You don't need [Tech Works](Tech-Works) for it, only a [Drill Hall](Drill-Hall).
 
 ## Numbers
 

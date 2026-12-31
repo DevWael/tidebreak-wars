@@ -14,40 +14,29 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-A gun with two horns. The shot goes through everything in a line.
+The Longhorn's shot goes through everything in a line out to 82 m. Against one tank it does no more damage over time than a [Halberd](Halberd), which costs 1,100 to its 1,500. Against three in a row it does three times as much, so the whole business with this vehicle is finding the row.
 
 <br clear="right">
 
 ![Longhorn up close](images/near-longhorn.webp)
 
-## What it is
+## Finding the line
 
-Two blue rails stand out in front like the horns of a bull. For two seconds they get brighter, and then the shot is already at the horizon. What stood in between has a hole.
+Roads, bridges and ramps are the obvious places, since tanks have to queue there. At low water the fords do the same. Park it where it looks along the road and not across it. In open country, move it out to one side of the battle, from where the enemy's front rank lines up nicely.
 
-It reaches 82 m. It has to stand still while it charges, and everybody sees a red line that gets thicker.
+Your own units aren't hurt by the shot, so it can fire straight through your front line. That's the best place for it: behind the Halberds, with somebody else taking the hits.
+
+Buildings in a street work too, though they take a quarter less damage.
 
 ![Longhorn in battle](images/battle-longhorn.webp)
 
-## How to use it
+## Charging
 
-- Look for lines: a column on a road, tanks one behind the other, a ramp.
-- Shoot along the front, not across it.
-- Stay far away. After the shot it needs time.
-- When you see the red line yourself, drive to the side. There is time.
+It has to stand still for two seconds before each shot, and whoever it's aiming at sees a red line and where it's coming from. Fast vehicles drive off the line. If you're moving it about all the time it never fires.
 
-## What beats it and what it beats
+With 1,100 health it's weaker than a Halberd, and the rail gun is a waste on soldiers. A squad of rocket soldiers that reaches it wins. Keep [Riflemen](Riflemen) or [Exo Rangers](Exo-Ranger) near.
 
-Tanks, vehicles, ships, many at once. Fast vehicles are gone before the shot. Soldiers stand too far apart, and close to it they win.
-
-## At low and at high water
-
-It drowns on low ground. On a high shore it looks over the whole bay, and ships love to sail in lines.
-
-## Good together with
-
-- [Exo Ranger](Exo-Ranger) against soldiers.
-- [Lightkeeper](Lightkeeper).
-- [Gull Drone](Gull-Drone), to find the line.
+When you're on the wrong end of the red line, drive sideways straight away, all of you, in different directions.
 
 ## Numbers
 

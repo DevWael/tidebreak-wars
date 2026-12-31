@@ -10,7 +10,9 @@
 <tr><td><b>Upgrade</b></td><td>Marker Shells<br><sub>Units hit by a vehicle take 25% more damage</sub></td></tr>
 </table>
 
-It hits from far away and is somewhere else when you look.
+France fights from a distance. Every gun that reaches 70 m or more shoots 5% further in French hands, ships and turrets included, and the [Gun Truck](Gun-Truck) and [Vanishing Gun](Vanishing-Gun) are built around that.
+
+What makes the country work, though, is that it's also good at close range. A [Blade Dancer](Blade-Dancer) cuts up tanks faster than any NATO tank can, and the [Cuirassier](Cuirassier) is a quick car with the punch of a [Halberd](Halberd). You can shell somebody until he comes out, then deal with him.
 
 <br clear="right">
 
@@ -34,37 +36,32 @@ It hits from far away and is somewhere else when you look.
 
 Everything else comes from the [NATO list](NATO).
 
-## The country
-
-France likes distance. Its long guns reach further than others, its truck shoots and leaves, and its gun at home lies under the ground until it is needed.
-
-When something does come close, there is the [Blade Dancer](Blade-Dancer), who has been waiting for exactly that. At sea the [Ricochet](Ricochet) never stops, and in the air one light jet does the work of two.
-
-Brown and green paint, a feather here and there, and a certain opinion about how a thing should look.
-
 ## Solène Courvallon
 
 <img align="left" src="images/commander-france.webp" width="220" alt="Solène Courvallon">
 
-She has drawn every coast of this war herself, and the pencil is still behind her ear. One eyebrow stands higher than the other. She is polite, exact and never in a hurry.
+Solène Courvallon leans towards long guns and doesn't like risks. She goes for vents and outer buildings and wants an army twice the usual size before she'll try the middle of a base. Her units turn for home when they're down to 45% of their health, where other commanders leave them in until 30%.
 
-She keeps her distance and lets the long guns talk. She takes what lies in front, long before she tries the middle of a base, and she goes home early when it does not go well.
-
-*"Good evening, Commander. Shall we begin on time?"*
+*"Distance is a form of good manners."*
 
 <br clear="left">
 
-## How to play it
+## Playing France
 
-- Two or three [Gun Trucks](Gun-Truck) behind a hill, a [Gull Drone](Gull-Drone) in the air. That is the beginning of every plan.
-- Put [Blade Dancers](Blade-Dancer) beside the trucks, for visitors.
-- Give your turrets long guns: France reaches further with them.
-- [Cuirassiers](Cuirassier) go around the side when all look at the shells.
-- The [Submarine Pen](Submarine-Pen) takes three things at once.
+Artillery sees less far than it shoots. Fly a [Gull Drone](Gull-Drone) over the target or you'll have expensive trucks waiting for something to do.
 
-## How to play against it
+Two or three Gun Trucks are plenty at first. Spend the rest on Cuirassiers, and add a pair of Blade Dancers to stand near the trucks, since fast raiders will come for them. All of these need a [Radar Uplink](Radar-Uplink), so get it early.
 
-- Come close, and come quickly. Long guns are helpless there.
-- Shoot her drones down. Without eyes her artillery is blind.
-- She gives way. Hold the outer places, and she has less each time.
-- Drones on a sweep find the [Vanishing Gun](Vanishing-Gun).
+The French one of the [Upgrades](Upgrades) is Marker Shells. Anything hit by one of your vehicles takes 25% more damage for six seconds, which adds up quickly when a whole group fires at one tank.
+
+You also get the [Swallow](Swallow), which can fight both jets and tanks. That suits a player who only wants to pay for one [Airfield](Airfield).
+
+## Playing against France
+
+Get in close. A Gun Truck can't fire at anything nearer than 26 m, and it has 620 health. [Mules](Mule) coming round the side do more good than a line of [Bulwarks](Bulwark) crawling through the shells.
+
+If you've nothing fast, shoot down the drone that's spotting for the guns.
+
+Against Courvallon herself, hold on to your outer vents and she'll keep losing small fights over them. She comes back until she's strong enough for your base, so use the time.
+
+Late in the match, look for the [Submarine Pen](Submarine-Pen) in deep water. Ships can get at it without going anywhere near her turrets.

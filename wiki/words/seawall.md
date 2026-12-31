@@ -1,28 +1,17 @@
-A ship that carries a roof for everybody.
+A fleet with a Seawall in the middle can sail up to a defended shore. The ship carries a dome {seawall.dome} m wide to each side that swallows shells, rockets, missiles and bombs fired from outside, until it has taken {seawall.store} damage. Everything of yours beneath it is covered, on land too.
 
-## What it is
+## What gets through
 
-Two rows of blue plates along the sides and a wheel in the middle that hums. Around it stands a dome of light. Shells, rockets, missiles and bombs from outside stop there, until it is empty.
+Torpedoes, lightning, flames and beams do. So does anything fired from inside the dome, which is why small boats like [[Splinter|Splinters]] try to rush in under it. Have a [[Coxswain]] or two ready for them, and a [[Moray]] if there are [[Pike|Pikes]] about.
 
-Beams, lightning, flames and torpedoes pass.
+When the dome breaks it's gone for about 50 seconds, and it has to fill completely before it comes back. Turn the fleet round for that time. Going on without it is how you lose the ship, which has {seawall.health} health but only {seawall.speed} of speed.
 
-## How to use it
+## Good places for it
 
-- In the middle of the fleet, close to the others.
-- Near the shore, over a landing or over your harbour.
-- When the dome is gone, go back and wait. It comes again.
-- Boats that sail in under the dome must be stopped by others.
+- Over a landing. [[Drawbridge|Drawbridges]] unload close to shore, right where artillery is aiming.
+- Next to a ship that shoots from far away, such as a [[Dovecote]].
+- Off your own [[Naval Yard]], when bombers or a [[Thunderhead]] keep coming back.
 
-## What beats it and what it beats
+If the tide leaves it stranded, the dome goes on working. Some players will find that handy for covering a base by the shore, but tanks can then drive up and in.
 
-Drones and soldiers. Submarines, bombs in numbers and tanks at close range beat it.
-
-## At low and at high water
-
-It stops when the water is gone, and the dome still works. Beside the base that is a gift.
-
-## Good together with
-
-- [[Drawbridge]] on the way to a beach.
-- [[Lamplighter]] under the dome.
-- [[Moray]] against torpedoes from others.
+Its own guns are fine against soldiers and drones. For {seawall.cost} you're buying the dome, and a second one is rarely needed in a small fleet.

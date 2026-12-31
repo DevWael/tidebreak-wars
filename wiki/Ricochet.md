@@ -14,40 +14,25 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-A boat on wings. The torpedo passes below.
+Keep it moving. At speed the Ricochet rises onto two wings, and torpedoes, harpoons and snares pass underneath. The moment it stops it's an ordinary thin boat with 1,000 health.
+
+At 15 m/s no other warship catches it. That makes it a good answer to a [Pike](Pike), which has nothing left but its small deck gun and has to surface to use it. You'll still want a [Coxswain](Coxswain) or [Lamplighter](Lamplighter) to find submarines, because the Ricochet has no sonar.
 
 <br clear="right">
 
 ![Ricochet up close](images/near-ricochet.webp)
 
-## What it is
+## Raiding
 
-Two thin wings, a great fan, a sharp nose in brown and green. At full speed the hull hangs over the water, and torpedoes, harpoons and snares find only its shadow.
+Its guns are best against soldiers and buildings, decent against boats and light vehicles, and poor against tanks. For 850 two of them can sail along a coast at high water and wreck an extractor or a power plant that somebody left unguarded near the shore.
 
-When it stops, it sits down and is a boat like others.
+Give it move orders, several in a row with **Shift**, and let it shoot in passing. An attack order makes it stop. It hits a little less often on the move, which is a fair price.
+
+A [Pillbox](Pillbox) reaches slightly further than its 60 m and will sink it if you hang about. The wings don't help against sea mines either.
+
+When the tide goes out it needs a long, wide channel or a way home. In a narrow one it has to slow down, and then everything hits it.
 
 ![Ricochet in battle](images/battle-ricochet.webp)
-
-## How to use it
-
-- Never stop. Give it a place far away and let it shoot on the way.
-- Hunt trucks at the shore, soldiers and small boats.
-- Make the submarines angry.
-- Do not send it at turrets.
-
-## What beats it and what it beats
-
-Vehicles, soldiers, small boats. Tanks and turrets hit it, and it does not take many hits.
-
-## At low and at high water
-
-At low water there is no room to run. Bring it to a wide channel, or home.
-
-## Good together with
-
-- [Moray](Moray), for what it only makes angry.
-- [Swallow](Swallow) above.
-- [Gun Truck](Gun-Truck) on the shore.
 
 ## Numbers
 

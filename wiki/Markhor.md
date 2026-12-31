@@ -14,40 +14,23 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-A truck that keeps the sky empty. Pakistan named it after a goat with great horns.
+Buy this when bombers are the problem. The Markhor's missiles reach 65 m, further than any Soviet aircraft can shoot at the ground, and they do good damage for something on wheels. It's named after a mountain goat, which is where the twisted antennas at the front come from.
+
+Drive one or two in the middle of the column and leave them there. They have 620 health and can't fire at anything on the ground, so a single [Mule](Mule) that gets behind your tanks will kill them for free. They shoot worse on the move. If an [Iron Zeppelin](Iron-Zeppelin) is coming, stop and let them work.
 
 <br clear="right">
 
 ![Markhor up close](images/near-markhor.webp)
 
-## What it is
+## Markhor or Lightkeeper
 
-Eight tubes at the back, a turning eye, and two twisted antennas in front that look like the horns of the animal. It lives on high rocks and is not afraid of anybody. The truck stays on the road and is not afraid of aircraft.
-
-It shoots down everything that flies, and every 4 seconds it also stops a missile or a rocket near it.
+Both shoot down missiles and rockets for everyone within 42 m. The Markhor manages one every 4 seconds, though, and a [Lightkeeper](Lightkeeper) more than two a second for 750. Against [Grenadiers](Grenadiers) or a [Thunderhead](Thunderhead) the Lightkeeper is the better buy, and it can handle small drones as well. It can't reach a [Comet](Comet) or a Zeppelin. That's what your 1,260 is for.
 
 ![Markhor in battle](images/battle-markhor.webp)
 
-## How to use it
+## Nuclear missiles
 
-- One in every group, in the middle.
-- Two at home beside the power plants.
-- Before you attack a base with a [Dragon Battery](Dragon-Battery) or many rockets, take two.
-- It cannot shoot at the ground. Never send it alone.
-
-## What beats it and what it beats
-
-All aircraft, drones, missiles. Every tank, every vehicle and every soldier beats it.
-
-## At low and at high water
-
-It has to be off the low ground when the sea comes. Aircraft do not wait for the tide, so think of a place on high ground for it.
-
-## Good together with
-
-- [Indus](Indus) and [Halberd](Halberd).
-- [Saltkeep](Saltkeep), which stands on low ground and fears aircraft.
-- [Crystal Spire](Crystal-Spire) against those who come on wheels.
+Each Markhor in range of the target has a 35% chance of stopping one just before it lands. A [Skyguard Battery](Skyguard-Battery) has 9%. Two or three parked in the base are a decent insurance once you've seen a [Missile Silo](Missile-Silo), but it never gets better than 70%.
 
 ## Numbers
 

@@ -13,40 +13,25 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-A fighter. The sky over your base belongs to it.
+You need fighters once the enemy has bombers, and for most of NATO this is the one you get. Left on the [Airfield](Airfield) with no orders, a Kestrel takes off by itself when an enemy aircraft comes near, then lands and reloads.
 
 <br clear="right">
 
 ![Kestrel up close](images/near-kestrel.webp)
 
-## What it is
+## How many
 
-Two tails, two engines, a number on the wing. It stands on the [Airfield](Airfield) until something comes, and then it is the first who is there. For that it needs no order.
+One is rarely enough. It carries 6 missiles, and all six together don't quite bring down an undamaged [Nightjar](Nightjar). An [Iron Zeppelin](Iron-Zeppelin) has 2,900 health and would take five Kestrels in one go. Two at home are a sensible minimum, and three fill the field.
 
-It carries missiles for 6 attacks, flies home, loads and comes back.
+The Soviet [Comet](Comet) is tougher, hits harder and wins one against one. It also costs 1,500 to your 1,200, so at equal money it comes out about even. You're faster, and Afterburner gets a damaged Kestrel home when a Comet couldn't make it.
 
 ![Kestrel in battle](images/battle-kestrel.webp)
 
-## How to use it
+## Going out
 
-- Two of them at home are the best answer to bombers.
-- Send them ahead of your own bombers.
-- Do not fly over [flak towers](Flak-Tower) and [warships](Bristler). They were built for this.
-- With the ability it is much faster for five seconds: to catch, or to get away.
+Send them a few seconds ahead of your bombers to clear the sky. They can't hit anything on the ground, so a [Flak Tower](Flak-Tower) or a [Bristler](Bristler) on the way will just shoot them down. Go around, or let something else deal with the anti-air first.
 
-## What beats it and what it beats
-
-Everything that flies. It cannot shoot at the ground at all, and anti-air wins against it.
-
-## At low and at high water
-
-The tide does not matter in the air. Its airfield must stand on high ground, that is all.
-
-## Good together with
-
-- [Nightjar](Nightjar) and [Cloudbreaker](Cloudbreaker), which cannot defend themselves.
-- [Skyguard Battery](Skyguard-Battery) at home.
-- [Radar Uplink](Radar-Uplink) to see who comes.
+Jets that are standing on the airfield burn with it. If you have only one field, give it a [Skyguard Battery](Skyguard-Battery).
 
 ## Numbers
 

@@ -13,39 +13,27 @@
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-Mountain soldiers. They climb the cliff, and then everybody can hit you.
+Two riflemen with ropes who are worth having for one reason: whoever they hit takes 25% more damage from everybody for six seconds. They fire every second and a half, so a single squad keeps its target marked for the whole fight.
 
 <br clear="right">
 
 ![Summit Guard up close](images/near-summit-guard.webp)
 
-## What it is
+## Using the mark
 
-They climb cliffs. Wool, rope, a warm hat: they walk up a wall of rock as others go to the shop, and they look down before they look around.
+Choose the target yourself. Left alone they prefer soldiers, and it's wasted on a squad of [Conscripts](Conscripts). Put them on the [Bulwark](Bulwark) or the [Groundswell](Groundswell) your tanks are already shooting at. A second squad on the same target doesn't add another 25%, so give it a different one.
 
-Their shots do not hurt much. They mark: whoever is hit takes 25% more damage from everybody for some seconds.
+Buildings and aircraft can't be marked.
 
 ![Summit Guard in battle](images/battle-summit-guard.webp)
 
-## How to use it
+## On the cliffs
 
-- Climb the high rock beside the fight and stay there.
-- Shoot at the largest target. The guns below do the rest.
-- They reach 64 m, more than most soldiers, so keep the distance.
+They can climb rock faces, which nobody else in NATO's barracks does. They reach 64 m and outrange [Grenadiers](Grenadiers) and Conscripts by a good margin, so from a ledge beside the road they can work in peace while the tanks below get all the attention.
 
-## What beats it and what it beats
+The climb is slow and everyone can shoot at them during it. Get them up before the fight starts. They also have to stand still to fire, so don't bring them along on a chase.
 
-People on foot. Tanks and artillery beat them when they stand on flat ground.
-
-## At low and at high water
-
-They swim like others. Better: they sit on a high rock and wait until the sea is gone.
-
-## Good together with
-
-- [Indus](Indus) and [Halberd](Halberd), which use the mark.
-- [Lammergeier](Lammergeier), which can lift a light vehicle to the same rock.
-- [Markhor](Markhor), which keeps the sky empty.
+They have 320 health, and a [Mule](Mule) or any artillery that finds them ends it quickly. At 400 a squad and without needing a [Radar Uplink](Radar-Uplink), you can afford to lose one now and then.
 
 ## Numbers
 

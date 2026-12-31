@@ -13,27 +13,17 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-Four white arms over a round pool. Something large is lying in it.
+You build a Deep Cradle for one thing, the [Longlight](Longlight). The work starts by itself as soon as the dock stands. Together they cost 9,000, and with full power the giant takes 3 minutes and 40 seconds.
+
+Everybody is told when it begins and can see the dock from then on, so expect bombers and artillery long before it's finished. Have your anti-air turrets up first. A [Shield Dome](Shield-Dome) over it stops shells and bombs for a while.
+
+It needs 40 power, almost a whole [Fusion Plant](Fusion-Plant). If you run short, the work slows to half speed and your enemies get twice as long.
+
+When the dock is destroyed, the unfinished Longlight goes with it. You may try again if you can still afford it. Once a Longlight has walked out, you won't get another in that match.
 
 <br clear="right">
 
 ![Deep Cradle up close](images/near-deep-cradle.webp)
-
-## What it is
-
-Here the [Longlight](Longlight) is built, in the open, in front of everybody. All hear it, all see it, and all know how far it is.
-
-It needs dry ground or sea legs, and a player has only one.
-
-## How to use it
-
-- Behind three rings of defence.
-- With a [Shield Dome](Shield-Dome) over it and anti-air beside it.
-- Begin when you are ahead, not when you are behind.
-
-## What beats it and what it beats
-
-Bombers, artillery, tanks. An enemy who does nothing now will meet the Longlight later.
 
 ## Numbers
 

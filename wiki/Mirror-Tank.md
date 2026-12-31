@@ -14,39 +14,25 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Shoot at it with light, and you shoot at yourself.
+Build Mirror Tanks when the enemy is NATO. 75% of every beam, energy bolt or lightning strike goes back to whoever fired it, and that covers the [Halberd](Halberd), the [Skiff Lancer](Skiff-Lancer), the [Sentinel Turret](Sentinel-Turret), the [Lens Tower](Lens-Tower) and the [Refractor](Refractor).
+
+A Halberd shooting at one does more harm to itself than to the mirror. It makes no difference how far away it is, so Lock Down doesn't help it either.
 
 <br clear="right">
 
 ![Mirror Tank up close](images/near-mirror-tank.webp)
 
-## What it is
+## What still gets through
 
-A dome of small green mirrors, set by hand, with a gold edge. A beam or lightning that hits it goes back to where it came from, 75 of every 100 points of it.
+Shells, rockets, missiles and bombs all work normally. Germany's [Panther](Panther) fires a plain cannon and beats a Mirror Tank comfortably, and [Missile Teams](Missile-Team) are cheap. Bring [Conscripts](Conscripts) for those. Artillery is the other thing to look out for.
 
-The gun in front shoots normal shells. Another Mirror Tank cannot throw them back.
+Against another Soviet country you'll mostly meet guns and rockets, and then a [Bulwark](Bulwark) is better value: 1,250 for 1,850 health, where this one costs 1,180 and has 1,250. The exceptions are the [Storm Coil](Storm-Coil) and the [Coil Crawler](Coil-Crawler).
 
 ![Mirror Tank in battle](images/battle-mirror-tank.webp)
 
-## How to use it
+## Using it
 
-- Put it in front against NATO. Half of what they have is light.
-- Drive it at a [Lens Tower](Lens-Tower) or a [Refractor](Refractor) and wait.
-- Do not send it at old guns. A shell is a shell.
-
-## What beats it and what it beats
-
-Lasers, lightning, tanks. Soldiers with missiles and artillery do not notice the mirrors.
-
-## At low and at high water
-
-It drowns on low ground. On a sunny day everybody sees it from far away.
-
-## Good together with
-
-- [Drone Truck](Drone-Truck) behind it.
-- [Static](Static) against missiles.
-- [Falconer](Falconer), who looks after the soldiers.
+Lead with it and let the lasers open fire. Its own gun is weaker than a Bulwark's, so much of the damage it does is reflected. In matches between computers it earned back its price almost exactly, which is good for something that stands in front.
 
 ## Numbers
 

@@ -14,40 +14,25 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-A ship with six drones that rise together and come home together.
+From 130 m away, more at high water, this ship sends six drones at a single target. They hit, fly back, and go out again nine seconds later. One flight that gets through kills a squad of [Riflemen](Riflemen), and a [Sentinel Turret](Sentinel-Turret) takes about six.
+
+You can stay in deep water at any tide and still work on the turrets behind a beach. No other NATO ship reaches a base like that at low water. That is what the 2,400 are for, and on a coast with little sea you'd do better with tanks.
 
 <br clear="right">
 
 ![Dovecote up close](images/near-dovecote.webp)
 
-## What it is
+## Finding targets
 
-A large round house of blue windows stands on the deck, and in each window sits a drone. They fly up to 130 m, fall on one target, and return to their windows.
-
-The lead drone shows the nearest enemy building for twelve seconds.
+The drones fly further than the ship can see. Lead Drone lights up the nearest enemy building for 12 seconds, or you can keep a [Gull Drone](Gull-Drone) over the target. The enemy sees the light too and will know something is coming.
 
 ![Dovecote in battle](images/battle-dovecote.webp)
 
-## How to use it
+## What stops it
 
-- Lie far out in deep water.
-- Lead drone first, then the rest.
-- Take turrets and soldiers. Then the army can land.
-- Let somebody guard it. It has no other weapon.
+Lasers shoot the drones down. A [Flak Tower](Flak-Tower) gets one or two out of every flight, and a [Bristler](Bristler) rather more, so start with those or pick targets out of their reach. A [Static](Static) makes half of the drones miss.
 
-## What beats it and what it beats
-
-Soldiers, turrets, tanks. Small boats, submarines and anti-air beat it. A [Static](Static) or a [Flak Tower](Flak-Tower) at the target eats the drones.
-
-## At low and at high water
-
-In a deep channel it can attack at any water.
-
-## Good together with
-
-- [Coxswain](Coxswain) and [Moray](Moray) as guards.
-- [Drawbridge](Drawbridge), when the turrets are gone.
-- [Hacker](Hacker) at the flak.
+There's no other weapon on board and nothing it can do against a boat that has come within 18 m. Leave a couple of [Coxswains](Coxswain) with it for submarines and [Splinters](Splinter).
 
 ## Numbers
 

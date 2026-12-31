@@ -12,40 +12,23 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-It has not landed for weeks. Nobody needs it to.
+The Solar Ibis is a pair of eyes that never has to land. It circles wherever you send it, 46 m up, and sees 185 m over hills and cliffs. No other unit sees as far.
+
+The best use for that is artillery. A [Thunderhead](Thunderhead) shoots further than it can see, and a [Siege Mortar](Siege-Mortar) three times as far. With an Ibis above the front, both can use their whole range.
+
+Enemies on the ground below it take 12% more damage from everyone. That reaches 62 m from the plane, so to help in a fight it has to be over the fight. And a [Pharos](Pharos) within 110 m shoots 22% further and a little harder. Two planes count double, more than two don't.
 
 <br clear="right">
 
 ![Solar Ibis up close](images/near-solar-ibis.webp)
 
-## What it is
+## Losing it
 
-Two very long wings of dark blue glass and a thin body between them. It drinks sunlight and circles high above everything, at 46 m. It sees 185 m, further than anything else in the game.
+It has 360 health and no weapon. Rifles and light anti-air can't get that high, but a [Skyguard Battery](Skyguard-Battery) or a [Kestrel](Kestrel) brings it down in seconds. Keep it over your own side of the line and let the sight do the work. When jets turn up, call it back over a [Flak Tower](Flak-Tower).
 
-Its mirrors throw light down: enemies in it take more damage.
+You need an [Airship Mast](Airship-Mast), which comes late. If you're building one anyway, get an Ibis first and the [Iron Zeppelin](Iron-Zeppelin) after it.
 
 ![Solar Ibis in battle](images/battle-solar-ibis.webp)
-
-## How to use it
-
-- Send it over the place where the fight will be. It stays.
-- Leave one over your own coast as a watch.
-- Build a [Pharos](Pharos) below: it hits harder in this light.
-- Bring it away when fighters come.
-
-## What beats it and what it beats
-
-It has no weapon. It finds hidden units. Fighters and missiles against aircraft reach it, rifles do not.
-
-## At low and at high water
-
-Over the open sea it sees every ship long before it arrives.
-
-## Good together with
-
-- [Pharos](Pharos) and [Noonday](Noonday): all of them work with mirrors.
-- [Thunderhead](Thunderhead), which needs eyes.
-- [Bulwark](Bulwark), which finally knows what is behind the hill.
 
 ## Numbers
 

@@ -13,40 +13,23 @@
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-Two soldiers with guided missiles, and the reason why tanks do not travel alone.
+For 350 these two do about half as much damage to a tank as a [Halberd](Halberd) does, and they do it from 60 m. A [Bulwark](Bulwark) has to come eight metres closer before it can answer. Two or three teams at the top of a ramp will stop most early tank attacks.
 
 <br clear="right">
 
 ![Missile Team up close](images/near-missile-team.webp)
 
-## What it is
+## Using them
 
-One of them aims, the other carries what comes next. The tube on the shoulder weighs more than a rifle and looks like a telescope, and that is nearly true: it follows the target until the missile arrives.
+They can't fire while walking, so have them in place before the tanks arrive. A house is ideal, because from a window they reach 72 m. Quick Load halves the loading time for seven seconds. Use it with the first shot, while all the teams are still alive.
 
-They came to the army from the coast guard. The first missiles were made for ships. Then somebody tried one on a tank.
+The missile follows its target, unlike the rockets of the [Grenadiers](Grenadiers), which are cheaper and hit harder but fly straight and often miss something that's moving. You pay for that with a weapon that can be jammed. Half the missiles miss near a [Static](Static), and a [Flak Tower](Flak-Tower) shoots some of them down.
+
+Put [Riflemen](Riflemen) in front. A missile is wasted on a soldier, and any squad with rifles will beat a team that's caught alone. Tanks that get close enough simply drive over them.
+
+From the shore they do well against small ships and anything stranded on the sand. A [Lamplighter](Lamplighter) fires from further away than they can. Aircraft are out of the question, whatever the word "missile" may suggest.
 
 ![Missile Team in battle](images/battle-missile-team.webp)
-
-## How to use it
-
-- Put them behind [Riflemen](Riflemen) or into a house, never in front.
-- They reach 60 m. Most tanks reach less, so let the tank come.
-- Use the ability at the first shot, not at the last one: it halves the time to load.
-- Two or three teams at a ramp stop a whole column.
-
-## What beats it and what it beats
-
-Good against tanks, vehicles and ships. Bad against people: a missile for one soldier is a poor trade. A squad with rifles beats them quickly, and a tank that is already close drives over them. Laser and flak trucks shoot their missiles out of the air.
-
-## At low and at high water
-
-At high water they stand on the shore and shoot at ships. In the water they can only swim.
-
-## Good together with
-
-- [Riflemen](Riflemen) in front.
-- [Shield Bearer](Shield-Bearer) of Germany: behind the shields they load in peace.
-- [Sentinel Turret](Sentinel-Turret), which needs a friend against artillery.
 
 ## Numbers
 

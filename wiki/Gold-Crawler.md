@@ -14,39 +14,19 @@
 <tr><td><b>Needs</b></td><td><a href="Gold-Smelter">Gold Smelter</a></td></tr>
 </table>
 
-Slow, thick, with a drum full of teeth. It bites gold off the ground.
+The Soviet gold truck, though it looks more like a tank with a drum of teeth on the front. One comes free with every [Gold Smelter](Gold-Smelter). It finds the gold, brings 700 home at a time and goes back for more without any orders from you.
+
+Filling up takes about half a minute and unloading four seconds. Everything else is driving, at 7.2 m/s, so a smelter close to the gold makes more difference than anything you do with the truck. A second Crawler for 750 pays for itself soon enough if the field is large. On the small fields next to your start the gold runs thin, and two trucks only empty it sooner.
+
+NATO's [Gold Runner](Gold-Runner) is much quicker but carries less and has about half the health. Yours has tank armour, so rifles barely scratch it, and the machine gun on the roof deals with a stray squad or a drone.
+
+Against tanks or aircraft it can only turn round and drive home, which it does by itself as soon as it's hit. It won't get there on its own against anything fast. A [Mule](Mule) or two near the field usually puts raiders off. If you do lose a truck, send something to the wreck, because half of what it was carrying is still in there and the enemy can pick it up too.
 
 <br clear="right">
 
 ![Gold Crawler up close](images/near-gold-crawler.webp)
 
-## What it is
-
-A tank that became a miner. The drum in front tears the gold loose, the back carries 700. A small machine gun on the roof keeps curious people away.
-
-It drives by itself like the truck of the other side. It is slower and brings more each time.
-
 ![Gold Crawler in battle](images/battle-gold-crawler.webp)
-
-## How to use it
-
-- One comes with each [Gold Smelter](Gold-Smelter). A second one is worth its price.
-- The way is what costs time, so build close to the gold.
-- It holds out until help comes. Send help.
-
-## What beats it and what it beats
-
-Single soldiers. Tanks, missiles and aircraft are too much for it.
-
-## At low and at high water
-
-It leaves low ground before the sea comes, and it leaves early, because it knows its speed.
-
-## Good together with
-
-- [Gold Smelter](Gold-Smelter).
-- [Mule](Mule) as a guard.
-- [Pillbox](Pillbox) beside the field.
 
 ## Numbers
 

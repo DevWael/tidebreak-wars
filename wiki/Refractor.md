@@ -14,39 +14,23 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-One beam arrives, four are hit.
+When an enemy army arrives in a tight bunch, nothing else in the War Hangar punishes it as well. The beam hits one target, then splits and does half damage to up to three more within 14 m of it.
+
+It reaches 74 m, which beats a [Bulwark](Bulwark) by more than 20 metres and is enough to pick off a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret) without being hit back. Only a [Halberd](Halberd) with Lock Down on reaches a little further.
 
 <br clear="right">
 
 ![Refractor up close](images/near-refractor.webp)
 
-## What it is
+## Where to put it
 
-A great glass between two rings on the back of a truck. The light goes in as one and breaks at the target: up to three enemies beside it are hit as well.
+The Refractor has to stand still to fire, and with 620 health it won't survive much attention. Park it well behind your tanks and leave a couple of units next to it, because a pair of [Mules](Mule) coming round the side is the usual way to lose one. Shoot at somebody in the middle of the crowd. The beam finds more neighbours there than at the edge.
 
-It reaches 74 m, further than a [Halberd](Halberd) or a [Panther](Panther). The truck under it is an ordinary truck.
+A few things are poor targets. A [Mirror Tank](Mirror-Tank) throws most of the beam back at you, and against a single tank you're paying 1,300 for roughly the damage of a Halberd.
+
+It can't shoot upwards at all, so a group of Refractors without anti-air is easy prey for helicopters and airships. The computer used to lose them by the dozen that way.
 
 ![Refractor in battle](images/battle-refractor.webp)
-
-## How to use it
-
-- Far behind the tanks, always. It has to stand to shoot.
-- Aim at the middle of a group, not at the first one.
-- Two of them against a crowd do more than four tanks.
-
-## What beats it and what it beats
-
-Groups of tanks and vehicles. It is thin: fast vehicles that come around the side, and artillery, end it. A [Mirror Tank](Mirror-Tank) sends the light back.
-
-## At low and at high water
-
-It drowns. From a high shore it reaches ships in the bay.
-
-## Good together with
-
-- [Halberd](Halberd) and [Shield Bearer](Shield-Bearer), who hold the front.
-- [Lens Tower](Lens-Tower), its relative at home.
-- [Longshot](Longshot) beside it against soldiers.
 
 ## Numbers
 

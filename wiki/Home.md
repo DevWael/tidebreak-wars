@@ -2,7 +2,7 @@
 
 ![The sea comes in: a tank on the last wet sand, and the warship that takes over](images/home.webp)
 
-Tidebreak Wars is a strategy game about fighting over a coast while the tide goes in and out. You build a base, earn money and send tanks, ships and aircraft at the other side, against the computer or with friends.
+Tidebreak Wars is a strategy game about fighting over a coast while the tide goes in and out. You build a base, earn money and send tanks, ships and aircraft at the enemy. You can play against the computer or with friends.
 
 At low water the sea bed is dry and tanks can drive straight across it. A few minutes later the same ground is under three metres of water and belongs to the ships, so a good part of any match is spent working out what you can still do before the tide turns.
 
@@ -16,7 +16,7 @@ It is set in 2035, in a world where the Soviet Union never fell and is still fac
 | **[The sea](The-sea)** | How the tide works and what it does to your units |
 | **[Coasts](Coasts)** | The maps, seen from above at low and high water |
 | **[Ways to play](Ways-to-play)** | Skirmishes, survival, missions and playing with friends |
-| **[Tips](Tips)** | For when Easy has become easy |
+| **[Tips](Tips)** | What to learn once you can beat Easy |
 | **[Keys](Keys)** | Keyboard, mouse and controller controls |
 | **[Questions](Questions)** | The things people get stuck on |
 

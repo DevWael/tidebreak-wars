@@ -13,40 +13,27 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-A hypnotist from the variety theatre. Your best tank is his now.
+The Mesmer takes an enemy tank or ship and makes it yours. He stands still and stares at it for three seconds from up to 55 m away, and after that it obeys you for as long as he is alive and stays reasonably close.
+
+At 900 he only pays off with expensive victims. A [Panther](Panther), a [Longhorn](Longhorn) or a warship that has come near the beach is worth the trouble. A squad of [Riflemen](Riflemen) isn't, although he'll take one if there is nothing better. Left to himself he picks the most valuable unit in reach.
 
 <br clear="right">
 
 ![Mesmer up close](images/near-mesmer.webp)
 
-## What it is
+## Who won't listen
 
-Red coat, high collar, and a disc that turns. He looks at one crew for three seconds. Then they see that they were wrong about everything, and drive over to him.
-
-It works up to 55 m away, on soldiers, vehicles and ships. It lasts as long as he lives and stays near. Drones have no ears, buildings have no eyes, and jets are gone too soon.
+No aircraft and no buildings. Transports, base vehicles, the giants and most units that exist only once are safe from him, and so are China's [robots](Clay-Guard).
 
 ![Mesmer in battle](images/battle-mesmer.webp)
 
-## How to use it
+## Afterwards
 
-- Take the most expensive thing that you can see.
-- Use it at once, against its friends. You will not keep it for ever.
-- Hide him behind a hill or a house. The other side sees him all the time while he leads somebody.
-- After a loss he needs a moment before he can take the same unit again.
+Use the stolen tank straight away. Its owner sees where the Mesmer is the whole time, and two shots from a [Longshot](Longshot) end it. A tank that has just driven in among your enemy's artillery has done its job even if you lose it a minute later. You can walk him along behind it, but no further away than about 80 metres.
 
-## What beats it and what it beats
+If he's hit while staring he has to begin again, so start from behind a house or out of a wood, with a few squads of [Conscripts](Conscripts) in front. Once a unit goes free, nobody can take it for the next ten seconds.
 
-He is worth nothing against people who are cheap, against robots and turrets. A sniper ends it: when he is gone, the crew wakes up and is yours again.
-
-## At low and at high water
-
-He swims, and in the water nobody listens.
-
-## Good together with
-
-- [Conscripts](Conscripts) as a wall between him and the world.
-- [Magnet Crane](Magnet-Crane): one holds the tank, the other talks to it.
-- [Bristler](Bristler) near the shore, because helicopters do not listen either.
+A [Magnet Crane](Magnet-Crane) makes his work easier, since a tank that is held can't drive out of his reach.
 
 ## Numbers
 

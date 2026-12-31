@@ -14,39 +14,27 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-Two soldiers in walking armour, with a cannon on the shoulder.
+Exo Rangers are two soldiers in powered suits, each with a cannon on the shoulder. They have 700 health, which is a lot for people on foot, and tanks can't run them over.
+
+You buy them for the jump. They clear up to 36 m of cliff, wall or narrow water in one go, without you having to do anything: give a move order and they'll jump if it saves them enough of a walk. After a jump they need eight seconds before the next one.
 
 <br clear="right">
 
 ![Exo Ranger up close](images/near-exo-ranger.webp)
 
-## What it is
+## Where to send them
 
-Long legs of white metal, blue knees, and a person in the middle who only moves the fingers. The legs do the rest: they run, they jump over a cliff, and no tank can drive over them.
+Look for a vent or a corner of a base with a cliff behind it. The usual turret there faces the road. Two squads land, knock out a [Heat Plant](Heat-Plant) in about 13 seconds, and leave the way they came.
 
-The cannon throws explosive shells. That is good against people and light vehicles. Against thick armour it makes a dent.
+They're also good at clearing soldiers off a hill. At 54 m they outrange [Conscripts](Conscripts) and [Grenadiers](Grenadiers), so stop and shoot from there instead of walking in.
 
 ![Exo Ranger in battle](images/battle-exo-ranger.webp)
 
-## How to use it
+## What stops them
 
-- Jump over a cliff and be where the soldiers of the enemy are.
-- Go around the tanks, not through them.
-- Two or three units together clear a whole vent.
+Tanks do. The cannon fires explosive shells that lose half their damage against heavy armour. If a [Bulwark](Bulwark) shows up, jump back over the cliff, where it can't follow.
 
-## What beats it and what it beats
-
-Soldiers, vehicles and buildings. Tanks beat them, and so does lightning, because the suit is a very good wire.
-
-## At low and at high water
-
-They jump over narrow water, up to 36 m. In wide water they swim, slowly.
-
-## Good together with
-
-- [Longhorn](Longhorn) for the tanks.
-- [Gull Drone](Gull-Drone), to see the landing place.
-- [Ghost Bomber](Ghost-Bomber), which takes the turret away first.
+Flames are worse than anything else for them. A [Stoker](Stoker) has to get within 24 m, though, so you'll see him coming.
 
 ## Numbers
 

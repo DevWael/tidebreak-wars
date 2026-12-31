@@ -13,40 +13,23 @@
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-Two soldiers with jet packs, for whom a cliff is a step.
+Sky Troopers need only the [Barracks](Barracks), and against tanks they do twice the damage of a [Missile Team](Missile-Team). They have to come much closer for it, 42 m, and that's where the jet packs help. They jump up to 42 m over a cliff, a building or a strip of water.
+
+You don't order the jump. Send them somewhere, and they'll do it on their own when it saves enough walking. After landing they need eight seconds before the next one.
 
 <br clear="right">
 
 ![Sky Trooper up close](images/near-sky-trooper.webp)
 
-## What it is
+## Early raids
 
-Small wings, two blue tanks on the back, and a short gun that shoots light. They jump up to 42 m far, and what lies between does not matter: a cliff, a wall, a river, the kitchen of the enemy.
+A lonely extractor is the best target you'll find in the first minutes. Three squads burn down a [Brine Extractor](Brine-Extractor) in about ten seconds, and few people have a turret there yet. Leave by the shortest way over a cliff, because whatever comes to help will have to drive around it.
 
-They are ready early, from the [Barracks](Barracks) alone. The training is short. The first part is a jump, the second part is a landing, and most people do both.
+Later on, use them against tanks that stand below a rock or are busy with your own. Two to four squads is what the computer usually takes along, and it builds them in practically every NATO army.
+
+Keep them away from rifles, which hurt them as much as any other soldier. During a jump only anti-air weapons can hit them. A [Skyguard Battery](Skyguard-Battery) near the landing spot is a good reason to choose another.
 
 ![Sky Trooper in battle](images/battle-sky-trooper.webp)
-
-## How to use it
-
-- Just send them. They jump by themselves where the way round is long.
-- Go for lonely extractors and refineries early in the match.
-- Jump onto a rock above a road and shoot down.
-- Jump home again before the answer arrives.
-
-## What beats it and what it beats
-
-Their guns melt armour, so vehicles and tanks have a problem. Rifles have none with them, and while they are in the air, anti-air shoots at them.
-
-## At low and at high water
-
-Narrow water is only another jump. Wide water they have to swim.
-
-## Good together with
-
-- [Skiff Lancer](Skiff-Lancer): both come from where nobody expects anybody.
-- [Engineers](Engineers) in a [Haversack](Haversack), for the building that they shot.
-- [Radar Uplink](Radar-Uplink), so you know where there is no turret.
 
 ## Numbers
 

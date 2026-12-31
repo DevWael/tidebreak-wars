@@ -13,38 +13,23 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-A light jet that takes both: aircraft and tanks.
+France's own jet fights both aircraft and tanks. It carries five missiles for either job and it loads again in 12 seconds.
+
+For 1,350 you give up some reach compared with a [Kestrel](Kestrel) (62 m instead of 75 m) and a little health. If you only have one [Airfield](Airfield) with its three places, being able to switch from jets to tanks is worth more than that. With two airfields, I'd mix them.
+
+Against tanks, all five missiles take off about 700 health. Two Swallows kill a damaged [Bulwark](Bulwark) in one pass, three a fresh one. Don't send them at soldiers, where a missile does a quarter of its damage.
 
 <br clear="right">
 
 ![Swallow up close](images/near-swallow.webp)
 
-## What it is
+## Decoys
 
-Thin wings like a bow, a red throat, small tails. It turns more quickly than others and carries decoys: one missile every 5 seconds flies into nothing.
+Every 5 seconds one missile that would have hit it goes astray. A single fighter wastes its first shot that way and usually loses. Two fighters together get through.
+
+Decoys do nothing against shells. A [Flak Tower](Flak-Tower) or a [Bristler](Bristler) shoots it down like any other jet, and both reach much further than its missiles. Look where the flak is before you go after tanks beside it, and use Afterburner to leave.
 
 ![Swallow in battle](images/battle-swallow.webp)
-
-## How to use it
-
-- One kind of jet for everything, so you need only one [Airfield](Airfield).
-- Shoot down a drone on the way to a tank.
-- Come from the side and leave to the other.
-- Do not fly over ships with flak.
-
-## What beats it and what it beats
-
-Aircraft, tanks, vehicles. Two fighters at once are more than its decoys can take, and the many barrels of a [Bristler](Bristler) do not care about decoys.
-
-## At low and at high water
-
-It flies at every water.
-
-## Good together with
-
-- [Cuirassier](Cuirassier) and [Blade Dancer](Blade-Dancer) below it.
-- [Ricochet](Ricochet) at sea.
-- [Skyguard Battery](Skyguard-Battery) at home.
 
 ## Numbers
 

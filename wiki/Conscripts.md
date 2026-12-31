@@ -13,40 +13,27 @@
 <tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-Four soldiers for the price of a good dinner.
+Four soldiers with old rifles for 150. It's the cheapest thing in the game that can fight, and it takes six seconds to train, so there's no excuse for not having some.
+
+Squad against squad they lose to [Riflemen](Riflemen), who cost 200. For the same money they come out about even, and you have more bodies to spread around. That matters most in the first minutes, when each squad can walk to a different vent or oil rig.
 
 <br clear="right">
 
 ![Conscripts up close](images/near-conscripts.webp)
 
-## What it is
+## What to do with them
 
-Long coats, old rifles, very new helmets. Conscripts are the cheapest unit of the [Soviet Union](Soviet-Union), and there are four of them where the other side sends three.
+Put a few squads in front of your [Bulwarks](Bulwark). They shoot the rocket soldiers the tanks can't deal with, and rockets fired at a squad for 150 aren't being fired at a tank.
 
-Nobody asked them, that is what the word means. They dig quickly, complain quietly and share everything, also the blame.
+A squad in a house takes a quarter of the damage and shoots a fifth further, which is a cheap way to hold a crossing. Where there's no house, Dig In halves the damage as long as they stay put. Neither helps against a [Stoker](Stoker), whose flames get in everywhere.
+
+Rifles also reach drones, so a squad beside your artillery will bring down a [Gull Drone](Gull-Drone) that has come to look.
 
 ![Conscripts in battle](images/battle-conscripts.webp)
 
-## How to use it
+## When to stop
 
-- Come with many. One squad is a scout, five squads are a problem.
-- Let them go first and find out what is there. [Bulwarks](Bulwark) follow.
-- Dig in at a vent and let the enemy walk.
-- Put them into houses when tanks are near.
-
-## What beats it and what it beats
-
-They win by number against soldiers and light vehicles. Everything that hits many at once is bad for them: fire, large shells, lightning that jumps. Tanks drive over them.
-
-## At low and at high water
-
-They swim, slowly, and cannot shoot meanwhile. At low water they run straight across, and that is where a good commander sends them.
-
-## Good together with
-
-- [Grenadiers](Grenadiers) for the tanks.
-- [Thunder Drummer](Thunder-Drummer) of China, who makes the whole crowd faster.
-- [Fire Gate](Fire-Gate) behind them at a ramp.
+Later on, tanks drive over them and artillery catches whole groups. Don't answer that with more Conscripts. A few squads per army are plenty by then, and the money is better spent on [Grenadiers](Grenadiers) or armour. If you play China, a [Thunder Drummer](Thunder-Drummer) makes a large crowd of them walk and shoot a quarter faster.
 
 ## Numbers
 

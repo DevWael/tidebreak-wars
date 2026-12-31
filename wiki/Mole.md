@@ -14,39 +14,23 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Two soldiers with drills. The ground shakes, and then they are in your base.
+Moles dig. Give them a plain move order to somewhere at least 25 m off, and they go under and come up there, as much as 420 m away in a straight line. Turrets, walls and armies on the way can't touch them. An attack-move makes them walk, so don't use one until they're out.
 
 <br clear="right">
 
 ![Mole up close](images/near-mole.webp)
 
-## What it is
+## Picking the exit
 
-Mining lamps, thick gloves, a drill as long as an arm. They can dig 420 m in one go, and they come out where the map says, more or less.
+Aim for open ground right next to a power plant or refinery, behind the turrets. A single pair needs about half a minute to bring down a power plant and three pairs around ten seconds, which is roughly how long you'll have. It helps a lot if your tanks are making noise at the front.
 
-Where they come up the ground shakes for three seconds. Then there is a hole, and a charge at the nearest wall.
+The ground shakes for three seconds before they surface, and they need another second and a half to climb out. Anyone who's paying attention can have a squad waiting. They fight badly against tanks and get run over like other soldiers.
+
+At 4 m/s the full distance takes nearly two minutes. They only dig where the ground will stay dry until they've passed, so with the tide coming in they'll surface early or walk.
+
+When the job's done, order a move back home and they'll dig again after a few seconds. Even so, plan on losing most of them. In matches between computers Moles destroyed only 41 for every 100 spent, so save them for buildings that hurt, such as the power plant behind a row of Sentinel Turrets.
 
 ![Mole in battle](images/battle-mole.webp)
-
-## How to use it
-
-- Choose a building behind the turrets: a power plant, a refinery.
-- Come with two or three units, at the moment when your tanks attack the front.
-- Go home the same way.
-
-## What beats it and what it beats
-
-Buildings and people. Turrets at the right place wait for them, and a tank does not mind small charges.
-
-## At low and at high water
-
-They cannot dig under water. At high water the way is longer than you think.
-
-## Good together with
-
-- [Turtle](Turtle) at the front door, Moles at the back.
-- [Tunnel Gun](Tunnel-Gun), which moves other soldiers in the same way.
-- [Night Crane](Night-Crane), another guest whom nobody expects.
 
 ## Numbers
 

@@ -1,28 +1,17 @@
-Slow, huge, and nobody can pretend not to have seen it.
+An Iron Zeppelin over a base without anti-air will take the whole base apart, one building after another. It carries {zeppelin.health} health and drops three heavy bombs every six seconds on whatever is underneath. It also costs {zeppelin.cost} and moves at walking pace for an aircraft, so the attack is decided by what you do before it sets off.
 
-## What it is
+## Clearing the way
 
-Sixty years of red cloth, iron ribs, four small engines and a house below. The whole Soviet Union has sewn on it. It flies {zeppelin.speed}, about as fast as a tank drives.
+Two [[Skyguard Battery|Skyguards]] and a couple of fighters are too much for it. Knock out the turrets on one side with [[Thunderhead|Thunderheads]], or have a [[Codebreaker]] switch one off as it arrives. Then come in from that side. A Skyguard reaches 95 metres and your bombs only {zeppelin.range}, and Full Steam covers most of that gap in six seconds. Don't use it earlier.
 
-Under it everything breaks: it drops bombs by itself on whatever is below. When it falls, it burns what is under it, so even that is an attack.
+Fighters are worse than turrets because they follow. Fly [[Comet|Comets]] alongside.
 
-## How to use it
+## Over the target
 
-- Break the anti-air first. Really first.
-- Come from the side with the fewest turrets.
-- The ability doubles its speed for six seconds. Keep it for the last part.
-- Repair it at the [[Airship Mast]] and come again.
+Once it's there it looks after itself. It flies to anything worth bombing within 75 metres of where you sent it and starts with what can shoot at it. Tell it to hold ground if you want it to stay exactly where it is.
 
-## What beats it and what it beats
+When it's shot down it crashes on whatever is below and the ground burns for a few seconds. That hurts your own side as much as the enemy, so keep your soldiers out from underneath, at home too.
 
-Buildings and soldiers. Fighters and anti-air have a lot of time to shoot at it.
+Tanks can't shoot back at all. In early tests on the big coasts, about a third of all losses were to Zeppelins, [[Hammerhead|Hammerheads]] and [[Storm Glider|Storm Gliders]], mostly armies that had marched off without anything that fires upwards. The computer builds more anti-air now when it has seen one.
 
-## At low and at high water
-
-High water keeps the tanks of the other side at home. The Zeppelin does not notice.
-
-## Good together with
-
-- [[Comet]] against fighters.
-- [[Codebreaker]] and [[Thunderhead]] against flak.
-- [[Static]] for the first part of the way.
+Send a damaged one back to the [[Airship Mast]] for free repairs. It doesn't need a landing place there.

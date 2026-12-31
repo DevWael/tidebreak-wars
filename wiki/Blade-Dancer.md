@@ -14,40 +14,31 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-A fencer with a blade of light. Do not let her come near.
+A soldier with a sword who hunts tanks sounds like a joke until you see the numbers. The Blade Dancer does over 230 damage a second to a tank, about four times what a [Halberd](Halberd) manages, and a [Bulwark](Bulwark) is dead in some eight seconds. She costs 500.
+
+She has to be within 5 m to do it.
 
 <br clear="right">
 
 ![Blade Dancer up close](images/near-blade-dancer.webp)
 
-## What it is
+## Getting there
 
-White armour, a mask, a plume, a cape. Bringing a sword to a tank battle was a joke at the academy, until the first tank came home in two halves.
+Lunge carries her about 35 m in two and a half seconds, and for that time she takes only a quarter of the damage. Tanks shoot from more than 50 m, so using it at the start leaves her standing in the open. Walk her up behind a house or a ridge, wait until the enemy drives past, then lunge.
 
-She has to be close, only a few steps. So she runs, and she is the fastest on foot. With the ability she dashes forward, and for a moment bullets hardly touch her.
+She'll be ready again nine seconds later, which is often in time for the next tank or for the way out.
+
+Tank guns do very little to her. Tracks do: she can be run over like any ordinary soldier, so strike from the side or from behind.
 
 ![Blade Dancer in battle](images/battle-blade-dancer.webp)
 
-## How to use it
+## What to send her at
 
-- Wait behind a hill, a house, a wood. Then go.
-- Use the ability for the last part of the way, not for the first.
-- Pick single tanks, artillery and trucks.
-- Two at once are much better than one after the other.
+- Artillery and anything parked. It can't get away.
+- Single tanks, or the last one in a column.
+- Buildings, if nobody's guarding them. She cuts through a [Heat Plant](Heat-Plant) in about ten seconds.
 
-## What beats it and what it beats
-
-She cuts tanks and vehicles open. Fire does not care about swords, turrets have time while she runs, and many rifles together are too much.
-
-## At low and at high water
-
-She swims, and the blade is out. Dry ground with corners is her place.
-
-## Good together with
-
-- [Gun Truck](Gun-Truck): it opens the door from far, she walks in.
-- [Swallow](Swallow), against what hangs in the air.
-- [Riflemen](Riflemen), who shoot at people while she looks for tanks.
+Groups of [Conscripts](Conscripts) shoot her down before she arrives, and a [Stoker](Stoker) or [Fire Gate](Fire-Gate) is worse still. Turrets have plenty of time on open ground. Send two at once and at least one tends to get through.
 
 ## Numbers
 

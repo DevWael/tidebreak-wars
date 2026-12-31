@@ -14,40 +14,23 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-Four long legs. The sea reaches to its knees.
+The Strider goes nearly everywhere. It walks through the sea at any tide and climbs cliffs up to 48 m across, so it can turn up on the side of a base where there's no road and probably no turret.
+
+Climbing is slow. It can't shoot on the way up and everybody can shoot at it, so do it where nobody is watching.
 
 <br clear="right">
 
 ![Strider up close](images/near-strider.webp)
 
-## What it is
+## What to shoot at
 
-A small cabin high above the ground, two guns under it, and legs with blue lights. It walks up a cliff, over a wall and through the sea, and always looks as if it were looking for something it had dropped.
+Soldiers above all: the two autocannons do twice as much damage to people as to tanks. They're good against light vehicles too, and a Strider wins against a [Mule](Mule). Drones and low helicopters are within reach of the guns as well, a [Hammerhead](Hammerhead) or a [Boar](Boar) for instance, but not the transports, which fly higher.
 
-The guns fire explosive shells and can also shoot at drones.
+[Missile Teams](Missile-Team) shoot ten metres further than it does. Walk straight at them if there are only one or two, because a team lasts about three seconds once you're in range. Leave a [Halberd](Halberd) or a [Bulwark](Bulwark) alone. The Strider counts as a light vehicle and tank guns go through it fast.
+
+A cliff above a vent is a good place for one. Enemy tanks have to drive all the way round to get at it.
 
 ![Strider in battle](images/battle-strider.webp)
-
-## How to use it
-
-- Come from a side that has no road.
-- Stand on a cliff and shoot down.
-- Hunt soldiers and light vehicles. Leave tanks to others.
-- Walk through the sea at high water, when all guards look at ships.
-
-## What beats it and what it beats
-
-Soldiers, vehicles, drones. Heavy tanks and soldiers with missiles beat it: a tall thing is easy to see.
-
-## At low and at high water
-
-It walks at every water. In the sea it stands on the ground, it does not swim.
-
-## Good together with
-
-- [Skiff Lancer](Skiff-Lancer) and [Longlight](Longlight), who also do not wait for the tide.
-- [Sky Trooper](Sky-Trooper) on the same cliff.
-- [Halberd](Halberd) at low water.
 
 ## Numbers
 

@@ -14,27 +14,19 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-It switches you off.
+A Pulse Array switches things off. Every seven seconds it sends a pulse out to 70 m, and any vehicle, ship or building near the hit does nothing for four seconds.
+
+It barely scratches a tank, so it's only worth 900 next to turrets that can use the pause. Put it behind two [Sentinels](Sentinel-Turret) on the road your enemy likes best. A second array covering the same spot adds little: once something has been switched off, it can't be again for eight seconds.
+
+Drones and low helicopters drop out of the sky while they're switched off, which makes it a surprisingly good guard against a [Humpback](Humpback). Jets fly too high for it.
+
+Soldiers don't notice it at all. Have some [Riflemen](Riflemen) nearby.
 
 <br clear="right">
 
 ![Pulse Array up close](images/near-pulse-array.webp)
 
-## What it is
-
-Six corners of blue metal, one in the other. The pulse goes out, and vehicles, ships, drones and buildings do nothing for four seconds. It hurts very little.
-
 ![Pulse Array in battle](images/battle-pulse-array.webp)
-
-## How to use it
-
-- Build guns beside it. Alone it only annoys.
-- Where tanks come in one group.
-- Four seconds are enough for two [Sentinels](Sentinel-Turret).
-
-## What beats it and what it beats
-
-Everything with a cable in it. Soldiers walk past and are surprised.
 
 ## Numbers
 

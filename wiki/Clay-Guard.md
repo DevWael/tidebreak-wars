@@ -14,39 +14,21 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Three warriors of fired clay. They do not blink.
+Three walking clay statues with crossbows, sold as one vehicle for 1,100. They walk slightly faster than soldiers, shoot 52 m and are good against both people and light vehicles. Use them as the front rank of a Chinese army, with [Conscripts](Conscripts) behind.
+
+Tanks can't drive over them, which is the usual way a [Halberd](Halberd) deals with people. A [Mesmer](Mesmer) can't take them over and a [Magnet Crane](Magnet-Crane) can't pull them.
+
+Their armour counts as light, though, so rockets hurt them as much as they'd hurt a truck. Artillery is worse still because one shell reaches all three. Spread several groups out when you're holding a road, and don't leave them facing heavy tanks alone. Those are what [Grenadiers](Grenadiers) are for.
+
+They can swim, slowly and without shooting. Although they walk, they don't fit into houses, and repairs happen at the [Foundry](Foundry) and not the [Drill Hall](Drill-Hall).
+
+Computers get back only about half their price in kills. Two or three groups ahead of a big push are plenty.
 
 <br clear="right">
 
 ![Clay Guard up close](images/near-clay-guard.webp)
 
-## What it is
-
-Each of them has another face. They stood under the ground for a long time, and somebody thought that this was a waste. Now there is a motor in the chest and a crossbow in the hands.
-
-They have no crew, so nobody can talk them over. No tank drives over them.
-
 ![Clay Guard in battle](images/battle-clay-guard.webp)
-
-## How to use it
-
-- Put them in front. They take more than they look.
-- Use them where the enemy has a [Mesmer](Mesmer) or a [Magnet Crane](Magnet-Crane).
-- Let them hold a road while others go around.
-
-## What beats it and what it beats
-
-Vehicles and soldiers. Large shells hit all three at once, and that is their weak point. Clay breaks.
-
-## At low and at high water
-
-They swim slowly and cannot shoot in deep water. Better to wait on the shore. They can wait.
-
-## Good together with
-
-- [Thunder Drummer](Thunder-Drummer).
-- [Carrier Hunter](Carrier-Hunter) behind them.
-- [Conscripts](Conscripts), who are happy that somebody else is in front.
 
 ## Numbers
 

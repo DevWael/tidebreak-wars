@@ -14,39 +14,23 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-One long ship. Break it, and there are three.
+You have to sink the Ninelink twice. When its 1,500 health is gone, the long hull comes apart into three smaller ships of 560 health each, and all three keep fighting. Together they're nearly as strong as the ship was.
+
+That makes it the one to put at the front of a Chinese fleet. It shoots 68 m, a quarter further at high water, and it's good against smaller ships as well as vehicles and soldiers on the shore. [Morays](Moray) and [Lamplighters](Lamplighter) are what usually sinks it.
 
 <br clear="right">
 
 ![Ninelink up close](images/near-ninelink.webp)
 
-## What it is
+## After it breaks
 
-A dragon head, two parts of a body with small roofs, blue scales. It is the longest ship of the war, and it is joined with bolts. When it breaks, every part starts its own engine and goes on.
+The links are faster than the whole ship was. Bring them back to the [Dry Dock](Dry-Dock) once the fight is decided, since each is repaired there for nothing. They never join up again, but three free gunboats are handy for guarding a harbour.
 
-So you have to win twice.
+Artillery and bombs are the way to deal with them if you're on the other side, because the pieces come up right next to each other and one blast can catch all three.
+
+It can't shoot at aircraft. Without a [Bristler](Bristler) alongside, a single flight of bombers may do both halves of the job.
 
 ![Ninelink in battle](images/battle-ninelink.webp)
-
-## How to use it
-
-- In front. It is made to be hit.
-- Bring the hurt parts home. They are ships, too.
-- Shoot with all of it at one target: the side is longer than the bow.
-
-## What beats it and what it beats
-
-Vehicles, soldiers, ships. Weapons that hit many at once, bombs and artillery, break the three as quickly as the one.
-
-## At low and at high water
-
-It stops when the water is gone. It is long, so begin to turn early.
-
-## Good together with
-
-- [Bristler](Bristler) against bombers.
-- [Carrier Hunter](Carrier-Hunter) on the shore.
-- [Splinter](Splinter) around it.
 
 ## Numbers
 

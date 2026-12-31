@@ -13,39 +13,21 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-Seven small jets that fly as one long dragon.
+Seven small jets fly in a row as one long dragon, and all seven shoot at once. It can keep that up for about four seconds. Then it's out of ammunition and has to go home for 14 seconds.
+
+It's best against soldiers and light vehicles, and good against drones and helicopters too. Tanks take half as much. Send it at rocket squads just before your own tanks arrive, or at artillery that has been left alone.
+
+Every jet lost makes the dragon shorter and takes a seventh of its fire with it. Pull it out when two or three are gone, since a stub of a dragon still occupies a whole place at the [Airship Mast](Airship-Mast) and landing there repairs it for free.
+
+Most of them are lost to a [Skyguard Battery](Skyguard-Battery). Even a single one has the time to shoot most of the dragon down if you circle over it. [Kestrels](Kestrel) are faster, so you won't outrun them either. Afterburner helps for five seconds, and the pilots use it by themselves.
+
+One is useful, and with two you can keep one in the air while the other reloads. After that, spend the money on [Comets](Comet), which are much better against other jets.
 
 <br clear="right">
 
 ![Dragon Kite up close](images/near-dragon-kite.webp)
 
-## What it is
-
-Red and gold, a head with horns, six parts of a body. They were built for a festival. They turn as one, dive as one and come up as one, and each has two guns.
-
-Each one that falls makes the dragon shorter.
-
 ![Dragon Kite in battle](images/battle-dragon-kite.webp)
-
-## How to use it
-
-- Attack soldiers, vehicles and drones. It passes over them once, and seven shoot.
-- Fly home before the tail is gone. A short dragon is a small jet.
-- The ability is for leaving.
-
-## What beats it and what it beats
-
-Soldiers, vehicles, aircraft. Flak and everything that hits many at once shortens it quickly.
-
-## At low and at high water
-
-It flies at any water. Over low ground, where nothing hides, it is at its best.
-
-## Good together with
-
-- [Conscripts](Conscripts) with [Thunder Drummer](Thunder-Drummer) below. There is a lot of music in this army.
-- [Static](Static) against missiles.
-- [Firework Battery](Firework-Battery) at home.
 
 ## Numbers
 

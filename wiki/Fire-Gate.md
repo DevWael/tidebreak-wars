@@ -13,27 +13,17 @@
 <tr><td><b>Needs</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-A gate with two ovens. It is not meant for passing through.
+For 600 you get flames that kill a squad of [Riflemen](Riflemen) in about three seconds. The flames reach only 26 m, so everything depends on where you put it. A ramp, a gap between rocks or the space just behind a corner is right, because soldiers have to come close there before they can see it.
+
+On open ground a [Missile Team](Missile-Team) simply shoots it from 60 m. Tanks do the same, and even up close the fire does little to them. In test matches between computers, which build it in about seven matches out of ten, it destroyed only a fifth of its price.
+
+It needs no power and pairs well with a [Pillbox](Pillbox), which has the opposite problem with soldiers.
 
 <br clear="right">
 
 ![Fire Gate up close](images/near-fire-gate.webp)
 
-## What it is
-
-Cheap and short: flames up to 26 m. For soldiers it is the end of the way.
-
 ![Fire Gate in battle](images/battle-fire-gate.webp)
-
-## How to use it
-
-- On a ramp, in a street, between two rocks.
-- Behind a corner, so nobody shoots at it from far away.
-- Two beside each other close a road.
-
-## What beats it and what it beats
-
-Soldiers. Tanks and artillery shoot at it from where it is only warm.
 
 ## Numbers
 

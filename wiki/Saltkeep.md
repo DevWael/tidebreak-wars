@@ -14,40 +14,25 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-A castle that floats. At low water it sits down and is really one.
+Every other warship has to be out of the shallows before the sea leaves. A Saltkeep is meant to stay. When the water drains away it settles on the ground, takes half damage from everything and reloads in 60% of the time.
 
 <br clear="right">
 
 ![Saltkeep up close](images/near-saltkeep.webp)
 
-## What it is
+## Where to park it
 
-Stone walls, towers, a gate with bars, a gun on the roof, and rock salt that glows between the stones. Builders and sailors argued about it for years. Both were right.
+Pick a spot on low ground within 78 m of what you want to destroy. It has to be low enough to be dry at low water, or the ship just keeps floating at normal strength. Its guns outrange a [Pillbox](Pillbox) and a [Storm Coil](Storm-Coil), and they're good against buildings. A [Siege Mortar](Siege-Mortar) reaches far beyond it.
 
-Where the water leaves it, it stands on the ground: it takes half the damage and shoots much faster.
+Set off as soon as the tide allows. At 4.4 m/s it is the slowest ship in the game, and arriving after the water has gone isn't possible.
+
+Until the sea returns it can't move, so think about what will come for it. Its guns can't shoot at aircraft, and an [Iron Zeppelin](Iron-Zeppelin) overhead has all the time in the world. Bring a [Markhor](Markhor) down onto the sand once it's dry, and take it home before the water is back. Halved damage or not, [Thunderheads](Thunderhead) are the other thing to watch for.
 
 ![Saltkeep in battle](images/battle-saltkeep.webp)
 
-## How to use it
+## Afloat
 
-- Bring it to the low ground in front of the enemy base while the water is high.
-- Wait. When the sea is gone, there is a fort.
-- Leave with the next water, or stay.
-- Give it anti-air.
-
-## What beats it and what it beats
-
-Soldiers, turrets, buildings. Bombers, submarines and artillery beat it. It is the slowest of all ships.
-
-## At low and at high water
-
-This is the ship that loves low water. Nobody else does.
-
-## Good together with
-
-- [Markhor](Markhor) beside it on the sand.
-- [Indus](Indus), which arrives at the same time.
-- [Crystal Spire](Crystal-Spire) and a base behind it.
+It's a slow ship with 3,200 health that costs 2,700. On maps where the fighting is in deep water, two [Lamplighters](Lamplighter) are worth more: they can hit aircraft and hear submarines.
 
 ## Numbers
 

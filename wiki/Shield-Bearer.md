@@ -13,40 +13,27 @@
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-Two soldiers with shields as tall as a door. Walk behind them.
+Shield Bearers are two soldiers with shields as tall as they are, and a squad costs 440. You put them at the front, and everyone up to 13 m behind them takes 65% less damage from shots that come from ahead. That works for tanks as well as for people.
+
+They turn the shield towards the nearest enemy by themselves. Your job is to keep them in front, because they walk slower than [Riflemen](Riflemen) and get left behind the moment you send everybody off together. Give them the order first.
 
 <br clear="right">
 
 ![Shield Bearer up close](images/near-shield-bearer.webp)
 
-## What it is
+## What it stops
 
-The shield is of steel, painted in spots, with a small window that nobody can see through any more. Behind it stands somebody with a short gun and a lot of patience.
+Bullets, shells, beams and guided missiles are weakened. Rocket grenades, flames, bombs, lightning and artillery aren't, and neither is anything from the side. Against [Conscripts](Conscripts) and [Bulwarks](Bulwark) they're excellent. If the other side brings [Grenadiers](Grenadiers), [Stokers](Stoker) or a [Storm Coil](Storm-Coil), you've paid for two men with short guns.
 
-What comes from the front hits the shield. Friends within a few steps behind take 65% less. No tank can drive over them.
+Two shields don't add up, so a squad or two per group is plenty. The computer once bought six at a time in test matches and won noticeably less with them.
 
 ![Shield Bearer in battle](images/battle-shield-bearer.webp)
 
-## How to use it
+## Who goes behind
 
-- Always in front, always facing the enemy.
-- Put [missile teams](Missile-Team) behind them and walk slowly forward.
-- One or two units are enough for a group.
-- Watch the sides. The shield is only in front.
+[Missile Teams](Missile-Team) gain the most. They have 250 health and die to anything, and behind a shield they live long enough to fire several times.
 
-## What beats it and what it beats
-
-They hold against rifles, missiles and guns. What comes from above does not see the shield: bombs, artillery. Fire and lightning go around it.
-
-## At low and at high water
-
-They swim badly, for reasons that one can see.
-
-## Good together with
-
-- [Missile Team](Missile-Team) and [Riflemen](Riflemen) behind them.
-- [Workshop Walker](Workshop-Walker), which repairs what drives beside them.
-- [Lightkeeper](Lightkeeper), against what comes from above.
+The riot gun only reaches 32 m, but it's good against soldiers who come close. Tanks can't drive over Shield Bearers. In the water the shield is down and they can't shoot either.
 
 ## Numbers
 

@@ -14,28 +14,19 @@
 <tr><td><b>Needs</b></td><td><a href="Fusion-Plant">Fusion Plant</a></td></tr>
 </table>
 
-Two short guns with blue light. The usual answer to a tank.
+NATO's basic turret against tanks, vehicles and ships. You start with one, and further ones need only a [Fusion Plant](Fusion-Plant) and 720. It reaches 70 m, so a [Bulwark](Bulwark) drives through 18 m of fire before it can answer.
+
+One shot every two seconds is plenty against a tank and too slow against a crowd. Four or five squads of [Grenadiers](Grenadiers) will get through, so have [Riflemen](Riflemen) next to it.
+
+In test matches between computers, Sentinels destroyed more than they cost. [Lens Towers](Lens-Tower) managed about half of their price. Unless you mean to build several of those together, this is the better buy.
+
+[Thunderheads](Thunderhead) are what usually kills it, from 115 m away. Another turret won't help with that. Send something fast.
 
 <br clear="right">
 
 ![Sentinel Turret up close](images/near-sentinel-turret.webp)
 
-## What it is
-
-A white dome turns, two guns look out. It reaches 70 m and shoots at tanks, vehicles and ships. It needs power.
-
 ![Sentinel Turret in battle](images/battle-sentinel-turret.webp)
-
-## How to use it
-
-- At the ramp where they come up, a little behind it.
-- Two that can help each other are worth three that cannot.
-- Put [Riflemen](Riflemen) beside it.
-- Look at the power. A dark turret is a stone.
-
-## What beats it and what it beats
-
-Tanks, vehicles, ships. Groups of soldiers and artillery beat it, and everything that takes the power away.
 
 ## Numbers
 

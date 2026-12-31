@@ -14,40 +14,19 @@
 <tr><td><b>Made in</b></td><td><a href="Naval-Yard">Naval Yard</a></td></tr>
 </table>
 
-A small boat with an orange belt. Submarines do not like it.
+The cheapest cure for submarines is this little boat with the orange collar. It costs 500, needs nothing but a [Naval Yard](Naval-Yard), and its rocket charges do double damage to anything that dives.
+
+Two are enough to start with if you've seen a [Dry Dock](Dry-Dock) go up. Let them sail in front of your big ships. They hear a [Pike](Pike) at 50 m and fire at 54, and three of them cost less than a pair of Pikes. A Coxswain survives one Pike salvo by a hair. The torpedoes of a [Moray](Moray) sink it outright, and since a Moray is quieter you'll need Sonar Ping to find it in time.
+
+The gun at the front looks after everything small: soldiers on the beach, scout drones, and [Splinters](Splinter) if you can get near them. A Splinter fires from 74 m and is just as fast, so catch it while it's busy with somebody else.
+
+Don't build a whole fleet of these. The gun reaches 50 m, almost no base is that close to the water, and anything with a proper cannon outranges them.
 
 <br clear="right">
 
 ![Coxswain up close](images/near-coxswain.webp)
 
-## What it is
-
-White, sturdy, a ring of orange rubber, a boat hook at the back. It was a rescue boat, and the crew still counts how many they brought home.
-
-It hears submarines up to 50 m away and throws charges at them. A quick gun looks after small boats, soldiers and drones.
-
 ![Coxswain in battle](images/battle-coxswain.webp)
-
-## How to use it
-
-- Build two first of all when the other side has a dock.
-- Let them sail in front of the large ships.
-- Hunt [Splinters](Splinter).
-- With the ability they find what hides.
-
-## What beats it and what it beats
-
-Submarines, small boats, soldiers, drones. A large gun beats it with two shots.
-
-## At low and at high water
-
-It stops when the water is gone. It is small, so there is always a channel for it.
-
-## Good together with
-
-- [Lamplighter](Lamplighter) and [Dovecote](Dovecote).
-- [Skiff Lancer](Skiff-Lancer) on the same shore.
-- [Drawbridge](Drawbridge) on the way to a beach.
 
 ## Numbers
 

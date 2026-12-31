@@ -12,39 +12,27 @@
 <tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-The repair crew of the Soviet Union, with leather aprons and a lamp on a stick.
+Sappers are the Soviet engineers. They repair vehicles, ships and buildings for nothing, capture enemy buildings, and lay and clear mines. If you own a tank army and no Sappers, you're sending damaged tanks all the way home to the [Foundry](Foundry) for something that could be done on the spot.
+
+Keep one crew at home and two behind the army. They look after anything damaged within 28 metres without being told. Field Workshop repairs everything around them at once, by about a third of its health over eight seconds, and it works under fire. Save it for when several tanks are hurt.
 
 <br clear="right">
 
 ![Sappers up close](images/near-sappers.webp)
 
-## What it is
+## Capturing
 
-They came from the shipyards. Each has a hammer that belonged to somebody before, and they repair a [Bulwark](Bulwark) the way one repairs a stove: hit it, listen, hit it again.
+A building below half its health is yours after five seconds of work, a main building below a quarter. Any hit on the crew makes them start again, and they stay inside afterwards, so each capture costs you 450. For a factory or a refinery that's a bargain. For a turret that's about to fall anyway, it isn't.
 
-Like the [Engineers](Engineers) of the other side they repair buildings, vehicles and ships, and they take over an enemy building that is badly damaged.
+Have the tanks stop shooting in time. It's easy to flatten the building your crew is walking towards.
 
 ![Sappers in battle](images/battle-sappers.webp)
 
-## How to use it
+## The Storm Coil
 
-- One crew behind the tanks, one at home.
-- When you attack a base, keep a crew ready. A building below half of its strength can be taken in a few seconds. A main building has to be below a quarter.
-- Put two crews beside a [Storm Coil](Storm-Coil). They charge it by hand, it reaches further, and it works without power.
+Two crews next to a [Storm Coil](Storm-Coil) raise its range by 30%, and it keeps working when your power is out. [Volt Troopers](Volt-Trooper) do this too and add damage on top, but they can't repair it.
 
-## What beats it and what it beats
-
-No weapon. Everybody beats them.
-
-## At low and at high water
-
-Slow swimmers. Keep them on high ground when the sea comes.
-
-## Good together with
-
-- [Storm Coil](Storm-Coil).
-- [Bulwark](Bulwark) and [Colossus](Colossus), which are worth a repair.
-- [Humpback](Humpback), which carries them.
+They are slow, unarmed and have 180 health. Out in front they last a few seconds.
 
 ## Numbers
 

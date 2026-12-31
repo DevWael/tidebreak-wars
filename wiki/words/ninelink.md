@@ -1,27 +1,11 @@
-One long ship. Break it, and there are three.
+You have to sink the Ninelink twice. When its {ninelink.health} health is gone, the long hull comes apart into three smaller ships of {ninelink-part.health} health each, and all three keep fighting. Together they're nearly as strong as the ship was.
 
-## What it is
+That makes it the one to put at the front of a Chinese fleet. It shoots {ninelink.range}, a quarter further at high water, and it's good against smaller ships as well as vehicles and soldiers on the shore. [[Moray|Morays]] and [[Lamplighter|Lamplighters]] are what usually sinks it.
 
-A dragon head, two parts of a body with small roofs, blue scales. It is the longest ship of the war, and it is joined with bolts. When it breaks, every part starts its own engine and goes on.
+## After it breaks
 
-So you have to win twice.
+The links are faster than the whole ship was. Bring them back to the [[Dry Dock]] once the fight is decided, since each is repaired there for nothing. They never join up again, but three free gunboats are handy for guarding a harbour.
 
-## How to use it
+Artillery and bombs are the way to deal with them if you're on the other side, because the pieces come up right next to each other and one blast can catch all three.
 
-- In front. It is made to be hit.
-- Bring the hurt parts home. They are ships, too.
-- Shoot with all of it at one target: the side is longer than the bow.
-
-## What beats it and what it beats
-
-Vehicles, soldiers, ships. Weapons that hit many at once, bombs and artillery, break the three as quickly as the one.
-
-## At low and at high water
-
-It stops when the water is gone. It is long, so begin to turn early.
-
-## Good together with
-
-- [[Bristler]] against bombers.
-- [[Carrier Hunter]] on the shore.
-- [[Splinter]] around it.
+It can't shoot at aircraft. Without a [[Bristler]] alongside, a single flight of bombers may do both halves of the job.

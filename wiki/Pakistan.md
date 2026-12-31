@@ -10,7 +10,9 @@
 <tr><td><b>Upgrade</b></td><td>Salt Shells<br><sub>Units hit by a vehicle are 45% slower and take 15% more damage</sub></td></tr>
 </table>
 
-Nothing uninvited stays in the sky, and the money comes in.
+Pakistan is the NATO country for people who like to dig in. Turrets are a tenth cheaper, the [Crystal Spire](Crystal-Spire) makes each of them better, and the [Markhor](Markhor) is the only NATO truck that can deal with proper aircraft instead of just drones.
+
+What it lacks is an early punch of its own. [Summit Guard](Summit-Guard) squads are the one special unit you can train before the [Radar Uplink](Radar-Uplink), and the rest is dear. Expect to defend first and win later.
 
 <br clear="right">
 
@@ -34,35 +36,28 @@ Nothing uninvited stays in the sky, and the money comes in.
 
 Everything else comes from the [NATO list](NATO).
 
-## The country
-
-Pakistan has the best shield against everything that flies. Its [Markhor](Markhor) shoots down aircraft and the missiles that they leave behind. Its defences cost 10% less.
-
-So the base stands early and stands well, and time works for it. On the ground there is a tank that swims, soldiers who climb, and rock salt that makes everybody slow.
-
 ## Sarmad Tanoli
 
 <img align="left" src="images/commander-pakistan.webp" width="220" alt="Sarmad Tanoli">
 
-The oldest of the ten, a green beret, a white beard, a piece of salt on a string: it comes from the mine where his grandfather worked. He offers tea before a battle and means it.
-
-He is in no hurry. He takes more vents than others and on Easy and Admiral lets the first low water pass, because every quiet minute pays him.
+Sarmad Tanoli likes to have one more vent than the others would take, and he isn't in a rush to use the money. On Easy and Admiral he lets the first low water go by without a tank attack. On Medium and Hard he comes at the usual time. The lump of salt he carries is from his grandfather's mine.
 
 *"Welcome, Commander. You came a long way. Do sit down."*
 
 <br clear="left">
 
-## How to play it
+## Playing Pakistan
 
-- Take vents. Put a [Crystal Spire](Crystal-Spire) and one gun at each.
-- One [Markhor](Markhor) in every group and two at home.
-- Attack at high water with the [Indus](Indus), when the tanks of the others have gone home.
-- [Summit Guard](Summit-Guard) on the rock, tanks below: 25% more from every shot.
-- A [Saltkeep](Saltkeep) on low ground is a second fortress.
+Put a Crystal Spire and a [Sentinel Turret](Sentinel-Turret) at the vents nearest the enemy. Together they hold off the usual raid of [Mules](Mule), and your army can stay in one piece.
 
-## How to play against it
+Your main tank is still the [Halberd](Halberd). An [Indus](Indus) costs 1,400, so it only makes sense if you're going to swim with it. A few of them landing at high water, when the enemy isn't expecting tanks, do more than the same number in the middle of your column.
 
-- On Easy and Admiral the first low water is yours. Use it.
-- Do not send aircraft. Send tanks and artillery.
-- Each vent that you take from him counts twice, because he has counted on it.
-- Artillery and ships reach over the salt.
+Take one or two squads of Summit Guard wherever there's a cliff. Whatever they hit takes a quarter more damage from everyone, which is a lot of extra firepower for 400.
+
+If you have a yard anyway, a [Saltkeep](Saltkeep) parked on the flats is the strongest thing you can leave in front of an enemy base over low water.
+
+## Playing against Pakistan
+
+Don't let the computer sit. On Easy and Admiral you have the whole first low water to take his outer vents, and he'll have more of them than he can guard.
+
+Markhors can't shoot at the ground and fall over quickly, so send tanks for them before you send bombers. Break Crystal Spires with a [Thunderhead](Thunderhead). Anything that shoots from closer than 62 m gets a third of its own damage back.

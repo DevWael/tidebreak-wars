@@ -14,40 +14,27 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Eight fire rockets on a tank. Whatever they hit was a building.
+The Furnace fires eight fire rockets in one go, and where they land in a crowd there isn't much left of it. Against soldiers it's the best thing Russia has. One salvo at a house also sets it alight and drives everybody out.
+
+It has to come within 50 m and stand still to shoot, closer than any main tank or turret. That's why it's built like a tank, with 1,250 health. Drive it up behind [Bulwarks](Bulwark) and stop when their targets are busy.
 
 <br clear="right">
 
 ![Furnace up close](images/near-furnace.webp)
 
-## What it is
+## Against turrets
 
-A heavy box with eight glowing mouths, on the tracks of a tank. Other launchers stand far away. The Furnace drives up to 50 m and opens the box.
-
-Its armour is thick enough for that. It has to stop to shoot, and then a whole house or a whole trench burns.
+Leave them to artillery. A Pillbox reaches 62 m and a [Sentinel Turret](Sentinel-Turret) 70 m, so the Furnace takes several hits on the way in and then does less to the building than a [Thunderhead](Thunderhead) would from safety. Sentinels are what kills it most often in test matches.
 
 ![Furnace in battle](images/battle-furnace.webp)
 
-## How to use it
+## The salvo
 
-- Behind the [Bulwarks](Bulwark), and forward when the front stands still.
-- Shoot at groups, at houses with soldiers inside, at turrets.
-- It can drive over soldiers, so nothing close is a disaster.
-- Turn away after the salvo. It needs time to load.
+Seven seconds pass between salvos, and there's nothing in the gap except driving over people. Rockets land where the target was, so slow or frozen enemies are the ones that burn properly. With a [Frost Walker](Frost-Walker) or an [Icebreaker](Icebreaker) working on the same group you'll waste far fewer.
 
-## What beats it and what it beats
+Lasers like the [Lightkeeper](Lightkeeper)'s can shoot down part of a salvo.
 
-Soldiers and buildings, many at once. Artillery reaches further. Soldiers with missiles who stand apart from each other are hard to burn all at once.
-
-## At low and at high water
-
-It drowns on low ground. Fire on wet ground burns as well as anywhere.
-
-## Good together with
-
-- [Bulwark](Bulwark) in front.
-- [Winter Tower](Winter-Tower) and [Frost Walker](Frost-Walker): who is slow stays in the fire.
-- [Sparrow Drone](Sparrow-Drone) to find the groups.
+One or two in an army are enough. At 1,200 each, you'll miss the Bulwarks if you build more, because the Furnace is poor against tanks.
 
 ## Numbers
 

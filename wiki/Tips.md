@@ -1,4 +1,4 @@
-For when you can beat Easy and Medium still beats you. Part of that isn't your fault: from Medium upwards the computer earns more and builds faster than you do. You can make up for it by wasting less.
+If you can beat Easy but not Medium, that's partly because the computer gets [a bonus](Questions) from Medium upwards. The rest is mostly wasted money and wasted tanks.
 
 ## Money
 
@@ -12,29 +12,29 @@ You can sell a building you no longer need. You get half its price, less if it's
 
 ## Fighting
 
-New tanks wait outside the factory until you send them. The usual mistake is to send each one as it appears. Set a rally point behind one of your turrets instead and go with ten, or eight if low water has already started.
+New tanks wait outside the factory until you send them. The usual mistake is to send each one as it appears. Set a rally point behind one of your turrets instead and go with eight or ten.
 
-Take [Riflemen](Riflemen) or [Conscripts](Conscripts) with the tanks to deal with rocket soldiers, something that can shoot at aircraft, and engineers if you have room. Artillery is for turrets. Something fast is for enemy artillery.
+Take [Riflemen](Riflemen) or [Conscripts](Conscripts) with the tanks to deal with rocket soldiers, something that can shoot at aircraft, and engineers if you have room. Use artillery on turrets, and something fast on enemy artillery.
 
 If a fight is going against you, hold **D** and click behind you. Your tanks reverse at half speed and keep firing.
 
-Units go up a rank after destroying 2, 4 and 7 times their own price, with buildings counting half. At the top rank they do 20% more damage, take 16% less and repair themselves. It's worth driving a veteran home for repairs, which are free at the factory.
+Units go up a rank after destroying 2, 4 and 7 times their own price, with buildings counting half. At the top rank they do 20% more damage, take 16% less and repair themselves. It's worth driving a veteran home for repairs.
 
 Holding **Shift** queues up orders. Dragging with both mouse buttons lines a group up along the line you draw.
 
 ## The tide
 
 - Order ships at low water so they're finished when the sea comes in.
-- Lay mines at the far end of a ford, where an army hurries home. High water removes them, so do it again next time.
-- Keep something back when you attack across low ground. Your army can't come home until the next low water.
+- Lay mines at the enemy's end of a ford to catch their army as it goes home.
+- Keep something back when you attack across low ground. Once the sea is in, your army can't come home until the next low water.
 
 ## Your base
 
 Split your power plants between two places. If they're all in one corner, a single raid can switch off most of your turrets. The [Pillbox](Pillbox) and a few others don't need power, which is a good reason to have some.
 
-Walls are cheap and hold tanks up in front of your turrets. The wall tool is **Alt + W**, and clicking a straight piece with it makes a gate for 75.
+Walls are cheap and hold tanks up in front of your turrets. The wall tool is **Alt + W**.
 
-One anti-air turret by the power plants and one by the refinery cover what bombers usually go for.
+An anti-air turret by each group of power plants and one by the refinery cover what bombers usually go for.
 
 Have a look at the [Places to capture](Places-to-capture) near you as well. An oil rig pays 300 a minute for the price of walking a squad over.
 

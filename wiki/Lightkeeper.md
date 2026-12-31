@@ -14,40 +14,23 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-A laser with wheels. Whatever flies towards your tanks burns on the way.
+Bring one of these along whenever the enemy has rocket soldiers. Its laser shoots down missiles, rockets and attack drones within 42 m, for every friend inside that circle. Shells, bombs and bullets get through, and it can't shoot at anything on the ground.
+
+It needs 0.4 seconds for each shot it stops. That's plenty against a couple of [Missile Teams](Missile-Team). A [Thunderhead](Thunderhead) fires twelve rockets in under two seconds, though, and most of them will land. A second Lightkeeper helps, and so does Overcharge, which doubles the speed of the laser for six seconds.
+
+The laser also burns low aircraft at 50 m. [Shrikes](Shrike), [Hornets](Hornets) and even helicopters are low enough. Jets aren't.
 
 <br clear="right">
 
 ![Lightkeeper up close](images/near-lightkeeper.webp)
 
-## What it is
+## Keeping it with the tanks
 
-Eight wheels, white armour, and a lens as large as the vehicle is wide. Lighthouse keepers were asked for advice when it was built, and they said: keep the glass clean.
+On an attack-move it stops where the enemy's fire begins, and your tanks drive on without it. Right-click one of the tanks with the Lightkeeper selected and it will escort that tank instead. Somewhere in the middle of the group is best, since any tank that gets a clear shot will finish it quickly.
 
-It burns drones, missiles and rockets out of the air within 42 m. Against everything on the ground it is a lamp.
+If you play [Pakistan](Pakistan) you get the [Markhor](Markhor) in its place.
 
 ![Lightkeeper in battle](images/battle-lightkeeper.webp)
-
-## How to use it
-
-- One in every group of tanks. It is the best insurance that money can buy.
-- Two against an enemy with many rockets.
-- Press the key when the great salvo comes: it works twice as fast for six seconds.
-- Keep it in the middle. It has no other weapon.
-
-## What beats it and what it beats
-
-Drones, missiles, rockets. Shells of tanks and bullets are not its business, and any tank beats it.
-
-## At low and at high water
-
-It drowns like other trucks. Bring it to high ground first, it is slower to replace than to move.
-
-## Good together with
-
-- [Halberd](Halberd) and [Longhorn](Longhorn).
-- [Gold Runner](Gold-Runner), on dangerous ways.
-- [Shield Dome](Shield-Dome) at home: one stops shells, one stops rockets.
 
 ## Numbers
 

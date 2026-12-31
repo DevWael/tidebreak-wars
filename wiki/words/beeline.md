@@ -1,26 +1,13 @@
-One gun, as long as the ship. One line, and everything on it.
+A Beeline is one enormous gun with a ship around it. The shot passes through every ship, tank and building along {beeline.range}, and only the [[Dovecote]] among all ships reaches further.
 
-## What it is
+It's a specialist, and a costly one. Against a single ship it does about half the damage of a [[Lamplighter]], for {beeline.cost} against {lamplighter.cost}. Don't buy it as your main warship. It earns its money when you have two or more targets behind one another: a fleet leaving harbour, turrets along a shore, the long side of a base.
 
-A white hull and on it a gun of blue coils that is pointed at the horizon. It charges, everybody sees the line, and then the shot goes through each ship and each wall in its way. It reaches {beeline.range}.
+## Using it
 
-## How to use it
+Stay in deep water near your maximum range. The gun reaches further than the ship can see, so have a [[Gull Drone]] over the target. It turns slowly, and it has to lie still for two and a half seconds before it fires, so bring the bow round before the enemy arrives.
 
-- Look for lines: a row of ships, a row of turrets, the long side of a base.
-- Shoot from deep water, from far away.
-- Turn early. It turns slowly.
-- Keep small boats around it.
+Then there are eight seconds between shots. Anything that gets close in that time has it more or less to itself. [[Splinter|Splinters]] are the worst, because they're too quick and too spread out to be caught on one line. Give it a few [[Coxswain|Coxswains]], which can handle the boats and also listen for submarines.
 
-## What beats it and what it beats
+From high water it can take a coastal base apart without ever coming within reach of a [[Pillbox]]. The [[Siege Mortar]] is the one turret that outranges it by a lot.
 
-Tanks, ships, turrets. Whoever leaves the line is safe, so small quick boats beat it, and submarines and bombers.
-
-## At low and at high water
-
-It should stay in deep water. From there it shoots at any time.
-
-## Good together with
-
-- [[Coxswain]] as a guard.
-- [[Arrow]], which shows what lies on the line.
-- [[Sky Carrier]] above.
+If you see its red line across your ship, turn out of it at once. The others behind you should do the same.

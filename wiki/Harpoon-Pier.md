@@ -15,27 +15,17 @@
 <tr><td><b>Needs</b></td><td><a href="Naval-Yard">Naval Yard</a></td></tr>
 </table>
 
-A platform in the water with a very large harpoon.
+NATO's defence against ships stands in deep water and needs a [Naval Yard](Naval-Yard). A harpoon holds its target in place for two and a half seconds, long enough for your own ships or a [Nightjar](Nightjar) to hit it.
+
+It reaches 85 m, and a quarter more at high water. [Pikes](Pike) and [Splinters](Splinter) have to come inside that to do anything. A [Groundswell](Groundswell) doesn't, and in test matches it destroyed more piers than any other ship.
+
+Your base only needs one if the enemy is building a fleet. Ships do the job better in the open, so the pier is for a narrow channel they have to come through. It can't shoot at hovercraft, tanks or aircraft.
 
 <br clear="right">
 
 ![Harpoon Pier up close](images/near-harpoon-pier.webp)
 
-## What it is
-
-Four legs, four lamps, and a bow that is pulled by a motor. The harpoon hits ships and submarines and holds them for a moment. It hears submarines within 50 m. It needs power.
-
 ![Harpoon Pier in battle](images/battle-harpoon-pier.webp)
-
-## How to use it
-
-- In front of the [Naval Yard](Naval-Yard).
-- In a narrow lane: whoever is held closes it for all others.
-- Together with ships that shoot while it holds.
-
-## What beats it and what it beats
-
-Ships and submarines. At low water tanks drive up to it, and it has nothing for them.
 
 ## Numbers
 

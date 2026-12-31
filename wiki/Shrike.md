@@ -13,38 +13,23 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-A drone with a missile for the roof of a tank.
+Most tanks can't shoot upwards, and the Shrike lives off that. It hovers ten metres up, fires a missile every four seconds, and a [Bulwark](Bulwark) without company can only drive away.
+
+Four of them destroy that Bulwark in about 12 seconds. A single one takes nearly a minute, by which time help has come. Since one Shrike costs 650 and does no more damage than a [Missile Team](Missile-Team), you're paying for the freedom to attack from anywhere: over a cliff, or across the bay at high water.
 
 <br clear="right">
 
 ![Shrike up close](images/near-shrike.webp)
 
-## What it is
+## Keeping them alive
 
-Four rotors, a black nose, a yellow beak. The bird of this name puts its food on thorns. The drone is more direct: it flies up, looks down and shoots where the armour is thin.
+They have 160 health each. One squad of [Conscripts](Conscripts) will shoot one down in about eight seconds, and a [Mule](Mule) is quicker. Pick tanks that have run ahead of their escort and leave when soldiers arrive. Jink halves the damage for five seconds and makes them faster, so use it on the way out.
+
+Stay clear of a [Static](Static). Within 44 m your drones stop firing, slow down and lose 7% of their health every second.
+
+They need an [Airfield](Airfield) to be built but no parking place on it, so you can have as many as you can pay for.
 
 ![Shrike in battle](images/battle-shrike.webp)
-
-## How to use it
-
-- Hunt tanks that have no company.
-- Attack over a cliff or over water, where rifles are far away.
-- The ability halves what hits it for five seconds. Use it to leave.
-- Four or five together.
-
-## What beats it and what it beats
-
-Tanks, vehicles, ships. Everybody who can look up beats it: rifles, flak, fighters. A [Static](Static) makes it fall without a shot.
-
-## At low and at high water
-
-It flies at every water. At high water it hunts ships.
-
-## Good together with
-
-- [Halberd](Halberd), which keeps the tanks busy.
-- [Riflemen](Riflemen) against rifles.
-- [Radar Uplink](Radar-Uplink) to know where there is a jammer.
 
 ## Numbers
 

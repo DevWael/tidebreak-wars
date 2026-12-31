@@ -12,40 +12,27 @@
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 </table>
 
-A harbour with an engine. It stops, and there is your second base.
+This is a [Harbour Command](Harbour-Command) on tracks. It costs the same 3,500, but you aren't limited to the ground next to your base: drive it wherever you like on land, unfold it, and you can build around it ten seconds later. The new base also brings in 150 a minute by itself.
+
+Most players will want one for a second gold field or a cluster of vents. Don't wait too long. If the good spots nearby already have enemy turrets, you've paid a lot for a slow truck.
 
 <br clear="right">
 
 ![Base Carrier up close](images/near-base-carrier.webp)
 
-## What it is
+## Getting it there
 
-White, wide, with a glass front, a small dome and a radar. Inside is everything that a [Harbour Command](Harbour-Command) has, folded.
+It moves at 4.6 m/s, has no weapon, and no transport can lift it. Send tanks ahead to clear the way and look at the clock before crossing low ground, since it drowns like any other vehicle. The start of low water leaves you time for a wrong turn.
 
-Drive it to a good place and unfold it. Now you can build around it. Fold it up again and drive on, when the place was not so good.
+The damage it takes on the road stays with it. A Carrier that arrives with half its health unfolds into a base with half its health.
 
 ![Base Carrier in battle](images/battle-base-carrier.webp)
 
-## How to use it
+## Folding up again
 
-- Take it to the second vent or the second gold field, early.
-- Send tanks first, the Carrier behind.
-- Unfold on high ground, never on low ground.
-- When a base is lost, it is the best way to begin again.
+You can pack it in at any time unless the sea is about to arrive. Everything you've built around it stays where it is.
 
-## What beats it and what it beats
-
-No weapon, slow, 3,500 in one vehicle. Everybody will come for it.
-
-## At low and at high water
-
-It drowns on low ground like a truck. Cross at the beginning of low water and not at the end.
-
-## Good together with
-
-- [Halberd](Halberd) and [Lightkeeper](Lightkeeper) as guards.
-- [Sentinel Turret](Sentinel-Turret) as the first building.
-- [Engineers](Engineers) on board of the first [Haversack](Haversack).
+A Base Carrier also keeps you in the match when all your other buildings are gone, so sending one to a quiet corner is a decent plan when things look bad.
 
 ## Numbers
 

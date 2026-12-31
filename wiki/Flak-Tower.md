@@ -14,27 +14,19 @@
 <tr><td><b>Needs</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-Two quick guns on a tower of brick. The sky is closed.
+This is the Soviet anti-air turret, and it does two jobs. It shoots at aircraft up to 90 m away, and it brings down missiles, rockets and attack drones that come within 34 m.
+
+The second job is a reason to put one near the front, behind your Pillboxes. It can stop one missile every 1.2 seconds, which is good against a few [Missile Teams](Missile-Team). Most of a [Thunderhead](Thunderhead)'s twelve rockets will still get through. Shells and tank shots pass it by.
+
+It's also the best thing to have near whatever you'd hate to lose to a [Missile Silo](Missile-Silo). One tower stops the missile in about a third of cases, where a [Skyguard Battery](Skyguard-Battery) does in one of eleven.
+
+The tower needs a [Drill Hall](Drill-Hall) and power. Computers in test matches got nearly twice its price back in destroyed aircraft.
 
 <br clear="right">
 
 ![Flak Tower up close](images/near-flak-tower.webp)
 
-## What it is
-
-It shoots at everything that flies, up to 90 m, and it also hits missiles and rockets that pass within 34 m. It needs power.
-
 ![Flak Tower in battle](images/battle-flak-tower.webp)
-
-## How to use it
-
-- Beside the power plants and beside the [Tech Works](Tech-Works).
-- Two together stop three bombers.
-- Near the front it protects turrets from missiles.
-
-## What beats it and what it beats
-
-All aircraft. Soldiers, tanks and artillery beat it.
 
 ## Numbers
 

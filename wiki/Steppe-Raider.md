@@ -13,40 +13,27 @@
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 </table>
 
-A pickup with two missiles on the roof. It was here a moment ago.
+A pickup with guided missiles on the roof, and the reason to choose [Ukraine](Ukraine) if you like being annoying. It costs 640, needs no radar and takes nine seconds to build.
 
 <br clear="right">
 
 ![Steppe Raider up close](images/near-steppe-raider.webp)
 
-## What it is
+## Keeping your distance
 
-A car that carried cabbages, new paint, a cage in front, and a box with guided missiles that turns on the roof. One drives, one aims, both know every road, also those that are none.
+Its missiles reach 58 m and lose no accuracy while it drives. A [Bulwark](Bulwark) reaches 52 m and can't catch it, so four Raiders that keep moving will take a lone tank apart without a scratch. Give move orders past the target instead of attack orders, or they'll stop to shoot.
 
-It repairs itself when nobody shoots at it. The crew stops behind a hill, there is some hammering, and it comes back.
+It does less well once there are rifles about. 385 health doesn't last against [Conscripts](Conscripts), and missiles are wasted on people. A [Pillbox](Pillbox) or a [Storm Coil](Storm-Coil) outranges it by a few metres. And if your missiles keep missing, look for a [Static](Static) nearby and kill that first.
+
+Surge Boost makes it 60% faster for four seconds. The crew uses it on its own unless you tell it not to, so check that it's ready before you go in deep.
 
 ![Steppe Raider in battle](images/battle-steppe-raider.webp)
 
-## How to use it
+## Between raids
 
-- Shoot from as far as it can, 58 m, and drive away.
-- Come in groups of four and hit one tank after the other.
-- Never fight for a place. Take it when it is empty, leave when it is full.
-- The ability is for the way out.
+After ten seconds without a hit it starts to repair itself, and it is good as new in about a minute and a half. You don't need to drive home, only out of sight. Rotating two groups of four works well: one bothers the vents while the other recovers behind a hill.
 
-## What beats it and what it beats
-
-Tanks, vehicles and ships, from far. Rifles make holes in it quickly, and turrets hit it on the way in.
-
-## At low and at high water
-
-At low water the whole ground of the sea is one wide road, and only the [Sun Chariot](Sun-Chariot) is faster on it. Watch the clock: it cannot swim.
-
-## Good together with
-
-- [Wind Rider](Wind-Rider) against soldiers.
-- [Stork](Stork), a workshop that lands anywhere.
-- [Windmill Coil](Windmill-Coil) at home, while everybody is out.
+Later in the match they're still useful for hunting [Thunderheads](Thunderhead), which are the main thing that kills your army and are helpless up close.
 
 ## Numbers
 

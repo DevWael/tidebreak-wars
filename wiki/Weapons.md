@@ -1,8 +1,8 @@
-**Every gun, rocket and beam with its numbers.**
+Every gun, rocket and beam in the game, sorted by who carries it. To find out who should shoot at what, start with [What beats what](What-beats-what).
 
-- **Damage** is that of one shot before anything is taken off. How much of it arrives depends on the target: see [What beats what](What-beats-what). "3 × 40" means three shots, one after the other.
-- **Every** is the time from one shot or volley to the next.
-- **Reaches** is how far. Two numbers mean that it cannot hit what is too near.
+- **Damage** is one shot, before the target's armour is taken into account. "3 × 40" means three shots in one volley.
+- **Reload** is the time from one volley to the next.
+- **Range** is how far it shoots. If there are two numbers, the first is the shortest distance it can hit at.
 
 ## Soldiers
 
@@ -138,4 +138,4 @@
 | Weapon | Used by | Type | Damage | Reload | Range | Best against | Notes |
 | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 
-The [Big weapons](Big-weapons) have a page of their own.
+[Big weapons](Big-weapons) have their own page.

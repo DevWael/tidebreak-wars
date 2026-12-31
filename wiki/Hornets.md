@@ -13,38 +13,25 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-Four drones, one flight, no way back.
+Hornets are ammunition that you steer. Four drones fly as one group, dive into whatever you point them at and are gone. Each group costs 320.
+
+Work out how many you need before you send them. If all four get through, a group does up to 680 damage to a tank or a ship. Two groups are roughly one [Halberd](Halberd), and three will do for a [Dovecote](Dovecote). Sending one too few is the common mistake, because a tank that survives is repaired for nothing.
 
 <br clear="right">
 
 ![Hornets up close](images/near-hornets.webp)
 
-## What it is
+## The way in
 
-Yellow and black, thin wings, a sharp nose. They come as four, they choose one target, and they are the ammunition.
+They fly low enough for rifles to reach them, and with 130 health for the whole group it doesn't take much. Go round soldiers. Jink halves the damage they take for five seconds and makes them quicker, and it should be running for the last stretch.
+
+A [Lightkeeper](Lightkeeper) or a [Hush](Hush) near the target spoils everything, so look with a [Sparrow Drone](Sparrow-Drone) first. If there is one, either shoot it with something else or pick another victim. Artillery parked on its own and ships out in the bay are often left without cover.
 
 ![Hornets in battle](images/battle-hornets.webp)
 
-## How to use it
+## Are they worth it?
 
-- Send several swarms at once at one tank or one ship.
-- Fly around soldiers with rifles.
-- The ability makes them faster and harder to hit for the last part.
-- They cost 320. A tank costs more. That is the whole plan.
-
-## What beats it and what it beats
-
-Tanks, vehicles, ships. A [Lightkeeper](Lightkeeper) burns them, a [Hush](Hush) makes them crash, and rifles hit them.
-
-## At low and at high water
-
-At high water send them at ships in the bay.
-
-## Good together with
-
-- [Codebreaker](Codebreaker), who switches off the turret on the way.
-- [Bulwark](Bulwark) on the ground at the same time.
-- [Sparrow Drone](Sparrow-Drone), to know where there is a laser.
+In counted matches on the big coasts they destroyed more than twice what they cost. They were also rarely built, since you need an [Airship Mast](Airship-Mast) before you can order any and that comes late. If you already have a mast standing there for [Comets](Comet), use it for these too. They don't take up one of its two landing places.
 
 ## Numbers
 
