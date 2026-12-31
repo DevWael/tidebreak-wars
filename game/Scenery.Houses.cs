@@ -34,6 +34,9 @@ public partial class Scenery
             if (Math.Abs(where.Origin.X - thing.X) + Math.Abs(where.Origin.Z - thing.Z) < 0.02f) group.SetInstanceTransform(n, new Transform3D(gone ? Basis.FromScale(Vector3.One * 0.001f) : where.Basis, where.Origin - middle));
     }
 
+    /// <summary>One thing fell with its house. For the light on the ground.</summary>
+    internal event Action<Vector3>? Collapsed;
+
     /// <summary>Everything that stands on the ground of a house falls together.</summary>
     public void Fall(Map map, int number)
     {
@@ -46,6 +49,7 @@ public partial class Scenery
             Vector3 at = where.Origin;
             // Or it is a round tower: its middle is a court and belongs to nobody.
             if (map.HouseAt(map.CellAt((int)(at.X * 1000), (int)(at.Z * 1000))) is var owner && owner != number && (owner >= 0 || Math.Abs(at.X - house.X / 1000f) + Math.Abs(at.Z - house.Y / 1000f) >= 3)) continue;
+            Collapsed?.Invoke(at);
             var lean = new Basis(new Vector3(dice.NextSingle() - 0.5f, 0, dice.NextSingle() - 0.4f).Normalized(), 0.10f + 0.10f * dice.NextSingle());
             group.SetInstanceTransform(n, new Transform3D(lean * Basis.FromScale(new Vector3(0.96f, 0.22f, 0.96f)) * where.Basis, at - middle + Vector3.Down * 0.15f));
             group.SetInstanceColor(n, new Color(0.38f, 0, 1));

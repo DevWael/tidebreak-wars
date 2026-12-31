@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Puts what the judges of the inspection said into docs/long-run: marks into pieces.md, words into found.md, the order of the work into worst.md.
+
+  tools/inspect_marks.py FOLDER BUILT.csv     FOLDER: a JSON file of each judge, see docs/long-run/judge.md. BUILT.csv: the table of `armies` in src/SpeedTest
+"""
+import collections, csv, json, pathlib, statistics, subprocess, sys
+
+root = pathlib.Path(__file__).resolve().parent.parent
+docs = root / 'docs/long-run'
+units = {u['id']: u for u in csv.DictReader(open(root / 'data/game/units.csv'))}
+armies = {'nato': 'NATO', 'soviet': 'Soviet Union', 'all': 'both', 'none': 'nobody', 'usa': 'United States', 'north-korea': 'North Korea'}
+title = lambda i: f"{units[i]['name']} ({armies.get(units[i]['army'], units[i]['army'].capitalize())})" # as in tools/long_run.py
+QUESTIONS = ['near', 'above', 'idle', 'move', 'world', 'shot', 'card']
+COLUMN = {'near': 1, 'above': 2, 'idle': 3, 'move': 4, 'world': 5, 'shot': 6, 'card': 10}
+# From the height of play one sees the shape, the shot and the movement. Near and the menu come less often.
+SHARE = {'near': 1.5, 'above': 2, 'idle': 1, 'move': 1, 'world': 1, 'shot': 1.5, 'card': 0.5}
+
+said = collections.defaultdict(list)
+for file in sorted(pathlib.Path(sys.argv[1]).glob('*.json')):
+    for name, words in json.load(open(file)).items():
+        if name not in units: sys.exit(f'{file}: {name} is not in units.csv')
+        said[name].append(words)
+marks = {i: {q: statistics.mean(v) for q in QUESTIONS if (v := [w[q] for w in all_ if w.get(q) is not None])} for i, all_ in said.items()}
+whole = {i: sum(SHARE[q] * m for q, m in of.items()) / sum(SHARE[q] for q in of) for i, of in marks.items() if of}
+
+# How often a player sees it: how many of them an army that may build it has made, on average. What stands in every base from the start counts as one more.
+rows = [r for r in csv.reader(open(sys.argv[2])) if len(r) > 6 and r[6].isdigit()]
+made, could = collections.Counter(), collections.Counter()
+for r in rows: made[r[5]] += int(r[6]); could[r[5]] += 1
+players = len({(r[0], r[1]) for r in rows})
+START = {'harbour-command', 'bastion'}
+FIRST = ['skiff-lancer', 'halberd', 'bastion', 'pike', 'riflemen', 'harbour-command'] # the brief names them
+
+
+def seen(i):
+    """0.4 to 1: what comes in hundreds counts two and a half times as much as what nobody builds."""
+    a_match = made[i] / max(1, players)
+    return 1.0 if i in FIRST else min(1.0, 0.4 + 0.6 * (a_match + (i in START)) ** 0.5 / 3)
+
+
+page = docs / 'pieces.md'
+subprocess.run([sys.executable, str(root / 'tools/long_run.py')], check=True, stdout=subprocess.DEVNULL)
+lines, names = page.read_text().splitlines(), {title(i): i for i in units}
+plain = lambda m: f'{m:.1f}'.rstrip('0').rstrip('.')
+for n, line in enumerate(lines):
+    cells = [c.strip() for c in line.strip('|').split('|')]
+    if not line.startswith('| ') or len(cells) != 11 or (i := names.get(cells[0])) not in marks: continue
+    for q, c in COLUMN.items(): cells[c] = plain(marks[i][q]) if q in marks[i] else '—' if q == 'shot' and not units[i]['weapon'] else cells[c]
+    lines[n] = '| ' + ' | '.join(cells) + ' |'
+page.write_text('\n'.join(lines) + '\n')
+
+clean = lambda s: ' '.join(str(s).replace('|', '/').split()).rstrip('.')
+out = ['# What the judges found', '', 'Written by `tools/inspect_marks.py` from what fresh judges said about the sheets of `tools/inspect.sh` ([inspection.md](inspection.md)). For each piece the worst thing, and the one change that would help most. The marks are in [pieces.md](pieces.md).', '']
+for tab, name in [('structures', 'Buildings'), ('defences', 'Defences'), ('vehicles', 'Vehicles'), ('infantry', 'Soldiers'), ('aircraft', 'Aircraft'), ('ships', 'Ships'), ('none', 'Places, parts and what is not built')]:
+    out += [f'## {name}', '', '| Piece | All in all | The worst | What would help most |', '| --- | --- | --- | --- |']
+    out += [f"| {title(i)} | {whole[i]:.1f} | " + ' — '.join(clean(w['worst']) for w in said[i]) + ' | ' + ' — '.join(clean(w['change']) for w in said[i]) + ' |' for i in units if units[i]['tab'] == tab and i in whole]
+    out.append('')
+out += ['## What looks like a mistake', '', 'Said by judges who do not know the game, so some of it may be meant.', '']
+out += [f"- **{title(i)}:** {clean(w['broken'])}" for i in units for w in said.get(i, []) if w.get('broken')]
+(docs / 'found.md').write_text('\n'.join(out) + '\n')
+
+order = sorted(whole, key=lambda i: -(10 - whole[i]) * seen(i))
+out = ['# The worst fifty', '', 'Written by `tools/inspect_marks.py`. The order: what is missing to 10, times how often a player sees it. How often: how many of it one player builds in a match, counted in matches of computers. The pieces that the brief names (Skiff, Halberd, Bastion, Pike, Riflemen, Harbour Command) count full.', '',
+       '| | Piece | All in all | Weakest | For each player and match | The worst | What would help most |', '| --- | --- | --- | --- | --- | --- | --- |']
+word = {'near': 'near', 'above': 'from above', 'idle': 'idle', 'move': 'movement', 'world': 'world', 'shot': 'shot', 'card': 'card'}
+for n, i in enumerate(order[:50], 1):
+    low = sorted(marks[i], key=marks[i].get)[:2]
+    out.append(f"| {n} | {title(i)} | {whole[i]:.1f} | " + ', '.join(f'{word[q]} {plain(marks[i][q])}' for q in low) + f" | {made[i] / max(1, players):.1f} | {clean(said[i][0]['worst'])} | {clean(said[i][0]['change'])} |")
+(docs / 'worst.md').write_text('\n'.join(out) + '\n')
+
+print(len(whole), 'pieces;', ', '.join(f'{q} {statistics.mean(m[q] for m in marks.values() if q in m):.1f}' for q in QUESTIONS))
+apart = {q: [abs(a[q] - b[q]) for a, b in (w[:2] for w in said.values() if len(w) > 1) if a.get(q) is not None and b.get(q) is not None] for q in QUESTIONS}
+if any(apart.values()): print('two judges are apart by', ', '.join(f'{q} {statistics.mean(d):.1f} (most {max(d)})' for q, d in apart.items() if d))
+print('worst:', ' '.join(order[:12]))

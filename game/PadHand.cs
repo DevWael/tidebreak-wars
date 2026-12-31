@@ -14,7 +14,7 @@ public sealed partial class PadHand : Node
     /// <summary>For the self-test.</summary>
     internal static PadHand Own => _one!;
     /// <summary>The button that shows what the sea floods next is held.</summary>
-    public static bool ShowsTide => Pad.InUse && _one is { _tide: true };
+    public static bool ShowsTide => Pad.InUse && _one is { } hand && (hand._tide || hand._shows);
 
     private Main? _main;
     private readonly PadView _view;
@@ -81,7 +81,7 @@ public sealed partial class PadHand : Node
                 GetViewport().SetInputAsHandled(); // Godot would move a focus of its own with it
                 if (Lead?.Film is { } film) { if (button.Pressed && !_away) film.Leave(); break; } // as every key does
                 if (Battle is { InScene: true, Paused: false } scene && !Lead!.HasScreen) { if (button.Pressed && !_away) scene.HurryScene(); break; }
-                if ((int)button.ButtonIndex is var index && index is >= 0 and < Pad.LeftTrigger && !_away) Note(index, button.Pressed, button.Device);
+                if (Pad.Inner(button.ButtonIndex) is >= 0 and var index && !_away) Note(index, button.Pressed, button.Device);
                 break;
             case InputEventJoypadMotion motion:
                 GetViewport().SetInputAsHandled();
@@ -143,7 +143,7 @@ public sealed partial class PadHand : Node
             Array.Clear(_axis);
             Godot.Collections.Dictionary about = Input.GetConnectedJoypads().Contains(device) ? Input.GetJoyInfo(device) : [];
             string maker = about.TryGetValue("vendor_id", out Variant id) ? id.AsString() : ""; // no text
-            Pad.Kind = Pad.KindOf(Input.GetJoyName(device), int.TryParse(maker, out int number) ? number : 0);
+            Pad.Kind = Pad.KindOf(Input.GetJoyName(device), int.TryParse(maker, out int number) && number > 0 ? number : Pad.MakerOf(Input.GetJoyGuid(device)));
         }
         if (Pad.InUse) return;
         Pad.InUse = true;
@@ -188,6 +188,7 @@ public sealed partial class PadHand : Node
         foreach (MouseButton button in _held.ToArray()) Push(button, false);
         (_choosing, _ordering, _shoulder, _tide, Wheel, Circle, _group, _turned) = (-1, -1, null, false, null, null, -1, false);
         (_pauseAt, _viewAt) = (-1, -1);
+        LetGoOfDeeds();
         _painted.Clear();
     }
 
@@ -284,7 +285,7 @@ public sealed partial class PadHand : Node
         if (Lead?.Photo is { } photo) { Photograph(photo); return; }
         bool fights = InBattle;
         if (fights != _wasIn) { Release(); _wasIn = fights; _place = default; _ways.Clear(); Pad.View = Vector2.Zero; Pad.Pushes = false; }
-        if (_asked != null) { while (_news.TryDequeue(out var press)) if (press.Down && _asked is { } answer) { _asked = null; answer(press.Button); } return; }
+        if (Answers()) return;
         while (_news.TryDequeue(out var news))
         {
             // One button can close a menu or open one, and then the rest is meant for what comes.
@@ -313,9 +314,32 @@ public sealed partial class PadHand : Node
     // ---- Asking for a button, for the settings ----
 
     private static Action<int>? _asked;
+    private static Func<int, bool, bool>? _asks;
+    private int _asksFor = -1;   // the button that is pressed since then
+    private double _askedAt;
     /// <summary>The next button that is pressed goes here and nowhere else.</summary>
-    public static void Ask(Action<int>? answer) => _asked = answer;
-    public static bool Asks => _asked != null;
+    public static void Ask(Action<int>? answer) => (_asked, _asks) = (answer, null);
+    /// <summary>All buttons go here until the answer is yes, and with each whether it was held. The sticks are for whoever asks: see <see cref="Pointed"/>.</summary>
+    public static void AskSpot(Func<int, bool, bool>? answer) => (_asked, _asks) = (null, answer);
+    public static bool Asks => _asked != null || _asks != null;
+    /// <summary>Where one of the sticks points, for whoever asks for a place.</summary>
+    public static Vector2 Pointed => _one is { } hand && IsInstanceValid(hand) && Pad.InUse ? new Vector2(hand._axis[0], hand._axis[1]) is var left && new Vector2(hand._axis[2], hand._axis[3]) is var right && left.Length() > right.Length() ? left : new Vector2(hand._axis[2], hand._axis[3]) : Vector2.Zero;
+
+    /// <summary>Tells whether somebody asks, and then the buttons do nothing else.</summary>
+    private bool Answers()
+    {
+        if (!Asks) { _asksFor = -1; return false; }
+        while (Asks && _news.TryDequeue(out var press))
+        {
+            if (_asked is { } answer) { if (press.Down) { _asked = null; answer(press.Button); } continue; }
+            if (press.Down) (_asksFor, _askedAt) = (press.Button, _clock);
+            else if (press.Button == _asksFor) { _asksFor = -1; Tell(press.Button, false); }
+        }
+        if (_asksFor >= 0 && _clock - _askedAt > ForDeed) { int held = _asksFor; _asksFor = -1; Tell(held, true); }
+        return true;
+
+        static void Tell(int button, bool held) { if (_asks is { } ask && ask(button, held)) _asks = null; }
+    }
 
     // ---- In the hands ----
 

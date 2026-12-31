@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://light_around.gdshaderinc"
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
 #include "res://cloud_shade.gdshaderinc"
@@ -18,7 +19,6 @@ uniform vec4 sags; // how it hangs without power: y and z of the axle, how far, 
 uniform int mill; // 1: what spins turns around an axle that lies level, like the sails of a windmill
 
 varying flat vec3 team;
-varying flat float enemy;
 varying flat float country; // whose paint it wears; 10 is nobody
 varying vec3 body;           // the place on the model, before anything turns
 varying vec3 facing;
@@ -26,12 +26,15 @@ varying flat float burnt;
 varying flat float hurt; // how much of its health is gone, above a quarter
 varying flat float asleep; // 1: the sea or a lack of power has stopped it, 2: a defence without power
 varying flat float unlit; // no light in its windows at night
-varying flat float power; // how strong its own light is: a great weapon charges, is ready, or strikes
-varying flat vec4 lies; // there is room for few of these, so four share one
+varying flat vec2 two; // there is room for few of these, so some share one
+#define enemy two.x
+#define power two.y // how strong its own light is: a great weapon charges, is ready, or strikes
+varying flat vec4 lies;
 #define under_cloud lies.x
 #define sight lies.y
 #define mist lies.z
 #define marks_row lies.w
+varying vec4 around;
 varying float paint;
 
 vec2 turned(vec2 v, float angle) {
@@ -40,6 +43,7 @@ vec2 turned(vec2 v, float angle) {
 }
 
 void vertex() {
+	two = vec2(0.0);
 	lies = vec4(mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6), fog_of(MODEL_MATRIX[3].xyz).y, mist_worn(MODEL_MATRIX[3].xyz), floor(COLOR.a / 1024.0 + 0.0001)); // the last one: see HitMarks.cs
 	float part = floor(UV2.x + 0.5);
 	paint = UV2.y;
@@ -88,6 +92,7 @@ void vertex() {
 			BINORMAL.xz = turned(BINORMAL.xz, INSTANCE_CUSTOM.x);
 		}
 	}
+	around = light_at_wall((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize(mat3(MODEL_MATRIX) * NORMAL), VERTEX.y);
 }
 
 void fragment() {
@@ -138,10 +143,11 @@ void fragment() {
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
 	SPECULAR = 0.5 - 0.4 * burnt;
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
+	AO = around.a;
 	// The sky lights the walls too: without it every wall that faces the player is black.
-	float wall_light = 0.42 * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
+	float wall_light = 0.42 * around.a * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
 	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + shining(mix(colour.rgb, vec3(1.0, 0.30, 0.03) * (0.4 + bright), inside) * glow * 2.2) * (1.0 - burnt) * (1.0 - min(0.94 * asleep, 1.0)) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
-	EMISSION += fresh * sight;
+	EMISSION += fresh * sight + painted * around.rgb * under_cloud * max(sight, 0.25) * (1.0 - mist);
 	ROUGHNESS *= 1.0 - 0.45 * weather.x;
 	if (night.x > 0.0) {
 		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;

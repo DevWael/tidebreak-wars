@@ -74,6 +74,8 @@ public partial class BuildingModels : Node3D
     private readonly ShaderMaterial[] _paints = new ShaderMaterial[Models.Length];
     /// <summary>Buildings that Breakage draws in pieces while they still stand, by slot. Here they only get their legs and decks.</summary>
     public HashSet<int> InPieces { get; } = [];
+    /// <summary>What each building does to the light around it. Null in the armoury.</summary>
+    public GroundLight? Around { get; set; }
     private readonly float[] _turret = new float[Snapshot.Capacity], _door = new float[Snapshot.Capacity], _shotWay = new float[Snapshot.Capacity];
     private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
     /// <summary>What shots have left on them.</summary>
@@ -189,6 +191,7 @@ public partial class BuildingModels : Node3D
         if (leans is { } lean) shape *= lean;
         var where = new Transform3D(shape, place + turn * model.Shift);
         _pose[slot] = where;
+        if (unfolded >= 1 && left <= 0 && burnt < 0.98f) Around?.Stands(slot, model.File, new Vector3(place.X, 0, place.Z) + turn * model.Shift, heading);
         _moves[slot] = new Color(part, model.Moves == 4 ? _door[slot] : -sag, 0, light + Math.Clamp(burnt, 0, 0.99f));
         if (!_edges.See(place, model.Long + 6)) return;
         float size = model.Long * _points / (place - _eye).Length() * (_close ? UnitModels.Closer : 1);

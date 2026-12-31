@@ -27,16 +27,6 @@ internal enum Thought
     // Trials: only the match tool gives them to anybody.
     /// <summary>As Hands, with money that has an end, on a large map.</summary>
     Places = 512,
-    /// <summary>Gathers for an Admiral too.</summary>
-    GathersToo = 1024,
-    /// <summary>Goes against a base with as many as it takes to break it: Builder.Breaks.cs.</summary>
-    Breaks = 2048,
-    /// <summary>Goes early for the extractors of somebody who has many of them and few troops: Builder.Greed.cs.</summary>
-    Punishes = 4096,
-    /// <summary>For the enemy in a measurement: builds nothing that shoots before minute 8, and puts everything into its income.</summary>
-    Greeds = 8192,
-    /// <summary>With Greeds: turrets it builds as usual.</summary>
-    GreedsWithTurrets = 16384,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
