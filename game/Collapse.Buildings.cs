@@ -28,7 +28,7 @@ public sealed partial class Collapse
         float[] begins = [.. Enumerable.Range(0, Sectors).Select(n => breath + n * each + Any(0, 0.12f))];
         float Along(Vector3 at) => Math.Clamp(0.5f + (at - _root).Dot(blow) / wide, 0, 0.999f);
         Falls = (breath, begins[^1] + 1.2f);
-        Func<int, float, Transform3D> stays = Remain(blow, at => begins[(int)(Along(at) * Sectors)], Falls.To + 0.7f, burst ? 0.25f : 0.42f);
+        Func<int, float, Transform3D> stays = Remain(blow, at => begins[(int)(Along(at) * Sectors)], Falls.To + 0.7f, burst ? 0.25f : 0.62f);
 
         for (int n = 0; n < _bodies.Length; n++)
         {
@@ -143,7 +143,7 @@ public sealed partial class Collapse
         // The hole lies where the shots come from and where one sees it: players look from the south.
         Vector3 to = (Flat(_scene.Hit - _root) + Vector3.Back * 0.75f) with { Y = 0 };
         to = to.LengthSquared() < 0.01f ? Vector3.Back : to.Normalized();
-        Vector3 bite = _root + new Vector3(to.X * _size.X, 0, to.Z * _size.Z) * 0.36f + Vector3.Up * 0.88f * high;
+        Vector3 bite = _root + new Vector3(to.X * _size.X, 0, to.Z * _size.Z) * (high > 0.6f * Math.Max(_size.X, _size.Z) ? 0.20f : 0.36f) + Vector3.Up * 0.92f * high; // of a tall one it takes the crown
         int[] order = [.. Enumerable.Range(0, _bodies.Length).Where(n => _model.Pieces[n].Kind is Piece.Wall or Piece.Roof && _bodies[n].First.Y - _root.Y > (high < 7 ? 0.12f : 0.27f) * high)
             .OrderBy(n => _bodies[n].First.DistanceTo(bite) + 0.09f * _size.Length() * (((n * 7919 + _scene.Seed) % 100) / 100f))];
         float all = order.Sum(n => _model.Pieces[n].Area), sum = 0;

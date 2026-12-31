@@ -38,7 +38,7 @@ public partial class Battle
         // Large enough to be seen from the usual height, and never larger than what a small building can bear.
         Scar kind = HitMarks.Of(gun);
         float size = Effects.Might(gun) * (kind switch { Scar.Shell => 1.7f, Scar.Blast => 2.2f, Scar.Flame => 3.4f, Scar.Cut => 1.5f, Scar.Branch => 2.6f, Scar.Frost => 3.6f, _ => 1.7f });
-        _buildings.Marks.Hit(slot, Now.Id[slot], Now.Health[slot], cut.Skin, _buildings.LastOf(slot).Where.Basis.Inverse() * way, kind, Math.Clamp(size, 0.9f, 0.30f * cut.Box.Size.Length()), _clock);
+        _buildings.Marks.Hit(slot, Now.Id[slot], Now.Health[slot], cut.Skin, _buildings.LastOf(slot).Where.Basis.Inverse() * way, kind, Math.Clamp(size, kind is Scar.Frost ? 5.5f : kind == Scar.Flame ? 2.6f : 0.9f, Math.Max(kind is Scar.Frost ? 5.5f : 2.6f, 0.30f * cut.Box.Size.Length())), _clock);
     }
 
     /// <summary>Everything that is breaking, once in each picture. Before the units and buildings are drawn.</summary>
@@ -100,13 +100,19 @@ public partial class Battle
     {
         if (seen.Way is not { Open.Count: > 0 } way || seen.Tag is not Remains it) return;
         Transform3D moved = stands * it.Scene.Stands.AffineInverse(); // it may float
-        BurnAt(way.Open, moved, harm, Math.Clamp(type.Reach / 9000f, 0.6f, 1.5f), delta);
+        BurnAt(way.Open, moved, harm, Math.Clamp(type.Reach / 9000f, 0.6f, 2.0f), delta);
     }
 
     private void BurnAt(List<Vector3> open, Transform3D moved, int harm, float size, float delta)
     {
-        for (int n = 0; n < Math.Min(open.Count, harm switch { 1 => 1, 2 => 2, _ => 4 }); n++)
-            _effects.Burn(moved * open[n], harm switch { 1 => 0.15f, 2 => n == 0 ? 0.50f : 0.36f, _ => n == 0 ? 1.15f : 0.8f }, delta, size * (harm == 1 ? 1.5f : 1.25f + 0.25f * harm));
+        if (harm == 1)
+        {
+            // A thin thread that is narrow at the hole and wide above it.
+            if (_plumes.Any(0, 1) < delta * 4.5f) _plumes.Puff(Plumes.Of.Smoke, moved * open[0] + _plumes.Around(0.15f), Vector3.Up * _plumes.Any(2.6f, 3.4f) + _plumes.Around(0.2f), 0.32f * size, 1.5f * size, _plumes.Any(3.2f, 4.6f), new Color(0.24f, 0.23f, 0.22f, 0.42f), 0.5f, 0, brake: 0.35f);
+            return;
+        }
+        for (int n = 0; n < Math.Min(open.Count, harm == 2 ? 2 : 5); n++)
+            _effects.Burn(moved * open[n], harm == 2 ? n == 0 ? 0.50f : 0.36f : n == 0 ? 1.15f : 0.8f, delta, size * (1.25f + 0.25f * harm));
     }
 
     // ---- The fall ----
@@ -143,6 +149,14 @@ public partial class Battle
             _plumes.Shards(Plumes.Form.Slab, foot + Vector3.Up, wide * 0.8f, 5 + wide * 0.25f, 4 + (int)(wide * 0.8f), stone, 0.7f + wide * 0.05f, 0, 0, 60);
             Jolt(foot, 1.3f + wide * 0.22f);
         });
+        // What burns in it shines out between the walls that sink, so that one sees them fall at night too.
+        for (int n = 0; n < 3; n++)
+        {
+            Vector3 inside = foot + from * wide * (0.45f - 0.45f * n) + Vector3.Up * size.Y * (0.42f - 0.10f * n);
+            float after = begin + (end - begin) * (0.12f + 0.27f * n);
+            _plumes.Ball(inside, 0.9f + wide * 0.09f, after);
+            _plumes.Fire(inside with { Y = foot.Y + 0.8f }, 1.6f + wide * 0.14f, end - after + 3, 0, after);
+        }
         if (type.Role == Role.Command) HeartFalls(foot, wide, size.Y, wet, end);
         for (int n = 0; n < (fuel ? 4 : 1 + (int)(wide / 7)); n++) _plumes.Ball(foot + new Vector3(_plumes.Any(-0.6f, 0.6f) * wide, 2.5f, _plumes.Any(-0.6f, 0.6f) * wide), fuel ? 2.4f + wide * 0.22f : 1.3f + wide * 0.09f, begin + n * (fuel ? 0.45f : 0.3f));
         if (wide > 5) Shock.Send(foot, 0.05f + wide * (fuel ? 0.014f : 0.008f));

@@ -120,8 +120,12 @@ public partial class Stage(Main main, string folder) : Node
                     battle.Match.Give(new Command(0, kind == "go" ? OrderKind.Move : OrderKind.ForceFire, world.Map.CellAt((int)(place[0].ToFloat() * 1000), (int)(place[1].ToFloat() * 1000)), -1, [world.IdOf(unit)]));
                 }
         // --aimed="N,M;...": the unit with the number N in --units shoots at the one with the number M.
-        foreach (string[] aim in Option("aimed", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(a => a.Split(',')))
-            if ((units[aim[0].ToInt()], units[aim[1].ToInt()]) is var (who, at)) battle.Match.Give(new Command(world.Player[who], OrderKind.Attack, world.CellOf(at), world.IdOf(at), [world.IdOf(who)]));
+        void Aims()
+        {
+            foreach (string[] aim in Option("aimed", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(a => a.Split(',')))
+                if ((units[aim[0].ToInt()], units[aim[1].ToInt()]) is var (who, at) && world.Alive[who] && world.Alive[at]) battle.Match.Give(new Command(world.Player[who], OrderKind.Attack, world.CellOf(at), world.IdOf(at), [world.IdOf(who)]));
+        }
+        Aims();
         if (Option("home", "") != "") GD.Print($"homes {world.Map.CentreX(world.Map.Home(0, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(0, Mover.Land)) / 1000} and {world.Map.CentreX(world.Map.Home(1, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(1, Mover.Land)) / 1000}");
         if (Option("home", "") != "") GD.Print($"houses {string.Join(' ', world.Map.Houses.Where(h => !h.IsWall).Select(h => $"{h.X / 1000},{h.Y / 1000}"))}");
         if (Option("home", "") != "") foreach (Landmark place in battle.Match.Landmarks) GD.Print($"place {place.Kind} {world.Map.CentreX(place.Cell) / 1000},{world.Map.CentreY(place.Cell) / 1000}{string.Concat(place.Posts.Select(c => $" gun {world.Map.CentreX(c) / 1000},{world.Map.CentreY(c) / 1000}"))}");
@@ -135,6 +139,7 @@ public partial class Stage(Main main, string folder) : Node
         if (Option("earned", "") is { Length: > 0 } earned) battle.Match.GiveBoons(0, earned.ToInt());
         foreach (string[] view in Option("at", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(v => v.Split(',')))
         {
+            Aims(); // or they choose somebody else
             // The last two seconds are played in real time without the 3D picture, so that smoke and wrecks are there.
             GetViewport().Disable3D = true;
             int tick = start + (int)(view[0].ToFloat() * Tide.TicksPerSecond);

@@ -30,7 +30,8 @@ vec3 marked(inout vec3 painted, int row, vec3 at, vec3 looks) {
 			float licks = length(off * vec3(1.0, off.y > 0.0 ? 0.45 : 1.3, 1.0)) / size + (coarse - 0.5) * 1.1;
 			float burnt = smoothstep(1.0, 0.72, licks);
 			painted = mix(painted, vec3(0.014, 0.011, 0.010) * (0.6 + fine), 0.96 * burnt);
-			glow += vec3(1.9, 0.46, 0.05) * hot * (smoothstep(0.16, 0.03, abs(licks - 0.86)) + 0.8 * burnt * smoothstep(0.54, 0.64, fine));
+			float ember = texture(paper_map, bent.xz * 5.0 + bent.y * vec2(3.1, 4.3)).g;
+			glow += vec3(1.9, 0.46, 0.05) * hot * (0.35 * smoothstep(0.06, 0.01, abs(licks - 0.90)) + 0.9 * burnt * smoothstep(0.62, 0.80, ember));
 		} else if (what.x < 4.5) {
 			// A beam draws a line: white hot, then a black groove with a brown edge.
 			vec3 along = normalize(vec3(cos(what.z), 0.35 * sin(what.z * 3.0), sin(what.z)));
