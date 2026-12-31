@@ -135,6 +135,11 @@ void fragment() {
 	float cover = mix(0.10, 0.60, smoothstep(0.0, 0.92, depth));
 	cover = mix(cover, 0.96, smoothstep(0.95, 1.55, depth)) + 0.04 * smoothstep(1.7, 3.1, depth) /* deeper than 3.3 m the ground is not worked out: see ground.gdshader */;
 
+	// The tongue that runs up the beach is a thin film: one sees it by the sky in it. It runs back, and the wet sand below comes out.
+	float film = smoothstep(0.03, -0.03, low) * smoothstep(0.0, 0.035, depth);
+	cover = max(cover, 0.42 * film);
+	colour = mix(colour, vec3(0.030, 0.042, 0.045), film);
+
 	// Foam: lace along the shore that comes and goes, waves rolling in, whitecaps far out, and what ships leave behind.
 	// What the pattern lies on is pushed to and fro by the waves.
 	vec2 drifting = uv + slow_lean * 3.0 + runs * strong * 0.8 * sin(6.2832 * tongue.y);
@@ -144,7 +149,7 @@ void fragment() {
 	float aged = fract(tongue.y - 0.06 + 0.15 * (0.5 - patches) + 0.09 * (0.5 - bubbles)); // the age of this wave for its foam: ahead here, behind there, so that nothing ends in a straight line
 	// The edge itself: a white rim while a tongue runs up. When it slides back its foam stays behind, gets holes, is threads and is gone.
 	float fresh = smoothstep(0.40, 0.10, tongue.y), old = smoothstep(0.02, 0.2, aged) * (1.0 - aged), lively = smoothstep(0.0, 0.3, swell.y);
-	float much = smoothstep(0.9 + 0.9 * tongue.z * patches, 0.0, shore) * (0.45 + 0.65 * fresh);
+	float much = smoothstep(0.5 + 1.3 * tongue.z * patches, 0.0, shore) * (0.10 + 0.85 * fresh * (0.4 + 0.6 * lively) + 0.35 * patches);
 	much = max(much, smoothstep(3.6 + 2.6 * tongue.z, 0.4, beach) * (0.16 + 0.72 * old * (0.35 + 0.65 * lively)));
 	// Breakers: a crest falls over where the water is not much deeper than the wave is high. In front it is white, behind it leaves a field that breaks up.
 	float breaks = smoothstep(high * 2.6, high * 1.1, depth) * smoothstep(0.03, 0.22, low) * smoothstep(0.06, 0.28, strong);
@@ -227,7 +232,7 @@ void fragment() {
 	// The sky lies on the water as in a mirror, most of it far away and where a wave leans back. Made here, because a real reflection turns
 	// calm water white. Clouds are in it too, and the sun, broken into sparks.
 	vec3 up = normalize(vec3(lean.x, 1.0, lean.y));
-	float flat_look = 1.0 - clamp(dot(up, -way), 0.0, 1.0), mirror = (0.022 + 0.42 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x);
+	float flat_look = 1.0 - clamp(dot(up, -way), 0.0, 1.0), mirror = (0.022 + 0.30 * film + 0.42 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x);
 	vec3 sky = sky_in(way, up);
 	float sun = cloud_shade.z > 0.0 ? 1.0 - 0.50 * cloud_shade.z * smoothstep(0.10, 0.95, textureLod(cloud_map, (uv + cloud_shade.xy) * cloud_shade.w, 4.5).g) : 1.0; // softer than on land: water is lit from inside, too
 	float above = 0.4;
