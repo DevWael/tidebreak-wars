@@ -8,6 +8,8 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class BehindPanels : MeshInstance3D
 {
+    /// <summary>A layer of its own: a second camera, such as that for the picture of a save, has no panels before it and leaves this one out.</summary>
+    public const uint Layer = 1u << 19;
     private const float Rim = 9; // the edge of a panel is not straight, and lets the world through at its corners
     /// <summary>To compare: --panels-hide-nothing, and the speed test.</summary>
     internal static bool Off { get; set; } = OS.GetCmdlineUserArgs().Contains("--panels-hide-nothing"); // no text
@@ -21,6 +23,7 @@ public sealed partial class BehindPanels : MeshInstance3D
     public BehindPanels()
     {
         (Mesh, CastShadow, ExtraCullMargin, CustomAabb) = (_shape, ShadowCastingSetting.Off, 16384, new Aabb(-Vector3.One, 2 * Vector3.One));
+        Layers = Layer;
         MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://behind_panels.gdshader") };
     }
 
