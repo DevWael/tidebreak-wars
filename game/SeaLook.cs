@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: pictures of the sea, always the same places at the same moments, so that two versions can be laid side by side.
 /// --sea-look=FOLDER --map=NAME --at="SECOND,X,Z,ZOOM,NAME[,TURN[,storm]];..." in order of time, --night or --dusk, and --ships="TYPE,X,Z,TO X,TO Z;..." lets ships go
-/// 18 seconds before the first picture. Nobody plays. NAME*8 takes eight pictures, one for each half second. See tools/sea.sh.
+/// 18 seconds before the first picture. Nobody plays. See tools/sea.sh.
 /// </summary>
 public sealed partial class SeaLook(Main main, string folder) : Node
 {
@@ -86,19 +86,22 @@ public sealed partial class SeaLook(Main main, string folder) : Node
         }
     }
 
+    // NAME*8 takes eight pictures, one for each half second. NAME*8@ takes them one directly after the other: so one can measure what flickers.
     private async Task Take(Battle battle, string wanted)
     {
-        string[] name = wanted.Split('*');
+        string[] name = wanted.TrimEnd('@').Split('*');
+        bool close = wanted.EndsWith('@');
         int count = name.Length > 1 ? name[1].ToInt() : 1;
         for (int p = 0; p < count; p++)
         {
-            if (p > 0) for (int t = 0; t < 10; t++) { await Frame(); battle.RunTo(battle.TickNow + 1); }
+            if (p > 0 && !close) for (int t = 0; t < 5; t++) { await Frame(); battle.RunTo(battle.TickNow + 1); }
             (GetViewport().Disable3D, RenderingServer.RenderLoopEnabled) = (false, true);
             ulong from = Time.GetTicksMsec();
-            for (int f = 0; f < 5 || battle.Ground.Pages is { Works: true, Missing: > 0 } && f < 25; f++) await Frame(); // the ground is painted piece by piece
-            GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name[0]}{(count > 1 ? $"-{p}" : "")}.png");
-            (GetViewport().Disable3D, RenderingServer.RenderLoopEnabled) = (true, false);
-            GD.Print($"{name[0]}: level {battle.WaterLevel:F2}, {(Time.GetTicksMsec() - from) / 5} ms for a picture");
+            int frames = close && p > 0 ? 1 : 5;
+            for (int f = 0; f < frames || !close && battle.Ground.Pages is { Works: true, Missing: > 0 } && f < 25; f++) await Frame(); // the ground is painted piece by piece
+            GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name[0]}{(count > 1 ? $"-{p:00}" : "")}.png");
+            if (!close || p == count - 1) (GetViewport().Disable3D, RenderingServer.RenderLoopEnabled) = (true, false);
+            GD.Print($"{name[0]}: level {battle.WaterLevel:F2}, {(Time.GetTicksMsec() - from) / (ulong)frames} ms for a picture");
         }
     }
 
