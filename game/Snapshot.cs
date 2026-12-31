@@ -79,6 +79,8 @@ public sealed partial class Snapshot
     public readonly Stance[] Stances = new Stance[Capacity];
     public readonly bool[] Locked = new bool[Capacity], Auto = new bool[Capacity], Cares = new bool[Capacity];
     public readonly int[] AbilityReady = new int[Capacity];
+    /// <summary>Its ability could do nothing for anybody now: World.IsWasted.</summary>
+    public readonly bool[] AbilityWasted = new bool[Capacity];
     public readonly int[] Aim = new int[Capacity]; // the unit it shoots at, or -1
     // Of buildings: whether it stands on sea legs, floats, is stopped by the sea or without power, makes something, and since when it stands.
     public readonly bool[] Legs = new bool[Capacity], Floats = new bool[Capacity], Asleep = new bool[Capacity], Works = new bool[Capacity];
@@ -304,6 +306,7 @@ public sealed partial class Snapshot
             Auto[i] = world.Auto[i];
             Cares[i] = world.Cares[i];
             AbilityReady[i] = world.AbilityReady[i];
+            AbilityWasted[i] = world.IsWasted(i);
             Aim[i] = world.Aim[i];
             Ails[i] = 0;
             Locks[i] = world.LocksLeft(i);
