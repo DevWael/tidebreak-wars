@@ -113,6 +113,7 @@ public partial class Main : Node
             Beside.Quit(GetTree(), wrong.Count);
         }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--lifemap=")) is { } life) Beside.Quit(GetTree(), LifeMapCheck.Run(life[10..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--landmap=")) is { } sown) Beside.Quit(GetTree(), LandMapCheck.Run(sown[10..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--daily=")) is { } days) Beside.Quit(GetTree(), DailyCheck.Run(days[8..]));
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
