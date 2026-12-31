@@ -52,7 +52,7 @@ public partial class UnitModels
         // Whoever is high and short is soft, a flat tank is stiff.
         // And what is heavy is slow in all of it, a scout is quick.
         float beat = Beat(model) * (glides ? 0.7f : Math.Clamp(1.22f - type.Health / 5200f, 0.74f, 1.16f));
-        return _springs[m] = new Springs(beat, Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.25f : 0.21f), glides, model.File == "magnet-crane", Math.Clamp(9.5f / model.Long, 0.42f, 1.1f), HalfOf(rolls) * model.Scale, (rolls?.Wide ?? 1) * model.Scale, rolls is not { Belts: false, Wheels.Length: > 0 } ? 0.36f : Math.Clamp(0.55f * rolls.Wheels.Max(w => w.Radius) * model.Scale, 0.2f, 0.4f), rolls); // no text
+        return _springs[m] = new Springs(beat, Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.25f : 0.21f), glides, model.File == "magnet-crane", Math.Clamp(9.5f / model.Long, 0.42f, 1.1f), HalfOf(rolls) * model.Scale, (rolls?.Wide ?? 1) * model.Scale, rolls is not { Belts: false, Wheels.Length: > 0 } ? 0.40f : Math.Clamp(0.55f * rolls.Wheels.Max(w => w.Radius) * model.Scale, 0.2f, 0.4f), rolls); // no text
     }
 
     /// <summary>How far the last wheel is from the middle.</summary>
@@ -256,7 +256,7 @@ public partial class UnitModels
                 it.Steer = Mathf.Lerp(it.Steer, Math.Clamp(curve, -0.6f, 0.6f), _steers);
             }
             float full = Math.Max(3, type.Speed * Tide.TicksPerSecond / 1000f), pushed = (it.Speed - it.Slow) / full, leans = Math.Clamp(it.Turn * it.Speed / 7, -1.3f, 1.3f);
-            float pitch = -(glides ? 0.24f : rolls is { Belts: true } ? 0.38f : 0.31f) * soft * own.Large * pushed - (glides ? 0.035f * Math.Clamp(it.Speed / full, 0, 1) : 0), roll = (glides ? -0.17f : 0.19f * soft * own.Large) * leans;
+            float pitch = -(glides ? 0.24f : rolls is { Belts: true } ? 0.38f : 0.31f) * soft * own.Large * pushed - (glides ? 0.035f * Math.Clamp(it.Speed / full, 0, 1) : 0), roll = (glides ? -0.17f : 0.30f * soft * own.Large) * leans;
             float sinks = glides ? 0 : 0.11f * Math.Min(1, Math.Abs(pushed)); // it digs in when it pulls away, and when it brakes
             // On rough ground it is never quite still while it drives.
             float runs = Math.Clamp(Math.Abs(it.Speed) / 6, 0, 1), way = it.Left * Mathf.Tau * 4 / Round;
@@ -307,7 +307,7 @@ public partial class UnitModels
         float seen = Mathf.SmoothStep(WeightEnds, WeightEnds * 0.75f, away) * (1 + 1.1f * Mathf.SmoothStep(40, 190, away));
         if (seen <= 0) { it.Pitch = it.Roll = it.Heave = 0; _drawn = default; _bend = 0; it.Drawn = default; return new Transform3D(turn, place); }
         float most = Math.Min(0.2f, 0.095f * seen); // farther, and the belts would come through the fenders. From far away nobody sees that
-        (_drawn.Pitch, _drawn.Roll, _drawn.Heave) = (Math.Clamp(it.Pitch * seen, -most, most), Math.Clamp(it.Roll * seen, -most, most), Math.Clamp(it.Heave * seen, -0.10f, 0.12f));
+        (_drawn.Pitch, _drawn.Roll, _drawn.Heave) = (Math.Clamp(it.Pitch * seen, -most, most), Math.Clamp(it.Roll * seen, -1.35f * most, 1.35f * most), Math.Clamp(it.Heave * seen, -0.10f, 0.12f));
         // No corner rises farther than its wheel can hang down. A long one leans less for that, and from far away nobody sees the gap.
         if (away < 190 && SpringsOf(type, model) is { Glides: false } holds)
         {

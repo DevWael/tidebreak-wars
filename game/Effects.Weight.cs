@@ -31,6 +31,6 @@ public partial class Effects
         // What hangs in the air is paler than the ground it comes from, or nobody would see it over that ground.
         dust = heavy ? dust : dust.Lerp(snow ? new Color(0.86f, 0.90f, 0.95f) : new Color(0.66f, 0.58f, 0.46f), snow ? 0.4f : near ? 0.36f : 0.22f);
         float thick = near ? 1.9f : 1.2f;
-        Add(Kind.Smoke, place, going * 0.14f + aside * Any(1.2f, 2.8f) + Vector3.Up * Any(0.05f, 0.35f) + Around(0.7f), 0.42f * size, (0.8f + 1.05f * much) * size, Any(1.2f, 2.1f) + 0.7f * much, dust with { A = (0.15f + 0.20f * much) * thick * (snow ? 0.6f : 1) }, brake: 1.3f, fly: near ? 0.10f : 0.25f);
+        Add(Kind.Smoke, place, going * 0.14f + aside * Any(1.2f, 2.8f) + Vector3.Up * Any(0.05f, 0.35f) + Around(0.7f), 0.42f * size, (0.8f + 1.05f * much) * size * (snow ? 0.7f : 1), (Any(1.2f, 2.1f) + 0.7f * much) * (snow ? 0.6f : 1), dust with { A = (0.15f + 0.20f * much) * thick * (snow ? 0.45f : 1) }, brake: 1.3f, fly: near ? 0.10f : 0.25f);
     }
 }
