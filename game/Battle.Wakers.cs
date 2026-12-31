@@ -17,6 +17,12 @@ public partial class Battle
     /// <summary>Slag that is thrown out of its chimneys. Each piece falls somewhere else, the far ones last.</summary>
     private void Throws(Vector3 top, Vector3 foot)
     {
+        // A tree of fire stands over it, higher than itself.
+        for (int n = 0; n < 9; n++)
+        {
+            float wide = n < 6 ? 0 : 9;
+            _plumes.Puff(Plumes.Of.Blast, top + new Vector3(wide * Mathf.Sin(n * 2.1f), 3 + 5.5f * Math.Min(n, 6), wide * Mathf.Cos(n * 2.1f)), Vector3.Up * (10 + 4 * n), 6.5f + 1.1f * n, 2, 2.6f + 0.25f * n, Plumes.Soot with { A = 1 }, 2, 0.09f * n);
+        }
         for (int n = 0; n < 11; n++)
         {
             float turn = n * 2.4f + _plumes.Any(-0.2f, 0.2f), far = 24 + 3.6f * n;
