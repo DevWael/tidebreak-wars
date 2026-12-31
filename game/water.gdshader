@@ -274,7 +274,10 @@ void fragment() {
 	float mist = 0.0;
 	vec4 air = sheet;
 	if (mist_colour.a > 0.0) {
-		if (blows) air = driven(place.xz);
+		if (blows) {
+			air = driven(place.xz);
+			air.a *= mix(0.45, 1.0, smoothstep(45.0, 150.0, -VERTEX.z));
+		}
 		mist = mist_over(place.xz, level, air.a) * (blows ? 0.34 : 0.80); // over the sea only a thin veil: one must see water, foam and shore
 	}
 	if (dawn > 0.0) colour = mix(colour, vec3(dot(sky_far, vec3(0.33))) * vec3(0.92, 0.95, 1.0), 0.62 * dawn * dawn_mist(above, uneven) * smoothstep(0.2, 2.0, low));
