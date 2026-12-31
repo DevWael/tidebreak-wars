@@ -8,7 +8,7 @@ Where the water leaves it, it stands on the ground: it takes half the damage and
 
 ## How to use it
 
-- Bring it to the flats in front of the enemy base while the water is high.
+- Bring it to the low ground in front of the enemy base while the water is high.
 - Wait. When the sea is gone, there is a fort.
 - Leave with the next water, or stay.
 - Give it anti-air.

@@ -17,7 +17,7 @@
 
 ## What it is
 
-Sixty years of red cloth, iron ribs, four small engines and a house below. The whole Soviet Union has sewn on it. It flies 6 m/s, slower than a tank drives.
+Sixty years of red cloth, iron ribs, four small engines and a house below. The whole Soviet Union has sewn on it. It flies 6 m/s, about as fast as a tank drives.
 
 Under it everything breaks: it drops bombs by itself on whatever is below. When it falls, it burns what is under it, so even that is an attack.
 

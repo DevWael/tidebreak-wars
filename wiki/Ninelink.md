@@ -23,6 +23,7 @@ A dragon head, two parts of a body with small roofs, blue scales. It is the long
 So you have to win twice.
 
 - Breaks into 3 smaller ships that fight on
+- At high water its weapons reach 25% further
 
 <br clear="right">
 

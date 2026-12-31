@@ -3,13 +3,14 @@
 | | For how many | How long | In short |
 | --- | --- | --- | --- |
 | **[A match](#a-match)** | 1 to 8 | 20 to 35 minutes | Build a base and destroy the other one |
-| **[A race for vents](#a-race-for-vents)** | 1 to 8 | 5 to 10 minutes | No base. Hold the vents |
+| **[Vents only](#vents-only)** | 1 to 8 | 5 to 10 minutes | No base. Hold the vents |
 | **[King of the harbour](#king-of-the-harbour)** | 1 to 8 | As a match | One place, ten minutes in all |
 | **[Survival](#survival)** | 1 to 4 | Long | Twenty waves come for you |
 | **[The walking island](#the-walking-island)** | 1 to 4 | 15 to 25 minutes | One enemy as large as a coast |
 | **[Missions](#missions)** | 1 or 2 | 8 to 25 minutes | Four stories with five parts each |
 | **[Sharp battles](#sharp-battles)** | 1 | 3 to 8 minutes | Twelve riddles with stars |
-| **[The war for the coast](#the-war-for-the-coast)** | 1 or more | Many evenings | 18 regions, a battle for each |
+| **[Conquest](#conquest)** | 1 or more | Many evenings | 18 regions, a battle for each |
+| **[Rivals](#rivals)** | 1 | A match | Enemies who remember you |
 | **[Daily challenge](#daily-challenge)** | 1 | One match | The same one for everybody |
 | **[Armoury](#armoury)** | 1 | As you like | Look at everything and try it |
 
@@ -21,11 +22,11 @@ You choose the country, the coast, the start place and the level: Easy, Medium, 
 
 When a player of your team is out, you get what is left.
 
-**You win** when nobody else has a building that makes something, or a base vehicle.
+**You win** when no enemy has a building that makes something, or a base vehicle.
 
-## A race for vents
+## Vents only
 
-No base and nothing to build. Both sides get the same units again and again. Vents bring points, and who has enough first wins. It is short, and the best way to learn how units move.
+A race. No base and nothing to build. Both sides get the same units again and again. Vents bring points, and who has enough first wins. It is short, and the best way to learn how units move.
 
 ## King of the harbour
 
@@ -33,7 +34,7 @@ In the middle lies a harbour in a ring of buoys. Whoever has held it for ten min
 
 - Bring somebody with a weapon into the ring for six seconds, without an enemy in it. Then it is yours, also when you leave.
 - Your clock runs as long as no enemy stands in the ring.
-- When the first side has four minutes, the harbour moves, once. It says where to, two minutes before.
+- When the first side has four minutes, the harbour says where it will go. Two minutes later it moves. It moves only once.
 - Aircraft and submarines under water do not count.
 
 Tanks get there at low water, ships at high water. Have both.
@@ -75,17 +76,23 @@ Twelve small battles. You get an army, one problem, and no base. There is always
 
 They stand on the page of the missions. We tell no tricks here.
 
-## The war for the coast
+## Conquest
 
 <<shot evenings-war|The map of the war>>
 
-A war on a map of 18 regions, against two to four others. In each round you attack a neighbour or defend a region, and that is a real match, on the coast, with the sea and at the hour of that region.
+The war for the coast, on a map of 18 regions, against two to four others. In each round you attack a neighbour or defend a region, and that is a real match, on the coast, with the sea and at the hour of that region.
 
 - Each region gives you something for the next battles: a tank, a ship, aircraft, money, turrets, or a look at the map.
 - When you win, regions beside it can fall with it.
 - When you lose an attack, you lose nothing but the round. Your last region is never lost.
 - The level follows you: it rises when you win and falls when you lose.
 - With twelve regions the last battle begins. It is about everything.
+
+## Rivals
+
+A computer enemy has a name and a face, and remembers how **you** play: whether you come by air, by sea, very early, or sit behind walls. After a match you can meet them again. They say a word about it, and from Medium on they prepare for it.
+
+Do something else than last time. Then what they have built stands there for nothing. **Rivals** in the menu shows what each of them knows about you.
 
 ## Daily challenge
 

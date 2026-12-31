@@ -15,7 +15,7 @@ It shoots while it drives, so it never has a reason to stop.
 
 ## What beats it and what it beats
 
-Soldiers and vehicles. Turrets and tanks only need to hit it twice.
+Soldiers and vehicles. A [[Sentinel Turret]] needs four hits, a [[Halberd]] six.
 
 ## At low and at high water
 

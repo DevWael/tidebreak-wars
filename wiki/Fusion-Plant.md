@@ -22,6 +22,8 @@ It is the first building of every match, and mostly the second and the fifth as 
 
 <br clear="right">
 
+![Fusion Plant from near](images/near-fusion-plant.webp)
+
 ## The plan
 
 ![Fusion Plant from the side, the front and above](images/plan-fusion-plant.webp)

@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**The best tank in a duel, and it has the price of one.**
+**The tank with the long gun, and it has the price of one.**
 
 ## What it is
 

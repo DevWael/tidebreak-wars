@@ -34,6 +34,8 @@ Lasts 10 s; ready again after 40 s.
 
 <br clear="right">
 
+![Moray from near](images/near-moray.webp)
+
 ## The plan
 
 ![Moray from the side, the front and above](images/plan-moray.webp)

@@ -4,7 +4,7 @@ One beam arrives, four are hit.
 
 A great glass between two rings on the back of a truck. The light goes in as one and breaks at the target: up to three enemies beside it are hit as well.
 
-It reaches {refractor.range}, further than any tank of NATO. The truck under it is an ordinary truck.
+It reaches {refractor.range}, further than a [[Halberd]] or a [[Panther]]. The truck under it is an ordinary truck.
 
 ## How to use it
 

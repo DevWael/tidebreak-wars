@@ -19,7 +19,7 @@ Buildings, soldiers and small ships. Tanks and turrets are too strong. Scout dro
 
 ## At low and at high water
 
-At high water every coast is a door. At low water it drives over the flats, where nobody expects a boat.
+At high water every coast is a door. At low water it drives over the low ground, where nobody expects a boat.
 
 ## Good together with
 

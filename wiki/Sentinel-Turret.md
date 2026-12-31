@@ -22,6 +22,8 @@ A white dome turns, two guns look out. It reaches 70 m and shoots at tanks, vehi
 
 <br clear="right">
 
+![Sentinel Turret from near](images/near-sentinel-turret.webp)
+
 ## The plan
 
 ![Sentinel Turret from the side, the front and above](images/plan-sentinel-turret.webp)

@@ -4,7 +4,7 @@
 
 **Do I need the internet?** No. You play alone, or with friends in the same network. Nothing goes to a server of ours.
 
-**How long does a match take?** Most take 20 to 35 minutes. A [[Ways to play|race for vents]] takes 5 to 10.
+**How long does a match take?** Most take 20 to 35 minutes. [[Ways to play|Vents only]] takes 5 to 10.
 
 **Is there a limit for the army?** No.
 
@@ -12,7 +12,7 @@
 
 **Can I make the game slower?** Yes, with the comma. The full stop makes it faster. P stops it, and you can still give orders.
 
-**Which level should I take?** Easy, until you win twice. Then Medium. Above Easy the computer leads better, and it also gets help: more income, and it builds faster. On Hard and Admiral its units stand more, too.
+**Which level should I take?** Easy, until you win twice. Then Medium. Above Easy the computer leads better, and it also gets help. Medium: 15% more income, and it builds 10% faster. Hard: 30% and 30%. Admiral: 50% and 50%. On Hard and Admiral its units also take less damage and do a little more.
 
 **In which languages does it speak?** Settings has the list.
 
@@ -29,6 +29,8 @@
 **Why did my tanks drown?** They had an order to stand there, or the way back was closed. The clock turns red before that happens. Press B.
 
 **Where is the enemy?** On the other side of the clouds. The start places are on the map before the match. Send something fast.
+
+**I have lost my main building. Is it over?** No. As long as you have a factory, barracks or a yard, you can order a new one, near what is left of your base.
 
 **What does the ring on the small map mean?** Somebody attacks you there. Space takes you to it.
 

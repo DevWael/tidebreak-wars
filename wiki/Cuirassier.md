@@ -20,7 +20,7 @@
 
 Brown and green, a feather of steel on the turret, wheels that are nearly as high as the driver. It has the gun of a tank on a car that is twice as quick.
 
-The second magazine empties in four seconds. After that the crew has nothing in hand but an excuse.
+The second magazine empties in four seconds. After that it has to load again.
 
 ## Its special ability
 

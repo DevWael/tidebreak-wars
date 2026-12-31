@@ -14,4 +14,4 @@ When it falls it burns everything near it.
 
 ## What beats it and what it beats
 
-Engineers, bombers, artillery. Beside a power plant it is a match beside straw.
+Engineers, bombers, artillery. Beside a power plant it can set fire to its neighbours.

@@ -14,13 +14,15 @@
 <tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
 </table>
 
-**A tower on a hot spring in the ground. It earns money day and night.**
+**A tower on a vent. It earns money day and night.**
 
 ## What it is
 
 At some places hot salt water comes out of the ground, and what is in it is worth a lot. An extractor stands on such a vent and pays 720 a minute. Where there is gold on the map as well, it pays a little less.
 
 <br clear="right">
+
+![Brine Extractor from near](images/near-brine-extractor.webp)
 
 ## The plan
 

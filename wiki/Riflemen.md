@@ -52,7 +52,7 @@ Needs 1.5 s to begin; ready again after 1.5 s.
 | --- | --- |
 | Soldiers, vehicles | Tanks, artillery |
 
-They win against everybody on foot at the same price and against small vehicles in numbers. Tanks drive over them, artillery finds them when they stand still, and a [Stoker](Stoker) burns them out of any house.
+They are good against most soldiers with rockets and special jobs, and in numbers against small vehicles. [Conscripts](Conscripts) for the same money are as strong. Tanks drive over them, artillery finds them when they stand still, and a [Stoker](Stoker) burns them out of any house.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

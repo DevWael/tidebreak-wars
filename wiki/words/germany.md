@@ -2,7 +2,7 @@ The best tanks, and somebody who repairs them.
 
 ## The country
 
-Germany builds few things and builds them well. Its tank wins a duel against every other tank of the same size. When it does not win, it drives home, and tomorrow it is there again.
+Germany builds few things and builds them well. Its [[Panther]] beats a [[Halberd]] in a duel. Against a [[Bulwark]] it needs its longer reach: from near, the Bulwark wins. When it does not win, it drives home, and tomorrow it is there again.
 
 Vehicles repair themselves here when nobody shoots at them, and repairs go faster than elsewhere. With the upgrade they do it even in a fight.
 

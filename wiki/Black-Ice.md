@@ -23,6 +23,7 @@ Blue ice grows out of its deck, taller than the bridge. It grows on others, too:
 It has 3,400 strength, more than any other ship of its size.
 
 - Within 42 m, enemies: ice grows on its hull
+- At high water its weapons reach 25% further
 
 <br clear="right">
 

@@ -1,4 +1,4 @@
-The best tank in a duel, and it has the price of one.
+The tank with the long gun, and it has the price of one.
 
 ## What it is
 

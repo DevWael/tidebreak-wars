@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**A sniper. One shot, one soldier, from very far away.**
+**A sniper. Few shots, few soldiers left, from very far away.**
 
 ## What it is
 
@@ -45,7 +45,7 @@ Whoever does not move is hard to see. A Longshot who lies still for two seconds 
 | --- | --- |
 | Soldiers | Vehicles, scout drones |
 
-Every soldier alone or in pairs. A squad of four needs four shots. Vehicles simply drive there, and a scout drone finds the place.
+Every soldier alone or in pairs. [Conscripts](Conscripts) need two shots, [Riflemen](Riflemen) three. Vehicles simply drive there, and a scout drone finds the place.
 
 | Damage a second | Soldiers | Light vehicles | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: |

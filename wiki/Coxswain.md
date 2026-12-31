@@ -23,6 +23,7 @@ White, sturdy, a ring of orange rubber, a boat hook at the back. It was a rescue
 It hears submarines up to 50 m away and throws charges at them. A quick gun looks after small boats, soldiers and drones.
 
 - Finds submarines up to 50 m away
+- At high water its weapons reach 25% further
 
 ## Its special ability
 
@@ -31,6 +32,8 @@ It hears submarines up to 50 m away and throws charges at them. A quick gun look
 Lasts 8 s; ready again after 35 s; works 60 m around.
 
 <br clear="right">
+
+![Coxswain from near](images/near-coxswain.webp)
 
 ## The plan
 

@@ -25,7 +25,7 @@ In the rules of the match you can switch off the nuclear missile alone, or all b
 ## One by one
 
 ### Nuclear missile
-The [[Missile Silo]] is for everybody. A white light, a wave, a cloud, and bad ground for a minute after it. It is the strongest against buildings that stand close together. Drive away, and do not come back too early. Air defence at the target can stop the missile in the last moment: a [[Skyguard Battery]] or an armed ship in 9 of 100 cases, a [[Markhor]] in 35, all together never in more than 70. High water washes the bad ground away.
+The [[Missile Silo]] is for everybody. A white light, a wave, a cloud, and bad ground for a minute after it. It is the strongest against buildings that stand close together. Drive away, and do not come back too early. Air defence at the target can stop the missile in the last moment: a [[Skyguard Battery]] or a [[Lamplighter]] in 9 of 100 cases, a [[Flak Tower]], a [[Markhor]] or a [[Bristler]] in 35, all together never in more than 70. High water washes the bad ground away.
 
 ### Orbital Uplink
 <<own strike-orbital-hammer|A line of hot rods falls from the sky>>

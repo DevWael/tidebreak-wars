@@ -21,6 +21,8 @@ Cheap and quick to build. It trains all soldiers of NATO and heals those who sta
 
 <br clear="right">
 
+![Barracks from near](images/near-barracks.webp)
+
 ## The plan
 
 ![Barracks from the side, the front and above](images/plan-barracks.webp)

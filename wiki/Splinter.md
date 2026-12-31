@@ -21,6 +21,8 @@ Two thin hulls, yellow edges, a low cabin, and launchers that are too large for 
 
 One of them is a toy. Six of them have sunk every kind of ship.
 
+- At high water its weapons reach 25% further
+
 ## Its special ability
 
 **Surge Boost** (key **F**). 60% faster for 4 seconds.

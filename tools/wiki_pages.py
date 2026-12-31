@@ -117,6 +117,8 @@ def small_rules(unit):
     say("oneway", "Flies into its target and is gone")
     say("shield", lambda v: f"Shoots down one missile every {v} s")
     say("guards", lambda v: f"Stops missiles and rockets within {v} m")
+    if unit["weapon"] and "dives" not in has and (unit["mover"] == "ship" or unit["stands_on"] in ("water", "deep")) and unit["id"] not in POWERS:
+        out.append("At high water its weapons reach 25% further")
     if int(unit["build_range_m"] or 0):
         out.append(f"You can build within {unit['build_range_m']} m of it")
     return [line for line in out if line]
@@ -192,7 +194,7 @@ def unit_box(unit):
     power = int(unit["power"] or 0)
     capture = not makers and unit["army"] == "none"
     rows = [("Army", army_link(unit["army"])),
-            ("Price", None if capture or int(unit["cost"]) < 2 else number(unit["cost"])),
+            ("Price", None if capture or unit["mover"] == "fixed" and "lasts" in traits(unit["traits"]) or int(unit["cost"]) < 2 else number(unit["cost"])),
             ("Time", None if capture or not int(unit["build_ms"]) else seconds(unit["build_ms"])),
             ("Strength", f"{number(unit['health'])}" + (f", {ARMOUR[unit['armour']]}" if unit["mover"] != "fixed" else "")),
             ("Speed", f"{speed(unit)}, {MOVES[unit['mover']]}" if int(unit["speed_mm_s"]) else None),

@@ -21,7 +21,7 @@
 
 Four tracks, three great guns, six small ones, a bridge with windows, and a chimney. The engineers were asked for a ship for shallow water. They took the word shallow seriously.
 
-It shoots at tanks and at aircraft at the same time. A player has only one, and it costs 5,600.
+It can shoot at tanks and at aircraft, but only at one target at a time. A player has only one, and it costs 5,600.
 
 - Drives over enemy soldiers
 - Nobody can take it over

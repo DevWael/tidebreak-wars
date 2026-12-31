@@ -23,6 +23,8 @@ Gold lies in fields on maps with more than two start places. It grows again, slo
 
 <br clear="right">
 
+![Gold Refinery from near](images/near-gold-refinery.webp)
+
 ## The plan
 
 ![Gold Refinery from the side, the front and above](images/plan-gold-refinery.webp)

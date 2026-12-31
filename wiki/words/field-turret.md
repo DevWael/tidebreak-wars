@@ -14,7 +14,7 @@ It costs nothing and needs no power.
 
 ## What beats it and what it beats
 
-It helps against vehicles and tanks. One good shot is enough to end it.
+It helps against soldiers, vehicles and drones. A tank breaks it in a few shots.
 
 ## At low and at high water
 

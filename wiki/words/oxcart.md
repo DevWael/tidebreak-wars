@@ -6,6 +6,7 @@ Tar, iron, two horns at the bow and a ring in the nose. It pushes itself onto th
 
 ## How to use it
 
+- Right-click it with others selected: they get in. **X** lets everybody out.
 - Fill it. An empty Oxcart is a waste of a morning.
 - Land at the side of the base, not in front of the turrets.
 - Two Oxcarts at two beaches split the enemy.

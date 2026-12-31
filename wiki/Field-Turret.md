@@ -4,7 +4,6 @@
 <tr><th colspan="2">Field Turret</th></tr>
 <tr><td colspan="2"><img src="images/card-field-turret.webp" width="310" alt="Field Turret"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Germany">Germany</a></td></tr>
-<tr><td><b>Price</b></td><td>250</td></tr>
 <tr><td><b>Strength</b></td><td>420</td></tr>
 <tr><td><b>Sight</b></td><td>70 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Field gun<br>reaches 52 m</td></tr>
@@ -38,7 +37,7 @@ It costs nothing and needs no power.
 | --- | --- |
 | Soldiers, vehicles, drones | Artillery, tanks |
 
-It helps against vehicles and tanks. One good shot is enough to end it.
+It helps against soldiers, vehicles and drones. A tank breaks it in a few shots.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

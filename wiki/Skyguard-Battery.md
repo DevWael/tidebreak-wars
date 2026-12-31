@@ -22,6 +22,8 @@ Two boxes of tubes and a small dish. It fires four missiles at once, up to 95 m 
 
 <br clear="right">
 
+![Skyguard Battery from near](images/near-skyguard.webp)
+
 ## The plan
 
 ![Skyguard Battery from the side, the front and above](images/plan-skyguard.webp)

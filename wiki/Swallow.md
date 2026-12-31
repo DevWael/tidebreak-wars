@@ -50,7 +50,7 @@ Lasts 5 s; ready again after 30 s.
 | --- | --- |
 | Aircraft, tanks, vehicles | Two fighters at once, guns of ships |
 
-Aircraft, tanks, vehicles. Two fighters at once are more than its decoys can take, and the guns of ships do not fire missiles.
+Aircraft, tanks, vehicles. Two fighters at once are more than its decoys can take, and the many barrels of a [Bristler](Bristler) do not care about decoys.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

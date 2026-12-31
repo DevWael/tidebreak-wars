@@ -25,6 +25,8 @@ It opens like one. Over the base stands a dome of light, 30 m to each side. Shel
 
 <br clear="right">
 
+![Shield Dome from near](images/near-shield-dome.webp)
+
 ## The plan
 
 ![Shield Dome from the side, the front and above](images/plan-shield-dome.webp)

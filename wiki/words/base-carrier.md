@@ -10,7 +10,7 @@ Drive it to a good place and unfold it. Now you can build around it. Fold it up 
 
 - Take it to the second vent or the second gold field, early.
 - Send tanks first, the Carrier behind.
-- Unfold on high ground, never on the flats.
+- Unfold on high ground, never on low ground.
 - When a base is lost, it is the best way to begin again.
 
 ## What beats it and what it beats

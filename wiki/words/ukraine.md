@@ -12,7 +12,7 @@ At home a mill turns and makes lightning. In the bay lies a ship with a kitchen.
 
 Under thirty, goggles in his hair, a yellow scarf. The radio in his pocket he repaired himself, and he will tell you how. He likes a fast fight and says so.
 
-He sends more light vehicles than others and raids at every water. After 40 seconds he is gone again, unless he is winning.
+He raids often, and on Medium he sends more light vehicles than others. After 40 seconds he is gone again, unless he is winning.
 
 *"Stepovenko here! Are you awake? Good, it is no fun otherwise!"*
 

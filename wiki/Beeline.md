@@ -20,7 +20,11 @@
 
 A white hull and on it a gun of blue coils that is pointed at the horizon. It charges, everybody sees the line, and then the shot goes through each ship and each wall in its way. It reaches 124 m.
 
+- At high water its weapons reach 25% further
+
 <br clear="right">
+
+![Beeline from near](images/near-beeline.webp)
 
 ## The plan
 

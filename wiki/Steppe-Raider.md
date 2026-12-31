@@ -56,7 +56,7 @@ Tanks, vehicles and ships, from far. Rifles make holes in it quickly, and turret
 
 ## At low and at high water
 
-At low water the whole ground of the sea is one wide road, and nobody is faster on it. Watch the clock: it cannot swim.
+At low water the whole ground of the sea is one wide road, and only the [Sun Chariot](Sun-Chariot) is faster on it. Watch the clock: it cannot swim.
 
 ## Good together with
 

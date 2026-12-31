@@ -13,7 +13,7 @@ Yellow and black, thin wings, a sharp nose. They come as four, they choose one t
 
 ## What beats it and what it beats
 
-Tanks, vehicles, ships. A [[Lightkeeper]] burns them, a [[Hush]] confuses them, and rifles hit them.
+Tanks, vehicles, ships. A [[Lightkeeper]] burns them, a [[Hush]] makes them crash, and rifles hit them.
 
 ## At low and at high water
 

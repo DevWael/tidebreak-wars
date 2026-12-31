@@ -25,4 +25,4 @@ High water opens the bay for it. When the sea leaves, be in a deep channel, or s
 
 - [[Coxswain]], against what is below.
 - [[Moray]].
-- [[Gull Drone]], because it reaches as far as it can see.
+- [[Gull Drone]], which finds the target first.

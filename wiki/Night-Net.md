@@ -22,6 +22,7 @@ Black, flat, small green lights, orange floats along the side. Enemies see it on
 
 - Hidden: enemies see it only from 34 m, or when it shoots
 - Can put up a Snare
+- At high water its weapons reach 25% further
 
 ## Its special ability
 

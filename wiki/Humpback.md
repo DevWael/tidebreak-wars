@@ -30,6 +30,7 @@ Riveted steel, a broad mouth in front that opens, a row of round windows. It is 
 
 ## How to use it
 
+- Right-click it with others selected: they get in. **X** lets everybody out.
 - Bring [volt troopers](Volt-Trooper) and [stokers](Stoker) behind the lines. They are too slow to walk.
 - Land where no turret looks, then walk the last part.
 - Two of them bring an army.

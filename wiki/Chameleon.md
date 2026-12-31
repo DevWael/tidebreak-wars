@@ -55,7 +55,7 @@ Tanks and vehicles, most of all the first one. Soldiers who walk by find it, and
 
 ## At low and at high water
 
-At low water it can lie on the flats as a wreck. That is a good place until the siren.
+At low water it can lie on low ground as a wreck. That is a good place until the siren.
 
 ## Good together with
 

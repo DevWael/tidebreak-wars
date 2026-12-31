@@ -17,7 +17,7 @@ A squad is one unit. The fewer of the three are left, the less it does.
 
 ## What beats it and what it beats
 
-They win against everybody on foot at the same price and against small vehicles in numbers. Tanks drive over them, artillery finds them when they stand still, and a [[Stoker]] burns them out of any house.
+They are good against most soldiers with rockets and special jobs, and in numbers against small vehicles. [[Conscripts]] for the same money are as strong. Tanks drive over them, artillery finds them when they stand still, and a [[Stoker]] burns them out of any house.
 
 ## At low and at high water
 

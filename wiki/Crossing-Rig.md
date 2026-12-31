@@ -55,6 +55,6 @@ This is its page: it drives on land and on water, and it makes high water a paus
 
 ## Good together with
 
-- [Bulwark](Bulwark) on the flats.
+- [Bulwark](Bulwark) on low ground.
 - [Domna](Domna), which walks through the same water.
 - [Noonday](Noonday), which needs repairs out there.

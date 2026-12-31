@@ -2,7 +2,7 @@
 
 Red paint, thick walls, chimneys. The Soviet Union builds in brick and iron, and a building of theirs usually stands longer than the same thing on the other side. Its towers throw lightning, its trucks throw rockets, and its airship simply arrives.
 
-The machines are heavy and a little slow. The soldiers are cheap and come four at a time. Somebody will always say that a thing is old. It works in the rain, is the answer.
+The machines are heavy and a little slow. The soldiers are cheap, and [Conscripts](Conscripts) come four at a time. Somebody will always say that a thing is old. It works in the rain, is the answer.
 
 ## The countries
 

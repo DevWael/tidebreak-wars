@@ -42,7 +42,7 @@ It shoots while it drives, so it never has a reason to stop.
 | --- | --- |
 | Soldiers, vehicles | Turrets, tanks |
 
-Soldiers and vehicles. Turrets and tanks only need to hit it twice.
+Soldiers and vehicles. A [Sentinel Turret](Sentinel-Turret) needs four hits, a [Halberd](Halberd) six.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
