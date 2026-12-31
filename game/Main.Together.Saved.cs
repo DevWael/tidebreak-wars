@@ -34,6 +34,7 @@ public partial class Main
             try { session = TogetherScreen.Ready(Session.GoOn(UdpCarrier.AtUsualPort(), Identity.Passport, state.Match.Setup, saved.Head.Me, saved.Head.Friends!.Select(f => new Person(f.Player, f.Name, f.Print, Presence.Led, 0)), state.Match.World.Tick, clock: HandClock, version: Version)); }
             catch (System.Net.Sockets.SocketException) { _loading = false; fail(T("No network")); return; }
             session.Count(Evenings.Now, Evenings.All.FirstOrDefault());
+            foreach (SavedFriend friend in saved.Head.Friends!) state.Match.StandAside((byte)friend.Player); // each waits for his own person: see Referee.Rests
             EndBattle();
             _staysTogether = true;
             Friends = session;

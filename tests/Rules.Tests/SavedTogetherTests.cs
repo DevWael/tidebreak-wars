@@ -32,8 +32,6 @@ public class SavedTogetherTests
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = (string[])["egypt", "germany", "russia", "iran"] is var all ? all[n] : null, Colour = n })] };
             MatchState state = MatchState.Begin(new Match(setup));
             for (int n = 0; n < SavedAt; n++) { state.Match.Step(); state.Match.World.Events.Clear(); }
-            // As Saves.Open: the armies of the others belong to computers.
-            state.Match.StandIn((byte)(1 - me), BotLevel.Hard);
             ICarrier first = Village.House();
             _at = new IPEndPoint(IPAddress.Loopback, first.Port);
             Person[] persons = [new(0, "P0", Who[0].Print, Presence.Led, 0), new(1, "P1", Who[1].Print, Presence.Led, 0)];
@@ -75,6 +73,7 @@ public class SavedTogetherTests
         house.Lives(10, () => house.Host.PersonOf(1 - me)!.Presence == Presence.Here && friend.Match != null);
         Assert.Equal((Presence.Here, 1 - me, false), (house.Host.PersonOf(1 - me)!.Presence, friend.Session.Player, friend.Session.Watches));
         Assert.InRange(house.All[0].Match!.World.Tick, SavedAt, SavedAt + 3);
+        Assert.False(house.All[0].Match!.IsLed(1 - me)); // no computer has touched his army
         Assert.False(Drain(house.Host).Any(n => n.Kind == NewsKind.NewHost));
         house.Host.SetPace(100, false);
         house.Lives(40);
@@ -88,9 +87,11 @@ public class SavedTogetherTests
     {
         var house = new House(0, false);
         house.Lives(2);
+        Assert.False(house.All[0].Match!.IsLed(1));
         house.Host.SetPace(100, false);
         house.Lives(20);
         Assert.True(house.All[0].Match!.World.Tick > SavedAt + 250);
+        Assert.True(house.All[0].Match!.IsLed(1));
         house.Comes(1);
         house.Lives(20);
         Assert.Equal(Presence.Here, house.Host.PersonOf(1)!.Presence);
