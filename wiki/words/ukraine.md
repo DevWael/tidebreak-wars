@@ -4,7 +4,7 @@ Fast, light, and gone before you turn round.
 
 The steppe is wide, and whoever lives there has wheels. Light vehicles are faster here than anywhere else, and units see further.
 
-Nearly everything that makes the army special is ready without a [[Radar Uplink]]: the [[Steppe Raider]], the [[Wind Rider]], the [[Wagon Fort]]. So it is strong early.
+The two fast units of the army are ready without a [[Radar Uplink]]: the [[Steppe Raider]] and the [[Wind Rider]]. So it is strong early. The [[Wagon Fort]] waits for the radar, and then it stands long.
 
 At home a mill turns and makes lightning. In the bay lies a ship with a kitchen.
 
