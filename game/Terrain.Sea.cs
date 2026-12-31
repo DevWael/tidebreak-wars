@@ -77,7 +77,7 @@ public partial class Terrain
             Vector3 there = (real * 0.45f + wanted * 0.55f).Normalized();
             glitter = new Vector4(there.X, there.Y, there.Z, _sun.LightEnergy * 0.5f * (1 - _overcast));
         }
-        _drift += delta * 5.5;
+        _drift += delta * (5.5 + 16 * _overcast); // a storm drives them
         _water.Tell("rush", Rush);
         _water.Tell("last_wave", LastWave);
         _water.Tell("turned_tide", TurnedTide);
@@ -90,8 +90,8 @@ public partial class Terrain
             part.Tell("glitter", glitter);
             part.Tell("dawn", Dawn * (1 - _overcast));
         }
-        // Under a grey sky there are no shadows of single clouds, and at night only the moon throws weak ones.
-        float dark = Video.Has(Setting.Water) ? (Hour.IsDay ? (_oldLight ? 0.34f : 0.46f) : 0.20f) * Math.Max(0, 1 - 1.6f * _overcast) : 0;
+        // In a storm they are large and quick and cross the land, so it is never one flat grey. At night only the moon throws weak ones.
+        float dark = Video.Has(Setting.Water) ? (Hour.IsDay ? (_oldLight ? 0.34f : 0.46f) : 0.20f) * (1 + 0.15f * _overcast) : 0;
         LayClouds(CloudShade = new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
     }
 

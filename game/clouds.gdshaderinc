@@ -27,8 +27,20 @@ vec4 clouds(vec2 at) {
 	return vec4(colour * vec3(0.78, 0.80, 0.83) * (1.0 - 0.45 * weather_falls.z), max(low.y * 0.8, high.y * over));
 }
 
+// What the wind drives over the ground: curtains of rain, ribbons of sand or snow, long along the wind and narrow across it, with clear gaps
+// between them. Like clouds(): its colour, and in the last how thick it is here. Two looks and not three.
+vec4 driven(vec2 at) {
+	vec2 way = mist_front.xy, run = at + weather_drift, on = vec2(dot(run, way), dot(run, vec2(-way.y, way.x)));
+	bool rain = weather_falls.y < 2.5;
+	float gust = texture(cloud_map, rain ? on / vec2(210.0, 520.0) : on / vec2(640.0, 230.0)).g; // rain comes in walls across the wind, sand and snow in lanes along it
+	on.y += 5.0 * sin(on.x * 0.021 + 6.0 * gust); // no ribbon is straight
+	float thread = texture(cloud_map, (rain ? on / vec2(170.0, 62.0) : on / vec2(330.0, weather_falls.y > 3.5 ? 27.0 : 38.0)) + 0.37).g;
+	float thick = rain ? 0.75 * gust + 0.35 * thread : smoothstep(0.16, 0.62, gust) * (0.22 + 1.05 * thread);
+	return vec4(vec3(0.55 + 1.1 * thread), clamp(thick, 0.0, 1.0));
+}
+
 // In thick fog the known land lies in white, too. There the clouds of the unknown are much darker, so that one look tells them apart.
-vec3 unknown(vec3 sheet, vec2 place) { return mist_colour.a > 0.35 ? sheet * (1.0 - 0.50 * smoothstep(0.35, 0.60, mist_colour.a) * weather_here(place, 0.0)) : sheet; }
+vec3 unknown(vec3 sheet, vec2 place) { return mist_colour.a > 0.35 && weather_falls.y < 1.5 ? sheet * (1.0 - 0.50 * smoothstep(0.35, 0.60, mist_colour.a) * weather_here(place, 0.0)) : sheet; }
 
 // How much of the clouds covers a place that is known this much: they pull back in round heads. All of it where nothing is known.
 float cloud_cover(float found, float high) { return smoothstep(0.0, 0.34, (1.0 - found / 0.98) * 1.9 - 0.50 * (1.0 - smoothstep(0.12, 0.62, high))); }

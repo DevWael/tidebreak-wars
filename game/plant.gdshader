@@ -45,7 +45,7 @@ void vertex() {
 	if (stands > 0.0) {
 		vec2 way = wind_way();
 		gust = gust_at(root.xz, way, weather.w);
-		float force = mix(0.35 + 0.65 * gust, 1.3 + 1.5 * gust, weather.w), bent = up * up / (up + 5.0);
+		float force = mix(0.35 + 0.65 * gust, 2.4 + 2.6 * gust, weather.w), bent = up * up / (up + 5.0);
 		// The stem leans and swings, each bough a little later, each leaf for itself.
 		float phase = root.x * 0.31 + root.z * 0.23, swing = sin(TIME * 1.25 + phase) + 0.5 * sin(TIME * 2.3 + phase * 1.7 + up * 0.25);
 		vec2 lean = way * bent * 0.030 * force * (0.8 + 0.45 * swing) + vec2(-way.y, way.x) * bent * 0.010 * force * sin(TIME * 0.9 + phase * 1.3);
