@@ -31,6 +31,8 @@ Lasts 5 s; ready again after 25 s.
 
 <br clear="right">
 
+![Hornets from near](images/near-hornets.webp)
+
 ## The plan
 
 ![Hornets from the side, the front and above](images/plan-hornets.webp)
@@ -41,6 +43,8 @@ Lasts 5 s; ready again after 25 s.
 - Fly around soldiers with rifles.
 - The ability makes them faster and harder to hit for the last part.
 - They cost 320. A tank costs more. That is the whole plan.
+
+![Hornets in battle](images/battle-hornets.webp)
 
 ## What beats it and what it beats
 

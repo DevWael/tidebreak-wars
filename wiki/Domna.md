@@ -35,6 +35,8 @@ With the Eruption burning rocks fall on the enemy for five seconds. Use it on a 
 
 <br clear="right">
 
+![Domna from near](images/near-domna.webp)
+
 ## The plan
 
 ![Domna from the side, the front and above](images/plan-domna.webp)

@@ -24,6 +24,8 @@ Two chimneys, two cranes, warm windows, a smell of soup. It repairs all ships ne
 
 <br clear="right">
 
+![Hearthlight from near](images/near-hearthlight.webp)
+
 ## The plan
 
 ![Hearthlight from the side, the front and above](images/plan-hearthlight.webp)

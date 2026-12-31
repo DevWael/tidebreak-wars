@@ -21,6 +21,8 @@ The [crawlers](Gold-Crawler) bring the gold here. One comes with the building. I
 
 <br clear="right">
 
+![Gold Smelter from near](images/near-gold-smelter.webp)
+
 ## The plan
 
 ![Gold Smelter from the side, the front and above](images/plan-gold-smelter.webp)

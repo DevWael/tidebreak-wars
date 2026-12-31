@@ -35,6 +35,8 @@ A white dome turns, two guns look out. It reaches 70 m and shoots at tanks, vehi
 - Put [Riflemen](Riflemen) beside it.
 - Look at the power. A dark turret is a stone.
 
+![Sentinel Turret in battle](images/battle-sentinel-turret.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

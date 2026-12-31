@@ -26,6 +26,8 @@ It reaches 82 m. It has to stand still while it charges, and everybody sees a re
 
 <br clear="right">
 
+![Longhorn from near](images/near-longhorn.webp)
+
 ## The plan
 
 ![Longhorn from the side, the front and above](images/plan-longhorn.webp)
@@ -36,6 +38,8 @@ It reaches 82 m. It has to stand still while it charges, and everybody sees a re
 - Shoot along the front, not across it.
 - Stay far away. After the shot it needs time.
 - When you see the red line yourself, drive to the side. There is time.
+
+![Longhorn in battle](images/battle-longhorn.webp)
 
 ## What beats it and what it beats
 

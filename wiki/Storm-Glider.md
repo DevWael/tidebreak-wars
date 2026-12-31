@@ -32,6 +32,8 @@ Lasts 6 s; ready again after 40 s.
 
 <br clear="right">
 
+![Storm Glider from near](images/near-storm-glider.webp)
+
 ## The plan
 
 ![Storm Glider from the side, the front and above](images/plan-storm-glider.webp)
@@ -41,6 +43,8 @@ Lasts 6 s; ready again after 40 s.
 - Work over the sea, against ships that sail close together.
 - On land go where there is no anti-air.
 - With the ability it is twice as fast for six seconds, which is then as fast as others.
+
+![Storm Glider in battle](images/battle-storm-glider.webp)
 
 ## What beats it and what it beats
 

@@ -22,6 +22,8 @@ Yellow stone, three floors, and a golden mirror on top. It sees 170 m. Its beam 
 
 <br clear="right">
 
+![Pharos from near](images/near-pharos.webp)
+
 ## The plan
 
 ![Pharos from the side, the front and above](images/plan-pharos.webp)

@@ -34,6 +34,8 @@ Two boxes of tubes and a small dish. It fires four missiles at once, up to 95 m 
 - Two together against an [Iron Zeppelin](Iron-Zeppelin).
 - Before the first jet comes, not after it.
 
+![Skyguard Battery in battle](images/battle-skyguard.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

@@ -31,6 +31,8 @@ Lasts 8 s; ready again after 35 s.
 
 <br clear="right">
 
+![Static from near](images/near-static.webp)
+
 ## The plan
 
 ![Static from the side, the front and above](images/plan-static.webp)
@@ -41,6 +43,8 @@ Lasts 8 s; ready again after 35 s.
 - One at home when the enemy likes drones.
 - With the ability it reaches further for eight seconds, but it is slower.
 - Park it beside a power plant against hackers. No line goes through.
+
+![Static in battle](images/battle-static.webp)
 
 ## What beats it and what it beats
 

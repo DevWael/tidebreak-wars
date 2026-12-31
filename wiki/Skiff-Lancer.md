@@ -42,6 +42,8 @@ Lasts 4 s; ready again after 20 s.
 - The ability makes it much faster for four seconds. Use it to leave, not to arrive.
 - Do not stop. A moving Skiff is hard to hit, a standing one is thin.
 
+![Skiff Lancer in battle](images/battle-skiff-lancer.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

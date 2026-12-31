@@ -27,6 +27,8 @@ So you have to win twice.
 
 <br clear="right">
 
+![Ninelink from near](images/near-ninelink.webp)
+
 ## The plan
 
 ![Ninelink from the side, the front and above](images/plan-ninelink.webp)

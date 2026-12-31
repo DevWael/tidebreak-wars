@@ -30,6 +30,8 @@ Lasts 2.5 s; ready again after 9 s.
 
 <br clear="right">
 
+![Blade Dancer from near](images/near-blade-dancer.webp)
+
 ## The plan
 
 ![Blade Dancer from the side, the front and above](images/plan-blade-dancer.webp)
@@ -40,6 +42,8 @@ Lasts 2.5 s; ready again after 9 s.
 - Use the ability for the last part of the way, not for the first.
 - Pick single tanks, artillery and trucks.
 - Two at once are much better than one after the other.
+
+![Blade Dancer in battle](images/battle-blade-dancer.webp)
 
 ## What beats it and what it beats
 

@@ -44,6 +44,8 @@ Lasts 25 s; ready again after 45 s; works 32 m around.
 - Every shot at a copy is a shot that did not hit you. That is all he does, and it is a lot.
 - Keep him behind. He is the only one who is real and wears a hat.
 
+![Illusionist in battle](images/battle-illusionist.webp)
+
 ## What beats it and what it beats
 
 **Weak against:** All enemies

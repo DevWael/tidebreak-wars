@@ -23,6 +23,8 @@ The [Iron Zeppelin](Iron-Zeppelin) is tied up here. Below are 2 places for fight
 
 <br clear="right">
 
+![Airship Mast from near](images/near-mast.webp)
+
 ## The plan
 
 ![Airship Mast from the side, the front and above](images/plan-mast.webp)

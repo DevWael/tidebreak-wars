@@ -42,6 +42,8 @@ Lasts 5 s; ready again after 25 s.
 - The ability halves what hits it for five seconds. Use it to leave.
 - Four or five together.
 
+![Shrike in battle](images/battle-shrike.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

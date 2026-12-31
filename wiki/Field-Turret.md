@@ -21,6 +21,8 @@ It costs nothing and needs no power.
 
 <br clear="right">
 
+![Field Turret from near](images/near-field-turret.webp)
+
 ## The plan
 
 ![Field Turret from the side, the front and above](images/plan-field-turret.webp)
