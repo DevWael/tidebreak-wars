@@ -1,4 +1,4 @@
-<p align="center"><img src="design/shots/trailer-still.jpg" alt="Tidebreak Wars: a walking fortress on the beach in the evening light" width="100%"></p>
+<p align="center"><img src="design/shots/cover.jpg" alt="Tidebreak Wars: a warship and hovercraft run into a bay, and a walking giant waits on the beach" width="100%"></p>
 
 # Tidebreak Wars
 
