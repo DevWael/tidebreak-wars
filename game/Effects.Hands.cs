@@ -140,7 +140,7 @@ public partial class Effects
     }
 
     /// <summary>A charge that a man throws: it leaves his hand without fire, and its fuse glows.</summary>
-    private static bool Thrown(Weapon gun) => gun.Id is "riding-charge" or "mole-charge";
+    internal static bool Thrown(Weapon gun) => gun.Id is "riding-charge" or "mole-charge";
 
     /// <summary>A thrown charge on its way: a spark, and a thread of smoke behind it.</summary>
     private Vector3 Fuse(Vector3 last, Vector3 here, Vector3 way, float gone, float seed, float blink)
