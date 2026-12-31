@@ -80,6 +80,7 @@ public partial class Main : Node
         else if (arguments.Any(a => a.StartsWith("--photos="))) AddChild(new PhotoStrip(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--twelve=")) is { } twelve) AddChild(new Twelve(this, twelve[9..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--under=")) is { } under) AddChild(new UnderLook(this, under[8..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--great=")) is { } great) AddChild(new GreatRow(this, great[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
