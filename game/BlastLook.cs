@@ -58,11 +58,7 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
     {
         bool small = strike.Power.Shots > 1;
         Marks.Burn(StrikeMarks.Kind.Rift, place, Math.Max(26, (small ? 74 : 66) * size), now - 2, small ? 90 : 170);
-        for (int n = 0; n < (small ? 3 : 7); n++)
-        {
-            float turn = n * 2.4f, far = 17 * size * Mathf.Sqrt(n);
-            Marks.Burn(StrikeMarks.Kind.Glass, place + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * far, Math.Min(21, 17 * size + 3), now, small ? 80 : 170);
-        }
+        Marks.Burn(StrikeMarks.Kind.Glass, place, (small ? 26 : 40) * Math.Max(0.6f, size), now + 0.7f, small ? 80 : 170);
         if (small) Fountain(place, 26 * size, 1.5f);
     }
 

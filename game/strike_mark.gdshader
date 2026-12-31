@@ -90,7 +90,7 @@ void fragment() {
 		// So many m the cracks go aside, never more than they could at that distance from the middle.
 		float aside = (2.2 * sin(metres * 0.21 + mark.w * 30.0) + 1.0 * sin(metres * 0.62 + mark.w * 70.0) + 3.0 * (lumps.x - 0.5)) / (metres + 5.0);
 		float turn = (angle + mark.w * TAU + aside) / TAU, number = floor(turn * 9.0), ends = 0.62 + 0.38 * fract(sin(number * 12.9 + mark.w * 40.0) * 43.7);
-		float runs = smoothstep(-0.2, 5.2, age), wide = mix(2.5, 0.5, far / ends) * smoothstep(0.0, 1.5, age - 4.5 * far) * (0.75 + 0.5 * fine.x);
+		float runs = smoothstep(-0.2, 5.2, age), wide = mix(2.5, 0.5, far / ends) * smoothstep(0.0, 1.5, age - 4.5 * far) * (0.75 + 0.5 * fine.x) * clamp(size / 52.0, 0.36, 1.0);
 		float line = smoothstep(wide, wide * 0.35, abs(fract(turn * 9.0) - 0.5) * TAU / 9.0 * metres) * smoothstep(ends * runs, ends * runs - 0.05, far);
 		float twig = (angle - 1.6 * aside + 0.10 * sin(metres * 0.35 + number)) / TAU, thin = wide * 0.5;
 		line = max(line, 0.85 * smoothstep(thin, thin * 0.3, abs(fract(twig * 20.0 + mark.w) - 0.5) * TAU / 20.0 * metres) * smoothstep(0.85 * ends * runs, 0.8 * ends * runs - 0.06, far) * smoothstep(0.20, 0.34, far));
