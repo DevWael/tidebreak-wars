@@ -1,0 +1,110 @@
+{
+ "fusion-plant": {
+  "near": 5,
+  "above": 7,
+  "idle": 3,
+  "move": 5,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "Walls and domes are smooth and clean, like a plastic toy.",
+  "change": "Put panel seams, bolts, rust streaks and dirt on the domes and rings.",
+  "broken": "falls, 0.1 s: the glow of the blast ends in a hard straight line at the bottom"
+ },
+ "heat-plant": {
+  "near": 6,
+  "above": 8,
+  "idle": 5,
+  "move": 5,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "Hard-edged camouflage patches on the stone look like broken shading.",
+  "change": "Replace the camouflage on stone with soot, water streaks and worn edges.",
+  "broken": ""
+ },
+ "war-hangar": {
+  "near": 6,
+  "above": 7,
+  "idle": 3,
+  "move": 5,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "At night the hangar is dark: no lamp or window lights the ground.",
+  "change": "Light the gate, skylights and yard lamps at night, with pools on the ground.",
+  "broken": "front, 15 m: open gap between the round hall and the gate wall; falls, 0.1 s: the glow is cut off in a hard straight line"
+ },
+ "foundry": {
+  "near": 6,
+  "above": 7,
+  "idle": 3,
+  "move": 5,
+  "world": 5,
+  "shot": null,
+  "card": 6,
+  "worst": "Big chimneys give no smoke, so the foundry looks shut down.",
+  "change": "Let thick smoke and sparks rise from the chimneys and the furnace.",
+  "broken": "falls, 0.1 s: the glow is cut off in a hard straight line at the bottom; in the menu: the building is cut off at the left and the bottom"
+ },
+ "barracks": {
+  "near": 7,
+  "above": 6,
+  "idle": 4,
+  "move": 5,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "At night windows and searchlights throw no light on the ground.",
+  "change": "Make windows and searchlights glow at night and light the yard.",
+  "broken": "falls, 0.1 s: the glow is cut off in a hard straight line at the bottom; behind, 15 m: black strips run down the wall and through a window"
+ },
+ "drill-hall": {
+  "near": 5,
+  "above": 7,
+  "idle": 3,
+  "move": 5,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "Jagged grey camouflage on the front wall looks like shattered, faulty shading.",
+  "change": "Give the walls real stone blocks, stains and chipped edges instead of camouflage.",
+  "broken": "falls, 0.1 s: the glow is cut off in a hard straight line at the bottom"
+ },
+ "sparrow": {
+  "near": 6,
+  "above": 5,
+  "idle": 3,
+  "move": 7,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "Rotor blades look almost still, so nothing seems to hold it up.",
+  "change": "Blur the spinning rotors and let their wind press down the grass.",
+  "broken": "falls, 1.8 s and 3.5 s: the wreck has left the picture, so its end cannot be judged"
+ },
+ "thunderhead": {
+  "near": 7,
+  "above": 6,
+  "idle": 2,
+  "move": 4,
+  "world": 5,
+  "shot": 5,
+  "card": 7,
+  "worst": "Rockets leave steeply from behind the cab while the launcher lies flat.",
+  "change": "Raise the launcher before firing and show flame at each tube.",
+  "broken": "shot, 0.05 s to 1 s: smoke rises steeply from the middle of the truck, the tubes stay almost flat"
+ },
+ "mule": {
+  "near": 6,
+  "above": 5,
+  "idle": 2,
+  "move": 5,
+  "world": 4,
+  "shot": 6,
+  "card": 7,
+  "worst": "Large plain brown sides carry almost no gear, dirt or wear.",
+  "change": "Hang tools, nets and boxes on the sides and splash mud above the wheels.",
+  "broken": "starts: the wheels on one side stand far out from the hull, as if loose; front, 15 m: the number on the side is garbled over a hatch"
+ }
+}

@@ -52,6 +52,7 @@ public partial class Terrain
                 part.Tell("swell_map", swell.Waves(from));
                 part.Tell("swell_there", 1f);
             }
+            _water.Tell("way_map", swell.WaysAt(from));
             _swellFrom = from;
         }
         Color top = new Color(Land.Air.SkyTop).SrgbToLinear(), far = new Color(Land.Air.SkyHorizon).SrgbToLinear(), sun = _sunNow.SrgbToLinear();
@@ -86,6 +87,16 @@ public partial class Terrain
         // Under a grey sky there are no shadows of single clouds, and at night only the moon throws weak ones.
         float dark = Video.Has(Setting.Water) ? (Hour.IsDay ? (_oldLight ? 0.34f : 0.46f) : 0.20f) * Math.Max(0, 1 - 1.6f * _overcast) : 0;
         LayClouds(CloudShade = new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
+    }
+
+    /// <summary>Gives a shader the pictures of the open sea and of foam, and the way that the waves run: see tools/make_sea.py.</summary>
+    private void TeachWaves(ShaderMaterial paint)
+    {
+        Vector2 way = WeatherView.FromTheSea(Land);
+        paint.Tell("sea_waves", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/sea_waves.webp"));
+        paint.Tell("sea_crests", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/sea_crests.webp"));
+        paint.Tell("sea_foam", Ahead.Load<Texture2D>("res://assets/terrain/sea_foam.webp"));
+        paint.Tell("run_way", way.Normalized());
     }
 
     /// <summary>Gives another shader the swell of this moment.</summary>
