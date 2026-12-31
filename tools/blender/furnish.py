@@ -52,7 +52,7 @@ def _faces(m):
 PLAN = {"concord-hangar": ("nato", 1, 9, 7), "concord-navalyard": ("nato", 2, 9, 6), "concord-airfield": ("nato", 3, 9, 6), "concord-radar": ("nato", 4, 6, 5), "concord-goldworks": ("nato", 5, 5, 6), "concord-oilworks": ("nato", 6, 7, 5),
         "concord-barracks": ("nato", 7, 8, 6), "concord-sentinel": ("nato", 8, 3, 2), "concord-halo": ("nato", 9, 5, 4),
         "ironward-foundry": ("soviet", 11, 9, 7), "ironward-drydock": ("soviet", 12, 9, 6), "ironward-hall": ("soviet", 13, 8, 7), "ironward-techworks": ("soviet", 14, 7, 6), "ironward-goldworks": ("soviet", 15, 8, 6), "ironward-oilworks": ("soviet", 16, 7, 5),
-        "ironward-pillbox": ("soviet", 17, 3, 2), "ironward-mast": ("soviet", 18, 4, 3), "mast-apron": ("soviet", 19, 6, 0), "missile-silo": ("soviet", 20, 6, 4),
+        "ironward-pillbox": ("soviet", 17, 3, 2), "missile-silo": ("soviet", 20, 6, 4),
         "lens-tower": ("nato", 31, 3, 2), "shield-dome": ("nato", 32, 3, 2), "harpoon-pier": ("nato", 33, 3, 2), "pulse-array": ("nato", 34, 3, 2), "vanishing-gun": ("nato", 35, 3, 1), "iron-watch": ("nato", 36, 2, 2), "field-turret": ("nato", 37, 2, 0),
         "crystal-spire": ("nato", 38, 3, 2), "windmill-coil": ("nato", 39, 3, 2), "storm-coil": ("soviet", 41, 3, 2), "siege-mortar": ("soviet", 42, 3, 1), "fire-gate": ("soviet", 43, 3, 2), "winter-tower": ("soviet", 44, 3, 2),
         "firework-battery": ("soviet", 45, 3, 1), "pharos": ("soviet", 46, 3, 3), "tunnel-gun": ("soviet", 47, 3, 2), "falcon-loft": ("soviet", 48, 3, 3), "orbital-uplink": ("nato", 51, 6, 4), "submarine-pen": ("nato", 52, 6, 4),
@@ -163,8 +163,8 @@ def furnish(m, side, seed, name="", things=8, walls=6, ground=None):
         for a in np.linspace(-wide / 2, wide / 2, 4):
             for b in np.linspace(-high / 2, high / 2, 5):
                 start = at + across * a + np.array([0, b, 0]) + n * out
-                hit, face_way, _, far = tree.ray_cast(Vector(start), Vector(-n), 3)
-                if hit is None or abs(far - out) > 0.10 or face_way @ Vector(n) < 0.96: return False
+                hit, face_way, which, far = tree.ray_cast(Vector(start), Vector(-n), 3)
+                if hit is None or abs(far - out) > 0.10 or face_way @ Vector(n) < 0.96 or MADE.get(faces[which][1], 0) in (5, 7): return False    # nothing hangs over a window or a dark opening
         return all(np.linalg.norm(at - u) > (wide + w) / 2 + 0.15 or abs(at[1] - u[1]) > (high + h) / 2 + 0.1 for u, w, h in used)
     tops = lambda p: p[:, 1].max()
     metal = "blackwork" if red else "iron_sheet"

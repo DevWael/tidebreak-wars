@@ -643,6 +643,7 @@ def foundry():
 def pillbox():
     """The gun turret: a low fort of concrete under plates of armour, and a heavy gun in a turret with edges."""
     m = Forge(1024, 203)
+    m.clean, m.gain = 0.5, 1.14    # mostly dark steel: with all the dirt it was darker than before
     m.slab(block(4.95, 4.35, 1.9), 0, 0.4, "rawcast", "granite", inset=0.02, bevel=0.05)
     m.slab(block(4.5, 3.95, 1.7), 0.35, 1.75, "rawcast", inset=0, bevel=0.07, high=block(4.1, 3.55, 1.55))
     m.slab(block(4.45, 3.9, 1.7), 1.6, 2.05, "steelwork", "blackwork", bevel=0.05, bottom=True)
@@ -770,7 +771,6 @@ def _climbed(m):
     with m.only(0, 0):
         for k in range(9): m.tube([0.95 + 0.2 * (k % 3), g + 0.05, 2.72 + 0.12 * (k // 3)], [1.15 + 0.2 * (k % 3), g + 0.05, 2.80 + 0.12 * (k // 3)], 0.035, "brass", 6)
     t = 3 * TURN / 16
-    y_.ladder(m, (2.62 * np.sin(np.pi), 2.62 * np.cos(np.pi)), (0, 0, -1), g, 6.6, 0.46, True)
 
 
 def target(m, x, y, z, radius):
@@ -955,7 +955,7 @@ def _stoked(m):
     for x in (-5.9, -3.3, -1.6, 1.7, 3.3, 6.2): m.stain("water", [x, 5.6, 1.05], 4.2, 0.9), m.stain("water", [x, 5.6, -5.45], 4.4, 0.9)
     for s in (-1, 1):
         for z in (-4.6, -2.2, 0.2): m.stain("water", [s * 7.1, 5.6, z], 4.4, 0.9)
-        y_.downpipe(m, (s * 7.12, 0.55), (s, 0), g, 5.7, 0.09, "rusty"), y_.downpipe(m, (s * 5.0, -5.42), (0, -1), g, 5.7, 0.09, "rusty")
+        y_.downpipe(m, (s * 3.35, -5.42), (0, -1), g, 5.7, 0.09, "blackwork")
     y_.door(m, [2.35, g, 1.03], [0, 0, 1], 0.95, 2.0, "team", "steelwork"), y_.fuse_box(m, [-2.35, 2.0, 1.02], [0, 0, 1], 0.6, 0.8)
     y_.barrels(m, 2.35, g, 4.6, "drum_green", 0.2, 4), y_.crate(m, -2.35, g, 3.4, (0.7, 0.5, 0.9), 0.15), y_.seat(m, -2.3, g, 1.75, 0.0, 1.3, False)
     m.stain("oil", [-6.6, g, 3.6], 1.5), m.stain("soot", [-7.0, g, 3.4], 1.4)
