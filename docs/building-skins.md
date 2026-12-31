@@ -1,0 +1,38 @@
+# Buildings that hold a look from near
+
+What walls, roofs and yards of buildings and defences are made of, what rain and work have done to them, and what stands at their feet. Only for the eye. The brief: [next/building-skins.md](next/building-skins.md). Vehicles: [next/vehicle-skins.md](next/vehicle-skins.md). How buildings rise, work and glow: [working-buildings.md](working-buildings.md). How they are hit and fall: [hits-buildings.md](hits-buildings.md).
+
+![Before and now](long-run/building-skins-first.jpg)
+
+## What one sees
+
+| | |
+| --- | --- |
+| **Materials** | Bricks with mortar, some burnt darker, some walls mended with others; concrete with the lines of its boards; smooth cast walls with fine cracks; rough stone; tiles; felt on flat roofs; corrugated iron with rust; steel, wood and glass |
+| **The two unions** | NATO: light cast walls, glass, painted plates. The Soviet Union: brick, raw concrete, cast iron, soot |
+| **Time and work** | Rain below edges and sills, rust below bolts, soot at chimneys and fires, tyre marks at gates, oil, damp and green at the foot of walls and on the north side, weed and a line of salt on what stands in the sea |
+| **The feet** | Barrels on pallets, crates, cable drums, benches, a bicycle, flower pots, a dog's kennel with its bowl, drains, pipes that go into the ground |
+| **On walls and roofs** | Doors with a lamp, downpipes, ladders, coolers that drip, boxes for the current, aerials, dishes |
+| **Countries** | A plate with the habit of the country hangs at the front: the same picture that its vehicles wear |
+| **From 205 m** | As calm as before. Nothing of the fine relief is left there, so nothing can crawl |
+
+## How it works
+
+1. **One picture for all buildings:** `game/assets/buildings/walls.webp`, made by `tools/blender/walls.py` in 20 seconds. 4 x 3 squares of 4.8 m that repeat: eight for walls, roofs and yards, and the four of the machines once more. So a point of a building needs one look, whatever it is made of.
+2. **`UV2.y` says what a face is made of,** as on vehicles. 8 to 12 are walls and roofs: `HOUSE` in `tools/blender/weathered.py`. What looks up takes another square than what stands: brick becomes tiles, corrugated iron becomes felt, stone becomes slabs. `game/building_skin.gdshaderinc` reads it.
+3. **It fades with distance:** a point wider than 3 cm shows less of it, one wider than 10 cm nothing.
+4. **`weathered.py`** paints what years have done. `m.stain("rust", at, long, wide)` puts something at one place; the rest follows from the shape: rain below edges, damp at the foot, green in the north.
+5. **`yard.py`** has the things, each with its hooks, feet and stains.
+6. **`furnish.py`** finds places for them by itself: free ground beside a wall, and free wall. It keeps away from gates, pads, moving parts, and from where the game has cranes and people. `PLAN` says how many things a building gets. Eight buildings were furnished by hand.
+
+**A new building:** `m.told = m.stood = True` in its model, or a line in `PLAN`. Then `make.py NAME`, `tools/building_lamps.py NAME`, a new portrait. A paint with a name of its own that is not paint needs its place in the list at the top of `weathered.py`, or it wears off like paint.
+
+**To look at it:** `tools/inspect.sh FOLDER NAME ... --only=grass --still` takes five pictures of each: front, behind, 205 m, and two from very near. `tools/skins_sheet.py` puts before and now side by side.
+
+## Decided
+
+- **Things are part of the model,** not things of the game. They cannot be clicked, block nothing that the building does not block, and fall with it.
+- **A sign on a building is a plate that hangs there.** On vehicles the paint of a sign is cut out point by point; an Apple card then draws what is hidden too. A plate needs no such cut.
+- **Small things are only in the nearest shape** (level 0). In level 1 they would double the file.
+- **Bricks are browner than the red of the Soviet Union,** and no country paints over them any more. Before, the white of Russia turned brick into plaster.
+- **The marks of shots share a look** with soot, snow and puddles. Their large lumps lie a little differently than before.
