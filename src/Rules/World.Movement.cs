@@ -74,6 +74,7 @@ public sealed partial class World
         _idle[i] = 0;
         if (Order[i] == OrderKind.Attack || !RouteStillWorks(i)) Request(i);
         FindGate(i);
+        FindNeck(i);
         if (WantsOut(i)) Request(i);
     }
 
@@ -174,6 +175,7 @@ public sealed partial class World
     {
         // First every unit works out how its neighbours push it, using the positions from the start of the tick.
         FillCrowd();
+        FindHeads();
         for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet && !TypeOf(i).IsGiant && !OfIsle(i) && _landsAt[i] == 0) { if (_within[i] == 0) Push(i); else (_roomX[i], _roomY[i], _pushX[i], _pushY[i], _slow[i]) = (0, 0, 0, 0, 1000); }
         for (int i = 0; i < Count; i++) if (_behind[i]) { _queues[i] = Tick; _behind[i] = false; }
         for (int i = 0; i < Count; i++)
@@ -351,9 +353,8 @@ public sealed partial class World
         bool moving = Drives(i);
         bool slips = moving && Tick < _slip[i], drifts = IsAirborneShip(me);
         bool roomy = KeepsRoom(i) && _idle[i] == 0 && !slips && !drifts;
-        bool polite = moving && !up && !slips && Kind[i] != Mover.Air && Has(i, Wit.Queues);
-        int rest = polite ? StopsLeft(i) : 0;
-        (long wayX, long wayY) = polite ? WayOf(i) : (0, 0);
+        bool polite = moving && !slips && IsPolite(i);
+        (long wayX, long wayY) = polite ? (_headX[i], _headY[i]) : (0, 0);
         _slow[i] = 1000;
         _behind[i] = false;
         for (int cy = top; cy <= bottom; cy++)
@@ -380,7 +381,7 @@ public sealed partial class World
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && you.Crushes) continue;
                     if (_idle[i] > 0 && _ward[other] == IdOf(i) + 1) continue; // who escorts him must not hold him up: like infantry it gives way
                     bool otherMoving = Drives(other);
-                    bool orderly = polite && otherMoving && Team[other] == Team[i], first = orderly && GoesFirst(i, rest, other);
+                    bool orderly = polite && otherMoving && Team[other] == Team[i] && IsPolite(other), first = orderly && GoesFirst(i, other);
                     if (moving && otherMoving && square > 0 && !slips && !drifts && !orderly)
                     {
                         // Queue behind a unit that goes the same way, instead of driving into it.
@@ -398,6 +399,7 @@ public sealed partial class World
                     // Behind one who waits for the same water it waits too: else all of them press onto the one place at the front.
                     if (Tick < _gate[i] && !otherMoving && Team[other] == Team[i] && !up && Waits(other) && Distance(other, _gateAt[i]) < Distance(i, _gateAt[i]) && square < Square(me.Reach + you.Reach + Lane)) _behind[i] = true;
                     long nearest = (long)(radii + Lane) * (radii + Lane), nearX = 0, nearY = 0;
+                    int shares = Has(i, Wit.Queues) ? Math.Min(me.Hull.Length, you.Hull.Length) : 1; // side by side all circles of a hull touch, and together they must not push further than it takes: else both bounce
                     foreach (int mine in me.Hull)
                         foreach (int theirs in you.Hull)
                         {
@@ -409,7 +411,8 @@ public sealed partial class World
                             int distance = Math.Max(1, Numbers.Sqrt(gap)), overlap = radii - distance;
                             Overlap += overlap;
                             // Parked units step aside for moving ones.
-                            int share = orderly ? first ? overlap / 8 : overlap * 3 / 4 : moving == otherMoving ? overlap / 2 : moving ? overlap / 5 : overlap * 4 / 5;
+                            int share = orderly ? overlap * (first ? HoldsLine : GivesWay) / 100 : moving == otherMoving ? overlap / 2 : moving ? overlap / 5 : overlap * 4 / 5;
+                            share /= shares;
                             if (slips && Team[other] == Team[i]) share = _idle[i] < Wedged ? share / 6 : 0;
                             pushX += ox * share / distance;
                             pushY += oy * share / distance;
@@ -423,7 +426,7 @@ public sealed partial class World
                 }
             }
         TakeRoom(i, moving, roomX, roomY);
-        int limit = drifts ? SpeedOf(i) : SpeedOf(i) * 3 / 2;
+        int limit = drifts ? SpeedOf(i) : SpeedOf(i) * (polite ? 60 : 150) / 100;
         _pushX[i] = (int)Math.Clamp(pushX, -limit, limit);
         _pushY[i] = (int)Math.Clamp(pushY, -limit, limit);
     }
