@@ -10,6 +10,12 @@
 <tr><td><b>Upgrade</b></td><td>Shock Shells<br><sub>Shots of tanks hurt every enemy within 7 m of the target</sub></td></tr>
 </table>
 
+**Heavy, slow, straight ahead.**
+
+Russian tanks hit harder than others, and Russian turrets take more. Where others go around, Russia goes through.
+
+It brings its own winter: a tower that freezes, a soldier who walks over water, a tank that turns the sea into a road, a ship that makes the harbour of the enemy solid. And at the end one old aircraft with one very large bomb.
+
 <br clear="right">
 
 ![The army of Russia](images/army-russia.webp)
@@ -36,10 +42,27 @@
 
 ### Gleb Zalivnov
 
+He says little. His sister made the scarf, and he wears it at every season. He listens, he nods, and then forty tanks come down one road.
+
+All together, straight at the heart of the base, with longer guns than others. No raids, no second front, and he hardly ever turns round.
+
+*"Good. You are here. Then we begin."*
+
 <br clear="left">
 
 ## How to play it
 
+- [Bulwarks](Bulwark) in front, [Furnaces](Furnace) behind them, one road.
+- Freeze first, shoot then: [Winter Tower](Winter-Tower), [Frost Walker](Frost-Walker), [Blizzard](Blizzard).
+- An [Icebreaker](Icebreaker) makes high water your time as well.
+- Bring anti-air. Your column is slow, and bombers love it.
+- Protect the [Bomber Base](Bomber-Base) and clear the way before it flies.
+
 ## How to play against it
+
+- Your vents are safe from him, so take more of them. And raid his.
+- Everything comes on one road. Put it all there: mines, turrets, artillery.
+- Soldiers with missiles in houses beside that road.
+- When you hear of the bomber, build fighters.
 
 Everything else it shares with its union: [Soviet Union](Soviet-Union).

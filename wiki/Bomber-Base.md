@@ -17,7 +17,7 @@
 
 ## What it is
 
-A big bomber with four engines waits here, and beside it lies something red. The bomb is stronger than the missile of a silo. The aircraft is slow, and everybody sees it come.
+A big bomber with a row of propellers waits here, and beside it lies something red. The bomb is stronger than the missile of a silo. The aircraft is slow, and everybody sees it come.
 
 <br clear="right">
 

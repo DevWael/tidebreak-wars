@@ -10,6 +10,14 @@
 <tr><td><b>Upgrade</b></td><td>Dust Wheels<br><sub>Light vehicles raise dust: 28% of shots at them miss</sub></td></tr>
 </table>
 
+**Fast, light, and gone before you turn round.**
+
+The steppe is wide, and whoever lives there has wheels. Light vehicles are faster here than anywhere else, and units see further.
+
+Nearly everything that makes the army special is ready without a [Radar Uplink](Radar-Uplink): the [Steppe Raider](Steppe-Raider), the [Wind Rider](Wind-Rider), the [Wagon Fort](Wagon-Fort). So it is strong early.
+
+At home a mill turns and makes lightning. In the bay lies a ship with a kitchen.
+
 <br clear="right">
 
 ![The army of Ukraine](images/army-ukraine.webp)
@@ -36,10 +44,27 @@
 
 ### Nazar Stepovenko
 
+Under thirty, goggles in his hair, a yellow scarf. The radio in his pocket he repaired himself, and he will tell you how. He likes a fast fight and says so.
+
+He sends more light vehicles than others and raids at every water. After 40 seconds he is gone again, unless he is winning.
+
+*"Stepovenko here! Are you awake? Good, it is no fun otherwise!"*
+
 <br clear="left">
 
 ## How to play it
 
+- Raid from the third minute on. Trucks, vents, what stands alone.
+- Never fight for a place that you do not need.
+- A [Stork](Stork) behind the raiders keeps them going.
+- Hold a vent with four [wagons](Wagon-Fort) and soldiers between them.
+- The [Sunflower Array](Sunflower-Array) follows your hand. Practise once.
+
 ## How to play against it
+
+- He does not stay. Hold out for 40 seconds.
+- Or hit his base while he is away.
+- A turret at each vent and soldiers with rifles stop most of it.
+- In a long fight of heavy tanks he has nothing to put in front.
 
 Everything else it shares with its union: [NATO](NATO).
