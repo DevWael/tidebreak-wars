@@ -52,7 +52,7 @@ internal static class Armies
     public static int Show(string map, string teams, int matches, BotLevel level, string[] args)
     {
         string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
-        Console.WriteLine(Usual.Say(map, level));
+        Console.WriteLine(Usual.Say(map, level, teams));
         int minutes = int.Parse(Said("minutes") ?? "60");
         ulong from = ulong.Parse(Said("from") ?? "1");
         int[] sizes = [.. teams.Split('v').Select(int.Parse)];
@@ -65,7 +65,7 @@ internal static class Armies
         string? half = Said("half");
         List<(int Minute, string Country, int Vents, long Army, long Homes, long Money)>? trace = args.Contains("trace") ? [] : null;
         // course=FILE writes what each player has every five minutes: who is ahead in a match that does not end.
-        List<string>? course = Said("course") != null ? ["seed,minute,player,country,open,won,vents,income,army,homes,money"] : null;
+        List<string>? course = Said("course") != null ? ["seed,minute,player,country,open,won,vents,income,army,homes,money,start"] : null;
         // vents=FILE writes each extractor that fell: what hit it most, and what stood within 120 m of it on both sides.
         List<string>? falls = Said("vents") != null ? ["seed,second,player,country,how,age,by,share,own,ally,enemy,turrets"] : null;
         var hits = new System.Runtime.CompilerServices.ConditionalWeakTable<World, Dictionary<(int Victim, int Type), long>>();
@@ -188,7 +188,7 @@ internal static class Armies
             string Has(int p)
             {
                 (int vents, long army, long homes) = Count(p);
-                return $"{vents},{match.Players[p].Income},{army},{homes},{match.Players[p].Money}";
+                return $"{vents},{match.Players[p].Income},{army},{homes},{match.Players[p].Money},{world.StartOf(p) + 1}";
             }
             (int Vents, long Army, long Homes) Count(int p)
             {
