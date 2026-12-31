@@ -2,8 +2,8 @@
 // field is a calm patch with the lines of its work; its rows come when one is near enough to see them.
 // field_map, one point for each 2 m. r: crop x 16 + luck. g: the way of its rows. b: 128 + 8 x the metres to its edge. a: how much is trodden.
 
-// A row that is thinner than two points of the page is only its mean.
-float row_of(float at, float wide, float size) { return sin(at * 6.28318 / wide) * smoothstep(1.6, 4.5, wide / size); }
+// A row that is thinner than two points of the page is only its mean, or it would come back as broad stripes that nobody has ploughed.
+float row_of(float at, float wide, float size) { return sin(at * 6.28318 / wide) * smoothstep(2.6, 5.2, wide / size); }
 
 vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 ground, vec2 at, vec4 form, float size, float flood) {
 	ivec2 whole = textureSize(field_map, 0);
@@ -38,7 +38,7 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 gr
 	if (crop == 1) { // ploughed
 		float row = row_of(mix(v, u, head), 1.1, size);
 		own = mix(vec3(0.122, 0.094, 0.062), vec3(0.172, 0.134, 0.088), 0.5 + 0.5 * row) * (0.86 + 0.18 * odd) * (0.82 + 0.40 * middle);
-		way = 0.42 * smoothstep(1.6, 4.5, 1.1 / size) * cos(mix(v, u, head) * 6.28318 / 1.1);
+		way = 0.42 * smoothstep(2.6, 5.2, 1.1 / size) * cos(mix(v, u, head) * 6.28318 / 1.1);
 	} else if (crop == 2) { // ripe corn, laid down by the wind here and there
 		float laid = smoothstep(0.60, 0.70, middle + 0.25 * (small - 0.5));
 		own = mix(vec3(0.315, 0.245, 0.108), vec3(0.385, 0.305, 0.140), tufts) * (0.90 + 0.22 * small) * (1.0 - 0.14 * laid) * (1.0 + 0.05 * row_of(v, 0.5, size));
@@ -54,14 +54,14 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 gr
 		float row = row_of(v, 0.9, size);
 		own = mix(vec3(0.150, 0.112, 0.068), vec3(0.125, 0.205, 0.062), clamp(0.62 + 0.42 * row + 0.5 * (middle - 0.5), 0.0, 1.0)) * (0.90 + 0.2 * small);
 		own = mix(own, vec3(0.170, 0.128, 0.080), 0.7 * wheels);
-		way = 0.20 * smoothstep(1.6, 4.5, 0.9 / size) * cos(v * 6.28318 / 0.9);
+		way = 0.20 * smoothstep(2.6, 5.2, 0.9 / size) * cos(v * 6.28318 / 0.9);
 	} else if (crop == 6) { // vegetables: another kind in each bed
 		float bed = floor(v / 4.2 + luck * 7.0), kind = fract(sin(bed * 12.99 + luck * 78.2) * 4375.85), row = row_of(v, 1.05, size), spot = row_of(u, 0.9, size);
 		vec3 leaf = kind < 0.3 ? vec3(0.110, 0.190, 0.075) : kind < 0.55 ? vec3(0.185, 0.245, 0.095) : kind < 0.75 ? vec3(0.150, 0.180, 0.120) : kind < 0.88 ? vec3(0.27, 0.27, 0.12) : vec3(0.165, 0.120, 0.078);
 		float gap = smoothstep(0.42, 0.49, abs(fract(v / 4.2 + luck * 7.0) - 0.5));
 		leaf = mix(leaf, vec3(0.160, 0.195, 0.090), 0.35);
 		own = mix(mix(vec3(0.150, 0.118, 0.076), leaf, clamp(0.66 + 0.30 * row + 0.16 * spot, 0.0, 1.0)), vec3(0.20, 0.155, 0.10), gap) * (0.90 + 0.2 * small);
-		way = 0.25 * smoothstep(1.6, 4.5, 1.05 / size) * cos(v * 6.28318 / 1.05);
+		way = 0.25 * smoothstep(2.6, 5.2, 1.05 / size) * cos(v * 6.28318 / 1.05);
 	} else if (crop >= 7 && crop <= 9) { // rice: in water, green, and ripe. A low dyke of earth goes around it
 		float row = row_of(v, 0.8, size) * 0.5 + row_of(u, 0.8, size) * 0.5, tall = crop == 7 ? 0.30 + 0.35 * middle : crop == 8 ? 0.94 : 0.97;
 		vec3 leaf = crop == 9 ? vec3(0.40, 0.335, 0.115) : mix(vec3(0.120, 0.230, 0.055), vec3(0.185, 0.290, 0.080), small);
@@ -72,7 +72,7 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 gr
 		float dyke = smoothstep(1.7, 1.0, edge);
 		own = mix(own, mix(vec3(0.20, 0.165, 0.095), vec3(0.155, 0.195, 0.070), smoothstep(0.35, 0.6, small)), dyke);
 		shine *= 1.0 - dyke;
-		way = -0.5 * dyke * smoothstep(1.6, 3.0, 1.0 / size);
+		way = -0.5 * dyke * smoothstep(2.2, 4.0, 1.0 / size);
 	} else if (crop == 10) { // salt pans
 		vec3 pan = luck < 0.35 ? vec3(0.60, 0.60, 0.58) : luck < 0.6 ? vec3(0.42, 0.40, 0.36) : luck < 0.8 ? vec3(0.34, 0.38, 0.37) : vec3(0.44, 0.33, 0.29);
 		own = pan * (0.82 + 0.36 * middle);
@@ -92,6 +92,7 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, vec2 gr
 	}
 	own *= mix(vec3(1.0), clamp(grain, 0.5, 1.7), crop == 12 ? 0.0 : 0.55); // the small things of the ground go on in it
 	own = mix(own, colour, 0.18 * high_up);
+	own = mix(own, vec3(dot(own, vec3(0.30, 0.59, 0.11))) * vec3(1.05, 1.02, 0.80), 0.20 * high_up); // far away all green is a little grey
 	hides *= inside;
 	colour = mix(colour, own * mix(1.0, form.w, 0.6), hides);
 	lean = mix(lean, lean * 0.35 + across * way, hides);
