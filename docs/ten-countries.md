@@ -67,6 +67,11 @@ north-korea,soviet,boat_pace=107 infantry=90 buildings=96
 iran,soviet,boat_price=92 drones=85 buildings=97
 ```
 
+**0.28, still being counted.** Now `units.csv` and `characters.csv` too. Ukraine: her Wagon Fort is tougher than most and does less damage, her Wind Rider breaks more easily, her computer on Hard likes long guns more and light vehicles less. United States: Longhorn and Exo Ranger are tougher. Russia: Black Ice and Icebreaker are dearer. Pakistan attacks earlier on Medium. The rows of the countries above have changed since; `data/game/countries.csv` counts.
+
+- **Small maps, 120 matches for each country and level, a set before this one:** 19 of 20 values between 40 and 60, the United States on Hard 38. Mean distance from 50%: 5.8 on Hard, 5.4 on Medium. It was about 10.
+- **All counts on big maps of before 01:35 UTC on December 31 are void,** also the one above: the tool put the two as far apart as possible, the game puts them side by side. The first line of `armies` must end with "neighbours".
+
 ## Nobody fights himself
 
 - **The usual match and survival:** the own country cannot be chosen for a computer, enemy or friend. Who takes the country of a computer gives it the one he leaves, so nothing has to be chosen again. An old choice that says otherwise counts as chance (`game/MatchChoice.Self.cs`).
