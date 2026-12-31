@@ -338,9 +338,9 @@ def charges(s, u, t):
 
 
 def runs(s, u, t, how):
-    """Two more ways to run, so that no squad runs like one man. b: short steps, what he fires held upright before his shoulder. c: long steps, it swings in his right hand
-    beside him, and the left arm works."""
-    from moves import STRIDES, gait, swing, tails
+    """Two more ways to run, so that no squad runs like one man. b: short steps, what he fires held upright before his shoulder. c: long steps, deep over it,
+    and it points to the ground before his left foot."""
+    from moves import STRIDES, gait, tails
     p, m = gait(s, u, "run", STRIDES["run_" + how] * s.pace)
     twist, beat = m["step"], m["beat"]
     c_ = how == "c"
@@ -350,9 +350,8 @@ def runs(s, u, t, how):
         p.leg(side, foot, tilt, out=0.04 if c_ else 0.12)
     c = p.r[CHEST]
     if c_:
-        p.hold(WEAPON, s.place(p, [-0.300, 1.020 + 0.012 * beat, 0.080 - 0.140 * twist]), facing(c @ unit([0.06, 0.32 - 0.20 * twist, 1.0]), c @ unit([0.05, 1, 0.1])))
-        s.right(p, (-0.80, -0.20, -0.75))
-        swing(s, p, 1, twist, 0.75, True)
+        p.hold(WEAPON, s.place(p, [-0.175 + 0.045 * twist, 1.190 + 0.016 * beat, 0.215 - 0.030 * twist]), facing(c @ unit([0.66 + 0.10 * twist, -0.42, 0.62]), c @ unit([0.25, 0.9, 0.35])))
+        s.both(p, (-0.90, -0.30, -0.45), (0.85, -0.60, 0.05))
     else:
         p.hold(WEAPON, s.place(p, [-0.085 + 0.020 * twist, 1.135 + 0.014 * beat, 0.250]), facing(c @ unit([0.36, 0.86, 0.36]), c @ unit([-0.3, -0.35, 0.9])))
         s.both(p, (-0.85, -0.55, -0.25), (0.75, -0.75, 0.0))
