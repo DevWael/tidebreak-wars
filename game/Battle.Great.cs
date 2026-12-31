@@ -387,8 +387,8 @@ public partial class Battle
             Scatters(0, 34);
             _terrain.Scenery?.Fell(At(), 44, !slender, 0.6f);
             // What was built over it flies apart.
-            _plumes.Shards(Plumes.Form.Slab, At() + Vector3.Up * 4, 13, 24, 18, new Color(0.34f, 0.30f, 0.26f), 2.6f, slender ? 0 : 0.5f, 0, 70);
-            _plumes.Shards(Plumes.Form.Beam, At() + Vector3.Up * 8, 13, 22, 12, new Color(0.11f, 0.09f, 0.08f), 3.4f, slender ? 0 : 0.6f, 0, 70);
+            _plumes.Shards(Plumes.Form.Slab, At() + Vector3.Up * 4, 13, 11, 14, new Color(0.24f, 0.20f, 0.17f), 1.5f, slender ? 0 : 0.8f, 0, 12);
+            _plumes.Shards(Plumes.Form.Beam, At() + Vector3.Up * 8, 13, 11, 10, new Color(0.11f, 0.09f, 0.08f), 2.0f, slender ? 0 : 0.8f, 0, 12);
             _effects.Tread(At(), 1.8f);
             Tread(At(), 1.6f, 60);
             Quake(At(), 0.95f);

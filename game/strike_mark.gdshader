@@ -3,12 +3,13 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 #include "res://fog.gdshaderinc"
 #include "res://night.gdshaderinc"
 
-// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud, 6 sand, 7 a rift that glows, 8 one with cold light, 9 a snow of ash), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own (4: washed).
+// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud, 6 sand, 7 a rift that glows, 8 one with cold light, 9 a snow of ash, 10 a furrow; its last number is how long it takes to get whole, in tens of seconds), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own (4: washed).
 uniform sampler2D shape_map : filter_linear, repeat_disable; // height of the ground, see Terrain
 uniform vec4 world;
 varying vec2 at;
 varying flat vec4 mark;
 varying flat float size;
+varying flat float broad;
 varying vec3 place;
 varying flat float seen;
 varying flat float washed; // 4: how high the sea has been there since
@@ -18,6 +19,7 @@ void vertex() {
 	mark = INSTANCE_CUSTOM;
 	at = VERTEX.xz;
 	size = length(MODEL_MATRIX[0].xyz);
+	broad = length(MODEL_MATRIX[2].xyz);
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	ground = textureLod(shape_map, (place.xz - world.xy) / world.zw, 0.0).r;
 	VERTEX.y = ground + 0.12;
@@ -61,6 +63,14 @@ void fragment() {
 		float heat = exp(-age / 3.2) * body;
 		colour = vec3(0.022, 0.020, 0.022) + hot(heat) + vec3(0.35, 0.75, 1.9) * body * exp(-age / 0.7);
 		cover = body * 0.95;
+	} else if (mark.x > 9.5) {
+		// Torn open from one end to the other: a deep line of melted ground between two banks of burnt earth. Its middle stays hot for longest.
+		float along = at.x * size, since = age - (at.x * 0.5 + 0.5) * mark.w * 10.0;
+		float off = abs(at.y * broad + 2.6 * (lumps.x - 0.5) + 1.2 * sin(along * 0.19) + 0.8 * (fine.x - 0.5)), end = smoothstep(size, size - 7.0, abs(along) + 5.0 * (lumps.y - 0.5));
+		float core = smoothstep(3.6, 1.4, off + 1.6 * (fine.x - 0.5)), burnt = smoothstep(broad * 0.95, broad * 0.35, off + 5.0 * (lumps.y - 0.5));
+		float heat = core * (0.55 * exp(-since / 5.0) + 0.42 * exp(-since / 38.0)) + 0.75 * cracks * burnt * exp(-since / 26.0);
+		colour = mix(vec3(0.085, 0.060, 0.036), vec3(0.016, 0.014, 0.013), max(burnt * 0.8, core)) * (0.6 + 0.8 * fine.x) * mix(vec3(1.0), LEFT, night.x) + hot(clamp(heat, 0.0, 1.0));
+		cover = max(core * 0.97, burnt * 0.86) * end * smoothstep(0.0, 0.25, since);
 	} else if (mark.x > 8.5) {
 		// Ash that has come down like snow: thin, pale, and the ground shows through.
 		float drift = smoothstep(0.32, 0.72, 0.40 * lumps.x + 0.30 * lumps.y + 0.30 * fine.x);

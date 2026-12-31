@@ -22,8 +22,7 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
     }
 
     private readonly List<Rod> _rods = [];
-    private readonly List<(Vector3 Place, float When)> _seam = []; // where the ground between two holes melts open, and when
-    private Rod? _last;
+    private bool _tore;
     private readonly Shaft _pointer = new(new Color("66b8ff"), 0, 0.35f), _halo = new(new Color("2c6bff"));
 
     public override void _Ready() { AddChild(_pointer); AddChild(_halo); }
@@ -52,16 +51,6 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
             if (since > Stands) { rod.Body.Hide(); continue; }
             some = true;
             Fall(rod, since, strike, at);
-        }
-        for (int n = _seam.Count - 1; n >= 0; n--)
-        {
-            if (at.Now < _seam[n].When) continue;
-            (Vector3 place, float when) = _seam[n];
-            _seam.RemoveAt(n);
-            place.Y = Terrain.Land.HeightAt(place.X, place.Z);
-            if (place.Y < at.Level - 0.2f || at.Now - when > 1) continue;
-            Marks.Burn(StrikeMarks.Kind.Glass, place, 6.2f + 1.6f * GD.Randf(), when, 170);
-            Effects.Scorch(place, 2.2f, false, 0.06f);
         }
         return some;
     }
@@ -109,10 +98,20 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
         {
             rod.Landed = true;
             if (since < 1) { Effects.Hammer(rod.Place, reach / 16, rod.Wet); Effects.Crown(rod.Place, reach / 12, rod.Wet); Shock.Send(rod.Place, strike.Coming.Length == 0 ? 0.30f : 0.06f); if (rod.Wet) Plumes.Column(rod.Place, 5.5f); else Fountain(rod.Place, reach, 1.4f, fire: true); }
-            // The line tears open from one hole to the next, and what is below shines out of it.
-            if (_last is { Wet: false } before && !rod.Wet && since < 1)
-                for (float gone = 3, long_ = before.Place.DistanceTo(rod.Place); gone < long_ - 2; gone += 3.6f) _seam.Add((before.Place.Lerp(rod.Place, gone / long_), at.Now + 0.12f + 0.6f * gone / long_));
-            _last = rod;
+            // At the first one the whole land feels it, and from there the ground tears open along the line.
+            if (!_tore)
+            {
+                _tore = true;
+                Vector3 one = strike.Places[0], other = strike.Places[1];
+                if (rod.Place.DistanceTo(one) > rod.Place.DistanceTo(other)) (one, other) = (other, one);
+                Marks.Tear(one, other, reach * 0.95f, at.Now - since, Seconds(power.Lasts) + 0.4f, 200);
+                if (since < 1)
+                {
+                    Shock.Send(rod.Place, 0.42f);
+                    Effects.Glow(rod.Place + Vector3.Up * 6, 52, new Color(1.5f, 1.25f, 1.0f), 0.45f);
+                    Plumes.Roll(rod.Place, 17, new Color(0.40f, 0.33f, 0.25f, 0.5f), 0, 40);
+                }
+            }
             if (!rod.Wet) { Terrain.Trails.Stain(rod.Place, power.Inner / 1000f * 1.5f, false, 245); Dig(rod.Place, 6); Marks.Burn(StrikeMarks.Kind.Heat, rod.Place, reach * 0.6f, at.Now - since, 70); if (BurntList.Of(power) is var (wide, hot)) Marks.Blast(rod.Place, wide, at.Now - since, hot); Terrain.Scenery?.Fell(rod.Place, reach * 1.15f, false, 0.25f); if (since < 1) Plumes.Fire(rod.Place + new Vector3(reach * 0.4f, 0, reach * 0.2f), 2.4f, 36); }
         }
         // It sticks in the ground, a third of it to be seen, cools down and goes on standing there. In the sea it is gone.
@@ -125,7 +124,7 @@ public sealed partial class RodStrike(Terrain terrain, Effects effects) : Strike
         rod.Needle.Show(rod.Place - Way * 420, rod.Place, 0.75f * Mathf.Exp(-since / 0.35f) + 0.12f, 3.4f * Mathf.SmoothStep(1.0f, 0.1f, since));
         rod.Shock.Show(rod.Place, 0, reach * 1.6f, at.Level, since < 0.5f ? 0.8f * (1 - since / 0.5f) : 0, since * 60 + 2);
         if (!rod.Wet && since < 9) Effects.Burn(rod.Place + Vector3.Up * 1.5f, 0.7f * (1 - since / 9), at.Delta);
-        Flash = Math.Max(Flash, 0.20f * near * Mathf.Exp(-since / 0.10f));
+        Flash = Math.Max(Flash, (rod == _rods[0] ? 0.45f : 0.20f) * near * Mathf.Exp(-since / 0.10f));
         Shake = Math.Max(Shake, 1.5f * near * Mathf.Exp(-since / 0.28f));
     }
 

@@ -54,13 +54,13 @@ public partial class Battle
         if (_sweep is not var (unit, since)) return;
         float age = (float)(_clock - since), strong = Mathf.SmoothStep(0, 0.35f, age) * Mathf.SmoothStep(Turns + 0.5f, Turns - 0.3f, age);
         if (age < 0 || age > Turns + 0.5f || unit >= Now.Count || !Now.Alive[unit]) { _sweep = null; if (_rays != null) foreach (Shaft ray in _rays) ray.Hide(); return; }
-        if (_rays == null) foreach (Shaft ray in _rays = [new Shaft(new Color("bfe4ff")), new Shaft(new Color("bfe4ff"))]) AddChild(ray);
+        if (_rays == null) foreach (Shaft ray in _rays = [new Shaft(new Color("a9d8ff"), 0.92f), new Shaft(new Color("a9d8ff"), 0.92f)]) AddChild(ray);
         Vector3 lamp = Giants.MuzzleOf(unit);
         for (int n = 0; n < 2; n++)
         {
             float turn = Now.Heading[unit] + age / Turns * Mathf.Tau * 1.02f + n * Mathf.Pi;
             Vector3 end = On(lamp + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * Lights);
-            _rays[n].Show(lamp, end, 2.6f, 0.85f * strong * (Settings.Has(Habit.BrightFlashes) ? 1 : 0.35f));
+            _rays[n].Show(end, lamp, 3.4f, 1.1f * strong * (Settings.Has(Habit.BrightFlashes) ? 1 : 0.35f));
             for (int k = 1; k < 5; k++) _effects.Glow(On(lamp.Lerp(end, 0.36f + 0.16f * k)) + Vector3.Up * 2, 8 + 3 * k, new Color(0.30f, 0.44f, 0.60f) * strong, 0.09f);
         }
     }
