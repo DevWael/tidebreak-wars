@@ -2018,7 +2018,7 @@ public partial class SelfTest(Main main) : Node
     {
         if (_rests) RenderingServer.ForceDraw();
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shots=")) is not { } folder) return;
-        using Image picture = GetViewport().GetTexture().GetImage(); // 6 MB that the collector of C# knows nothing of
+        using Image picture = Hdr.Plain(GetViewport().GetTexture().GetImage()); // 6 MB that the collector of C# knows nothing of
         QuickPng.Save(picture, $"{folder[8..]}/{name}.png");
     }
 

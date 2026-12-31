@@ -75,7 +75,7 @@ public sealed partial class UnderLook(Main main, string folder) : Node
             GD.Print($"{Time.GetTicksMsec()} ms: draws");
             RenderingServer.RenderLoopEnabled = true;
             for (int f = 0; f < 4; f++) await Frame();
-            GetViewport().GetTexture().GetImage().SavePng($"{folder}/{view[7]}.png");
+            Hdr.Plain(GetViewport().GetTexture().GetImage()).SavePng($"{folder}/{view[7]}.png");
             RenderingServer.RenderLoopEnabled = false;
             main.EndPhoto();
         }
