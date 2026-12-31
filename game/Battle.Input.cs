@@ -131,8 +131,8 @@ public partial class Battle
     {
         bool ctrl = key.CtrlPressed || key.MetaPressed;
         Key code = key.PhysicalKeycode;
-        // Same type has a little longer: the first press takes those on the screen, the second all on the map.
-        bool again = code == _lastKey && _time - _lastKeyTime < (Keys.Find(Combo.Of(key)) == Act.SameType ? 1 : 0.4);
+        // Same type and all in view have a little longer: the first press takes those on the screen, the second all on the map.
+        bool again = code == _lastKey && _time - _lastKeyTime < (Keys.Find(Combo.Of(key)) is Act.SameType or Act.InView ? 1 : 0.4);
         _lastKey = code;
         _lastKeyTime = _time;
         // While the key of a page of the build menu is held, the numbers choose from it.
@@ -149,7 +149,8 @@ public partial class Battle
         if (Watching && !WorksForWatchers(act)) return;
         switch (act)
         {
-            case Act.Army: Choose(i => Now.Kind[i] != Mover.Fixed && Match.World.Types[Now.Type[i]].Role is not (Role.BaseVehicle or Role.GoldTruck or Role.Transport) && !Match.World.Types[Now.Type[i]].Robs); break; // what works or becomes a base does not go to the front, and a spy goes his own way
+            case Act.Army: Choose(IsOfTheArmy); break;
+            case Act.InView: SelectInView(everywhere: again); break;
             case Act.SameType: SelectKinds(everywhere: again); break;
             case Act.NextType: CycleSubgroup(1); break;
             case Act.PreviousType: CycleSubgroup(-1); break;
