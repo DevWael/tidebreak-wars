@@ -31,7 +31,7 @@ Too little power stops it. A [Hacker](Hacker) stops it for 15 seconds, and an [U
 
 Almost nothing within 24 m of the middle survives, and the damage reaches out to 64 m. Factories and power plants packed together are the best target. The main building always keeps a fifth of its health, so don't waste the shot on that alone. A [Flak Tower](Flak-Tower), a [Markhor](Markhor) or a [Bristler](Bristler) near the target each has about a one in three chance of stopping the missile.
 
-The enemy has 15 seconds' warning, enough to drive most of an army away. Buildings are what you'll hit.
+The enemy has 15 seconds' warning, enough to drive most of an army away.
 
 The ground in the middle stays poisonous for a minute, for your units as well. If the place floods in that time, the sea clears it at once. Hold your attack back until then.
 

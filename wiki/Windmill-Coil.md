@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-Most turrets use power. This one makes 20, which is two fifths of a [Fusion Plant](Fusion-Plant), and carries on shooting when the rest of the base goes dark. That's why it's a good first defence.
+Most turrets use power. This one makes 20, which is two fifths of a [Fusion Plant](Fusion-Plant), and carries on shooting when the rest of the base goes dark.
 
 Its lightning reaches 66 m and jumps from the first target to two more nearby, losing some strength each time. A pack of [Mules](Mule) suffers most. Against a single [Bulwark](Bulwark) it's about even. It can't hit aircraft.
 

@@ -29,7 +29,7 @@ The shells are in the air for a few seconds and moving tanks have usually left b
 
 ## Protecting it
 
-Nothing closer than 50 m can be hit, and with 1,300 health it won't last once a few [Skiff Lancers](Skiff-Lancer) get there. It belongs at the back with a [Pillbox](Pillbox) beside it. 1,800 is a lot to lose to one raid.
+Nothing closer than 50 m can be hit, and with 1,300 health it won't last once a few [Skiff Lancers](Skiff-Lancer) get there. It belongs at the back with a [Pillbox](Pillbox) beside it.
 
 ## Numbers
 

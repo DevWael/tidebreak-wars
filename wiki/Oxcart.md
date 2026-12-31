@@ -24,7 +24,7 @@ Load it like a house, by right-clicking it with the passengers selected, and pre
 
 High water is the time for it, since the ship gets right up to dry land and enemy tanks can't come round the bay to meet you. Pick a beach at the side of the base that no turret covers. The enemy can't see who is on board but does see the number above the ship, so a full one draws fire.
 
-Everybody aboard is lost if it sinks at sea. Close to a beach about half of them make it, badly hurt. Don't put your whole army into a single ship.
+Everybody aboard is lost if it sinks at sea. Close to a beach about half of them make it, badly hurt.
 
 [Bulwarks](Bulwark) and [Sappers](Sappers) make a good load, because the Sappers can capture what the tanks have shot to pieces. [Mules](Mule) swim and can follow by themselves. Gold trucks, base vehicles and the [Colossus](Colossus) aren't allowed on.
 

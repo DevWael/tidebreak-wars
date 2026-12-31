@@ -22,7 +22,7 @@ Keep one crew at home and two behind the army. They look after anything damaged 
 
 ## Capturing
 
-A building below half its health is yours after five seconds of work, a main building below a quarter. Any hit on the crew makes them start again, and they stay inside afterwards, so each capture costs you 450. For a factory or a refinery that's a bargain.
+A building below half its health is yours after five seconds of work, a main building below a quarter. Any hit on the crew makes them start again, and they stay inside afterwards, so each capture costs you 450.
 
 ![Sappers in battle](images/battle-sappers.webp)
 
@@ -30,7 +30,7 @@ A building below half its health is yours after five seconds of work, a main bui
 
 Two crews next to a [Storm Coil](Storm-Coil) raise its range by 30%, and it keeps working when your power is out. [Volt Troopers](Volt-Trooper) do this too and add damage on top, but they can't repair it.
 
-They are slow, unarmed and have 180 health. Out in front they last a few seconds.
+They are slow, unarmed and have 180 health.
 
 ## Numbers
 

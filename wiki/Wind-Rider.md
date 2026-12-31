@@ -25,7 +25,7 @@ Press **A** and click on a spot behind the target. They'll throw at whatever the
 
 Charges have a small blast and do most to soldiers. Light vehicles and buildings take three quarters of that. An undefended extractor or a gold truck on the road is ideal for a group of six. Tanks take half.
 
-You have to get within 26 m, so a turret gets to shoot first. Go around them.
+You have to get within 26 m, so go around turrets, which get to shoot first.
 
 ![Wind Rider in battle](images/battle-wind-rider.webp)
 
