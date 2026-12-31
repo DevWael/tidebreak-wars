@@ -3,7 +3,7 @@
 #include "res://night.gdshaderinc"
 
 global uniform vec4 weather;       // how wet the ground is, how much snow and how much sand lie on it, how hard the wind blows
-global uniform vec4 weather_falls; // rain that falls now; 1: the mist is banks with holes, 0: an even haze; how much darker the day is; how much of the mist units wear
+global uniform vec4 weather_falls; // rain that falls now; what the mist is: up to 1 fog, from 0 an even haze to 1 banks with holes, 2 curtains of rain, 3 ribbons of sand, 4 ribbons of snow; how much darker the day is; how much of the mist units wear
 global uniform vec4 mist_colour;   // the light of fog, dust or driving snow, and how thick it is
 global uniform vec4 mist_front;    // the way it moves over the map, and between which two lines along that way it is now, in m
 global uniform vec2 weather_drift; // how far the wind has carried clouds and mist, in m
@@ -24,12 +24,12 @@ float weather_here(vec2 at, float bulge) {
 
 // How much of the mist lies over the ground: thick over the sea and low ground, thin on the hills. bank: how high its clouds stand here.
 float mist_over(vec2 at, float height, float bank) {
-	float body = mix(1.0, 0.34 + 0.84 * smoothstep(0.0, 0.95, bank), weather_falls.y);
+	float body = weather_falls.y > 1.5 ? smoothstep(0.12, 0.88, bank) : mix(1.0, 0.34 + 0.84 * smoothstep(0.0, 0.95, bank), weather_falls.y);
 	return clamp(mist_colour.a * body * weather_here(at, bank - 0.4) * mix(1.0, 0.62, smoothstep(3.0, 16.0, height)), 0.0, 0.92);
 }
 
 // Its colour, brighter where a bank stands high.
-vec3 mist_light(vec3 bank) { return mist_colour.rgb * mix(1.0, 0.78 + 0.62 * dot(bank, vec3(0.45, 0.45, 0.45)), weather_falls.y); }
+vec3 mist_light(vec3 bank) { return mist_colour.rgb * mix(1.0, 0.78 + 0.62 * dot(bank, vec3(0.45, 0.45, 0.45)), min(weather_falls.y, 1.0)); }
 
 // For units and buildings: a breath of it, so that they stand in the weather and are never lost in it.
 float mist_worn(vec3 root) { return mist_colour.a > 0.0 ? mist_colour.a * weather_falls.w * weather_here(root.xz, 0.0) : 0.0; }

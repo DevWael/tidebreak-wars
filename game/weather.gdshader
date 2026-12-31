@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+#include "res://cloud_shade.gdshaderinc"
 #include "res://weather.gdshaderinc"
 
 // What is in the air: rain, snow or sand, all in one drawing. Each piece has a place in a box that repeats, so the box can
@@ -13,6 +14,7 @@ uniform float tall = 3.0;
 uniform float points = 0.7; // the size of one, and how many points of the screen it has at least
 uniform float uneven;     // how much their directions differ
 uniform float flutter;    // m: flakes dance
+uniform float apart;      // how much their lengths differ
 uniform vec4 colour : source_color = vec4(0.8, 0.86, 0.92, 0.4);
 varying flat float faint;
 
@@ -26,8 +28,10 @@ void vertex() {
 	float other = fract(own * 13.7);
 	vec3 lie = normalize(way + uneven * (vec3(own, other, fract(own * 5.3)) - 0.5)), side = normalize(cross(lie, eye)); // no two lie quite the same
 	float point = -(VIEW_MATRIX * vec4(at, 1.0)).z * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
-	float broad = max(wide * (0.6 + 0.8 * own), points * point), high = max(tall * (0.5 + other), points * point);
-	faint = weather_here(at.xz, 0.0) * smoothstep(0.0, 0.12, (at.y - middle.y) / box.y) * smoothstep(1.0, 0.8, (at.y - middle.y) / box.y) * smoothstep(12.0, 40.0, length(eye)) * mix(0.2, 1.0, other);
+	float broad = max(wide * (0.6 + 0.8 * own), points * point), high = max(tall * mix(0.5 + other, 0.15 + 2.4 * other * other * other, apart), points * point);
+	// They come in gusts: here many, there few.
+	float gust = textureLod(cloud_map, (at.xz + weather_drift) / 240.0, 3.0).g;
+	faint = weather_here(at.xz, 0.0) * mix(0.25, 1.35, smoothstep(0.12, 0.62, gust)) * smoothstep(0.0, 0.12, (at.y - middle.y) / box.y) * smoothstep(1.0, 0.8, (at.y - middle.y) / box.y) * smoothstep(12.0, 40.0, length(eye)) * mix(0.2, 1.0, other);
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + side * VERTEX.x * broad + lie * VERTEX.y * high, 1.0);
 }
 

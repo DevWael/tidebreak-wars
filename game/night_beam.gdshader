@@ -19,5 +19,5 @@ void vertex() {
 
 void fragment() {
 	float middle = 1.0 - across * across;
-	ALBEDO = light.rgb * middle * middle * (1.0 - along) * (1.0 - 0.6 * along) * smoothstep(0.0, 0.02, along);
+	ALBEDO = light.rgb * middle * middle * pow(1.0 - along, 2.2) * smoothstep(0.0, 0.02, along);
 }
