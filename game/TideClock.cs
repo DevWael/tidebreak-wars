@@ -99,7 +99,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         SeaSign = null;
         bool lit = danger > 0 && Hud.Alarms.Lights(AlarmKind.Sea), turns = TurnsSoon(now) && Hud.Alarms.Lights(AlarmKind.Turn);
         string name = NameOf(phase).Caps();
-        Plain(this, box.Position + new Vector2(18, 36), name, Kit.Page, PhaseColour[(int)phase], font: Title);
+        Plain(this, box.Position + new Vector2(18, Language.Rtl ? 31 : 36), name, Kit.Page, PhaseColour[(int)phase], font: Title); // Arabic letters go further down
         string next = phase switch { TidePhase.Ebb => T("Sea returns in"), TidePhase.Rising => T("High water in"), TidePhase.Flood => T("Sea leaves in"), _ => T("Low water in") }, time = Minutes(left);
         // In another language both can be longer: then they share what the name and the time leave.
         float free = 500 - Wide(name, Kit.Page, Title) - Wide(time, Kit.Page, Title), from = box.Position.X + 32 + Wide(name, Kit.Page, Title);
@@ -211,7 +211,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     {
         var light = Kit.Chosen;
         float share = held / (float)Boon.Of(BoonKind.Hold).Lasts;
-        Plain(this, box.Position + new Vector2(18, 36), name, Kit.Page, PhaseColour[(int)phase], font: Title);
+        Plain(this, box.Position + new Vector2(18, Language.Rtl ? 31 : 36), name, Kit.Page, PhaseColour[(int)phase], font: Title);
         // In some missions nobody knows how long, and then no number stands there.
         bool open = held > Open;
         if (open) share = 1;
@@ -257,7 +257,8 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         PaintArrival(now, X, line);
         // The marker: a disc on the water, on a line through the whole height.
         float marker = bar.Position.X + bar.Size.X * at, part = (marker - line[p].X) / Math.Max(1, line[p + 1].X - line[p].X), water = Mathf.Lerp(line[p].Y, line[p + 1].Y, Mathf.Clamp(part, 0, 1));
-        DrawRect(new Rect2(marker - 1.5f, bar.Position.Y, 3, bar.Size.Y), mark);
+        float over = Language.Rtl ? 6 : 0; // below the letters of the name
+        DrawRect(new Rect2(marker - 1.5f, bar.Position.Y + over, 3, bar.Size.Y - over), mark);
         DrawCircle(new Vector2(marker, water), 9, mark, true, -1, true);
         DrawCircle(new Vector2(marker, water), 5.5f, Kit.Ground, true, -1, true);
         if (held <= 0) return;

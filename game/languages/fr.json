@@ -2448,10 +2448,6 @@
    "other": "Le premier à {0} points gagne"
   },
   "Each vent gives 1 point a second.": "Chaque geyser donne 1 point par seconde.",
-  "{0} seen": {
-   "one": "{0} en vue",
-   "other": "{0} en vue"
-  },
   "{0} OF {1} TEAMS": {
    "one": "{0} ÉQUIPE SUR {1}",
    "other": "{0} ÉQUIPES SUR {1}"
