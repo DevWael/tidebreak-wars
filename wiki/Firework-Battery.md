@@ -14,27 +14,17 @@
 <tr><td><b>Needs</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-Sixteen rockets in all colours, and none of them is for the party.
+China's own turret fires sixteen small rockets at a time, at the ground or into the sky. It costs 900, needs only a [Drill Hall](Drill-Hall), and is a decent first defence when you don't know what's coming.
+
+At 82 m it reaches further than a [Halberd](Halberd) can even with Lock Down, though tanks don't take much harm from it. Soldiers do. Against aircraft it has about half the punch of a [Flak Tower](Flak-Tower), so build one of those as well once bombers appear.
+
+Nothing within 8 m of it can be hit. A [Pillbox](Pillbox) beside it covers both that and the tanks.
 
 <br clear="right">
 
 ![Firework Battery up close](images/near-firework-battery.webp)
 
-## What it is
-
-Red lanterns, a gold fan, rockets like pencils in a box. It shoots at the ground and into the sky, sixteen at once.
-
 ![Firework Battery in battle](images/battle-firework-battery.webp)
-
-## How to use it
-
-- Where you do not know what will come. It takes soldiers as well as aircraft.
-- In the middle of the base.
-- Together with a [Pillbox](Pillbox) for the tanks.
-
-## What beats it and what it beats
-
-Groups of soldiers, aircraft. Tanks and ships hardly notice a single rocket.
 
 ## Numbers
 

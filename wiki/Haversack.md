@@ -12,41 +12,25 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-A helicopter with bags on its sides. Four squads fit in.
+This helicopter carries four squads or two vehicles at 20 m/s, which makes it quicker than the Soviet [Humpback](Humpback) but smaller. It has no weapon.
 
 <br clear="right">
 
 ![Haversack up close](images/near-haversack.webp)
 
-## What it is
+## What to put in it
 
-Two rotors, brown bags, a rolled blanket on the roof. It carries four squads of soldiers or two vehicles and puts them down where there is room.
+[Engineers](Engineers) and a few [Riflemen](Riflemen) are the classic load. If your tanks or bombers have knocked a building down to half its health, you can have a crew at its door before anybody has repaired it. [Missile Teams](Missile-Team) on a rock above the enemy's road are another good use, as they walk slowly and would never get up there in time.
 
-It is quick and has no weapon.
+It also brings people home. Soldiers left on the far side when the tide turns would have to swim, and a Haversack fetches them in one trip.
 
 ![Haversack in battle](images/battle-haversack.webp)
 
-## How to use it
+## Dropping them off
 
-- Right-click it with others selected: they get in. **X** lets everybody out.
-- Take [Engineers](Engineers) and two squads of [Riflemen](Riflemen) to a building that is badly damaged.
-- Bring soldiers onto a rock or an island.
-- Fetch them again before the sea comes.
-- Fly around turrets. It is full of people.
+Press **X** and they get out. The helicopter doesn't need to stop for it: order it across a base, press X on the way, and it lets one squad after another out as it flies.
 
-## What beats it and what it beats
-
-Everything that shoots upwards beats it, with those inside. Over land every second one gets out, hurt. Over the sea all are lost.
-
-## At low and at high water
-
-At high water it is a bridge. At low water it saves those who have stayed too long.
-
-## Good together with
-
-- [Missile Team](Missile-Team) and [Sky Trooper](Sky-Trooper).
-- [Kestrel](Kestrel) beside it.
-- [Understudy](Understudy), who has to leave quickly.
+Plan the route first. A [Skyguard Battery](Skyguard-Battery) takes about eight seconds to shoot it down. Over land, half of the passengers survive that with little health left, and over the sea nobody does. Rifles can't reach it, so a base with nothing but soldiers in it is a fair target.
 
 ## Numbers
 

@@ -14,25 +14,15 @@
 <tr><td><b>Built by</b></td><td><a href="Command-Bastion">Command Bastion</a></td></tr>
 </table>
 
-It stands on the vent, and it does not intend to leave.
+This is what the Soviet Union builds on a vent. It earns 720 a minute like NATO's [Brine Extractor](Brine-Extractor) but has 3,200 health, so a [Skiff Lancer](Skiff-Lancer) has to shoot at it for over a minute. That's usually long enough to send somebody.
+
+The thick walls cost you 1,450, which is 250 more than NATO pays, and where gold and oil pay as well, it takes more than two and a half minutes to earn its price back.
+
+Engineers are the bigger worry on a distant vent. They can take the bunker once it has lost half its health, and then it earns for them. A squad of [Conscripts](Conscripts) for 150 is enough to stop a crew that comes alone.
 
 <br clear="right">
 
 ![Extractor Bunker up close](images/near-bunker-extractor.webp)
-
-## What it is
-
-A gold wheel turns under an iron frame, thick walls around it. It earns as much as the tower of NATO, 720 a minute, and has nearly twice the strength.
-
-## How to use it
-
-- Follow a [Mule](Mule) to the free vents and build there at once.
-- It stands a raid for a while. Use the while.
-- On low ground it needs sea legs.
-
-## What beats it and what it beats
-
-Engineers are worse than guns: they take it, walls and all. Fast vehicles come for it when it is alone.
 
 ## Numbers
 

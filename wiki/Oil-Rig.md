@@ -8,31 +8,15 @@ Oil Rig
 <tr><td><b>Income</b></td><td>300 a minute</td></tr>
 </table>
 
-Four legs in the mud, and 300 money a minute for whoever stands there.
+A rig pays 300 a minute to the player who holds it, which is twice what a main building earns. You'll find rigs on coasts with more than two start positions, usually one between each pair of neighbours.
+
+To take it, a squad has to stand within 16 m for 12 seconds. [Engineers](Engineers) and [Sappers](Sappers) need four. Vehicles can't capture it, but an enemy tank in the circle stops you from doing so.
+
+Most rigs are on low ground. Start walking as soon as it dries and bring a tank along if a neighbour is near. Soldiers can't capture or hold anything while they're swimming, so a rig rarely changes hands at high water.
 
 <br clear="right">
 
 ![Oil Rig up close](images/near-oil-rig.webp)
-
-## What it is
-
-The rig belongs to nobody. Soldiers take it: stand near it for twelve seconds, engineers need only a third of that. Then it pays 300 a minute.
-
-Most rigs stand on low ground, so people on foot reach them at low water.
-
-## How to use it
-
-- Send [Riflemen](Riflemen) or [Conscripts](Conscripts) with the first low water.
-- Leave a squad there.
-- An enemy beside it stops you, a tank as well. Only people take it.
-
-## What beats it and what it beats
-
-Nobody can destroy or sell it. It only changes hands.
-
-## At low and at high water
-
-At low water one walks there. At high water it is an island, and whoever holds it keeps it until the sea goes.
 
 ## Numbers
 

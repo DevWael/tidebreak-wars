@@ -14,40 +14,25 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Closed it is a rock. Open it is a stove.
+The Turtle's shell is closed until an enemy on the ground comes within 24 m. While it's closed, hits do only 30% of their damage, which makes its 1,900 health worth more than three times as much. Then it opens, flames come out on every side, and it takes full damage like any other tank.
+
+It wants to be in the middle of soldiers and light vehicles. Heavy tanks barely mind the fire, and since they shoot from twice as far away they'll wear it down while it's crawling after them.
 
 <br clear="right">
 
 ![Turtle up close](images/near-turtle.webp)
 
-## What it is
+## Getting past the front
 
-A shell with spikes, four thick feet on tracks, and a head with small yellow eyes. While the shell is closed it takes only 30% of a hit.
-
-Then it opens, and flames come out on all sides. In that moment it is a tank like others.
+Because it opens for the first squad it meets, a Turtle sent at the power plants often stops being safe much too early. Set it to Hold Fire on the way in. It then stays shut whatever it drives past, and can still run soldiers over. Let it fire again once it's among the buildings.
 
 ![Turtle in battle](images/battle-turtle.webp)
 
-## How to use it
+## Across the water
 
-- Drive into the middle of the enemy, closed, and open there.
-- Go through a gap in the turrets. They will shoot for a long time.
-- Swim across the bay. It is slow, and few expect it.
-- Keep your own soldiers away from it. It is best alone.
+It swims at 60% of its speed and takes a quarter more damage there. It's a slow crossing, but nothing drowns, and most players only guard the beach against boats.
 
-## What beats it and what it beats
-
-Groups of soldiers and vehicles. Whoever keeps more than 24 m away is safe from it: tanks, artillery.
-
-## At low and at high water
-
-It swims, at 60% of its speed. Water puts nothing out.
-
-## Good together with
-
-- [Sea Tigers](Sea-Tigers) and [Night Net](Night-Net).
-- [Mole](Mole), who comes while everybody looks at the shell.
-- [Grenadiers](Grenadiers) for the tanks.
+[Hammerheads](Hammerhead) kill more of them than anything else. It has no answer to aircraft, open or shut, so clear the sky or take [Conscripts](Conscripts) along at a safe distance behind it.
 
 ## Numbers
 

@@ -15,40 +15,27 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-A battleship that took the road.
+A land battleship on four tracks, with three big guns for the ground and six small ones for the sky. You can only have one at a time and it costs 5,600, which is more than four [Bulwarks](Bulwark).
+
+For a plain exchange of fire you'd be better off with the four, which have more health between them and do about twice the damage. The reason to buy a Colossus is its reach. At 70 m it hits tanks and a [Pillbox](Pillbox) before they can answer, and unlike a Bulwark it can shoot at jets. It fires at one target at a time, though, so a few bombers together with a tank attack will overload it.
 
 <br clear="right">
 
 ![Colossus up close](images/near-colossus.webp)
 
-## What it is
+## Moving it
 
-Four tracks, three great guns, six small ones, a bridge with windows, and a chimney. The engineers were asked for a ship for shallow water. They took the word shallow seriously.
+At 3.6 m/s this is the slowest tank in the game. It drowns like any other, and no landing ship will take it. Keep it to high ground, or send it across in the first minute of low water and not later. Even then it needs somewhere dry on the far side, because it won't be coming home on the same tide. Start its retreat long before everyone else's.
 
-It can shoot at tanks and at aircraft, but only at one target at a time. A player has only one, and it costs 5,600.
+A place it can hold for a long time suits it best, such as the ramp to your base or a vent on high ground that you both want.
 
 ![Colossus in battle](images/battle-colossus.webp)
 
-## How to use it
+## Keeping it in one piece
 
-- Never alone. Everybody will shoot at it, so give it guards.
-- Keep [Sappers](Sappers) behind it all the time.
-- Drive it to one important place and let it stand there.
-- It is the slowest tank of the game. Begin the way home when others begin the attack.
+Two crews of [Sappers](Sappers) should follow it everywhere. Their Field Workshop gives back about a third of its health in eight seconds, even in the middle of a fight, and on something with 5,400 health that's a lot. Put a [Static](Static) next to it if the other side has [Missile Teams](Missile-Team), and [Conscripts](Conscripts) around it against [Grenadiers](Grenadiers).
 
-## What beats it and what it beats
-
-Nearly everything that stands in front of it. Bombers, many soldiers with missiles at once, and the sea beat it.
-
-## At low and at high water
-
-At 3.6 m/s low water is short. Use it on high ground, or only when the sea has just left.
-
-## Good together with
-
-- [Static](Static), against missiles.
-- [Thunder Drummer](Thunder-Drummer) of China: a Colossus in a hurry.
-- [Grenadiers](Grenadiers) and [Conscripts](Conscripts) on both sides.
+It can't be hypnotised by a [Mesmer](Mesmer) or pulled by a [Magnet Crane](Magnet-Crane). Bombers are the usual end of it, so keep [Comets](Comet) at home while it's out.
 
 ## Numbers
 

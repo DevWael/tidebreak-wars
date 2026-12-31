@@ -14,40 +14,27 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-A ship on tracks that builds its own road of ice.
+An Icebreaker freezes the shallow sea around it as it drives, and your tanks and soldiers can follow over the ice. The road is about 18 m wide and holds for 50 seconds after it has passed. With it you can attack across the flats at high water, when nobody expects a tank.
+
+It only works over ground that dries out at low water. Deep channels stay open, so look at the route at low water before you plan on it.
 
 <br clear="right">
 
 ![Icebreaker up close](images/near-icebreaker.webp)
 
-## What it is
+## Crossing
 
-Bow, chimney, bridge, and under it the tracks of a tank. In the tanks behind the bridge is cold. It lets it out, and the shallow sea around it freezes hard enough for a [Bulwark](Bulwark).
+Keep the column short. [Bulwarks](Bulwark) are exactly as fast as it is and Furnaces slightly faster, so anyone starting right behind will keep up. Those who set out a minute later end up in the sea. Two Icebreakers, one ahead and one in the middle, make a longer column possible.
 
-The road stays for 50 seconds. After that it is water again. The gun is cold too and slows down whoever it hits.
+Ships break the ice when they sail through it and fire melts it. Chase off any enemy ships first, or have something with you that can.
+
+Turn back in time as well. If the attack fails, the road home is gone unless the Icebreaker is still alive to make another.
 
 ![Icebreaker in battle](images/battle-icebreaker.webp)
 
-## How to use it
+## In a fight
 
-- Drive in front and let the others follow closely.
-- Cross where the enemy trusts the water.
-- Look at the ice: over your tank stands how long it still holds.
-- Deep water does not freeze. The road goes only over ground that is dry at low water.
-
-## What beats it and what it beats
-
-Tanks and vehicles, whom it makes slow. Fire is bad for it and worse for its road.
-
-## At low and at high water
-
-At high water it is more useful than at low water. That can be said of no other tank.
-
-## Good together with
-
-- [Bulwark](Bulwark) and [Furnace](Furnace) on the road.
-- [Frost Walker](Frost-Walker), who needs no road.
-- [Black Ice](Black-Ice), for the deep part.
+It's a solid tank otherwise, with 1,650 health and a gun nearly as good as a Halberd's. Each hit slows the target a little. It takes many to freeze something, so don't count on that from one alone. Aircraft are the main worry, [Hammerheads](Hammerhead) above all.
 
 ## Numbers
 

@@ -13,40 +13,23 @@
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a> or <a href="Dry-Dock">Dry Dock</a></td></tr>
 </table>
 
-Eight wheels, one machine cannon, and it swims.
+For most of the match the low ground is under water, and the Mule is one of the few Soviet vehicles that doesn't care. It drives into the sea on one side and out on the other, so it can take vents while the tanks on both sides are waiting. You can order it from the [Foundry](Foundry) or from the [Dry Dock](Dry-Dock), whichever you built first.
+
+NATO's version is the [Skiff Lancer](Skiff-Lancer), which is faster and reaches four metres further but has 420 health to your 700. If a Skiff stays and fights a Mule, the Mule normally wins.
 
 <br clear="right">
 
 ![Mule up close](images/near-mule.webp)
 
-## What it is
+## Raiding
 
-Brown, square, with two lamps like eyes and flat tubes at the back. Soldiers call it Mule because it goes everywhere and does not hurry when somebody shouts.
-
-It is tougher than the [Skiff Lancer](Skiff-Lancer) of the other side and a little slower. The cannon shoots at people, at vehicles and at drones.
+The autocannon does its best work on buildings, which you might not guess from its size. Three Mules destroy a [Brine Extractor](Brine-Extractor) in about six seconds, then swim away before the tanks arrive. Stay clear of turrets while you do it, because a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret) hits from well outside 46 m. Surge Boost is for the way out, or for catching a gold truck.
 
 ![Mule in battle](images/battle-mule.webp)
 
-## How to use it
+## With the main army
 
-- Take vents with it, right at the beginning.
-- Two Mules beside a column of tanks keep soldiers and drones away.
-- Go over the water where the enemy has only looked at the bridge.
-- The ability is good for the last part of a chase.
-
-## What beats it and what it beats
-
-Soldiers, vehicles, small drones. Tanks and turrets stop it.
-
-## At low and at high water
-
-It drives on land and on water. When the sea comes it is one of the few that stay.
-
-## Good together with
-
-- [Bulwark](Bulwark): it clears away the people who carry rockets.
-- [Splinter](Splinter), on the same water.
-- [Sappers](Sappers).
+Two Mules beside a column of [Bulwarks](Bulwark) cover what Bulwarks are bad at. They shoot rocket soldiers, and they can hit drones and low helicopters such as the [Hammerhead](Hammerhead) when it pops up. Jets and airships fly too high for them. Against a real tank a Mule loses badly, so let it hang back once those turn up.
 
 ## Numbers
 

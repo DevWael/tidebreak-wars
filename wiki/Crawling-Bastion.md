@@ -12,40 +12,25 @@
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
 </table>
 
-A fortress on four tracks. It moves when it wants to.
+A second main building that drives to where you want it. It costs 3,500, the same as an ordinary [Command Bastion](Command-Bastion), and only needs a [Foundry](Foundry).
+
+Send it to high ground with a vent or gold nearby and use its button to unfold. That takes ten seconds. From then on you can build within 120 m of it just as you do at home, and an [Oil Works](Oil-Works) there earns the full amount again, because only refineries in the same base cut into each other. If you change your mind you can fold it up and drive on. Whatever you've built stays where it is.
 
 <br clear="right">
 
 ![Crawling Bastion up close](images/near-crawling-bastion.webp)
 
-## What it is
+## The drive
 
-Brick, iron, a round tower with lit windows, chimneys, and a gate in front that is also a bumper. It drives slowly, it unfolds slowly, and then it stands as if it had been there for a hundred years.
+It has no weapon and does 4 m/s, so clear the way first and give it a few [Bulwarks](Bulwark). NATO's [Base Carrier](Base-Carrier) is a little faster and noticeably weaker. Neither can swim, and an [Oxcart](Oxcart) won't take them, so check that the crossing stays dry for as long as you need. A vehicle that arrives damaged becomes a building that is just as damaged.
 
-What it can do is what the [Command Bastion](Command-Bastion) can do: you can build around it.
+Have the money for a [Pillbox](Pillbox) ready when it unfolds. A lonely main building with nothing next to it is easy to shoot down, and below a quarter of its health it can be captured.
 
 ![Crawling Bastion in battle](images/battle-crawling-bastion.webp)
 
-## How to use it
+## As a reserve
 
-- Go to the second vent with it, when the first tanks are ready.
-- Unfold on high ground, behind a hill.
-- Build a [Pillbox](Pillbox) at once.
-- It takes more than the one of NATO, but it is slower. Give it time.
-
-## What beats it and what it beats
-
-No weapon. Guard it.
-
-## At low and at high water
-
-Four tracks and no float. Start when the sea has just gone.
-
-## Good together with
-
-- [Bulwark](Bulwark) in front.
-- [Sappers](Sappers) behind.
-- [Oil Works](Oil-Works) for a place without a vent.
+You aren't out of the match while you own one of these. If your main building is about to fall and you still have a Foundry, a Crawling Bastion parked somewhere quiet lets you start again.
 
 ## Numbers
 

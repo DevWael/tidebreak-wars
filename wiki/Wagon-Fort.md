@@ -14,40 +14,27 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-Alone it is a wagon. Four of them are a castle.
+For 650 you get as much health as a [Halberd](Halberd) has. That makes the Wagon Fort the cheapest way for NATO to hold a piece of ground, provided you buy several and leave them standing.
 
 <br clear="right">
 
 ![Wagon Fort up close](images/near-wagon-fort.webp)
 
-## What it is
+## Making a fort
 
-A round roof, high wheels, small lit windows, and two guns on top. On the steppe wagons have stood in a circle at night for hundreds of years. This is the same circle with thicker wood.
+Wagons within 15 m of each other share their armour. Each neighbour takes 14% off a direct hit, up to three neighbours, so four in a tight square is the size to aim for. Soldiers next to them take 45% less, and two wagons are already enough for that.
 
-Wagons near each other protect each other: each one takes 14% off a direct shot, three at most. Soldiers beside them are safer as well.
+All of it stops the moment they move. Drive to the vent, bunch them up by hand, and leave them alone. If you need to fall back, go all at once.
+
+Put a [Missile Team](Missile-Team) or two in the gaps. The wagons' own guns are for soldiers and light vehicles and reach only 46 m, so [Bulwarks](Bulwark) can stand off and shoot.
 
 ![Wagon Fort in battle](images/battle-wagon-fort.webp)
 
-## How to use it
+## What gets through
 
-- Never build one. Build three or four.
-- Drive to a vent, stand close together, stay.
-- Put soldiers with missiles between them.
-- Move all at once. A wagon on the road is only a wagon.
+Tank shells, bullets and lances count as direct. Rockets, artillery and bombs don't. [Grenadiers](Grenadiers) do full damage to a fort, which surprises people, and a [Thunderhead](Thunderhead) hits all four wagons with one salvo because they're standing so close. Send [Steppe Raiders](Steppe-Raider) after the artillery. A few [Riflemen](Riflemen) in front deal with the rocket squads.
 
-## What beats it and what it beats
-
-Soldiers, vehicles and drones. Artillery and bombs do not care about the circle, because they come from above.
-
-## At low and at high water
-
-Choose high ground for the circle. When the sea comes, a castle on the sand is soon none.
-
-## Good together with
-
-- [Missile Team](Missile-Team) in the middle.
-- [Hearthlight](Hearthlight) in the bay beside it, which repairs them.
-- [Steppe Raider](Steppe-Raider), which comes home here.
+It drowns like any other vehicle. A fort at a vent on low ground has to pack up before the sea comes in.
 
 ## Numbers
 

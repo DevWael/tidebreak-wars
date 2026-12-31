@@ -15,40 +15,25 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-A submarine with a gun. You notice it when you sink.
+Until it fires, a Pike in deep water can only be found by enemies within 15 m or by sonar. That lets a boat for 1,100 sit in the entrance of a bay and wait for ships that cost far more.
+
+Put it where they have to pass and leave it alone. It fires two torpedoes together, and three such volleys sink a [Lamplighter](Lamplighter). A hit gives its position away for three seconds. Silent Running hides it again at once and halves the distance at which it can be found, but it's slow and can't shoot for those ten seconds, so use it to get away.
 
 <br clear="right">
 
 ![Pike up close](images/near-pike.webp)
 
-## What it is
+## Who finds it
 
-Brown and red, a high tower with a number, teeth painted at the bow. Under water nobody finds it from further than 15 m, unless he has sonar.
-
-It has torpedoes for ships and a gun for the shore. For the gun it has to come up.
+The [Coxswain](Coxswain) is built for this, with good sonar and charges that do double damage to submarines. A [Moray](Moray) hears a Pike long before the Pike hears it, and two of them sink it with one volley. Lamplighters, [Harpoon Piers](Harpoon-Pier) and naval yards also listen, and a [Gull Drone](Gull-Drone) on a full sweep sees straight down through the water. If a small drone starts circling over your boat, move.
 
 ![Pike in battle](images/battle-pike.webp)
 
-## How to use it
+## The deck gun
 
-- Wait in deep water where ships have to pass.
-- Shoot, move, wait again.
-- With the ability it is hard to find for ten seconds, but slow and without a shot. That is for leaving.
-- When there are no ships, come up and shoot at the coast.
+Unlike the Moray, a Pike can shoot at the shore. It has to surface for that and stays up for five seconds after each shot. It won't do it unasked when it could be hiding, so give an attack order. 64 m isn't enough to reach most bases, but tanks and extractors near the beach are fair game once no warships are left.
 
-## What beats it and what it beats
-
-Ships. Warships with sonar, a [Moray](Moray) and scout drones find it, and then it is only a slow boat.
-
-## At low and at high water
-
-It can hide only where the water is deep. At low water it lies in the channels like everybody else.
-
-## Good together with
-
-- [Splinter](Splinter): they look at the small ones, not down.
-- [Bristler](Bristler) against drones.
-- [Rusalka](Rusalka), who swims beside it.
+At low water most of the sea is too shallow to dive in, and a surfaced Pike is a slow boat with a small gun. The crew heads for deep water by itself when the tide goes out, if there is any close by.
 
 ## Numbers
 

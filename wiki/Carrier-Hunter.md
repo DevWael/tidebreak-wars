@@ -14,39 +14,25 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-One missile, very long, very fast. It is meant for a ship, and a tank does not like it either.
+A Carrier Hunter fires one enormous missile 135 m and then spends twelve seconds loading the next. Two hits sink a [Lamplighter](Lamplighter) or finish a [Halberd](Halberd). It's China's best answer to expensive ships, and it does nearly as well against heavy tanks.
+
+The truck itself sees only 80 m. Without a [Sparrow Drone](Sparrow-Drone), a ship or some forward soldiers to spot for it, most of that range is wasted.
 
 <br clear="right">
 
 ![Carrier Hunter up close](images/near-carrier-hunter.webp)
 
-## What it is
+## Picking targets
 
-A truck with ten wheels, a cabin on each side, and a yellow and blue missile that is longer than most boats. It flies 135 m, faster than its own sound.
+Give the order yourself when something valuable shows up, or it may spend the shot on a jeep. It can't aim at soldiers or aircraft at all.
 
-Then the crew loads the next one, and that takes twelve seconds. In that time they are a truck.
+Missiles can be shot down. One [Lightkeeper](Lightkeeper) or [Bristler](Bristler) with its laser or guns ready stops one, so fire three or four trucks at the same ship and accept that the first missile won't arrive.
 
 ![Carrier Hunter in battle](images/battle-carrier-hunter.webp)
 
-## How to use it
+## Keeping it alive
 
-- Keep it far behind and give it eyes: a drone, a radar, a ship.
-- Choose the target yourself. It is a pity to shoot such a missile at a small vehicle.
-- Three trucks together sink most ships with one salvo, but not the largest.
-
-## What beats it and what it beats
-
-Ships and heavy tanks. It is too slow against anything fast, and what is closer than 35 m is too near for it.
-
-## At low and at high water
-
-High water brings the targets, and it waits for them on high ground. At low water ships lie still in the channels, and that is even better.
-
-## Good together with
-
-- [Sparrow Drone](Sparrow-Drone) as its eyes.
-- [Ninelink](Ninelink), which holds the ships in place.
-- [Clay Guard](Clay-Guard), who has no fear and stands in front.
+With 620 health it dies to anything that gets close, and below 35 m it can't shoot back. Raiders are the usual problem on land. Aircraft are worse, as [Hammerheads](Hammerhead) and [Cloudbreakers](Cloudbreaker) killed more of them than anything else in test matches. Park the trucks near a [Flak Tower](Flak-Tower) or [Firework Battery](Firework-Battery) if the coast lets you reach the shipping lanes from there.
 
 ## Numbers
 

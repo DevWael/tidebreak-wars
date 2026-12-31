@@ -14,27 +14,21 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Black horns, a violet ball, and hair that stands up.
+Lightning from a Storm Coil hits one enemy and jumps to three more nearby, losing about a third of its strength each time. Against a group of light vehicles or soldiers that's a lot of damage. Against a single tank it's no better than a [Pillbox](Pillbox), which costs 200 less.
 
 <br clear="right">
 
 ![Storm Coil up close](images/near-storm-coil.webp)
 
-## What it is
+## Sappers beside it
 
-Its lightning hits one enemy and jumps to three more. Two crews of [Sappers](Sappers) beside it charge it by hand: then it reaches further and works without power.
+Without help it reaches 62 m. Each crew of [Sappers](Sappers) within 14 m adds 15%, and two crews bring it to about 80 m, a little further than NATO's [Lens Tower](Lens-Tower). With even one crew there it also needs no power.
+
+[Volt Troopers](Volt-Trooper) can do the same job and make it hit harder as well. Use one kind or the other, though. As soon as a crew of Sappers is there, Volt Troopers add nothing.
+
+The crews have only 180 health and stand right next to a target. Put them on the far side of the coil, and check on them after each attack.
 
 ![Storm Coil in battle](images/battle-storm-coil.webp)
-
-## How to use it
-
-- Where tanks come in groups.
-- One or two crews of Sappers beside it, always.
-- Behind a [Pillbox](Pillbox), which takes the first hits.
-
-## What beats it and what it beats
-
-Groups of vehicles and tanks. It reaches 62 m. Artillery and a single strong tank beat it.
 
 ## Numbers
 

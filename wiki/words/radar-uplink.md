@@ -1,18 +1,5 @@
-A great dish. It sees far, and it opens the door to everything large.
+Halberds, warships, jets and big weapons all need this dish, so nearly every NATO plan goes through it. It costs {radar-uplink.cost} and 20 power. Have a second [[Fusion Plant]] on the way when you order it.
 
-## What it is
+While it's gone, units that need it stop in the queue until you have another. What you already own keeps fighting, upgrades included. You buy those here too.
 
-Tanks, warships, the airfield, the big weapons: the best things of NATO need this building. When it is lost, what you have stays, but nothing new of that kind begins.
-
-It also sees {radar-uplink.sight} around it.
-
-## How to use it
-
-- Build it as soon as the first [[War Hangar]] stands.
-- Put it on high ground, but not at the edge.
-- When the enemy knows where it is, he will come. Put anti-air beside it.
-- A second one is cheap insurance.
-
-## What beats it and what it beats
-
-Bombers and artillery. A spy stops your small map here.
+It sees {radar-uplink.sight}, which is tempting to use near the front. Don't, since it has only {radar-uplink.health} health and a few bombers can finish it. In a long match a spare at the far end of the base is money well spent.

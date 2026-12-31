@@ -13,40 +13,27 @@
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-Two soldiers on electric bikes. They throw something and are gone.
+Wind Riders never stop to fight. They throw their charges while riding past and keep going, so you use them by drawing a route.
+
+Give an attack order (attack-move) to a spot behind the target. They'll throw at whatever they pass and come out the other side. Then send them back through from another direction. Sent to a point in the middle of the enemy, they arrive there and get shot.
 
 <br clear="right">
 
 ![Wind Rider up close](images/near-wind-rider.webp)
 
-## What it is
+## Good targets
 
-No engine noise, only wind and gravel. One bike, one rider, one arm in the air. In the bags are charges, bread, and a letter for somebody in the next village.
+Charges have a small blast and do most to soldiers. Light vehicles and buildings take three quarters of that. An undefended extractor or a gold truck on the road is ideal for a group of six. Against a [Bulwark](Bulwark) they do half damage and risk being run over.
 
-They never stop to fight. They shoot while they drive past, turn round and come back from another side.
+You have to get within 26 m, which means every turret has several seconds to shoot at you first. Go around.
 
 ![Wind Rider in battle](images/battle-wind-rider.webp)
 
-## How to use it
+## Looking after them
 
-- Give an attack order to a place behind the enemy. They throw on the way.
-- Hunt gold trucks and lonely extractors.
-- Go with four or more. One charge does little, eight destroy a target.
-- Do not send them at turrets.
+At 620 health for 380 they are much tougher than they look, tougher than three squads of [Conscripts](Conscripts) at once if you catch them in the open. The [Barracks](Barracks) heals them for free. A [Stork](Stork) does it closer to the front.
 
-## What beats it and what it beats
-
-Soldiers and vehicles that are slower than they are, so nearly all. Turrets hit them on the way in, tanks stand it. In a wood they are slow.
-
-## At low and at high water
-
-Very slow in the water. They belong on dry sand, and at low water that is everywhere.
-
-## Good together with
-
-- [Steppe Raider](Steppe-Raider): it hits what they frighten.
-- [Stork](Stork), which repairs them out there.
-- [Wagon Fort](Wagon-Fort) to come home to.
+They count as soldiers, so they swim and don't drown. They're very slow at it, though, and can't throw anything until they're out. They can't go into houses either, because of the bikes.
 
 ## Numbers
 

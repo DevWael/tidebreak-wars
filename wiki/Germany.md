@@ -10,7 +10,9 @@
 <tr><td><b>Upgrade</b></td><td>Repair Arms<br><sub>Vehicles repair themselves all the time and also in battle</sub></td></tr>
 </table>
 
-The best tanks, and somebody who repairs them.
+German tanks come home. Any vehicle that hasn't been hit for ten seconds starts to repair itself, slowly, wherever it happens to be standing, and a [Workshop Walker](Workshop-Walker) does it much faster in the middle of a fight. If you hate losing units, this is the country for you.
+
+It's also a good one to learn the game with, as there isn't much to it beyond keeping good tanks alive. The [Panther](Panther) takes the place of the [Halberd](Halberd), costs a bit more and shoots a bit further.
 
 <br clear="right">
 
@@ -34,37 +36,30 @@ The best tanks, and somebody who repairs them.
 
 Everything else comes from the [NATO list](NATO).
 
-## The country
-
-Germany builds few things and builds them well. Its [Panther](Panther) beats a [Halberd](Halberd) in a duel. Against a [Bulwark](Bulwark) it needs its longer reach: from near, the Bulwark wins. When it does not win, it drives home, and tomorrow it is there again.
-
-Vehicles repair themselves here when nobody shoots at them, and repairs go faster than elsewhere. With the upgrade they do it even in a fight.
-
-What does not drive stands in front with a shield, or watches with an eye as large as a door.
-
 ## Henning Brinkwerth
 
 <img align="left" src="images/commander-germany.webp" width="220" alt="Henning Brinkwerth">
 
-Glasses, a folding rule in the pocket, a pencil beside it. He measures things that others guess. The hall where his tanks are repaired is his favourite place, and he knows all people there by name.
+Henning Brinkwerth builds more heavy tanks than any other NATO commander, about a quarter of his army in test matches. He pulls damaged ones out and calls the rest back before the tide cuts them off, unless he's winning.
 
-A quarter of his army is heavy tanks. Those that are hurt drive home, and the others turn back before the sea closes the way, unless they are winning.
-
-*"Brinkwerth. My tanks are ready. Are yours?"*
+*"I had a boat once. It drowned as well."*
 
 <br clear="left">
 
-## How to play it
+## Playing Germany
 
-- Build [Panthers](Panther) and do not lose them. Drive home at half strength.
-- A [Workshop Walker](Workshop-Walker) for every five tanks.
-- [Shield Bearers](Shield-Bearer) in front, [missile teams](Missile-Team) behind them.
-- One [Iron Watch](Iron-Watch) where it hurts most.
-- Let the [Night Owl](Night-Owl) break the artillery of the other side.
+Panthers do little against soldiers, less even than Halberds. Bring [Riflemen](Riflemen) and a squad or two of [Shield Bearers](Shield-Bearer) to walk in front of them.
 
-## How to play against it
+Pull a tank back at about half health. Left in peace it needs around four minutes to mend that by itself, and next to a Workshop Walker about half a minute. The upgrade Repair Arms lets vehicles go on repairing under fire. With five or more tanks I'd buy it before a second factory's worth of anything else.
 
-- Half of what he sends drives home hurt. Cut it off there, or follow it.
-- Many cheap soldiers with rockets are better than your best tank.
-- Artillery and lightning against the [Iron Watch](Iron-Watch).
-- He wants dry ground. High water is your time.
+Anti-air is the gap. None of the German ground units shoots at jets, so take a [Lightkeeper](Lightkeeper) for the missiles and keep a [Kestrel](Kestrel) or two for the bombers.
+
+The [Night Owl](Night-Owl) is for the turret or the siege gun that your tanks can't approach.
+
+## Playing against Germany
+
+Finish what you've damaged. A Panther that gets away with a sliver of health is back a few minutes later, and in test matches about half of what Brinkwerth sent out went home hurt. Something fast on his way home catches a lot of it.
+
+[Grenadiers](Grenadiers) are the cheap answer. The tubes on a Panther stop guided missiles, but not their rocket grenades. Kill the Workshop Walker early if you can reach it: it has 850 health and no gun.
+
+At high water his tanks are stuck at home. That's when to bring ships or aircraft, or land behind him.

@@ -13,40 +13,25 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-A tank that somebody hung under a rotor.
+Think of it as a tank that ignores cliffs and water. The Boar is slow for an aircraft and hard to bring down, and its rockets are at their best against buildings and soldiers. For fighting tanks, a [Bulwark](Bulwark) does more for less money.
+
+Use it on what stands behind the enemy's front: artillery, trucks, extractors, a power plant at the edge of the base. In a test, two Boars took about 4,500 worth of buildings from an undefended base in 90 seconds. With two [Skyguards](Skyguard-Battery) standing there it was under 600, so look for anti-air before you go.
 
 <br clear="right">
 
 ![Boar up close](images/near-boar.webp)
 
-## What it is
+## Landing to repair
 
-Steel plates, two tusks, small red eyes, rockets under short wings. It is loud, slow and hard to bring down.
+Set Down puts it on the ground, where it gets back 3% of its health a second. It does this without being asked when it falls below about half, after flying some way back towards your side. You can leave that switched on, but it's better to choose the place yourself. Behind a hill or on high ground with your own soldiers around is good.
 
-When it is hurt it simply lands and repairs itself. Then everybody can hit it, so it looks for a quiet place first.
+On the ground everything can hit it, tanks included, and it can't shoot. Anti-air missiles can't aim at it there, which sometimes makes landing the right answer to a Skyguard. It needs dry land, so over open sea there is nowhere to go, and if the tide reaches it it has to take off again.
 
 ![Boar in battle](images/battle-boar.webp)
 
-## How to use it
+## Trouble
 
-- Fly over the front and break what stands behind it.
-- Land behind a hill at half strength, wait, come back.
-- Hunt trucks, soldiers and light vehicles.
-- Do not land where tanks can see it.
-
-## What beats it and what it beats
-
-Soldiers, vehicles, buildings. Fighters are its real problem: they are faster than anything it has.
-
-## At low and at high water
-
-It can land on every dry piece of ground, also on a sandbank that is gone in five minutes.
-
-## Good together with
-
-- [Comet](Comet) against fighters.
-- [Bulwark](Bulwark) below.
-- [Sappers](Sappers) at the landing place.
+A [Kestrel](Kestrel) is far faster and the Boar has nothing to shoot at it with. Bring [Comets](Comet) if the enemy has an airfield. Rifles reach it as well. One squad is no danger, but don't hang over a crowd.
 
 ## Numbers
 

@@ -13,39 +13,27 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-A straw hat, a wind wheel on a stick, and suddenly nobody sees anything.
+His sandstorm hides your army for 18 seconds. Anyone in it can only be seen from 9 m away or when they've just fired, and enemies who drive in are slowed to 60% of their speed.
 
 <br clear="right">
 
 ![Sand Conjurer up close](images/near-sand-conjurer.webp)
 
-## What it is
+## Where to raise it
 
-He says it is only air. He turns the wheel, the sand stands up, and for 18 seconds there is a storm around him.
+The storm stays where he started it. It's 28 m to each side and doesn't follow him, so you can't walk an army across the map in one. It's good for a short stretch: the end of a ford that turrets look down on, or a ramp where a [Gun Truck](Gun-Truck) has you in range. Guns that shoot from far off lose their targets straight away.
 
-Your units inside are hidden from everybody who is not very near. Enemies inside are slow. When it is over the sand lies down, and your tanks are somewhere else.
+Hold fire if you want to stay hidden. Your tanks give themselves away with the first shot, though only those that fired.
+
+You can also use it on the enemy. Raise it on a road that a column is coming down and your [Pillbox](Pillbox) gets nearly twice as long to shoot at it. That takes nerve, because he has to be standing in the middle.
+
+He uses it himself when he thinks the moment is right. If you're saving it for something, switch that off, since the next storm takes 45 seconds.
 
 ![Sand Conjurer in battle](images/battle-sand-conjurer.webp)
 
-## How to use it
+## Bringing him along
 
-- Start the storm just before the way over open ground.
-- Hide the attack, not the retreat.
-- Or put it onto the enemy: whoever is slow is easy to hit.
-
-## What beats it and what it beats
-
-No weapon. Those who are already close see into the storm and hit him.
-
-## At low and at high water
-
-Over water the storm is only half as wide. Low water is his time, with sand from one side to the other.
-
-## Good together with
-
-- [Sun Chariot](Sun-Chariot), which is quick enough for short storms.
-- [Bulwark](Bulwark), which is not.
-- [Crossing Rig](Crossing-Rig) with a tank on it.
+He walks at 3.8 m/s and tanks don't, so send him ahead or put him in a [Humpback](Humpback). He has no weapon and 240 health. Raised over water, the storm is only half as wide.
 
 ## Numbers
 

@@ -13,38 +13,27 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-It switches the engine off. Then there is a bang.
+The Night Owl is a bomber that switches its engine off on the way in. From about 260 m before the target, ordinary units and turrets only notice it at 42 m, so most of the flak never gets a shot at it until the bombs are falling.
+
+Radar and scout drones aren't fooled. A [Tech Works](Tech-Works) sees it from 100 m, and everything in range then opens fire. Bomb that first, coming in from the side where there's least anti-air, and later flights will be much safer.
 
 <br clear="right">
 
 ![Night Owl up close](images/near-night-owl.webp)
 
-## What it is
+## Owl or Nightjar
 
-Broad wings with soft edges like feathers, and two round eyes in front. High above the sea the pilot turns the key. From there it glides, and nobody hears it from further than 42 m.
+Germany has the [Nightjar](Nightjar) too, for 1,500 against 1,650. The Owl's two bombs are heavier and a pair of Owls takes down any normal turret or power plant. A Nightjar using Low Pass actually does a little more damage per trip, but it's seen from far off and takes extra damage while it's at it. Against a base with no anti-air, save the money and build Nightjars.
 
 ![Night Owl in battle](images/battle-night-owl.webp)
 
-## How to use it
+## Flying it
 
-- Fly a long way round, so that the last part is over water.
-- Look for the radar first. When that is gone, all other nights are quiet.
-- Two at one building.
-- After the bombs it is an ordinary aircraft. Go home at once.
+Before the last 260 m it's as visible as any other bomber. Take it round over the sea or empty ground, and give the attack order from there.
 
-## What beats it and what it beats
+The glide ends with the first bomb. After that it has 600 health and a long way home, so targets near the edge of a base are better than ones in the middle. Fighters waiting outside will catch it. If you've seen a [Comet](Comet) about, send a [Kestrel](Kestrel) along.
 
-Buildings and turrets. Radar sees it, scouts find it, fighters catch it.
-
-## At low and at high water
-
-At high water its way over the sea is longest, and nobody lives there.
-
-## Good together with
-
-- [Kestrel](Kestrel) against scouts.
-- [Panther](Panther), which comes through the hole.
-- [Hacker](Hacker) at the radar.
+It's useless against moving targets, and it needs 15 seconds on the [Airfield](Airfield) between trips.
 
 ## Numbers
 

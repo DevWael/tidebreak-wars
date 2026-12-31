@@ -14,27 +14,25 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-A tower of light. The next one passes it on.
+One Lens Tower on its own is a poor buy. It costs 1,100 and hits a single target with less than a [Sentinel Turret](Sentinel-Turret) does for 720.
 
 <br clear="right">
 
 ![Lens Tower up close](images/near-lens-tower.webp)
 
-## What it is
+## Building them in groups
 
-A round glass on a tall foot. The beam hits one enemy and splits to three more beside it. When several towers stand close together, they give each other their light, and the one that shoots is much stronger.
+Each other Lens Tower within 45 m adds 20% to its damage, up to four of them. Three close together are a good start, and five is the most that helps. They don't have to stand wall to wall. Leave some room between them so that one salvo can't hit all three.
+
+The beam also splits to three more enemies near the first, at a bit less than half strength. Tanks that arrive in a tight column get the worst of it.
+
+A group of three uses 60 power, more than one [Fusion Plant](Fusion-Plant) makes, and a shortage turns off all of them at once.
 
 ![Lens Tower in battle](images/battle-lens-tower.webp)
 
-## How to use it
+## What gets past it
 
-- Build two or three within 45 m of each other. One alone is half a tower.
-- Behind the [Sentinel Turret](Sentinel-Turret).
-- Keep power to spare. All of them go dark together.
-
-## What beats it and what it beats
-
-Tanks, ships and groups. Artillery reaches further. A [Mirror Tank](Mirror-Tank) sends the beam back.
+It reaches 78 m, further than most tanks. Artillery and big ships stand further off, with [Groundswells](Groundswell) and [Thunderheads](Thunderhead) the worst of them. Iran's [Mirror Tank](Mirror-Tank) throws 75% of the beam back.
 
 ## Numbers
 

@@ -8,25 +8,15 @@ Lighthouse
 <tr><td><b>Sight</b></td><td>170 m</td></tr>
 </table>
 
-It belongs to nobody, and it sees everything.
+Holding the Lighthouse shows you everything within 170 m, hills and walls included. There is one on each coast that has places to capture.
+
+It does most for long guns. A [Thunderhead](Thunderhead) reaches 115 m and sees 75 m, and a [Siege Mortar](Siege-Mortar) sees even less of what it could hit. If you have neither, it still warns you of attacks on that side.
+
+One squad takes it in 12 seconds, and one enemy squad takes it back just as fast. Leave somebody there. The building itself can't be destroyed.
 
 <br clear="right">
 
 ![Lighthouse up close](images/near-lighthouse.webp)
-
-## What it is
-
-Red and white, with a lamp that still turns. Whoever holds it sees 170 m around it, over hills and walls.
-
-## How to use it
-
-- Take it early, with one squad.
-- Put artillery near it: what it sees, they hit.
-- Keep a soldier there. It is taken back as quickly.
-
-## What beats it and what it beats
-
-It cannot be destroyed.
 
 ## Numbers
 

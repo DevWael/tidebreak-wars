@@ -14,39 +14,25 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Winter with a chimney. Ships near it stop.
+Black Ice has 3,400 health, more than any other ship, for only 1,250. It's one of the best buys in the game: in matches between computers it destroyed more than three times what it cost. If you're Russia and there's water, build some.
+
+Enemy ships within 42 m of it ice up. They get slower, and after about seven seconds they're stuck for three and a half. They can still shoot, so it's a way of stopping them from leaving more than a way of disarming them.
 
 <br clear="right">
 
 ![Black Ice up close](images/near-black-ice.webp)
 
-## What it is
+## Getting close
 
-Blue ice grows out of its deck, taller than the bridge. It grows on others, too: every enemy ship near it gets slower and then stands fast. It can still shoot, but it goes nowhere.
+At 6 m/s it won't catch anything that doesn't want to be caught. Use it where the enemy has to come to you, or sail into a harbour mouth and sit there. Its ice lance is strong against ships at 62 m and quite good against tanks on the shore as well.
 
-It has 3,400 strength, more than any other ship of its size.
+Boats like the [Coxswain](Coxswain) and the [Splinter](Splinter) suffer most, since they live by staying on the move. Hovercraft don't freeze.
 
 ![Black Ice in battle](images/battle-black-ice.webp)
 
-## How to use it
+## What hurts it
 
-- Sail into the middle of the enemy fleet and stay there.
-- Let others shoot at what stands.
-- Close the mouth of a harbour with it.
-
-## What beats it and what it beats
-
-Small boats and hovercraft, whose only armour is their speed. Long guns that keep away, bombers and tanks on the shore beat it.
-
-## At low and at high water
-
-It stops when the water is gone. A narrow channel at low water is a good place: nobody can keep his distance.
-
-## Good together with
-
-- [Groundswell](Groundswell), which hits what cannot move.
-- [Pike](Pike).
-- [Icebreaker](Icebreaker) for the shallow part.
+Submarines and aircraft. [Morays](Moray) fire from 66 m, just outside its own range, and it can't find them under water. [Hammerheads](Hammerhead) can hover over it for as long as they like. Take a [Pike](Pike) to listen for the first and a [Bristler](Bristler) for the second.
 
 ## Numbers
 

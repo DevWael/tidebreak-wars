@@ -13,38 +13,27 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-A bomber that is not there until the bombs are.
+The Ghost Bomber replaces the [Nightjar](Nightjar) for the United States. It carries the same two bombs and is cheaper, and the enemy can't see it until something of his is within 38 m of it or the bombs have fallen. Most of the time that means turrets along the way never fire.
 
 <br clear="right">
 
 ![Ghost Bomber up close](images/near-ghost.webp)
 
-## What it is
+## Choosing a target
 
-A dark wing without a tail, and two small aircraft that keep it company. The United States build it instead of the [Nightjar](Nightjar). Radar slides off it. Enemies see it only from 38 m, and then it is too late to look for the key.
+Go for one important building per trip. If all four bombs of a pair hit, that's the end of any power plant, and with Low Pass switched on they'll take down a [Tech Works](Tech-Works) as well. A factory needs more than two aircraft.
+
+Low Pass gives the next bombs half as much damage again, but slows the bomber down and makes it easier to kill. Switch it on just before the drop.
+
+The bombs leave from 48 m away, a little outside the distance at which it can be seen. So what gives you away is whatever you fly over beforehand. Give it a move order round the turrets and soldiers first, then the attack.
 
 ![Ghost Bomber in battle](images/battle-ghost.webp)
 
-## How to use it
+## Getting home
 
-- Fly around the turrets, not over them.
-- Take the most important building of the base first. The second time they wait for you.
-- Send two together, at the same building.
-- Bring it home: it is as thin as other bombers when somebody sees it.
+Once it has dropped a bomb, every turret in range can shoot at it, and 600 health doesn't last. Pick targets near the edge of the base for that reason. A [Skyguard Battery](Skyguard-Battery) or [Flak Tower](Flak-Tower) right beside the target will usually get at least one of a pair on the way out.
 
-## What beats it and what it beats
-
-Buildings and ships. Fighters and anti-air, when they notice it. After the bombs fall, everybody sees it.
-
-## At low and at high water
-
-It comes at any water. Over the open sea nobody looks up.
-
-## Good together with
-
-- [Arrow](Arrow): one shows the base, the other knows where to go.
-- [Longhorn](Longhorn), which comes when the turrets have no power.
-- [Kestrel](Kestrel) for the way home.
+Scout drones doing a full sweep can find it early. Radar can't. It's a poor choice against anything that moves.
 
 ## Numbers
 

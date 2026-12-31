@@ -14,38 +14,23 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-A dark boat that leaves something behind.
+The Night Net leaves snares in the water behind it. The next enemy ship to touch one is stuck for six seconds, long enough for the torpedoes of two or three of your ships to arrive. It's hidden itself until something comes within 34 m.
 
 <br clear="right">
 
 ![Night Net up close](images/near-night-net.webp)
 
-## What it is
+## Where to put the snares
 
-Black, flat, small green lights, orange floats along the side. Enemies see it only from 34 m. Its snares lie in the water and hold the next enemy ship for six seconds. It is a long time in front of torpedoes.
+Lay them where ships have no choice, such as a harbour mouth, a gap between reefs or one of the narrow channels at low water. They have to be at least 14 m apart, a new one is ready every 22 seconds, and each lasts a little under three minutes. Lay two or three and wait off to the side.
+
+A held ship can still shoot. Don't sail up to a big one, use your 58 m of torpedo range.
+
+The snares can be seen and shot from up close, and hovercraft pass over them. A [Coxswain](Coxswain) sailing ahead of the fleet will spring the trap for only 500. If you see one coming, sink it first.
+
+Its torpedoes hit nothing on land, although a [Naval Yard](Naval-Yard) or [Harpoon Pier](Harpoon-Pier) floats and counts as a target. Tanks on the shore and aircraft can shoot at it for free. For a ship that can fight back, get a [Pike](Pike). One Night Net is enough to hold targets for several of them.
 
 ![Night Net in battle](images/battle-night-net.webp)
-
-## How to use it
-
-- Lay snares in the lanes where ships have to pass, then wait at the side.
-- Shoot when somebody is caught.
-- Look for the largest ship.
-- When you see a snare of the other side, shoot at it. From near everybody can see them.
-
-## What beats it and what it beats
-
-Large ships. A [Coxswain](Coxswain) that sails in front, drones on a sweep and tanks at the shore beat it.
-
-## At low and at high water
-
-At low water the lanes are narrow, and one snare closes a whole channel.
-
-## Good together with
-
-- [Pike](Pike) at the other end of the lane.
-- [Sea Tigers](Sea-Tigers).
-- [Splinter](Splinter), for what is caught.
 
 ## Numbers
 

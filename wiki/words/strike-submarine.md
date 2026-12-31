@@ -1,15 +1,7 @@
-A cave at the shore. The submarine inside has three missiles.
+France keeps its big weapon in a submarine, and the Submarine Pen is the dock for it. It needs deep water that never dries up, so on some coasts there are only a few places it can go. Tuck it in behind your fleet, or somewhere ships have no reason to look.
 
-## What it is
+It fires three missiles, and you choose a target for each. They land {strike-submarine.warning} seconds after the order. A direct hit destroys almost any building except a main building or a [[Foundry]], so three hits on power plants in three corners can switch a whole base off. If one thing simply has to go, aim all three at it.
 
-France hides its big weapon in the water. You choose three places, one for each missile. Three smaller blasts, and no ground that stays dangerous.
+Anti-air near the target has a small chance of stopping each missile. The ground isn't dangerous afterwards.
 
-## How to use it
-
-- Build it in deep water, behind your fleet.
-- Three power plants, or a silo, a radar and a refinery: three different things.
-- All three on one place, when it must be gone.
-
-## What beats it and what it beats
-
-Buildings far apart from each other. Ships of the enemy come for it, so guard the water in front.
+When you're up against one, send ships or submarines. Its place is shown to everybody once it's finished.

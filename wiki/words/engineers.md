@@ -1,27 +1,15 @@
-Two people with a tool box. They repair everything and win matches without a shot.
+Engineers fix things for free and steal buildings. Two people with a toolbox for {engineers.cost}, no weapon, and {engineers.health} health between them, so everything depends on when you send them in.
 
-## What it is
+## Taking a building
 
-Blue vests, a lamp on the helmet, one tool box for two. Engineers know how all of it works, on both sides, and they do not mind whose name stands on the door.
+Shoot it below half its health first, or below a quarter if it's a main building. Then call your tanks off, because they'll happily finish the job and leave you with a ruin. The crew needs five seconds at the wall, and every hit makes them start again, so clear the defenders before they walk up.
 
-They repair buildings, vehicles and ships. They can also walk into an enemy building that is badly damaged, and after some seconds it is yours, with everything that it can make.
+It's worth doing for a factory or a dock. You get to build the other union's units there. The crew stays inside, which means one crew for each building.
 
-## How to use it
+## Repairs
 
-- Keep one crew behind your army. The ability repairs everything around them at once.
-- To take a building, shoot it below half of its strength first. A main building has to fall below a quarter. Then send the crew in, with soldiers around it.
-- A crew at home repairs what bombers left.
+A crew standing around with nothing to do will walk to any damaged building, vehicle or ship within 28 m and mend it. One behind the front saves your tanks the drive home, and one near your turrets does wonders against artillery. Field Workshop repairs everything within 18 m at once, about a third of its health over eight seconds.
 
-## What beats it and what it beats
+They don't heal soldiers. The [[Barracks]] does that.
 
-They have no weapon, and everybody beats them. Send them late, when the shooting is over, and never first.
-
-## At low and at high water
-
-They swim slowly. On the low ground they are the ones who are forgotten when the siren sounds.
-
-## Good together with
-
-- [[Riflemen]] and [[Halberd]] to open the door.
-- [[Thunderhead]] or bombers on the other side: whatever brings a building down to half.
-- [[Haversack]], which carries them over the wall.
+They also lay mines, 40 money apiece, and find enemy ones within 26 m. If your tanks have to cross a ford that has gone suspiciously quiet, let a crew walk in front.

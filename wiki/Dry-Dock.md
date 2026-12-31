@@ -14,25 +14,15 @@
 <tr><td><b>Needs</b></td><td><a href="Heat-Plant">Heat Plant</a></td></tr>
 </table>
 
-A crane, a basin, and a small house on top where somebody drinks tea.
+You can have [Splinters](Splinter) at sea very early, because they need nothing but the Dry Dock. One costs 480 and hits from 74 m, a little outside the reach of a [Sentinel Turret](Sentinel-Turret).
+
+For anything larger than that and the [Bristler](Bristler) you need a [Tech Works](Tech-Works). Order [Pikes](Pike) before the water rises, at 18 s each, and a small fleet is ready when the sea arrives.
+
+The dock is also a second chance. If your [Command Bastion](Command-Bastion) falls while it's still there, you can order a new one from it.
 
 <br clear="right">
 
 ![Dry Dock up close](images/near-dry-dock.webp)
-
-## What it is
-
-It makes ships and hovercraft, repairs them and hears submarines within 45 m. It stands in the water at the shore.
-
-## How to use it
-
-- Look for a bay that stays deep at low water.
-- [Splinter](Splinter) boats are ready from the first minute.
-- Put a [Bristler](Bristler) beside it when the enemy flies.
-
-## What beats it and what it beats
-
-Tanks at low water, submarines, bombers.
 
 ## Numbers
 

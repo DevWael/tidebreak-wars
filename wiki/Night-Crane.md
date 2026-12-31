@@ -13,40 +13,19 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-Two old biplanes. The radar thinks they are birds.
+Two old biplanes for 750, with bombs thrown by hand. They fly so low that hills hide them, and enemies only notice them within 36 m. Pick a lonely truck, an extractor or a power plant at the edge of a base, fly there along the valleys and leave.
+
+Each trip is two rounds of bombs. After 9 seconds at the [Airship Mast](Airship-Mast) they're ready to go again, faster than any other bomber you could have there.
+
+They're slow and low enough for ordinary rifles to hit, so avoid soldiers as much as turrets. In test matches the average pair lasted a minute and a half. At night they get within about 20 m before anyone sees them, which is the best time to risk a real base.
+
+The Mast only has two places. If you've got the money for a [Comet](Comet), ask yourself which of the two you need more. Against a player who builds anti-air everywhere, it's the Comet.
 
 <br clear="right">
 
 ![Night Crane up close](images/near-night-crane.webp)
 
-## What it is
-
-Wood, cloth, wire, and an engine that sounds like a sewing machine. They fly so low that the grass moves. Hills hide them, and enemies see them only from 36 m.
-
-The bombs are thrown by hand.
-
 ![Night Crane in battle](images/battle-night-crane.webp)
-
-## How to use it
-
-- Fly between the hills, never over them.
-- Hit trucks, extractors, power plants at the edge of the base.
-- Come often. They cost 750 and are ready again after 9 seconds.
-- Several pairs from several sides.
-
-## What beats it and what it beats
-
-Vehicles and buildings. Every rifle that is close enough hits them, and so does every turret.
-
-## At low and at high water
-
-At high water fly low over the sea. Nobody stands there with a rifle.
-
-## Good together with
-
-- [Mole](Mole) and [Sea Tigers](Sea-Tigers), who arrive at the same time from below and from the side.
-- [Codebreaker](Codebreaker) at a turret.
-- [Splinter](Splinter).
 
 ## Numbers
 

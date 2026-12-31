@@ -13,40 +13,21 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-A fighter that flies straight at you.
+The Soviet fighter. It shoots down anything that flies and can't touch anything on the ground, so you build it because of what the enemy has.
+
+One against one it beats the [Kestrel](Kestrel). Four hits bring a Kestrel down, while a Kestrel can fire off everything it carries and a healthy Comet will still be flying. The Kestrel is faster and 1,200 is cheaper than 1,500, but you pay for a plane that comes back.
+
+Each one needs a free landing place, and an [Airship Mast](Airship-Mast) has two. A pair standing there takes off by itself when enemy aircraft come close, which is enough to discourage single bombers. Against a [Cloudbreaker](Cloudbreaker) or several bombers at once you'll want a second mast.
+
+Away from home they're escorts for an [Iron Zeppelin](Iron-Zeppelin) or a [Humpback](Humpback). After 5 attacks they have to go back and reload, so don't send them so far ahead that they leave just when the enemy fighters arrive. Head-On is best used in the first pass, when both sides are shooting: they take 40% less damage and fire faster for five seconds.
+
+Leave [Skyguards](Skyguard-Battery) and [Lamplighters](Lamplighter) alone. Both reach further than 70 m, and a Comet has no way to hurt them. If a fleeing plane heads for its own anti-air, let it go.
 
 <br clear="right">
 
 ![Comet up close](images/near-comet.webp)
 
-## What it is
-
-A tube of steel with an open mouth and a red glow behind. It is heavier than the [Kestrel](Kestrel), a little slower, and it takes more hits.
-
-It carries 5 heavy missiles and guards your base by itself.
-
 ![Comet in battle](images/battle-comet.webp)
-
-## How to use it
-
-- Two at home keep bombers away.
-- Meet the enemy head-on: with the ability it takes less damage and loads faster for five seconds.
-- Fly with the [Iron Zeppelin](Iron-Zeppelin).
-- Keep away from turrets against aircraft.
-
-## What beats it and what it beats
-
-Everything that flies. It cannot shoot at the ground.
-
-## At low and at high water
-
-It flies at every water.
-
-## Good together with
-
-- [Airship Mast](Airship-Mast), where it lives.
-- [Flak Tower](Flak-Tower): chase the enemy over it.
-- [Blizzard](Blizzard) of Russia and other bombers.
 
 ## Numbers
 

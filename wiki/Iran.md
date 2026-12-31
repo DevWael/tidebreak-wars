@@ -10,7 +10,9 @@
 <tr><td><b>Upgrade</b></td><td>Wing Drones<br><sub>A small drone flies beside each vehicle and shoots too</sub></td></tr>
 </table>
 
-How many birds do you see? Look again.
+Iran's army comes in small pieces from several directions. [Drone Trucks](Drone-Truck) and [Hornets](Hornets) cost 15% less than they'd cost anyone else and hovercraft 8% less. For the front it has the [Mirror Tank](Mirror-Tank), which throws laser fire back at whoever shot. It's a good choice against NATO and an awkward one if you'd rather look after a single army.
+
+You start as an ordinary Soviet player. The [Falcon Loft](Falcon-Loft) only needs a [Foundry](Foundry), but the rest takes [Tech Works](Tech-Works), usually some time after minute eight.
 
 <br clear="right">
 
@@ -34,35 +36,28 @@ How many birds do you see? Look again.
 
 Everything else comes from the [Soviet Union list](Soviet-Union).
 
-## The country
-
-Iran sends many small things at the same time. Drones cost less here, and hovercraft too. A truck lets four of them go, a tower keeps five, and a great bird carries her young ones across the front.
-
-On the ground drives a tank covered with mirrors, and light that is meant for it goes back to where it came from.
-
 ## Golnar Karvandi
 
 <img align="left" src="images/commander-iran.webp" width="220" alt="Golnar Karvandi">
 
-She keeps pigeons, and one white feather is at her coat. She likes riddles, and she likes it when you solve them. Then she has another one.
+Golnar Karvandi wears a white feather on her coat and speaks in riddles. She raids several vents at once and splits her attacks into as many as three groups. From Hard upwards the raids are larger and there are more scout drones watching you.
 
-She prefers many small attacks from all sides to a single large one: raids on several vents, attacks in three groups, and drones over everything.
-
-*"Good evening, Commander. How many birds do you see? Look again."*
+*"My father kept pigeons. He says this is the same, with more paperwork."*
 
 <br clear="left">
 
-## How to play it
+## Playing Iran
 
-- Three small groups at three places. The other side has only one eye.
-- [Drone Trucks](Drone-Truck) behind the cliffs, a [Mirror Tank](Mirror-Tank) in front.
-- Break lasers and jammers first. After that nothing stops you.
-- The [Falconer](Falconer) takes the drones of others and adds them to yours.
-- [Drone Hive](Drone-Hive): wait until many units stand together.
+Drone Trucks shoot over cliffs and houses, so park them where tanks can't get at them and put Mirror Tanks on the road in between. Several trucks on one target matter more than several targets, since a single [Lightkeeper](Lightkeeper) can burn all four drones from one truck.
 
-## How to play against it
+Hunt lasers and jammers before you commit to a [Simurgh](Simurgh) or empty the [Drone Hive](Drone-Hive).
 
-- Each attack is small, and her army is never together. A guard at every vent, and one strong army at her base.
-- A [Lightkeeper](Lightkeeper) or a [Static](Static) in every group.
-- [Riflemen](Riflemen). They are cheap and they can look up.
-- Shells against mirrors, not light.
+With hovercraft at a discount, a handful of [Mules](Mule) can keep two distant vents busy while the trucks work on the base.
+
+## Playing against Iran
+
+Leave a couple of units at every vent and keep the rest together. None of her groups is strong, and her own base is often thinly held because they're all out. That's the moment to go there.
+
+Every group you send should have a Lightkeeper with it, or a [Static](Static) if you're on the Soviet side. If half your army is [Halberds](Halberd), bring rockets or artillery for the Mirror Tanks.
+
+Expect big birds later on. Computers playing Iran built Simurghs in about nine matches out of ten, and it takes fighters to get rid of them.

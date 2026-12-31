@@ -14,40 +14,25 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-A truck full of rockets. It shoots over the hill, and the hill is not the problem.
+If a turret is in your way, this is what you build. The truck fires twelve rockets at a time over 115 m, which is further than any NATO turret, and they do the most damage to buildings.
+
+It can't see that far itself, though. Its own sight ends at 75 m, so something else has to keep the target in view. A [Sparrow Drone](Sparrow-Drone) costs 120 and does the job for as long as one bombardment usually takes.
 
 <br clear="right">
 
 ![Thunderhead up close](images/near-thunderhead.webp)
 
-## What it is
+## Where to put it
 
-Blue or red cabin, yellow bumper, six thick tubes. When it fires, the truck jumps a little.
+Park it on high ground behind your tanks and leave it there, because it has to stand still to fire. The rockets don't follow anybody. They come down in a wide circle around the place they were aimed at, so buildings and dug-in soldiers get the full load while a moving tank has often left. Three trucks on one target with Rapid Salvo running should be enough for most turrets.
 
-The rockets reach 115 m and fall in a wide circle. It has to stop, and somebody has to see the target.
+Inside 38 metres it can't fire at all, and with 700 health it won't survive a visit from a couple of [Skiff Lancers](Skiff-Lancer). Leave a [Mule](Mule) or two squads with it.
 
 ![Thunderhead in battle](images/battle-thunderhead.webp)
 
-## How to use it
+## When it doesn't work
 
-- Keep it far behind the tanks, with two soldiers beside it.
-- Let a [Sparrow Drone](Sparrow-Drone) hang over the target.
-- Shoot at bases, at groups that stand, at soldiers in a line.
-- The ability loads twice as fast. Three trucks with it break a whole corner of a base.
-
-## What beats it and what it beats
-
-Soldiers and buildings. What is quick has left when the rockets arrive. A laser takes some of them out of the air, and at less than 38 m it can do nothing.
-
-## At low and at high water
-
-Place it on high ground at the shore. From there it reaches into the bay at any water.
-
-## Good together with
-
-- [Bulwark](Bulwark) and [Conscripts](Conscripts) in front.
-- [Siege Mortar](Siege-Mortar), when the war stands still.
-- [Codebreaker](Codebreaker) for the turret that shoots at the drone.
+A [Lightkeeper](Lightkeeper) burns some of each salvo out of the air, and a [Shield Dome](Shield-Dome) swallows all of it until the dome is used up. Shoot the Lightkeeper first if you can see it. Among other artillery the [Gun Truck](Gun-Truck) has to come closer than you do, but the [Siege Mortar](Siege-Mortar) and the [Carrier Hunter](Carrier-Hunter) both outrange you, and you'll have to move after every few salvos when one of them is about.
 
 ## Numbers
 

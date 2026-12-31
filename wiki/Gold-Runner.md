@@ -13,39 +13,23 @@
 <tr><td><b>Needs</b></td><td><a href="Gold-Refinery">Gold Refinery</a></td></tr>
 </table>
 
-It drives to the gold, it drives home, it does not ask.
+Gold Runners fetch gold and take it to your [Gold Refinery](Gold-Refinery) without any orders. The first one comes free with the refinery. Another costs 600, which it earns back in two trips, so buy a second as soon as the first is on its way.
+
+They pick the field that brings the most money for the time it takes, leave low ground before the sea comes, and stay away from fields where they can see enemies. When somebody shoots at one it drives home, and that field is off its list for a minute. If your income drops for no obvious reason, that's often why. Clear the field, then select the trucks and right-click the gold to send them back.
+
+After an ordinary move order a truck returns to work on its own. If you press stop, it stays put until you send it to a field again.
 
 <br clear="right">
 
 ![Gold Runner up close](images/near-gold-runner.webp)
 
-## What it is
+## Protecting them
 
-A white truck with a shovel in front and a heap of gold on the back. It is quick and has thin walls. It takes 500 each time.
+A Runner has 700 health and no gun, where the Soviet [Gold Crawler](Gold-Crawler) is slower but tougher and armed. One turret by the field or a pair of [Skiffs](Skiff-Lancer) keeps most raiders off. A short route matters just as much, and it also means more trips, so put the refinery right beside the gold.
 
-It works by itself: it looks for the nearest field that is safe, leaves before the sea comes, and drives home when somebody shoots.
+Half of what a truck was carrying is left in its wreck. Send something to pick it up before the enemy does.
 
 ![Gold Runner in battle](images/battle-gold-runner.webp)
-
-## How to use it
-
-- One comes with each [Gold Refinery](Gold-Refinery). Buy a second one, and mostly a third.
-- Build the refinery near the field. A short way is worth more than a third truck.
-- Put a turret beside the field, or keep two tanks there.
-
-## What beats it and what it beats
-
-It has no weapon. Every fast vehicle hunts it, and what it carried lies in the wreck for whoever comes.
-
-## At low and at high water
-
-Many fields lie on low ground. It knows the clock better than you do.
-
-## Good together with
-
-- [Gold Refinery](Gold-Refinery).
-- [Skiff Lancer](Skiff-Lancer) as a guard.
-- [Lightkeeper](Lightkeeper), where rockets fall.
 
 ## Numbers
 

@@ -1,28 +1,19 @@
-A fencer with a blade of light. Do not let her come near.
+A soldier with a sword who hunts tanks sounds like a joke until you see the numbers. The Blade Dancer does over 230 damage a second to a tank, about four times what a [[Halberd]] manages, and a [[Bulwark]] is dead in some eight seconds. She costs {blade-dancer.cost}.
 
-## What it is
+She has to be within {blade-dancer.range} to do it.
 
-White armour, a mask, a plume, a cape. Bringing a sword to a tank battle was a joke at the academy, until the first tank came home in two halves.
+## Getting there
 
-She has to be close, only a few steps. So she runs, and she is the fastest on foot. With the ability she dashes forward, and for a moment bullets hardly touch her.
+Lunge carries her about 35 m in two and a half seconds, and for that time she takes only a quarter of the damage. Tanks shoot from more than 50 m, so using it at the start leaves her standing in the open. Walk her up behind a house or a ridge, wait until the enemy drives past, then lunge.
 
-## How to use it
+She'll be ready again nine seconds later, which is often in time for the next tank or for the way out.
 
-- Wait behind a hill, a house, a wood. Then go.
-- Use the ability for the last part of the way, not for the first.
-- Pick single tanks, artillery and trucks.
-- Two at once are much better than one after the other.
+Tank guns do very little to her. Tracks do: she can be run over like any ordinary soldier, so strike from the side or from behind.
 
-## What beats it and what it beats
+## What to send her at
 
-She cuts tanks and vehicles open. Fire does not care about swords, turrets have time while she runs, and many rifles together are too much.
+- Artillery and anything parked. It can't get away.
+- Single tanks, or the last one in a column.
+- Buildings, if nobody's guarding them. She cuts through a [[Heat Plant]] in about ten seconds.
 
-## At low and at high water
-
-She swims, and the blade is out. Dry ground with corners is her place.
-
-## Good together with
-
-- [[Gun Truck]]: it opens the door from far, she walks in.
-- [[Swallow]], against what hangs in the air.
-- [[Riflemen]], who shoot at people while she looks for tanks.
+Groups of [[Conscripts]] shoot her down before she arrives, and a [[Stoker]] or [[Fire Gate]] is worse still. Turrets have plenty of time on open ground. Send two at once and at least one tends to get through.

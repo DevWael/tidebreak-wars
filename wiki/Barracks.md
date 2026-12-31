@@ -13,25 +13,15 @@
 <tr><td><b>Needs</b></td><td><a href="Fusion-Plant">Fusion Plant</a></td></tr>
 </table>
 
-Beds, a kitchen, a flag. Soldiers come out of it.
+NATO's soldiers are trained here, and the [Gull Drone](Gull-Drone) comes from here as well. For 460 it's the cheapest building you have, and you want it early even if you plan to fight with tanks. You need [Engineers](Engineers) to capture enemy buildings, and there's no [Skyguard Battery](Skyguard-Battery) without a Barracks.
+
+[Missile Teams](Missile-Team) need no [Radar Uplink](Radar-Uplink). They are the quickest answer when enemy tanks turn up before you can build your own.
+
+Wounded squads heal beside it in under a minute.
 
 <br clear="right">
 
 ![Barracks up close](images/near-barracks.webp)
-
-## What it is
-
-Cheap and quick to build. It trains all soldiers of NATO and heals those who stand near it. In the evening there is music.
-
-## How to use it
-
-- Build it early, even when you want tanks. [Engineers](Engineers) and [missile teams](Missile-Team) are worth it.
-- The [Skyguard Battery](Skyguard-Battery) needs it.
-- Send hurt squads to its door.
-
-## What beats it and what it beats
-
-Tanks, bombers, artillery. It falls quickly and is quickly built again.
 
 ## Numbers
 

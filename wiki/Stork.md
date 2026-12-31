@@ -12,40 +12,23 @@
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-It brings good things and lands on one leg, nearly.
+A Stork lands next to your army and repairs it. Everyone within 26 m gets back 2.5% of their health a second, soldiers as well as vehicles and ships, and it can put down on water.
+
+It also hands out ammunition. While it's on the ground, friends around it reload 30% faster. The crate (**F**) does the same for 30 seconds and stays behind when the plane leaves. By itself the crew drops it when three or more units nearby are fighting.
 
 <br clear="right">
 
 ![Stork up close](images/near-stork.webp)
 
-## What it is
+## Where to land
 
-White and blue, a long orange beak, floats like long feet, and a parcel. It lands beside your army, on sand, on grass, on water, and repairs everybody near it. The parcel is a crate of ammunition.
+Behind a hill, or at least out of [Conscripts](Conscripts)' range. Parked, it can be hit by anything on the field, and it has 420 health. In the air it flies so low that rifles and a [Mule](Mule) reach it too.
 
-It has no weapon at all. It is the most friendly aircraft of the war.
+For a planned attack, land it with the army before you go, let it top everyone up, then have it drop the crate where the shooting will be and fly off.
+
+[Steppe Raiders](Steppe-Raider) repair themselves, so the Stork is more use to [Wagon Forts](Wagon-Fort). They sit still in one place, and faster reloading helps them more than anything. One is plenty for most armies. The second 750 is usually better spent on another wagon.
 
 ![Stork in battle](images/battle-stork.webp)
-
-## How to use it
-
-- Follow the fast ones. The [Steppe Raider](Steppe-Raider) is never where a workshop is.
-- Land behind a hill, not in the middle.
-- Drop the crate just before the fight: friends near it load faster for 30 seconds.
-- Leave before the visitors come.
-
-## What beats it and what it beats
-
-Everybody beats it.
-
-## At low and at high water
-
-It lands on water too, so it can repair ships and tanks from the same place.
-
-## Good together with
-
-- [Steppe Raider](Steppe-Raider) and [Wind Rider](Wind-Rider).
-- [Hearthlight](Hearthlight) at sea.
-- [Wagon Fort](Wagon-Fort), as a place to land in.
 
 ## Numbers
 

@@ -1,28 +1,7 @@
-Two old biplanes. The radar thinks they are birds.
+Two old biplanes for {night-crane.cost}, with bombs thrown by hand. They fly so low that hills hide them, and enemies only notice them within {night-crane.stealth} m. Pick a lonely truck, an extractor or a power plant at the edge of a base, fly there along the valleys and leave.
 
-## What it is
+Each trip is two rounds of bombs. After {night-crane.rearm} seconds at the [[Airship Mast]] they're ready to go again, faster than any other bomber you could have there.
 
-Wood, cloth, wire, and an engine that sounds like a sewing machine. They fly so low that the grass moves. Hills hide them, and enemies see them only from {night-crane.stealth} m.
+They're slow and low enough for ordinary rifles to hit, so avoid soldiers as much as turrets. In test matches the average pair lasted a minute and a half. At night they get within about 20 m before anyone sees them, which is the best time to risk a real base.
 
-The bombs are thrown by hand.
-
-## How to use it
-
-- Fly between the hills, never over them.
-- Hit trucks, extractors, power plants at the edge of the base.
-- Come often. They cost {night-crane.cost} and are ready again after {night-crane.rearm} seconds.
-- Several pairs from several sides.
-
-## What beats it and what it beats
-
-Vehicles and buildings. Every rifle that is close enough hits them, and so does every turret.
-
-## At low and at high water
-
-At high water fly low over the sea. Nobody stands there with a rifle.
-
-## Good together with
-
-- [[Mole]] and [[Sea Tigers]], who arrive at the same time from below and from the side.
-- [[Codebreaker]] at a turret.
-- [[Splinter]].
+The Mast only has two places. If you've got the money for a [[Comet]], ask yourself which of the two you need more. Against a player who builds anti-air everywhere, it's the Comet.

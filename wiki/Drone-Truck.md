@@ -14,39 +14,25 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Four drones leave the box, and none of them needs a road.
+Drone Trucks are Iran's artillery. Each sends four drones at a target up to 88 m away, and they fly over cliffs, houses and walls to get there. You need sight of the target, but a [Sparrow Drone](Sparrow-Drone) or a [Falconer](Falconer) can take care of that.
+
+They cost Iran about 720, not the full 850 in the box. Three or four make a useful battery. It outranges the ordinary turrets, so buildings and parked vehicles are what you want to be shooting at. Fast ones simply drive out from under the drones.
 
 <br clear="right">
 
 ![Drone Truck up close](images/near-drone-truck.webp)
 
-## What it is
+## Lasers
 
-An old truck with a round yellow nose and a wooden box full of small wings. They rise together, fly over cliffs and houses, and fall on one target.
-
-It reaches 88 m and does not have to see over the hill, as long as somebody does.
+One [Lightkeeper](Lightkeeper) can burn all four drones from a single truck. Twelve at once are too many for it, so stop the battery, let everyone load, and give them all the same target. Near a [Hush](Hush) or a [Static](Static) half the drones miss whatever you do, and it's quicker to kill the jammer.
 
 ![Drone Truck in battle](images/battle-drone-truck.webp)
 
-## How to use it
+## Where to park
 
-- Stay behind a cliff. The drones do not mind.
-- Shoot at buildings, at trucks, at turrets without company.
-- Use several trucks at one target: a laser stops some drones, not twelve.
+Behind something tanks can't climb. A truck has 460 health and can't hit anything closer than 14 m. It can move and fire, but aims far worse that way. If you're on open ground, keep [Mirror Tanks](Mirror-Tank) in front and pull back early, since at 10.5 m/s the trucks are quicker than any main tank.
 
-## What beats it and what it beats
-
-Buildings and vehicles. Fast vehicles escape. A [Lightkeeper](Lightkeeper) burns the drones, a [Hush](Hush) makes them fall.
-
-## At low and at high water
-
-It drowns on low ground, its drones do not. At high water it shoots from the shore over the bay.
-
-## Good together with
-
-- [Falconer](Falconer) and [Simurgh](Simurgh). More wings than anybody can count.
-- [Mirror Tank](Mirror-Tank) in front.
-- [Static](Static) against the drones of others.
+[Hammerheads](Hammerhead) will still find them. Have something nearby that shoots upwards.
 
 ## Numbers
 

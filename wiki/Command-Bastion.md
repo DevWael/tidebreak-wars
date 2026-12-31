@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Foundry">Foundry</a></td></tr>
 </table>
 
-This is the Soviet main building. You begin with one, everything else is ordered from it, and it brings in 150 a minute on its own. NATO's version is the [Harbour Command](Harbour-Command), which sees a little further but has 5,000 health to the Bastion's 6,000.
+This is the Soviet main building. You begin with one, and you order all your other buildings from it. It also brings in 150 a minute. NATO's version is the [Harbour Command](Harbour-Command), which sees a little further but has 5,000 health to the Bastion's 6,000.
 
 <br clear="right">
 
@@ -34,9 +34,9 @@ For a second base, send a [Crawling Bastion](Crawling-Bastion). It costs 3,500, 
 
 It has no gun. Put a [Pillbox](Pillbox) and a [Flak Tower](Flak-Tower) on the side attacks come from. A Pillbox reaches 62 m, though, and most artillery shoots from further away than that, so you'll need a few tanks or aircraft to go out and deal with it.
 
-Watch out for engineers when it's badly damaged. Below a quarter of its health they can walk in and capture it in five seconds. If it is burning and you see a crew coming, shoot at them: any hit makes them start again.
+Watch out for engineers when it's badly damaged. Below a quarter of its health they can walk in and capture it in five seconds. If you see engineers heading for it, shoot them. Any hit makes them start the capture again.
 
-If you do lose it, any factory, barracks, dock or airship mast you have left lets you order a new one near the rest of your base for 3,500. Hold on to that much money when things look bad.
+If you do lose it, any factory, barracks, dock or airship mast you have left lets you order a new one near the rest of your base for 3,500. A replacement doesn't need the [Foundry](Foundry) that a second Bastion does.
 
 ## Numbers
 

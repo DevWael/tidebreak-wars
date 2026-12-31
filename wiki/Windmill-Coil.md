@@ -14,27 +14,17 @@
 <tr><td><b>Needs</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-A mill that makes lightning.
+Most turrets use power. This one makes 20, which is two fifths of a [Fusion Plant](Fusion-Plant), and carries on shooting when the rest of the base goes dark. That's why it's a good first defence, and handy at a vent far from home.
+
+Its lightning reaches 66 m and jumps from the first target to two more nearby, losing some strength each time. A pack of [Mules](Mule) suffers; a single [Bulwark](Bulwark) will usually win. It can't hit aircraft.
+
+With 1,200 health it's the frailest turret NATO has, so don't count its power when you plan what the base needs. Once [Thunderheads](Thunderhead) are about, both the turret and the electricity will be gone.
 
 <br clear="right">
 
 ![Windmill Coil up close](images/near-windmill-coil.webp)
 
-## What it is
-
-White walls, yellow sails, a coil under the roof. It needs no power and gives some to the base. The lightning jumps from one enemy to two more. It sees 110 m.
-
 ![Windmill Coil in battle](images/battle-windmill-coil.webp)
-
-## How to use it
-
-- At a lonely vent. It feeds itself.
-- Early: it is a turret and half a power plant in one.
-- Two of them watch each other.
-
-## What beats it and what it beats
-
-Groups of vehicles and tanks. It stands high and breaks easily, so artillery likes it.
 
 ## Numbers
 

@@ -1,4 +1,4 @@
-More, tougher, closer.
+The Soviet Union builds things that take a lot of punishment. Its tanks and buildings have more health than NATO's, its basic soldiers are cheaper, and it has the best artillery. In return it's slower and sees less.
 
 ## The countries
 
@@ -10,22 +10,25 @@ More, tougher, closer.
 | <img src="images/flag-north-korea.webp" width="60" alt=""> | **[North Korea](North-Korea)** | Ships and hovercraft are 7% faster. Soldiers cost 10% less |
 | <img src="images/flag-iran.webp" width="60" alt=""> | **[Iran](Iran)** | Hovercraft cost 8% less. Drones cost 15% less |
 
-## The union
-
-Red paint, thick walls, chimneys. The Soviet Union builds in brick and iron, and a building of theirs usually stands longer than the same thing on the other side. Its towers throw lightning, its trucks throw rockets, and its airship simply arrives.
-
-The machines are heavy and a little slow. The soldiers are cheap, and [Conscripts](Conscripts) come four at a time. Somebody will always say that a thing is old. It works in the rain, is the answer.
-
 ## How it plays
 
-- **Come with many.** [Conscripts](Conscripts) and [Grenadiers](Grenadiers) in front, [Bulwarks](Bulwark) behind.
-- **Come close.** Most Soviet guns reach a little less far, so close the way quickly and stay there.
-- **Break buildings from afar.** The [Thunderhead](Thunderhead) and the [Siege Mortar](Siege-Mortar) do it with rockets and shells.
-- **Hide under water.** The [Pike](Pike) is found only by those who look for it.
+You want to be close. Most Soviet guns reach a few metres less than NATO's, so an army that stands around at a distance is losing. Send [Conscripts](Conscripts) and [Grenadiers](Grenadiers) ahead to find out what's there and bring the [Bulwarks](Bulwark) in right behind them. Once the two lines meet, the Bulwarks usually win.
 
-## Its weak side
+For everything that stands still, there's artillery. The [Thunderhead](Thunderhead) shoots 115 m and the [Siege Mortar](Siege-Mortar) 185 m, and NATO has nothing on the ground to match that second number. Both need somebody else to see the target, so send a [Sparrow Drone](Sparrow-Drone) along. At 120 each you can afford to lose a few.
 
-It sees less far. A slow column on low ground is in danger twice: from long guns, and from the clock.
+The base is harder to shut down than NATO's. A [Pillbox](Pillbox), a [Siege Mortar](Siege-Mortar) and a [Fire Gate](Fire-Gate) keep shooting without power, so a raid on your [Heat Plants](Heat-Plant) hurts but doesn't open the door.
+
+At sea the [Pike](Pike) waits under water where ships have to pass. The [Iron Zeppelin](Iron-Zeppelin) is slow and expensive and very hard on buildings, once you've dealt with the anti-air.
+
+## What it's bad at
+
+A Bulwark drives at 5.6 m/s and a Halberd at 6.5 m/s. Across a wide bay that costs you a good part of low water, and a column that sets off late will be caught by the tide. Leave as soon as the ground is dry.
+
+You'll often be shot at by something you can't see yet. Keep a drone or some soldiers out in front, and take the [Lighthouse](Lighthouse) if there's one near you.
+
+Missiles are the other worry. The [Flak Tower](Flak-Tower) stops them at home, but it doesn't move. On the way you have [Static](Static), which only makes them miss more often.
+
+Each vent costs more to use as well: 1,450 for an [Extractor Bunker](Extractor-Bunker). It is much tougher than NATO's, so at least you won't have to replace it as often.
 
 ## Soldiers
 

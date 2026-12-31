@@ -14,38 +14,25 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-A golden mirror on a barge. It looks at you, and it gets warm.
+In our last count of test matches between computers, a Noonday destroyed more than two and a half times what it cost. Few units came close, so if there's enough sea on your map, build a [Dry Dock](Dry-Dock) and make several.
 
 <br clear="right">
 
 ![Noonday up close](images/near-noonday.webp)
 
-## What it is
+## Keeping the beam on
 
-Reeds, gold, a sail like a fan. The great mirror finds one target and stays on it. The longer it burns the same one, the more it hurts.
+The mirror needs time. It starts weak and reaches four times that after about 19 seconds on the same target, and it cools off when you switch. So give it one big ship or turret and leave it alone. A [Lamplighter](Lamplighter) under one beam lasts about ten seconds. Two Noondays on the same target are much better than two on different ones.
+
+It outranges most of what it meets: 82 m normally and about 100 m at high water. The exceptions are the [Dovecote](Dovecote) and the American [Beeline](Beeline), which both reach well past that. At 5.2 m/s you won't catch them either, so send [Splinters](Splinter).
 
 ![Noonday in battle](images/battle-noonday.webp)
 
-## How to use it
+## What sinks it
 
-- Choose one large target and be patient.
-- Do not change it. Every new target begins cold.
-- Keep small boats away from it, they are too quick to get warm.
-- From the shore side it burns turrets.
+It can't shoot at aircraft or at anything under water. A [Moray](Moray) will get close before you notice, and a [Coxswain](Coxswain) or two can keep the beam jumping about while something larger moves in. Take a [Pike](Pike) along for the submarines and a [Bristler](Bristler) for drones and jets.
 
-## What beats it and what it beats
-
-Large ships, tanks, turrets. Many small targets, drones and bombers beat it.
-
-## At low and at high water
-
-It stops when the water is gone, and goes on burning. Ships that are stuck in the same channel are the best targets there are.
-
-## Good together with
-
-- [Solar Ibis](Solar-Ibis) above it, for more light.
-- [Bristler](Bristler) against drones.
-- [Crossing Rig](Crossing-Rig), which repairs it.
+It doesn't mind being caught in a channel at low water, as the beam still works, but it can't leave. A [Crossing Rig](Crossing-Rig) can come out and repair it there.
 
 ## Numbers
 

@@ -13,40 +13,25 @@
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
 </table>
 
-Two gold wheels, one mirror, and a burning line in the sand.
+Nothing on the ground is faster than a Sun Chariot, and it's available as soon as you have a [Foundry](Foundry). In the first ten minutes that makes it Egypt's best way to bother somebody.
+
+It fires while driving and never stops for a fight. With an attack-move it carries on to where you sent it and burns whatever it passes, so pick a point beyond the target and turn round there. Trucks, [Engineers](Engineers) and lone extractors are what you're after.
 
 <br clear="right">
 
 ![Sun Chariot up close](images/near-sun-chariot.webp)
 
-## What it is
+## How long it lasts
 
-Very light, very fast. The great sun on the back is a mirror, and the beam comes out of its middle. Where it touches the ground, the ground burns for a while.
+The beam reaches 40 m. Every NATO tank and turret reaches further, and with 660 health you can cross their range once or twice and that's it. The beam does hurt tanks more than you'd think, about 70 damage a second, so three Chariots can finish off a damaged [Halberd](Halberd) that's driving home. Don't take on a healthy group.
 
-It shoots while it drives, so it never has a reason to stop.
+The burning ground it leaves is mostly for show. It does about 20 damage a second for four seconds, and people walk out of it.
+
+In test matches between computers, Chariots destroyed about 80 for every 100 spent on them, which is average. They pay off through what the enemy has to leave at home. Stop making them once you have [Tech Works](Tech-Works) and the money for [Bulwarks](Bulwark), and keep the ones you have for hunting artillery.
+
+It can't swim. With this speed you can stay on the flats longer than anyone, but it still has to be out before the deep part fills.
 
 ![Sun Chariot in battle](images/battle-sun-chariot.webp)
-
-## How to use it
-
-- Drive past the enemy, not at him.
-- Draw a line of fire across the road, and he has to go around.
-- Hunt trucks and soldiers.
-- Stay away from turrets.
-
-## What beats it and what it beats
-
-Soldiers and vehicles. A [Sentinel Turret](Sentinel-Turret) needs four hits, a [Halberd](Halberd) six.
-
-## At low and at high water
-
-At low water the whole seabed is its race track. It cannot swim, but it is always the last one out.
-
-## Good together with
-
-- [Sand Conjurer](Sand-Conjurer): out of the storm, and back into it.
-- [Pharos](Pharos) at home.
-- [Bulwark](Bulwark), for what does not burn.
 
 ## Numbers
 

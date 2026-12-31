@@ -21,13 +21,13 @@ You start with a main building, a turret, three vehicles and 6,000 in the bank. 
 5. [Radar Uplink](Radar-Uplink) ([Tech Works](Tech-Works)). You can't build proper tanks without it.
 6. More vents, as many as you can hold. If there's gold near you, a [Gold Refinery](Gold-Refinery) ([Gold Smelter](Gold-Smelter)) beside it comes with a truck that does the collecting.
 
-It's fine to be short of money while you do this. 1,100 for a tank every 16 s is more than two vents can pay for, so extra vents come before extra factories.
+One factory building tanks without a break spends as much as five or six vents bring in, so take more vents before you add a second factory.
 
 ## Getting ready to fight
 
 Put a couple of turrets on the side the enemy will come from ([Sentinel Turret](Sentinel-Turret) or [Pillbox](Pillbox)) and one [Skyguard Battery](Skyguard-Battery) or [Flak Tower](Flak-Tower) for aircraft. Everything else goes into [Halberds](Halberd) or [Bulwarks](Bulwark), with a few rifle squads to walk beside them.
 
-The clock at the top of the screen shows what the sea is doing. In a usual match the low ground is dry from about minute 6 to minute 11, and then not again until minute 22. Hold **V** to see which ground will flood. You probably won't be ready to attack in the first low water. That's all right against Easy. Hold your base, take vents, and go in the second one with everything you've got.
+The clock at the top of the screen shows what the sea is doing. In a usual match the low ground is dry from about minute 6 to minute 11, and then not again until minute 22. Hold **V** to see which ground will flood. You probably won't be ready to attack in the first low water. Against Easy you can hold your base, take vents, and go in the second one with everything you've got.
 
 ## Your first attack
 

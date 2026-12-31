@@ -13,25 +13,15 @@
 <tr><td><b>Needs</b></td><td><a href="Heat-Plant">Heat Plant</a></td></tr>
 </table>
 
-Left, right, and out of the door.
+A Drill Hall can turn out a squad of [Conscripts](Conscripts) every 6 s for 150 each, faster than any other building makes anything that fights. That makes it the best way to spend a small income, and a second hall is cheap if you want to flood the map with soldiers.
+
+It also opens the [Flak Tower](Flak-Tower) and the [Fire Gate](Fire-Gate). Build one before the first enemy aircraft arrive, even if you're saving for a [Foundry](Foundry).
+
+[Volt Troopers](Volt-Trooper) and [Stokers](Stoker) are available from the start. The [Mesmer](Mesmer), the [Codebreaker](Codebreaker) and [Rusalka](Rusalka) have to wait for a [Tech Works](Tech-Works).
 
 <br clear="right">
 
 ![Drill Hall up close](images/near-drill-hall.webp)
-
-## What it is
-
-A hall with a gold gear over the entrance and two loudspeakers on the roof. It trains the soldiers of the Soviet Union and heals those who stand near it.
-
-## How to use it
-
-- Early. [Conscripts](Conscripts) are the cheapest guards of a vent.
-- The [Flak Tower](Flak-Tower) and the [Fire Gate](Fire-Gate) need it.
-- Two halls make an army of soldiers in two minutes.
-
-## What beats it and what it beats
-
-Tanks, bombers, artillery.
 
 ## Numbers
 

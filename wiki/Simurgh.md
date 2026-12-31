@@ -13,39 +13,25 @@
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-The great bird of the old stories, with five young ones.
+The Simurgh is a huge mechanical bird that carries five small ones. They dive at anything within 85 m of her, come back, load and go again. A lost Fledgling is replaced for free after eleven seconds, so what you're protecting is the mother, who costs 3,900.
+
+She hangs back on her own and lets the young ones do the work. Station her behind your army and move her forward as it advances. Rifles can't reach that high, and neither can the laser of a [Lightkeeper](Lightkeeper).
 
 <br clear="right">
 
 ![Simurgh up close](images/near-simurgh.webp)
 
-## What it is
+## What brings her down
 
-Gold and green feathers, each of them made of steel, a long neck, and a nest on the back with five places. The Fledglings fly out by themselves, attack and come home. When some fall, new ones hatch.
+[Kestrels](Kestrel) are the main danger. She flies at 9.5 m/s and has only small guns for defence, so keep two [Comets](Comet) close by. She doesn't take up a place at the [Airship Mast](Airship-Mast), which leaves both free for them.
 
-It has no crew. That helps against a [Mesmer](Mesmer) and not against a jammer.
+A [Skyguard Battery](Skyguard-Battery) reaches further than her young fly. Over a base with two or three of those you'll lose the bird and hardly scratch anything. Drone Trucks or artillery have to go first.
+
+Jamming is nasty as well. There's no crew on board, so near a [Hush](Hush) or [Static](Static) the Fledglings fall out of the sky, and she'll go the same way if you leave her there.
+
+In matches between computers she destroyed about 125 for every 100 spent, the best of anything only Iran can build.
 
 ![Simurgh in battle](images/battle-simurgh.webp)
-
-## How to use it
-
-- Hold it behind the front. The young ones fly 85 m.
-- Send [Hornets](Hornets) with it. Nobody can shoot at everything.
-- Look for jammers first. A [Hush](Hush) is the end of the story.
-
-## What beats it and what it beats
-
-Soldiers, vehicles, buildings. Fighters, jammers and a crowd with rifles beat it.
-
-## At low and at high water
-
-It can wait over the sea. Rifles do not reach out there.
-
-## Good together with
-
-- [Drone Truck](Drone-Truck) and [Falconer](Falconer).
-- [Comet](Comet) against fighters.
-- [Mirror Tank](Mirror-Tank), for the lasers that shoot at the young ones.
 
 ## Numbers
 

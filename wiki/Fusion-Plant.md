@@ -12,28 +12,15 @@
 <tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
 </table>
 
-Two blue domes that hum. Without them nothing else does.
+You'll build more of these than of anything else in a NATO base. One gives 50 power, enough for a [War Hangar](War-Hangar), a [Radar Uplink](Radar-Uplink) and three extractors.
+
+NATO feels a shortage more than the Soviet Union does, since every one of its shared turrets goes dark. If you're already short, order a plant anyway: it jumps to the front of the queue. It's also the smaller of the two unions' plants, so it fits into gaps where a [Heat Plant](Heat-Plant) wouldn't.
+
+Watch for spies. One who gets to the door of a single plant puts out all your power for 30 seconds.
 
 <br clear="right">
 
 ![Fusion Plant up close](images/near-fusion-plant.webp)
-
-## What it is
-
-The Fusion Plant makes the power of a NATO base. Every building takes some, and when there is too little, everything works at half speed and the turrets stop.
-
-It is the first building of every match, and mostly the second and the fifth as well.
-
-## How to use it
-
-- Look at the power before you build something large, not afterwards.
-- Do not put all plants in one corner. One raid would switch off the whole base.
-- Keep one more than you need. Someone will break one.
-- Behind houses, away from the edge.
-
-## What beats it and what it beats
-
-Fast vehicles, bombers and artillery look for it first, and they are right. [Hackers](Hacker) and spies of the other side come for it, too.
 
 ## Numbers
 

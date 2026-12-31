@@ -14,40 +14,29 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-Two guns, thick armour, no hurry. The main tank of the Soviet Union.
+The Bulwark is what a Soviet army is built around. No NATO tank has as much health, and its two guns are good against everything that drives or sails. It is slow, though, so you have to decide early where you want it.
+
+You need [Tech Works](Tech-Works) before the [Foundry](Foundry) will make one.
 
 <br clear="right">
 
 ![Bulwark up close](images/near-bulwark.webp)
 
-## What it is
+## Getting close
 
-A wide hull, a round turret with a star, two guns beside each other and a red barrel behind. It is heavier than the [Halberd](Halberd) and has more strength, 1,850 against 1,200.
+Its guns reach 52 m, a little less than a [Halberd](Halberd) and a lot less than a Halberd that has locked itself down. Ram Speed is the answer to that. For four seconds the tank is much faster and takes 30% less damage, which is enough to cross nearly 40 metres. Left alone the crew uses it when they see fit, but it's worth saving for the stretch where you're being shot at and can't shoot back.
 
-It is slow. People who build it say that it was never meant to run away.
+Come with a group and spread it out before you arrive. A [Longhorn](Longhorn) can put one shot through every tank that stands in a line.
 
 ![Bulwark in battle](images/battle-bulwark.webp)
 
-## How to use it
+## Soldiers
 
-- Come with many, on one road, and do not stop on the way.
-- Get close. Its guns reach 52 m, a little less than those of NATO.
-- The ability makes it faster and tougher for four seconds. Use it to close the last part of the way, or to drive over a line of soldiers.
-- Leave early. A slow tank needs a long time to come home before the water.
+The guns hardly hurt people. The tracks do: a squad under a moving Bulwark is gone in less than a second, unless it's something like a [Volt Trooper](Volt-Trooper) that can't be run over. Rocket squads in a house or a wood are the real problem, since you can't drive in there after them. Bring [Conscripts](Conscripts) or a [Furnace](Furnace) to clear those out.
 
-## What beats it and what it beats
+Attack drones are the other cheap way to lose one. A [Static](Static) in the middle of the column brings those down.
 
-Tanks, vehicles, ships. Soldiers with missiles beat it for little money, and so do drones that fall from above. A [Longhorn](Longhorn) shoots through three of them at once.
-
-## At low and at high water
-
-Low water is short for it. Look at the clock: if the way back is longer than the time, stay on high ground.
-
-## Good together with
-
-- [Conscripts](Conscripts) around it.
-- [Flak Tower](Flak-Tower) at home and [Static](Static) on the way, against drones.
-- [Sappers](Sappers) behind it.
+If you fight with Bulwarks for a whole match, buy Blast Plates. The first four hard hits on each tank then do 65% less, and the plates come back after a pause. See [Upgrades](Upgrades).
 
 ## Numbers
 

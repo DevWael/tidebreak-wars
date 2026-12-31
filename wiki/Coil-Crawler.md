@@ -14,39 +14,23 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-A tank with a storm on top.
+This is the tank for a crowd. The lightning hits one enemy, jumps to a second and then a third if they're close together, and hardly ever misses. Against a single tank a [Bulwark](Bulwark) for the same 1,250 is the better buy, with stronger guns and more health. Against three in a bunch the Coil Crawler does nearly twice the damage of a Bulwark.
 
 <br clear="right">
 
 ![Coil Crawler up close](images/near-coil-crawler.webp)
 
-## What it is
+## Reach
 
-Gold rings, one on the other, a blue ball above and another in front. The hull is that of a heavy tank. The gun was taken out, and nobody misses it.
+It has to come within 46 m, and nearly every tank shoots further than that. Drive Bulwarks in front so that they take the first shots, and bring the Crawlers up once both sides are tangled. Narrow places suit it very well: a ramp, a bridge or a street in a town, where the enemy can't spread out and can't keep away either.
 
-The lightning hits one enemy and jumps on to two more beside it. It never misses and needs no shells.
+Lightning also goes straight through a [Shield Dome](Shield-Dome) and can't be shot down like a missile. If your rockets are getting nowhere because of a dome or a [Lightkeeper](Lightkeeper), a few of these will do better.
 
 ![Coil Crawler in battle](images/battle-coil-crawler.webp)
 
-## How to use it
+## What stops it
 
-- Drive into the middle of a group. More enemies are more targets.
-- Walk with [Bulwarks](Bulwark), so somebody else shoots at what is far.
-- It reaches only 46 m. Do not let it stand in the open.
-
-## What beats it and what it beats
-
-Groups of soldiers and of vehicles. Everything that reaches further beats it: artillery, snipers, tanks at a distance. A [Mirror Tank](Mirror-Tank) throws the lightning back.
-
-## At low and at high water
-
-Low water, and home in time. Nobody wants to be near it when it gets wet.
-
-## Good together with
-
-- [Volt Trooper](Volt-Trooper).
-- [Storm Coil](Storm-Coil) behind it.
-- [Magnet Crane](Magnet-Crane), which brings the target.
+Artillery and [snipers](Longshot) pick at it from far outside its reach. Against Iran, look before you fire: the [Mirror Tank](Mirror-Tank) throws three quarters of a bolt back at you. Leave that one to the Bulwarks and shoot at its neighbours.
 
 ## Numbers
 

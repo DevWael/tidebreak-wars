@@ -1,15 +1,5 @@
-A rock of salt that glows. Near it everything is slow.
+This glowing block of rock salt has no gun, but every enemy on the ground within {crystal-spire.aura} m moves at little more than half speed. Put it a few steps in front of a [[Sentinel Turret]], so that whatever comes for the turret has to stop in the salt.
 
-## What it is
+It also sends {crystal-spire.returns}% of the damage it takes back to anyone shooting from within {crystal-spire.returns_m} m. That includes every ordinary Soviet tank. A [[Thunderhead]] or a [[Groundswell]] fires from much further off and doesn't care.
 
-It has no gun. Enemies within {crystal-spire.aura} m drive and walk slowly, and whoever shoots at it from near gets a third of it back.
-
-## How to use it
-
-- In front of turrets. They have twice the time.
-- At a ramp.
-- It costs {crystal-spire.cost}, so one at each door is not too much.
-
-## What beats it and what it beats
-
-Nothing by itself, everything together with a gun. Artillery and ships shoot from outside.
+It needs no power and mends itself slowly, and two next to each other don't slow anyone down twice.

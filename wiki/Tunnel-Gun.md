@@ -13,27 +13,17 @@
 <tr><td><b>Needs</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
 </table>
 
-A gun in a hill. The door leads to another hill.
+A gun dug into its own little hill. It has more health than a [Pillbox](Pillbox), shoots slightly further, costs 1,000 and doesn't need power either. One is a sound turret for North Korea even if you never use the tunnel.
+
+Build a second and soldiers ordered to one walk out of the other at once, however far apart they are. Like any turret, though, it has to stand near a main building. The tunnel therefore pays off when you've unfolded a [Crawling Bastion](Crawling-Bastion) somewhere else and want one garrison for both bases.
+
+Engineers can capture a badly damaged one. They get the gun but no way into your base, because the tunnel only joins buildings of the same owner.
 
 <br clear="right">
 
 ![Tunnel Gun up close](images/near-tunnel-gun.webp)
 
-## What it is
-
-Grass on the roof, a round steel door, a gun above it. Build two of them, and your soldiers walk into one and come out of the other.
-
 ![Tunnel Gun in battle](images/battle-tunnel-gun.webp)
-
-## How to use it
-
-- One in the base, one at the vent far away.
-- Bring soldiers to the place that needs them, in seconds.
-- It has a lot of strength, so put it in front.
-
-## What beats it and what it beats
-
-Tanks, vehicles, ships. Engineers who take one of them have a door into your base. Artillery breaks it.
 
 ## Numbers
 

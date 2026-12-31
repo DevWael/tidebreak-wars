@@ -13,44 +13,31 @@
 <tr><td><b>Made in</b></td><td><a href="Deep-Cradle">Deep Cradle</a></td></tr>
 </table>
 
-A lighthouse that went for a walk. There is only one.
+NATO's giant is a lighthouse sixty metres tall that walks. It takes a [Deep Cradle](Deep-Cradle) for 2,000 and then 7,000 for the Longlight itself, you only ever get one, and everybody on the map hears you start. In test matches between computers on Wadden Sea, whoever had one won a bit more than half the time, so it's a strong unit and no guarantee.
 
 <br clear="right">
 
 ![Longlight up close](images/near-longlight.webp)
 
-## What it is
+## The shield
 
-Sixty metres of white tower on four legs. Below are windows, a ring, a nest of drones, and on top the lamp. NATO built lighthouses where the sea was dangerous. Then the sea began to move further, and so did the lighthouse.
+It wakes with a full shield worth 9,500 health's little brother: 3,200 points on top of its own. In deep water the shield refills once nobody has hit it for five seconds. On dry ground it fades away completely within 30 seconds, whether anyone shoots or not.
 
-Its ray burns everything on one line, up to 105 m away. Its drones strike further out. It is born in a [Deep Cradle](Deep-Cradle), costs 7,000, and everybody hears when it takes its first step.
+That decides where you build the cradle and how you fight. Put the cradle close to deep water. Walk through the sea, shell what you can reach from there, and step back into it when the shield is gone. At high water the low ground counts as sea too.
 
 ![Longlight in battle](images/battle-longlight.webp)
 
-## Its special ability
+## Fighting with it
 
-The Great Light turns the lamp up. For eight seconds all enemies nearby shoot at nothing. Use it when many units have come close, because that is the one thing it does not like.
+The ray burns everything along a line of 105 m, so it does best against tanks or ships coming straight at you. The drones on its back pick their own targets up to 95 m away. Turrets such as the [Pillbox](Pillbox) never get to fire if you keep your distance, and neither does the Soviet [Domna](Domna), whose slag flies 74 m.
 
-## How to use it
+Crowds are harder. A ray every three seconds can't deal with twenty squads of soldiers, so keep [Riflemen](Riflemen) and a [Strider](Strider) or two around its feet. Its own steps don't hurt them.
 
-- Walk where nothing else can walk: through the sea, along the coast.
-- Shoot at tanks and ships from far. Let nobody come under it.
-- Keep your army around its feet.
-- Go back into the sea when the shield is gone. Only there it comes back.
+Great Light is for when the crowd gets there anyway. For eight seconds no enemy within 110 m can aim, turrets included, and you see all of them. Use the time to kill the ones that matter or to walk away.
 
-## What beats it and what it beats
+## What falls off
 
-Tanks, ships, whole rows of them. Many small units at once are too many for one ray. Its parts can be shot off one by one: the lamp, the ring, the nest, a leg.
-
-## At low and at high water
-
-It walks everywhere. The sea is its home, and high water brings its shield everywhere.
-
-## Good together with
-
-- [Lamplighter](Lamplighter) and [Coxswain](Coxswain) around it.
-- [Riflemen](Riflemen) and [Strider](Strider) against the small ones.
-- [Shield Dome](Shield-Dome) over the [Deep Cradle](Deep-Cradle), before it is born.
+Different units shoot at different parts. Soldiers and ships go for a leg, and with one gone it limps at about half speed. Long guns aim at the lamp, aircraft at the drones, and tanks at the ring that makes the shield. Pull it back before the ring breaks, because no shield comes back without it.
 
 ## Numbers
 

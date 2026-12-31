@@ -13,39 +13,23 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-A stage magician. Three of your tanks are not there.
+Somewhere behind your tanks stands a man in a top hat, and three of the tanks aren't real. That's the whole unit. Curtain Up copies the most expensive units within 32 m of him for 25 seconds. The copies drive and appear to fire, but do no damage, and each one bursts at the first hit.
+
+What you gain is the shots that go into them. A heavy shell that hits a copy of your [Longhorn](Longhorn) is a shell the real one didn't take, and slow, powerful guns such as the [Siege Mortar](Siege-Mortar) waste the most.
 
 <br clear="right">
 
 ![Illusionist up close](images/near-illusionist.webp)
 
-## What it is
+## Getting it right
 
-Top hat, dark glasses, a long cane with a lamp on top. For twenty years he filled theatres. Then the theatres were under water twice a day, and the army asked.
+Start it just before the armies meet. The copies follow the orders of the units they were made from, so they'll be in the thick of it without your help. If there's only one good unit near him you get three copies of that one, which works well for a single dear tank.
 
-He makes three copies of the best units near him. The copies drive, turn and seem to shoot, but they hurt nobody. The enemy aims at them all the same. A copy is gone with the first hit.
+He can copy most fighting vehicles, soldiers and surface ships. Aircraft, submarines and anything whose job is to help others, like a [Lightkeeper](Lightkeeper), don't count, and neither do your allies' units.
+
+It takes 45 seconds before he can do it again. Weapons that hit several targets at once clear the copies away in no time, and a scout drone on a sweep sees through all of them. He has 170 health himself and no weapon, so keep him at the back.
 
 ![Illusionist in battle](images/battle-illusionist.webp)
-
-## How to use it
-
-- Stand him beside your largest unit just before a fight.
-- Send the army one way and let the copies be seen there.
-- Every shot at a copy is a shot that did not hit you. That is all he does, and it is a lot.
-- Keep him behind. He is the only one who is real and wears a hat.
-
-## What beats it and what it beats
-
-Everybody beats him when they find him. A drone on a full sweep sees through every copy, and weapons that hit many at once clear the stage.
-
-## At low and at high water
-
-He swims, holding the hat.
-
-## Good together with
-
-- [Longhorn](Longhorn), [Panther](Panther) or [Sky Carrier](Sky-Carrier): the better the original, the better the copy.
-- [Hacker](Hacker), while everybody looks the other way.
 
 ## Numbers
 
