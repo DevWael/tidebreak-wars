@@ -39,7 +39,7 @@ internal static class Bombs
 
         Row Play(string map, ulong seed)
         {
-            MatchSetup plain = MatchSetup.Teams(seed, map, teams, level);
+            MatchSetup plain = UsualSeats.InTurn(MatchSetup.Teams(seed, map, teams, level), seed / 4); // the start places of the game
             Country[] nato = [.. Country.All.Where(c => c.Union == Union.Nato)], soviet = [.. Country.All.Where(c => c.Union == Union.Soviet)];
             var match = new Match(UsualMatch.Of(plain) with { Players = [.. plain.Players.Select((p, at) => (at + (int)(seed % 2)) % 2 == 0 ? Of(p, nato, at) : Of(p, soviet, at))] });
             PlayerSetup Of(PlayerSetup p, Country[] own, int at) { Country one = own[(int)((seed / 2 + (ulong)at) % (ulong)own.Length)]; return p with { Country = one.Id, Bonus = one.Bonus }; }
