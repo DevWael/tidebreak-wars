@@ -66,7 +66,12 @@ public sealed partial class World
         }
         bool calm = Map.NeverCloses(Mover.Ship, goal), careful = again || !IsNarrowWater(own, region, turned);
         int cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], again, RightThere); // close to where it was sent it may lie in a narrow water
-        if (cell < 0) cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], careful, BerthReach);
+        if (cell < 0)
+        {
+            // Further away only where the water leads there: not to the other side of the land.
+            Sound(own, region, turned);
+            cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], careful, BerthReach, own);
+        }
         if (cell < 0) cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], careful, 2 * BerthReach);
         // In a river all water is narrow. Then it lies where it was sent, and not far away for the sake of the others.
         if (careful && (cell < 0 || Apart(cell) > Detour) && NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], false, BerthReach) is >= 0 and var close && (cell < 0 || Apart(cell) - Apart(close) > Detour)) cell = close;
@@ -79,7 +84,7 @@ public sealed partial class World
     }
 
     /// <summary>Goes along each row from the middle outwards, until the first free berth on either side.</summary>
-    private int NearestBerth(int i, long gx, long gy, int way, int region, bool turned, bool calm, int floor, bool careful, int within)
+    private int NearestBerth(int i, long gx, long gy, int way, int region, bool turned, bool calm, int floor, bool careful, int within, int from = -1)
     {
         (int ax, int ay) = _ways[way];
         // The rows are counted from the middle of the map, which is the same place for both sides.
@@ -99,7 +104,7 @@ public sealed partial class World
                     int x = (int)(gx + (a * ax - b * ay) / 1000), y = (int)(gy + (a * ay + b * ax) / 1000);
                     if (x < 0 || y < 0 || x >= Map.Width * Map.CellSize || y >= Map.Height * Map.CellSize) break;
                     int cell = Map.CellAt(x, y);
-                    if (!IsFreeBerth(i, Map.CentreX(cell), Map.CentreY(cell), ax, ay, WaterAhead, WaterAbeam) || !IsWaterFor(i, cell, ax, ay, region, turned, calm, floor) || careful && Closes(i, cell, ax, ay, region, turned)) continue;
+                    if (from >= 0 && !IsNearByWater(from, cell) || !IsFreeBerth(i, Map.CentreX(cell), Map.CentreY(cell), ax, ay, WaterAhead, WaterAbeam) || !IsWaterFor(i, cell, ax, ay, region, turned, calm, floor) || careful && Closes(i, cell, ax, ay, region, turned)) continue;
                     (least, best) = (far, cell);
                     break;
                 }
@@ -127,6 +132,39 @@ public sealed partial class World
             if (Math.Abs(dx * ax + dy * ay) / 1000 < reach + (same * one.Long + cross * one.Broad) / 1000 && Math.Abs(dy * ax - dx * ay) / 1000 < broad + (cross * one.Long + same * one.Broad) / 1000) return false;
         }
         return true;
+    }
+
+    private const int SoundReach = 60;                    // of two cells each: so far around the goal it knows how long the way is
+    private readonly List<int> _soundings = [];      // for each place around the goal the steps that a ship needs to it
+    private readonly Queue<int> _toSound = [];
+
+    /// <summary>How far it is by water from a cell to all places around it.</summary>
+    private void Sound(int own, int region, bool turned)
+    {
+        const int Side = 2 * SoundReach + 1;
+        System.Runtime.InteropServices.CollectionsMarshal.SetCount(_soundings, Side * Side);
+        Span<int> steps = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_soundings);
+        steps.Fill(-1);
+        steps[SoundReach * Side + SoundReach] = 0;
+        _toSound.Clear();
+        _toSound.Enqueue(SoundReach * Side + SoundReach);
+        int left = own % Map.Width - 2 * SoundReach, top = own / Map.Width - 2 * SoundReach;
+        while (_toSound.TryDequeue(out int place))
+            for (int n = 0; n < 9; n++)
+            {
+                int x = place % Side + n % 3 - 1, y = place / Side + n / 3 - 1;
+                if ((uint)x >= Side || (uint)y >= Side || steps[y * Side + x] >= 0) continue;
+                int cx = left + 2 * x, cy = top + 2 * y;
+                if ((uint)cx >= (uint)Map.Width || (uint)cy >= (uint)Map.Height || OwnCell(cy * Map.Width + cx, turned) is var at && (!Map.Has(at) || Map.Region(Mover.Ship, at) != region)) continue;
+                steps[y * Side + x] = steps[place] + 1;
+                _toSound.Enqueue(y * Side + x);
+            }
+    }
+
+    private bool IsNearByWater(int own, int cell)
+    {
+        int dx = cell % Map.Width - own % Map.Width, dy = cell / Map.Width - own / Map.Width, x = dx / 2 + SoundReach, y = dy / 2 + SoundReach;
+        return (uint)x <= 2 * SoundReach && (uint)y <= 2 * SoundReach && _soundings[y * (2 * SoundReach + 1) + x] is >= 0 and var steps && steps <= Math.Max(Math.Abs(dx), Math.Abs(dy)) * 4 / 5 + 5; // straight on it is half of that
     }
 
     /// <summary>Whether there is water for it from the bow to the stern, and at both sides, that does not fall dry earlier than where it was sent.</summary>
