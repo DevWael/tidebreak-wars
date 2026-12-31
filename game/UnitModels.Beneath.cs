@@ -34,7 +34,7 @@ public partial class UnitModels
             Vector3 seen = at + (_eye - at) * (over / high) - place;
             if (seen.X * seen.X + seen.Z * seen.Z > (reach + model.Long * 0.5f) * (reach + model.Long * 0.5f)) continue;
             Throng group = _beneath[m] ??= Shining(m);
-            group.Put(where, colour, pose with { G = 100 }); // the dark edge around it
+            group.Put(where, colour, pose with { G = 100 }); // the bright edge around it
             group.Put(where, colour, pose with { G = 0 });
             return;
         }
