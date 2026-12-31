@@ -1,0 +1,74 @@
+{
+ "stork": {
+  "near": 6,
+  "above": 6,
+  "idle": 2,
+  "move": 6,
+  "world": 5,
+  "shot": null,
+  "card": 7,
+  "worst": "Nothing visibly changes when idle; even the rotor seems to stand still.",
+  "change": "Turn the rotor, blink the eye and swing the bundle when idle.",
+  "broken": "does nothing / 4 s later: rotor blades stand sharp and still while it hovers; on sand and on snow: wreck debris lies under it"
+ },
+ "drawbridge": {
+  "near": 7,
+  "above": 7,
+  "idle": 3,
+  "move": 3,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "It drives with almost no bow wave, wake or lean; feels weightless.",
+  "change": "Add a big bow wave, side spray and a long white wake.",
+  "broken": "starts / curve: only tiny square foam puffs in front of the bow; front, 15 m: hull meets the water with no foam line, bow seems to hang above it"
+ },
+ "haversack": {
+  "near": 7,
+  "above": 7,
+  "idle": 4,
+  "move": 5,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "Hovers low but throws up no dust, sand or snow at all.",
+  "change": "Blow dust, sand and snow outward under both rotors when low.",
+  "broken": "on snow: no clear shade under it; everywhere: rotor blades stay razor sharp in flight, as if standing still"
+ },
+ "winter-tower": {
+  "near": 4,
+  "above": 6,
+  "idle": 1,
+  "move": 3,
+  "world": 4,
+  "shot": 6,
+  "card": 8,
+  "worst": "The ice is flat blue plastic cones with no glint, frost or depth.",
+  "change": "Make the ice clear and shiny, with frost, snow caps and cold mist.",
+  "broken": "at night, from 205 m: light beam goes to the right while the mouth faces down; is put up: finished tower hangs in the air; front and behind, 15 m: dark camouflage patches lie on the ice"
+ },
+ "ninelink-part": {
+  "near": 6,
+  "above": 5,
+  "idle": 3,
+  "move": 4,
+  "world": 5,
+  "shot": 7,
+  "card": 8,
+  "worst": "The hull sits on the water like a toy, with no foam or wake.",
+  "change": "Sink the hull deeper and add foam, bow wave and wake.",
+  "broken": "front, 15 m / on snow: hull bottom edge is seen whole, it seems to float above the water; curve: a thin white line runs up the bow; shot, 0.05 s: flash hangs well ahead of the gun mouths"
+ },
+ "lens-tower": {
+  "near": 4,
+  "above": 6,
+  "idle": 3,
+  "move": 3,
+  "world": 2,
+  "shot": 6,
+  "card": 8,
+  "worst": "A smooth plain toy pillar, and the great lamp is dark at night.",
+  "change": "Make the lens glow and throw a turning beam across the ground at night.",
+  "broken": "at night: lens gives no light at all; is put up: finished tower hangs in the air; on sand / on snow: base stands on bare ground with no dirt, sand or snow on it"
+ }
+}

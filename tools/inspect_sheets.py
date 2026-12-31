@@ -14,8 +14,8 @@ options = dict((a[2:].split('=', 1) + [''])[:2] for a in sys.argv[2:] if a.start
 jobs, only = int(options.get('jobs', 2)), options.get('only', 'grass,sand,snow').split(',')
 units = {u['id']: u for u in csv.DictReader(open(root / 'data/game/units.csv'))}
 if missing := [w for w in wanted if w not in units]: sys.exit('unknown: ' + ' '.join(missing))
-# The parts of the walking island only stand on the island: docs/walking-island.md.
-ids = wanted or [i for i, u in units.items() if u['role'] != 'isle']
+# The parts of the walking island only stand on the island (docs/walking-island.md), and the grounded aircraft are bodies for the rules that nobody sees.
+ids = wanted or [i for i, u in units.items() if u['role'] != 'isle' and not i.endswith('-grounded')]
 pictures = folder / 'pictures'
 pictures.mkdir(parents=True, exist_ok=True)
 
@@ -83,7 +83,7 @@ def sheet(name):
         elif file.exists():
             picture = Image.open(file).convert('RGB')
             if key.endswith('high'): # one point is one point, and what is tall reaches up from the middle
-                up = high // 2 - (130 if unit['role'] == 'giant' else 60 if still or unit['mover'] == 'air' else 0)
+                up = high // 2 - (130 if unit['role'] == 'giant' else 60 if still else 0)
                 picture = picture.crop((wide // 2, up, wide // 2 + wide, up + high))
             page.paste(picture if picture.size == size else picture.resize(size, Image.LANCZOS), (x, y))
         if not file.exists(): lacks.append(key)
