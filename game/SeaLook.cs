@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: pictures of the sea, always the same places at the same moments, so that two versions can be laid side by side.
-/// --sea-look=FOLDER --map=NAME --at="SECOND,X,Z,ZOOM,NAME[,TURN[,storm]];..." in order of time, --night or --dusk, and --ships="TYPE,X,Z,TO X,TO Z;..." lets ships go
+/// --sea-look=FOLDER --map=NAME --at="SECOND,X,Z,ZOOM,NAME[,TURN[,storm|held]];..." in order of time, --night or --dusk, and --ships="TYPE,X,Z,TO X,TO Z;..." lets ships go
 /// 18 seconds before the first picture. Nobody plays. See tools/sea.sh.
 /// </summary>
 public sealed partial class SeaLook(Main main, string folder) : Node
@@ -49,6 +49,8 @@ public sealed partial class SeaLook(Main main, string folder) : Node
                 battle.Match.Give(new Command(0, OrderKind.Move, Cell(3), -1, [world.IdOf(unit)]));
                 sailed = true;
             }
+            if (view.Contains("held")) typeof(World).GetMethod("HoldSea", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)! // no text
+                .Invoke(world, [Boon.Of(BoonKind.Hold).Lasts]);
             while (battle.TickNow < tick - 0.01)
             {
                 await Frame();
