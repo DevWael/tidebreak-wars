@@ -299,6 +299,7 @@ A unit that is lost counts for 300 points here, and a hull inside another one fo
 - **Whoever is pushed off his berth** drifts back without turning round. If somebody lies there, he takes the next free one.
 - **Transports** that go near a shore get no berth: they are sent there to land or fetch somebody.
 - **Rows in the yard** (`World.Yards.cs`). What comes out of a factory stands in rows of one kind, eight in a row, with a lane of 7 m straight out of the door. With a gathering point the rows begin there. Soldiers and aircraft do as before.
+- **Out of the front.** On the maps with left and right exchanged (Nile Delta, Bay of the Mount) the new units of the second player left the factory through the back. They now leave by the front, as those of the first player do.
 - **When the sea comes** a unit looks for a free level place, as before. If there is none, it takes any dry place with some room, on a slope too, and in the end a tighter one. Before, it found nothing, stood still and drowned a few metres from dry ground.
 
 ## The drills

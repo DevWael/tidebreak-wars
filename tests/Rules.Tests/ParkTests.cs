@@ -88,6 +88,33 @@ public class ParkTests(ITestOutputHelper output)
         Assert.Contains(units[0].Take(24), i => world.GoalOf(i) % map.Width > 84); // some wait outside
     }
 
+    /// <summary>On a map with left and right exchanged the second player looks at his base from the same side as the first. His vehicles once left the factory through the back.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void New_vehicles_leave_by_the_front_on_both_sides(bool facing)
+    {
+        Map map = Mirrored(facing);
+        var match = new Match(Today.Bases(1) with { Map = map.Title });
+        World world = match.World;
+        int[] unit = [-1, -1], factory = [-1, -1];
+        for (int side = 0; side < 2; side++)
+        {
+            int cell = 30 * map.Width + 60;
+            factory[side] = world.Add(world.Types.Find("war-hangar"), (byte)side, side == 0 ? cell : map.Opposite(cell), quietly: true);
+            match.Players[side].Money = 50_000;
+            match.Give(new Command((byte)side, OrderKind.Build, -1, -1, [world.IdOf(factory[side])], Type: world.Types.Find("skiff-lancer")));
+        }
+        for (int tick = 0; tick < 120 * Tide.TicksPerSecond && unit.Any(u => u < 0); tick++)
+        {
+            match.Step();
+            for (int side = 0; side < 2; side++)
+                if (unit[side] < 0) unit[side] = Enumerable.Range(0, world.Count).FirstOrDefault(i => world.Alive[i] && world.Player[i] == side && world.TypeOf(i).Id == "skiff-lancer" && world.GoalOf(i) >= 0, -1);
+        }
+        Assert.All(unit, u => Assert.True(u >= 0));
+        for (int side = 0; side < 2; side++) Assert.True((world.GoalOf(unit[side]) / map.Width - world.CellOf(factory[side]) / map.Width) * map.South(side) > 0, $"side {side}");
+    }
+
     [Fact]
     public void The_same_yard_fills_the_same_way_every_time()
     {

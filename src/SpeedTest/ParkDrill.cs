@@ -58,7 +58,7 @@ internal static class ParkDrill
         void Send(params int[] who) => world.Give(new Command(0, OrderKind.Move, DrillGround.At(goal.X, goal.Y), -1, [.. who.Select(world.IdOf)]));
         if (name is "yard" or "yard-point" or "dock")
         {
-            string house = name == "dock" ? "naval-yard" : "foundry";
+            string house = name == "dock" ? "naval-yard" : "war-hangar";
             (int X, int Y) at = name == "dock" ? (218, 240) : (45, 24);
             factory = world.Add(world.Types.Find(house), 0, DrillGround.At(at.X, at.Y), quietly: true);
             Run_(2);
