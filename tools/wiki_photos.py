@@ -79,7 +79,7 @@ def size(unit):
 
 
 def sort(unit):
-    return "open" if unit["id"] in GIANTS else "sea" if unit["mover"] == "ship" or unit["armour"] == "hull" else "grass" if unit["mover"] == "fixed" else "flats"
+    return "open" if unit["id"] in GIANTS else "sea" if unit["stands_on"] in ("water", "deep") or unit["mover"] == "ship" or unit["armour"] == "hull" else "grass" if unit["mover"] == "fixed" else "flats"
 
 
 def near(unit, place):
@@ -103,7 +103,7 @@ def near(unit, place):
         turn = -0.75 if unit["mover"] == "foot" else 0.62
         view = f"{0 if unit['mover'] == 'air' else 1},@NUMBER,0,{far:.1f},near-{unit['id']},{turn},{steep},40"
         return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", view, f"near-{unit['id']}:{aim:.1f}"
-    return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", f"{0 if unit['mover'] == 'air' else 1},{x},{z},{far:.1f},near-{unit['id']},{turn},{steep},40", f"near-{unit['id']}:+{aim:.1f}"
+    return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", f"{0 if unit['mover'] == 'air' else 1},{x},{z},{far:.1f},near-{unit['id']},{turn},{steep},40", f"near-{unit['id']}:" + (f"{3 + high * 0.35:.1f}" if sort(unit) == "sea" else f"+{aim:.1f}")
 
 
 def foes(unit):
@@ -135,7 +135,7 @@ def battle(unit, place):
         view = near(unit, place)[1].split(",")
         view[0], view[1], view[3], view[4] = "3", f"{x + long * .3:.0f}", f"{float(view[3]) * 1.12 + 6:.1f}", f"battle-{unit['id']}"
         others = ";".join(f"{foe},{1 - me},{x + gap + n * 5:.0f},{z + 13 - n * 11},1,100,0,190" for n, foe in enumerate(foes(unit)))
-        return f"{unit['id']},{me},{x},{z},1,{100 if unit['weapon'] else 62},0,90;{others}", ",".join(view), f"battle-{unit['id']}:+{high * .35:.1f}"
+        return f"{unit['id']},{me},{x},{z},1,{100 if unit['weapon'] else 62},0,90;{others}", ",".join(view), f"battle-{unit['id']}:" + (f"{3 + high * 0.3:.1f}" if sort(unit) == "sea" else f"+{high * .35:.1f}")
     # Everybody looks to the north-west, so the sun stands behind the camera and the sea behind the enemy.
     face, foot = 200, unit["mover"] == "foot"
     way, others = math.radians(face), []
