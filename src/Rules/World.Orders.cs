@@ -684,6 +684,7 @@ public sealed partial class World
             if (Has(i, Wit.Shelters)) WaitInShelter(team, Type[i], TravelSpeed(i), start, Tick, path);
             if (Has(i, Wit.LeavesFire)) LeaveFire(i, path);
             Shorten(i);
+            FindNeck(i);
         }
     }
 }
