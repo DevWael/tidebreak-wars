@@ -28,6 +28,8 @@ Where the water leaves it, it stands on the ground: it takes half the damage and
 
 <br clear="right">
 
+![Saltkeep from near](images/near-saltkeep.webp)
+
 ## The plan
 
 ![Saltkeep from the side, the front and above](images/plan-saltkeep.webp)

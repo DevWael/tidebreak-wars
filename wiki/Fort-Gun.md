@@ -33,6 +33,8 @@ A fort sees far and repairs everybody of your side near it.
 - Then send soldiers with the tanks around them.
 - Missing guns come back by themselves after a while.
 
+![Fort Gun in battle](images/battle-fort-gun.webp)
+
 ## What beats it and what it beats
 
 Tanks and vehicles are in danger, artillery and bombers are not. The fort itself cannot be destroyed.

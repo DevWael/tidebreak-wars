@@ -23,6 +23,8 @@ Grass on the roof, a round steel door, a gun above it. Build two of them, and yo
 
 <br clear="right">
 
+![Tunnel Gun from near](images/near-tunnel-gun.webp)
+
 ## The plan
 
 ![Tunnel Gun from the side, the front and above](images/plan-tunnel-gun.webp)

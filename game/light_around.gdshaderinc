@@ -4,7 +4,7 @@ global uniform sampler2DArray around_map : filter_linear, repeat_disable; // the
 global uniform vec4 around_back; // the light of the sun now, as flat ground gets it. w: squares from west to east, 0 when there is no such map
 global uniform vec2 around_size; // of the map in m
 
-const float STRONGER = 1.8; // than in truth: from above one would hardly see it
+const float STRONGER = 2.6; // than in truth: from above one would hardly see it
 
 // rgb: light that comes back. a: how much of the sky is there, 1 in the open.
 vec4 light_around(vec2 at) {

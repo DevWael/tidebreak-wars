@@ -25,6 +25,8 @@ A player has only one pit and one Domna.
 
 <br clear="right">
 
+![Casting Pit from near](images/near-casting-pit.webp)
+
 ## The plan
 
 ![Casting Pit from the side, the front and above](images/plan-casting-pit.webp)

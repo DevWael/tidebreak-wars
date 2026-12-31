@@ -26,6 +26,8 @@ Friends near him move and shoot 25% faster, soldiers as well as vehicles. Nobody
 
 <br clear="right">
 
+![Thunder Drummer from near](images/near-thunder-drummer.webp)
+
 ## The plan
 
 ![Thunder Drummer from the side, the front and above](images/plan-thunder-drummer.webp)
@@ -35,6 +37,8 @@ Friends near him move and shoot 25% faster, soldiers as well as vehicles. Nobody
 - Keep him in the middle of the group, not in front.
 - One is enough. Two drummers do not help twice.
 - Move him with the army: the effect ends when he is left behind.
+
+![Thunder Drummer in battle](images/battle-thunder-drummer.webp)
 
 ## What beats it and what it beats
 

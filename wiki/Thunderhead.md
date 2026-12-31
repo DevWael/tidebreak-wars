@@ -30,6 +30,8 @@ Lasts 10 s; ready again after 45 s.
 
 <br clear="right">
 
+![Thunderhead from near](images/near-thunderhead.webp)
+
 ## The plan
 
 ![Thunderhead from the side, the front and above](images/plan-thunderhead.webp)
@@ -40,6 +42,8 @@ Lasts 10 s; ready again after 45 s.
 - Let a [Sparrow Drone](Sparrow-Drone) hang over the target.
 - Shoot at bases, at groups that stand, at soldiers in a line.
 - The ability loads twice as fast. Three trucks with it break a whole corner of a base.
+
+![Thunderhead in battle](images/battle-thunderhead.webp)
 
 ## What beats it and what it beats
 

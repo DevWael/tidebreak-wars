@@ -25,6 +25,8 @@ It lies under a round lid. When something comes near, it rises, shoots once and 
 
 <br clear="right">
 
+![Vanishing Gun from near](images/near-vanishing-gun.webp)
+
 ## The plan
 
 ![Vanishing Gun from the side, the front and above](images/plan-vanishing-gun.webp)

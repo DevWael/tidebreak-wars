@@ -21,6 +21,8 @@ A beam comes down and follows your mouse for sixteen seconds. Where it rests, th
 
 <br clear="right">
 
+![Sunflower Array from near](images/near-sunflower.webp)
+
 ## The plan
 
 ![Sunflower Array from the side, the front and above](images/plan-sunflower.webp)

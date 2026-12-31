@@ -31,6 +31,8 @@ Lasts 6 s; ready again after 40 s.
 
 <br clear="right">
 
+![Iron Zeppelin from near](images/near-zeppelin.webp)
+
 ## The plan
 
 ![Iron Zeppelin from the side, the front and above](images/plan-zeppelin.webp)
@@ -41,6 +43,8 @@ Lasts 6 s; ready again after 40 s.
 - Come from the side with the fewest turrets.
 - The ability doubles its speed for six seconds. Keep it for the last part.
 - Repair it at the [Airship Mast](Airship-Mast) and come again.
+
+![Iron Zeppelin in battle](images/battle-zeppelin.webp)
 
 ## What beats it and what it beats
 

@@ -31,6 +31,8 @@ Lasts 7 s; ready again after 30 s.
 
 <br clear="right">
 
+![Grenadiers from near](images/near-grenadiers.webp)
+
 ## The plan
 
 ![Grenadiers from the side, the front and above](images/plan-grenadiers.webp)
@@ -41,6 +43,8 @@ Lasts 7 s; ready again after 30 s.
 - Let them wait behind a corner, in a wood or in a house, and shoot from near.
 - Send them at a tank that is busy with another tank.
 - Use the ability when the enemy has stopped to fight.
+
+![Grenadiers in battle](images/battle-grenadiers.webp)
 
 ## What beats it and what it beats
 

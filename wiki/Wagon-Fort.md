@@ -26,6 +26,8 @@ Wagons near each other protect each other: each one takes 14% off a direct shot,
 
 <br clear="right">
 
+![Wagon Fort from near](images/near-wagon-fort.webp)
+
 ## The plan
 
 ![Wagon Fort from the side, the front and above](images/plan-wagon-fort.webp)
@@ -36,6 +38,8 @@ Wagons near each other protect each other: each one takes 14% off a direct shot,
 - Drive to a vent, stand close together, stay.
 - Put soldiers with missiles between them.
 - Move all at once. A wagon on the road is only a wagon.
+
+![Wagon Fort in battle](images/battle-wagon-fort.webp)
 
 ## What beats it and what it beats
 

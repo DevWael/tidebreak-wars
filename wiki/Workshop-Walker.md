@@ -33,6 +33,8 @@ Ready again after 40 s; works 8 m around.
 
 <br clear="right">
 
+![Workshop Walker from near](images/near-workshop-walker.webp)
+
 ## The plan
 
 ![Workshop Walker from the side, the front and above](images/plan-workshop-walker.webp)
@@ -43,6 +45,8 @@ Ready again after 40 s; works 8 m around.
 - Put the turret up before the fight, not after it.
 - One for five tanks is enough.
 - Take it away first when you go home. It is slower than you think.
+
+![Workshop Walker in battle](images/battle-workshop-walker.webp)
 
 ## What beats it and what it beats
 

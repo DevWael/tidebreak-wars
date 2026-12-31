@@ -22,6 +22,8 @@ A blue horse of iron nods, a flame burns, money comes: 420 a minute for the firs
 
 <br clear="right">
 
+![Oil Works from near](images/near-oil-works.webp)
+
 ## The plan
 
 ![Oil Works from the side, the front and above](images/plan-oil-works.webp)

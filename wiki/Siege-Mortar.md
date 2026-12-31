@@ -21,6 +21,8 @@ It throws very heavy shells, up to 185 m, further than anything else that shoots
 
 <br clear="right">
 
+![Siege Mortar from near](images/near-siege-mortar.webp)
+
 ## The plan
 
 ![Siege Mortar from the side, the front and above](images/plan-siege-mortar.webp)

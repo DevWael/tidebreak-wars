@@ -38,6 +38,8 @@ Two white towers at the bow, and between them a blue bridge that falls onto the 
 - Shoot the turrets at the beach first. A full ship is a sad loss.
 - When the sea leaves it, it simply stands there until the next water.
 
+![Drawbridge in battle](images/battle-drawbridge.webp)
+
 ## What beats it and what it beats
 
 **Weak against:** Ships, turrets, aircraft

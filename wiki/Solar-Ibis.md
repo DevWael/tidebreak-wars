@@ -27,6 +27,8 @@ Its mirrors throw light down: enemies in it take more damage.
 
 <br clear="right">
 
+![Solar Ibis from near](images/near-solar-ibis.webp)
+
 ## The plan
 
 ![Solar Ibis from the side, the front and above](images/plan-solar-ibis.webp)
@@ -37,6 +39,8 @@ Its mirrors throw light down: enemies in it take more damage.
 - Leave one over your own coast as a watch.
 - Build a [Pharos](Pharos) below: it hits harder in this light.
 - Bring it away when fighters come.
+
+![Solar Ibis in battle](images/battle-solar-ibis.webp)
 
 ## What beats it and what it beats
 
