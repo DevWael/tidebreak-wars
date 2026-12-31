@@ -235,7 +235,7 @@ public sealed partial class World
         Stances = Each<Stance>(); Locked = Each<bool>(); AbilityReady = Each<int>(); Rally = Each<int>();
         Legs = Each<bool>(); Offline = Each<bool>(); NoPower = Each<bool>(); Repairing = Each<bool>(); Born = Each<int>();
         _guard = Each<int>(); _busyUntil = Each<int>(); _boostUntil = Each<int>(); _pace = Each<int>(); _fireAt = Each<int>();
-        _next = Each<int>(); _goal = Each<int>(); _later = Each<int>(); _pushX = Each<int>(); _pushY = Each<int>(); _gate = Each<int>(); _gateAt = Each<int>(); _queues = Each<int>(); _behind = new bool[X.Length]; _yields = Each<int>(); (_headX, _headY, _rank) = (new int[X.Length], new int[X.Length], new int[X.Length]); (_neckFrom, _neckTo) = (Each<int>(), Each<int>()); _roomX = new int[X.Length]; _roomY = new int[X.Length];
+        _next = Each<int>(); _goal = Each<int>(); _later = Each<int>(); _pushX = Each<int>(); _pushY = Each<int>(); _gate = Each<int>(); _gateAt = Each<int>(); _queues = Each<int>(); _behind = new bool[X.Length]; _yields = Each<int>(); (_headX, _headY, _rank) = (new int[X.Length], new int[X.Length], new int[X.Length]); (_neckFrom, _neckTo, _queuesUp) = (Each<int>(), Each<int>(), new bool[X.Length]); _roomX = new int[X.Length]; _roomY = new int[X.Length];
         _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>();
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();

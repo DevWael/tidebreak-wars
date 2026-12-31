@@ -110,7 +110,7 @@ internal sealed class Drill
         ("built-on", [12], "Somebody builds where they stand, then they go to the other side of it"),
         ("harbour", [2, 8], "Half of them out of the harbour and half into it"),
         ("tide", [1, 12], "Stands on the flats while the water rises, or a ship while it falls"),
-        ("tide-go", [12], "Is sent along the flats just before the water comes"),
+        ("tide-go", [1, 12], "Is sent along the flats just before the water comes"),
         ("edge", [1, 12], "An enemy who stands just within the range"),
         ("beyond", [1, 12], "Is told to attack one who stands a little out of range"),
         ("wall", [1, 12], "A wall between shooter and target"),
@@ -124,7 +124,7 @@ internal sealed class Drill
     /// <summary>Plays one drill. Nothing when it means nothing for this unit.</summary>
     public static DrillResult? Run(string name, string unit, int count, Action<World>? watch = null, Wit without = Wit.None)
     {
-        Drill drill = name switch { "tide" or "tide-go" => new Drill(name, unit, SeaSpeed.Normal, Catalogue.Standard[Catalogue.Standard.Find(unit)].Mover == Mover.Ship ? 385 : 140), _ => new Drill(name, unit) };
+        Drill drill = name switch { "tide" or "tide-go" => new Drill(name, unit, SeaSpeed.Normal, Catalogue.Standard[Catalogue.Standard.Find(unit)].Mover == Mover.Ship ? 370 : 140), _ => new Drill(name, unit) };
         if (watch != null) drill.Watch = watch;
         if (without != Wit.None) for (int p = 0; p < drill.World.Wits.Length; p++) drill.World.Wits[p] &= ~without;
         if (drill.Unit.IsGiant || drill.Unit.Single) count = Math.Min(count, 2);
@@ -204,12 +204,12 @@ internal sealed class Drill
                 break;
             case "tide":
                 _stays = true;
-                Look(Stand(count, 260, 165, 0, 1000));
+                Look(Stand(count, 260, 154, 0, 1000));
                 _until = 150 * Second;
                 break;
             case "tide-go":
-                Look(Stand(count, 230, 165, 1000, 0));
-                Later(() => Send(Us, 295, 165));
+                Look(Stand(count, 230, 154, 1000, 0));
+                Later(() => Send(Us, 295, 154));
                 _stays = true;
                 _until = 200 * Second;
                 break;

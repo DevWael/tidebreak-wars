@@ -16,8 +16,9 @@ public sealed partial class World
 
     private bool Queues(int i) => _yields[i] >= Tick - 2 && _yields[i] > 0 && Has(i, Wit.Queues);
 
-    /// <summary>Soldiers slip past each other, and nobody queues who runs from the sea.</summary>
-    private bool IsPolite(int i) => Kind[i] is Mover.Land or Mover.Hover or Mover.Ship && _goal[i] != PathFinder.Safety && Has(i, Wit.Queues);
+    /// <summary>Soldiers slip past each other, and nobody queues who runs from the sea or stands where it comes soon.</summary>
+    private bool IsPolite(int i) => _queuesUp[i];
+    private readonly bool[] _queuesUp;              // worked out with _headX
 
     /// <summary>They come towards each other: then nobody waits, and each goes a little to his right, as in Push.</summary>
     private bool Meets(int i, int other) => _headX[i] * _headX[other] + _headY[i] * _headY[other] < 100_000L && !(MouthOf(i) is >= 0 and var mine && MouthOf(other) is >= 0 and var theirs && Map.Between(mine, theirs) < 12_000L * 12_000);
@@ -75,7 +76,15 @@ public sealed partial class World
 
     private void FindHeads()
     {
-        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] is not (Mover.Air or Mover.Fixed) && IsMoving(i)) { (_headX[i], _headY[i]) = WayOf(i); _rank[i] = RankOfWay(i); }
+        for (int i = 0; i < Count; i++)
+        {
+            _queuesUp[i] = false;
+            if (!Alive[i] || Kind[i] is Mover.Air or Mover.Fixed || !IsMoving(i)) continue;
+            (_headX[i], _headY[i]) = WayOf(i);
+            if (Kind[i] == Mover.Foot || _goal[i] == PathFinder.Safety || !Has(i, Wit.Queues) || Hurries(i)) continue;
+            _queuesUp[i] = true;
+            _rank[i] = RankOfWay(i);
+        }
     }
 
     /// <summary>The direction to the next stop of its way, 1000 long.</summary>
@@ -123,5 +132,15 @@ public sealed partial class World
         x = (int)(middleX + (alongX * to - alongY * half) / length);
         y = (int)(middleY + (alongY * to + alongX * half) / length);
         return IsClear(i, X[i], Y[i], x, y);
+    }
+
+    /// <summary>A ship under way where the water is about to run off goes to deep water first and on from there. In a crowd it came too late, and lay on the mud until the next tide.</summary>
+    private bool LeavesTheShallows(int i, int cell)
+    {
+        if (Kind[i] != Mover.Ship || _goal[i] < 0 || _step[i] >= 0 || Order[i] is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol) || !Has(i, Wit.Queues) || Map.NeverCloses(Mover.Ship, cell) || Map.IsClosed(Mover.Ship, cell, Tick) || !IsTrap(Team[i], Type[i], cell, Tick + 10 * Tide.TicksPerSecond)) return false;
+        (_later[i], _laterOrder[i]) = (_goal[i], Order[i]);
+        _goal[i] = PathFinder.Safety;
+        Request(i);
+        return true;
     }
 }

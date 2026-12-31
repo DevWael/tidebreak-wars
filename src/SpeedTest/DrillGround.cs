@@ -7,7 +7,7 @@ internal static class DrillGround
     public const int Wide = 320, High = 288;
     private const int Up = 4500, Deep = -8000;      // mm: never under water, and always deep enough for every ship
     /// <summary>The edge of the slope of the hill, and the bottom of the tidal shore.</summary>
-    public const int HillFrom = 30, HillTop = 50, HillTo = 74, ShoreFrom = 130, FlatsFrom = 148, SeaFrom = 178;
+    public const int HillFrom = 30, HillTop = 50, HillTo = 74, ShoreFrom = 130, FlatsFrom = 148, SeaFrom = 160;
 
     /// <summary>A place in cells.</summary>
     public static int At(int x, int y) => y * Wide + x;
@@ -44,7 +44,7 @@ internal static class DrillGround
         {
             if (x < 106) return y is >= 140 and <= 151 ? Deep : Up;                                             // river
             if (x < 206) return y is >= 143 and <= 148 && x is not (157 or 158) ? 14_000 : Up;                  // cliff with a gap of two cells
-            return y < ShoreFrom ? Up : y < FlatsFrom ? Up - 150 * (y - ShoreFrom) : y < SeaFrom ? 1800 - 60 * (y - FlatsFrom) : Deep; // shore
+            return y < ShoreFrom ? Up : y < FlatsFrom ? Up - 150 * (y - ShoreFrom) : y < SeaFrom ? 1800 - 110 * (y - FlatsFrom) : Deep; // shore
         }
         if (x < 191) return x is >= 97 and <= 100 && y is < 233 or > 246 ? Up : Deep;                           // open sea, and a strait of 14 cells
         bool basin = x is >= 212 and <= 250 && y is >= 222 and <= 258, entrance = x is > 250 and < 264 && y is >= 234 and <= 245;
