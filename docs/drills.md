@@ -99,6 +99,7 @@ Together 77 : 72. So no side is stronger for it that one could see; 160 matches 
 
 ## Not reached, not proven
 
+- **Missions move as before.** They are laid out by hand, and with the new rule one for two (`nine4two`) was won in 8 minutes where 9 are the least. So `Match.cs` leaves the rule out there, as it does with other new habits, and in a mission there still is a knot before a bridge. Whoever wants it there has to look at the missions one by one.
 - Sixty tanks still need about twice as long through a gap as they would in one perfect column: who comes from the side has to turn first.
 - Two groups that meet in a gap for one, and large ships in a harbour, still slide through each other for a moment.
 - Twelve large ships that are sent along the flats while the water falls: some of them still lie dry.
