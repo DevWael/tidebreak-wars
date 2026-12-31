@@ -15,11 +15,12 @@ public sealed partial class Fog : Node
     private const string Picture = "res://assets/terrain/clouds.webp"; // made by tools/make_clouds.py
     private static readonly Color Shade = new("2b3b4c"), Lit = new("6d7f8e"), Dimmed = new(0.03f, 0.05f, 0.08f, 0.52f);
 
+    private readonly Catalogue _types;
     private readonly int _wide, _high, _cells;  // of the map, in cells of 4 m
     private readonly int _words, _gridWords;    // a row as bits: here, and in the grid of the rules, which can be wider than the map
     private readonly Vector2 _size;             // of the map in m
     private readonly float[] _found, _sight, _pace;
-    private readonly ulong[] _foundNow, _sightNow;
+    private readonly ulong[] _foundNow, _sightNow, _under;
     private readonly bool[] _busy;              // for each word: something in it still fades
     private readonly byte[] _pixels;
     private readonly Image _image;
@@ -29,12 +30,13 @@ public sealed partial class Fog : Node
     /// <summary>Lies over the minimap: clouds where nothing is known, and a shade where nobody looks now.</summary>
     public ImageTexture MapLayer { get; }
 
-    public Fog(Map map)
+    public Fog(Map map, Catalogue types)
     {
+        _types = types;
         (_wide, _high, _gridWords) = (map.Wide / 2, map.High / 2, (map.Width / 2 + 63) / 64);
         (_cells, _words, _size) = (_wide * _high, (_wide + 63) / 64, new Vector2(map.Wide, map.High) * 2);
         (_found, _sight, _pace, _rows, _around, _pixels) = (new float[_cells], new float[_cells], new float[_cells], new float[_cells], new float[_cells], new byte[_cells * 2]);
-        (_foundNow, _sightNow, _busy) = (new ulong[_words * _high], new ulong[_words * _high], new bool[_words * _high]);
+        (_foundNow, _sightNow, _under, _busy) = (new ulong[_words * _high], new ulong[_words * _high], new ulong[_words * _high], new bool[_words * _high]);
         (_more, _wider, _painted, _stale, _taken) = (new bool[_words * _high], new bool[_words * _high], new bool[_words * _high], new bool[_high], new bool[_high]);
         _image = Image.CreateFromData(_wide, _high, false, Image.Format.Rg8, _pixels);
         _texture = Handed.Texture(_image);
@@ -82,14 +84,31 @@ public sealed partial class Fog : Node
     /// <summary>Takes over what the player knows now.</summary>
     public void Read(Snapshot now)
     {
+        LayUnder(now);
         for (int y = 0, at = 0; y < _high; y++)
             for (int word = 0; word < _words; word++, at++)
             {
-                ulong found = now.Known[y * _gridWords + word], sight = now.InSight[y * _gridWords + word];
+                ulong found = now.Known[y * _gridWords + word] | _under[at], sight = now.InSight[y * _gridWords + word];
                 if (found == _foundNow[at] && sight == _sightNow[at]) continue;
                 (_foundNow[at], _sightNow[at], _busy[at]) = (found, sight, true);
             }
     }
+
+    /// <summary>A building is seen as soon as somebody looks at its edge. The ground under it comes with it, or it would stand on top of the clouds.</summary>
+    private void LayUnder(Snapshot now)
+    {
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (now.Kind[i] != Mover.Fixed || !(now.Alive[i] || now.Remembered[i]) || _laid[i] == now.Id[i] + 1) continue;
+            _laid[i] = now.Id[i] + 1;
+            float wide = Math.Max(_types[now.Type[i]].Wide, _types[now.Type[i]].Deep) + 8; // half of it in m, and what the soft border takes
+            for (int y = Row(now.Place[i].Z - wide); y <= Row(now.Place[i].Z + wide); y++)
+                for (int x = Column(now.Place[i].X - wide); x <= Column(now.Place[i].X + wide); x++) _under[y * _words + x / 64] |= 1ul << x % 64;
+        }
+    }
+    private readonly int[] _laid = new int[Snapshot.Capacity]; // the number of the building in this slot whose ground is there, and one more
+    private int Row(float z) => Math.Clamp((int)(z / 4), 0, _high - 1);
+    private int Column(float x) => Math.Clamp((int)(x / 4), 0, _wide - 1);
 
     /// <summary>Shows the end of all fading at once.</summary>
     public void Settle() => Fade(100);
@@ -98,7 +117,8 @@ public sealed partial class Fog : Node
     public void Forget()
     {
         foreach (float[] all in (ReadOnlySpan<float[]>)[_found, _sight, _rows, _around]) Array.Clear(all);
-        foreach (ulong[] all in (ReadOnlySpan<ulong[]>)[_foundNow, _sightNow]) Array.Clear(all);
+        foreach (ulong[] all in (ReadOnlySpan<ulong[]>)[_foundNow, _sightNow, _under]) Array.Clear(all);
+        Array.Clear(_laid);
         foreach (bool[] all in (ReadOnlySpan<bool[]>)[_busy, _more, _painted, _stale]) Array.Fill(all, true);
         Array.Clear(_pixels);
     }
@@ -119,7 +139,7 @@ public sealed partial class Fog : Node
     public bool Bares(Vector3 place) => FoundAt(place) > 0.9f;
     /// <summary>How much a place is in sight as it is drawn, 0 to 1.</summary>
     public float SightAt(Vector3 place) => _sight[Cell(place)];
-    private int Cell(Vector3 place) => Math.Clamp((int)(place.Z / 4), 0, _high - 1) * _wide + Math.Clamp((int)(place.X / 4), 0, _wide - 1);
+    private int Cell(Vector3 place) => Row(place.Z) * _wide + Column(place.X);
 
     /// <summary>Call it every frame.</summary>
     public void Fade(float delta)
