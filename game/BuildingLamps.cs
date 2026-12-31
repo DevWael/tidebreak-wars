@@ -57,8 +57,6 @@ public partial class BuildingLamps : Node3D
             float own = where.Origin.X * 0.37f + where.Origin.Z * 0.21f + n * 2.4f, bright = 1;
             if (lamp.Fire) bright = (busy ? 1.15f : 0.75f) + 0.16f * Mathf.Sin(now * 7.3f + own) * Mathf.Sin(now * 3.1f + own * 2) + 0.10f * Mathf.Sin(now * 1.3f + own);
             else if (lamp.Colour.B > lamp.Colour.R) bright = 0.90f + 0.14f * Mathf.Sin(now * 1.6f + where.Origin.X); // what NATO splits atoms with breathes slowly
-            // Somebody goes to bed or comes home: a window is dark for a while.
-            else if (lamp.Area < 0.6f && Mathf.Sin(now * 0.05f + own * 5) > 0.72f) continue;
             Vector3 at = where * (lamp.Place + lamp.Facing * Math.Min(1.0f + 0.30f * lamp.Place.Y, 3.6f));
             night.Glow(at, lamp.Reach, lamp.Colour * (lamp.Strength * bright));
             if (halos && lamp.Area < 3.5f) _halos.Put(new Transform3D(Basis.FromScale(Vector3.One * (0.9f + 0.5f * Mathf.Sqrt(lamp.Area))), where * (lamp.Place + lamp.Facing * 0.25f)), lamp.Colour with { A = 0.34f * bright });
