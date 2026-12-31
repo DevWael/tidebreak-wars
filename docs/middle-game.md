@@ -152,7 +152,7 @@ The ways are short, so an army is there at minute 2 to 4 and meets the first low
 ## What is not proven
 
 - **How much shorter a match is.** Two minutes on Medium and six on Hard are one and two standard errors. That a decided match on Medium ends sooner, and that the fights begin at minute 7, is clear.
-- **Two against two is not better.** It is as long as before, and a decided one drags on for eight minutes as before. The winner knows it and goes, but such a match is mostly decided around minute 15 to 20, when the low ground is under water, and the second base has to wait for the next low water. That partners stop helping each other then was tried and brought nothing.
+- **Two against two is not better.** It is as long as before, and a decided one drags on for eight minutes as before. The winner knows it and goes, but such a match is mostly decided around minute 15 to 20, when the low ground is under water, and the second base has to wait for the next low water. That partners stop helping each other then was tried and brought nothing. That each partner takes an enemy of his own was tried on December 31, 2026 (120 matches of two against two on Medium, Storm Coast and Great Delta): decided after 23.2 minutes and not 24.5, and 8.7 minutes more to the end and not 8.4.
 - **NATO wins more matches of two against two** than the Soviet Union: 48 : 21 before and 49 : 20 with the new sea, 63 : 43 since friends come sooner. That is for the balance of countries.
 - **Two against two is three minutes longer** since friends come sooner: see above.
 - Whether a person hears the ring of his friend too often now. It still comes once in two minutes at most.

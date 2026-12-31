@@ -21,10 +21,22 @@ internal enum Thought
     Gathers = 64,
     /// <summary>A match that it has clearly won it ends, at every tide: Builder.Ends.cs.</summary>
     Ends = 128,
-    All = 255,
+    /// <summary>Against a team Easy and Medium take an enemy each, and from Hard on one chooses and the others follow him: Builder.Shares.cs. The only one that every level has.</summary>
+    Shares = 32768,
+    All = 255 + Shares,
     // Trials: only the match tool gives them to anybody.
     /// <summary>As Hands, with money that has an end, on a large map.</summary>
     Places = 512,
+    /// <summary>Gathers for an Admiral too.</summary>
+    GathersToo = 1024,
+    /// <summary>Goes against a base with as many as it takes to break it: Builder.Breaks.cs.</summary>
+    Breaks = 2048,
+    /// <summary>Goes early for the extractors of somebody who has many of them and few troops: Builder.Greed.cs.</summary>
+    Punishes = 4096,
+    /// <summary>For the enemy in a measurement: builds nothing that shoots before minute 8, and puts everything into its income.</summary>
+    Greeds = 8192,
+    /// <summary>With Greeds: turrets it builds as usual.</summary>
+    GreedsWithTurrets = 16384,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
@@ -36,7 +48,7 @@ public sealed partial class Builder
     private readonly Thought _thoughts;
 
     // Missions were weighed without them.
-    private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch { >= BotLevel.Hard => Thought.All, BotLevel.Medium => Thought.Ends, _ => Thought.None });
+    private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch { >= BotLevel.Hard => Thought.All, BotLevel.Medium => Thought.Ends | Thought.Shares, _ => Thought.Shares });
 
     /// <summary>For tests.</summary>
     internal Thought Thoughts => _thoughts;

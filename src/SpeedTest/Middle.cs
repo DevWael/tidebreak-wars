@@ -51,9 +51,8 @@ internal static class Middle
         };
     }
 
-    // The neighbours that the game gives to a small match: MatchChoice.Starts.cs.
-    private static readonly Dictionary<string, int[][]> Pairs = new() { ["Storm Coast"] = [[2, 3], [3, 4], [4, 5], [5, 6]], ["Salt Coast"] = [[4, 5], [6, 7]], ["Great Delta"] = [[3, 4], [5, 6], [7, 8]] };
-    private static readonly Dictionary<string, int[]> Rows = new() { ["Storm Coast"] = [2, 4], ["Salt Coast"] = [3, 6, 8], ["Great Delta"] = [2, 8] };
+    private static readonly Dictionary<string, int[][]> Pairs = UsualSeats.Pairs.ToDictionary(p => p.Key, p => p.Value.Select(two => new[] { two.One, two.Other }).ToArray());
+    private static readonly Dictionary<string, int[]> Rows = UsualSeats.Rows;
 
     /// <summary>seafrom=240: the second of the normal tide at which the matches of this and some other modes begin.</summary>
     internal static readonly int Begins = int.Parse(Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("seafrom="))?[8..] ?? "0", CultureInfo.InvariantCulture);

@@ -52,22 +52,40 @@ public class RivalTests
         Assert.InRange(worst, 1, 4);
     }
 
+    // Both at the same one for the whole match: on Easy and Medium he had no chance, and his friend nothing to do.
+    [Theory, InlineData(BotLevel.Easy), InlineData(BotLevel.Medium)]
+    public void Two_weaker_computers_take_an_enemy_each(BotLevel level)
+    {
+        (int together, int all, int[] aimed) = Aimed(level, seed: 4);
+        Assert.True(together * 2 < all, $"{together} of {all}");
+        Assert.All(aimed, times => Assert.True(times * 10 > all, string.Join(' ', aimed)));
+    }
+
     [Fact]
-    public void Allies_go_for_the_same_enemy()
+    public void Two_strong_computers_go_for_the_same_enemy()
+    {
+        (int together, int all, _) = Aimed(BotLevel.Hard, seed: 4);
+        Assert.True(together * 10 > all * 7, $"{together} of {all}");
+    }
+
+    /// <summary>In two against two: how often two friends had the same enemy, how often that was looked at, and how often each player was somebody's enemy.</summary>
+    private static (int Together, int All, int[] Aimed) Aimed(BotLevel level, ulong seed)
     {
         int together = 0, all = 0;
-        Play("2v2", 4, 12, look: match =>
+        int[] aimed = new int[4];
+        Play("2v2", seed, 12, level, match =>
         {
-            if (match.World.Tick < 2400) return;
+            if (match.World.Tick < 2400 || match.Players.Any(p => p.Out)) return;
             for (int side = 0; side < 2; side++)
             {
                 int[] pair = [.. Enumerable.Range(0, 4).Where(p => match.World.SideOf(p) == side && match.RivalOf(p) >= 0)];
                 if (pair.Length < 2) continue;
                 all++;
                 if (match.RivalOf(pair[0]) == match.RivalOf(pair[1])) together++;
+                foreach (int p in pair) aimed[match.RivalOf(p)]++;
             }
         });
-        Assert.True(together * 10 > all * 7, $"{together} of {all}");
+        return (together, all, aimed);
     }
 
     [Fact]
