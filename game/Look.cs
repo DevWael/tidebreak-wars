@@ -148,16 +148,16 @@ public static class Look
 
     /// <summary>The middle of a photo of a unit, cut to the shape of a box.</summary>
     /// <param name="grey">How much of its colours is gone: this cannot be had now.</param>
-    public static void Photo(CanvasItem on, UnitType type, Rect2 box, Color tint, float from = 0.45f, float closer = 1, float grey = 0)
+    public static void Photo(CanvasItem on, UnitType type, Rect2 box, Color tint, float closer = 1, float grey = 0)
     {
         on.DrawRect(box, new Color("123243"));
         if (Portrait(type) is not { } photo) { if (on is Control control) Icon(control, Icons.Of(type), box.GetCenter(), Math.Min(box.Size.X, box.Size.Y) * 0.6f, new Color(tint, 0.7f)); return; }
         Vector2 size = photo.GetSize();
-        float wide = Math.Min(size.X, size.Y * box.Size.X / box.Size.Y) / closer, high = wide * box.Size.Y / box.Size.X;
+        Rect2 part = PartOf(type, size, box.Size, closer);
         if (IsTurned(on)) { box = Seen(box); on.DrawSetTransformMatrix(Transform2D.Identity); }
-        on.DrawTextureRectRegion(photo, box, new Rect2((size.X - wide) / 2, (size.Y - high) * from, wide, high), tint);
+        on.DrawTextureRectRegion(photo, box, part, tint);
         // The grey one lies over it, as strong as wanted. It has half the size.
-        if (grey > 0 && Greyed(type) is { } pale) on.DrawTextureRectRegion(pale, box, new Rect2((size.X - wide) / 4, (size.Y - high) * from / 2, wide / 2, high / 2), new Color(tint, grey));
+        if (grey > 0 && Greyed(type) is { } pale) on.DrawTextureRectRegion(pale, box, new Rect2(part.Position / 2, part.Size / 2), new Color(tint, grey));
         TurnedAgain(on);
     }
 
@@ -282,8 +282,11 @@ public static class Look
     }
 
     /// <summary>A panel in a steel frame.</summary>
-    public static void Box(CanvasItem on, Rect2 box, float strength = 1) =>
+    public static void Box(CanvasItem on, Rect2 box, float strength = 1)
+    {
+        if (strength > 0.98f) BehindPanels.Note(on, box);
         Pieces(box, FrameSide, Corner, Finer, (place, from) => on.DrawTextureRectRegion(Frame, place, from, new Color(1, 1, 1, strength)));
+    }
 
     /// <summary>Steel angles at the corners of a small plate, so that it belongs to the large ones.</summary>
     public static void Corners(CanvasItem on, Rect2 box, float strength = 1, float long_ = 9)
@@ -337,14 +340,25 @@ public static class Look
     internal static bool Post { get; set; }
 
     /// <summary>The picture of a type of unit, or nothing when there is none yet.</summary>
-    /// <param name="wide">With more shore on both sides, where there is such a picture.</param>
-    public static Texture2D? Portrait(UnitType type, bool wide = false)
+    public static Texture2D? Portrait(UnitType type)
     {
-        string name = wide ? "wide-" + type.Model : Post && type.Model == "gold-runner" ? "post-truck" : type.Model; // no text
+        string name = Post && type.Model == "gold-runner" ? "post-truck" : type.Model; // no text
         if (_portraits.TryGetValue(name, out Texture2D? ready)) return ready;
         string file = $"res://assets/portraits/{name}.webp";
-        if (wide && !ResourceLoader.Exists(file)) return Portrait(type);
         return _portraits[name] = ResourceLoader.Exists(file) ? GD.Load<Texture2D>(file) : null;
+    }
+
+    /// <summary>The part of the picture of a unit for a tile of any shape: all of the unit, as large as it can be.</summary>
+    /// <param name="size">Of the picture.</param>
+    /// <param name="closer">Larger than that: 1.12 cuts a little off.</param>
+    public static Rect2 PartOf(UnitType type, Vector2 size, Vector2 tile, float closer = 1)
+    {
+        const float air = 1.12f;
+        float shape = tile.X / tile.Y;
+        Rect2 stands = PortraitFrames.Of(type.Model) is { } known ? new Rect2(known.Position * size, known.Size * size) : new Rect2(Vector2.Zero, size);
+        float wide = Math.Min(Math.Max(stands.Size.X * air, stands.Size.Y * air * shape), Math.Min(size.X, size.Y * shape)) / closer;
+        var part = new Vector2(wide, wide / shape);
+        return new Rect2((stands.GetCenter() - part / 2).Clamp(Vector2.Zero, size - part), part);
     }
 
     /// <summary>How many: the same small tag at the upper left of every picture.</summary>
