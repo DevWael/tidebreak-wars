@@ -12,4 +12,4 @@ It has {workshop-walker.health} health and no weapon, and anyone sensible goes f
 
 At {workshop-walker.speed} it's slower than the Panthers it follows. When you retreat before the tide, send it off first. The legs look as if they could wade, but it drowns where a tank does. The [[Strider]] is the one that can walk through the sea.
 
-It can't repair itself. Another walker can.
+Its repairs don't work on itself. Left in peace it mends as slowly as any German vehicle, unless there's another walker beside it.

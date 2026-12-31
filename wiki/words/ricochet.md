@@ -4,9 +4,9 @@ At {ricochet.speed} no other warship catches it. That makes it a good answer to 
 
 ## Raiding
 
-Its guns are best against soldiers and buildings, decent against boats and light vehicles, and poor against tanks. For {ricochet.cost} two of them can sail along a coast at high water and wreck an extractor or a power plant that somebody left unguarded near the shore.
+Its guns are best against soldiers, decent against boats, light vehicles and buildings, and poor against tanks. For {ricochet.cost} two of them can sail along a coast at high water and wreck an extractor or a power plant that somebody left unguarded near the shore.
 
-Give it move orders, several in a row with **Shift**, and let it shoot in passing. An attack order makes it stop. It hits a little less often on the move, which is a fair price.
+Give it move orders, several in a row with **Shift**, and let it shoot in passing. An attack order makes it stop. It misses moving targets more often that way, but buildings can't dodge.
 
 A [[Pillbox]] reaches slightly further than its {ricochet.range} and will sink it if you hang about. The wings don't help against sea mines either.
 

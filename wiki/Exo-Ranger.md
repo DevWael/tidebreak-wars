@@ -24,7 +24,7 @@ You buy them for the jump. They clear up to 36 m of cliff, wall or narrow water 
 
 ## Where to send them
 
-Look for a vent or a corner of a base with a cliff behind it. The usual turret there faces the road. Two squads land, knock out a [Heat Plant](Heat-Plant) in about 13 seconds, and leave the way they came.
+Look for a vent or a corner of a base with a cliff behind it. The usual turret there faces the road. Two squads land, knock out a [Heat Plant](Heat-Plant) in about 25 seconds, and leave the way they came.
 
 They're also good at clearing soldiers off a hill. At 54 m they outrange [Conscripts](Conscripts) and [Grenadiers](Grenadiers), so stop and shoot from there instead of walking in.
 

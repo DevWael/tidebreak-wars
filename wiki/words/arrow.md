@@ -1,8 +1,8 @@
 Nothing in the game is faster. The Arrow crosses a base at {arrow.speed}, drops a single very large bomb and is gone, and half the shots fired at it miss anyway.
 
-Use Arrows on anti-air. Two are enough for a [[Flak Tower]], a power plant or a [[Radar Uplink]]. A [[Pillbox]] just about survives two. Send a pair at the same turret with your bombers some ten seconds behind, and they'll fly through the gap.
+Use Arrows on anti-air. It takes three to destroy a [[Flak Tower]], and a [[Pillbox]] needs five. Send three at the same turret with your bombers some ten seconds behind, and they'll fly through the gap.
 
-It's wasted on tanks. They take a third of what the same bomb does to a building, and they can drive out of the blast.
+It's wasted on tanks. They take a third less from the bomb than a building does, and they can drive out of the blast.
 
 ## The photo
 

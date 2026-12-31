@@ -16,7 +16,7 @@
 
 A Beeline is one enormous gun with a ship around it. The shot passes through every ship, tank and building along 124 m, and only the [Dovecote](Dovecote) among all ships reaches further.
 
-It's a specialist, and a costly one. Against a single ship it does about half the damage of a [Lamplighter](Lamplighter), for 3,000 against 1,450. Don't buy it as your main warship. It earns its money when you have two or more targets behind one another: a fleet leaving harbour, turrets along a shore, the long side of a base.
+Against a single ship it does about half the damage of a [Lamplighter](Lamplighter), for 3,000 against 1,450. Don't buy it as your main warship. It earns its money when you have two or more targets behind one another: a fleet leaving harbour, turrets along a shore, the long side of a base.
 
 <br clear="right">
 
@@ -28,9 +28,9 @@ Stay in deep water near your maximum range. The gun reaches further than the shi
 
 Then there are eight seconds between shots. Anything that gets close in that time has it more or less to itself. [Splinters](Splinter) are the worst, because they come from several sides and one shot rarely catches two. Give it a few [Coxswains](Coxswain), which can handle the boats and also listen for submarines.
 
-It can take a coastal base apart without ever coming within reach of a [Pillbox](Pillbox). The [Siege Mortar](Siege-Mortar) is the one turret that outranges it by a lot.
+It can take a coastal base apart, slowly, without ever coming within reach of a [Pillbox](Pillbox). The [Siege Mortar](Siege-Mortar) is the one turret that outranges it by a lot.
 
-If its red line runs across your fleet, move every ship except the one it's aimed at out of the line. That one gets hit anyway.
+If its red line runs across your fleet, move every ship out of the line except the one it's aimed at, which gets hit anyway.
 
 ![Beeline in battle](images/battle-beeline.webp)
 

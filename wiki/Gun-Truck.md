@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-With a Gun Truck you can knock down turrets that can't shoot back. It fires three guided shells at up to 100 m, plus the 5% every French long gun gets, while a [Pillbox](Pillbox) reaches 62 m. One truck needs about half a minute for a Pillbox. Three do it in two salvos.
+With a Gun Truck you can knock down turrets that can't shoot back. It fires three guided shells at up to 100 m, plus the 5% every French long gun gets, while a [Pillbox](Pillbox) reaches 62 m. One truck needs about three quarters of a minute for a Pillbox. Three do it in two salvos.
 
 <br clear="right">
 
@@ -22,9 +22,7 @@ With a Gun Truck you can knock down turrets that can't shoot back. It fires thre
 
 ## Someone has to look
 
-The truck sees 80 m and shoots a good deal further. A [Gull Drone](Gull-Drone) hanging back over your own lines is usually enough, and a [Longshot](Longshot) on a hill does it without being noticed. A captured [Lighthouse](Lighthouse) covers a big piece of the map for free.
-
-If your trucks sit there doing nothing, this is why.
+The truck sees 80 m and shoots a good deal further, so trucks that sit there doing nothing are usually waiting for a spotter. A [Gull Drone](Gull-Drone) hanging back over your own lines is usually enough, and a [Longshot](Longshot) on a hill does it without being noticed. A captured [Lighthouse](Lighthouse) covers a big piece of the map for free.
 
 ![Gun Truck in battle](images/battle-gun-truck.webp)
 

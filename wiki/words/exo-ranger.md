@@ -4,7 +4,7 @@ You buy them for the jump. They clear up to {exo-ranger.leaps} m of cliff, wall 
 
 ## Where to send them
 
-Look for a vent or a corner of a base with a cliff behind it. The usual turret there faces the road. Two squads land, knock out a [[Heat Plant]] in about 13 seconds, and leave the way they came.
+Look for a vent or a corner of a base with a cliff behind it. The usual turret there faces the road. Two squads land, knock out a [[Heat Plant]] in about 25 seconds, and leave the way they came.
 
 They're also good at clearing soldiers off a hill. At {exo-ranger.range} they outrange [[Conscripts]] and [[Grenadiers]], so stop and shoot from there instead of walking in.
 
