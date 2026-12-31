@@ -6,7 +6,7 @@ namespace TidebreakWars.Rules;
 public sealed partial class World
 {
     private const int Behind = 1500;                // mm: from this gap on it slows down for the one in front
-    private const int NoCloser = 250;                  // mm: and here it stands
+    private const int NoCloser = 250;               // mm: and here it stands
 
     private const int Grazes = 250;                 // of 1000: who is less in its way than this does not slow it down
     private const int GivesWay = 50, HoldsLine = 12; // percent of an overlap that the one who waits is pushed, and the one who goes first
@@ -79,9 +79,8 @@ public sealed partial class World
         for (int i = 0; i < Count; i++)
         {
             _queuesUp[i] = false;
-            if (!Alive[i] || Kind[i] is Mover.Air or Mover.Fixed || !IsMoving(i)) continue;
+            if (!Alive[i] || Kind[i] is Mover.Air or Mover.Fixed or Mover.Foot || !IsMoving(i) || _goal[i] == PathFinder.Safety || !Has(i, Wit.Queues) || Hurries(i)) continue;
             (_headX[i], _headY[i]) = WayOf(i);
-            if (Kind[i] == Mover.Foot || _goal[i] == PathFinder.Safety || !Has(i, Wit.Queues) || Hurries(i)) continue;
             _queuesUp[i] = true;
             _rank[i] = RankOfWay(i);
         }
@@ -112,7 +111,7 @@ public sealed partial class World
     private bool KeepsRight(int i, out int x, out int y)
     {
         x = y = 0;
-        if (Map.Bridges.Length == 0 || !Has(i, Wit.Queues) || _step[i] >= 0 || Kind[i] is not (Mover.Land or Mover.Hover or Mover.Foot)) return false;
+        if (Map.Bridges.Length == 0 || _neckFrom[i] == 0 || !Has(i, Wit.Queues) || _step[i] >= 0 || Kind[i] is not (Mover.Land or Mover.Hover or Mover.Foot)) return false;
         List<PathFinder.Stop> path = _path[i];
         int next = _next[i], from = Math.Max(0, next - 7), last = Math.Min(path.Count, next + BridgeAhead), number = -1, on = -1;
         for (int n = from; n < last && number < 0; n++) if (Map.IsDeck(path[n].Cell)) (number, on) = (Map.BridgeAt(path[n].Cell), n);
