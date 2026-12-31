@@ -67,7 +67,7 @@ north-korea,soviet,boat_pace=107 infantry=90 buildings=96
 iran,soviet,boat_price=92 drones=85 buildings=97
 ```
 
-**0.28, still being counted.** Now `units.csv` and `characters.csv` too. Ukraine: her Wagon Fort is tougher than most and does less damage, her Wind Rider breaks more easily, her computer on Hard likes long guns more and light vehicles less. United States: Longhorn and Exo Ranger are tougher. Russia: Black Ice and Icebreaker are dearer. Pakistan attacks earlier on Medium. The rows of the countries above have changed since; `data/game/countries.csv` counts.
+**0.28, still being counted.** Now `units.csv` and `characters.csv` too. Ukraine: her Wagon Fort costs more and does less damage, her Wind Rider breaks more easily, her computer on Hard likes long guns more, and its large attack lets the first low water pass (its raids do not wait). North Korea on Hard likes light vehicles more. United States: Longhorn and Exo Ranger are tougher. Russia: Black Ice and Icebreaker are dearer. Pakistan attacks earlier on Medium. The rows of the countries above have changed since; `data/game/countries.csv` counts.
 
 - **Small maps, 120 matches for each country and level, a set before this one:** 19 of 20 values between 40 and 60, the United States on Hard 38. Mean distance from 50%: 5.8 on Hard, 5.4 on Medium. It was about 10.
 - **All counts on big maps of before 01:35 UTC on December 31 are void,** also the one above: the tool put the two as far apart as possible, the game puts them side by side. The first line of `armies` must end with "neighbours".
