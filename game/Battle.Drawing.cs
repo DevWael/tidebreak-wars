@@ -389,6 +389,7 @@ public partial class Battle
         DrawSeaPower(level, delta);
         DrawHouses(delta);
         DrawWrecks(level, delta);
+        DrawFieldFire(delta);
         long great = System.Diagnostics.Stopwatch.GetTimestamp();
         DrawGreat(delta);
         _costs += System.Diagnostics.Stopwatch.GetElapsedTime(great).TotalMilliseconds;

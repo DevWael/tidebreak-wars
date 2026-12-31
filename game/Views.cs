@@ -56,6 +56,8 @@ public partial class Views(Main main, string folder, string wanted) : Node
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--war-on=")) is { } wars && _next == 0) Occupy(int.Parse(wars[9..]));
         if (OS.GetCmdlineUserArgs().Contains("--meet")) Meet((int)(view[1].ToFloat() * 1000), (int)(view[2].ToFloat() * 1000));
         if (OS.GetCmdlineUserArgs().Contains("--drive")) Drive((int)(view[1].ToFloat() * 1000), (int)(view[2].ToFloat() * 1000));
+        // --burn: a fire begins in the middle of each view, if corn or hay is there. Give it time with --warm=.
+        if (OS.GetCmdlineUserArgs().Contains("--burn")) _battle.LightField(new Vector3(view[1].ToFloat(), 0, view[2].ToFloat()));
         Vector2 at = view[1] == "harbour" && _battle.Match.Harbour?.Places[view[2].ToInt()] is { } cell ? new Vector2(Map.CentreX(cell), Map.CentreY(cell)) / 1000 : new Vector2(view[1].ToFloat(), view[2].ToFloat()); // no text
         _battle.LookFrom(at, view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
         _warm = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--warm=")) is { } frames ? int.Parse(frames[7..]) : 0;

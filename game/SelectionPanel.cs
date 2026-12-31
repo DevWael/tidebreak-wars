@@ -88,7 +88,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintPicture(Rect2 card, UnitType type, bool named, int unit)
     {
         var frame = new Rect2(card.Position.X + Pad, card.Position.Y + Pad, PictureWide, High - Pad * 2);
-        Photo(this, type, frame, Colors.White, 0.5f);
+        Photo(this, type, frame, Colors.White);
         if (!named)
         {
             var strip = new Rect2(frame.Position.X, frame.End.Y - 30, frame.Size.X, 30);
@@ -211,7 +211,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             bool hurt = units.Any(u => now.Health[u] < 0.995f || now.Caught[u]);
             if (leads || hot) Part(this, tile, leads ? Kit.Lit : Kit.Steel.Lerp(Ink, 0.16f), leads ? Sea : null, 1.6f);
             var photo = new Rect2(tile.Position + new Vector2(3, 3), broad ? 66 : wide - 6, high - 6 - (hurt || broad ? foot - 3 : 0));
-            Photo(this, type, photo, Colors.White, 0.42f, 1.15f);
+            Photo(this, type, photo, Colors.White);
             if (broad) Plain(this, new Vector2(photo.End.X + 9, photo.Position.Y + 30), $"×{units.Length}", Kit.Title, Ink, font: Title);
             else if (units.Length > 1) Count(this, photo.Position, units.Length);
             // The ones that the place under the mouse would cost.
@@ -536,7 +536,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             JobView next = jobs[n];
             UnitType waits = Battle.Match.World.Types[next.Type];
             var tile = new Rect2(left, low, wide, 38);
-            Photo(this, waits, tile, new Color(0.80f, 0.84f, 0.88f), 0.42f, 1.25f);
+            Photo(this, waits, tile, new Color(0.80f, 0.84f, 0.88f));
             if (next.Share > 0) Bar(this, new Rect2(tile.Position.X, tile.End.Y - 5, wide, 5), next.Share, Sea);
             if (Hovers(tile)) DrawRect(tile, Pointed);
             DrawRect(tile, new Color(Line, 0.6f), false, 1.2f);
