@@ -65,7 +65,7 @@ float minus(float value, float room) { return value < room * 0.5 ? value : value
 varying vec4 around;
 
 void vertex() {
-	three = vec3(0.0);
+	two = vec2(0.0);
 	vec4 told = INSTANCE_CUSTOM;
 	vec3 over = vec3(whole(COLOR.r), whole(COLOR.g), whole(COLOR.b));
 	float more = floor(COLOR.a / 32.0), leans = whole(told.w), rolls = whole(told.y), belongs = UV2.x;
