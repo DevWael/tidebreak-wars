@@ -99,7 +99,7 @@ public partial class Effects
                         var side = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
                         Add(Kind.Smoke, place with { Y = Bottom(place) + 0.4f } + side * 2.0f, side * Any(7, 11) * might, 0.9f * might, 1.9f * might, Any(0.8f, 1.4f), DustOf(place).Lerp(Colors.White, 0.30f) with { A = 0.8f }, brake: 3, fly: 0.2f);
                     }
-                Lights(place, 7 * might, 0.3f, Warm * 0.55f);
+                if (might > 0.8f) Lights(place, 5.5f * might, 0.25f, Warm * 0.6f);
                 for (int n = 0, all = Some((int)(11 * might)); n < all; n++) Add(Kind.Spark, place, -way * Any(5, 20) * might + Around(7 * might) + Vector3.Up * Any(3, 10), 0.13f + 0.03f * might, 0, Any(0.25f, 0.65f), n % 3 == 0 ? WhiteHot : Ember);
                 for (int n = 0; n < Some(2); n++) Add(Kind.Chip, place, -way * Any(2, 6) + Around(4) + Vector3.Up * Any(6, 10), 0.26f * might, 0, 1.7f, Iron, 0, Bottom(place) + 0.1f, 0.4f, more: 1.6f);
                 Add(Kind.Light, place, Vector3.Zero, 1.7f * might, 0, 2.0f, new Color(1.5f, 0.42f, 0.06f), 0.1f);
@@ -178,7 +178,7 @@ public partial class Effects
         // What burns runs wide and low over the ground; what only bursts throws a short fire up, and the earth after it.
         Blow(place + Vector3.Up * 0.5f * size, (burns ? 7.4f : 6.2f) * size, (burns ? 2.2f : 1.5f) * (great ? 1.25f : 1), burns ? 0.9f : 0.75f, 0.02f);
         if (great) Blow(place + Around(1.8f * size) + Vector3.Up * 2.2f * size, 4.8f * size, 1.8f, 0.8f, 0.12f, Vector3.Up * 4 * size);
-        Lights(place, 14 * size, 0.45f, Warm * 0.6f);
+        Lights(place, 11 * size, 0.4f, Warm * 0.65f);
         for (int n = 0, all = burns ? 9 : 0; n < all; n++)
         {
             Vector3 blown = burns ? Around(12 * size) with { Y = Any(0.5f, 3) } : Around(5 * size) + Vector3.Up * Any(4, 11) * size;
