@@ -6,6 +6,7 @@ namespace TidebreakWars.Game;
 // Weapons that look like no other: lightning, flame, cold, pulses, great mortars, salvos of ships, nets, blades and fireworks.
 public partial class Effects
 {
+    private static readonly Color Turquoise = new(0.20f, 1.55f, 1.45f);
     private static readonly Color Violet = new(0.26f, 0.30f, 1.5f), Ice = new(0.62f, 0.84f, 1f, 0.55f), Azure = new(0.35f, 0.75f, 1.5f), Shard = new(0.75f, 1.0f, 1.15f), Frosty = new(0.55f, 1.25f, 1.7f);
     private static readonly Color[] Festive = [new(1.9f, 0.35f, 0.25f), new(1.9f, 1.3f, 0.3f), new(0.3f, 1.7f, 0.6f), new(0.5f, 0.8f, 2f), new(1.6f, 0.5f, 1.7f)];
 
@@ -74,7 +75,19 @@ public partial class Effects
             case "swell-guns" or "keep-guns" or "chain-guns" or "link-gun":
                 Broadside(gun, dress, from, way, side, rounds);
                 return true;
+            case "harpoons":
+                // Compressed air: a white breath to both sides, no fire.
+                for (int n = 0; n < Some(8); n++) Add(Kind.Smoke, from, side * (n % 2 * 2 - 1) * Any(3, 7) + way * Any(1, 6), 0.45f, 1.7f, Any(0.5f, 1.0f), new Color(0.86f, 0.90f, 0.93f, 0.5f), brake: 3.5f);
+                Add(Kind.Flash, from, way * 2.2f, 0.5f, 0, 0.07f, dress.Hot * 0.6f);
+                return true;
             case "snare-hold": return true;     // it only closes
+            case "talon-charge":
+                // The young of the great bird spits three thin feathers of light, one after the other. Fly draws them on their way.
+                for (int n = 0; n < 3; n++) Add(Kind.Flash, from, way * (1.9f + 0.4f * n), 0.30f, 0, 0.07f, Turquoise, n * 0.05f);
+                Glares(Glare.Cross, from + way * 0.2f, 1.1f, Turquoise);
+                Add(Kind.Light, from, Vector3.Zero, 2.4f, 0, 0.16f, Turquoise * 0.35f);
+                for (int n = 0; n < Some(5); n++) Add(Kind.Spark, from, way * Any(5, 11) + Around(2.5f), 0.05f, 0, Any(0.15f, 0.3f), Turquoise);
+                return true;
             case "depth-charges":
                 Add(Kind.Flash, from, Vector3.Up * 3 + way * 2, 0.9f, 0, 0.1f, dress.Hot);
                 for (int n = 0; n < Some(4); n++) Add(Kind.Smoke, from, way * Any(2, 6) + Vector3.Up * Any(2, 6), 0.6f, 1.6f, Any(0.6f, 1.1f), dress.Smoke, brake: 3);
@@ -104,11 +117,15 @@ public partial class Effects
     {
         if (gun.Damage < 60)
         {
-            // Quick and thin: many of them must not fill the picture.
-            Add(Kind.Beam, from, to - from, 0.16f, 0, 0.16f, dress.Shot);
-            Glares(Glare.Splinters, to, 1.5f, dress.Shot);
-            Add(Kind.Light, from, Vector3.Zero, 2, 0, 0.12f, dress.Shot * 0.5f);
-            Sparks(to, Some(2), 6, Pale(dress.Shot, 0.6f));
+            // Four in a second: each stays until the next one is there, so one sees a single thick ray that trembles, and what it heats.
+            float breath = 0.9f + 0.2f * _random.NextSingle();
+            Add(Kind.Beam, from, to - from, 0.62f * breath, 0, 0.30f, dress.Shot * 0.55f);
+            Add(Kind.Beam, from, to - from, 0.24f * breath, 0, 0.27f, Pale(dress.Shot, 0.7f));
+            Glares(Glare.Cross, from, 1.7f * breath, dress.Shot, life: 0.26f);
+            Glares(Glare.Splinters, to, 2.6f * breath, dress.Shot, life: 0.22f);
+            Add(Kind.Light, from, Vector3.Zero, 4f, 0, 0.30f, dress.Shot * 0.32f);
+            Add(Kind.Light, to, Vector3.Zero, 3.4f, 0, 0.30f, dress.Shot * 0.6f);
+            Sparks(to, Some(3), 8, Pale(dress.Shot, 0.6f));
             return;
         }
         Beam(from, to, dress.Shot, 1.6f, 0.45f);

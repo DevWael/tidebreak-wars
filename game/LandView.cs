@@ -11,13 +11,17 @@ public partial class LandView : Node3D
     private const int Piece = 128; // m
     private static readonly float[] Share = [0.35f, 0.7f, 1];
     private readonly List<MultiMesh> _groups = [];
+    private readonly List<MultiMeshInstance3D> _small = []; // on Low nobody draws them: each is one more order to the graphics card
 
     /// <summary>These throw a shadow; the others are too small for it to be missed.</summary>
-    private static bool IsHigh(string shape) => shape is "hedge" or "hedge-b" or "bales" or "bale" or "haystack" or "haycock" or "cart" or "pole" or "pillbox" or "chapel" or "boat" or "boat-blue" or "boat-over" or "ribs" or "coop" or "outhouse" or "stall" or "stall-blue" or "well" or "glasshouse" or "logs" or "netrack" or "wall" or "crates" or "beans" or "hayrack" or "fishrack" or "tent" or "long-boat" or "wheel" or "shade" or "pigeons" or "shelter" or "mudwall";
+    private static bool IsHigh(string shape) => shape is "hedge" or "hedge-b" or "bales" or "bale" or "haystack" or "haycock" or "cart" or "pole" or "pillbox" or "chapel" or "boat" or "boat-blue" or "boat-over" or "ribs" or "coop" or "outhouse" or "stall" or "stall-blue" or "well" or "glasshouse" or "logs" or "netrack" or "wall" or "crates" or "beans" or "hayrack" or "fishrack" or "tent" or "long-boat" or "wheel" or "shade" or "pigeons" or "shelter" or "mudwall" or "kelong" or "mill" or "jetty" or "smokehouse" or "sakia" or "dove" or "felucca" or "camels" or "horses";
     /// <summary>What is left out first when there shall be less.</summary>
     private static bool IsLoose(string shape) => shape is "ferns" or "stones" or "caps" or "stump" or "drift" or "stook" or "haycock";
     /// <summary>From where on nobody can see it, in m from the camera.</summary>
-    private static float Ends(string shape) => shape switch { "caps" => 90, "ferns" or "milestone" or "bench" or "pots" or "stones" => 330, "hedge" or "hedge-b" or "wall" or "pillbox" or "chapel" or "haystack" or "glasshouse" => 700, _ => 480 };
+    private static float Ends(string shape) => shape switch { "caps" => 90,
+        // From the usual height these are only specks, and a speck is what a player takes for a man.
+        "ferns" or "milestone" or "bench" or "pots" or "stones" or "crates" or "jars" or "trough" or "hives" or "coop" or "nets" or "washing" or "drying" or "scarecrow" or "stump" or "logs" or "drift" or "hedgehog" or "beans" or "fence" or "bamboo" => 225,
+        "mill" => 900, "hedge" or "hedge-b" or "wall" or "pillbox" or "chapel" or "haystack" or "glasshouse" => 700, _ => 480 };
 
     public LandView(Terrain terrain)
     {
@@ -72,7 +76,9 @@ public partial class LandView : Node3D
         {
             var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = things.Length, Buffer = list };
             if (IsLoose(shape)) _groups.Add(group);
-            AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, Position = middle, CustomAabb = box, VisibilityRangeBegin = from, VisibilityRangeEnd = to, CastShadow = IsHigh(shape) ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
+            var seen = new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, Position = middle, CustomAabb = box, VisibilityRangeBegin = from, VisibilityRangeEnd = to, CastShadow = IsHigh(shape) ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off };
+            if (ends < 300 && shape is not ("fence" or "bamboo")) _small.Add(seen);
+            AddChild(seen);
         }
     }
 
@@ -124,5 +130,9 @@ public partial class LandView : Node3D
 
     public override void _ExitTree() { Video.Changed -= Thin; Easing.Thinned -= Thin; }
 
-    private void Thin() { foreach (MultiMesh group in _groups) group.VisibleInstanceCount = Mathf.CeilToInt(group.InstanceCount * Easing.Scenery(Share)); }
+    private void Thin()
+    {
+        foreach (MultiMeshInstance3D one in _small) one.Visible = Easing.Scenery(Share) > 0.5f;
+        foreach (MultiMesh group in _groups) group.VisibleInstanceCount = Mathf.CeilToInt(group.InstanceCount * Easing.Scenery(Share));
+    }
 }

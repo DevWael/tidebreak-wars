@@ -175,7 +175,7 @@ public sealed partial class World
         {
             if (IsGiant(i) && !HasMight(i)) return;
             if (IsSwimming(i) || _landsAt[i] != 0 || IsCopy(i) || ability.Effect == Effect.Dive && !IsDeep(CellOf(i), Tick)) return;
-            if (IsWasted(i, ability)) return;
+            if (IsWasted(i)) return;
             if (ability.Effect == Effect.Raise && !RaiseBuilding(i)) return; // no ground for it here
             if (ability.Effect == Effect.LetGo) { if (!Carries(i)) return; Drop(i); }
             if (ability.Effect == Effect.Crate) DropCrate(i, ability);
@@ -298,7 +298,8 @@ public sealed partial class World
     private void Send(int[] units, OrderKind order, int target, int end)
     {
         if (target < 0) return;
-        if (end < 0 && FarthestFirst(units, target) is { } places)
+        // On an attack the first ones do not drive on past the goal to make room: there they would meet the enemy alone.
+        if (end < 0 && order != OrderKind.AttackMove && FarthestFirst(units, target) is { } places)
         {
             for (int n = 0; n < units.Length; n++) Go(places[n].Unit, order, places[n].Cell);
             return;
@@ -395,9 +396,12 @@ public sealed partial class World
         int best = -1;
         reach = Math.Max(2, (reach > 0 ? reach : RangeOf(i) * 8 / 10) / Map.CellSize);
         long nearest = long.MaxValue;
-        for (int y = Math.Max(0, cy - reach); y <= Math.Min(Map.Height - 1, cy + reach); y += 2)
-            for (int x = Math.Max(0, cx - reach); x <= Math.Min(Map.Width - 1, cx + reach); x += 2)
+        int turn = IsTurned(i) && Has(i, Wit.Obeys) ? -1 : 1; // of two places that are equally near each side takes the mirrored one
+        for (int down = -reach; down <= reach; down += 2)
+            for (int across = -reach; across <= reach; across += 2)
             {
+                (int x, int y) = (cx + turn * across, cy + turn * down);
+                if ((uint)x >= Map.Width || (uint)y >= Map.Height) continue;
                 int cell = y * Map.Width + x;
                 if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > reach * reach || Map.Region(kind, cell) != region) continue;
                 if ((ever ? !Map.EverOpen(kind, cell) : Map.IsClosed(Map.Shore(kind), cell, Tick)) || !Map.CanPark(kind, cell) || Distance(i, cell) >= nearest) continue;
