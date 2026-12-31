@@ -360,6 +360,7 @@ public partial class UnitModels : Node3D
         else _spin[unit] = (_spin[unit] + _delta * (model.SpinForward ? 9 + 16 * speed : model.Spin) * (1 - burnt) * Awake(unit)) % Mathf.Tau;
         if (!_edges.See(place, model.Long + 6)) return;
 
+        _lists[unit] = hurt > 0.8f && burnt == 0 && type.Mover == Mover.Tank ? (unit % 2 == 0 ? 0.045f : -0.045f) : 0;
         if (hurt > 0 && burnt == 0) burnt = MarksOf(unit, hurt); // see the head of unit.gdshader
         if (type.Chain) { PutChain(unit, m, place, turn, heading, colour, figures, speed, burnt); return; }
         if (type.Figures == 1)

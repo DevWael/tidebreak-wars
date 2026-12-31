@@ -14,6 +14,7 @@ public partial class Battle
         if (slot < 0 || !Now.Alive[slot] || way == Vector3.Zero || !UnitModels.Weighs) return;
         UnitType type = Match.World.Types[Now.Type[slot]];
         Marks(gun, slot);
+        if (Now.Kind[slot] == Mover.Foot) _units.Struck(slot, way, gun.Flight == Flight.Instant ? 0.1f : Math.Clamp(gun.Damage / 160f + gun.Blast / 5000f, 0, 1), gun.DamageType == DamageType.Fire);
         float strong = gun.Damage * (gun.Volley > 1 ? 1.4f : 1);
         switch (Now.Kind[slot])
         {

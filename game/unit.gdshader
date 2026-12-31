@@ -74,7 +74,7 @@ void vertex() {
 	body = VERTEX;
 	facing = NORMAL;
 	team = COLOR.rgb - 2.0 * over;
-	rim = mix(0.10 + 0.55 * team, night.x > 0.0 ? 0.48 * lamp_of(team) : vec3(0.0), night.x) * 0.62 * (1.0 + 0.7 * night.x);
+	rim = mix(0.10 + 0.55 * team, night.x > 0.0 ? 0.48 * lamp_of(team) : vec3(0.0), night.x) * mix(0.95, 0.62, night.x) * (1.0 + 0.7 * night.x);
 	enemy = enemy_of(mod(COLOR.a, 32.0));
 	country = country_of(mod(COLOR.a, 32.0));
 	burnt = told.a > 1.005 ? 0.0 : told.a;
@@ -226,7 +226,7 @@ void fragment() {
 		coat = mix(coat, (0.10 + 1.7 * dot(coat, vec3(0.3, 0.6, 0.1))) * mix(vec3(dot(team, vec3(0.3, 0.6, 0.1))), team, 0.85) + 0.02, mix(0.54, 0.22, smoothstep(0.25, 0.60, dot(team, vec3(0.3, 0.6, 0.1)))) * far * pale) + 0.030 * far * pale; // from the usual height the whole hull has a breath of its side
 		if (kind == 2) coat *= mix(1.5, 1.0, pale);
 		vec3 mark = side_mark(team, enemy, body, coarse, far) * mix(0.46 + 1.25 * min(bright * bright, 0.55), 0.06 + 1.10 * min(bright, 1.0), fine) + 0.02;
-		painted = mix(coat, mark, trim) * mix(1.15, 1.42, far);
+		painted = mix(coat, mark, trim) * mix(1.15, 1.42 + 0.16 * trim, far);
 	}
 	painted *= links * mix(1.0, mix(0.70, 1.14, smoothstep(-0.1, 0.8, facing.y)) * mix(0.42, 1.0, smoothstep(0.1, 1.7, body.y)), far); // light on what the sky sees and shade on the sides: so one hull ends where the next begins
 	float glows = 0.0;
@@ -235,7 +235,7 @@ void fragment() {
 		float coarse = kind == 2 ? 2.2 : 1.0, far_out = mix(1.0, 0.62, far);
 		vec2 spot = (abs(facing.y) > 0.6 ? body.xz : vec2(body.x + body.z, body.y * 1.6)) * size / coarse * far_out + hurt.y * vec2(3.7, 8.1);
 		float large = textureLod(paper_map, spot * 0.043, 1.0).r, fine_ = textureLod(paper_map, spot * 0.16 + 0.37, 0.0).r, there = 0.72 * large + 0.28 * fine_;
-		float edge_ = mix(0.60, 0.465, hurt.x), soot = smoothstep(edge_ - 0.05, edge_ + 0.04, there), torn = smoothstep(edge_ + 0.10, edge_ + 0.12, there) * smoothstep(0.25, 0.5, hurt.x);
+		float edge_ = mix(0.60, 0.465, hurt.x) - 0.03 * far * (1.0 - hurt.x), soot = smoothstep(edge_ - 0.05, edge_ + 0.04, there), torn = smoothstep(edge_ + 0.10, edge_ + 0.12, there) * smoothstep(0.25, 0.5, hurt.x);
 		float bare = smoothstep(edge_ - 0.05, edge_ - 0.03, there) * (1.0 - soot) * smoothstep(0.60, 0.50, fine_) * (1.0 - far);
 		painted *= 1.0 - 0.22 * hurt.x;
 		painted = mix(painted, vec3(0.30, 0.29, 0.27), 0.5 * bare);
@@ -247,10 +247,12 @@ void fragment() {
 		// Burnt out: soot, grey ash on what looks up, and bare steel that rusts in the heat.
 		vec2 spot = (abs(facing.y) > 0.6 ? body.xz : vec2(body.x + body.z, body.y * 1.4)) * size;
 		float large = textureLod(paper_map, spot * 0.09, 0.0).r, fine_ = textureLod(paper_map, spot * 0.31 + 0.4, 0.0).r;
-		vec3 dead = vec3(0.016, 0.014, 0.013) + 0.05 * bright;
-		dead = mix(dead, vec3(0.150, 0.052, 0.018) * (0.5 + fine_), smoothstep(0.49, 0.58, 0.6 * large + 0.4 * fine_));
-		dead = mix(dead, vec3(0.130, 0.124, 0.115), smoothstep(0.52, 0.62, fine_ * 0.7 + 0.3 * (1.0 - large)) * smoothstep(0.3, 0.9, facing.y) * 0.8);
-		painted = mix(painted, dead * mix(1.0, 1.25, far), burnt);
+		float up = smoothstep(0.35, 0.85, facing.y), grain_ = 0.8 + 0.4 * fine_;
+		vec3 dead = (vec3(0.026, 0.022, 0.019) + 0.10 * bright) * grain_;
+		dead = mix(dead, vec3(0.165, 0.066, 0.026) * grain_, 0.75 * smoothstep(0.50, 0.62, large));
+		dead = mix(dead, vec3(0.200, 0.190, 0.175) * grain_ * (0.75 + 0.9 * bright), up * smoothstep(0.62, 0.42, large) * 0.85);
+		dead = mix(dead, team * 0.30 + 0.03, trim * 0.42 * smoothstep(0.36, 0.52, fine_)); // one still sees whose it was
+		painted = mix(painted, dead * mix(1.0, 1.35, far), burnt);
 	}
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.42);
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);

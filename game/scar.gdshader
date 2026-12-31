@@ -130,7 +130,7 @@ void fragment() {
 	} else {
 		float small = fine.r, body = 1.05 - far + 0.95 * (small - 0.5) + 0.24 * (clods - 0.55) + 0.12 * sin(angle * 5.0 + scar.y * 60.0) * far;
 		float black = smoothstep(0.0, 0.20, body);
-		colour = mix(earth * 0.35, vec3(0.010, 0.009, 0.009), smoothstep(0.05, 0.4, body)) * (0.7 + 0.6 * clods);
+		colour = mix(earth * 0.45, vec3(0.030, 0.025, 0.021), smoothstep(0.05, 0.4, body)) * (0.7 + 0.6 * clods);
 		// Grey ash comes when it is cold, in the hollows of the lumps, and the wind takes it from the edge.
 		float ash = smoothstep(6.0, 40.0, age) * smoothstep(0.42, 0.80, 0.60 * clods + 0.40 * fine.g + 0.22 * body);
 		colour = mix(colour, vec3(0.085, 0.082, 0.078) * (0.5 + 0.9 * clods), 0.75 * ash);
@@ -144,8 +144,8 @@ void fragment() {
 		float melted = clamp(snowy, 0.0, 1.0) * smoothstep(-0.38, -0.20, body) * 0.8;
 		// Around it the ground is singed: brown, and dark with soot, and thin at its edge.
 		float singed = 0.72 * smoothstep(1.62, 0.55, far + 0.55 * (clods - 0.5) + 0.35 * (small - 0.5) + 0.14 * sin(angle * 7.0 + scar.y * 90.0));
-		cover = max(max(0.93 * black, melted), singed);
-		colour = mix(mix(vec3(0.050, 0.034, 0.020), vec3(0.022, 0.018, 0.015), smoothstep(1.5, 0.8, far)), colour, black);
+		cover = max(max(mix(0.62, 0.84, quiet) * black, melted), 0.85 * singed); // from the usual height it is lighter, so that who fights on it stands out
+		colour = mix(mix(vec3(0.062, 0.043, 0.026), vec3(0.036, 0.029, 0.023), smoothstep(1.5, 0.8, far)), colour, black);
 		lean = normalize(up + vec3(clods - clods_x, 0.0, clods - clods_y) * 2.2);
 		rough = mix(0.95, 0.6, max(weather.x, melted * (1.0 - black)));
 		colour *= mix(1.0, 0.6, weather.x);

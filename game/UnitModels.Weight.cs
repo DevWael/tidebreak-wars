@@ -129,6 +129,9 @@ public partial class UnitModels
         }
     }
 
+    /// <summary>Who is nearly gone stands crooked: a wheel or a track is broken. In radians.</summary>
+    private readonly float[] _lists = new float[Snapshot.Capacity];
+
     /// <summary>What a shot or a hit does to a body: it goes into its springs, and the whole unit gives way a little.</summary>
     /// <param name="way">Where it is pushed, in the world.</param>
     /// <param name="strong">How far it leans, in radians.</param>
@@ -163,8 +166,8 @@ public partial class UnitModels
     /// <summary>It is hit: it gives way to where the shot was going.</summary>
     public void Struck(int unit, UnitType type, Vector3 way, float damage)
     {
-        float strong = 1.4f * damage / Math.Max(1, type.Health);
-        if (strong > 0.008f && way != Vector3.Zero) Push(unit, type, way, Math.Min(strong, 0.12f));
+        float strong = 2.3f * damage / Math.Max(1, type.Health);
+        if (strong > 0.008f && way != Vector3.Zero) Push(unit, type, way, Math.Min(strong, 0.17f));
     }
 
     /// <summary>Something went up near by: everybody around it is pushed away.</summary>
@@ -276,7 +279,7 @@ public partial class UnitModels
                 float step = Math.Min(left, 0.017f);
                 it.PitchPace -= ((it.Pitch - pitch) * beat * beat + it.PitchPace * damp) * step;
                 it.Pitch += it.PitchPace * step;
-                it.RollPace -= ((it.Roll - roll) * beat * beat + it.RollPace * damp) * step;
+                it.RollPace -= ((it.Roll - roll - _lists[unit]) * beat * beat + it.RollPace * damp) * step;
                 it.Roll += it.RollPace * step;
                 it.HeavePace -= (it.Heave * beat * beat * 1.6f + it.HeavePace * damp * 1.2f) * step;
                 it.Heave += it.HeavePace * step;
