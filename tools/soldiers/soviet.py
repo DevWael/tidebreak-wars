@@ -1,7 +1,7 @@
 """The soldiers of the Soviet Union: long coats, leather, brass and warm steel, and the colour of the side on helmet, shoulders and back."""
 import numpy as np
 
-import gear
+import carried as gear    # tools/blender has a gear.py of its own, for vehicles
 from body import ARMS_L, ARMS_R, CLOAK, LEGS_L, LEGS_R, SKIRT, TORSO, Man
 from rig import *  # noqa: F401,F403
 from rig import ARM_L, ARM_R, CHEST, FORE_L, FORE_R, HAND_L, HAND_R, HEAD, HIPS, ITEM, PACK, SHIN_L, SHIN_R, UP, WEAPON, WHEEL, Bones, facing, pitch, roll, unit, yaw
