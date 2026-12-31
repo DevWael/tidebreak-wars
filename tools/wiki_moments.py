@@ -39,10 +39,11 @@ SCENES = {
 
 
 def scene(name):
+    # Without a camera of its own the stage does not close by itself after its picture, so it gets little time.
     folder = WORK / name
     folder.mkdir(parents=True, exist_ok=True)
     with open(folder / "log.txt", "w") as log:
-        subprocess.run([str(ROOT / "tools/stage.sh"), str(folder), *SCENES[name]], env={**os.environ, "LIMIT": "400"}, stdout=log, stderr=log)
+        subprocess.run([str(ROOT / "tools/stage.sh"), str(folder), *SCENES[name]], env={**os.environ, "LIMIT": "100"}, stdout=log, stderr=log)
     if not (folder / f"{name}.png").exists():
         return f"MISSING {name}, see {folder}/log.txt"
     Image.open(folder / f"{name}.png").convert("RGB").save(OUT / f"{name}.webp", quality=80, method=6)
