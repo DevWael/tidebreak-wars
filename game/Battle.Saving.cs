@@ -266,7 +266,7 @@ public partial class Battle
         [(typeof(Battle), "Photo")] = View, [(typeof(Battle), "PhotoWanted")] = Told, [(typeof(Battle), "EyesWanted")] = Told, [(typeof(Battle), "_beforePhoto")] = View, [(typeof(Battle), "_cameraBefore")] = View, [(typeof(Battle), "_stands")] = Again, [(typeof(Battle), "_tall")] = Again, [(typeof(Battle), "_photoNight")] = View,
         [(typeof(Battle), "Together")] = Net, [(typeof(Battle), "_turn")] = Net, [(typeof(Battle), "_sent")] = Net, [(typeof(Battle), "_print")] = Net, [(typeof(Battle), "_keptNow")] = Net, [(typeof(Battle), "_wentDown")] = Net, [(typeof(Battle), "Kept")] = Net, [(typeof(Battle), "_led")] = Net, [(typeof(Battle), "_forgot")] = Net, [(typeof(Battle), "_signs")] = Net, [(typeof(Battle), "_answers")] = Net, [(typeof(Battle), "SignsWanted")] = Told, [(typeof(Battle), "Race")] = "a battle of a race is not saved",
         [(typeof(OrderBook), "map")] = Made, [(typeof(OrderBook), "_steps")] = "Kept has those of all units that have something to do",
-        [(typeof(Alerts), "battle")] = Made,
+        [(typeof(Alerts), "battle")] = Made, [(typeof(Alerts), "_mainHit")] = "it counts for 5 seconds, and the next shot at the main building sets it again",
     };
 
     /// <summary>For the self-test: what somebody has added to the screen without thinking of the saves, and what is wrong with the list above.</summary>

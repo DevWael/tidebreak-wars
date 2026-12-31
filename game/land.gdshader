@@ -20,7 +20,7 @@ varying vec4 around;
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	vec2 fog = fog_of(root);
-	float flat_ = 0.0, there = smoothstep(0.30, 0.65, fog.x);
+	float flat_ = 0.0, there = uncovered(fog.x);
 	if (root.x > 1.6 && root.z > 1.6 && root.x < map_size.x - 1.6 && root.z < map_size.y - 1.6) {
 		// A tank leaves two tracks, and nothing between them: so look beside the root too.
 		float most = trail_at(root.xz).r;
