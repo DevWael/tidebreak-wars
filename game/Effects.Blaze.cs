@@ -9,7 +9,22 @@ public partial class Effects
     /// <param name="size">Half the width of the picture in m: the fire is about as wide as this, the smoke in the end twice.</param>
     /// <param name="soot">How much of the smoke is left, 0 to 1.</param>
     private void Blow(Vector3 place, float size, float life, float soot = 0.85f, float wait = 0, Vector3 way = default) =>
-        Add(Kind.Blast, place, way, size, size * 0.10f, life, Soot with { A = 1 }, wait, brake: 2, more: soot);
+        Add(Kind.Blast, place, way, size, size * 0.10f, life, Fume with { A = 1 }, wait, brake: 1.6f, more: soot);
+
+    /// <summary>The smoke of a blast: warm and brown, not black.</summary>
+    private static readonly Color Fume = new(0.062f, 0.047f, 0.036f);
+
+    /// <summary>Something that happens a number of times in a second, evenly for each who burns, so that its smoke is one ribbon and not a row of dots.</summary>
+    private bool Due(float often, int who, float delta) => who == 0 ? _random.NextSingle() < delta * often : Mathf.Floor((float)(_clock % 600) * often + who * 0.618f) > Mathf.Floor(((float)(_clock % 600) - delta) * often + who * 0.618f);
+
+    /// <summary>A soldier is lost.</summary>
+    public void ManDown(Vector3 place, bool flies, bool burnt)
+    {
+        for (int n = 0; n < (flies ? 3 : 1); n++) Add(Kind.Smoke, place + Around(0.4f) + Vector3.Up * 0.3f, Around(2) + Vector3.Up * 1.2f, 0.6f, 1.5f, Any(0.8f, 1.3f), DustOf(place) with { A = 0.6f }, brake: 2.5f);
+        if (!burnt) return;
+        Flame(place, 1.5f, 1.6f, 0.5f);
+        for (int n = 0; n < 3; n++) Add(Kind.Smoke, place + Vector3.Up, Vector3.Up * Any(2.5f, 3.5f), 0.7f, 0.8f, Any(1.6f, 2.4f), Fume with { A = 0.8f }, 0.3f + 0.3f * n, brake: 0.8f);
+    }
 
     /// <summary>A flame that stands on a place and burns. As high as its size, or a little higher.</summary>
     private void Flame(Vector3 place, float size, float life, float wait = 0, Vector3 way = default, float bright = 1) =>
@@ -42,7 +57,7 @@ public partial class Effects
     /// <summary>The ammunition of a wreck goes up: a jet of fire that stands as high as a house, and what flies out of it.</summary>
     public void CookOff(Vector3 place, float size)
     {
-        Glares(Glare.Ball, place + Vector3.Up * 2, 6.5f * size, WhiteHot, life: 0.12f);
+        Glares(Glare.Ball, place + Vector3.Up * 2, 3.6f * size, Warm * 1.4f, life: 0.10f);
         Lights(place, 15 * size, 0.6f, new Color(1.0f, 0.42f, 0.10f) * 0.8f);
         Blow(place + Vector3.Up * 1.5f, 6.2f * size, 2.4f, 0.8f, 0, Vector3.Up * 5);
         Blow(place + Vector3.Up * 4.5f * size, 5.0f * size, 2.1f, 0.8f, 0.07f, Vector3.Up * 13);

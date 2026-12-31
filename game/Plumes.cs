@@ -13,7 +13,7 @@ public sealed partial class Plumes : Node3D
     private static readonly float[] Share = [0.4f, 0.75f, 1];
     public enum Of { Fire = 1, Smoke = 2, Spray = 3, Blast = 8, Flame = 9 } // the numbers are those of effect.gdshader
 
-    public static readonly Color Soot = new(0.028f, 0.025f, 0.023f, 0.9f), Dust = new(0.44f, 0.37f, 0.29f, 0.62f), Foam = new(0.80f, 0.88f, 0.90f, 0.9f);
+    public static readonly Color Soot = new(0.038f, 0.032f, 0.027f, 0.9f), Dust = new(0.44f, 0.37f, 0.29f, 0.62f), Foam = new(0.80f, 0.88f, 0.90f, 0.9f);
 
     private const float Drop = -3; // the pieces need 3 s to go into the ground: see chip.gdshader
     private readonly MultiMesh _puffs, _chips;
@@ -204,7 +204,7 @@ public sealed partial class Plumes : Node3D
     {
         float life = 3.4f + 2.6f * Mathf.Sqrt(size);
         for (int n = 0; n < count; n++)
-            Puff(Of.Smoke, place + Around(size * 0.25f), new Vector3(Any(-0.4f, 0.4f), Any(2.6f, 3.2f) * Mathf.Sqrt(size), Any(-0.4f, 0.4f)), size * Any(0.9f, 1.15f), size * Any(0.7f, 0.9f), life * Any(0.93f, 1.05f), (colour ?? Soot) with { A = 0.92f * dark }, 1.7f * Mathf.Sqrt(size), wait + n * life / count, seconds, brake: 0.45f);
+            Puff(Of.Smoke, place + Around(size * 0.25f), new Vector3(Any(-0.4f, 0.4f), Any(2.6f, 3.2f) * Mathf.Sqrt(size), Any(-0.4f, 0.4f)), size * Any(1.0f, 1.2f), size * Any(0.75f, 0.95f), life * Any(0.93f, 1.05f), (colour ?? Soot) with { A = 0.92f * dark }, 1.7f * Mathf.Sqrt(size), wait + n * life / count, seconds, brake: 0.45f);
     }
 
     /// <summary>A ball of fire that turns into black smoke.</summary>

@@ -65,7 +65,7 @@ void fragment() {
 		float dust = dusty(paint.rgb);
 		vec4 gas = film_at(FUMES, vec2(p.x * side, p.y) * mix(0.56, 0.84, age), 14.0 + 49.0 * age);
 		float cover = inside(p) * mix(smoothstep(0.0, 0.8, gas.g), 0.85 * gas.g * gas.g, dust) * paint.a * smoothstep(1.0, 0.50, age) * smoothstep(0.0, 0.14, age), lit = mix(lit_from(gas, light_way * vec2(side, 1.0)), 0.95, 0.55 * dust);
-		ALBEDO = (paint.rgb * lit + lit_by * lamp_from(gas, sky_way.xy * vec2(side, 1.0), sky_way.z)) * cover;
+		ALBEDO = (thinned(paint.rgb, age, dust) * lit * mix(1.0, 0.5, night.x * (1.0 - dust)) + lit_by * lamp_from(gas, sky_way.xy * vec2(side, 1.0), sky_way.z)) * cover;
 		ALPHA = cover;
 	} else if (puff.x < 3.5) {
 		vec2 at = p * 0.21 + vec2(puff.z, puff.z * 7.3);
@@ -73,14 +73,14 @@ void fragment() {
 		float body = 1.0 - far + 0.85 * (lumps.r - 0.55) + 0.25 * (lumps.g - 0.5);
 		// Drops: fine grains that fly apart.
 		float grain = texture(lumps_map, at * 4.0).g;
-		float cover = smoothstep(0.0, 0.5, body) * smoothstep(0.20 + 0.45 * age, 0.45 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.5, age);
+		float cover = smoothstep(-0.05, 0.85, body) * smoothstep(0.10 + 0.45 * age, 0.60 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.5, age);
 		// White where the sun meets it, and the colour of the sea in its own shade below.
 		float lit = clamp(0.50 + 0.72 * dot(p, light_way) + 1.8 * (lumps.r - 0.5), 0.0, 1.0);
 		ALBEDO = (paint.rgb * mix(vec3(0.26, 0.45, 0.55), vec3(1.06), lit) + lit_by * 2.0) * cover;
 		ALPHA = cover;
 	} else if (puff.x > 7.5 && puff.x < 8.5) {
 		float side = fract(puff.z * 7.0) < 0.5 ? 1.0 : -1.0;
-		vec4 gas = film_at(puff.z < 0.5 ? BALL : BURST, vec2(p.x * side, p.y) * 0.84, 2.0 + 61.0 * pow(age, 0.62));
+		vec4 gas = film_at(puff.z < 0.5 ? BALL : BURST, vec2(p.x * side, p.y) * 0.84, 2.0 + 61.0 * pow(age, 0.78));
 		float cover = inside(p) * smoothstep(0.0, 0.7, gas.g) * smoothstep(1.0, 0.42, age);
 		ALBEDO = (burning(heat_of(gas)) + paint.rgb * lit_from(gas, light_way * vec2(side, 1.0)) + lit_by * lamp_from(gas, sky_way.xy * vec2(side, 1.0), sky_way.z)) * cover;
 		ALPHA = cover;

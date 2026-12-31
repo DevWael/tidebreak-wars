@@ -34,15 +34,15 @@ public partial class Battle
             _effects.Lingers((int)what, on, wide, delta);
         }
         if (health >= 0.72f || Now.Depths[i] == Depth.Under) return;
-        float amount = health >= 0.46f ? 0.06f + 0.4f * (0.72f - health) : health >= 0.24f ? 0.30f + 0.7f * (0.46f - health) : 0.62f + 0.9f * (0.24f - health);
+        float amount = health >= 0.46f ? 0.10f + 0.5f * (0.72f - health) : health >= 0.24f ? 0.30f + 0.7f * (0.46f - health) : 0.62f + 0.9f * (0.24f - health);
         Vector3 spot = UnitModels.SmokeOf(type), going = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] ? (Now.Place[i] - _before.Place[i]) * Tide.TicksPerSecond : default;
         if (going.Length() > 60) going = default;
-        _effects.Burn(_units.PlaceOn(i, spot), amount, delta, wide, going);
+        _effects.Burn(_units.PlaceOn(i, spot), amount, delta, wide, going, i + 1);
         // A long hull burns in more places the less is left of it.
         int more = (health < 0.46f ? 1 : 0) + (health < 0.24f ? 1 : 0);
         if (reach < 5.5f && health >= 0.24f) return;
         for (int n = 0; n < (reach < 5.5f ? 1 : more); n++)
-            _effects.Burn(_units.PlaceOn(i, spot + new Vector3((n == 0 ? 0.25f : -0.2f) * wide, -0.3f, (n == 0 ? 1 : -1) * reach * 0.42f * (spot.Z > 0 ? -1 : 1))), amount * (reach < 5.5f ? 0.6f : 0.85f), delta, wide * 0.85f, going);
+            _effects.Burn(_units.PlaceOn(i, spot + new Vector3((n == 0 ? 0.25f : -0.2f) * wide, -0.3f, (n == 0 ? 1 : -1) * reach * 0.42f * (spot.Z > 0 ? -1 : 1))), amount * (reach < 5.5f ? 0.6f : 0.85f), delta, wide * 0.85f, going, 700 * (n + 1) + i);
     }
 
     /// <summary>How large the blast is with which a vehicle goes. Small things stay small.</summary>
@@ -62,10 +62,19 @@ public partial class Battle
     private void BurnOut(Vector3 heart, Vector3 along, float size, bool crowd)
     {
         float lasts = crowd ? 6 : 15 + 5 * _plumes.Any(0, 1);
-        _plumes.Fire(heart + Vector3.Up * 0.7f, 1.15f * size, lasts, 0, 0.3f);
-        _plumes.Fire(heart + along * 1.7f * size * _plumes.Any(0.7f, 1.2f) + Vector3.Up * 0.4f, 0.75f * size, lasts * 0.7f, 0, 0.5f);
-        if (!crowd) _plumes.Fire(heart - along * 1.8f * size * _plumes.Any(0.7f, 1.2f) + Vector3.Up * 0.4f, 0.65f * size, lasts * 0.5f, 0, 0.8f);
-        _plumes.Pillar(heart + Vector3.Up * 1.8f * size, 1.45f * size, lasts + (crowd ? 2 : 8), crowd ? 0.7f : 1, 0.5f, crowd ? 6 : 10);
+        _plumes.Fire(heart + Vector3.Up * 0.7f, 1.5f * size, lasts, 0, 0.3f);
+        _plumes.Fire(heart + along * 1.7f * size * _plumes.Any(0.5f, 1.2f) + Vector3.Up * 0.4f, _plumes.Any(0.6f, 0.95f) * size, lasts * 0.7f, 0, 0.5f);
+        if (!crowd) _plumes.Fire(heart - along * 1.8f * size * _plumes.Any(0.4f, 1.2f) + Vector3.Up * 0.4f, _plumes.Any(0.35f, 0.7f) * size, lasts * 0.5f, 0, 0.8f);
+        _plumes.Pillar(heart + Vector3.Up * 1.8f * size, 1.45f * size, lasts + (crowd ? 2 : 8), crowd ? 0.7f : 1, 0.5f, crowd ? 8 : 15);
+    }
+
+    /// <summary>A soldier is lost: a puff of dust where he stood, his helmet flies on its own, and who burnt leaves a black spot.</summary>
+    private void GoesDown(Vector3 place, Vector3 way, Color side, bool burnt)
+    {
+        if (!OnScreen(place)) return;
+        _effects.ManDown(place, way != default, burnt);
+        if (way != default) _plumes.Shards(Plumes.Form.Lump, place + Vector3.Up * 1.7f, 0.1f, 5, 1, side * 0.6f, 0.45f, stays: 10);
+        if (burnt) _terrain.Trails.Stain(place, 1.7f, false, 190);
     }
 
     /// <summary>For pictures.</summary>
