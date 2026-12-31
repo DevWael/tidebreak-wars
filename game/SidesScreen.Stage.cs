@@ -166,7 +166,7 @@ public abstract partial class SidesScreen
 
     // ---- What has to be said ----
 
-    /// <summary>What the player should know about his last press stands below the fields, and who starts too near to him at the line between the two.</summary>
+    /// <summary>What the player should know about his last press stands below the fields, and who starts too near to him at the edge of the coast.</summary>
     private void PlaceNotices()
     {
         float most = Size.X - 2 * (Room + Slant) - 24;
@@ -179,11 +179,10 @@ public abstract partial class SidesScreen
         if (!_door.Visible || OwnStart is not { } own) return;
         StartPlace[] starts = MatchChoice.PlanOf(MapNow).Starts;
         Vector2 Of(int start) => _map.Position + _marks!.On(starts[start].Land);
-        Vector2 here = Of(own), there = Of(door[0].Start), middle = (here + there) / 2, box = _door.Size;
-        // Beside the line, where it lies on no start place.
+        Vector2 box = _door.Size;
+        // At the foot of the coast or at its top, never across its middle: the red line shows which places are meant.
         Rect2[] discs = [.. Enumerable.Range(0, starts.Length).Select(n => new Rect2(Of(n) - Vector2.One * MapMarks.Reach, Vector2.One * MapMarks.Reach * 2))];
-        _door.Position = new[] { new Vector2(0, box.Y), new Vector2(0, -box.Y), new Vector2(box.X * 0.6f, 0), new Vector2(-box.X * 0.6f, 0), new Vector2(0, box.Y * 2), new Vector2(0, -box.Y * 2), new Vector2(0, box.Y * 3) }
-            .Select(off => (middle + off - box / 2).Clamp(new Vector2(Room + Slant + 8, Above), new Vector2(Size.X - Room - Slant - 8 - box.X, FootTop - Below - box.Y)))
+        _door.Position = new[] { FootTop - Below - box.Y, Above, FootTop - Below - box.Y * 2 }.Select(y => new Vector2((Size.X - box.X) / 2, y))
             .MinBy(at => discs.Sum(d => d.Intersection(new Rect2(at, box).Grow(4)).Area) + new Rect2(at, box).Grow(4).Intersection(_told.Visible ? _told.GetRect() : default).Area);
     }
 
