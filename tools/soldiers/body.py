@@ -506,7 +506,7 @@ class Man(kit.Forge):
         for a in np.linspace(start, end, 8):
             y = low + (top - low) * np.cos(a) ** (1 if abs(a) < 1.5 else 1)
             z = middle - deep * np.sign(a) * abs(np.sin(a)) ** flat if flat != 1 else middle - deep * np.sin(a)
-            rows.append([[x, y, z] for x in (-wide, wide)][::-1])
+            rows.append([[x, y, z] for x in (-wide, wide)])    # from the front to the back, so that it looks out
         self.cloth(rows, material, 0, False, crease=80, far=(0, 2, 4, 5, 7), coarse=[0, 1])
 
 
