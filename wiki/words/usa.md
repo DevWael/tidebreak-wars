@@ -1,32 +1,27 @@
-It looks first and strikes from the air.
+Pick the United States if you want to win from the air. Their aircraft cost 8% less, and they get three that nobody else can build. Their units also see further.
 
-## The country
-
-The United States fight with their eyes. Their units see further than others, their aircraft cost less, and a few of them carry other aircraft inside.
-
-On the ground they have the same good tanks as the rest of NATO, and one thing that nobody else has: the [[Longhorn]], with a gun that goes through more than one target. At sea the [[Beeline]] does the same over an even longer way.
-
-White and blue paint, clean lines, much glass. In this year of 2035 half of what they fly has nobody inside.
+It takes a while to get there. An [[Airfield]] needs a [[Radar Uplink]] first, and so do most of the American ground units, so for the first minutes you're playing plain NATO. In test matches between computers the first [[Exo Ranger|Exo Rangers]] and [[Longhorn|Longhorns]] turned up between minute seven and ten.
 
 ## The commander
 
-A pilot of nearly sixty who has seen everything. She mended her headset with tape years ago, and it still works, so why buy another one? She likes open water, early mornings and people who tell her when she is wrong.
+Loretta Tarbrook wants to see a place before she attacks it. She keeps scout drones in the air and holds her army back for up to 90 seconds if she hasn't had a recent look at the target. On Easy she doesn't bother. Expect more aircraft than from most commanders, though her airfield comes late.
 
-She looks first and strikes second. Expect many scout drones, then a pause, then aircraft. Her airfield comes late, but it comes.
+*"My first aircraft was held together with tape and hope."*
 
-*"Good morning, Commander. I have been watching your lights since dawn."*
+## Playing the United States
 
-## How to play it
+Put the airfield up as soon as your [[Halberd|Halberds]] and [[Riflemen]] can hold your vents without help.
 
-- Build an [[Airfield]] early. Aircraft are your cheapest strength.
-- Fly a [[Gull Drone]] over the enemy base before you decide anything. You see far, so use it.
-- Send the [[Ghost Bomber]] at one important building: a power plant, a radar, a big weapon. Nobody sees it before it drops its bombs.
-- The [[Sky Carrier]] sends its own small jets, so keep it behind your army.
-- At the end the [[Orbital Uplink]] breaks a whole row of buildings.
+Three [[Ghost Bomber|Ghost Bombers]] using Low Pass on a power plant are a good first strike, because turrets on the way there seldom see them. Later on, three [[Arrow|Arrows]] open a hole in the anti-air for everything behind them.
 
-## How to play against it
+On the ground, one or two Longhorns behind the tanks pay off wherever the enemy has to come down a road.
 
-- Shoot the drones down. She waits for what they see, and without them she waits longer or attacks blind.
-- Build anti-air before you see the first jet, and put some of it beside your power plants.
-- Her aircraft need the airfield. One good attack on it keeps them all on the ground.
-- Do not build in straight lines. The rods from space fall along a line.
+## Playing against them
+
+Get anti-air up before you see the first jet, and put some of it right beside your power plants. A Ghost Bomber is only visible from {ghost.stealth} m, so a [[Flak Tower]] at the other end of the base won't fire at it until the bombs are falling.
+
+Shoot Tarbrook's drones whenever they come close. She replaces them more slowly each time, and without them she waits or attacks blind.
+
+Her bombers have to land and reload after two bombs, so the airfield is the first thing to hit if your army gets near it.
+
+The [[Orbital Uplink]] hits along a straight line, which is a good reason to stagger your buildings.

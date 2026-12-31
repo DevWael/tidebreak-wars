@@ -4,62 +4,44 @@
 <tr><th colspan="2">Hacker</th></tr>
 <tr><td colspan="2"><img src="images/card-hacker.webp" width="310" alt="Hacker"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>450</td></tr>
-<tr><td><b>Time</b></td><td>11 s</td></tr>
-<tr><td><b>Strength</b></td><td>140, soldier</td></tr>
+<tr><td><b>Cost</b></td><td>450</td></tr>
+<tr><td><b>Build time</b></td><td>11 s</td></tr>
+<tr><td><b>Health</b></td><td>140, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>3.8 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>80 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**One person with a dish on the back, and a whole base stands still.**
+Fifteen seconds without a turret is long enough to get a dozen tanks past it, and that's what you're paying 450 for. The Hacker stands up to 75 m away, needs four seconds to break in, and then the building does nothing at all until the time is up. Nobody can hack it again for another 25 seconds.
 
-## What it is
+## What to switch off
 
-Grey overall, headphones, a white dish and a computer with one sticker on it. The Hacker does not shoot. The Hacker opens the door from 75 m away, and the door is a power plant.
+Usually you'll want the turret in your way. If the enemy is short of power, a power plant may be better, since most turrets need it, but a [Pillbox](Pillbox) or a [Siege Mortar](Siege-Mortar) will keep firing. A hacked extractor pays its income to you. A big weapon stops counting down.
 
-It takes four seconds to break in. Then the building does nothing for 15 seconds: no power, no shot, no work. What an extractor earns in that time goes to you. After that the other side has new passwords, and for 25 seconds nobody gets in again.
-
-- Stops enemy buildings up to 75 m away
-
-## Its special ability
-
-**Cover Tracks** (key **F**). Only those close by find the hacker for 10 seconds.
-
-Lasts 10 s; ready again after 45 s.
+Have the attack ready before you start. The tanks should already be driving when the link goes up.
 
 <br clear="right">
 
-![Hacker from near](images/near-hacker.webp)
+![Hacker up close](images/near-hacker.webp)
 
-## The plan
+## Staying alive
 
-![Hacker from the side, the front and above](images/plan-hacker.webp)
+Walking breaks the link, and so does any hit. The other side can also see where the Hacker is standing while it lasts. Cover Tracks hides that for ten seconds.
 
-## How to use it
+A [Sentinel Turret](Sentinel-Turret) can't reach that far. A [Falcon Loft](Falcon-Loft), a [Firework Battery](Firework-Battery) or a [Vanishing Gun](Vanishing-Gun) can, so leave those alone unless something else is keeping them busy.
 
-- Take a turret out just before your tanks arrive.
-- A power plant is better still. Without power every turret of the base stops.
-- Sit still. Whoever walks loses the line, and every hit ends it.
-- The other side sees where you sit while the line is open. The ability hides you for ten seconds.
+A building near a [Static](Static) or a [Hush](Hush) can't be hacked. If this is being done to you, one of those beside your power plants puts an end to it.
 
 ![Hacker in battle](images/battle-hacker.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Turrets, power plants, extractors | All enemies |
+**Cover Tracks** (key **F**): only those close by find the hacker for 10 seconds. Lasts 10 s; can be used again after 45 s.
 
-One soldier with a rifle is enough. Turrets do not reach that far, people do. A [Static](Static) beside the building keeps every hacker out.
+**Strong against:** turrets, power plants, extractors  
+**Weak against:** all enemies
 
-## At low and at high water
+- Shuts down enemy buildings from up to 75 m away
 
-Nobody can work in the water. Walk to dry ground first.
-
-## Good together with
-
-- Any attack that is ready to go. Fifteen seconds are short.
-- [Illusionist](Illusionist), who gives the guards something else to look at.
-- [Nightjar](Nightjar) bombers, while the [Flak Tower](Flak-Tower) sleeps.
+![Hacker from the side, the front and above](images/plan-hacker.webp)

@@ -1,26 +1,15 @@
-Two heavy bombs and a quick way home.
+The Nightjar drops two heavy bombs and then has to fly home to load again. Used well, that's enough to take one important building out of a base that your tanks can't reach.
 
-## What it is
+## Sending enough
 
-A white wing with small blue tails, made to fly fast and to stay for no longer than it takes. Each Nightjar has two bombs. After that it is an empty aircraft and wants to go home.
+Three with Low Pass will usually finish a [[Fusion Plant]]. A [[Heat Plant]] is tougher and takes four, and for a big weapon you'd want five. Going with fewer means the enemy repairs the damage and puts up anti-air before you come back, so save up and hit once.
 
-## How to use it
+Low Pass makes the bombs half as strong again. The pilots use it on their own just before they drop. The aircraft is slower and takes 30% more damage while it lasts, which is fine over a power plant and very bad over a [[Flak Tower]].
 
-- Choose one building, and choose it well: power, radar, refinery, big weapon.
-- Send three together. One is a warning, three are the end of a building.
-- Use the ability for the attack: lower, slower, half as much damage again. Not over flak.
-- Ships that lie still are good targets too.
+## Choosing a target
 
-## What beats it and what it beats
+Power, radar and big weapons are the usual choices. Ships are good too, above all at low water, when they're stuck in a narrow channel. Anything that keeps driving is usually gone when the bomb arrives.
 
-Buildings and ships. Anti-air and fighters beat it. It is no good against units that drive away.
+Look at the anti-air before you go. One [[Skyguard Battery]] needs under ten seconds to shoot down a Nightjar. A [[Hacker]] can switch that turret off for 15 seconds, and [[Kestrel|Kestrels]] flying in front keep fighters busy.
 
-## At low and at high water
-
-At low water ships lie in narrow channels and cannot go anywhere. That is the time for bombs.
-
-## Good together with
-
-- [[Kestrel]] in front.
-- [[Hacker]], who switches the flak off.
-- [[Gull Drone]], which looks first.
+The [[United States]] has the [[Ghost Bomber]] instead.

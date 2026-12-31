@@ -1,15 +1,5 @@
-A tower for a ship that never touches the water.
+Here you build the [[Iron Zeppelin]], along with everything else the Soviet Union flies apart from the [[Sparrow Drone]].
 
-## What it is
+It has {mast.pads} places for fighters, one fewer than NATO's [[Airfield]]. Two [[Comet|Comets]] fill it, and for more you need another mast. The Zeppelin, the [[Boar]] and the [[Humpback]] take no place at all.
 
-The [[Iron Zeppelin]] is tied up here. Below are {mast.pads} places for fighters, and drones are made in the basement. Everything that flies for the Soviet Union begins here.
-
-## How to use it
-
-- Far back. An airship takes its time anyway.
-- Two [[Comet|Comets]] first.
-- A second mast for two more.
-
-## What beats it and what it beats
-
-Bombers and artillery. It is high, everybody sees it.
+The enemy to plan for is the [[Hammerhead]], which did more damage to masts than anything else in test matches. It hides behind hills and only comes up to shoot, so keep a [[Flak Tower]] right beside it.

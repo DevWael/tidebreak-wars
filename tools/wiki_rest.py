@@ -5,10 +5,11 @@ import shutil
 
 import wiki
 from wiki import (ABILITIES, AIMS, COUNTRIES, IMAGES, OTHERS, PAGES, POWERS, ROOT, TABS, UNIONS, UNITS, UPGRADES, WEAPONS, WORDS, borrow, image, number, paged, picture, polish, problems, seconds, table, to)
-from wiki_pages import KINDS, army_link, damage_table, per_second, reach, tidy, traits, union_of, weapon_rules
+from wiki_pages import KINDS, against_walls, army_link, damage_table, per_second, reach, tidy, traits, union_of, weapon_rules
 
 PLAIN = ["First match", "The sea", "Tips", "Keys", "Questions", "Big weapons", "Giants", "Powers", "Special abilities", "Weapons", "Upgrades", "What beats what", "Coasts", "Wild land", "Places to capture", "Ways to play", "Missions", "Weather"]
 COASTS = {"storm-coast": "wild-ghost-ship", "salt-coast": "wild-sand", "great-delta": "wild-great-delta", "fjords": "wild-rockfall", "coral": "wild-whirlwind", "estuary": "wild-forest-fire", "ember": "wild-volcano-2-wakes", "sunken": ""}
+HAZARDS = {"wild-ghost-ship": "A ghost ship", "wild-sand": "A sandstorm", "wild-great-delta": "A whirlwind", "wild-rockfall": "A rockfall", "wild-whirlwind": "A whirlwind", "wild-forest-fire": "A forest fire", "wild-volcano-2-wakes": "The volcano wakes up"}
 PLANS = {name: json.loads((ROOT / f"data/maps/{name}.json").read_text(encoding="utf8")) for name in COASTS}
 TITLES = PLAIN + [p["title"] for p in PLANS.values()]
 
@@ -56,15 +57,16 @@ def weapons(what, _):
         likes = [AIMS[k] for k in ("infantry", "light", "heavy", "hull", "air") if int(gun["prefer_" + k]) and k in per_second(gun) and per_second(gun)[k] >= 0.99 * max(v for n, v in per_second(gun).items() if n != "structure")] if int(gun["reload_ms"]) and int(gun["damage"]) else []
         hits = f"{gun['volley']} × {number(gun['damage'])}" if int(gun["volley"]) > 1 else number(gun["damage"])
         lines.append((f"**{gun['name']}**", ", ".join(to(u["name"]) for u in users), KINDS.get(gun["damage_type"], gun["damage_type"]), hits, f"{int(gun['reload_ms']) / 1000:g} s", reach(gun), ", ".join(likes) or "—", ". ".join(r[0].upper() + r[1:] for r in weapon_rules(gun)) or ""))
-    return rows(["Weapon", "Whose", "Kind", "Damage>", "Every>", "Reaches>", "Best against", "What else"], sorted(lines))
+    return rows(["Weapon", "Used by", "Type", "Damage>", "Reload>", "Range>", "Best against", "Notes"], sorted(lines))
 
 
 def matrix(_, __):
     kinds = ["infantry", "light", "heavy", "hull", "air", "structure"]
     lines = []
     for name, d in wiki.DAMAGE.items():
-        most = max(int(d[k]) for k in kinds)
-        lines.append((f"**{KINDS[name].capitalize()}**", *(f"**{d[k]}%**" if int(d[k]) == most else f"{d[k]}%" for k in kinds)))
+        gets = {k: against_walls(d) if k == "structure" else int(d[k]) for k in kinds}
+        most = max(gets.values())
+        lines.append((f"**{KINDS[name].capitalize()}**", *(f"**{gets[k]:.0f}%**" if gets[k] == most else f"{gets[k]:.0f}%" for k in kinds)))
     return rows(["", *(AIMS[k].capitalize() + ">" for k in kinds)], lines)
 
 
@@ -86,11 +88,11 @@ def best(what, _):
             some = [f for f in found if f[2]["tab"] == tab][:3]
             if some:
                 lines.append((f"**{UNIONS[union]}**", TABS[tab], ", ".join(f"{to(u['name'])} ({each:.0f})" for each, _, u in some)))
-    return rows(["", "", "Damage a second for 1,000 money"], lines)
+    return rows(["", "", "Damage per second for every 1,000 money"], lines)
 
 
 def upgrades(what, _):
-    return rows(["Upgrade", "Whose", "Price>", "Made in", "What it does"], [
+    return rows(["Upgrade", "Used by", "Cost>", "Bought in", "What it does"], [
         (f"**{u['name']}**", army_link(u["army"], to), number(u["cost"]), " or ".join(dict.fromkeys(to(UNITS[m]["name"]) for m in u["made_by"].split() if union_of(u["army"]) == UNITS[m]["army"])), u["text"])
         for u in UPGRADES.values() if (u["army"] in UNIONS) == (what == "union")])
 
@@ -102,7 +104,7 @@ def abilities(what, _):
         if users and a["use"] == what:
             wait = [] if what == "burst" else [f"takes {seconds(a['setup_ms'])}"] if int(a["setup_ms"]) else []
             lines.append((f"**{a['name']}**", ", ".join(to(u["name"]) for u in users), a["text"], f"every {seconds(int(a['rest_ms']) + (int(a['lasts_ms']) if int(a['lasts_ms']) >= 500 else 0))}" if what == "burst" else ", ".join(wait) or "at once", "yes" if a["auto"] == "1" else "no"))
-    return rows(["Ability", "Who has it", "What it does", "Again" if what == "burst" else "To change", "By itself"], sorted(lines))
+    return rows(["Ability", "Who has it", "What it does", "Ready again" if what == "burst" else "Switching", "Automatic"], sorted(lines))
 
 
 def strikes(_, __):
@@ -110,8 +112,8 @@ def strikes(_, __):
     for p in POWERS.values():
         u = UNITS[p["id"]]
         lines.append((f"**{to(u['name'])}**", to(COUNTRIES[p["country"]]) if p["country"] else "All", number(u["cost"]), seconds(p["warning_ms"]), "at once" if not int(p["lasts_ms"]) else seconds(p["lasts_ms"]),
-                      {"place": "One click: a place", "places": "Three clicks: three places", "line": "A line that you draw", "way": "A way that you draw", "steered": "A place, then it follows your mouse"}[p["aim"]]))
-    return rows(["Weapon", "Whose", "Price>", "Warning>", "Works for>", "How you aim"], lines)
+                      {"place": "Click a spot", "places": "Click three spots", "line": "Draw a line", "way": "Draw a path", "steered": "Click a spot, then steer it with the mouse"}[p["aim"]]))
+    return rows(["Weapon", "Used by", "Cost>", "Warning>", "Lasts>", "How you aim it"], lines)
 
 
 def keys(what, _):
@@ -136,7 +138,7 @@ def keys(what, _):
         if act in begins:
             now = parts[begins.index(act)][0]
         if now == what:
-            lines.append((read(combos) or "none at first", name, note))
+            lines.append((read(combos) or "not set", name, note))
     if not lines:
         problems.append(f"no keys for the part {what}")
     return rows(["Key", "What it does", ""], lines) if any(note for _, _, note in lines) else rows(["Key", "What it does"], [line[:2] for line in lines])
@@ -153,13 +155,14 @@ def boons(_, __):
         lines.append((f"**{name}**", ("first", "second")[int(m[2])], m[3], f"{wide} m" if wide else "the whole sea", f"{lasts[1]} s" if lasts else "—", f"{m[7]} s", does, helps))
     if len(lines) != 7:
         problems.append("tools/wiki_rest.py can no longer read src/Rules/Boon.cs")
-    return rows(["Power", "Choice", "Points>", "Circle>", "Works for>", "Then rests>", "What it does", "What helps against it"], lines)
+    return rows(["Power", "Choice", "Points>", "Radius>", "Lasts>", "Recharge>", "What it does", "How to deal with it"], lines)
 
 
 def water(text):
     """The words of the map cards, with the names that all other pages have."""
     text = re.sub(r"\bThe Flood\b", "High water", text)
     text = re.sub(r"\bthe Flood\b", "high water", text)
+    text = re.sub(r"\b([Ii])n (low|high) water\b", lambda m: ("A" if m[1] == "I" else "a") + "t " + m[2] + " water", text)
     return re.sub(r"\b([Aa])t (Ebb|Flood)\b", lambda m: f"{m[1]}t {'low' if m[2] == 'Ebb' else 'high'} water", text)
 
 
@@ -167,8 +170,8 @@ def coasts(_, __):
     lines = []
     for name, plan in PLANS.items():
         wide, high = size(name)
-        lines.append((f"[<img src=\"images/coast-{name}-low.webp\" width=\"220\" alt=\"{plan['title']} at low water\">]({plan['title'].replace(' ', '-')})", f"**{to(plan['title'])}**<br>{plan['about']}", len(plan["starts"]), f"{wide:,} × {high:,} m", len(plan["forts"]), len(plan.get("bridges", [])) or "—"))
-    return rows(["", "Coast", "Start places>", "Size>", "Forts>", "Bridges>"], lines)
+        lines.append((f"[<img src=\"images/coast-{name}-low.webp\" width=\"220\" alt=\"{plan['title']} at low water\">]({plan['title'].replace(' ', '-')})", f"**{to(plan['title'])}**<br>{water(plan['about'])}", len(plan["starts"]), f"{wide:,} × {high:,} m", len(plan["forts"]), len(plan.get("bridges", [])) or "—"))
+    return rows(["", "Coast", "Start positions>", "Size>", "Forts>", "Bridges>"], lines)
 
 
 def size(name):
@@ -189,13 +192,13 @@ def coast(name, plan):
     text = polish((WORDS / f"coast-{name}.md").read_text(encoding="utf8").strip()) if (WORDS / f"coast-{name}.md").exists() else problems.append(f"wiki/words/coast-{name}.md is missing") or ""
     first, _, rest = text.partition("\n\n")
     title, (wide, high) = plan["title"], size(name)
-    out = [to("Coasts") + f" › **{title}**", "", f"**{first}**", "", "| Low water | High water |", "| --- | --- |", f"| {picture(f'coast-{name}-low.webp', title + ' at low water')} | {picture(f'coast-{name}-high.webp', title + ' at high water')} |", "",
-           "*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*", "",
-           f"**{wide:,} × {high:,} m, {len(plan['starts'])} start places, {len(plan['forts'])} forts**" + (f", {len(plan['bridges'])} bridges" if len(plan.get("bridges", [])) > 1 else ", one bridge" if plan.get("bridges") else ""), "",
+    out = [to("Coasts") + f" › **{title}**", "", first, "", "| Low water | High water |", "| --- | --- |", f"| {picture(f'coast-{name}-low.webp', title + ' at low water')} | {picture(f'coast-{name}-high.webp', title + ' at high water')} |", "",
+           "*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*", "",
+           f"**{wide:,} × {high:,} m, {len(plan['starts'])} start positions, {len(plan['forts'])} forts**" + (f", {len(plan['bridges'])} bridges" if len(plan.get("bridges", [])) > 1 else ", one bridge" if plan.get("bridges") else ""), "",
            rest, "", "## The land", "", rows(["", ""], [(f"**{water(a)}**", water(b)) for a, b in plan["lands"]]), "", "## Forts", "",
-           ", ".join(f"**{f['name']}** (the fortress)" if f.get("great") else f["name"] for f in plan["forts"]) + f". What they do for you: {to('Places to capture')}.", ""]
+           ", ".join(f"**{f['name']}** (the fortress)" if f.get("great") else f["name"] for f in plan["forts"]) + f". For what holding one gives you, see {to('Places to capture')}.", ""]
     if COASTS[name]:
-        out += [shot(COASTS[name], "The wild land of this coast"), "", f"More about it: {to('Wild land')}.", ""]
+        out += [shot(COASTS[name], HAZARDS[COASTS[name]]), "", f"When it comes and what to do is explained under {to('Wild land')}.", ""]
     PAGES[title] = tidy(out)
 
 

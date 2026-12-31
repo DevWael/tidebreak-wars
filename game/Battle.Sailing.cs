@@ -42,9 +42,9 @@ public partial class Battle
     /// <summary>A salvo pushes the ship to the other side. One that lies on the ground stands fast.</summary>
     private void Recoils(int unit, UnitType type, Vector3 to)
     {
-        if (type.Mover != Mover.Ship || Now.Place[unit].Y > WaterLevel - 0.8f || type.Guns.FirstOrDefault() is not { } gun || gun.Flight is not (Flight.Shell or Flight.Lob or Flight.Bolt)) return;
+        if (type.Mover != Mover.Ship || Now.Place[unit].Y > WaterLevel - 0.8f || type.Guns.FirstOrDefault() is not { } gun || gun.Flight is not (Flight.Shell or Flight.Lob or Flight.Bolt or Flight.Missile or Flight.Rocket)) return;
         Vector3 way = to - Now.Place[unit];
-        _sailing.Shot(unit, type, Mathf.AngleDifference(Now.Heading[unit], Mathf.Atan2(way.X, way.Z)), Math.Min(0.30f, gun.Damage * gun.Volley / 2600f));
+        _sailing.Shot(unit, type, Mathf.AngleDifference(Now.Heading[unit], Mathf.Atan2(way.X, way.Z)), Math.Min(0.52f, gun.Damage * gun.Volley / (gun.Flight is Flight.Missile or Flight.Rocket ? 4200f : 1500f)));
     }
 
     /// <summary>Red light to port, green to starboard, white behind: they lie on the water beside the ship.</summary>

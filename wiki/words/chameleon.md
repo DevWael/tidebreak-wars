@@ -1,28 +1,15 @@
-A tree. No, a tank.
+Stop this tank for four seconds and the enemy sees a tree, a rock or an old wreck instead, unless one of his units comes within {chameleon.still} m. The first shot out of hiding does {chameleon.ambush}% more damage.
 
-## What it is
+Only build it if you're going to use that. In an open fight it's worse than a [[Halberd]]: less health, less damage against tanks, and {chameleon.cost} instead of {halberd.cost}.
 
-White plates like leaves, two round eyes that look in two directions, and a gun between them. When it stands still for four seconds it is a tree, a rock or an old wreck, whatever suits the place.
+## Setting an ambush
 
-Its first shot from there does {chameleon.ambush}% more. Then leaves fly off, and everybody knows.
+Pick a road the enemy has to take, a ford for example, and put two or three Chameleons on the same side of it. The gun reaches {chameleon.range}, so they'll open fire long before a passing tank is close enough to notice them. Keep them away from the edge of the road, because soldiers walking past could stumble over them.
 
-## How to use it
+Shooting gives them away. Drive off afterwards, or hold fire: after four quiet seconds the disguise is back, and so is the stronger shot.
 
-- Drive to a place where the enemy will pass, and wait.
-- Two or three at one road, all on the same side.
-- After the shot drive away, stand still somewhere else, be a rock.
-- Watch the land when you play against it: that tree was not there before.
+Scout drones are the main problem. A [[Sparrow Drone]] using its sweep shows every hidden unit within 60 m.
 
-## What beats it and what it beats
+## Spotting one
 
-Tanks and vehicles, most of all the first one. Soldiers who walk by find it, and so do drones.
-
-## At low and at high water
-
-At low water it can lie on low ground as a wreck. That is a good place until the siren.
-
-## Good together with
-
-- [[Radar Uplink]]: it sees who comes.
-- [[Riflemen]] in a house beside the road.
-- [[Refractor]], which stands far behind and is glad about quiet.
+Your screen shows you the tree and nothing else, no health bar and no name. If there's a lone rock on a road that was empty a minute ago, fly a drone over it or order your tanks to fire at the spot with **Ctrl + click**.
