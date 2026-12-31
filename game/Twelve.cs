@@ -87,7 +87,9 @@ public sealed partial class Twelve(Main main, string folder) : Node
         {
             var stamp = new SavePicture();
             AddChild(stamp);
+            ulong shaders = Ahead.Shaders;
             File.WriteAllBytes($"{folder}/{shot[0]}-save.webp", await stamp.Take(battle.Camera));
+            GD.Print($"{shot[0]}: the small picture needed {Ahead.Shaders - shaders} more shaders");
             stamp.QueueFree();
         }
         ulong Info(RenderingServer.RenderingInfo one) => RenderingServer.GetRenderingInfo(one);
