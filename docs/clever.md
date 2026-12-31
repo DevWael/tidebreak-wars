@@ -142,6 +142,8 @@ Everything new against 0.22, in matches that chose nothing:
 
 ## Large coasts with two players (0.24)
 
+> **To be counted again.** On maps with more than two starts the match tool put two players on opposite places, 1,250 to 1,600 m apart. The game puts them on neighbouring ones, 480 to 610 m apart. The numbers of this section are for the long way.
+
 **Matches that did not end.** Hard against Hard often stood undecided after an hour, although one side had twice the army of the other or more. He knew where to go, and the sea did not stop him. He believed that the beaten one was still three times as strong as what he had seen of him, left half of his army at home, and sent every few new units after the others: up to 525 attacks in one match, each of them too small. The rules for gathering (`src/Rules/Builder.Press.cs`) were there already, but only for more than two players or unlimited money. Hard now has them against a single enemy too, from the first attack on. Only the walking island is left out: with it Hard beat the island in its first low water.
 
 **What a player notices:** the army stops on dry ground 200 to 350 m before your base until enough are there, and then all come together. What is left of an attack goes back there and comes with the next one. *Look for the place where it gathers, and strike there before it is full.*
@@ -226,6 +228,8 @@ Players told it three times: tanks that wait at the shore for low water stand in
 
 ## On trial: placing faster with money that has an end
 
+> **To be counted again.** On maps with more than two starts the match tool put two players on opposite places, 1,250 to 1,600 m apart. The game puts them on neighbouring ones, 480 to 610 m apart. The numbers of this section are for the long way.
+
 Nothing of this is in the game. Only the match tool gives these thoughts to anybody (`Places` 512, `GathersToo` 1024, `Breaks` 2048, added to 255).
 
 A computer places one finished building at a time, and one that finds no ground blocks all behind it for up to three minutes, a power plant too. Placing all at once repairs that, but more matches stay open. The usual match, Admiral on both sides, both with the same thoughts, 40 matches each from seed 60001, open after 60 minutes:
@@ -242,6 +246,8 @@ A computer places one finished building at a time, and one that finds no ground 
 - **Strength was not counted** with the usual match: first the matches have to end. Gathering besides (1791 against 767) won 43.0 % ± 3.5 of 100 on Storm Coast, and as many matches stayed open.
 
 ## On trial: early visits to somebody greedy
+
+> **To be counted again.** On maps with more than two starts the match tool put two players on opposite places, 1,250 to 1,600 m apart. The game puts them on neighbouring ones, 480 to 610 m apart. The numbers of this section are for the long way.
 
 Not in the game either (`Punishes` 4096, `Builder.Greed.cs`). Until minute 12 a few quick ones (strength 4 to 14) go for an extractor of an enemy who has at least three of them and few troops, as far as the computer has seen. They go home before the water, or when they meet more than they can beat. A turret counts three times.
 
