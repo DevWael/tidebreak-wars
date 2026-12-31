@@ -1,6 +1,6 @@
 Bad weather mostly means that everyone sees less and aircraft do less damage. It covers the whole map and is announced a minute before, so you can plan an attack for it.
 
-<<menu rule-storm|A sandstorm>>
+<<menu rule-storm|Rough sea in a storm>>
 
 | | Sight | Speed on the ground | Damage from aircraft | Damage from lasers | Where |
 | --- | ---: | ---: | ---: | ---: | --- |
