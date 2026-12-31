@@ -34,6 +34,8 @@ Needs 2 s to begin; ready again after 2 s.
 
 <br clear="right">
 
+![Halberd from near](images/near-halberd.webp)
+
 ## The plan
 
 ![Halberd from the side, the front and above](images/plan-halberd.webp)
@@ -44,6 +46,8 @@ Needs 2 s to begin; ready again after 2 s.
 - Shoot from as far as you can. It reaches 55 m, a little further than the [Bulwark](Bulwark) of the other side.
 - Standing still in a good place? Press the key of the ability. It reaches much further then, but it needs a moment to begin and a moment to leave.
 - Drive over soldiers. It needs no shot for that.
+
+![Halberd in battle](images/battle-halberd.webp)
 
 ## What beats it and what it beats
 

@@ -4,7 +4,7 @@ It looks first and strikes from the air.
 
 The United States fight with their eyes. Their units see further than others, their aircraft cost less, and a few of them carry other aircraft inside.
 
-On the ground they have the same good tanks as the rest of NATO, and one thing that nobody else has: the [[Longhorn]], with a gun that goes through more than one target. At sea the [[Beeline]] does the same with a beam.
+On the ground they have the same good tanks as the rest of NATO, and one thing that nobody else has: the [[Longhorn]], with a gun that goes through more than one target. At sea the [[Beeline]] does the same over an even longer way.
 
 White and blue paint, clean lines, much glass. In this year of 2035 half of what they fly has nobody inside.
 

@@ -10,7 +10,7 @@
 <tr><td><b>Speed</b></td><td>31 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>90 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Frost bombs<br>reaches 46 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
 **Bomber with 2 cold bombs.**

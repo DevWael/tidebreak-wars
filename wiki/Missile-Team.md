@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-**Soldiers with guided missiles.**
+**Two soldiers with guided missiles, and the reason why tanks do not travel alone.**
 
 ## What it is
 
-Soldiers with guided missiles. They shoot a little further than tanks.
+One of them aims, the other carries what comes next. The tube on the shoulder weighs more than a rifle and looks like a telescope, and that is nearly true: it follows the target until the missile arrives.
+
+They came to the army from the coast guard. The first missiles were made for ships. Then somebody tried one on a tank.
 
 - One squad is 2 soldiers
 
@@ -35,11 +37,18 @@ Lasts 7 s; ready again after 30 s.
 
 ## How to use it
 
+- Put them behind [Riflemen](Riflemen) or into a house, never in front.
+- They reach 60 m. Most tanks reach less, so let the tank come.
+- Use the ability at the first shot, not at the last one: it halves the time to load.
+- Two or three teams at a ramp stop a whole column.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Tanks, vehicles, ships | Soldiers with rifles |
+
+Good against tanks, vehicles and ships. Bad against people: a missile for one soldier is a poor trade. A squad with rifles beats them quickly, and a tank that is already close drives over them. Laser and flak trucks shoot their missiles out of the air.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -47,4 +56,10 @@ Lasts 7 s; ready again after 30 s.
 
 ## At low and at high water
 
-Can swim, but slowly and without shooting.
+At high water they stand on the shore and shoot at ships. In the water they can only swim.
+
+## Good together with
+
+- [Riflemen](Riflemen) in front.
+- [Shield Bearer](Shield-Bearer) of Germany: behind the shields they load in peace.
+- [Sentinel Turret](Sentinel-Turret), which needs a friend against artillery.

@@ -12,11 +12,13 @@
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-**Repair buildings, vehicles and ships.**
+**Two people with a tool box. They repair everything and win matches without a shot.**
 
 ## What it is
 
-Repair buildings, vehicles and ships. They can also take an enemy building that is badly damaged. No weapon.
+Blue vests, a lamp on the helmet, one tool box for two. Engineers know how all of it works, on both sides, and they do not mind whose name stands on the door.
+
+They repair buildings, vehicles and ships. They can also walk into an enemy building that is badly damaged, and after some seconds it is yours, with everything that it can make.
 
 - One squad is 2 soldiers
 - Repairs buildings, vehicles and ships, and takes enemy buildings
@@ -35,12 +37,24 @@ Lasts 8 s; ready again after 40 s; works 18 m around.
 
 ## How to use it
 
+- Keep one crew behind your army. The ability repairs everything around them at once.
+- To take a building, shoot it below half of its strength first. A main building has to fall below a quarter. Then send the crew in, with soldiers around it.
+- A crew at home repairs what bombers left.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | — | All enemies |
 
+They have no weapon, and everybody beats them. Send them late, when the shooting is over, and never first.
+
 ## At low and at high water
 
-Can swim, but slowly.
+They swim slowly. On the low ground they are the ones who are forgotten when the siren sounds.
+
+## Good together with
+
+- [Riflemen](Riflemen) and [Halberd](Halberd) to open the door.
+- [Thunderhead](Thunderhead) or bombers on the other side: whatever brings a building down to half.
+- [Haversack](Haversack), which carries them over the wall.

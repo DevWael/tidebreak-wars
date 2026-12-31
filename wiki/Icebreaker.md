@@ -10,8 +10,8 @@
 <tr><td><b>Speed</b></td><td>5.6 m/s, on land and water</td></tr>
 <tr><td><b>Sight</b></td><td>80 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Frost cannon<br>reaches 50 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
-<tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
+<tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
 **Makes a road of ice over shallow sea.**

@@ -10,8 +10,8 @@
 <tr><td><b>Speed</b></td><td>7.5 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>80 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Hypersonic missile<br>reaches 35 to 135 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
-<tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
+<tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
 **Fires one very strong missile, 135 m far.**

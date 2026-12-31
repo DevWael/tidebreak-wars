@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Sniper.**
+**A sniper. One shot, one soldier, from very far away.**
 
 ## What it is
 
-Sniper. Shoots 105 m far and kills a soldier with one shot. Hard to see while he does not move.
+Under the leaves is a grey suit, and under that a person who has been lying here since the morning. The rifle is wrapped in cloth, so it does not shine.
+
+Whoever does not move is hard to see. A Longshot who lies still for two seconds is found only from very near. The rifle reaches 105 m, further than nearly everything on the ground.
 
 - Whoever stands still is seen only from 20 m
 
@@ -30,11 +32,18 @@ Sniper. Shoots 105 m far and kills a soldier with one shot. Hard to see while he
 
 ## How to use it
 
+- Find a good place on high ground, lie down and wait.
+- Shoot the people who matter: a [Mesmer](Mesmer), a [Codebreaker](Codebreaker), a crew of [Sappers](Sappers).
+- Keep one or two, not ten. Against vehicles they are nothing.
+- Never move while somebody looks.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers | Vehicles, scout drones |
+
+Every soldier alone or in pairs. A squad of four needs four shots. Vehicles simply drive there, and a scout drone finds the place.
 
 | Damage a second | Soldiers | Light vehicles | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: |
@@ -42,4 +51,10 @@ Sniper. Shoots 105 m far and kills a soldier with one shot. Hard to see while he
 
 ## At low and at high water
 
-Can swim, but slowly and without shooting.
+They swim like other soldiers, and nobody can shoot from the water.
+
+## Good together with
+
+- [Gull Drone](Gull-Drone) to see so far.
+- [Halberd](Halberd) for everything with wheels.
+- [Refractor](Refractor), which also likes to stand far behind.

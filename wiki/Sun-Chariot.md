@@ -10,7 +10,7 @@
 <tr><td><b>Speed</b></td><td>16 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>100 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Beam of the sun<br>reaches 40 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
 </table>
 
 **Very fast.**

@@ -14,11 +14,13 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**Soldiers in armoured suits with a cannon.**
+**Two soldiers in walking armour, with a cannon on the shoulder.**
 
 ## What it is
 
-Soldiers in armoured suits with a cannon. They jump over cliffs and walls, up to 36 m.
+Long legs of white metal, blue knees, and a person in the middle who only moves the fingers. The legs do the rest: they run, they jump over a cliff, and no tank can drive over them.
+
+The cannon throws explosive shells. That is good against people and light vehicles. Against thick armour it makes a dent.
 
 - One squad is 2 soldiers
 - No tank can drive over them
@@ -32,11 +34,17 @@ Soldiers in armoured suits with a cannon. They jump over cliffs and walls, up to
 
 ## How to use it
 
+- Jump over a cliff and be where the soldiers of the enemy are.
+- Go around the tanks, not through them.
+- Two or three units together clear a whole vent.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers, vehicles | Tanks, lightning |
+
+Soldiers, vehicles and buildings. Tanks beat them, and so does lightning, because the suit is a very good wire.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -44,4 +52,10 @@ Soldiers in armoured suits with a cannon. They jump over cliffs and walls, up to
 
 ## At low and at high water
 
-Can jump over narrow water.
+They jump over narrow water, up to 36 m. In wide water they swim, slowly.
+
+## Good together with
+
+- [Longhorn](Longhorn) for the tanks.
+- [Gull Drone](Gull-Drone), to see the landing place.
+- [Ghost Bomber](Ghost-Bomber), which takes the turret away first.

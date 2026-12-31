@@ -10,8 +10,8 @@
 <tr><td><b>Speed</b></td><td>4.6 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>75 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Clay crossbows<br>reaches 52 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
-<tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
+<tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
 **Three walking robots.**

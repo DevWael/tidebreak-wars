@@ -10,15 +10,17 @@
 <tr><td><b>Speed</b></td><td>4 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>60 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Digging charge<br>reaches 24 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
-<tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Drill-Hall">Drill Hall</a></td></tr>
+<tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Soldiers who dig under the ground and come up behind the enemy.**
+**Two soldiers with drills. The ground shakes, and then they are in your base.**
 
 ## What it is
 
-Soldiers who dig under the ground and come up behind the enemy. Good for breaking buildings.
+Mining lamps, thick gloves, a drill as long as an arm. They can dig 420 m in one go, and they come out where the map says, more or less.
+
+Where they come up the ground shakes for three seconds. Then there is a hole, and a charge at the nearest wall.
 
 - One squad is 2 soldiers
 - Digs a tunnel of up to 420 m
@@ -31,11 +33,17 @@ Soldiers who dig under the ground and come up behind the enemy. Good for breakin
 
 ## How to use it
 
+- Choose a building behind the turrets: a power plant, a refinery.
+- Come with two or three units, at the moment when your tanks attack the front.
+- Go home the same way.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Buildings, soldiers | Turrets, tanks |
+
+Buildings and people. Turrets at the right place wait for them, and a tank does not mind small charges.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -43,4 +51,10 @@ Soldiers who dig under the ground and come up behind the enemy. Good for breakin
 
 ## At low and at high water
 
-Cannot dig under water.
+They cannot dig under water. At high water the way is longer than you think.
+
+## Good together with
+
+- [Turtle](Turtle) at the front door, Moles at the back.
+- [Tunnel Gun](Tunnel-Gun), which moves other soldiers in the same way.
+- [Night Crane](Night-Crane), another guest whom nobody expects.

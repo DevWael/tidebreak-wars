@@ -13,11 +13,13 @@
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-**Mountain soldiers.**
+**Mountain soldiers. They climb the cliff, and then everybody can hit you.**
 
 ## What it is
 
-Mountain soldiers. They climb cliffs. Enemies they hit take 25% more damage from everybody for 6 seconds.
+Wool, rope, a warm hat and a rolled blanket. They walk up a wall of rock as others go to the shop, and they look down before they look around.
+
+Their shots do not hurt much. They mark: whoever is hit takes 25% more damage from everybody for some seconds.
 
 - One squad is 2 soldiers
 - Climbs cliffs, up to 40 m in one go
@@ -30,11 +32,17 @@ Mountain soldiers. They climb cliffs. Enemies they hit take 25% more damage from
 
 ## How to use it
 
+- Climb the high rock beside the fight and stay there.
+- Shoot at the largest target. The guns below do the rest.
+- They reach 64 m, more than most soldiers, so keep the distance.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Soldiers | Tanks, artillery |
+
+People on foot. Tanks and artillery beat them when they stand on flat ground.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -44,4 +52,10 @@ Mountain soldiers. They climb cliffs. Enemies they hit take 25% more damage from
 
 ## At low and at high water
 
-Can swim, but slowly and without shooting.
+They swim like others. Better: they sit on a high rock and wait until the sea is gone.
+
+## Good together with
+
+- [Indus](Indus) and [Halberd](Halberd), which use the mark.
+- [Lammergeier](Lammergeier), which can lift a light vehicle to the same rock.
+- [Markhor](Markhor), which keeps the sky empty.

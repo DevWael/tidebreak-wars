@@ -13,11 +13,13 @@
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Switches off an enemy building for 15 seconds, from 75 m away.**
+**The hacker of the Soviet Union. The machine is of wood, the result is the same.**
 
 ## What it is
 
-Switches off an enemy building for 15 seconds, from 75 m away. Turrets stop shooting. No weapon.
+A long coat, a cap, a round antenna and a box with a lid that has to be opened with a key. Nobody knows what is inside. It is warm, and sometimes it rings.
+
+A Codebreaker stops an enemy building from 75 m away for 15 seconds. It takes four seconds to get in, and then nothing in that building works.
 
 - Stops enemy buildings up to 75 m away
 
@@ -35,12 +37,25 @@ Lasts 10 s; ready again after 45 s.
 
 ## How to use it
 
+- Come with the army, a little behind it. Alone he has nothing to do.
+- First the power plant, then the turrets.
+- An extractor pays you while he holds it. At a lonely vent that is a quiet way to live.
+- Use the ability as soon as the line stands, so nobody finds him.
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
 | --- | --- |
 | Turrets, power plants, extractors | All enemies |
 
+He has no weapon and little strength. Any soldier finds him in the end. A [Hush](Hush) over the building closes the line.
+
 ## At low and at high water
 
-Can swim, but cannot hack in the water.
+The machine does not like water. He swims with it over his head and works again on land.
+
+## Good together with
+
+- [Bulwarks](Bulwark) that wait for the turrets to stop.
+- [Iron Zeppelin](Iron-Zeppelin): the anti-air must sleep, or it never arrives.
+- [Conscripts](Conscripts) around him.

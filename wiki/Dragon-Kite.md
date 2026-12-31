@@ -10,7 +10,7 @@
 <tr><td><b>Speed</b></td><td>34 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>95 m</td></tr>
 <tr><td><b>Weapon</b></td><td>Guns of the dragon<br>reaches 44 m</td></tr>
-<tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
+<tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
 **Seven small jets that fly as one long dragon.**
