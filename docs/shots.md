@@ -19,6 +19,8 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 - **Low and high water of the first page are on Storm Coast now.** The old ones were on Wadden Sea, which nobody can choose any more.
 - **The wiki borrows** the pictures of the menus and the cards from the game (`tools/wiki.py`), so they are as new as those in the game.
 
+The first page before (left) and now, tried out: [one sheet](../design/shots/readme-before-now.jpg).
+
 <!-- Below this line: tools/shots.py --page -->
 
 ### README
@@ -27,6 +29,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | --- | --- | --- | --- | --- |
 | [cover.jpg](../design/shots/cover.jpg) | [README](../README.md) | Tidebreak Wars: a warship and hovercraft run into a bay, and a walking giant waits on the beach | stays | the cover: the coordinating thread takes it with tools/cover.sh |
 | [trailer-still.jpg](../design/shots/trailer-still.jpg) | a tool or a folder |  | stays | the title picture of the trailer, for whoever shows it somewhere |
+| [readme-before-now.jpg](../design/shots/readme-before-now.jpg) | a tool or a folder |  | stays | the pictures of the first page before (left) and now, on one sheet |
 | [ebb.jpg](../design/shots/ebb.jpg) | [README](../README.md) and 1 more | Tanks on the dry sand before an old sea fort | old | `stage.sh` |
 | [flood.jpg](../design/shots/flood.jpg) | [README](../README.md) and 1 more | Warships at the same place | old | `stage.sh` |
 | [fleet-day.jpg](../design/shots/fleet-day.jpg) | [README](../README.md) and 1 more | A fleet runs into a bay | old | `stage.sh` |
