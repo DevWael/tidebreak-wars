@@ -491,7 +491,7 @@ public partial class SelfTest
         SavesScreen Page() => Find<SavesScreen>(main).Single();
         LineEdit Field() => Find<LineEdit>(main).Single();
         SaveEntry[] Autos() => [.. Saves.Shelf.List().Where(s => s.Head is { Kind: SaveKind.Auto })];
-        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
+        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text) == text);
         // Of a list that scrolls the buttons may lie below the edge, all others not.
         bool Listed() => Find<Button>(main).Where(b => b.IsVisibleInTree() && b.GetParent().GetParent() is not ScrollContainer).All(b => GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
         // ---- Once more from the beginning ----
