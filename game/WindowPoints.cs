@@ -93,7 +93,10 @@ public static class WindowPoints
     /// <param name="clean">Without the arguments of the game: the speed test keeps in a file what it needs.</param>
     internal static void Again(SceneTree tree, bool clean = false)
     {
-        string[] with = Same(OS.HasFeature("editor") ? ProjectSettings.GlobalizePath("res://") : null, OS.GetCmdlineArgs(), clean ? [] : OS.GetCmdlineUserArgs()); // no text
+        // The engine has used up the word for its other renderer, and both ways to draw that are tried have to stay what they are: docs/speed.md.
+        string[] engine = OS.GetCmdlineArgs(), own = OS.GetCmdlineUserArgs();
+        if (RenderingServer.GetCurrentRenderingMethod() == "mobile" && !engine.Contains("--rendering-method")) engine = ["--rendering-method", "mobile", .. engine];
+        string[] with = Same(OS.HasFeature("editor") ? ProjectSettings.GlobalizePath("res://") : null, engine, clean ? [.. own.Where(a => a == "--gather")] : own); // no text
         if (MadeUp != null) GD.Print($"BEGINS AGAIN: {string.Join(' ', with)}"); // no text
         OS.SetRestartOnExit(true, with);
         Beside.Quit(tree);
