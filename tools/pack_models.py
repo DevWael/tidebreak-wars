@@ -84,7 +84,8 @@ def load_level(path):
     return [np.concatenate(column) for column in zip(*pieces)]
 
 
-def write_glb(path, levels, with_parts):
+def write_glb(path, levels, with_parts, signs=None):
+    """signs: a mesh of its own beside the levels, see tools/blender/signs.py"""
     gltf = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": list(range(len(levels)))}],
             "nodes": [], "meshes": [], "accessors": [], "bufferViews": [], "buffers": []}
     blob = bytearray()
@@ -104,14 +105,15 @@ def write_glb(path, levels, with_parts):
     # A level that is the same as the next coarser one is left out: the game shows that one instead. See tools/same_levels.py.
     gone = needless({level: [(part.dtype.str, part.shape, part.tobytes()) for part in (mesh if with_parts else [*mesh[:3], mesh[4]])] for level, mesh in levels})
     levels = [(level, mesh) for level, mesh in levels if level not in gone]
+    levels = [(f"level{level}", mesh) for level, mesh in levels] + ([("signs", signs)] if signs else [])
     gltf["scenes"] = [{"nodes": list(range(len(levels)))}]
-    for level, (place, normal, uv, extra, faces) in levels:
+    for name, (place, normal, uv, extra, faces) in levels:
         attributes = {"POSITION": add(place, "VEC3", 34962), "NORMAL": add(normal, "VEC3", 34962), "TEXCOORD_0": add(uv, "VEC2", 34962)}
         if with_parts:
             attributes["TEXCOORD_1"] = add(extra, "VEC2", 34962)
         faces = faces.astype("<u2") if len(place) < 65535 else faces
-        gltf["meshes"].append({"name": f"level{level}", "primitives": [{"attributes": attributes, "indices": add(faces, "SCALAR", 34963)}]})
-        gltf["nodes"].append({"name": f"level{level}", "mesh": len(gltf["meshes"]) - 1})
+        gltf["meshes"].append({"name": name, "primitives": [{"attributes": attributes, "indices": add(faces, "SCALAR", 34963)}]})
+        gltf["nodes"].append({"name": name, "mesh": len(gltf["meshes"]) - 1})
     gltf["buffers"].append({"byteLength": len(blob)})
     head = json.dumps(gltf, separators=(",", ":")).encode()
     head += b" " * (-len(head) % 4)

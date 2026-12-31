@@ -11,7 +11,7 @@ public partial class UnitModels
     {
         ["hammerhead"] = Twins((2.96f, 0.17f, 5.3f), (2.96f, -0.17f, 5.3f)),
         ["boar"] = Twins((1.83f, -0.56f, 1.42f), (3.37f, -0.56f, 1.42f), (2.27f, -0.56f, 1.42f), (2.93f, -0.56f, 1.42f)),
-        ["thunderhead"] = [new(-0.84f, 1.58f, 2.40f), new(0.84f, 1.58f, 2.40f), new(0, 1.58f, 2.40f), new(-0.84f, 0.75f, 2.50f), new(0.84f, 0.75f, 2.50f), new(0, 0.75f, 2.50f)],
+        ["thunderhead"] = [new(-0.84f, 3.77f, 0.66f), new(0.84f, 3.77f, 0.66f), new(0, 3.77f, 0.66f), new(-0.84f, 3.17f, 1.25f), new(0.84f, 3.17f, 1.25f), new(0, 3.17f, 1.25f)], // with its launcher up: tools/blender/limbs.py
         ["wren"] = Twins((0.8f, -0.1f, 1.5f)),
         ["pike/torpedoes!"] = Twins((1.05f, 2.62f, 10.2f)),
         ["moray/hunter-torpedoes!"] = Twins((1.5f, 1.8f, 9.4f)),
