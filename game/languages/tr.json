@@ -1525,8 +1525,6 @@
   "Team {0}": "Takım {0}",
   "Player {0}": "Oyuncu {0}",
   "The computer": "Bilgisayar",
-  "Strength": "Üstünlük",
-  "Weapon": "Silah",
   "All against all, {0} teams": {
    "one": "Herkes tek, {0} takım",
    "other": "Herkes tek, {0} takım"
@@ -2172,7 +2170,6 @@
   "Only for": "Yalnızca",
   "Earns": "Kazanç",
   "{0} a minute": "dakikada {0}",
-  "Makes": "Üretir",
   ", #list": ", ",
   "Build it on": "Yeri",
   "Deep water": "Derin su",
@@ -2799,7 +2796,6 @@
   "Reset gameplay": "Oynanışı sıfırla",
   "Speed test": "Hız testi",
   "Find the best for me": "Bana en uygununu bul",
-  "Quality": "Kalite",
   "Sharpness": "Netlik",
   "Light and water": "Işık ve su",
   "Detail": "Ayrıntı",
@@ -2863,7 +2859,6 @@
   },
   "Use {0}": "Kullan: {0}",
   "FEWER LINES": "ÇÖZÜNÜRLÜĞÜ DÜŞÜR",
-  "RESOLUTION AT EACH QUALITY": "HER KALİTEDE ÇÖZÜNÜRLÜK",
   "SPEED": "HIZ",
   "Own mix": "Kendi ayarım",
   "High": "Yüksek",

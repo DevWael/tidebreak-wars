@@ -1512,8 +1512,6 @@
   "Team {0}": "{0} 팀",
   "Player {0}": "플레이어 {0}",
   "The computer": "컴퓨터",
-  "Strength": "특성",
-  "Weapon": "무기",
   "All against all, {0} teams": {
    "other": "{0}팀 난전"
   },
@@ -2150,7 +2148,6 @@
   "Only for": "전용",
   "Earns": "수입",
   "{0} a minute": "분당 {0}",
-  "Makes": "생산",
   ", #list": ", ",
   "Build it on": "건설 장소",
   "Deep water": "깊은 바다",
@@ -2753,7 +2750,6 @@
   "Reset gameplay": "게임플레이 초기화",
   "Speed test": "성능 테스트",
   "Find the best for me": "최적 설정 찾기",
-  "Quality": "품질",
   "Sharpness": "선명도",
   "Light and water": "빛과 물",
   "Detail": "세부 묘사",
@@ -2816,7 +2812,6 @@
   },
   "Use {0}": "{0} 사용",
   "FEWER LINES": "해상도 낮추기",
-  "RESOLUTION AT EACH QUALITY": "품질별 해상도",
   "SPEED": "속도",
   "Own mix": "사용자 지정",
   "High": "높음",
