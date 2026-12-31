@@ -86,8 +86,10 @@ One repair here helps more than ten single pieces.
 | **No line where the hull meets the water** | 17 ships and boats | No foam, no wet edge, and little wake at the start |
 | **The sea at night is white from above** | 8 ships | The road of the moon in `water.gdshader`: right in the middle of the screen, where one looks |
 | **The lamp shines from the air** | About 15 | The cone on the ground begins beside aircraft, and the searchlight of small towers has no lamp |
-| **The picture in the menu is cut off** | 18 | `Portraits.cs`, Poses |
 
 ## Repaired on the way
 
 - **Units, buildings, walls and shots were gone along the eastern 90 m of a large coast** when one looked along the ground, and in a strip in the south. The box in which the engine looks for them ended before the map did (`Landscape.Field`). Found because an extractor was missing in its own picture.
+- **The pictures in the menus** were cut off or too small, because the distance of the camera was chosen for each by hand, and the build menu then cut another third off, above and below. `tools/portraits.sh` now measures the outline of each piece and moves the camera until all of it is in the picture. The pictures are twice as wide as high, `game/PortraitFrames.cs` (written by the tool) knows where the piece stands, and every tile takes the part that shows it whole. A new model needs no numbers. All 191 are taken anew in the coat that is worn on the field. Together they are as large as before, 6.4 MB. The lava of the Casting Pit glows, and the two giants stand before the same evening as all others. After `tools/portraits.sh` the game has to be built once.
+
+![Before and now, as the build menu shows them](menu-pictures.jpg)

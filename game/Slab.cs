@@ -11,6 +11,7 @@ public static class Slab
     /// <summary>Paints it. What lies outside of the screen shows no edge.</summary>
     public static void Paint(CanvasItem on, Vector2[] outline, float strength = 1)
     {
+        if (strength > 0.98f) BehindPanels.Note(on, outline);
         float top = outline.Min(p => p.Y), high = Math.Max(1, outline.Max(p => p.Y) - top);
         Color light = new Color("1b303c"), deep = new("0a161e");
         on.DrawPolygon(outline, [.. outline.Select(p => new Color(light.Lerp(deep, Math.Min(1, (p.Y - top) / high)), 0.97f * strength))]);

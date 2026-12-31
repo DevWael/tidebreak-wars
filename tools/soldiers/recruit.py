@@ -90,9 +90,10 @@ def finish(model, out, kept, ground, larger, took):
         for (first, last), part, s in kept["meshes"][level // 2]:
             if not first <= level <= last:
                 continue
-            a, b, w = follow(model.bones, part, s.places.reshape(-1, 3))
+            places = s.places - aside(part)
+            a, b, w = follow(model.bones, part, places.reshape(-1, 3))
             extra = np.stack([a + 32 * b, (kinds[s.patch][:, None].repeat(3, 1).reshape(-1) + 8 * (part // 100)) + 0.9 * w], 1).reshape(-1, 3, 2)
-            rows.append(np.concatenate([s.places, s.normals, s.uv * [1, -1] + [0, 1], extra], 2)[s.shown])
+            rows.append(np.concatenate([places, s.normals, s.uv * [1, -1] + [0, 1], extra], 2)[s.shown])
         if not rows:
             continue
         rows = np.concatenate(rows).reshape(-1, 10).astype("<f4")
@@ -110,12 +111,17 @@ def finish(model, out, kept, ground, larger, took):
     print(f"{out.name}: triangles " + ", ".join(str(len(mesh[4]) // 3) for _, mesh in levels) + f", dense {kept['dense']}, {np.sqrt(area) * side:.0f} points a m, {size // 1024} KB, {took:.0f} s + {time.time() - began:.0f} s", flush=True)
 
 
+def aside(part):
+    """While they are baked, things that only some of a squad have stand 8 m behind each other, or the cap of one would throw its shade on the face of another."""
+    return np.array([0.0, 0.0, 8.0 * (part // 100)])
+
+
 def clean(model, shape, quality, soup_of=kit.soup_of):
     """Folds can press a triangle flat, and Blender falls over one with two equal corners."""
     soup = soup_of(model, shape, quality)
     at = np.round(soup.places, 5)
     good = (np.abs(at - np.roll(at, 1, 1)).sum(2) > 0).all(1)
-    return kit.Soup(soup.places[good], soup.normals[good], soup.patch[good], soup.local[good])
+    return kit.Soup(soup.places[good] + aside(shape.part), soup.normals[good], soup.patch[good], soup.local[good])
 
 
 def unwrap(places, starts, weights, size, unwrap_=kit.unwrap, object_=kit._object):

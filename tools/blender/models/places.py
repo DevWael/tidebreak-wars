@@ -350,45 +350,158 @@ def radio_mast():
 # ---- Fort Gun ----
 
 def fort_gun():
-    """A cannon from the days of sails, as fat as a barrel, of bronze that has turned green. It turns on a round floor behind a wall of old stone."""
+    """A cannon from the days of sails, as fat as a barrel, of bronze that has turned green. It turns on a floor of oak behind a wall of old stone. Its carriage is oak with
+    iron bands, ropes hold it, and round it lies what its crew needs: balls, a keg, a bucket, the ramrod."""
     m = Forge(1024, 305)
     m.small = True
     big(m, [0, 0, 0], [(2.98, 0), (2.86, 0.92)], "fortstone", 24, None, (0, 1), (0, 1))
     big(m, [0, 0.90, 0], [(2.86, 0), (3.00, 0.06), (3.00, 0.30), (2.90, 0.36), (2.52, 0.36), (2.48, 0.08)], "fortstone", 24, "tar", (0, 1, 3, 4, 5), (1, 3, 4, 5))
+    # Rings of iron in the wall, a stone that has slipped, weeds in the joints.
+    with m.only(0, 2):
+        for t in np.arange(6) * PI / 3 + 0.4:
+            m.box([3.02 * np.sin(t), 0.55, 3.02 * np.cos(t)], [0.16, 0.16, 0.16], "bandiron", bottom=True, bevel=0.03)
+        for t, w in ((0.9, 0.5), (2.6, 0.62), (4.1, 0.44), (5.4, 0.55)):
+            m.box([2.74 * np.sin(t), 1.33, 2.74 * np.cos(t)], [w, 0.20, w * 0.8], "fortstone", bevel=0.05)
     m.part = 1
-    big(m, [0, 1.00, 0], [(2.40, 0), (2.40, 0.22), (2.22, 0.30)], ["team", "team"], 24, "team", (0, 1, 2), (0, 2))
+    big(m, [0, 1.00, 0], [(2.40, 0), (2.40, 0.22), (2.30, 0.30), (1.74, 0.305)], ["team", "team", "team"], 24, "oakfloor", (0, 1, 2), (0, 2))
+    m.bolts([[2.30 * np.sin(t), 1.265, 2.30 * np.cos(t)] for t in np.arange(24) * PI / 12], [0, 1, 0], 0.045, "bandiron")
     # The carriage: two thick cheeks in steps on four small wheels.
-    side = [(-2.05, 1.62), (1.45, 1.62), (1.45, 2.40), (0.55, 2.75), (-0.35, 2.75), (-0.35, 2.42), (-1.15, 2.42), (-1.15, 2.05), (-2.05, 2.05)]
+    with_iron = lambda x, y, z, w, h, d: m.box([x, y, z], [w, h, d], "bandiron", bottom=True, bevel=0.012)
     for s in (-1, 1):
         a, b = sorted((s * 0.72, s * 1.14))
-        left, right = [[a, y, z] for z, y in side], [[b, y, z] for z, y in side]
-        count = len(side)
-        # Each cheek in three blocks, because a face must have no dent.
         with m.same(f"cheek {s}"):
             for z0, z1, y1 in ((-2.05, -1.10, 2.08), (-1.15, -0.30, 2.46), (-0.35, 1.45, 2.84)):
-                m.box([(a + b) / 2, (1.55 + y1) / 2, (z0 + z1) / 2], [b - a, y1 - 1.55, z1 - z0], "team", bottom=True, bevel=0.05)
+                m.box([(a + b) / 2, (1.55 + y1) / 2, (z0 + z1) / 2], [b - a, y1 - 1.55, z1 - z0], "oak", bottom=True, bevel=0.035)
+        for z, y1 in ((-1.62, 2.08), (-0.72, 2.46), (0.42, 2.84), (1.12, 2.84)):    # straps of iron over the wood
+            with m.only(0, 2):
+                with_iron((a + b) / 2, (1.55 + y1) / 2, z, b - a + 0.05, y1 - 1.53, 0.13)
+            m.bolts([[s * 1.17, y, z] for y in (1.68, (1.6 + y1) / 2, y1 - 0.14)], [s, 0, 0], 0.040, "bandiron")
+        with m.only(0, 2):
+            m.box([(a + b) / 2, 2.87, 0.02], [0.40, 0.10, 0.70], "bandiron", bottom=True, bevel=0.03)    # it holds the axle of the barrel
         for z in (-1.45, 0.95):
             with m.same("wheel of the cannon"):
-                m.tube([s * 1.12, 1.66, z], [s * 1.52, 1.66, z], 0.40, "rusty", 10)
+                m.tube([s * 1.12, 1.68, z], [s * 1.50, 1.68, z], 0.40, "oak", 14, bevel=0.02)
+            with m.only(0, 2), m.same("tyre"):
+                m.tube([s * 1.16, 1.68, z], [s * 1.26, 1.68, z], 0.425, "bandiron", 14)
+                m.tube([s * 1.36, 1.68, z], [s * 1.46, 1.68, z], 0.425, "bandiron", 14)
+                m.tube([s * 1.48, 1.68, z], [s * 1.60, 1.68, z], 0.13, "bandiron", 8)
+        # The thick rope that stops it when it jumps back, and the tackle beside it.
+        with m.only(0, 2):
+            m.hose([[s * 0.30, 2.36, -1.95], [s * 0.95, 2.05, -2.10], [s * 1.55, 1.62, -1.25], [s * 1.90, 1.52, 0.10], [s * 2.05, 1.42, 1.00]], 0.075, "hemp", 7)
+            m.tube([s * 2.05, 1.28, 1.02], [s * 2.05, 1.50, 1.02], 0.13, "bandiron", 8)
+        with m.only(0, 1):
+            t = np.linspace(0, 6 * PI, 38)
+            m.hose([[s * 1.72 + (0.30 - 0.0085 * k) * np.cos(v), 1.335 + 0.002 * k, 1.55 + (0.30 - 0.0085 * k) * np.sin(v)] for k, v in enumerate(t)], 0.035, "hemp", 5)
     with m.only(0, 2):
-        m.box([0, 1.85, 1.05], [1.5, 0.45, 0.45], "rusty", bottom=True)
-        m.box([0, 1.95, -0.9], [1.5, 0.45, 0.9], "lime", bottom=True, bevel=0.04)
-        # Balls lie ready in a heap.
-        for x, y, z in ((-1.75, 1.52, -0.55), (-1.75, 1.52, -1.02), (-1.72, 1.90, -0.78), (1.75, 1.52, -0.55), (1.75, 1.52, -1.02), (1.72, 1.90, -0.78)):
+        m.box([0, 1.85, 1.05], [1.5, 0.45, 0.45], "oak", bottom=True, bevel=0.03)
+        m.box([0, 1.95, -0.9], [1.5, 0.45, 0.9], "oak", bottom=True, bevel=0.03)
+        m.box([0, 2.24, -1.25], [0.42, 0.30, 0.70], "oak", bottom=True, bevel=0.03, taper=(0.8, 0.4))    # the wedge below the breech
+        # Balls in a frame of wood, in a heap.
+        m.box([1.72, 1.36, -0.72], [0.66, 0.14, 1.02], "oak", bevel=0.02)
+        for x, y, z in ((1.56, 1.60, -0.98), (1.56, 1.60, -0.50), (1.90, 1.60, -0.98), (1.90, 1.60, -0.50), (1.73, 1.86, -0.74)):
             with m.same("ball of iron"):
-                m.lathe([x, y, z], [(0.001, -0.24), (0.21, -0.12), (0.24, 0.0), (0.17, 0.17), (0.001, 0.24)], "tar", 8)
+                m.lathe([x, y, z], [(0.001, -0.22), (0.155, -0.155), (0.22, 0.0), (0.155, 0.155), (0.001, 0.22)], "ironball", 10)
+        # A keg with hoops, a bucket of water.
+        m.lathe([-1.80, 1.30, -0.35], [(0.24, 0), (0.31, 0.28), (0.30, 0.42), (0.24, 0.62)], "oak", 12, cap="oak")
+        m.lathe([-1.72, 1.30, 0.52], [(0.18, 0), (0.24, 0.36)], "oak", 10, cap="seawater")
+        # The ramrod leans on its rest.
+        m.tube([-1.38, 1.42, 1.75], [-1.62, 2.30, -1.55], 0.040, "oak", 6)
+        m.tube([-1.62, 2.30, -1.55], [-1.645, 2.40, -1.92], 0.13, "hemp", 8)
+    with m.only(0, 1):
+        for y, r in ((0.10, 0.285), (0.50, 0.29)):
+            m.tube([-1.80, 1.30 + y, -0.35], [-1.80, 1.36 + y, -0.35], r, "bandiron", 12)
+        for y in (0.06, 0.28):
+            m.tube([-1.72, 1.30 + y, 0.52], [-1.72, 1.335 + y, 0.52], 0.20 + 0.16 * y, "bandiron", 10)
+        m.hose([[-1.94, 1.66, 0.52], [-1.90, 1.90, 0.52], [-1.72, 1.98, 0.52], [-1.54, 1.90, 0.52], [-1.50, 1.66, 0.52]], 0.022, "hemp", 5)
     m.part = 2
     lean = np.arctan2(0.33, 4.75)
     with at(m, 0, 2.62, 0.02, 0, PI / 2 - lean):
-        body = [(0.001, -2.15), (0.24, -2.05), (0.24, -1.82), (0.80, -1.62), (0.88, -1.40), (0.88, -1.12), (0.76, -1.06), (0.72, 0.35), (0.80, 0.42), (0.80, 0.72), (0.66, 0.80), (0.56, 2.55), (0.64, 2.62), (0.64, 2.84), (0.53, 2.92), (0.50, 3.95), (0.72, 4.45), (0.74, 4.68), (0.62, 4.76), (0.42, 4.76), (0.40, 4.30)]
-        named = ["verdigris"] * 20
-        for k in (4, 8, 9, 12, 13, 16, 17):
+        body = [(0.001, -2.15), (0.20, -2.09), (0.25, -1.95), (0.20, -1.82), (0.80, -1.62), (0.88, -1.40), (0.88, -1.12), (0.76, -1.06), (0.72, 0.35), (0.80, 0.42), (0.80, 0.72), (0.66, 0.80), (0.56, 2.55), (0.64, 2.62), (0.64, 2.84), (0.53, 2.92), (0.50, 3.95), (0.60, 4.25), (0.73, 4.50), (0.74, 4.68), (0.62, 4.76), (0.42, 4.76), (0.40, 4.30)]
+        named = ["gunbronze"] * 22
+        for k in (5, 9, 13, 18):
             named[k] = "team" if k in (9, 13) else "brassy"
-        big(m, [0, 0, 0], body, named, 18, "tar", (0, 2, 3, 5, 6, 7, 9, 10, 11, 13, 15, 17, 18, 19, 20), (1, 4, 6, 7, 9, 11, 15, 17, 19))
+        named[20] = named[21] = "tar"
+        big(m, [0, 0, 0], body, named, 22, "tar", (0, 2, 4, 6, 7, 8, 10, 11, 12, 14, 16, 18, 19, 20, 21, 22), (1, 5, 7, 8, 10, 12, 16, 19, 21))
         for s in (-1, 1):
-            m.tube([s * 0.60, 0, 0], [s * 1.22, 0, 0], 0.27, "brassy", 9)
+            m.tube([s * 0.60, 0, 0], [s * 1.22, 0, 0], 0.27, "brassy", 10)
+            with m.only(0, 1):    # two dolphins, by which it was lifted
+                m.hose([[s * 0.26, 0.55, -0.62], [s * 0.30, 0.55, -0.90], [s * 0.30, 0.95, -0.86], [s * 0.26, 0.95, -0.60]], 0.055, "brassy", 6)
+        with m.baked():
+            for y in (-0.55, 1.35, 2.2, 3.4):
+                r = float(np.interp(y, [b[1] for b in body[8:]], [b[0] for b in body[8:]])) if y > 0.35 else 0.74
+                m.hose([[(r + 0.012) * np.sin(t), y, (r + 0.012) * np.cos(t)] for t in np.linspace(0, 2 * PI, 25)], 0.028, "gunbronze")
     m.part = 0
     return m
+
+
+def oak(s):
+    """Old oak: the grain runs along the piece, dark cracks, grey where the sun was, pale where boots and hands rub."""
+    long = s.wide > s.high
+    u, v = (s.a, s.b) if long else (s.b, s.a)
+    grain = noise(np.stack([u * 0.10, v, s.P[..., 1] * 0.15 + s.P[..., 0] * 0.1], -1), 0.050, 330)
+    rings = 0.5 + 0.5 * np.sin(60 * (v + 0.12 * noise(np.stack([u * 0.3, v, u * 0], -1), 0.5, 331)))
+    crack = smooth(0.70, 0.76, noise(np.stack([u * 0.06, v, v * 0 + 3], -1), 0.045, 332))
+    grey = smooth(0.35, 0.65, noise(s.P, 0.7, 333))[..., None] * 0.45 * np.clip(s.N[1], 0.25, 1)[..., None]
+    colour = np.array([0.41, 0.245, 0.115]) * (0.55 + 0.75 * grain + 0.14 * rings)[..., None]
+    colour = colour * (1 - grey) + np.array([0.44, 0.40, 0.34]) * (0.7 + 0.5 * grain)[..., None] * grey
+    rub = (0.6 * s.rim * smooth(0.35, 0.7, noise(s.P, 0.35, 334)))[..., None]
+    return (colour * (1 - rub) + np.array([0.66, 0.47, 0.27]) * rub) * (1 - 0.75 * crack)[..., None], 0.90, 0.0, 0, 0.010 * grain - 0.03 * crack
+
+
+def oakfloor(s):
+    """Planks side by side, worn pale where the wheels run and the crew stands, with tar in the seams and nails."""
+    x, z = s.P[..., 0], s.P[..., 2]
+    row = np.floor(x / 0.34)
+    tone = lattice(np.stack([row, np.floor(z / 1.7 + row * 0.37), row * 0], -1), 335)
+    grain = noise(np.stack([x, z * 0.07, row * 2.7], -1), 0.05, 336)
+    seam = np.maximum(lines(x, 0.34, 0.030), lines(z + row * 0.63, 1.7, 0.025))
+    path = np.exp(-((np.abs(x) - 1.3) / 0.26) ** 2)[..., None] * 0.4
+    colour = np.array([0.43, 0.29, 0.155]) * (0.62 + 0.30 * tone + 0.50 * grain)[..., None]
+    colour = colour * (1 - path) + np.array([0.58, 0.47, 0.33]) * (0.7 + 0.5 * grain)[..., None] * path
+    wet = smooth(0.62, 0.72, noise(s.P, 0.8, 337))[..., None] * 0.35
+    return colour * (1 - 0.80 * seam)[..., None] * (1 - wet), 0.92 - 0.4 * wet[..., 0], 0.0, 0, -0.02 * seam + 0.006 * grain
+
+
+def bandiron(s):
+    """Iron from a smith: black, rusty where water stands, bright where it is rubbed."""
+    rust = smooth(0.42, 0.66, noise(s.P, 0.28, 338, 4))[..., None] * 0.8
+    colour = np.array([0.075, 0.072, 0.072]) * (0.8 + 0.5 * noise(s.P, 0.1, 339))[..., None] * (1 - rust) + np.array([0.29, 0.115, 0.040]) * (0.7 + 0.6 * noise(s.P, 0.07, 340))[..., None] * rust
+    edge = (0.55 * s.rim)[..., None]
+    return colour * (1 - edge) + np.array([0.42, 0.40, 0.38]) * edge, 0.60 + 0.3 * rust[..., 0], 0.55 * (1 - rust[..., 0]), 0, 0.004 * noise(s.P, 0.06, 341)
+
+
+def ironball(s):
+    rust = smooth(0.40, 0.70, noise(s.P, 0.22, 342, 4))[..., None] * 0.7
+    return np.array([0.060, 0.060, 0.064]) * (1 - rust) + np.array([0.24, 0.10, 0.045]) * rust, 0.5 + 0.3 * rust[..., 0], 0.4, 0, 0.006 * noise(s.P, 0.05, 343)
+
+
+def hemp(s):
+    """A thick rope: its strands run around it."""
+    strand = 0.5 + 0.5 * np.sin(2 * PI * (s.b / 0.085 + s.a / 0.16))
+    return np.array([0.56, 0.44, 0.27]) * (0.55 + 0.5 * strand)[..., None] * (0.85 + 0.3 * noise(s.P, 0.2, 344))[..., None], 0.97, 0.0, 0, 0.02 * strand
+
+
+def seawater(s):
+    return np.array([0.05, 0.10, 0.12]) + 0.05 * noise(s.P, 0.1, 345)[..., None], 0.08, 0.1, 0, 0
+
+
+def gunbronze(s):
+    """Bronze from the sea: green in runs and hollows, brown where it is dry, gold where hands rub it, and black at the mouth."""
+    z, up = s.P[..., 2], s.N[1]
+    old = smooth(0.30, 0.60, noise(s.P * [1, 0.6, 0.6], 0.42, 346, 4) + 0.22 * s.deep - 0.12 * up)[..., None]
+    run = smooth(0.52, 0.74, noise(s.P * [1.0, 0.12, 1.0], 0.13, 347))[..., None] * np.clip(1 - np.abs(up), 0, 1)[..., None]
+    brown, green = np.array([0.30, 0.185, 0.085]), np.array([0.13, 0.43, 0.34])
+    colour = brown * (0.8 + 0.5 * noise(s.P, 0.18, 348))[..., None] * (1 - old) + green * (0.7 + 0.6 * noise(s.P, 0.12, 349))[..., None] * old
+    colour = colour * (1 - 0.35 * run) + np.array([0.24, 0.56, 0.46]) * 0.35 * run
+    rub = np.clip(0.85 * s.rim + 0.5 * np.exp(-((z + 1.5) / 0.5) ** 2) * (up > 0.3) * smooth(0.4, 0.6, noise(s.P, 0.3, 350)), 0, 0.9)[..., None]
+    colour = colour * (1 - rub) + np.array([0.80, 0.53, 0.18]) * rub
+    soot = (smooth(3.2, 4.9, z + 0.7 * (noise(s.P, 0.35, 351) - 0.5)) * 0.88)[..., None]
+    return colour * (1 - soot) + np.array([0.022, 0.020, 0.018]) * soot, 0.62 - 0.28 * rub[..., 0] + 0.25 * soot[..., 0], 0.35 + 0.35 * rub[..., 0] * (1 - soot[..., 0]), 0, 0.004 * noise(s.P, 0.06, 352)
+
+
+for _paint in (oak, oakfloor, bandiron, ironball, hemp, seawater, gunbronze):
+    setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
+paints.SOFT |= {"hemp", "seawater", "oak", "oakfloor"}
 
 
 def brassy(s):
