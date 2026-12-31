@@ -64,7 +64,7 @@ design/shots/medals-page.jpg | menus | medals | PARTS=medals <screens>
 [The armoury]
 design/shots/ARMOURY-hall.jpg | armoury models | hall | FPS=5 tools/armoury.sh {to} "wait=3;shot=hall" 1600x900 --quality=High
 design/shots/ARMOURY-near.jpg | armoury models | near | FPS=5 tools/armoury.sh {to} "piece=halberd;wait=4;shot=near" 1600x900 --quality=High
-design/shots/ARMOURY-range.jpg | armoury models | range | FPS=5 tools/armoury.sh {to} "piece=bulwark;wait=1;try;wait=4;shot=range" 1600x900 --quality=High
+design/shots/ARMOURY-range.jpg | armoury models | range | LIMIT=2400 FPS=5 tools/armoury.sh {to} "piece=bulwark;wait=1;try;wait=4;shot=range" 1600x900 --quality=High
 
 [The camera]
 design/shots/camera-giant.jpg | units land sea | camera-giant | <stage> "domna,0,262,262,1,100,1,200;halberd,1,236,252,1,300,0,20;halberd,1,240,266,1,300,0,20;kestrel,1,250,250,2,300,0,20" "16,@0,0,85,camera-giant,2.35,5,46" 1600x900 --quality=High --stand --aim=24 --level=0 --tide=40 --sun=9,-60,ffc890,4.2,1d4a84,f0b08c
