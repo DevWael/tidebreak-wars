@@ -33,6 +33,8 @@ It fires twelve shells anywhere on the map. You move the target while it shoots,
 - Move slowly. A shell that falls between two houses hits none.
 - It is good against slow units: they cannot run as fast as you can point.
 
+![Thunder Gun at work](images/strike-thunder-gun.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
