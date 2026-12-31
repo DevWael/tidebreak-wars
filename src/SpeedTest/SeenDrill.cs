@@ -11,7 +11,7 @@ internal sealed record SeenResult(string Drill, int Count, double Bad, int Done,
 internal static class SeenDrill
 {
     private const int Second = Tide.TicksPerSecond, Wide = 320, High = 288, Dry = 4500, Bed = 300;
-    public static readonly string[] All = ["river-early", "river", "river-late", "wet-feet", "fort", "fort-near", "yard-fight", "yard-chase", "door", "mouth", "home"];
+    public static readonly string[] All = ["river-early", "river", "river-late", "wet-feet", "fort", "fort-near", "yard-fight", "yard-chase", "door", "mouth", "home", "hides"];
     private static readonly string[] _made = ["halberd", "gun-truck", "halberd", "mule", "skiff-lancer", "halberd"], _mixed = ["halberd", "gun-truck", "cuirassier", "halberd"];
     private static readonly Lazy<bool> _laid = new(() =>
     {
@@ -31,7 +31,7 @@ internal static class SeenDrill
         var ground = new short[Wide * High];
         var kind = new byte[Wide * High];
         Array.Fill(kind, (byte)Array.FindIndex(GroundKind.All, g => g.Id == "grass"));
-        for (int y = 0; y < High; y++) for (int x = 0; x < Wide; x++) ground[At(x, y)] = (short)(x is < 16 or > 303 ? Dry : x is >= 150 and < 170 ? -700 : -6000);
+        for (int y = 0; y < High; y++) for (int x = 0; x < Wide; x++) ground[At(x, y)] = (short)(x is < 16 or > 303 ? Dry : x is >= 150 and < 170 ? -700 : x >= 240 ? -1300 - 30 * Math.Abs(y - 150) : -6000); // in the east it gets deeper to the north and the south
         static int[] Mm(int x, int y) => [x * Map.CellSize + 1000, y * Map.CellSize + 1000];
         StartPlace Start(int x, int y) => new(Mm(x, y), Mm(x, y), Mm(x, y), Mm(x + 1, y + 1), 4, 4);
         MapFile.Lay(new MapPlan("Bar", "", true, false, [Start(8, 150), Start(311, 150)], [], []), Wide, High, ground, kind);
@@ -63,7 +63,7 @@ internal static class SeenDrill
 
     public static SeenResult Run(string name, Wit without = Wit.None, Action<World, IReadOnlyList<int>>? watch = null)
     {
-        bool sea = name is "mouth" or "home", river = name.StartsWith("river") || name == "wet-feet", fort = name.StartsWith("fort");
+        bool sea = name is "mouth" or "home" or "hides", river = name.StartsWith("river") || name == "wet-feet", fort = name.StartsWith("fort");
         var world = new World(3, 300, WorldSettings.WithBases, map: sea ? _sea.Value ? new Map("Bar", null, MatchMode.Bases, SeaSpeed.Normal) : null! : river || fort ? _laid.Value ? new Map("Seen", null, MatchMode.Bases, river ? SeaSpeed.Normal : SeaSpeed.LowWater) : null! : DrillGround.New());
         world.OpenEyes(mapKnown: true, light: true);
         for (int p = 0; p < world.Wits.Length; p++) world.Wits[p] &= ~without;
@@ -71,6 +71,18 @@ internal static class SeenDrill
         void Go(int ticks, Action? each = null) { for (int n = 0; n < ticks; n++) { world.Step(); each?.Invoke(); watch?.Invoke(world, units); } }
         int Add(string id, int cell, int player = 0) => world.Add(world.Types.Find(id), (byte)player, cell, quietly: true);
         void Send(OrderKind order, int cell) => world.Give(new Command(0, order, cell, -1, [.. units.Select(world.IdOf)]));
+        if (name == "hides")
+        {
+            // Submarines come to rest at high water, where it is too shallow to hide at ebb.
+            for (int n = 0; n < 4; n++) units.Add(Add("moray", At(256 + n * 8, 100 + n % 2 * 20)));
+            Go(Tide.FloodAt + 2 * Second - world.Tick);
+            for (int n = 0; n < 4; n++) world.Give(new Command(0, OrderKind.Move, At(256 + n * 14, 120), -1, [world.IdOf(units[n])]));
+            Go(40 * Second);
+            (int X, int Y)[] lay = [.. units.Select(i => (world.X[i], world.Y[i]))];
+            Go(220 * Second);
+            int moved = Enumerable.Range(0, 4).Count(n => Math.Abs(world.X[units[n]] - lay[n].X) + Math.Abs(world.Y[units[n]] - lay[n].Y) > 5000);
+            return new SeenResult(name, units.Count, moved, units.Count(i => !world.IsMoving(i)), units.Count(i => !world.Alive[i]), $"left their place without an order; they lay {Enumerable.Range(0, 4).Average(n => Math.Sqrt(Math.Pow(lay[n].X / 2000.0 - 256 - n * 14, 2) + Math.Pow(lay[n].Y / 2000.0 - 120, 2)) * 2):F0} m from where they were sent");
+        }
         if (sea)
         {
             // From three sides to one place: over the bar, where they have to wait for the water, or to where an enemy was.
