@@ -441,12 +441,33 @@ public sealed partial class RecordScreen(bool medals = false) : Control
 
     internal static void Right(Label label, int wide) => (label.HorizontalAlignment, label.CustomMinimumSize) = (HorizontalAlignment.Right, new Vector2(wide, 0));
 
-    internal static (ScrollContainer Scroll, VBoxContainer List) Scroll(VBoxContainer into, int gap)
+    /// <param name="rows">All rows are equally high, and the list ends below a whole one: half a line of text looks like a mistake.</param>
+    internal static (ScrollContainer Scroll, VBoxContainer List) Scroll(VBoxContainer into, int gap, bool rows = false)
     {
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FocusMode = FocusModeEnum.None };
-        into.AddChild(scroll);
-        VBoxContainer list = Menu.Column(scroll, gap, true);
+        VBoxContainer list;
+        if (!rows)
+        {
+            into.AddChild(scroll);
+            list = Menu.Column(scroll, gap, true);
+            return (scroll, list);
+        }
+        var room = new MarginContainer { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+        into.AddChild(room);
+        room.AddChild(scroll);
+        list = Menu.Column(scroll, gap, true);
+        room.Resized += () => Callable.From(Cut).CallDeferred();
+        list.Resized += () => Callable.From(Cut).CallDeferred();
         return (scroll, list);
+
+        void Cut()
+        {
+            if (!IsInstanceValid(room) || !IsInstanceValid(list) || list.GetChildCount() < 2 || list.GetChild(0) is not Control { Size.Y: > 1 } row) return;
+            float step = list.GetChild<Control>(1).Position.Y - row.Position.Y, end = row.Position.Y + row.Size.Y; // the next one begins a little above its own box
+            if (step < row.Size.Y || room.Size.Y < end) return;
+            int left = list.GetCombinedMinimumSize().Y <= room.Size.Y ? 0 : Mathf.CeilToInt((room.Size.Y - end) % step) + 1;
+            if (room.GetThemeConstant("margin_bottom") != left) room.AddThemeConstantOverride("margin_bottom", left);
+        }
     }
 
     /// <summary>Won and lost in one bar.</summary>

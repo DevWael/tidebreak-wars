@@ -25,6 +25,8 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
 
     /// <summary>The text shown now, for the self-test.</summary>
     public string Said { get; private set; } = "";
+    /// <summary>Where it stands, for the self-test.</summary>
+    public Rect2 Placed { get; private set; }
 
     protected override void Paint(Snapshot now)
     {
@@ -52,6 +54,9 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
             if (!ofBar && panel.End.Y + 6 + high < Size.Y - 8) box = new Rect2(panel.End.X - wide, panel.End.Y + 6, wide, high);
             else box.Position = new Vector2(panel.Position.X - wide - 8, Mathf.Clamp(shown.Box.GetCenter().Y - 60, 8, Size.Y - high - 8));
         }
+        // The strip with what the mouse does now stays free.
+        if (Hud.Part<SelectionPanel>().Strip is { } strip && strip.Grow(6).Intersects(box)) box.Position = new Vector2(box.Position.X, Math.Max(8, strip.Position.Y - 6 - high));
+        Placed = box;
         Box(this, box);
         if (column && box.End.X < shown.Box.Position.X)
         {
