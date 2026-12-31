@@ -35,8 +35,6 @@ public static class PadPicture
         _ => Menu.Ink,
     };
 
-    private static bool IsFace(int button) => button is >= (int)JoyButton.A and <= (int)JoyButton.Y;
-
     /// <summary>The box of a button by its place, as Godot counts them. Empty: this kind does not have it.</summary>
     private static Rect2 BoxOf(int button)
     {
