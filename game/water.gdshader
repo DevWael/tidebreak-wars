@@ -35,7 +35,7 @@ varying vec3 place;
 void vertex() { place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
 // The open sea lies over itself in three sizes, each turned a little: so no pattern comes back that one could see from above.
-const float BIG = 173.0, MIDDLE = 41.0, SMALL = 9.7; // m for one square
+const float BIG = 173.0, MIDDLE = 41.0, SMALL = 6.7; // m for one square
 const vec2 LEFT_OF = vec2(0.906, 0.423), RIGHT_OF = vec2(0.940, -0.342);
 
 vec2 turned(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
@@ -47,11 +47,11 @@ vec2 leans(vec2 at, vec2 way, float size, float frame) {
 }
 
 // White where there is more foam than this point of the pattern asks for: a sheet, then holes in it, then threads, then nothing.
-float froth(float much, float grain) { return smoothstep(1.02 - much, 1.22 - much, grain); }
+float froth(float much, float grain) { return smoothstep(1.00 - much, 1.13 - much, grain); }
 
 void fragment() {
 	vec2 shape = texture(shape_map, (place.xz - world.xy) / world.zw).rg;
-	float uneven = texture(paper_map, place.xz / 190.0).r * 2.0 - 1.0; // large soft patches
+	float uneven = textureLod(paper_map, place.xz / 190.0, 5.0).r * 2.0 - 1.0; // large soft patches
 	vec2 at = (place.xz - world.xy) / world.zw, swell = swell_at(at, uneven);
 	vec4 tongue = swash(place.xz, shape.g, swell);
 	float low = level - shape.r, depth = low + tongue.x; // low: as the rules see it
@@ -87,7 +87,7 @@ void fragment() {
 	if (full) {
 		float near = smoothstep(-460.0, -90.0, VERTEX.z);
 		lean += leans(uv + 17.0, turned(run_way, LEFT_OF), MIDDLE, flow * 10.8) * mix(0.020, 0.075, calm) * wind;
-		lean += leans(uv + 5.0, turned(run_way, RIGHT_OF), SMALL, flow * 21.0) * mix(0.030, 0.070, calm) * (0.35 + 0.65 * near) * wind;
+		lean += leans(uv + 5.0, turned(run_way, RIGHT_OF), SMALL, flow * 25.0) * mix(0.035, 0.095, calm) * (0.25 + 0.75 * near) * wind;
 	}
 	lean += runs * slope * strong * mix(0.16, 0.38, steep) * smoothstep(0.05, 0.6, depth);
 	// While the sea rises, rollers run in over the flats. Each follows a line of equal depth, so it bends around every bank and into every
@@ -118,16 +118,16 @@ void fragment() {
 	lean /= 1.0 + 1.3 * length(lean); // a wave that leans further would take its light from below the horizon
 	NORMAL_MAP = vec3(0.5 + lean * 0.85, 1.0);
 
-	vec3 wade = vec3(0.050, 0.330, 0.330), sail = vec3(0.006, 0.105, 0.130), deep = vec3(0.003, 0.028, 0.066);
-	vec3 colour = mix(mix(wade, sail, smoothstep(0.6, 1.6, depth)), deep, smoothstep(1.8, 8.5, depth + 0.35 * uneven));
+	vec3 wade = vec3(0.050, 0.330, 0.330), sail = vec3(0.006, 0.112, 0.138), deep = vec3(0.003, 0.034, 0.080);
+	vec3 colour = mix(mix(wade, sail, smoothstep(0.6, 1.6, depth)), deep, 1.0 - exp(-0.24 * max(depth - 1.5 + 0.35 * uneven, 0.0))); // the floor of the sea is full of hills: a harder change would show them as spots
 	colour *= tint;
 	if (night.x > 0.0) colour = mix(colour, vec3(dot(colour, vec3(0.2, 0.5, 0.3))) * vec3(0.50, 0.78, 1.02), 0.72 * night.x);
 	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.70, 1.12, 1.12) + 0.004, 0.30 * weather_falls.z); // the sea has the colour of the sky
 	// Light shines through a crest, most where it leans towards the eye, and the valley behind it is dark: so one sees the waves from far above, also under a grey sky.
 	vec3 way = normalize(place - CAMERA_POSITION_WORLD);
-	float crest = 0.5 + 0.5 * cos(6.2832 * tongue.y), row_here = strong * smoothstep(0.10, 0.75, patches + 0.35 * uneven) * smoothstep(0.3, 1.2, depth);
-	float lit_up = clamp(0.75 * crest * crest * row_here + 0.30 * large * smoothstep(0.2, 2.6, top), 0.0, 1.0);
-	colour *= 1.0 - 0.32 * row_here * (1.0 - crest) - 0.22 * large * smoothstep(0.2, -1.8, top);
+	float crest = 0.5 + 0.5 * cos(6.2832 * tongue.y), row_here = strong * (0.35 + 0.65 * smoothstep(0.10, 0.75, patches + 0.35 * uneven)) * smoothstep(0.3, 1.2, depth);
+	float lit_up = clamp(0.52 * pow(crest, 4.0) * row_here + 0.30 * large * smoothstep(0.2, 2.6, top), 0.0, 1.0);
+	colour *= 1.0 - 0.34 * row_here * (1.0 - crest) - 0.22 * large * smoothstep(0.2, -1.8, top);
 	colour += vec3(0.004, 0.075, 0.072) * tint * lit_up * (0.55 + 1.6 * clamp(dot(lean, -way.xz) + 0.12, 0.0, 0.6)) * (1.0 - 0.6 * weather_falls.z);
 	colour *= clamp(1.0 + 1.5 * (lean.x + lean.y) * calm, 0.45, 1.8);
 	float cover = mix(0.10, 0.62, smoothstep(0.0, 0.9, depth));
@@ -144,16 +144,17 @@ void fragment() {
 	float much = smoothstep(0.9 + 0.9 * tongue.z * patches, 0.0, shore) * (0.45 + 0.65 * fresh);
 	much = max(much, smoothstep(3.6 + 2.6 * tongue.z, 0.4, beach) * (0.16 + 0.72 * old * (0.35 + 0.65 * lively)));
 	// Breakers: a crest falls over where the water is not much deeper than the wave is high. In front it is white, behind it leaves a field that breaks up.
-	float breaks = smoothstep(high * 1.9, high * 0.8, depth) * smoothstep(0.03, 0.22, low) * smoothstep(0.08, 0.34, strong);
+	float breaks = smoothstep(high * 2.6, high * 1.1, depth) * smoothstep(0.03, 0.22, low) * smoothstep(0.06, 0.28, strong);
 	if (breaks > 0.0) {
 		float parts = smoothstep(0.24, 0.60, tongue.w + 0.30 * strong); // no crest breaks everywhere at once
 		float ragged = tongue.y + 0.07 * (0.5 - patches) + 0.05 * (0.5 - bubbles);
 		float front = smoothstep(-0.02, 0.012, ragged) * smoothstep(0.17, 0.06, ragged), trail = smoothstep(0.02, 0.09, ragged) * exp(-2.3 * tongue.y);
 		much = max(much, breaks * parts * max(1.15 * front, 0.80 * trail));
 	}
-	// Where the sea comes in it is never quite without foam at the shore: what the last waves left there drifts to and fro.
-	much = max(much, 0.62 * lively * exp(-beach / (3.0 + 9.0 * strong)) * (0.55 + 0.45 * old) * smoothstep(0.0, 0.12, low));
-	float foam = froth(much, grain) * smoothstep(0.0, 0.25, much);
+	// What the last waves left there comes in with the next one, in lines along the shore.
+	float line = smoothstep(0.55, 0.0, tongue.y) * smoothstep(0.0, 0.03, tongue.y);
+	much = max(much, (0.16 + 0.62 * line) * lively * smoothstep(5.0 + 22.0 * strong, 1.0, beach) * smoothstep(0.02, 0.15, low) * (0.45 + 0.75 * patches));
+	float foam = max(froth(much, grain), 0.30 * froth(1.45 * much, grain)) * smoothstep(0.0, 0.25, much); // and around it a thin film of bubbles
 	if (rush > 0.01) {
 		foam += roller.x * (0.55 + 0.75 * threads) + froth(0.85 * roller.y, grain) * smoothstep(0.0, 0.2, roller.y);
 		foam += 0.75 * rush * smoothstep(5.5, 0.0, beach) * smoothstep(0.30, 0.75, threads + 0.12); // the edge of the water is white as long as it moves
@@ -170,7 +171,7 @@ void fragment() {
 		float row = smoothstep(0.34, 0.56, tongue.w + 0.22 * uneven), behind = tongue.y + 0.09 * (0.5 - patches) + 0.05 * (0.5 - bubbles);
 		float lip = smoothstep(-0.02, 0.012, behind) * smoothstep(0.15, 0.05, behind), back = smoothstep(0.03, 0.10, behind) * exp(-3.0 * tongue.y);
 		horses = max(horses, wild * row * max(1.1 * lip, 0.75 * back));
-		foam += wild * 0.55 * froth(0.20 + 0.25 * smoothstep(0.7, 0.1, tongue.y), streak);
+		foam += wild * 0.40 * froth(0.12 + 0.26 * smoothstep(0.7, 0.1, tongue.y), streak);
 	}
 	foam += froth(horses, grain) * smoothstep(0.0, 0.2, horses);
 	vec2 on_map = clamp(place.xz, vec2(0.0), map_size - 0.01);
@@ -213,10 +214,10 @@ void fragment() {
 
 	// The sky lies on the water as in a mirror, most of it far away and where a wave leans back. Made here, because a real reflection turns
 	// calm water white. Clouds are in it too, and the sun, broken into sparks.
-	vec3 up = normalize(vec3(lean.x * 0.62, 1.0, lean.y * 0.62));
+	vec3 up = normalize(vec3(lean.x, 1.0, lean.y));
 	float flat_look = 1.0 - clamp(dot(up, -way), 0.0, 1.0), mirror = (0.022 + 0.42 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x);
 	vec3 sky = sky_in(way, up);
-	float sun = cloud_shadow(uv);
+	float sun = cloud_shade.z > 0.0 ? 1.0 - 0.50 * cloud_shade.z * smoothstep(0.10, 0.95, textureLod(cloud_map, (uv + cloud_shade.xy) * cloud_shade.w, 4.5).g) : 1.0; // softer than on land: water is lit from inside, too
 	float above = 0.4;
 	if (full && cloud_shade.w > 0.0) {
 		vec3 back = reflect(way, normalize(vec3(lean.x * 0.06, 1.0, lean.y * 0.06)));
@@ -228,7 +229,7 @@ void fragment() {
 	float point_of = pow(path, 1400.0); // with HDR the heart of a spark is as bright as the screen can be, and no spark gets larger
 	float spark = (0.050 * pow(path, 50.0) + 0.45 * point_of * smoothstep(0.35, 0.9, bubbles) * (1.0 + 12.0 * over_white * step(400.0, VIEWPORT_SIZE.x) * point_of * point_of)) * glitter.w * sun;
 
-	colour = mix(mix(colour, mix(vec3(0.42, 0.60, 0.60), vec3(0.84, 0.88, 0.88), thick) * (0.86 + 0.14 * bubbles), foam * mix(0.65, 1.0, thick)), ice, iced) * dim * sun;
+	colour = mix(mix(colour, mix(vec3(0.42, 0.60, 0.60), vec3(0.84, 0.88, 0.88), thick) * clamp(0.78 + 0.22 * bubbles + 0.9 * (lean.x + lean.y), 0.6, 1.1), foam * mix(0.65, 1.0, thick)), ice, iced) * dim * sun;
 	foam = max(foam, iced);
 	NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), iced * 0.85);
 	if (weather_falls.x > 0.0) colour += vec3(0.10, 0.12, 0.13) * drop_rings(uv) * weather_falls.x * (1.0 - iced) * smoothstep(330.0, 60.0, -VERTEX.z);
