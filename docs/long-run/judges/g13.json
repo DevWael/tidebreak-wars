@@ -1,0 +1,122 @@
+{
+ "bunker-extractor": {
+  "near": 5,
+  "above": 6,
+  "idle": 5,
+  "move": 5,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "Flat red and grey blocks look like painted plastic, not worn metal.",
+  "change": "Put rust, soot and water streaks on the walls and red caps.",
+  "broken": "on snow: no snow lies on the roof or base; is put up: the whole finished building drops from the sky"
+ },
+ "rusalka": {
+  "near": 6,
+  "above": 3,
+  "idle": 2,
+  "move": 4,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "From above she is a tiny dark speck nobody can name.",
+  "change": "Make the fins and snorkel bigger and brighter so they read from above.",
+  "broken": "falls, 0.4 s: arms stay stiffly raised while the body sinks straight down"
+ },
+ "night-owl": {
+  "near": 6,
+  "above": 5,
+  "idle": 5,
+  "move": 7,
+  "world": 5,
+  "shot": 3,
+  "card": 7,
+  "worst": "The bomb is a plain white blob without detail or effect.",
+  "change": "Give the bomb dark metal, fins and a visible drop from the belly.",
+  "broken": "shot, 0.05 s and 0.13 s: plain white bomb seems to come out of the top of the wing, not the belly; front and behind, 15 m: wings cut off by the frame"
+ },
+ "dragon-kite": {
+  "near": 6,
+  "above": 8,
+  "idle": 6,
+  "move": 7,
+  "world": 5,
+  "shot": 4,
+  "card": 5,
+  "worst": "The body is loose barrels with empty gaps between them.",
+  "change": "Join the barrels with cloth, rope or chain so the dragon is whole.",
+  "broken": "front and behind, 15 m: open gap between head and body, nothing joins them; shot, 0.05 s to 0.27 s: fire streaks start beside the eye and between the parts, not from the mouth"
+ },
+ "drone-truck": {
+  "near": 7,
+  "above": 6,
+  "idle": 2,
+  "move": 5,
+  "world": 5,
+  "shot": 8,
+  "card": 7,
+  "worst": "Standing still, nothing at all changes: no crew, no smoke, no sway.",
+  "change": "Give the truck a crew who check the drones while it waits.",
+  "broken": "starts: truck tilts hard to one side as if a front wheel leaves the ground; front, 15 m: launch box seems to float above the bed with no lift arm seen"
+ },
+ "pharos": {
+  "near": 6,
+  "above": 8,
+  "idle": 2,
+  "move": 4,
+  "world": 6,
+  "shot": 5,
+  "card": 8,
+  "worst": "By day it stands dead: no people, flags, or turning mirror.",
+  "change": "Let the mirror turn slowly and put guards and flags on the terrace.",
+  "broken": "is put up: the whole finished tower drops from the sky; at night: light beams leave to the sides, not where the mirror points; on snow: no snow on ledges"
+ },
+ "wagon-fort": {
+  "near": 4,
+  "above": 5,
+  "idle": 1,
+  "move": 3,
+  "world": 4,
+  "shot": 5,
+  "card": 5,
+  "worst": "Clean blocky box with big empty faces; it looks like a toy.",
+  "change": "Add wood planks, bolts, canvas folds, mud and a visible crew.",
+  "broken": "starts: left wheels stand far off the body, loose from the wagon; front, 15 m: wheels barely joined to the hull, no axle seen; in the menu: right side is cut off"
+ },
+ "mole": {
+  "near": 7,
+  "above": 3,
+  "idle": 5,
+  "move": 4,
+  "world": 5,
+  "shot": 5,
+  "card": 8,
+  "worst": "From above they are two thin specks that melt into the grass.",
+  "change": "Make helmets and drills larger and brighter so they read from above.",
+  "broken": "starts and curve: no walking man seen, only a lying body and a dust cloud; shot, 0.05 s: rocket flies up beside the drill with fire at the feet, no launcher seen"
+ },
+ "panther": {
+  "near": 7,
+  "above": 6,
+  "idle": 2,
+  "move": 5,
+  "world": 5,
+  "shot": 8,
+  "card": 8,
+  "worst": "At rest it is frozen: turret, crew and antennas do not move.",
+  "change": "Put a commander in the hatch who looks around while the turret turns.",
+  "broken": "front and behind, 15 m, does nothing: the number 214 on the turret side is mirrored"
+ },
+ "cuirassier": {
+  "near": 4,
+  "above": 5,
+  "idle": 1,
+  "move": 3,
+  "world": 4,
+  "shot": 7,
+  "card": 6,
+  "worst": "Hull is smooth and empty: no hatches, bolts, tools or crew.",
+  "change": "Add hatches, bolts, tools, mud and a commander to the bare hull.",
+  "broken": "starts: left wheels stand off the hull, outside their mudguards, and look hollow; in the menu: wheels have no hubs, one sees through them"
+ }
+}

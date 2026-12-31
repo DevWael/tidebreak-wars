@@ -1,0 +1,122 @@
+{
+ "chameleon": {
+  "near": 5,
+  "above": 5,
+  "idle": 5,
+  "move": 3,
+  "world": 4,
+  "shot": 4,
+  "card": 7,
+  "worst": "Clean toy plastic: flat white and blue plates without dirt, wear or crew.",
+  "change": "Put mud on tracks and skirts, and scratches on the plate edges.",
+  "broken": "shot, 0.05 s to 1 s: the tank stays a tree while it fires, so the flash and smoke come out of leaves; no gun is seen. at night: only the tree is seen, the tank itself cannot be judged."
+ },
+ "falconer": {
+  "near": 5,
+  "above": 3,
+  "idle": 3,
+  "move": 3,
+  "world": 4,
+  "shot": 6,
+  "card": 7,
+  "worst": "From above it is a tiny grey speck; the falcon cannot be seen.",
+  "change": "Make the falcon bigger and let it spread its wings while waiting.",
+  "broken": "shot, 0.05 s to 1 s: a bird sits at the head of the man while another bird already flies to the target."
+ },
+ "longshot": {
+  "near": 6,
+  "above": 3,
+  "idle": 6,
+  "move": 3,
+  "world": 4,
+  "shot": 7,
+  "card": 7,
+  "worst": "From above only a dark dot remains; nobody can tell it is a sniper.",
+  "change": "Make the rifle and cape much larger and brighter when seen from above.",
+  "broken": "front, 15 m: coarse dot pattern on the face, chest and legs, and the face is a black smear."
+ },
+ "lenj-boat": {
+  "near": 5,
+  "above": 5,
+  "idle": 2,
+  "move": 6,
+  "world": 4,
+  "shot": 4,
+  "card": 7,
+  "worst": "The empty boat has no crew and seems to float above the water.",
+  "change": "Put a crew aboard and set the hull deeper with foam around it.",
+  "broken": "front, half broken, at night, on sand, on snow: the hull seems to hang over the water, with no waterline or foam. shot, 0.27 s to 1 s: the big rocket is still in the tube after the shot. A plain bright green box stands on the deck."
+ },
+ "hush": {
+  "near": 5,
+  "above": 7,
+  "idle": 3,
+  "move": 6,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "Plain cyan blocks stuck all over make it look like an unfinished toy.",
+  "change": "Replace the cyan blocks with real sensors, lamps, panel lines and bolts.",
+  "broken": "at night, from 205 m: the light cone lies far from the craft and does not start at it. front and behind, 15 m: coarse dot pattern in the shaded parts of the body."
+ },
+ "lammergeier": {
+  "near": 6,
+  "above": 8,
+  "idle": 3,
+  "move": 6,
+  "world": 5,
+  "shot": 7,
+  "card": 7,
+  "worst": "While waiting, head, claws and wings stay stiff like a plastic model.",
+  "change": "Let the head look around and the claws open and close while waiting.",
+  "broken": "at night, from 205 m: the light cone starts on the ground far from the craft, not at it. front and behind, 15 m: coarse dot pattern in the shaded parts of the body."
+ },
+ "night-crane": {
+  "near": 4,
+  "above": 4,
+  "idle": 6,
+  "move": 6,
+  "world": 5,
+  "shot": 1,
+  "card": 7,
+  "worst": "The shot shows nothing: no clear bomb, no flash, no hit.",
+  "change": "Show big bombs dropping from the wings, with a clear blast below.",
+  "broken": "shot, 0.05 s to 1 s: no shot, bomb or hit to be made out. front, does nothing, shot 1 s: the nose and propeller of the rear plane touch the tail of the front one. front, behind, on sand: the wings are almost pure black."
+ },
+ "bristler": {
+  "near": 7,
+  "above": 8,
+  "idle": 3,
+  "move": 6,
+  "world": 4,
+  "shot": 4,
+  "card": 8,
+  "worst": "Dozens of guns, but the shot is only a few thin, weak lines.",
+  "change": "Let all the domes fire in turn with bright flashes, smoke and shells.",
+  "broken": "front, half broken, at night, on sand, on snow: the bow hangs over the water like a model, with no waterline or foam. front and behind: a plain bright green box on the bridge."
+ },
+ "shrike": {
+  "near": 5,
+  "above": 6,
+  "idle": 3,
+  "move": 6,
+  "world": 4,
+  "shot": 5,
+  "card": 7,
+  "worst": "Smooth toy drone: thick plain blue rings and flat stickers for eyes.",
+  "change": "Add bolts, wires, scratches and real glass lenses to rings and head.",
+  "broken": "at night, from 205 m: the light cone lies away from the craft and does not start at it. shot, 0.05 s and 0.13 s: the white back blast is larger than the craft and hides it. front, 15 m: coarse dot pattern on the yellow bombs."
+ },
+ "exo-ranger": {
+  "near": 6,
+  "above": 4,
+  "idle": 5,
+  "move": 7,
+  "world": 4,
+  "shot": 7,
+  "card": 8,
+  "worst": "From above the thin white figures break up into a few loose pixels.",
+  "change": "Make body and gun thicker, with large blue areas seen from above.",
+  "broken": "front, 15 m: the gun barrel runs right across the face of the soldier. front and behind, 15 m: coarse dot pattern on the legs. starts, curve, at night: a fallen soldier of the same kind lies there beside two living ones, with no fight seen."
+ }
+}

@@ -112,7 +112,7 @@ public partial class SelfTest
                 else if (Math.Max(high, other) < Landscape.FloodLine - 0.6f && Math.Min(high, other) > 0.6f) beach = new(x, z);
             }
         var roads = new Trails(land);
-        foreach (Vector2 way in (Vector2[])[dry, beach]) roads.Stain(new Vector3(way.X, 0, way.Y), 2, true, 1);
+        foreach (Vector2 way in (Vector2[])[dry, beach]) foreach (int along in (int[])[0, 12, 24]) roads.Stain(new Vector3(way.X + along, 0, way.Y), 2, true, 1); // the way may lie in two squares, and both must know their depth
         roads.Settle();
         for (int wait = 0; wait < 600 && !roads.KnowsDepth; wait++) await Frames(2); // it comes a moment later, and later still on a busy computer
         for (int pass = 0; pass < 12; pass++)

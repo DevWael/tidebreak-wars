@@ -31,18 +31,24 @@ public partial class Battle
     {
         if (_zoom > 290 || !UnitModels.Weighs || type.Stilts || type.Paves) return;
         (float speed, float jerks, float turns) = _units.DrivesHow(i);
-        if (speed < 0.8f && jerks < 0.15f) return;
+        if (speed < 0.6f && (jerks < 0.15f || Math.Abs(turns) < 0.25f)) return; // who only settles down throws up nothing
         // From high above there are fewer and larger clouds.
-        float quick = Math.Clamp(speed / 9, 0, 1.4f), high = Mathf.SmoothStep(60, 200, _zoom), many = (1.2f + 4.2f * quick + 13 * jerks) * Mathf.Lerp(1.5f, 0.55f, high);
+        float quick = Math.Clamp(speed / 9, 0, 1.4f), high = Mathf.SmoothStep(60, 200, _zoom), near = 1 - Mathf.SmoothStep(35, 120, _alive.Eye.DistanceTo(place));
+        float many = (1.2f + 4.2f * quick + Mathf.Lerp(13, 22, near) * jerks) * Mathf.Lerp(1.5f, 0.55f, high);
+        many *= Mathf.Lerp(1, 2.6f, near); // from near one looks for the single puffs
         if (Random.Shared.NextSingle() >= delta * many) return;
+        Mount mount = UnitModels.MountOf(type);
+        float bulk = Math.Clamp((mount.Front - mount.Rear) / 9 - 0.6f, 0, 1); // a base on tracks is slow, and moves more earth than any scout
         float ground = HeightAt(place.X, place.Z), size = Math.Clamp(type.Reach / 4200f, 0.75f, 2.2f);
         bool glides = Now.Kind[i] == Mover.Hover, wet = ground < level - 0.12f;
         if (wet && (Now.Afloat[i] || ground < level - 1.4f) && !glides) return;
         // The outer side has the longer way and throws up more.
-        Mount mount = UnitModels.MountOf(type);
         float side = (Random.Shared.NextSingle() < 0.5f - 0.42f * Math.Clamp(turns * 1.3f, -1, 1) ? 1 : -1) * mount.Half * 0.78f;
-        Vector3 foot = _units.PlaceOn(i, new Vector3(side, 0, mount.Rear * 0.9f));
+        // It comes from under the whole length when wheels and links slip, and else from behind the last one.
+        float along = Random.Shared.NextSingle() < 0.75f * jerks ? Mathf.Lerp(mount.Rear, mount.Front * 0.7f, Random.Shared.NextSingle()) : mount.Rear * 0.9f;
+        bool beside = along > mount.Rear * 0.8f;
+        Vector3 foot = _units.PlaceOn(i, new Vector3(beside ? Mathf.Sign(side) * (mount.Half + 0.45f * size) : side, 0, beside ? along : along - 0.5f * size));
         foot.Y = Math.Max(ground, level) + 0.25f;
-        _effects.WheelDust(foot, new Vector3(Mathf.Sin(Now.Heading[i]), 0, Mathf.Cos(Now.Heading[i])) * speed, size * Mathf.Lerp(1, 1.5f, high), Math.Clamp(0.55f * quick + 0.9f * jerks, 0.2f, 1), wet);
+        _effects.WheelDust(foot, new Vector3(Mathf.Sin(Now.Heading[i]), 0, Mathf.Cos(Now.Heading[i])) * speed, size * Mathf.Lerp(1, 1.5f, high), Math.Clamp(0.55f * quick + 0.9f * jerks + 0.3f * bulk, 0.2f, 1), wet, beside ? _units.TurnOf(i).X * Mathf.Sign(side) : default);
     }
 }

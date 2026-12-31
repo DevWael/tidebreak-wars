@@ -125,6 +125,9 @@ public sealed partial class WeatherView : Node3D
         _terrain.Darken(0, Colors.White, 1, 0);
     }
 
+    /// <summary>Rain and snow that fall now where one looks, from 0 to 1.</summary>
+    public (float Rain, float Snow) Falls { get; private set; }
+
     private static float Smooth(float from, float to, float at) => Mathf.SmoothStep(from, to, at);
 
     /// <summary>Call it in every picture.</summary>
@@ -132,6 +135,7 @@ public sealed partial class WeatherView : Node3D
     public void Show(float tick, Vector3 focus, float zoom, float level, float delta)
     {
         Thunders = false;
+        Falls = default;
         if (!Any) { if (_shown) { (_shown, _pieces.Visible, Now) = (false, false, default); Clear(); _terrain.Darken(0, Colors.White, 1, 0); } return; }
         if (!_shown) { _shown = true; RenderingServer.GlobalShaderParameterSet(Telling.Name("cloud_map"), GD.Load<Texture2D>("res://assets/terrain/clouds.webp")); } // a mission can call it in the middle
         const float second = Tide.TicksPerSecond;
@@ -166,6 +170,7 @@ public sealed partial class WeatherView : Node3D
         float amount = calm ? 0.35f : 1, dark = look.Dark * here * (calm ? 0.55f : 1);
 
         float rain = spell.Kind == WeatherKind.Rain ? here : 0;
+        Falls = (rain, spell.Kind == WeatherKind.Snow ? here : 0);
         if (spell.Kind == WeatherKind.Fog) wet = Math.Max(wet, 0.25f * here);
         double carried = look.Drift * here * (double)delta; // a few km in a whole match, so it never starts again
         (_driftX, _driftY) = (_driftX - way.X * carried, _driftY - way.Y * carried);

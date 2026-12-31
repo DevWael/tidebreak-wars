@@ -232,6 +232,8 @@ public partial class Inspect(Main main, string folder) : Node
             await Remove(foe);
         }
         Above();
+        World.Health[one] = type.Health * 100;
+        Clean(); // the men who fell do not lie beside those who are whole again
         _battle.ForceNight(true);
         await Wait(1.5f); await Shot("night-high");
         See(front, 12); await Wait(0.5f); await Shot("night");
