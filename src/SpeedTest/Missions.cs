@@ -10,13 +10,14 @@ internal static class Missions
         int friend = words.FirstOrDefault(w => w.StartsWith("friend="))?[7..] is { } part ? int.Parse(part) : skill;
         BotLevel[] levels = words.Select(w => Enum.TryParse(w, true, out BotLevel level) && !int.TryParse(w, out _) ? level : (BotLevel?)null).OfType<BotLevel>().ToArray() is { Length: > 0 } some ? some : Enum.GetValues<BotLevel>();
         string[] files = [.. words.Where(w => w.StartsWith("file=")).Select(w => w[5..])];
-        if (words.Contains("count")) { Count([.. files.Select(Trial), .. files.Length > 0 ? [] : MissionPlan.All.Concat(MissionPlan.Two).Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null))], levels); return; }
+        if (words.Contains("count")) { Count([.. files.Select(Trial), .. files.Length > 0 ? [] : MissionPlan.All.Concat(MissionPlan.Two).Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null))], levels, words.FirstOrDefault(w => w.StartsWith("habit="))?[6..] is { } said ? Enum.Parse<Wit>(said) : Wit.None, int.Parse(words.FirstOrDefault(w => w.StartsWith("plays="))?[6..] ?? "30")); return; }
         foreach (MissionPlan plan in files.Length > 0 ? files.Select(f => Trial(f) is var trial && words.FirstOrDefault(w => w.StartsWith("luck="))?[5..] is { } luck ? Lucky(trial, int.Parse(luck)) : trial) : words.Contains("two") ? MissionPlan.Two : MissionPlan.All.Concat(MissionPlan.Two.Where(m => words.Contains(m.Id))).Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null)))
             foreach (BotLevel level in levels) Play(plan, level, skill, friend, words.Contains("story"), words.Contains("trace"));
     }
 
+    // habit=Queues: with and without that habit of the crews, instead of the sea rules.
     // count: thirty plays of each mission and level (skill 100, 90 and 80, ten dice), with the sea rules of docs/sea-power.md and without them. What comes out the same in the first plays is left out.
-    private static void Count(MissionPlan[] plans, BotLevel[] levels)
+    private static void Count(MissionPlan[] plans, BotLevel[] levels, Wit habit, int many)
     {
         var old = new System.Runtime.CompilerServices.ConditionalWeakTable<Match, Match>();
         Builder.Tideless = Builder.Adrift = (match, player) => old.TryGetValue(match, out _);
@@ -24,7 +25,8 @@ internal static class Missions
         {
             MatchSetup setup = plan.Setup(level, plan.Players[0].Base ? level : null);
             var match = new Match(setup with { Seed = setup.Seed + (ulong)(n / 3) });
-            if (without) { old.Add(match, match); match.World.Unlifted = ~0; }
+            if (without && habit != Wit.None) for (int p = 0; p < match.World.Wits.Length; p++) match.World.Wits[p] &= ~habit;
+            else if (without) { old.Add(match, match); match.World.Unlifted = ~0; }
             int skill = 100 - n % 3 * 10;
             MissionPilot[] pilots = plan.IsTwo ? [new(match, skill), new(match, skill, (byte)plan.Friend)] : [new(match, skill)];
             while (match.Winner < 0 && match.World.Tick < 60 * 1200) { foreach (MissionPilot pilot in pilots) pilot.Think(); match.Step(); match.World.Events.Clear(); }
@@ -34,12 +36,12 @@ internal static class Missions
         foreach (MissionPlan plan in plans)
             foreach (BotLevel level in levels)
             {
-                var plays = new (bool Won, ulong Print, int Tick)[2, 30];
+                var plays = new (bool Won, ulong Print, int Tick)[2, many];
                 Parallel.For(0, 4, wide, n => plays[n % 2, n / 2] = One(plan, level, n / 2, n % 2 == 1));
                 if (plays[0, 0].Print == plays[1, 0].Print && plays[0, 1].Print == plays[1, 1].Print) { Console.WriteLine($"{plan.Id + (plan.IsTwo ? " two" : ""),-12} {level,-8} the same"); continue; }
-                Parallel.For(4, 60, wide, n => plays[n % 2, n / 2] = One(plan, level, n / 2, n % 2 == 1));
-                int Wins(int side) => Enumerable.Range(0, 30).Count(n => plays[side, n].Won);
-                Console.WriteLine($"{plan.Id + (plan.IsTwo ? " two" : ""),-12} {level,-8} without {Wins(1),2}, with {Wins(0),2} of 30 {(Math.Abs(Wins(0) - Wins(1)) > 6 ? "  <<<" : "")}   minutes {Enumerable.Range(0, 30).Average(n => plays[1, n].Tick) / 1200:F1} {Enumerable.Range(0, 30).Average(n => plays[0, n].Tick) / 1200:F1}");
+                Parallel.For(4, 2 * many, wide, n => plays[n % 2, n / 2] = One(plan, level, n / 2, n % 2 == 1));
+                int Wins(int side) => Enumerable.Range(0, many).Count(n => plays[side, n].Won);
+                Console.WriteLine($"{plan.Id + (plan.IsTwo ? " two" : ""),-12} {level,-8} without {Wins(1),2}, with {Wins(0),2} of {many} {(Math.Abs(Wins(0) - Wins(1)) * 5 > many ? "  <<<" : "")}   minutes {Enumerable.Range(0, many).Average(n => plays[1, n].Tick) / 1200:F1} {Enumerable.Range(0, many).Average(n => plays[0, n].Tick) / 1200:F1}");
             }
     }
 
