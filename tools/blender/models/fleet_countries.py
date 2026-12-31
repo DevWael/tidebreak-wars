@@ -151,12 +151,28 @@ def dragonscale(s):
     return colour * (1 - 0.46 * edge)[..., None], rough, 0.1, 0, 0.03 * (1 - edge)
 
 
-_new = dict(ice=ice, coldpit=coldpit, rime=rime, blackhull=blackhull, night=night, netting=netting, salt=salt, saltcap=saltcap, gold=gold, sunglass=sunglass, reed=reed, oldwood=oldwood, turquoise=turquoise,
+def cordage(s):
+    """Thick hemp with tar on it, that the sun has bleached on top."""
+    twist = 0.5 + 0.5 * np.cos((s.P[..., 0] + s.P[..., 1] * 1.3 + s.P[..., 2]) * TURN / 0.11)
+    return V(0.44, 0.34, 0.20) * (0.55 + 0.35 * twist + 0.35 * noise(s.P, 0.5, 419))[..., None], 0.9, 0.0, 0, 0.008 * twist
+
+
+def weed(s):
+    """Wet brown and green weed."""
+    return V(0.13, 0.17, 0.05) * (0.6 + 0.9 * noise(s.P, 0.18, 417))[..., None], 0.35, 0.0, 0, 0
+
+
+def bottle(s):
+    """Thick green glass of a float, with the light that stands in it."""
+    return V(0.10, 0.42, 0.32) * (0.8 + 0.4 * noise(s.P, 0.25, 418))[..., None], 0.12, 0.0, 0.06, 0
+
+
+_new = dict(cordage=cordage, weed=weed, bottle=bottle, ice=ice, coldpit=coldpit, rime=rime, blackhull=blackhull, night=night, netting=netting, salt=salt, saltcap=saltcap, gold=gold, sunglass=sunglass, reed=reed, oldwood=oldwood, turquoise=turquoise,
             firebrick=firebrick, hearthglow=hearth, scaleteam=dragonscale, amberlamp=n.lit((1.0, 0.44, 0.04), 0.42), netlamp=n.lit((0.02, 0.84, 0.20), 0.40), whitelamp=n.lit((0.70, 0.96, 1.0), 0.40), coldlight=n.lit((0.07, 0.72, 0.78), 0.40),
             jetglow=n.lit((0.14, 0.80, 0.86), 0.42))
 for _name, _paint in _new.items():
     setattr(paints.Paint, _name, staticmethod(_paint))
-paints.SOFT |= {"ice", "coldpit", "rime", "netting", "sunglass", "hearthglow", "amberlamp", "netlamp", "whitelamp", "coldlight", "jetglow", "turquoise"}
+paints.SOFT |= {"cordage", "weed", "bottle", "ice", "coldpit", "rime", "netting", "sunglass", "hearthglow", "amberlamp", "netlamp", "whitelamp", "coldlight", "jetglow", "turquoise"}
 paints.PAINTED |= {"rime"}
 paints.BARE |= dict(gold=0.3, night=0.9, blackhull=0.7, salt=0.12, saltcap=0.12)
 
@@ -1613,38 +1629,75 @@ def night_net():
 
 
 def snare():
-    """What it leaves in the water: a net like that of a spider between eight floats with thorns, and an eye in the middle that waits."""
-    m = ship(512, 306)
+    """What it leaves in the water: a heavy net of tarred rope between eight balls of green glass, sinkers of lead along its edge, weed that it has caught, and in the middle an iron buoy with a bell and a lamp."""
+    m = ship(1024, 306)
     k = np.arange(8) * TURN / 8
     out = lambda r, t, y: V(r * np.sin(t), y, r * np.cos(t))
-    # The net sags between the floats.
+    far = [3.35, 3.55, 3.25, 3.45, 3.30, 3.60, 3.20, 3.50]    # made by hand: no two sides are as long
     for a in range(8):
-        t, u = k[a], k[a] + TURN / 8
-        mid = (t + u) / 2
-        with m.whole(), m.same("web"):
-            m.sheet([[out(0.7, t, 1.42), out(0.7, mid, 1.42), out(0.7, u, 1.42)], [out(2.0, t, 1.34), out(1.85, mid, 1.32), out(2.0, u, 1.34)], [out(3.35, t, 1.46), out(2.75, mid, 1.36), out(3.35, u, 1.46)]][::-1], "netting", crease=70, coarse=(range(3), range(3)))
+        t, u, p, q = k[a], k[a] + TURN / 8, far[a], far[(a + 1) % 8]
+        mid, low = (t + u) / 2, 1.20 + 0.07 * (a % 3)
+        with m.whole():
+            m.sheet([[out(0.7, t, 1.46), out(0.7, mid, 1.44), out(0.7, u, 1.46)], [out(2.0, t, 1.30), out(1.85, mid, low), out(2.0, u, 1.30)], [out(p, t, 1.46), out(2.75, mid, low + 0.06), out(q, u, 1.46)]][::-1], "netting", crease=70, coarse=(range(3), range(3)))
         with m.only(0, 2):
-            m.tube(out(0.8, t, 1.46), out(3.3, t, 1.52), 0.075, "rope", 5, ends=False)
+            m.hose([out(0.8, t, 1.52), out(2.0, t, 1.38), out(p, t, 1.54)], 0.10, "cordage", 6)
+        with m.only(0, 2):
+            m.hose([out(p, t, 1.52), out(2.75, mid, low + 0.12), out(q, u, 1.52)], 0.085, "cordage", 6)
         with m.only(0, 1):
-            m.hose([out(3.35, t, 1.5), out(2.75, mid, 1.40), out(3.35, u, 1.5)], 0.06, "rope", 5)
-            m.hose([out(2.0, t, 1.42), out(1.85, mid, 1.38), out(2.0, u, 1.42)], 0.045, "rope", 5)
+            m.hose([out(1.95, t, 1.40), out(1.8, mid, low + 0.09), out(1.95, u, 1.40)], 0.055, "cordage", 5)
+            m.hose([out(1.25, t, 1.46), out(1.18, mid, 1.38), out(1.25, u, 1.46)], 0.05, "cordage", 5)
+            m.hose([out(1.25, mid, 1.40), out(2.0, mid, low + 0.09), out(2.75, mid, low + 0.12)], 0.05, "cordage", 5)
+            # Sinkers of lead pull the edge down, each on a short end of rope.
+            for s, w in ((0.30, 0.0), (0.70, 0.12)):
+                x = out(p, t, 1.52) * (1 - s) + out(q, u, 1.52) * s
+                x = x * [0.93, 1, 0.93]
+                x[1] = low + 0.10
+                m.lathe([x[0], x[1] - 0.18, x[2]], [(0.03, 0), (0.15, 0.05), (0.17, 0.20), (0.08, 0.30)], "gun", 7, cap="gun")
+        # Weed that hangs over the ropes, and one fish of silver that is caught already.
+        if a in (1, 4, 6):
+            with m.only(0, 1):
+                for n_, r in enumerate((1.5, 1.8, 2.15)):
+                    c = out(r, t + 0.10, 1.36)
+                    m.hose([c + [-0.35, 0.02, 0.1 * n_], c + [0, 0.13, 0], c + [0.38, 0.03, -0.12]], 0.045, "weed", 4)
+        if a == 3:
+            with m.only(0, 1):
+                c = out(1.9, mid, low + 0.16)
+                m.loft([[c + [w * np.cos(j), h * np.sin(j), z] for j in np.arange(6) * TURN / 6] for z, w, h in ((-0.42, 0.16, 0.02), (-0.28, 0.03, 0.03), (0.0, 0.09, 0.13), (0.28, 0.07, 0.09), (0.42, 0.01, 0.01))], "polished", ends=True, crease=50)
     for a, t in enumerate(k):
-        p = out(3.35, t, 1.30)
+        p = out(far[a], t, 1.42)
         with m.same("float"):
             m.place(*p, t)
-            m.lathe([0, 0, 0], [(0.02, -0.50), (0.36, -0.36), (0.50, 0.0), (0.44, 0.24)], "iron", 10)
-            m.lathe([0, 0, 0], [(0.44, 0.24), (0.36, 0.40), (0.19, 0.50)], "team", 10, cap="iron")
+            # The ball itself is of real glass: see Dressing.cs. This one stands inside, for whoever sees it from far.
+            m.lathe([0, 0, 0], [(0.02, -0.46), (0.33, -0.33), (0.46, 0.0), (0.33, 0.33), (0.02, 0.46)], "bottle", 8)
+            m.lathe([0, 0, 0], [(0.30, 0.46), (0.33, 0.52), (0.20, 0.60)], "team", 10, cap="iron")
+            with m.only(0, 1):
+                for j in range(4):    # the ropes that hold it
+                    w = j * TURN / 4 + 0.4
+                    m.hose([[0.60 * np.cos(e) * np.sin(w), 0.60 * np.sin(e), 0.60 * np.cos(e) * np.cos(w)] for e in np.linspace(-1.45, 1.10, 6)], 0.045, "cordage", 5)
+                m.hose([[0.61 * np.sin(e), 0.0, 0.61 * np.cos(e)] for e in np.linspace(0, TURN, 13)], 0.045, "cordage", 5)
             with m.only(0, 2):
-                horn(m, [(0, 0.10, 0.36), (0, 0.34, 0.62), (0, 0.80, 0.60)], 0.11, "polished", 5, 4, 0.05)
-                horn(m, [(0, -0.36, -0.1), (0, -1.3, -0.35), (0, -1.8, -0.9), (0, -1.45, -1.3)], 0.09, "iron", 5, 5, 0.1)
-                m.lathe([0, 0.50, 0], [(0.13, 0), (0.12, 0.12), (0.02, 0.20)], "netlamp", 6)
+                horn(m, [(0, -0.05, 0.50), (0, 0.24, 0.86), (0, 0.78, 0.84)], 0.12, "polished", 5, 4, 0.05)
             m.place()
-    m.lathe([0, 0.55, 0], [(0.40, 0), (0.86, 0.45), (0.92, 0.82), (0.66, 1.10)], ["iron", "iron", "team"], 14, cap="black")
-    m.lathe([0, 1.62, 0], [(0.50, 0), (0.44, 0.24), (0.24, 0.42), (0.01, 0.50)], "netlamp", 12)
-    m.part = 3
+    # The buoy: a riveted drum with a stripe in the colour of the side, four legs, a bell between them and a lamp on top.
+    m.lathe([0, 0.62, 0], [(0.40, 0), (0.95, 0.40), (1.00, 0.74), (0.86, 1.10)], ["iron", "iron", "team"], 16, cap="iron")
     with m.only(0, 2):
-        for t in np.arange(3) * TURN / 3:
-            horn(m, [out(0.72, t, 1.62), out(0.80, t + 0.35, 2.05), out(0.45, t + 0.7, 2.42)], 0.13, "polished", 5, 4, 0.05)
+        m.lathe([0, 1.34, 0], [(1.02, 0), (1.07, 0.05), (1.02, 0.12)], "rust", 16)
+        for t in np.arange(4) * TURN / 4 + 0.4:
+            m.tube(out(0.66, t, 1.70), out(0.30, t, 3.05), 0.065, "iron", 6, ends=False)
+        m.hose([out(0.50, e, 2.35) for e in np.linspace(0, TURN, 13)], 0.045, "iron", 5)
+        m.lathe([0, 2.98, 0], [(0.38, 0), (0.42, 0.06), (0.36, 0.12)], "team", 12, cap="iron")
+        # The bell.
+        m.lathe([0, 2.12, 0], [(0.35, 0), (0.29, 0.10), (0.22, 0.34), (0.14, 0.50), (0.05, 0.56)], "gold", 14)
+        m.tube([0, 2.6, 0], [0, 3.0, 0], 0.04, "iron", 5)
+        m.lathe([0, 1.96, 0], [(0.02, 0), (0.09, 0.07), (0.02, 0.18)], "iron", 6)
+    m.lathe([0, 3.10, 0], [(0.20, 0), (0.24, 0.16), (0.18, 0.34), (0.02, 0.42)], "netlamp", 10)
+    with m.only(0, 1):
+        for t in np.arange(4) * TURN / 4:
+            m.hose([out(0.28, t, 3.08), out(0.31, t, 3.34), out(0.02, t, 3.58)], 0.028, "iron", 4)
+    m.part = 3    # a shade that goes around the lamp: it blinks to one side after the other
+    with m.only(0, 2):
+        m.sheet([[out(0.33, t, 3.12) for t in np.linspace(-0.8, 0.8, 5)], [out(0.33, t, 3.44) for t in np.linspace(-0.8, 0.8, 5)]], "gun", crease=60)
+        m.sheet([[out(0.32, t, 3.44) for t in np.linspace(-0.8, 0.8, 5)], [out(0.32, t, 3.12) for t in np.linspace(-0.8, 0.8, 5)]], "gun", crease=60)
     m.part = 0
     return m
 

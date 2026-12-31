@@ -77,6 +77,7 @@ def main():
     ground.use_nodes = True
     ground.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.32, 0.27, 0.20, 1)
     floor.data.materials.append(ground)
+    land = int(option("land", "10"))    # the country, for the cap of the second man
     kept, skins = {}, {}
     for name in names:
         name, _, how = name.partition(":")
@@ -120,7 +121,7 @@ def main():
             skins[name] = looks
         points, normals, uv, extra, faces = kept[name]
         which = (extra[:, 1] // 8).astype(int)
-        shown = (which == 0) | (which == one) | (which == 4) & (one != 1) | (which == 5) & (one != 2) | (which == 6) & (one in (1, 4)) | (which == 7) & (one == 4)
+        shown = (which == 0) | (which == one) | (which == 4) & (one != 1) | (which == 5) & (one != 2) | (which == 6) & (one in (1, 4)) | (which == 7) & (one == 4) | (which >= 8) & (one == 2) & ((which == 8 + land) | (which == 18) & (land > 4) | (which == 19) & ((land < 6) | (land > 9)))
         faces = faces[shown[faces[:, 0]]]
         if how:
             style, move, part = how.split("/")

@@ -456,8 +456,8 @@ def oakfloor(s):
     grain = noise(np.stack([x, z * 0.07, row * 2.7], -1), 0.05, 336)
     seam = np.maximum(lines(x, 0.34, 0.030), lines(z + row * 0.63, 1.7, 0.025))
     path = np.exp(-((np.abs(x) - 1.3) / 0.26) ** 2)[..., None] * 0.4
-    colour = np.array([0.43, 0.29, 0.155]) * (0.62 + 0.30 * tone + 0.50 * grain)[..., None]
-    colour = colour * (1 - path) + np.array([0.58, 0.47, 0.33]) * (0.7 + 0.5 * grain)[..., None] * path
+    colour = np.array([0.69, 0.47, 0.25]) * (0.62 + 0.30 * tone + 0.50 * grain)[..., None]
+    colour = colour * (1 - path) + np.array([0.80, 0.66, 0.47]) * (0.7 + 0.5 * grain)[..., None] * path
     wet = smooth(0.62, 0.72, noise(s.P, 0.8, 337))[..., None] * 0.35
     return colour * (1 - 0.80 * seam)[..., None] * (1 - wet), 0.92 - 0.4 * wet[..., 0], 0.0, 0, -0.02 * seam + 0.006 * grain
 
@@ -494,7 +494,8 @@ def gunbronze(s):
     colour = brown * (0.8 + 0.5 * noise(s.P, 0.18, 348))[..., None] * (1 - old) + green * (0.7 + 0.6 * noise(s.P, 0.12, 349))[..., None] * old
     colour = colour * (1 - 0.35 * run) + np.array([0.24, 0.56, 0.46]) * 0.35 * run
     rub = np.clip(0.85 * s.rim + 0.5 * np.exp(-((z + 1.5) / 0.5) ** 2) * (up > 0.3) * smooth(0.4, 0.6, noise(s.P, 0.3, 350)), 0, 0.9)[..., None]
-    colour = colour * (1 - rub) + np.array([0.80, 0.53, 0.18]) * rub
+    rub = np.maximum(rub, 0.62 * smooth(0.25, 0.85, up)[..., None] * (0.75 + 0.5 * noise(s.P, 0.35, 351))[..., None]).clip(0, 0.92)    # its back is rubbed bright: from above it was one dark spot
+    colour = colour * (1 - rub) + np.array([0.90, 0.64, 0.27]) * rub
     soot = (smooth(3.2, 4.9, z + 0.7 * (noise(s.P, 0.35, 351) - 0.5)) * 0.88)[..., None]
     return colour * (1 - soot) + np.array([0.022, 0.020, 0.018]) * soot, 0.62 - 0.28 * rub[..., 0] + 0.25 * soot[..., 0], 0.35 + 0.35 * rub[..., 0] * (1 - soot[..., 0]), 0, 0.004 * noise(s.P, 0.06, 352)
 

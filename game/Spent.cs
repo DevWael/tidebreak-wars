@@ -112,15 +112,16 @@ public static class Spent
         }
     }
 
-    /// <summary>Development only: is told of each tick how many ms it took, how many of these went into translating the program and into cleaning up the memory, and what its parts were. In the thread of the tick.</summary>
-    internal static Action<double, double, double, string>? EachTick { get; set; }
+    /// <summary>Development only: is told of each tick how many ms it took and worked, how many of these went into translating the program and into cleaning up the memory, and what its parts were. In the thread of the tick.</summary>
+    internal static Action<double, double, double, double, string>? EachTick { get; set; }
     private static double _translated, _cleaned;
+    private static WorkClock _clock;
 
     /// <summary>One tick of the rules, which runs beside the drawing.</summary>
     public static Tick OfRules()
     {
         if (!On) return new(0);
-        if (EachTick != null) (_translated, _cleaned) = (System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds, GC.GetTotalPauseDuration().TotalMilliseconds);
+        if (EachTick != null) (_clock, _translated, _cleaned) = (WorkClock.Start(), System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds, GC.GetTotalPauseDuration().TotalMilliseconds);
         Array.Clear(_tookStep);
         _step = -1;
         Rules.Steps.Listen(_hears);
@@ -168,7 +169,7 @@ public static class Spent
             long took = Stopwatch.GetTimestamp() - from;
             Rules.Steps.Listen(null);
             EndStep();
-            EachTick?.Invoke(took * 1000.0 / Stopwatch.Frequency, System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - _translated, GC.GetTotalPauseDuration().TotalMilliseconds - _cleaned, StepsOf());
+            EachTick?.Invoke(took * 1000.0 / Stopwatch.Frequency, _clock.Work, System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - _translated, GC.GetTotalPauseDuration().TotalMilliseconds - _cleaned, StepsOf());
             Interlocked.Add(ref _ticking, took);
             Interlocked.Increment(ref _ticks);
             if (took > Interlocked.Read(ref _worst)) lock (_steps) (_worst, _worstOf) = (took, took > Stopwatch.Frequency / 100 ? StepsOf() : ""); // under 10 ms nobody asks

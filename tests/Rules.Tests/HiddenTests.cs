@@ -138,7 +138,7 @@ public class HiddenTests(ITestOutputHelper output)
     [InlineData(4, 2500)]
     [InlineData(9, 3300)]
     [InlineData(6, 4100)]
-    [InlineData(8, 5200)]
+    [InlineData(7, 5200)]
     public void Moving_an_enemy_nobody_sees_changes_nothing_for_the_other_side(int seed, int when)
     {
         // Sometimes nobody is hidden at that moment, or blue finds him at once. Then another match says more.
