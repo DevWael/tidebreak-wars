@@ -9,6 +9,7 @@ shader_type spatial;
 uniform vec4 sides[14];  // where each side looks, and how far it is from the middle
 uniform int count = 5;
 uniform vec3 size = vec3(1.0); // of the whole, for the light inside
+uniform vec3 drinks = vec3(0.42, 0.13, 0.08); // how much of each colour thick glass keeps for itself
 uniform vec3 stands = vec3(0.0, 1.0, 0.0); // the line around which that light turns
 
 varying vec3 body;
@@ -75,7 +76,7 @@ void fragment() {
 	if (dot(red, red) < 0.01) red = plain;
 	if (dot(blue, blue) < 0.01) blue = mix(plain, -end, 0.3);
 	through = vec3(around_(red).r, around_(plain).g, around_(blue).b);
-	through *= exp(-(first + (kept ? second : 0.0)) * vec3(0.42, 0.13, 0.08)); // thick glass is green and blue
+	through *= exp(-(first + (kept ? second : 0.0)) * drinks); // thick glass has a colour
 	// The light inside: a core, and a sheet that turns around it.
 	vec3 axis = normalize(stands), wide = normalize(cross(axis, axis.y > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0))), deep = cross(axis, wide);
 	float round_ = TIME * 0.55 + told.y;

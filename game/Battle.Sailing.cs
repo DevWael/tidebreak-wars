@@ -23,6 +23,14 @@ public partial class Battle
         if (Random.Shared.NextSingle() < delta * 14 * pace) _effects.BowSpray(stem, ahead, port * (Random.Shared.NextSingle() < 0.5f ? 1 : -1), Math.Clamp(hull.Long / 22, 0.45f, 1.3f) * pace);
     }
 
+    /// <summary>A net on floats is never under a wave: each crest lifts it. In m over the still sea.</summary>
+    private float Buoyed(Vector3 place, float level)
+    {
+        if (_terrain.Swell is not { } field) return 0.40f;
+        (float strong, float late) = field.At(place.X, place.Z, level);
+        return 0.40f + 0.30f * strong * Mathf.Cos((float)(_terrain.Flow - late) / SeaField.Surge * Mathf.Tau);
+    }
+
     /// <summary>A salvo pushes the ship to the other side. One that lies on the ground stands fast.</summary>
     private void Recoils(int unit, UnitType type, Vector3 to)
     {

@@ -28,7 +28,7 @@ public readonly record struct Lamp(float X, float Y, float Z, Glow Glow, int Bea
 public enum Glow { White, Red, Green, Amber, Side }
 
 /// <summary>A piece of cut glass on a model, instead of the painted one below it.</summary>
-public readonly record struct Gem(string Shape, float X, float Y, float Z, float Light = 1, int Part = 0, float Size = 1, float Tilt = 0);
+public readonly record struct Gem(string Shape, float X, float Y, float Z, float Light = 1, int Part = 0, float Size = 1, float Tilt = 0, float Turn = 0);
 
 /// <summary>What a model wears besides itself.</summary>
 public sealed record Outfit(Hand[]? Crew = null, Blur[]? Blurs = null, Lamp[]? Lamps = null, Gem[]? Gems = null, CrewKind Kind = CrewKind.Sailor);
@@ -97,8 +97,8 @@ public sealed partial class Dressing : Node3D
         if (outfit.Gems != null)
             foreach (Gem gem in outfit.Gems)
             {
-                Transform3D stands = (gem.Part > 0 ? turned : where) * new Transform3D(new Basis(Vector3.Right, gem.Tilt) * Basis.FromScale(Vector3.One * gem.Size), new Vector3(gem.X, gem.Y, gem.Z));
-                _gems[gem.Shape].Put(stands, Inside(colour), new Color(lit ? gem.Light : 0.12f, who * 0.71f % 6, burnt, 0));
+                Transform3D stands = (gem.Part > 0 ? turned : where) * new Transform3D(new Basis(Vector3.Up, gem.Turn) * new Basis(Vector3.Right, gem.Tilt) * Basis.FromScale(Vector3.One * gem.Size), new Vector3(gem.X, gem.Y, gem.Z));
+                _gems[gem.Shape].Put(stands, Cuts[gem.Shape].Light is { } own ? own.Lerp((colour with { A = 1 }) * 2, 0.2f) : Inside(colour), new Color(lit ? gem.Light : 0.12f, who * 0.71f % 6, burnt, 0));
             }
         if (burnt > 0) return;
         if (outfit.Blurs != null && spins > 0.05f && seen > 2)
@@ -167,7 +167,7 @@ public sealed partial class Dressing : Node3D
     // ---- Cut glass ----
 
     /// <summary>A body between planes: where each side looks, and how far it is from the middle.</summary>
-    internal sealed record Cut(Vector4[] Sides, Vector3 Size, Vector3 Axis);
+    internal sealed record Cut(Vector4[] Sides, Vector3 Size, Vector3 Axis, Vector3? Drinks = null, Color? Light = null);
 
     private static ShaderMaterial Glass(Cut cut)
     {
@@ -176,6 +176,7 @@ public sealed partial class Dressing : Node3D
         paint.SetShaderParameter("count", cut.Sides.Length);
         paint.SetShaderParameter("size", cut.Size);
         paint.SetShaderParameter("stands", cut.Axis);
+        if (cut.Drinks is { } drinks) paint.SetShaderParameter("drinks", drinks);
         return paint;
     }
 

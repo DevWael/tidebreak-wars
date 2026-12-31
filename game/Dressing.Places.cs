@@ -59,7 +59,8 @@ public sealed partial class Dressing
         ["concord-skyguard"] = new([new(Duty.Stands, 0.3f, 2.02f, -2.05f, 3), new(Duty.Looks, 0, 2.02f, 2.05f, 0.3f)], Kind: CrewKind.Gunner),
         ["ironward-pillbox"] = new([new(Duty.Stands, 3, 2.62f, 0.4f, 0.9f), new(Duty.Looks, -3, 2.62f, -0.5f, -0.5f), new(Duty.Stands, -0.3f, 2.52f, -3, 2.8f)], Kind: CrewKind.Kanonier),
         ["ironward-flak"] = new([new(Duty.Serves, 1.75f, 7.32f, -0.7f, -0.5f, 1), new(Duty.Stands, -1.85f, 7.32f, 0.3f, 0.3f, 1), new(Duty.Serves, 0.2f, 7.32f, -2, 0.1f, 1)], Kind: CrewKind.Kanonier),
-        ["lens-tower"] = new([new(Duty.Looks, 0.3f, 6.82f, 2.02f, 0.1f), new(Duty.Stands, -0.4f, 6.82f, -2.05f, 3)]),
+        ["crystal-spire"] = new([new(Duty.Stands, 2.2f, 1.55f, 1.9f, 0.6f)], Gems: [new("salt", -0.62f, 1.75f, -0.18f, 1.2f, 0, 1.02f, 0.2f, 1.3f)], Kind: CrewKind.Gunner),
+        ["lens-tower"] = new([new(Duty.Looks, 0.3f, 6.82f, 2.02f, 0.1f), new(Duty.Stands, -0.4f, 6.82f, -2.05f, 3)], Gems: [new("lens", 0, 9.3f, 0.15f, 1.2f, 1, 1.06f, -0.55f)]),
         ["harpoon-pier"] = new([new(Duty.Serves, 1.75f, 1.72f, -1.9f, -0.3f, 1), new(Duty.Walks, 2.4f, 1.62f, -3.3f, 0, 0, -2.4f, -3.3f), new(Duty.Looks, 1.8f, 1.62f, 4.1f, 0.4f), new(Duty.Scrubs, -3.6f, 1.62f, 1.2f, -1.2f)]),
         ["siege-mortar"] = new([new(Duty.Walks, 4.1f, 1.52f, -1.7f, 0, 0, 4.1f, 1.7f), new(Duty.Stands, -4.1f, 1.52f, -1.6f, 1.2f), new(Duty.Serves, 0, 0.92f, -3, 0, 1)], Kind: CrewKind.Kanonier),
         ["vanishing-gun"] = new([new(Duty.Walks, -4, 0.92f, 1.6f, 0, 0, -4, -1.6f), new(Duty.Stands, 0.3f, 0.92f, -3.9f, 0.2f), new(Duty.Looks, 3.9f, 0.92f, -1, 0.6f)], Kind: CrewKind.Gunner),
@@ -71,7 +72,7 @@ public sealed partial class Dressing
         ["pharos"] = new([new(Duty.Looks, 2.5f, 7.72f, 2.6f, 0.8f), new(Duty.Walks, -3, 7.72f, 1.6f, 0, 0, -3, -1.6f), new(Duty.Stands, 2.4f, 1.22f, 4, 0.3f)], Kind: CrewKind.Old),
         ["tunnel-gun"] = new([new(Duty.Looks, 3, 1.62f, -3.9f, 2.6f)], Kind: CrewKind.Kanonier),
         ["falcon-loft"] = new([new(Duty.Stands, 0.9f, 7.42f, 3, 0.3f)], Kind: CrewKind.Old),
-        ["lightkeeper"] = new([new(Duty.Serves, 0, 2.12f, -3, 0, 1)], Kind: CrewKind.Gunner),
+        ["lightkeeper"] = new([new(Duty.Serves, 0, 2.12f, -3, 0, 1)], Gems: [new("lens", 0, 3.18f, -1.05f, 1.6f, 1, 0.36f)], Kind: CrewKind.Gunner),
         // Glass and guns.
         ["refractor"] = new([new(Duty.Stands, 0.5f, 1.9f, -3.2f, 3)], Gems: [new("prism", 0, 2.84f, -1.1f, 1, 1)]),
         ["fort-gun"] = new([new(Duty.Serves, 0.62f, 1.30f, -2.02f, -0.1f, 1), new(Duty.Looks, -1.85f, 1.30f, 1.05f, -0.3f, 1), new(Duty.Stands, 1.78f, 1.30f, 0.35f, 0.8f, 1)], Kind: CrewKind.Old),
@@ -81,7 +82,36 @@ public sealed partial class Dressing
     internal static readonly Dictionary<string, Cut> Cuts = new()
     {
         ["prism"] = Prism(1.02f, 1.02f, 1.22f, 0.61f),
+        ["lens"] = Lens(1.92f, 0.80f, 0.34f),
+        ["salt"] = Salt(),
     };
+
+    /// <summary>A round lens, cut like a diamond: two flat faces and six slanted ones on each side.</summary>
+    private static Cut Lens(float reach, float flat, float slant)
+    {
+        List<Vector4> sides = [new(0, 0, 1, flat), new(0, 0, -1, flat)];
+        for (int n = 0; n < 12; n++)
+        {
+            float turn = (n % 6 + (n < 6 ? 0 : 0.5f)) * Mathf.Tau / 6;
+            Vector3 way = new Vector3(Mathf.Sin(turn) * slant, Mathf.Cos(turn) * slant, n < 6 ? 1 - slant : slant - 1).Normalized();
+            sides.Add(new(way.X, way.Y, way.Z, way.Dot(new Vector3(Mathf.Sin(turn), Mathf.Cos(turn), 0)) * reach));
+        }
+        return new([.. sides], new(reach, reach, flat), Vector3.Back);
+    }
+
+    /// <summary>The great crystal of rock salt: six sides, wider at the top, and a point. Rosy, with a warm heart.</summary>
+    private static Cut Salt()
+    {
+        List<Vector4> sides = [new(0, -1, 0, -1.3f)];
+        for (int n = 0; n < 6; n++)
+        {
+            float turn = n * Mathf.Tau / 6 + 0.5f;
+            Vector3 out_ = new(Mathf.Sin(turn), 0, Mathf.Cos(turn)), wall = (out_ - Vector3.Up * 0.12f).Normalized(), top = (out_ * 2.9f + Vector3.Up * (1.75f + 0.35f * (n % 2))).Normalized();
+            sides.Add(new(wall.X, wall.Y, wall.Z, wall.Dot(out_ * 1.92f + Vector3.Up * 4.9f)));
+            sides.Add(new(top.X, top.Y, top.Z, top.Dot(out_ * 1.92f + Vector3.Up * 4.95f)));
+        }
+        return new([.. sides], new(2, 3.2f, 2), Vector3.Up, new(0.05f, 0.30f, 0.26f), new Color(1.5f, 0.42f, 0.30f));
+    }
 
     /// <summary>Three long sides, one edge up. half: half its length, wide: half its foot, up and down: how far the edge and the foot are from its middle.</summary>
     private static Cut Prism(float half, float wide, float up, float down)
