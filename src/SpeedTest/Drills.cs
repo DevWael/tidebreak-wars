@@ -12,12 +12,12 @@ namespace TidebreakWars.Rules;
 /// <param name="Drowned">Units lost to the water.</param>
 /// <param name="Missing">Units that never came to where they were sent.</param>
 /// <param name="Apart">Seconds from the first tenth of them to the ninth.</param>
-internal sealed record DrillResult(string Drill, string Unit, int Count, double Free, double Took, double Extra, double Spins, double Swings, double Stood, double Silent, double Wet, int Drowned, int Missing, double Apart, ulong Print)
+internal sealed record DrillResult(string Drill, string Unit, int Count, double Free, double Took, double Extra, double Spins, double Swings, double Stood, double Silent, double Wet, int Drowned, int Missing, double Apart, ulong Print, double Inside = 0)
 {
     /// <summary>What a player would call silly, in points: 1 is about one second that somebody watches with a frown. Whoever is lost or never comes counts for a hundred.</summary>
-    public double Silly => 100.0 * (Drowned + Missing) / Count + Math.Max(0, Took - Free * 1.1 - 2) * Math.Min(1, 20 / Math.Max(1, Free)) + Math.Max(0, Extra - 5) / 4 + 15 * Spins + 4 * Swings + 2 * Stood + 3 * Silent + 3 * Wet;
-    public override string ToString() => $"{Drill,-12} {Unit,-14} {Count,3} | {Silly,6:F1} | {Free,5:F0} {Took,5:F0} {Extra,5:F0}% {Spins,5:F2} {Swings,5:F2} {Stood,5:F1} {Silent,5:F1} {Wet,5:F1} {Drowned,4} {Missing,4} {Apart,5:F0}";
-    public const string Head = "drill        unit         how many |  silly |  free  took extra spins swing stood silent wet  drown miss apart";
+    public double Silly => 100.0 * (Drowned + Missing) / Count + Math.Max(0, Took - Free * 1.1 - 2) * Math.Min(1, 20 / Math.Max(1, Free)) + Math.Max(0, Extra - 5) / 4 + 15 * Spins + 4 * Swings + 2 * Stood + 3 * Silent + 3 * Wet + 2 * Inside;
+    public override string ToString() => $"{Drill,-12} {Unit,-14} {Count,3} | {Silly,6:F1} | {Free,5:F0} {Took,5:F0} {Extra,5:F0}% {Spins,5:F2} {Swings,5:F2} {Stood,5:F1} {Silent,5:F1} {Wet,5:F1} {Drowned,4} {Missing,4} {Apart,5:F0} {Inside,5:F1}";
+    public const string Head = "drill        unit         how many |  silly |  free  took extra spins swing stood silent wet  drown miss apart inside";
 }
 
 /// <summary>Drills for every way of moving: short scenes on the drill ground, each with one question. docs/drills.md</summary>
@@ -166,6 +166,9 @@ internal sealed class Drill
         ("harbour", [2, 8], "Half of them out of the harbour and half into it"),
         ("tide", [1, 12], "Stands on the flats while the water rises, or a ship while it falls"),
         ("tide-go", [1, 12], "Is sent along the flats just before the water comes"),
+        ("ashore", [1, 12, 60], "From the field into the sea, and on to another place on land"),
+        ("ferry", [4, 12], "Into landing craft, along the shore, out again and up to the field"),
+        ("sortie", [1, 12], "From their airfields to one target and back"),
         ("edge", [1, 12], "An enemy who stands just within the range"),
         ("beyond", [1, 12], "Is told to attack one who stands a little out of range"),
         ("wall", [1, 12], "A wall between shooter and target"),
@@ -261,6 +264,22 @@ internal sealed class Drill
                 Look(Stand(half, 290, 240, -1000, 0));
                 Later(() => { Send(Us[..half], 290, 240); Send(Us[half..], 230, 240); });
                 break;
+            case "ashore":
+                if (Unit.Mover != Mover.Hover) return false;
+                Look(Stand(count, 235, 112, 0, 1000));
+                Later(() => { Send(Us, 255, 178); Send(Us, 290, 112, then: true); });
+                break;
+            case "ferry": return Ferry(count);
+            case "sortie":
+                if (Unit.Ammo == 0 || !Unit.NeedsPad || Unit.Mover != Mover.Air) return false;
+                for (int n = 0; n * 3 < count; n++) Building("airfield", 24 + n % 2 * 26, 24 + n / 2 * 30);
+                Look(Stand(count, 35, 40, 1000, 0));
+                foreach (One one in _all) World.ParkAtHome(one.Unit);
+                _foe = Stand(1, 135, 48, 1000, 0, player: 1, World.Types.Find("base-carrier"))[0];
+                World.Stances[_foe] = Stance.HoldFire;
+                (_fights, _until) = (true, 60 * Second);
+                Later(() => World.Give(new Command(0, OrderKind.Attack, -1, World.IdOf(_foe), [.. Us.Select(World.IdOf)])));
+                break;
             case "tide":
                 _stays = true;
                 Look(Stand(count, 260, 154, 0, 1000));
@@ -287,6 +306,42 @@ internal sealed class Drill
         return true;
 
         void Later(Action what) => After(0, what);
+    }
+
+    /// <summary>All of them board, four to a ship. When the last one is in, the ships go to the other end of the shore and let them out, and there they drive up to the field.</summary>
+    private bool Ferry(int count)
+    {
+        const string craft = "drawbridge";
+        if (World.SeatsFor(World.Types[World.Types.Find(craft)], Unit) == 0) return false;
+        Look(Stand(count, 230, 122, 0, 1000));
+        int[] us = Us, ships = [.. Enumerable.Range(0, (count + 3) / 4).Select(n => Stand(1, 226 + n * 14, 172, 0, -1000, type: World.Types.Find(craft))[0])];
+        foreach (One one in _all) one.Goals.Add(At(295, 112));
+        _ferry = ships;
+        After(0, () => { for (int n = 0; n < ships.Length; n++) World.Give(new Command(0, OrderKind.Enter, -1, World.IdOf(ships[n]), [.. us.Skip(4 * n).Take(4).Select(World.IdOf)])); });
+        return true;
+    }
+
+    private const int AtSea = 12;                   // seconds for the way of the ship, and for its doors
+    private int[] _ferry = [];
+    private int _leg;
+    private void RunFerry(int tick)
+    {
+        int[] us = Us;
+        if (_leg == 0 && us.All(World.IsAboard))
+        {
+            _leg = tick;
+            for (int n = 0; n < _ferry.Length; n++)
+            {
+                World.Give(new Command(0, OrderKind.Move, At(276 + n * 14, 168), -1, [World.IdOf(_ferry[n])]));
+                World.Give(new Command(0, OrderKind.Leave, -1, -1, [World.IdOf(_ferry[n])], Queue: true));
+            }
+        }
+        foreach (One one in _all)
+            if (_leg > 0 && one.Shot < 0 && !World.IsAboard(one.Unit))
+            {
+                one.Shot = tick;
+                World.Give(new Command(0, OrderKind.Move, At(295, 112), -1, [World.IdOf(one.Unit)]));
+            }
     }
 
     private int[] Us => [.. _all.Select(o => o.Unit)];
@@ -349,13 +404,16 @@ internal sealed class Drill
         {
             foreach ((int at, Action what) in _later) if (at == tick) what();
             if (_foe >= 0 && World.Alive[_foe]) World.Health[_foe] = World.TypeOf(_foe).Health * 100;
+            if (_ferry.Length > 0) RunFerry(tick);
             World.Events.Clear();
             World.Step();
             Watch?.Invoke(World);
             foreach (Event e in World.Events) if (e.Kind is EventKind.Shot or EventKind.GroundShot && _all.Find(o => o.Unit == e.Unit) is { } who) { who.Shot = tick; if (firstShot < 0) firstShot = tick; }
             bool busy = false;
             foreach (One one in _all) busy |= See(one, tick);
+            if (Unit.Jet) SeeInside();
             if (tick <= _later.Select(l => l.Tick).DefaultIfEmpty(0).Max()) busy = true;
+            if (_ferry.Length > 0) busy |= tick < 2 * Second || Us.Any(i => World.Alive[i] && World.IsAboard(i));
             quiet = busy ? 0 : quiet + 1;
             if (_until > 0) { quiet = 0; continue; }
             // Nobody waits for ever: six times the free way and a minute.
@@ -371,7 +429,7 @@ internal sealed class Drill
         bool plain = !_fights && !_stays;
         var result = new DrillResult(_name, World.Types[_type].Id, _all.Count, plain ? free : 0, plain ? times.DefaultIfEmpty(0).Average() : 0, plain && !Unit.Jet && way > 0 ? Math.Max(0, live.Sum(o => o.Driven) / way * 100 - 100) : 0,
             Unit.Jet ? 0 : _all.Sum(o => Math.Max(0, o.Turned - o.Needed)) / 2 / Math.PI / each, Unit.Jet ? 0 : _all.Sum(o => o.Swings) / each, Unit.Jet ? 0 : _all.Sum(o => o.Stood) / each / Second,
-            _all.Sum(o => o.Silent) / each / Second, _all.Sum(o => o.Wet) / each / Second, World.LostToWater[0], missing, apart, World.Fingerprint());
+            _all.Sum(o => o.Silent) / each / Second, _all.Sum(o => o.Wet) / each / Second, World.LostToWater[0], missing, apart, World.Fingerprint(), _inside / each / Second);
         return result;
     }
 
@@ -389,7 +447,7 @@ internal sealed class Drill
     {
         if (one.Goals.Count == 0) return 0;
         double turn = Math.Acos(Math.Clamp(Along(one.FaceX, one.FaceY, Land.CentreX(one.Goals[0]) - Land.CentreX(one.From), Land.CentreY(one.Goals[0]) - Land.CentreY(one.From)), -1, 1)) * 1000 / Math.Max(1, Unit.Turn) / Second;
-        return turn * 0.7 + Legs(one, ticks: true) / Second;
+        return (_ferry.Length > 0 ? AtSea : 0) + turn * 0.7 + Legs(one, ticks: true) / Second;
     }
 
     private double Metres(One one) => Legs(one, ticks: false);
@@ -414,6 +472,15 @@ internal sealed class Drill
         double Length(int at, List<PathFinder.Stop> path) { double all = 0; foreach (PathFinder.Stop stop in path) { all += Math.Sqrt(Land.Between(at, stop.Cell)) / 1000; at = stop.Cell; } return all; }
     }
 
+    // Jets have no body for each other: so it counts how long two of them are one inside the other.
+    private double _inside;
+    private void SeeInside()
+    {
+        for (int n = 1; n < _all.Count; n++)
+            for (int m = 0; m < n; m++)
+                if (_all[n].Unit is var a && _all[m].Unit is var b && World.Alive[a] && World.Alive[b] && World.Air[a] == AirState.Flying && World.Air[b] == AirState.Flying && World.DistanceBetween(a, b) < (long)Unit.Radius * Unit.Radius) { _inside += 2; break; }
+    }
+
     private static double Along(double ax, double ay, double bx, double by) => (ax * bx + ay * by) / Math.Max(1e-9, Math.Sqrt(ax * ax + ay * ay) * Math.Sqrt(bx * bx + by * by));
 
     /// <summary>Looks at one of them after a tick. True while it has something to do.</summary>
@@ -427,7 +494,7 @@ internal sealed class Drill
         double turned = Math.Acos(Math.Clamp(Along(one.HeadX, one.HeadY, World.FaceX[i], World.FaceY[i]), -1, 1));
         (one.LastX, one.LastY, one.HeadX, one.HeadY) = (World.X[i], World.Y[i], World.FaceX[i], World.FaceY[i]);
         bool moves = World.IsMoving(i), waits = World.WaitsForTide(i) || _real && World.WaitsAtTheShore(i) || _stays && moves && World.IsMoving(i) && _name == "tide-go";
-        one.Driven += went / 1000;
+        if (!World.IsAboard(i)) one.Driven += went / 1000;
         if (tick < _begins) return true;
         // A turn on the spot: it looks elsewhere and does not get on. What a new goal asks for is taken off once for each goal.
         if (went < speed * 0.35 && turned > 0.002) one.Turned += turned;
@@ -441,7 +508,7 @@ internal sealed class Drill
         }
         else if (tick % 10 == 0) (one.WayX, one.WayY) = (0, 0);
         if (moves && !waits && went < speed * 0.12 && turned < 0.005 && !(World.Aim[i] >= 0)) one.Stood++;
-        if (World.IsCaught(i) && !World.TypeOf(i).IsGiant) one.Wet++;
+        if (World.IsCaught(i) && !World.IsAboard(i) && !World.TypeOf(i).IsGiant) one.Wet++;
         if (moves || World.Order[i] != OrderKind.None && !_fights || went > 60) one.Settled = tick;
         if (one.There < 0 && one.Goals.Count > 0 && Land.Between(one.Goals[^1], Land.CellAt(World.X[i], World.Y[i])) < 45_000L * 45_000) one.There = tick;
         if (_fights && _foe >= 0 && World.Alive[_foe] && World.Types.GunFor(_type, World.Type[_foe]) is { } gun && World.Views[0].CanSee(_foe) && tick > _begins + 2 * Second)
