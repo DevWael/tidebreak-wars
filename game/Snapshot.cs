@@ -231,7 +231,7 @@ public sealed partial class Snapshot
         Winner = _replay ? -1 : match.Winner; // at its end a replay stands still, and one can go back
         LeadChanges = match.LeadChanges;
         Array.Clear(Army);
-        float water = world.Map.Clock.Level(Tick) / 1000f;
+        float water = Battle.SeaAt(world.Map.Clock, Tick);
         world.ListRigs(_rigs);
         ForgetBeds(world.Map);
         for (int i = 0; i < Count; i++)
@@ -535,7 +535,7 @@ public sealed partial class Snapshot
         else (Heading[i], _) = (Mathf.Atan2(world.FaceX[i], world.FaceY[i]), ReadBuilding(match, i, ground, 0));
         if (!Legs[i] && !Floats[i]) ground = FloorOf(world.Map, world.TypeOf(i), i, x, y);
         (Unfolded[i], FoldsUp[i]) = (1, false);
-        Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, world.Map.Clock.Level(Tick) / 1000f, Legs[i], Floats[i]), y / 1000f);
+        Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, Battle.SeaAt(world.Map.Clock, Tick), Legs[i], Floats[i]), y / 1000f);
         Health[i] = health / (world.TypeOf(i).Health * 100f);
         (Asleep[i], Unpowered[i], Works[i], Born[i], Aim[i]) = (true, false, false, 0, -1); // whether it has power now nobody knows
     }

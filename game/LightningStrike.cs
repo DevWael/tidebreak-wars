@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public sealed partial class LightningStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
     private const float High = 74;
-    private readonly PuffCloud _cloud = new(230, 5, terrain.Land);
+    private readonly PuffCloud _cloud = new(135, 5, terrain.Land);
     private readonly OmniLight3D _light = new() { OmniRange = 150, OmniAttenuation = 0.8f, LightColor = new Color("b9d4ff"), Visible = false };
     private readonly Bolt _bolt = new(terrain.Land);
     private readonly ShaderMaterial _drops = new() { Shader = GD.Load<Shader>("res://rain.gdshader"), RenderPriority = 3 };
@@ -34,10 +34,11 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             Vector3 place = middle + new Vector3(Mathf.Cos(turn) * reach, High + 13 * p.C + 5 * Mathf.Sin(clock * 0.5f + p.D * 9), Mathf.Sin(turn) * reach);
             float shine = lit * Mathf.Exp(-place.DistanceTo(struck) / 26);
             Color colour = new Color(0.045f, 0.055f, 0.075f).Lerp(new Color(0.20f, 0.23f, 0.27f), p.C * 0.8f) + new Color(0.75f, 0.85f, 1.1f) * shine;
+            // In the middle there are none: too thin to be seen, they were most of the 9 layers that this storm laid over the picture.
             // What would stand between the view and the place that is struck is thin.
             Vector3 behind = eye + (place - eye) * (Math.Max(1, eye.Y - middle.Y) / Math.Max(1, eye.Y - place.Y));
             float clear = Mathf.SmoothStep(0.75f, 1.2f, new Vector2(behind.X - middle.X, behind.Z - middle.Z).Length() / wide);
-            return (place, 14 + 9 * p.D, colour with { A = (0.045f + 0.47f * Mathf.SmoothStep(0.60f, 1, ring)) * Mathf.Lerp(0.22f, 1, clear) * thick });
+            return (place, 14 + 9 * p.D, colour with { A = Mathf.Max(0, 0.66f * Mathf.SmoothStep(0.60f, 1, ring) - 0.03f) * Mathf.Lerp(0.22f, 1, clear) * thick });
         });
         _drops.Tell("strength", Mathf.SmoothStep(warning - 4, warning, age) * Mathf.SmoothStep(lasts + 3, lasts, since));
         _drops.Tell("floor_y", Math.Max(middle.Y, at.Level));
@@ -51,7 +52,17 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             _bolt.Strike(place, High, hit.Tick);
             Effects.Strike(place, at.Level > ground + 0.3f);
             Effects.Glow(place + Vector3.Up * 3, 34, new Color(0.75f, 1.0f, 1.8f), 0.22f);
-            Shock.Send(place, 0.045f);
+            Shock.Send(place, _landed == 0 ? 0.36f : 0.09f, at.Level <= ground);
+            // The first one is as thick as a tower: it splits, and runs over the ground on all sides.
+            if (_landed == 0)
+                for (int n = 0; n < 6; n++)
+                {
+                    float turn = n * 1.05f + place.X, far = 12 + 5 * (n % 3);
+                    Vector3 end = place + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * far;
+                    end.Y = Math.Max(Terrain.Land.HeightAt(end.X, end.Z), at.Level) + 0.6f;
+                    Effects.Lightning(place + Vector3.Up * 2, end, 1, 3);
+                    Effects.Lightning((place + (end - place) * 1.3f) with { Y = High }, place + Vector3.Up * 6, 1.2f, 2);
+                }
             if (at.Level > ground + 0.3f) Plumes.Column(place, 3.4f); else { Effects.Explode(place, 1.3f); if (_landed % 2 == 0) Plumes.Fire(place, 1.7f, 26); }
             if (at.Level <= ground) { Terrain.Trails.Stain(place, 3.5f, false, 230); Marks.Burn(StrikeMarks.Kind.Star, place, 13, Seconds(hit.Tick), 80); Terrain.Scenery?.Fell(place, 9, true, 0.15f); }
         }
@@ -69,7 +80,7 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
         Flash = 0.13f * now * Nearness(struck with { Y = 0 }, at.Focus, 240);
         Shake = 0.8f * now * Nearness(struck with { Y = 0 }, at.Focus, 200);
         // It is dusk under it, and for a moment before each bolt the eye has got used to that.
-        Dazzle = 0.46f * thick * Nearness(middle, at.Focus, 240) * (1 - 0.7f * now);
+        Dazzle = 0.66f * thick * Nearness(middle, at.Focus, 240) * (1 - 0.7f * now);
         // The storm drives water over the ground, round and round under the cloud.
         if (thick > 0.4f)
             for (_driven += at.Delta * 34 * thick; _driven > 1; _driven--)

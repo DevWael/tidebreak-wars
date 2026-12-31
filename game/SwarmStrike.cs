@@ -6,27 +6,48 @@ namespace TidebreakWars.Game;
 /// <summary>The Thousand Wings: drones rise from their hive, circle over an area like birds, and dive one after the other.</summary>
 public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
-    private const float Height = 24, Size = 3.9f;
+    private const float Height = 24, Size = 4.6f;
     private sealed class Wing { public Vector3 Place, Way = Vector3.Forward; public float Bank; public bool Seen; }
     private readonly Dictionary<int, Wing> _wings = [];
     private MultiMesh? _drones;
     private int _landed;
 
-    /// <summary>A flying triangle with two small fins, 2 m long, nose along +z.</summary>
+    /// <summary>A flying wing of 2 m with a thick body, a bent rear edge, a propeller behind it and two fins, nose along +z. Its colours are in its corners: pale edges, so that one sees its form from above.</summary>
     private static ArrayMesh Shape()
     {
         var points = new List<Vector3>();
-        void Leaf(Vector3 a, Vector3 b, Vector3 c) => points.AddRange([a, b, c, a, c, b]);
-        Vector3 nose = new(0, 0, 1.2f), left = new(-1.15f, 0.05f, -0.75f), right = new(1.15f, 0.05f, -0.75f), back = new(0, 0.05f, -0.45f), top = new(0, 0.32f, -0.2f), below = new(0, -0.18f, -0.1f);
-        Leaf(nose, top, left); Leaf(nose, right, top); Leaf(left, top, back); Leaf(right, back, top); Leaf(nose, left, below); Leaf(nose, below, right); Leaf(left, back, below); Leaf(right, below, back);
-        foreach (Vector3 tip in (ReadOnlySpan<Vector3>)[left, right]) Leaf(tip, tip + new Vector3(0, 0.42f, -0.12f), tip + new Vector3(0, 0, 0.5f));
+        var colours = new List<Color>();
+        void Leaf(Vector3 a, Vector3 b, Vector3 c, Color colour) { points.AddRange([a, b, c, a, c, b]); for (int n = 0; n < 6; n++) colours.Add(colour); }
+        Color skin = new(0.105f, 0.120f, 0.135f), light = new(0.33f, 0.35f, 0.36f), dark = new(0.035f, 0.038f, 0.042f), mark = new(0.75f, 0.14f, 0.05f);
+        foreach (int to in (ReadOnlySpan<int>)[-1, 1])
+        {
+            Vector3 At(float x, float y, float z) => new(x * to, y, z);
+            Vector3 nose = At(0, 0.02f, 1.25f), root = At(0.20f, 0.10f, 0.62f), tip = At(1.22f, 0.05f, -0.62f), rear = At(1.02f, 0.04f, -0.86f), bend = At(0.42f, 0.07f, -0.40f), tail = At(0.13f, 0.08f, -0.62f), top = At(0, 0.30f, 0.12f), end = At(0, 0.17f, -0.66f);
+            Vector3 inner = At(0.36f, 0.09f, 0.36f), outer = At(1.10f, 0.055f, -0.58f); // where the pale front edge ends
+            Leaf(nose, root, top, skin); Leaf(root, tail, top, skin); Leaf(tail, end, top, dark);
+            Leaf(root, tip, inner, light); Leaf(inner, tip, outer, light);
+            Leaf(root, inner, bend, skin); Leaf(root, bend, tail, skin); Leaf(inner, outer, bend, skin); Leaf(outer, rear, bend, dark); Leaf(outer, tip, rear, mark);
+            Vector3 fin = At(0.98f, 0.05f, -0.52f); Leaf(fin, rear, rear + Vector3.Up * 0.34f, light);
+            Leaf(nose, At(0, -0.16f, 0), root, dark); Leaf(root, At(0, -0.16f, 0), tail, dark);
+            Leaf(At(0, 0.12f, -0.72f), At(0.30f, 0.14f, -0.74f), At(0.30f, 0.05f, -0.74f), light);
+        }
         var data = new Godot.Collections.Array();
         data.Resize((int)Mesh.ArrayType.Max);
         data[(int)Mesh.ArrayType.Vertex] = points.ToArray();
+        data[(int)Mesh.ArrayType.Color] = colours.ToArray();
         data[(int)Mesh.ArrayType.Normal] = Enumerable.Range(0, points.Count / 3).SelectMany(n => Enumerable.Repeat((points[n * 3 + 2] - points[n * 3]).Cross(points[n * 3 + 1] - points[n * 3]).Normalized(), 3)).ToArray();
         var mesh = new ArrayMesh();
         Handed.Surface(mesh, data);
-        mesh.SurfaceSetMaterial(0, new StandardMaterial3D { AlbedoColor = new Color("23262a"), Roughness = 0.45f, Metallic = 0.2f });
+        mesh.SurfaceSetMaterial(0, new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.45f, Metallic = 0.2f });
+        // Its engine: a thin tongue of light behind it, so that one can follow each of them, at night too.
+        var flame = new Godot.Collections.Array();
+        flame.Resize((int)Mesh.ArrayType.Max);
+        Vector3 middle = new(0, 0.05f, -0.6f), far = new(0, 0.05f, -3.4f);
+        Color bright = new(1f, 0.30f, 0.05f), none = new(0, 0, 0);
+        flame[(int)Mesh.ArrayType.Vertex] = new Vector3[] { middle + Vector3.Right * 0.13f, middle + Vector3.Left * 0.13f, far, middle + Vector3.Up * 0.11f, middle + Vector3.Down * 0.11f, far };
+        flame[(int)Mesh.ArrayType.Color] = new[] { bright, bright, none, bright, bright, none };
+        Handed.Surface(mesh, flame);
+        mesh.SurfaceSetMaterial(1, new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, BlendMode = BaseMaterial3D.BlendModeEnum.Add, VertexColorUseAsAlbedo = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled, DisableReceiveShadows = true });
         return mesh;
     }
 
@@ -92,7 +113,8 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
             Hit hit = strike.Landed[_landed];
             if (at.Now - Seconds(hit.Tick) > 0.6f) continue;
             var place = new Vector3(hit.X / 1000f, Math.Max(Terrain.Land.HeightAt(hit.X / 1000f, hit.Y / 1000f), at.Level) + 1, hit.Y / 1000f);
-            Effects.Explode(place, 1.45f);
+            Effects.Explode(place, 1.9f);
+            Plumes.Ball(place + Vector3.Up * 2, 3.2f);
             Effects.Glow(place + Vector3.Up * 2, 17, new Color(1.4f, 0.85f, 0.4f), 0.28f);
             Shock.Send(place, 0.035f);
             if (place.Y > at.Level + 1.2f)
@@ -101,6 +123,8 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
                 Marks.Burn(StrikeMarks.Kind.Heat, place, 4.5f, at.Now, 14);
                 Terrain.Scenery?.Fell(place, 7, true, 0.2f);
                 if (_landed % 3 == 0) Plumes.Fire(place, 1.5f, 24);
+                // A torn wing stands where it hit.
+                Plumes.Chip(place + Vector3.Up, new Vector3(GD.Randf() * 6 - 3, 7, GD.Randf() * 6 - 3), new Vector3(3.2f, 0.22f, 2.2f), new Color(0.05f, 0.055f, 0.06f), 90, form: Plumes.Form.Plate);
             }
         }
         // Under the flock it gets a little darker.
