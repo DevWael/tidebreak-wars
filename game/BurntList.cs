@@ -28,7 +28,7 @@ public sealed class BurntList
     /// <summary>How far a beam goes until it burns the next place, in m.</summary>
     public const float Between = 11;
     /// <summary>The dock out of which a giant gets up.</summary>
-    public static (float Size, float Hot) OfDock(UnitType giant) => (46, giant.Army == "nato" ? 0.35f : 1);
+    public static (float Size, float Hot) OfDock(UnitType giant) => (46, giant.Army == "nato" ? 0 : 1);
 
     /// <summary>After each tick.</summary>
     public void Note(Match match)

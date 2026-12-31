@@ -322,8 +322,8 @@ public partial class Battle
         Vector3 At() => On(Now.Place[unit]);
         bool Lives() => unit < Now.Count && Now.Alive[unit] && Now.Kind[unit] != Mover.Fixed;
         Color steam = slender ? new Color(0.80f, 0.86f, 0.90f, 0.62f) : new Color(0.52f, 0.46f, 0.42f, 0.62f);
-        // The ground cracks before it moves, and light comes out of the cracks.
-        BurnGround(At(), 26, slender ? 0.5f : 1);
+        // The ground cracks before it moves. Around a furnace light comes out of the cracks.
+        BurnGround(At(), 26, slender ? 0 : 1);
         Scatters(0.4, 9);
         for (int n = 0; n < 4; n++)
         {
