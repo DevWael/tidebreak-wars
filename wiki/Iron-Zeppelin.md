@@ -4,7 +4,7 @@
 <tr><th colspan="2">Iron Zeppelin</th></tr>
 <tr><td colspan="2"><img src="images/card-zeppelin.webp" width="310" alt="Iron Zeppelin"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>3,000</td></tr>
+<tr><td><b>Price</b></td><td>3,500</td></tr>
 <tr><td><b>Time</b></td><td>34 s</td></tr>
 <tr><td><b>Strength</b></td><td>2,900, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>6 m/s, in the air</td></tr>

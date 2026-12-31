@@ -54,7 +54,9 @@ It beats vehicles, single tanks and ships that are alone. Turrets, groups of tan
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Twin lance guns | 40 | 53 | **67** | 53 | 53 |
+| Twin lance guns | 40 | 53 | **67** | 53 | 24 |
+
+- **Twin lance guns:** only 45% damage to buildings.
 
 ## At low and at high water
 

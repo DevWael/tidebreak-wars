@@ -54,7 +54,9 @@ Soldiers, vehicles, small drones. Tanks and turrets stop it.
 
 | Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 30 mm autocannon | 74 | 56 | 37 | 56 | 44 | **111** |
+| 30 mm autocannon | **74** | 56 | 37 | 56 | 44 | 56 |
+
+- **30 mm autocannon:** only 50% damage to buildings.
 
 ## At low and at high water
 

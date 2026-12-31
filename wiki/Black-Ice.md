@@ -4,7 +4,7 @@
 <tr><th colspan="2">Black Ice</th></tr>
 <tr><td colspan="2"><img src="images/card-black-ice.webp" width="310" alt="Black Ice"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Russia">Russia</a></td></tr>
-<tr><td><b>Price</b></td><td>1,250</td></tr>
+<tr><td><b>Price</b></td><td>1,500</td></tr>
 <tr><td><b>Time</b></td><td>23 s</td></tr>
 <tr><td><b>Strength</b></td><td>3,400, ship</td></tr>
 <tr><td><b>Speed</b></td><td>6 m/s, on water</td></tr>
