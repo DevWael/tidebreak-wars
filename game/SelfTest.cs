@@ -191,6 +191,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=giants")) { await CheckGiants(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=controls")) { await CheckAllControls(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=patrol")) { await CheckPatrol(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=life")) { await CheckLife(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=walls")) { await CheckWalls(); CheckErrors(); return; }
@@ -2142,7 +2143,7 @@ public partial class SelfTest(Main main) : Node
         Check("the new key works in the match and the old one does not", silent && battle.LastOrder?.Kind == OrderKind.None && battle.OrdersGiven == given + 1);
         await Tap(Key.Escape);
         await Click(FindButton(main, "Settings")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Click(FindButton(main, "Reset controls")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, "Reset this page")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("reset brings the standard keys back", Keys.AllStandard);
         await Tap(Key.Escape);
         await CheckKeysInMenus();

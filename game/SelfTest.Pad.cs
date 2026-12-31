@@ -706,7 +706,7 @@ public partial class SelfTest
         Language.Use(english);
         main.Preview("fixed");
         await Seconds(0.2);
-        Check("only the page about the mouse keeps its words", Find<Label>(main).Any(l => l.Text == "Right-click"));
+        Check("only the page about the mouse keeps its words", Find<Label>(main).Any(l => l.Text == "Ctrl + click"));
 
         // In Arabic right is still what stands at the right.
         main.Preview("rules");
@@ -772,7 +772,7 @@ public partial class SelfTest
         // Whatever is changed, the menus can still be used.
         Pad.Set(PadKey.Choose, (int)JoyButton.DpadUp);
         Pad.Set(PadKey.Back, (int)JoyButton.LeftShoulder);
-        await PadToButton(b => b.Text == "RESET CONTROLS");
+        await PadToButton(b => b.Text == "RESET THIS PAGE");
         await PadTap(JoyButton.A, 4);
         Check("reset brings the buttons back", Pad.AllStandard);
 
