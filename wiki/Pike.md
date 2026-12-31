@@ -47,6 +47,8 @@ Lasts 10 s; ready again after 40 s.
 - With the ability it is hard to find for ten seconds, but slow and without a shot. That is for leaving.
 - When there are no ships, come up and shoot at the coast.
 
+![Pike in battle](images/battle-pike.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

@@ -39,6 +39,8 @@ It shoots down aircraft and drones up to 95 m and stops missiles and rockets nea
 - Put it near the shore where your base is thin. It guards houses as well.
 - Do not let it sail in front.
 
+![Bristler in battle](images/battle-bristler.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

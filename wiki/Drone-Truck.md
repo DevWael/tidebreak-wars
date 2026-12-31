@@ -36,6 +36,8 @@ It reaches 88 m and does not have to see over the hill, as long as somebody does
 - Shoot at buildings, at trucks, at turrets without company.
 - Use several trucks at one target: a laser stops some drones, not twelve.
 
+![Drone Truck in battle](images/battle-drone-truck.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |
