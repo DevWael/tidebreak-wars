@@ -95,7 +95,7 @@ public sealed partial class SeaLook(Main main, string folder) : Node
             if (p > 0) for (int t = 0; t < 10; t++) { await Frame(); battle.RunTo(battle.TickNow + 1); }
             (GetViewport().Disable3D, RenderingServer.RenderLoopEnabled) = (false, true);
             ulong from = Time.GetTicksMsec();
-            for (int f = 0; f < 5; f++) await Frame();
+            for (int f = 0; f < 5 || battle.Ground.Pages is { Works: true, Missing: > 0 } && f < 25; f++) await Frame(); // the ground is painted piece by piece
             GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name[0]}{(count > 1 ? $"-{p}" : "")}.png");
             (GetViewport().Disable3D, RenderingServer.RenderLoopEnabled) = (true, false);
             GD.Print($"{name[0]}: level {battle.WaterLevel:F2}, {(Time.GetTicksMsec() - from) / 5} ms for a picture");

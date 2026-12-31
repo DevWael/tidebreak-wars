@@ -21,7 +21,7 @@ void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	vec2 away = COLOR.ba * 2.0 - 1.0;
 	luck = COLOR.g;
-	float uneven = textureLod(paper_map, root.xz / 190.0, 0.0).r * 2.0 - 1.0;
+	float uneven = textureLod(paper_map, root.xz / 190.0, 5.0).r * 2.0 - 1.0;
 	vec2 swell = swell_at((root.xz + away * 5.0 - world.xy) / world.zw, uneven);
 	age = fract(swell.x) * SURGE - 0.5 * luck;
 	float other = fract(luck * 13.7 + floor(swell.x) * 0.37);
