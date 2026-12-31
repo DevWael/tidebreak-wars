@@ -1,6 +1,6 @@
 There are four campaigns with five missions each, and you can start with any of them. The first mission of each is open from the beginning, and winning one opens the next.
 
-You're given one goal at a time, with an arrow and a ring to show the place. In most missions you have no base, so the units you start with are what you've got. You pick the difficulty each time you start one.
+You're given one goal at a time, with an arrow and a ring to show the place. In most missions you have no base, so you have to manage with the units you're given. You pick the difficulty each time you start one.
 
 Many of them can be played by two people, each with a different job. Set that up at the table of [[Ways to play|PLAY TOGETHER]].
 

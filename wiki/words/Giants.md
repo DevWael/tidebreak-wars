@@ -1,4 +1,4 @@
-Each union can build one giant, a walking machine more than 50 metres tall that steps over walls and cliffs. With its dock it costs as much as eight tanks. In test matches between computers the side that built one won a little more often than it would have otherwise.
+Each union has a giant of its own, a walking machine more than 50 metres tall that steps over walls and cliffs. With its dock it costs as much as seven or eight tanks. In test matches between computers the side that built one won a little more often than it would have otherwise.
 
 <<own giant-longlight|Longlight gets up out of its dock>>
 
@@ -16,13 +16,13 @@ Each union can build one giant, a walking machine more than 50 metres tall that 
 
 ## Building it
 
-The dock needs a flat space of 30 by 30 metres. Work on the giant starts by itself as soon as the dock stands and takes {longlight.time} with full power. Everybody hears it begin, and until it's done everybody can see the dock, so have your defences ready first.
+The dock needs a flat space of 30 by 30 metres. Work on the giant starts by itself as soon as you've placed the dock and takes {longlight.time} with full power. Everybody hears it begin, and until it's done everybody can see the dock, so have your defences ready first.
 
 If the dock is destroyed while the work goes on, the money is gone, but you may try again. After waking up, which takes another nine seconds, the giant is yours to command. You only ever get one per match.
 
 ## Walking
 
-A giant goes in a straight line, through the sea and through walls. Wherever a foot comes down, enemy soldiers and tanks under it are finished, and houses break. Your own units are spared. That stops being true when it falls: anything under it then is crushed, your own tanks included.
+A giant goes in a straight line, through the sea and through walls. Wherever a foot comes down, enemy soldiers under it are crushed, vehicles lose 700 health, and houses break. Your own units are spared. When it falls, though, it crushes whatever is underneath, your own tanks included.
 
 ## Bringing one down
 

@@ -31,7 +31,7 @@ Soldiers are a poor target. The gun fires armour-piercing shells, so a few [Gren
 
 ## Submarines
 
-A [Pike](Pike) fires from 62 m and you only hear it at 40, so it gets the first shot. Hit Sonar Ping when a ship is struck and there's nothing in sight. It searches 60 m around the ship for eight seconds, and once the submarine is found, every gun in the group can fire at it.
+A [Pike](Pike) fires from 62 m and you only hear it at 40, so it gets the first shot. Hit Sonar Ping when a ship is struck and there's nothing in sight. It searches 60 m around the ship for eight seconds. A Pike at full range is just outside that, so turn towards where the torpedoes came from and use the ping as you close in. Once the submarine is found, every gun in the group can fire at it.
 
 ## Aircraft
 

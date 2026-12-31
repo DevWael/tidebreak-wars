@@ -6,7 +6,7 @@ Things people get stuck on, roughly in the order they come up.
 No. You can play alone or with friends on the same network, and there's no server involved.
 
 **How long is a match?**
-One against one usually takes 20 to 35 minutes. With four or more players it can go on for over an hour. If you have less time, [Vents only](Ways-to-play) takes 5 to 10 minutes.
+One against one usually takes 20 to 35 minutes, and two against two a little longer. With eight players it can go on for over an hour. If you have less time, [Vents only](Ways-to-play) takes 5 to 10 minutes.
 
 **Which difficulty should I start on?**
 Easy, until you've won a couple of times. From Medium upwards the computer plays better and also gets help:

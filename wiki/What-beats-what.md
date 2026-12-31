@@ -23,7 +23,7 @@ This is how much of a shot gets through, depending on what it hits. Bullets do a
 | **Fire** | **150%** | 75% | 35% | 40% | 25% | 44% |
 | **Energy** | 75% | 100% | **125%** | 100% | 75% | **125%** |
 
-Armour-piercing shells are the reason a [Bulwark](Bulwark) struggles with infantry. Explosives do the most to buildings, which is why artillery and bombers take a base apart faster than tanks do.
+Armour-piercing shells are the reason a [Bulwark](Bulwark) struggles with infantry. Lasers and lightning get the most through to buildings and bullets almost nothing. Shells and bombs lose a quarter there, and artillery and bombers still take a base apart because so many of their heavy shots land at once, or from beyond the reach of its turrets.
 
 ## Most damage for your money
 

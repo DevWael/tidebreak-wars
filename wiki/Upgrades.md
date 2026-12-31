@@ -1,6 +1,6 @@
 An upgrade is bought once and then applies to every unit of its kind, the ones you already have as well as those you build later. You order it at the [Radar Uplink](Radar-Uplink) or [Tech Works](Tech-Works), it takes 30 seconds, and you keep it even if that building is destroyed.
 
-Don't rush them. In tests, an upgrade was worth its price for an army of about 8,000. With fewer units than that, the same money did more as another tank. They aren't something you have to buy either: of two equal computers, the one that was allowed upgrades won 52 matches in 100.
+Don't rush them. In tests, an upgrade was worth its price for an army of about 8,000. With fewer units than that, the same money did more as another tank. You can also do without them: of two equal computers, the one that was allowed upgrades won 52 matches in 100.
 
 ## For a whole union
 

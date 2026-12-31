@@ -13,7 +13,7 @@
 <tr><td><b>Made in</b></td><td><a href="Casting-Pit">Casting Pit</a></td></tr>
 </table>
 
-The Soviet giant is a blast furnace on six legs, which is also what the word means in Russian. It walks over cliffs, walls and houses in a straight line, and soldiers and tanks under its feet are crushed. You get one in a match. If it falls, there won't be another.
+The Soviet giant is a blast furnace on six legs, which is also what the word means in Russian. It walks over cliffs, walls and houses in a straight line, and crushes any soldiers under its feet. A tank loses 700 health when it gets stepped on. You get one in a match. If it falls, there won't be another.
 
 You order it by building a [Casting Pit](Casting-Pit). Work on the Domna begins as soon as the pit is placed, takes another 7,000 and 3 minutes 40, and every player on the map hears it start. If the pit is destroyed before the giant wakes, the money is gone.
 

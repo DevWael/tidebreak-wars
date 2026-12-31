@@ -30,7 +30,7 @@ A building below half its health is yours after five seconds of work, a main bui
 
 Two crews next to a [Storm Coil](Storm-Coil) raise its range by 30%, and it keeps working when your power is out. [Volt Troopers](Volt-Trooper) do this too and add damage on top, but they can't repair it.
 
-They are slow, unarmed and have 180 health.
+Sappers are slow, unarmed and have 180 health.
 
 ## Numbers
 

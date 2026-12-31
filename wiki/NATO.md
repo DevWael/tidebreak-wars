@@ -22,7 +22,7 @@ When the sea is in, the [Skiff Lancer](Skiff-Lancer) and the [Strider](Strider) 
 
 ## What it's bad at
 
-Up close NATO loses. Its tanks have about two thirds of a Bulwark's health, and most of its buildings are weaker too. If a fight has turned into a brawl, back off and shoot.
+Up close NATO usually loses, because its tanks have about two thirds of a Bulwark's health, and most of its buildings are weaker too. If a fight has turned into a brawl, back off and shoot.
 
 There's no long-range artillery that all five countries share. [France](France) has the [Gun Truck](Gun-Truck). The others have to break turrets with locked [Halberds](Halberd), bombers or the drones of a [Dovecote](Dovecote), and a [Siege Mortar](Siege-Mortar) behind an enemy base is a real nuisance.
 

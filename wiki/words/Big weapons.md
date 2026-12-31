@@ -16,9 +16,9 @@ A siren goes before the hit and the target area turns red on the ground. In the 
 
 Five minutes is enough to attack the building, and since it cost so much there'll usually be turrets around it. Bombers and artillery are the usual answer, or a landing at high water if it stands near the shore.
 
-If you can't reach it, go for the power plants instead. The clock stands still for as long as the base is short of power. A [[Hacker]] or a [[Codebreaker]] next to the building stops it too, and an [[Understudy]] or a [[Rusalka]] who gets inside sets the clock back to the beginning.
+If you can't reach it, go for the power plants instead. The clock stands still for as long as the base is short of power. A [[Hacker]] or a [[Codebreaker]] within 75 m of the building can stop it for a while too, and an [[Understudy]] or a [[Rusalka]] who gets inside sets the clock back to the beginning.
 
-Once the siren goes, get out of the red area. Units without orders leave by themselves, but anyone you've told to do something stays and does it. Afterwards repair what's still standing, starting with the power.
+Once the siren goes, get out of the red area. Units without orders leave by themselves, but anyone you've told to do something stays and does it. Afterwards repair what's still standing, the power plants first.
 
 ## Nuclear missile
 
@@ -48,13 +48,13 @@ Twelve shells in 20 seconds, and the owner moves the target with the mouse while
 
 <<own strike-sunflower|All that sunlight on one spot>>
 
-The beam of the [[Sunflower Array]] burns for 16 seconds and follows [[Ukraine]]'s mouse at 14 metres a second. That is about twice as fast as a tank drives, and running straight away from it doesn't work. Scatter to the sides. It is very hard on buildings, which can't.
+The beam of the [[Sunflower Array]] burns for 16 seconds and follows [[Ukraine]]'s mouse at 14 metres a second. That is about twice as fast as a tank drives, and running straight away from it doesn't work. Scatter to the sides. Buildings under it burn down quickly.
 
 ## Monsoon Tower
 
 <<own strike-monsoon|Lightning over one spot>>
 
-For 20 seconds lightning strikes somewhere in a wide circle, and about half of the bolts go for something that's standing there. A crowd gets hit again and again. Over water the bolts are half as strong again, so [[Pakistan]] likes to use the [[Monsoon Tower]] on fleets.
+For 20 seconds lightning strikes somewhere in a wide circle, and about half of the bolts go for something that's standing there. A crowd gets hit again and again. Over water the bolts are half as strong again, so [[Pakistan]]'s [[Monsoon Tower]] is worth keeping for a fleet.
 
 ## Bomber Base
 
@@ -74,9 +74,9 @@ Sixty rockets come down over 12 seconds, spread across a circle about as wide as
 
 <<own strike-high-dam|A wall of water crosses the low ground>>
 
-A wave starts in the sea nearest to where [[Egypt]] clicks and runs 240 m in the direction of the second click. It hits everything lower than its crest, once. At low water that is an army on the flats. At high water it stands three metres higher and runs up into bases near the shore as well. Ships ride over most of it, and buildings on sea legs let more than half of it through.
+A wave starts in the sea nearest to where [[Egypt]] clicks and runs 240 m in the direction of the second click. It hits everything lower than its crest, once. At low water that is an army on the flats. At high water it stands three metres higher and runs up into bases near the shore as well. Ships ride over most of it, and buildings on sea legs take about half the damage.
 
-There has to be sea within 130 m of the first click, so a base well inland has nothing to fear from the [[High Dam Sluice]].
+There has to be deep water within 130 m of the first click, so a base well inland is out of reach of the [[High Dam Sluice]].
 
 ## Ash Mast
 

@@ -12,7 +12,7 @@
 
 Iran's army comes in small pieces from several directions. [Drone Trucks](Drone-Truck) and [Hornets](Hornets) cost it 15% less than the list price and hovercraft 8% less. For the front it has the [Mirror Tank](Mirror-Tank), which throws laser fire back at the shooter. It's a good choice against NATO and an awkward one if you'd rather look after a single army.
 
-You start as an ordinary Soviet player. The [Falcon Loft](Falcon-Loft) only needs a [Foundry](Foundry), but the rest takes [Tech Works](Tech-Works), usually some time after minute eight.
+You start as an ordinary Soviet player. The [Falcon Loft](Falcon-Loft), a turret with a very long reach, only needs a [Foundry](Foundry), but the rest takes [Tech Works](Tech-Works), usually some time after minute eight.
 
 <br clear="right">
 
@@ -52,7 +52,7 @@ Drone Trucks shoot over cliffs and houses, so park them where tanks can't get at
 
 Hunt lasers and jammers before you commit to a [Simurgh](Simurgh). The [Drone Hive](Drone-Hive) isn't bothered by jammers, so clear the anti-air around its target instead.
 
-With hovercraft at a discount, a handful of [Mules](Mule) can keep two distant vents busy while the trucks work on the base.
+A handful of [Mules](Mule) can keep two distant vents busy while the trucks work on the base.
 
 ## Playing against Iran
 

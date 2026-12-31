@@ -23,12 +23,12 @@ Most oil rigs stand on low ground. You can walk to them at low water, and at hig
 
 ## Forts
 
-Shoot the guns before you send people in. They have a range of 62 m, so any artillery can do it safely. Guns that are still standing when you take the fort change sides with it. The missing ones come back one at a time, 30 seconds apart. If you lose one later, it takes 90 seconds, and either way no enemy may be close.
+A fort that nobody holds yet has no guns, so a squad can simply walk in. If an enemy has it, shoot the guns before you send people. They have a range of 62 m, so any artillery can do it safely. Guns that are still standing when you take the fort change sides with it, and the missing ones appear one at a time, 30 seconds apart. If you lose one later, it takes 90 seconds to come back. No enemy may be within 60 m in either case.
 
 ![A fort on the shore](images/rule-places.webp)
 
 *A fort on the shore*
 
-Every fort has gates, and nearly all have a gap in the wall somewhere. On most coasts that gap opens only at low water. The great fortress has the most guns and is often cut off by the sea for minutes at a time. If you take it late in low water, your enemy may have to wait for the next one before tanks can come and take it back.
+Every fort has gates, and most also have a gap in the wall that opens only at low water. The great fortress has the most guns and is often cut off by the sea for minutes at a time. If you take it late in low water, your enemy may have to wait for the next one before tanks can come and take it back.
 
 You can switch the places off in the rules of the match. There are none in Vents only.

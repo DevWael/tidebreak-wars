@@ -1,4 +1,4 @@
-A desert with a white salt lake in the middle. When the lake is dry it's the fastest road on the map. At high water it's a sea with a fortress in it.
+In the middle of this desert lies a white salt lake. When it's dry it's the fastest road on the map, and at high water it's a sea with a fortress in it.
 
 ## Crossing the lake
 
