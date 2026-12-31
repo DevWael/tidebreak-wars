@@ -87,7 +87,7 @@ public partial class Battle
         for (int n = 0; n < _isleMarks.Count; n++)
         {
             MeshInstance3D it = _isleMarks[n];
-            if (it.Visible = n < isle.Marks.Length)
+            if (it.Visible = n < isle.Marks.Length && _ringDraw.Visible) // not in a picture without rings
             {
                 IsleMark mark = isle.Marks[n];
                 var paint = (ShaderMaterial)it.MaterialOverride;
