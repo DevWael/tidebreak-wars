@@ -23,6 +23,7 @@ public sealed partial class World
 
     private readonly record struct Lies(long X, long Y, int FaceX, int FaceY, int Long, int Broad, int Way);
     private readonly List<Lies> _lying = [];
+    private bool _deepOnly;                          // NearestBerth looks for a place where a submarine can hide at every tide
 
     // Both sides look at the map from their own start, so that the same order gives mirrored places.
     private int OwnCell(int cell, bool turned) => turned ? Map.Opposite(cell) : cell;
@@ -67,7 +68,15 @@ public sealed partial class World
             way = !again ? WayTo(gx - hx, gy - hy) : !turned ? WayTo(FaceX[i], FaceY[i]) : WayTo(-FaceX[i], Map.Plan.Facing ? FaceY[i] : -FaceY[i]); // it lies there already: the others will follow its bow
         }
         bool calm = Map.NeverCloses(Mover.Ship, goal), careful = again || !IsNarrowWater(own, region, turned);
-        int cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], again, RightThere); // close to where it was sent it may lie in a narrow water
+        // A submarine that is sent to where it could not hide at ebb would leave again by itself later. So it goes to deep water at once if there is any close by. If not, the order counts.
+        int cell = -1;
+        if (TypeOf(i).Dives > 0 && Stances[i] != Stance.HoldGround && !IsAlwaysDeep(goal))
+        {
+            _deepOnly = true;
+            cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], false, RightThere);
+            _deepOnly = false;
+        }
+        if (cell < 0) cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], again, RightThere); // close to where it was sent it may lie in a narrow water
         if (cell < 0)
         {
             // Further away only where the water leads there: not to the other side of the land.
@@ -106,7 +115,7 @@ public sealed partial class World
                     int x = (int)(gx + (a * ax - b * ay) / 1000), y = (int)(gy + (a * ay + b * ax) / 1000);
                     if (x < 0 || y < 0 || x >= Map.Width * Map.CellSize || y >= Map.Height * Map.CellSize) break;
                     int cell = Map.CellAt(x, y);
-                    if (from >= 0 && !IsNearByWater(from, cell) || !IsFreeBerth(i, Map.CentreX(cell), Map.CentreY(cell), ax, ay, WaterAhead, WaterAbeam) || !IsWaterFor(i, cell, ax, ay, region, turned, calm, floor) || careful && Closes(i, cell, ax, ay, region, turned)) continue;
+                    if (from >= 0 && !IsNearByWater(from, cell) || !IsFreeBerth(i, Map.CentreX(cell), Map.CentreY(cell), ax, ay, WaterAhead, WaterAbeam) || !IsWaterFor(i, cell, ax, ay, region, turned, calm, floor) || _deepOnly && !IsAlwaysDeep(OwnCell(cell, turned)) || careful && Closes(i, cell, ax, ay, region, turned)) continue;
                     (least, best) = (far, cell);
                     break;
                 }
