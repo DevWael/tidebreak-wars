@@ -6,6 +6,8 @@ What fights in the air, on the sea and from a fixed place looked finished and de
 
 ![Refractor, Lens Tower, Skyguard Battery, Flak Tower, Wren, Pike](long-run/guns-now.jpg)
 
+![Each time the old one above the new one: Lamplighter, Snare, Groundswell; Hammerhead, Vanishing Gun at night, Coxswain](long-run/guns-ships.jpg)
+
 ## What one sees
 
 - **Crews.** Sailors look out with glasses, scrub, walk their round and stand beside their guns; gunners stand on towers and at forts. They hide behind nothing and take no orders. Who stands where: `Outfits` in `game/Dressing.Places.cs`.
