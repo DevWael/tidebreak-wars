@@ -106,7 +106,7 @@ Above: the United States, France, Germany, Pakistan and Ukraine. Below: Russia, 
 
 | The launch | Three seconds after the hit |
 | --- | --- |
-| ![A missile leaves its silo](../design/shots/launch.jpg) | ![A dark cloud with fire in it over the enemy's base](../design/shots/nuclear.jpg) |
+| ![A missile leaves its silo](../design/shots/launch.jpg) | ![The fireball and the shock wave over the enemy's base](../design/shots/nuclear.jpg) |
 
 There are two kinds of match:
 
