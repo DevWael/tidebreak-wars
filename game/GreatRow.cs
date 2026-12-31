@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// Development only: the great moments of a match as one row (docs/great-moments.md, tools/great.sh). Each one happens in a match between two computers
 /// that has gone on for some minutes, and is seen from the usual height. --great=FOLDER --moment=KIND[:ID] with KIND strike, giant, felled, main, airship, wild, sea or
 /// victory, --ages=SECONDS,... around the blow, --minute=N when it begins, --map=NAME, --seed=N, --countries=ID,ID, --zoom=M, --aside=X,Z how far the view looks beside it.
-/// Use it with --fixed-fps 15. --times prints how long the work for each picture took in the middle and at most.
+/// Use it with --fixed-fps 15. --preset=0 is Low. --cost=1 says how long our own work for one picture took at most.
 /// </summary>
 public sealed partial class GreatRow(Main main, string folder) : Node
 {
@@ -132,6 +132,12 @@ public sealed partial class GreatRow(Main main, string folder) : Node
         _battle.LookFrom(middle, zoom, 0);
         bool ends = kind == "victory";
         if (ends) Main.Curtains = true;
+        if (Option("preset") is { } level) Video.SetPreset(level.ToInt(), save: false); // 0 is Low
+        // --cost: how long our own work for one picture takes at most, the engine and the rules not counted.
+        bool counts = Option("cost") != null;
+        var parts = new double[Spent.Names.Length];
+        List<(double Took, float At, string Of)> costs = [];
+        if (counts) Spent.Switch(true);
         for (int n = 0; n < ages.Length; n++)
         {
             act?.Invoke();
@@ -139,7 +145,12 @@ public sealed partial class GreatRow(Main main, string folder) : Node
             while (blow < 0 || (ends && World.Tick >= blow ? blow / 20.0 + _battle.EndedFor : World.Tick / 20.0) < blow / 20.0 + ages[n])
             {
                 if (ends && World.Tick >= blow - 2) await _battle.PlayForTest(1 / 30.0);
-                else _battle.RunTo(_battle.TickNow + 1); // many times quicker than whole frames of the engine
+                else
+                {
+                    if (counts) Spent.Take(parts);
+                    _battle.RunTo(_battle.TickNow + (counts ? 0.5 : 1)); // many times quicker than whole frames of the engine
+                    if (counts) { Spent.Rest(); Spent.Take(parts); costs.Add((parts[(int)Spent.Part.Effects] + parts[(int)Spent.Part.Buildings] + parts[(int)Spent.Part.Land], (World.Tick - blow) / 20f, string.Join(", ", parts.Select((ms, k) => (ms, k)).Where(p => p.ms > 1).Select(p => $"{Spent.Names[p.k]} {p.ms:F1}")))); } // no text
+                }
                 act?.Invoke();
                 if (++frames % 40 == 0 && Option("tell") != null) GD.Print($"{n}: tick {World.Tick} of {blow}, winner {_battle.Match.Winner}, ended {_battle.EndedFor:F1}, {watch.Elapsed.TotalSeconds:F1} s"); // no text
                 if (watch.Elapsed.TotalSeconds > 900) { GD.Print("too long"); return; } // no text
@@ -150,6 +161,7 @@ public sealed partial class GreatRow(Main main, string folder) : Node
             GetViewport().GetTexture().GetImage().SavePng($"{folder}/{n:00}.png");
             RenderingServer.RenderLoopEnabled = false;
         }
+        foreach ((double took, float when, string of) in costs.OrderByDescending(c => c.Took).Take(6)) GD.Print($"COST {took:F1} ms at {when:F1} s: {of}"); // no text
         GD.Print($"{Option("moment")}: done in {watch.Elapsed.TotalSeconds:F0} s"); // no text
     }
 
