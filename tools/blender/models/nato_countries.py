@@ -788,13 +788,13 @@ def markhor_gear(m):
         cab = cab if s > 0 else [[-x, y, z] for x, y, z in (cab[1], cab[0], cab[3], cab[2])]
         way, a = unit(np.cross(np.subtract(cab[1], cab[0]), np.subtract(cab[3], cab[0]))), (lambda t: t) if s > 0 else (lambda t: 1 - t)
         g.grab(m, d.on(cab, a(0.93), 0.25), d.on(cab, a(0.93), 0.72), 0.06, 0.016, way)
-        m.sign("habit", [s * 1.425, 1.30, 2.72], [s, 0, 0], 0.50), m.sign("number", [s * 1.425, 1.36, 1.38], [s, 0, 0], 0.30)
+        m.sign("habit", [s * 1.425, 1.375, 2.72], [s, 0, 0], 0.30), m.sign("number", [s * 1.425, 1.36, 1.38], [s, 0, 0], 0.30)
         # A chain with bells under the bumper, and a fringe over the glass.
         for k, x in enumerate(np.linspace(0.12, 1.22, 7)):
             with m.only(0, 1), m.same("bell"):
                 m.lathe([s * x, 0.60, 4.86], [(0.045, 0), (0.035, 0.05), (0.01, 0.08)], "brass", 6, cap="brass")
-            with m.only(0, 0):
-                m.tube([s * x, 0.67, 4.86], [s * x, 0.78, 4.86], 0.008, "gun", 4, ends=False)
+            with m.only(0, 1):
+                m.tube([s * x, 0.67, 4.86], [s * x, 0.78, 4.86], 0.016, "gun", 4, ends=False)
         for k, x in enumerate(np.linspace(0.07, 0.94, 7)):
             with m.only(0, 1):
                 m.solid([[[s * x - 0.06, 2.92, 4.06], [s * x + 0.06, 2.92, 4.06], [s * x, 2.79, 4.12]][::q] for q in (1, -1)], ("red", "yellow", "plain")[k % 3])

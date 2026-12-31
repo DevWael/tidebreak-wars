@@ -307,6 +307,9 @@ void fragment() {
 		painted = mix(coat, mark, trim) * mix(1.15, (1.42 + 0.16 * trim) * mix(1.40, 1.0, smoothstep(0.05, 0.22, dot(team, vec3(0.3, 0.6, 0.1)))), far); // dark paint is lifted from afar, or it sinks into burnt ground
 	}
 	painted *= links * mix(1.0, mix(0.70, 1.14, smoothstep(-0.1, 0.8, facing.y)) * mix(0.42, 1.0, smoothstep(0.1, 1.7, body.y)), far); // light on what the sky sees and shade on the sides: so one hull ends where the next begins
+	// From near rubber is black, and bare iron cool and a little lighter than the brown of the dirt, so that tyre, rim, deck and gun part from each other.
+	if (known && !sign_here && made == 5) painted = mix(painted, vec3(0.80, 0.86, 0.94) * dot(painted, vec3(0.3, 0.6, 0.1)), 1.0 - far);
+	if (known && !sign_here && made == 2) painted = mix(painted, mix(painted, vec3(0.94, 1.0, 1.10) * dot(painted, vec3(0.3, 0.6, 0.1)), 0.5) * 1.22 + vec3(0.010, 0.011, 0.013), 1.0 - far);
 	float glows = 0.0, chipped = 0.0;
 	if (near_ > 0.0 || wear > 0.0 || sign_here) {
 		float tone = (fine_skin.a - 0.5) * near_;
@@ -353,7 +356,7 @@ void fragment() {
 		painted = mix(painted, dead * mix(1.0, 1.05, far), burnt);
 	}
 	vec2 coated = vec2(0.0); // how much the dirt takes the shine away, and how much the water gives
-	if (burnt < 0.99 && dot(dirt, vec4(1.0)) > 0.0) painted = dirtied(painted, body * size, facing, dirt, soaked, one_of, max(trim, min(4.0 * colour.a, 1.0)), far, body.z / max(half_way, 1.0), ran > -0.5, 1.0 - burnt, coated);
+	if (burnt < 0.99 && dot(dirt, vec4(1.0)) > 0.0) painted = dirtied(painted, body * size, facing, dirt * vec4(vec3(known && made == 5 ? 1.0 - 0.72 * smoothstep(0.55, 0.9, abs(facing.x)) * (1.0 - far) : 1.0), 1.0), soaked, one_of, max(trim, min(4.0 * colour.a, 1.0)), far, body.z / max(half_way, 1.0), ran > -0.5, 1.0 - burnt, coated); // the wall of a tyre wipes clean, its tread does not
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.42);
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
