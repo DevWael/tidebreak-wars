@@ -116,7 +116,7 @@ public sealed partial class Dressing : Node3D
         float grows = larger * Large * (1 + 0.22f * Mathf.SmoothStep(24, 9, seen)); // from the height of play a little more
         int list = (int)outfit.Kind * 2 + (seen * Tall > 60 ? 0 : 1);
         Color dye = (colour with { A = 1 }).LinearToSrgb();
-        dye = dye.Lerp(Colors.White, 0.10f);
+        dye = dye.Lerp(Colors.White, 0.24f);
         for (int n = 0; n < outfit.Crew.Length; n++) Post(_crews[list], outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, dye, grows);
     }
 

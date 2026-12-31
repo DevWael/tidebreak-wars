@@ -60,7 +60,7 @@ public sealed partial class Dressing
         ["ironward-pillbox"] = new([new(Duty.Stands, 3, 2.62f, 0.4f, 0.9f), new(Duty.Looks, -3, 2.62f, -0.5f, -0.5f), new(Duty.Stands, -0.3f, 2.52f, -3, 2.8f)], Kind: CrewKind.Kanonier),
         ["ironward-flak"] = new([new(Duty.Serves, 1.75f, 7.32f, -0.7f, -0.5f, 1), new(Duty.Stands, -1.85f, 7.32f, 0.3f, 0.3f, 1), new(Duty.Serves, 0.2f, 7.32f, -2, 0.1f, 1)], Kind: CrewKind.Kanonier),
         ["crystal-spire"] = new([new(Duty.Stands, 2.2f, 1.55f, 1.9f, 0.6f)], Gems: [new("salt", -0.62f, 1.75f, -0.18f, 1.2f, 0, 1.02f, 0.2f, 1.3f)], Kind: CrewKind.Gunner),
-        ["lens-tower"] = new([new(Duty.Looks, 0.3f, 6.82f, 2.02f, 0.1f), new(Duty.Stands, -0.4f, 6.82f, -2.05f, 3)], Gems: [new("lens", 0, 9.3f, 0.15f, 1.2f, 1, 1.06f, -0.55f)]),
+        ["lens-tower"] = new([new(Duty.Looks, 1.75f, 6.82f, -1.05f, 1.2f), new(Duty.Stands, -1.2f, 6.82f, -1.65f, 3)], Gems: [new("lens", 0, 9.3f, 0.15f, 1.2f, 1, 1.06f, -0.55f)]),
         ["harpoon-pier"] = new([new(Duty.Serves, 1.75f, 1.72f, -1.9f, -0.3f, 1), new(Duty.Walks, 2.4f, 1.62f, -3.3f, 0, 0, -2.4f, -3.3f), new(Duty.Looks, 1.8f, 1.62f, 4.1f, 0.4f), new(Duty.Scrubs, -3.6f, 1.62f, 1.2f, -1.2f)]),
         ["siege-mortar"] = new([new(Duty.Walks, 4.1f, 1.52f, -1.7f, 0, 0, 4.1f, 1.7f), new(Duty.Stands, -4.1f, 1.52f, -1.6f, 1.2f), new(Duty.Serves, 0, 0.92f, -3, 0, 1)], Kind: CrewKind.Kanonier),
         ["vanishing-gun"] = new([new(Duty.Walks, -4, 0.92f, 1.6f, 0, 0, -4, -1.6f), new(Duty.Stands, 0.3f, 0.92f, -3.9f, 0.2f), new(Duty.Looks, 3.9f, 0.92f, -1, 0.6f)], Kind: CrewKind.Gunner),
