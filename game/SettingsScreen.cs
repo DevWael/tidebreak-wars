@@ -356,7 +356,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         VBoxContainer list = Menu.Column(both, 4);
         list.CustomMinimumSize = new Vector2(168, 0);
         var group = new ButtonGroup();
-        string[] names = [T("General"), T("Mouse"), .. Keys.Parts.Select(p => p.Name), T("Fixed keys"), T("General"), T("Buttons"), T("All actions")];
+        string[] names = [T("General"), T("Mouse"), .. Keys.Parts.Select(p => p.Name), T("Fixed keys"), T("Layout"), T("Buttons"), T("All actions")];
         for (int n = 0; n < names.Length; n++)
         {
             int part = n;

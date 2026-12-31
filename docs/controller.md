@@ -10,7 +10,7 @@ Written for a controller of Xbox. Settings, Controls has three pages for it:
 
 ![The settings with both layouts](controls/settings.jpg)
 
-- **General: whose signs.** Automatic, PlayStation, Xbox or Nintendo. The choice works with no controller connected, and it goes before what the game finds. The picture, the wheels and every text change with it.
+- **Layout: whose signs.** Automatic, PlayStation, Xbox or Nintendo. The choice works with no controller connected, and it goes before what the game finds. The picture, the wheels and every text change with it.
 - **Buttons:** which button is which. Two of them change places, so nothing is ever without a button.
 - **All actions:** each action of a match, in the same groups as the keys. A press opens a window: a button of the controller, pressed or held, gives the action this button; a stick and the first button, or a click, gives it a place on the wheel. With the mouse one clicks on the picture.
 

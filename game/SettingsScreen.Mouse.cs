@@ -20,12 +20,12 @@ public partial class SettingsScreen
         Choice("MouseOrders", T("Orders with the"), "", MouseWays.Orders, () => MouseWays.LeftOrders ? 1 : 0, n => MouseWays.SetOrders(n == 1), 0, "mouseorders"); // no text
         AddSwitch(Row(T("Scroll: hold the right button"), "", "mousescroll", () => !MouseWays.RightScrolls), MouseWays.RightScrolls, MouseWays.SetRightScrolls).Name = "RightScrolls"; // no text
         Choice("WheelUse", T("Hold the wheel"), "", [.. MouseWays.Wheels.Select(w => w.Name)], () => (int)MouseWays.Wheel, n => MouseWays.SetWheel(MouseWays.Wheels[n].Use), 0, "mousewheel"); // no text
-        AddSwitch(Row(T("Turn the wheel the other way"), "", "mouseway", () => MouseWays.WheelBack), MouseWays.WheelBack, MouseWays.SetWheelBack).Name = "WheelBack"; // no text
+        AddSwitch(Row(T("Wheel: reverse direction"), "", "mouseway", () => MouseWays.WheelBack), MouseWays.WheelBack, MouseWays.SetWheelBack).Name = "WheelBack"; // no text
         Choice("TwiceUse", T("Double click on a unit"), "", [.. MouseWays.Twices.Select(t => t.Name)], () => (int)MouseWays.Twice, n => MouseWays.SetTwice(MouseWays.Twices[n].Use), 0, "mousetwice"); // no text
         _rows = columns[1];
         Head(T("Trackpad"));
         Choice("SwipeUse", T("Two fingers"), "", [.. MouseWays.Swipes.Select(s => s.Name)], () => (int)MouseWays.Swipe, n => MouseWays.SetSwipe(MouseWays.Swipes[n].Use), 0, "mouseswipe"); // no text
-        AddSwitch(Row(T("The other way"), "", "mouseswipe", () => MouseWays.SwipeBack), MouseWays.SwipeBack, MouseWays.SetSwipeBack).Name = "SwipeBack"; // no text
+        AddSwitch(Row(T("Reverse direction"), "", "mouseswipe", () => MouseWays.SwipeBack), MouseWays.SwipeBack, MouseWays.SetSwipeBack).Name = "SwipeBack"; // no text
         Slider(Row(T("Speed", "settings"), "", "mouseswipe", () => MouseWays.SwipePace != 1), 0.5, 2, 0.25, MouseWays.SwipePace, value => { MouseWays.SetSwipePace((float)value); return $"{MouseWays.SwipePace * 100:F0}%"; }, $"{MouseWays.SwipePace * 100:F0}%", 1).Name = "SwipePace"; // no text
         ShowPicture("mouse"); // no text
     }
