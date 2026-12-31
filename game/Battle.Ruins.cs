@@ -70,8 +70,20 @@ public partial class Battle
             _buildings.InPieces.Add(i);
             if (Now.Alive[i]) BurnsInside(i, type, where, seen, old.Harm, delta);
         }
-        if (harm == 0 || has && (old!.Harm == harm || old.Before != null) || !Now.Alive[i] || Now.Unfolded[i] < 1 || !has && _wounds.Count >= MostWounds[Video.Get(Setting.Effects)] || LookOf(type) is not { Cut: not null } look) return;
+        if (harm == 0 || has && (old!.Harm == harm || old.Before != null) || !Now.Alive[i] || Now.Unfolded[i] < 1 || LookOf(type) is not { Cut: { } cut } look) return;
         (Transform3D stands, Color pose) = _buildings.LastOf(i);
+        if (!has && _wounds.Count >= MostWounds[Video.Get(Setting.Effects)])
+        {
+            // There is no room for more with holes: a worse one takes the place of one that is hardly hit, and who gets none burns all the same.
+            int slight = harm < 2 ? -1 : _wounds.Where(w => w.Value.Harm < harm && w.Value.Before == null).OrderBy(w => w.Value.Harm).Select(w => w.Key).FirstOrDefault(-1);
+            if (slight < 0)
+            {
+                Vector3 half = cut.Box.Size / 2, top = cut.Box.GetCenter() + Vector3.Up * half.Y * 0.55f;
+                BurnAt([stands * (top + new Vector3(half.X * 0.35f, 0, half.Z * 0.3f)), stands * (top - new Vector3(half.X * 0.4f, 0, 0)), stands * (top - new Vector3(0, 0, half.Z * 0.35f))], Transform3D.Identity, harm, Math.Clamp(type.Reach / 9000f, 0.6f, 2.0f), delta);
+                return;
+            }
+            Heal(slight);
+        }
         if (stands.Origin.DistanceTo(Now.Place[i]) > 12) return;
         Vector3 hit = has ? old!.Hit : HitFrom(i, stands.Origin);
         Collapse.Scene scene = SceneOf(i, type, stands, pose, harm, hit);
