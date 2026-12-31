@@ -5410,8 +5410,8 @@
   "Hold#a button": "ضغطة طويلة",
   "No button": "بلا زر",
   "Groups 1 to 4": "المجموعات 1 إلى 4",
-  "All on the screen": "كل من على الشاشة",
-  "All on the map": "كل من على الخريطة",
+  "All on the screen": "كل وحدات الشاشة",
+  "All on the map": "كل وحدات الخريطة",
   "Next type": "النوع التالي",
   "Previous type": "النوع السابق",
   "Carries a {0}: click where to": "الحمولة: {0}. انقر مكان الإنزال",
@@ -5429,7 +5429,7 @@
   "Change all keys": "غيّر كل المفاتيح",
   "Reset this page": "إعادة ضبط الصفحة",
   "In a match press {0} and {1}.": "أثناء المباراة، استخدم {0} و{1}.",
-  "Plan orders": "خطة أوامر",
+  "Plan orders": "تخطيط الأوامر",
   "All actions": "كل الأوامر"
  }
 }
