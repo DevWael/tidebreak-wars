@@ -27,7 +27,7 @@ public partial class Battle
     {
         for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] is not (Mover.Fixed or Mover.Foot or Mover.Air)) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel, Match.World.Types[Now.Type[i]].Reach / 1000f, Now.Depths[i] == Depth.Under, Now.Kind[i] == Mover.Ship ? _sailing.HullOf(Match.World.Types[Now.Type[i]]) : default);
         for (int i = 0; i < Now.Count; i++)
-            if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && Match.World.Types[Now.Type[i]] is { Wide: > 3 } built && Now.Place[i].Y > WaterLevel) _terrain.Trails.Wear(i, Now.Place[i], built.Wide * 2, built.Deep * 2);
+            if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && Match.World.Types[Now.Type[i]] is { Wide: > 3 } built && Now.Place[i].Y > WaterLevel && _terrain.Trails.Wear(i, Now.Place[i], built.Wide * 2, built.Deep * 2)) _terrain.Scenery?.MakeRoom(Now.Place[i], built.Wide, built.Deep);
         // The water boils over what just sank.
         foreach ((_, UnitType type, _, _, Vector3 place, _, double born, bool drowned) in _wrecks)
             if (drowned || place.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(place, (type.Mover == Mover.Ship ? 11 : 6) * (1 - 0.6f * (float)(_clock - born) / Stays(type.Mover, drowned)), true, 210);

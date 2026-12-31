@@ -288,14 +288,15 @@ public partial class Battle
 
     private IEnumerable<Landscape.Thing> ThingsOf(int house)
     {
-        Landscape.Thing[] all = [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) == house).OrderByDescending(t => t.Size).Take(MostOfHouse)];
+        LandPlan plan = _terrain.Land.Worked; // it is drawn in the shape that it has here
+        Landscape.Thing[] all = [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) == house).OrderByDescending(t => t.Size).Take(MostOfHouse).Select(plan.Dress)];
         if (all.Length > 0) return all;
         // The middle of a round tower is a court and belongs to nobody: then it is the one that stands there.
         (float x, float z) = (Map.Houses[house].X / 1000f, Map.Houses[house].Y / 1000f);
-        return [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && Math.Abs(t.X - x) + Math.Abs(t.Z - z) < 3 && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) < 0).OrderBy(t => Math.Abs(t.X - x) + Math.Abs(t.Z - z)).Take(1)];
+        return [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && Math.Abs(t.X - x) + Math.Abs(t.Z - z) < 3 && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) < 0).OrderBy(t => Math.Abs(t.X - x) + Math.Abs(t.Z - z)).Take(1).Select(plan.Dress)];
     }
 
-    private Breakage.Look LookOf(Landscape.Thing thing) => _breakage.Prepare("scenery/" + thing.Name, () => (UnitModels.LoadLevels($"res://assets/scenery/{thing.Name}.glb"), Scenery.Paint(thing.Name)), new CutModel.Manner(2.2f, 22, 0.4f), 1300);
+    private Breakage.Look LookOf(Landscape.Thing thing) => _breakage.Prepare("scenery/" + thing.Name, () => (LandShapes.Levels(thing.Name), Scenery.Paint(thing.Name)), new CutModel.Manner(2.2f, 22, 0.4f), 1300);
 
     /// <summary>Somebody shoots at a house: its models are cut, before it falls.</summary>
     internal void PrepareHouse(int house) { foreach (Landscape.Thing thing in ThingsOf(house).ToArray()) LookOf(thing); }
