@@ -69,5 +69,5 @@ The new pictures take 5.5 MB in the download and about 13 MB on the graphics car
 - **8 is not reached.** The best picture has 7.5. What the last judge still dislikes: foam that looks torn, a pale edge at cliffs, breakers at even distances over flats, corals that stand in a block of turquoise.
 - **Nothing was seen on a real graphics card,** and nobody has seen the sea move: all was judged by single pictures. Whether something flickers must be looked at on a Mac.
 - **Many ships at once** were not measured, nor the time for the rocking of hulls.
-- **Sea ice, the frozen sea, the great wave, and the simple renderer** were not looked at with the new sea. Of the coasts only Storm Coast, Coral Isles and Northern Fjords were.
+- **Not looked at with the new sea:** the held sea, the great wave, sea ice from near, and all coasts but Storm Coast, Coral Isles, Northern Fjords and a part of White Sea. With the simple renderer waves and foam are there, but the deep sea is very dark; whether it was so before was not compared.
 - **Not done:** lines where the tide turned, whirls at rocks and piles, oil and pieces after a loss, a better wet edge and streams at low water. What sea-sky.md and under-sea.md made of these is as before.
