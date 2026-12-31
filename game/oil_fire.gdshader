@@ -26,6 +26,6 @@ void fragment() {
 	vec2 p = vec2(UV.x, 1.0 - UV.y) * 2.0 - 1.0;
 	vec4 gas = film_at(FLAMES, vec2(p.x * (fract(fire.y * 7.0) < 0.5 ? 1.0 : -1.0), p.y), mod(now * 20.0 + fire.y * 640.0, 64.0));
 	float cover = smoothstep(0.02, 0.75, gas.g) * smoothstep(0.0, 0.2, fire.x) * seen;
-	ALBEDO = shining((burning(gas.r * 1.45) + vec3(0.02)) * cover);
+	ALBEDO = shining((burning(gas.r * mix(1.25, 0.90, smoothstep(-0.7, 0.8, p.y))) + vec3(0.02)) * cover);
 	ALPHA = cover * 0.80;
 }

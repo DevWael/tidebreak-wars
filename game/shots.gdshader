@@ -160,7 +160,7 @@ void fragment() {
 		float side = fract(puff.z * 7.0) < 0.5 ? 1.0 : -1.0;
 		vec4 gas = film_at(FLAMES, vec2(p.x * side, p.y), mod(clock * 22.0 + puff.z * 640.0, 64.0));
 		float cover = smoothstep(0.02, 0.75, gas.g) * paint.a;
-		ALBEDO = (burning(gas.r * 1.55) * paint.rgb + vec3(0.02)) * cover;
+		ALBEDO = (burning(gas.r * mix(1.30, 0.95, smoothstep(-0.7, 0.8, p.y))) * paint.rgb + vec3(0.02)) * cover;
 		ALPHA = cover * 0.80;
 	} else if (is(GLOW)) {
 		// What a fire throws on the ground around it.

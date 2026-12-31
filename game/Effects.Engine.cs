@@ -168,6 +168,7 @@ public partial class Effects
     public void Draw(float delta)
     {
         _clock += delta;
+        _frame = delta;
         _haze.Follow(_clock);
         _glow.Follow(_clock);
         _hazePaint.Tell("clock", (float)_clock);

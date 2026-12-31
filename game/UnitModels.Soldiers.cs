@@ -33,13 +33,13 @@ public partial class UnitModels
 
     private readonly record struct Dead(int Model, Color Colour, Transform3D Place, string How, double Born, int Man, int Who, bool Burnt, bool Water, Vector3 Way = default, float Turns = 0);
     /// <summary>What hit a squad last: when, where it was going, how hard from 0 to 1, and whether it burns.</summary>
-    private readonly (double When, Vector3 Way, float Hard, bool Burns)[] _struckBy = new (double, Vector3, float, bool)[Snapshot.Capacity];
+    private readonly (double When, Vector3 Way, float Hard, bool Burns, bool Zaps)[] _struckBy = new (double, Vector3, float, bool, bool)[Snapshot.Capacity];
     private const float Falls = 12; // m/s2: a little more than on earth, so that it is quick
-    /// <summary>A man is lost: where, how he flies, the colour of his side, and whether he burns.</summary>
-    public Action<Vector3, Vector3, Color, bool>? ManLost { get; set; }
+    /// <summary>A man is lost: where, how he flies, whether he burns, and whether lightning did it.</summary>
+    public Action<Vector3, Vector3, bool, bool>? ManLost { get; set; }
 
     /// <summary>A shot has hit a squad. Whoever falls now falls to it.</summary>
-    public void Struck(int unit, Vector3 way, float hard, bool burns) => _struckBy[unit] = (_clock, way, hard, burns);
+    public void Struck(int unit, Vector3 way, float hard, bool burns, bool zaps) => _struckBy[unit] = (_clock, way, hard, burns || zaps, zaps);
 
 
     /// <summary>What a squad does now, how steeply it aims, and where the thing is that it works on. It holds until it is said again.</summary>
@@ -299,7 +299,7 @@ public partial class UnitModels
             faces = far < 0.3f ? Random.Shared.NextSingle() * Mathf.Tau : Mathf.Atan2(from.X - at.X, from.Z - at.Z) + (Random.Shared.NextSingle() - 0.5f) * 0.9f; // he looks at it, and flies back
         }
         // A shell throws him high and far, fire lets him hop, a bullet only pushes him.
-        (double when, Vector3 to, float hard, bool burns) = _struckBy[unit];
+        (double when, Vector3 to, float hard, bool burns, bool zaps) = _struckBy[unit];
         Vector3 flies = default;
         float turns = 0;
         if (!water && _clock - when < 0.6 && how == "" && (hard > 0.3f || burns)) { how = "blast"; burnt = burns || hard > 0.6f && Own(unit, n, 8) < 0.5f; faces = Mathf.Atan2(-to.X, -to.Z) + (Random.Shared.NextSingle() - 0.5f) * 0.9f; }
@@ -309,7 +309,7 @@ public partial class UnitModels
             flies = new Vector3(-Mathf.Sin(faces), 0, -Mathf.Cos(faces)) * (1.5f + 4.5f * strong) * (0.7f + 0.6f * Random.Shared.NextSingle()) + Vector3.Up * (3.2f + 6.2f * strong) * (0.75f + 0.5f * Random.Shared.NextSingle());
             turns = burns ? 0 : strong > 0.7f && Own(unit, n, 5) < 0.6f ? -2 : -1;
         }
-        if (!water) ManLost?.Invoke(at, flies, colour, burnt);
+        if (!water) ManLost?.Invoke(at, flies, burnt, zaps && _clock - when < 0.6);
         if (water) how = "drown";
         else if (how == "") how = Random.Shared.NextSingle() switch { < 0.40f => "back", < 0.72f => "front", _ => "side" };
         var body = new Basis(Vector3.Up, faces) * Basis.FromScale(Vector3.One * Models[m].Scale);

@@ -139,17 +139,17 @@ public partial class Effects
         Vector3 way = to - from;
         float length = way.Length();
         if (length < 0.2f || !InView(from) && !InView(to)) return;
-        int parts = Math.Clamp((int)(length / 3.2f), 3, 18);
+        int parts = Math.Clamp((int)(length / 1.9f), 5, 24);
         for (int time = 0; time < times; time++)
         {
             Vector3 last = from;
             for (int n = 1; n <= parts; n++)
             {
-                float part = n / (float)parts, loose = Math.Min(2.4f, length * 0.07f) * 4 * part * (1 - part) + 0.25f;
+                float part = n / (float)parts, loose = Math.Min(2.4f, length * 0.07f) * 3 * part * (1 - part) * Any(0.3f, 1.3f) + 0.2f;
                 Vector3 next = n == parts ? to : from + way * part + new Vector3(Any(-1, 1), Any(-1, 1), Any(-1, 1)) * loose;
-                Add(Kind.Bolt, last, (next - last) * 1.02f, 1.0f * strength, 0, 0.15f, Violet, time * 0.11f);
+                Add(Kind.Bolt, last, (next - last) * 1.04f, (1.25f - 0.6f * part) * strength, 0, 0.15f, Violet, time * 0.11f);
                 // Side branches that end in the air.
-                if (strength > 0.75f && n < parts && _random.NextSingle() < 0.3f * Calm) Add(Kind.Bolt, next, way / length * Any(1, 3) + Around(2.8f), 0.45f, 0, 0.11f, Violet, time * 0.10f);
+                if (strength > 0.75f && n < parts && _random.NextSingle() < 0.18f * Calm) Add(Kind.Bolt, next, way / length * Any(1, 3) + Around(2.8f), 0.45f, 0, 0.11f, Violet, time * 0.10f);
                 last = next;
             }
         }

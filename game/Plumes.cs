@@ -204,7 +204,7 @@ public sealed partial class Plumes : Node3D
     {
         float life = 3.4f + 2.6f * Mathf.Sqrt(size);
         for (int n = 0; n < count; n++)
-            Puff(Of.Smoke, place + Around(size * 0.25f), new Vector3(Any(-0.4f, 0.4f), Any(2.6f, 3.2f) * Mathf.Sqrt(size), Any(-0.4f, 0.4f)), size * Any(1.0f, 1.2f), size * Any(0.75f, 0.95f), life * Any(0.93f, 1.05f), (colour ?? Soot) with { A = 0.92f * dark }, 1.7f * Mathf.Sqrt(size), wait + n * life / count, seconds, brake: 0.45f);
+            Puff(Of.Smoke, place + Around(size * 0.25f), new Vector3(Any(-0.4f, 0.4f), Any(2.6f, 3.2f) * Mathf.Sqrt(size), Any(-0.4f, 0.4f)), size * Any(1.0f, 1.2f), size * Any(0.75f, 0.95f), life, (colour ?? Soot) with { A = 0.92f * dark }, 1.7f * Mathf.Sqrt(size), wait + n * life / count, seconds, brake: 0.45f);
     }
 
     /// <summary>A ball of fire that turns into black smoke.</summary>
@@ -302,7 +302,7 @@ public sealed partial class Plumes : Node3D
         foreach ((Vector3 place, float size, double born, float lasts) in _fires)
         {
             float age = (float)(_clock - born);
-            if (age > 0) night.Glow(place, 6 + size * 9, new Color(1f, 0.44f, 0.13f) * (0.62f * Mathf.Min(1, (lasts - age) / lasts * 2) * (0.88f + 0.12f * Mathf.Sin(age * 5.3f + place.X))));
+            if (age > 0) night.Glow(place, 7 + size * 9, new Color(1f, 0.44f, 0.13f) * (0.85f * Mathf.Min(1, (lasts - age) / lasts * 2) * (0.88f + 0.12f * Mathf.Sin(age * 5.3f + place.X))));
         }
     }
 }
