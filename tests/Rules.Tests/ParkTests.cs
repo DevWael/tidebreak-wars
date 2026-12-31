@@ -31,7 +31,7 @@ public class ParkTests(ITestOutputHelper output)
     [InlineData("yard", 30)]
     public void It_was_wrong_before(string drill, int count)
     {
-        ParkResult before = ParkDrill.Run(drill, count, Wit.Parks);
+        ParkResult before = ParkDrill.Run(drill, count, Wit.Parks | Wit.Berths);
         Assert.True(before.Silly > 25, before.ToString());
     }
 
