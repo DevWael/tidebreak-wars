@@ -215,7 +215,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         float left = box.Position.X + 5, right = box.End.X - 5;
         int letters = called.Aggregate(_letters, (size, part) => Menu.Letters(part, size, box.Size.X - 10, Title, true));
-        if (called.Length > 1) DrawRect(new Rect2(box.Position.X, picture.End.Y - nameHigh, box.Size.X, nameHigh), new Color(Kit.Steel, 0.84f));
+        if (called.Length > 1) DrawRect(new Rect2(box.Position.X, picture.End.Y - nameHigh - 3, box.Size.X, nameHigh + 3), new Color(Kit.Steel, 0.88f));
         for (int n = 0; n < called.Length; n++)
             Plain(this, new Vector2(left, picture.End.Y + 16 - (called.Length - 1 - n) * nameHigh + (!Language.Rtl ? 0 : 2)), called[n], letters, words, font: Title);
         // How many stands there too: the tag leaves it its room.
