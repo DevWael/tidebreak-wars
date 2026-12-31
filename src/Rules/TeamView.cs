@@ -109,11 +109,12 @@ public sealed class TeamView
     /// </summary>
     public void Light(int source, int x, int y, int height, int reach, int until)
     {
+        Vision.FindLamps();
         int free = source < 0 ? -1 : _lights.FindIndex(l => l.Source == source && l.Until > _world.Tick);
         if (free < 0) free = _lights.FindIndex(l => l.Until <= _world.Tick);
         if (free < 0) { free = _lights.Count; _lights.Add(default); }
         _lights[free] = (source, until);
-        Vision.Look(_world.X.Length + free, x, y, height, reach);
+        Vision.Look(_world.X.Length + free, x, y, height, reach, lamp: true);
     }
 
     /// <summary>An enemy fired at this side: the place he fired from shows for three seconds, even up on a cliff.</summary>
@@ -298,6 +299,7 @@ public sealed class TeamView
     public void Look()
     {
         _hidersAreKnown = false;
+        Vision.FindLamps();
         World world = _world;
         int tick = world.Tick;
         _watch.Clear();

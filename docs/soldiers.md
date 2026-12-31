@@ -32,6 +32,8 @@ python3 tools/soldiers/moves.py [STYLE ...]                                     
 MODELS=riflemen tools/portraits.sh                                                 # its picture
 ```
 
+How they came to look as they do from near and from above, and what judges said: [men-near.md](men-near.md).
+
 A new soldier needs:
 
 1. A function in `nato.py`, `soviet.py` or `countries.py`, and its name in the list `MEN` at the end of that file.

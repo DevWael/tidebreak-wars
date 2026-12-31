@@ -110,12 +110,26 @@ public sealed class PowerMind
             if (power.Works == Works.Wave && !_world.Map.Clock.Still && _world.Map.Clock.Phase(_world.Tick + power.Warning) != TidePhase.Flood && _world.Tick - _ready < Math.Min(2 * Tide.Cycle, _world.Map.Clock.Cycle)) continue;
             int[]? deep = power.Works == Works.Wave ? System.Buffers.ArrayPool<int>.Shared.Rent(_match.CornersOfMap) : null;
             if (deep != null) _match.CountDeep(deep);
-            foreach (int[] cells in Ideas(power))
-                if (_match.AimAt(power, cells, deep) is { } places && Worth(power, places, _world.Tick + power.Warning, most) is var worth && worth > most) (most, best) = (worth, new Plan(_world.Type[building], power, cells));
+            _worthByX.Clear();
+            foreach ((int unit, _, _) in _theirsByX) if (_world.TypeOf(unit) is var type) _worthByX.Add(type.Cost * Math.Min(MostHarm(power, type), type.Health) / type.Health * (type.IsBuilding ? 100 : 35) / 100);
+            // Some thousand ideas, and each only reads: so they are weighed side by side. What cannot be worth as much as the best so far is not weighed to its end. Of equals the first idea wins, as if they were weighed in turn.
+            int[][] ideas = [.. Ideas(power)];
+            var worth = new long[ideas.Length];
+            long atLeast = most;
+            Parallel.For(0, ideas.Length, n =>
+            {
+                worth[n] = long.MinValue;
+                long enough = Volatile.Read(ref atLeast) - 1;
+                if (_match.AimAt(power, ideas[n], deep) is not { } places || Bound(power, places) <= enough) return;
+                worth[n] = Worth(power, places, _world.Tick + power.Warning, enough);
+                for (long known = Volatile.Read(ref atLeast); worth[n] > known && Interlocked.CompareExchange(ref atLeast, worth[n], known) is var other && other != known; known = other) { }
+            });
+            for (int n = 0; n < ideas.Length; n++) if (worth[n] > most) (most, best) = (worth[n], new Plan(_world.Type[building], power, ideas[n]));
             if (deep != null) System.Buffers.ArrayPool<int>.Shared.Return(deep);
         }
         _theirsByX.Clear();
         _ownByX.Clear();
+        _worthByX.Clear();
         if (best is not { } plan) return;
         _match.Give(new Command(_player, OrderKind.Strike, plan.Cells[0], -1, plan.Power.Aim == Aim.Places ? plan.Cells : [], CellEnd: plan.Cells.Length > 1 ? plan.Cells[1] : -1, Type: plan.Type));
     }
@@ -190,6 +204,7 @@ public sealed class PowerMind
     // The same two lists from left to right, and half the size of the largest thing in them, in mm. A computer weighs thousands
     // of places at once, and most of what stands on the map is far away from each of them.
     private readonly List<(int Unit, int X, int Y)> _theirsByX = [], _ownByX = [];
+    private readonly List<long> _worthByX = []; // what each of theirs counts when it stands where the weapon does most
     private int _halfOfLargest;
 
     private void SortByPlace()
@@ -204,30 +219,77 @@ public sealed class PowerMind
         }
     }
 
+    /// <summary>The ground on which a strike can do any harm. Of a line of hits only what lies beside it counts, and its box is nearly empty when it runs from corner to corner.</summary>
+    private readonly record struct Field(int Left, int Top, int Right, int Bottom, bool Line, long WayX, long WayY, long Beside, int X, int Y)
+    {
+        public bool Holds(int x, int y) => y >= Top && y <= Bottom && (!Line || Math.Abs(WayX * (y - Y) - WayY * (x - X)) <= Beside);
+    }
+
+    private Field FieldOf(Power power, (int X, int Y)[] places)
+    {
+        int reach = _halfOfLargest + 1 + power.Works switch { Works.Shells => ShellsReach, Works.Beam => BeamReach, Works.Storm or Works.Wave => power.Outer, _ => Math.Max(power.Outer, power.Spread) };
+        (int left, int top, int right, int bottom) = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
+        foreach ((int x, int y) in places) (left, top, right, bottom) = (Math.Min(left, x), Math.Min(top, y), Math.Max(right, x), Math.Max(bottom, y));
+        bool line = power is { Works: Works.Hits, Aim: Aim.Line };
+        long wx = line ? places[1].X - places[0].X : 0, wy = line ? places[1].Y - places[0].Y : 0;
+        return new Field(left - reach, top - reach, right + reach, bottom + reach, line, wx, wy, (reach + 3L) * (Numbers.Sqrt(wx * wx + wy * wy) + 1), places[0].X, places[0].Y);
+    }
+
+    /// <summary>The first of a list from left to right that is not further left than this.</summary>
+    private static int First(List<(int Unit, int X, int Y)> all, int left)
+    {
+        (int from, int to) = (0, all.Count);
+        while (from < to) { int middle = (from + to) / 2; if (all[middle].X < left) from = middle + 1; else to = middle; }
+        return from;
+    }
+
+    /// <summary>What a strike there would destroy at most: all that stands on its ground. It is found much faster than what it would destroy.</summary>
+    private long Bound(Power power, (int X, int Y)[] places)
+    {
+        Field field = FieldOf(power, places);
+        ReadOnlySpan<(int Unit, int X, int Y)> all = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_theirsByX);
+        long sum = 0;
+        for (int n = First(_theirsByX, field.Left); n < all.Length && all[n].X <= field.Right; n++) if (field.Holds(all[n].X, all[n].Y)) sum += _worthByX[n];
+        return sum;
+    }
+
     /// <summary>
     /// What a strike there would destroy, in brine-fire, as far as this side knows. Own losses count double, and units run away.
     /// Only a strike worth more than "most" is weighed to the end: own losses can only make it worth less.
     /// </summary>
     private long Worth(Power power, (int X, int Y)[] places, int tick, long most)
     {
-        int reach = _halfOfLargest + 1 + power.Works switch { Works.Shells => ShellsReach, Works.Beam => BeamReach, Works.Storm or Works.Wave => power.Outer, _ => Math.Max(power.Outer, power.Spread) };
-        (int left, int top, int right, int bottom) = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
-        foreach ((int x, int y) in places) (left, top, right, bottom) = (Math.Min(left, x), Math.Min(top, y), Math.Max(right, x), Math.Max(bottom, y));
-        (left, top, right, bottom) = (left - reach, top - reach, right + reach, bottom + reach);
-        // Of a line of hits only what lies beside it counts, and its box is nearly empty when it runs from corner to corner.
-        bool line = power is { Works: Works.Hits, Aim: Aim.Line };
-        long wx = line ? places[1].X - places[0].X : 0, wy = line ? places[1].Y - places[0].Y : 0, beside = (reach + 3L) * (Numbers.Sqrt(wx * wx + wy * wy) + 1);
+        Field field = FieldOf(power, places);
         long sum = Sum(_theirsByX, 1);
         return power.Works == Works.Swarm || sum <= most ? sum : sum - Sum(_ownByX, 2);
 
         long Sum(List<(int Unit, int X, int Y)> all, int times)
         {
-            (int from, int to) = (0, all.Count);
-            while (from < to) { int middle = (from + to) / 2; if (all[middle].X < left) from = middle + 1; else to = middle; }
             long sum = 0;
-            for (int n = from; n < all.Count && all[n].X <= right; n++)
-                if (all[n] is var (unit, x, y) && y >= top && y <= bottom && (!line || Math.Abs(wx * (y - places[0].Y) - wy * (x - places[0].X)) <= beside)) sum += times * Loss(power, places, unit, x, y, tick) * (_world.TypeOf(unit).IsBuilding ? 100 : 35) / 100;
+            for (int n = First(all, field.Left); n < all.Count && all[n].X <= field.Right; n++)
+                if (all[n] is var (unit, x, y) && field.Holds(x, y)) sum += times * Loss(power, places, unit, x, y, tick) * (_world.TypeOf(unit).IsBuilding ? 100 : 35) / 100;
             return sum;
+        }
+    }
+
+    /// <summary>The most that Loss can find for something, wherever it stands, in hit points.</summary>
+    private static long MostHarm(Power power, UnitType type)
+    {
+        long full = type.IsBuilding ? power.Structures : power.Units, seconds = power.Lasts / Tide.TicksPerSecond;
+        switch (power.Works)
+        {
+            case Works.Hits when power.Aim == Aim.Line:
+                // Of all in the line only those that are near enough for it.
+                long apart = Math.Max(1, power.Length / (power.Shots - 1) - 4), near = 2L * power.Outer + (type.Wide + type.Deep) * Map.CellSize;
+                return full * Math.Min(power.Shots, near / apart + 2);
+            case Works.Hits when power.Spread == 0: return full * power.Clicks;
+            case Works.Hits or Works.Bolts or Works.Swarm:
+                long wide = power.Outer * 7L / 10 + type.Wide * Map.CellSize / 2;
+                return power.Works == Works.Swarm ? full * power.Shots / 8 : full * 6 / 10 * power.Shots * wide * wide / ((long)power.Spread * power.Spread);
+            case Works.Shells: return full * power.Shots / 5;
+            case Works.Beam: return full * seconds / 4;
+            case Works.Storm: return full * 2 * power.Outer * Tide.TicksPerSecond / Math.Max(1, power.Speed) / Tide.TicksPerSecond / Tide.TicksPerSecond * 7 / 10;
+            default: return full;
         }
     }
 
@@ -267,7 +329,7 @@ public sealed class PowerMind
             long dx = Math.Max(0, Math.Abs((long)x - px) - type.Wide * Map.CellSize / 2), dy = Math.Max(0, Math.Abs((long)y - py) - type.Deep * Map.CellSize / 2);
             return Numbers.Sqrt(dx * dx + dy * dy);
         }
-        int At(int px, int py) => power.HarmAt(Near(px, py), type.IsBuilding);
+        int At(int px, int py) => Math.Max(Math.Abs((long)x - px) - type.Wide * Map.CellSize / 2, Math.Abs((long)y - py) - type.Deep * Map.CellSize / 2) >= power.Outer ? 0 : power.HarmAt(Near(px, py), type.IsBuilding);
     }
 
     private static int Along((int X, int Y)[] line, int x, int y, int length)
