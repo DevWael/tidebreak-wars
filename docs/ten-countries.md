@@ -67,10 +67,16 @@ north-korea,soviet,boat_pace=107 infantry=90 buildings=96
 iran,soviet,boat_price=92 drones=85 buildings=97
 ```
 
-**0.28, still being counted.** Now `units.csv` and `characters.csv` too. Ukraine: her Wagon Fort costs more and does less damage, her Wind Rider breaks more easily, her computer on Hard likes long guns more, and its large attack lets the first low water pass (its raids do not wait). North Korea on Hard likes light vehicles more. United States: Longhorn and Exo Ranger are tougher. Russia: Black Ice and Icebreaker are dearer. Pakistan attacks earlier on Medium. The rows of the countries above have changed since; `data/game/countries.csv` counts.
+**0.28: one against one.** Each country has its second advantage now, and what made single countries too strong or too weak was changed in `units.csv`, `weapons.csv` and `characters.csv`. The rows of the countries above have changed since; `data/game/countries.csv` counts. The results stand in [countries.md](countries.md).
 
-- **Small maps, 120 matches for each country and level, a set before this one:** 19 of 20 values between 40 and 60, the United States on Hard 38. Mean distance from 50%: 5.8 on Hard, 5.4 on Medium. It was about 10.
-- **All counts on big maps of before 01:35 UTC on December 31 are void,** also the one above: the tool put the two as far apart as possible, the game puts them side by side. The first line of `armies` must end with "neighbours".
+- **Ukraine:** her Wagon Fort costs more and does less damage, her Wind Rider breaks more easily. They are still the first that one meets from her, but they no longer win the match alone: 85% on the small maps on Hard became 44%. On Hard her computer likes long guns more, and its large attack lets the first low water pass; its raids do not wait.
+- **United States:** Longhorn and Exo Ranger are tougher, aircraft cost 8% less.
+- **Russia:** Black Ice and Icebreaker are dearer. They destroyed far more than they cost.
+- **Pakistan:** on Medium her computer attacks earlier. It gathered a very large army and never came to use it.
+- **North Korea:** on Hard her computer likes light vehicles a little more, so more Sea Tigers.
+- **China:** no change. She seemed too strong only while the match tool put the two as far apart as possible.
+- **What made no difference:** when North Korea attacks and how many ships she builds, how long Ukraine stays at one place, one extractor more for her, earlier technology (that made her much weaker on the big maps).
+- **All counts on big maps of before 01:35 UTC on December 31 are void,** also the one above. The first line of `armies` must end with "neighbours".
 
 ## Nobody fights himself
 
