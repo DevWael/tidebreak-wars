@@ -60,7 +60,7 @@ public partial class SelfTest
         Dirt wet = alive.Of(5).Dirt;
         Pass(one, 60);
         Dirt dry = alive.Of(5).Dirt;
-        Check("out of the water it is wet up to where the water stood, and dries within a minute", wet is { Wet: 1, High: > 0.95f and < 1.1f } && dry is { Wet: 0, High: 0 } && wet.Mud < 0.2f, $"{wet.Wet:F2} up to {wet.High:F2} m, then {dry.Wet:F2}; mud {wet.Mud:F2}");
+        Check("out of the water it is wet up to where the water stood, and dries within a minute", wet is { Wet: 1, High: > 0.95f and < 1.1f } && dry is { Wet: 0 } && wet.Mud < 0.2f, $"{wet.Wet:F2} up to {wet.High:F2} m, then {dry.Wet:F2}; mud {wet.Mud:F2}");
         Pass(one, 12, 6, level: at.Y - 0.2f);
         Check("on the shore it gets muddy", alive.Of(5).Dirt.Mud > 0.4f, $"{alive.Of(5).Dirt.Mud:F2}");
         foreach (Node node in new Node[] { alive, effects, units, camera }) node.QueueFree();

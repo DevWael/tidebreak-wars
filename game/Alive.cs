@@ -177,7 +177,7 @@ public sealed partial class Alive : Node3D
             return;
         }
         dirt.Wet = Math.Max(0, dirt.Wet - time / 42);
-        if (dirt.Wet <= 0) dirt.High = 0;
+        if (dirt.Wet <= 0 && dirt.Mud + dirt.Dust > 0.75f) dirt.High = 0; // the line that the water left is covered again
         Soil soil = SoilOf(CellAt(place));
         bool shore = soil != Soil.Stone && soil != Soil.Snow && ground < _level + 0.45f;
         if (shore || soil == Soil.Mud) To(ref dirt.Mud, 1, way / (soil == Soil.Mud ? 45 : 75));

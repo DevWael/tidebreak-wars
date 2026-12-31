@@ -256,8 +256,8 @@ public partial class UnitModels
                 it.Steer = Mathf.Lerp(it.Steer, Math.Clamp(curve, -0.6f, 0.6f), _steers);
             }
             float full = Math.Max(3, type.Speed * Tide.TicksPerSecond / 1000f), pushed = (it.Speed - it.Slow) / full, leans = Math.Clamp(it.Turn * it.Speed / 7, -1.3f, 1.3f);
-            float pitch = -(glides ? 0.24f : rolls is { Belts: true } ? 0.27f : 0.22f) * soft * own.Large * pushed - (glides ? 0.035f * Math.Clamp(it.Speed / full, 0, 1) : 0), roll = (glides ? -0.17f : 0.13f * soft * own.Large) * leans;
-            float sinks = glides ? 0 : 0.075f * Math.Min(1, Math.Abs(pushed)); // it digs in when it pulls away, and when it brakes
+            float pitch = -(glides ? 0.24f : rolls is { Belts: true } ? 0.38f : 0.31f) * soft * own.Large * pushed - (glides ? 0.035f * Math.Clamp(it.Speed / full, 0, 1) : 0), roll = (glides ? -0.17f : 0.19f * soft * own.Large) * leans;
+            float sinks = glides ? 0 : 0.11f * Math.Min(1, Math.Abs(pushed)); // it digs in when it pulls away, and when it brakes
             // On rough ground it is never quite still while it drives.
             float runs = Math.Clamp(Math.Abs(it.Speed) / 6, 0, 1), way = it.Left * Mathf.Tau * 4 / Round;
             if (!glides && runs > 0.02f && away < 140)
