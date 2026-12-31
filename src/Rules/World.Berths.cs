@@ -220,7 +220,7 @@ public sealed partial class World
     /// <summary>After an attack or a patrol, when it is quiet: a friend lies so near that a player could not tell them apart.</summary>
     private bool LiesTooTight(int i)
     {
-        if (!Has(i, Wit.Parks) || Order[i] != OrderKind.None || _guard[i] >= 0 || Aim[i] >= 0 || Locked[i] || Stances[i] == Stance.HoldGround || Quiet(i) < 5 * Tide.TicksPerSecond || !Map.NeverCloses(Mover.Ship, CellOf(i))) return false;
+        if (!Has(i, Wit.Berths) || Order[i] != OrderKind.None || _guard[i] >= 0 || Aim[i] >= 0 || Locked[i] || Stances[i] == Stance.HoldGround || Quiet(i) < 5 * Tide.TicksPerSecond || !Map.NeverCloses(Mover.Ship, CellOf(i))) return false;
         for (int o = 0; o < Count; o++)
         {
             if (o == i || !Alive[o] || Kind[o] != Mover.Ship || Team[o] != Team[i] || Order[o] != OrderKind.None) continue;

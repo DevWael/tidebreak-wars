@@ -273,7 +273,7 @@ public sealed partial class World
     {
         if (IsGiant(i)) cell = InsideMap(cell); // it never stands at the very edge
         _berth[i] = 0;
-        int place = Kind[i] == Mover.Air || IsGiant(i) ? cell : Kind[i] == Mover.Ship && order is OrderKind.Move or OrderKind.Retreat && _plan[i].Count == 0 && Has(i, Wit.Parks) && BerthFor(i, cell) is >= 0 and var berth ? berth : FreePlace(i, Player[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
+        int place = Kind[i] == Mover.Air || IsGiant(i) ? cell : Kind[i] == Mover.Ship && order is OrderKind.Move or OrderKind.Retreat && _plan[i].Count == 0 && Has(i, Wit.Berths) && BerthFor(i, cell) is >= 0 and var berth ? berth : FreePlace(i, Player[i], Kind[i], cell, Map.Region(Kind[i], CellOf(i)));
         if (place < 0) return;
         if (_load[i] != 0) _delivers[i] = Carries(i);
         Unlock(i);

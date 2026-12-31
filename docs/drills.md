@@ -294,12 +294,12 @@ Points for a hundred units: 100 for each hull inside another one and for each un
 
 A unit that is lost counts for 300 points here, and a hull inside another one for 100. The first table that was sent around counted 100 for both.
 
-**What it does now** (`Wit.Parks`, `parks without=Parks` shows the old way):
+**What it does now** (`Wit.Parks` for vehicles and `Wit.Berths` for ships, `parks without=Parks,Berths` shows the old way):
 
 - **Berths** (`World.Berths.cs`). A ship gets a rectangle by its own length and width, with 4 m of water before the bow and 2.5 m beside it. Its bow looks the way of those who lie there already, or the way it came. The rows belong to the map, so ships from different orders share them.
 - **A full bay.** The next free berth is outside, on the side where the mouth is, and not behind the land. Nobody anchors in water narrower than 40 m, nor 24 m before and behind it, or the others would be locked in. Within 30 m of where it was sent a ship may lie in a narrow water, and it never goes more than 50 m further for the sake of the others: a river is narrow everywhere.
 - **Only where a ship comes to rest.** On a patrol, at a waypoint and in an attack it goes to the exact place, as before: a fleet that spread out before the fight lost it.
-- **In missions** only people have this habit. Whom the story moves goes right to where the story says. In The Last One Home eight boats and the last one have to lie at one quay, and with berths nobody could win it any more. The sharp battles do without it: they are laid out to the metre.
+- **In missions** only people have these habits. Whom the story moves goes right to where the story says. Where something has to be brought to a place, nobody has berths. In The Last One Home eight boats and the last one have to lie at one quay, and with berths nobody could win it any more. The sharp battles do without it: they are laid out to the metre.
 - **Whoever is pushed off his berth** drifts back without turning round. If somebody lies there, he takes the next free one.
 - **Transports** that go near a shore get no berth: they are sent there to land or fetch somebody.
 - **Rows in the yard** (`World.Yards.cs`). What comes out of a factory stands in rows of one kind, eight in a row, with a lane of 7 m straight out of the door. With a gathering point the rows begin there. Soldiers and aircraft do as before.
