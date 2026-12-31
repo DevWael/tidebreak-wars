@@ -42,8 +42,8 @@ void vertex() {
 	mist = mist_worn(MODEL_MATRIX[3].xyz);
 	// Broken teeth along the top. Points at the same place go down together, so no gap opens.
 	if (hurt > 0.2) {
-		float bite = luck(floor(at.xz * 1.5 + 0.5)), deep = smoothstep(0.2, 0.95, hurt);
-		VERTEX.y -= UV2.y * deep * (0.25 + 1.9 * bite * bite);
+		float bite = luck(floor(at.xz * 1.5 + 0.5)), deep = 0.30 * smoothstep(0.20, 0.30, hurt) + 0.35 * smoothstep(0.46, 0.54, hurt) + 0.45 * smoothstep(0.71, 0.79, hurt); // three steps, as with buildings
+		VERTEX.y -= UV2.y * deep * (0.25 + 2.1 * bite * bite);
 	}
 }
 
@@ -92,7 +92,8 @@ void fragment() {
 	float burnt = smoothstep(0.88 - 0.62 * hurt, 1.0 - 0.62 * hurt, grain + 0.35 * fine) * smoothstep(0.08, 0.3, hurt);
 	float crack = smoothstep(0.030, 0.012, abs(fine - 0.5)) * smoothstep(0.3, 0.6, hurt) * (1.0 - metal);
 	skin = mix(skin, vec3(0.022, 0.019, 0.017), max(burnt * 0.88, crack * 0.8));
-	skin *= 1.0 - 0.35 * hurt;
+	skin *= 1.0 - 0.45 * hurt;
+	float embers = smoothstep(0.70, 0.85, hurt) * burnt * smoothstep(0.52, 0.62, fine);
 	if (weather.y + weather.z > 0.0) skin = powdered(skin, facing.y, sort > 1.5 && sort < 2.5 ? 0.2 : 0.8);
 	ALBEDO = under_cloud * remembered(skin, max(sight, 0.25)) * (1.0 - mist);
 	ROUGHNESS = rough;
@@ -100,6 +101,7 @@ void fragment() {
 	SPECULAR = 0.35;
 	// The sky lights the side that faces the player, as with buildings.
 	EMISSION = remembered(skin, max(sight, 0.25)) * 0.40 * side * smoothstep(-0.6, -0.1, facing.y);
+	EMISSION += vec3(1.3, 0.26, 0.02) * embers * sight;
 	EMISSION += mist_colour.rgb * mist * mix(0.62, 1.0, sight);
 	if (sort > 4.5) EMISSION += skin * lamp * 5.0 * sight;
 	if (sort > 1.5 && sort < 2.5) EMISSION += skin * 0.08 * sight;

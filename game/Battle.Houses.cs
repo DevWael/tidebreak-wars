@@ -100,7 +100,8 @@ public partial class Battle
             HouseView house = Now.Houses[n];
             if (house.Left < 0.92f && !house.Ruin && _threatened.Add(n)) foreach (Landscape.Thing thing in ThingsOf(n)) _toCut.Enqueue(thing);
             if (house.Ruin && !_houseFell[n]) { _houseFell[n] = true; _terrain.Scenery?.Fall(Map, n); }
-            if (!house.Burns && house.Left > 0.6f || house.Ruin) continue;
+            WoundHouse(n, house, delta);
+            if (!house.Burns && (house.Left > 0.6f || _houseHoles.ContainsKey((n, 0))) || house.Ruin) continue;
             int[] windows = Map.Houses[n].Windows;
             if (house.Burns) _effects.Burn(RoofOf(n) + new Vector3(2.5f * Mathf.Sin((float)_clock * 3), 0, 2.5f * Mathf.Cos((float)_clock * 2.3f)), 1, delta * 2);
             for (int w = 0; w < windows.Length; w += house.Burns ? 1 : 2)
@@ -123,7 +124,7 @@ public partial class Battle
                 BreakHouse(number, at);
                 for (int n = 0; n < 8; n++) _effects.Whirl(at + new Vector3(Random.Shared.NextSingle() * 14 - 7, -4 * Random.Shared.NextSingle(), Random.Shared.NextSingle() * 14 - 7));
                 _effects.Explode(at - Vector3.Up * 3, 1.8f);
-                _terrain.Trails.Stain(at, 9, false, 230);
+                _terrain.Trails.Stain(at, 8, false, 110);
                 _sounds.PlayAt("explode", at);
                 _sounds.PlayAt("fall", at);
                 _sounds.Excite(0.2f);
