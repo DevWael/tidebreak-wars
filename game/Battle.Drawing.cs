@@ -239,6 +239,7 @@ public partial class Battle
     /// <summary>A circle of small marks. A whole ring of this size would cost more to draw than the unit.</summary>
     private void Dots(Vector3 place, float level, float radius, Color colour)
     {
+        if (!_ringDraw.Visible) return; // not in a picture without rings
         int count = (int)(radius * 0.7f);
         for (int n = 0; n < count; n++)
         {
