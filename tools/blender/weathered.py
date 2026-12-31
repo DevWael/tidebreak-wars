@@ -149,6 +149,11 @@ def weather(model, s, rgb, wear, lit, larger, away, team):
     soft, thin = (0.75, 0.0) if away else (1.0, 1.0)
     full, soft = soft, soft * getattr(model, "clean", 1.0)    # clean: how much of the broad dirt a building takes. What somebody put there with stain() stays
 
+    if team and min(float(s.wide), float(s.high)) > 1.7 * larger:    # no large face in one colour: sheets of 1.6 x 1.2 m, some painted later than others
+        a, b = s.a / larger / 1.6, s.b / larger / 1.2
+        own = lattice(np.stack([np.floor(a), np.floor(b), a * 0 + round(float(s.wide) * 7)], -1), 93)
+        seam = np.maximum(np.abs(a % 1 - 0.5) > 0.487, np.abs(b % 1 - 0.5) > 0.483)
+        rgb = np.where(dry[:, None], rgb * (0.86 + 0.20 * own - 0.22 * seam * (0.5 if away else 1.0))[:, None], rgb)
     lay = lambda rgb, colour, much: _lay(rgb, colour, much, dry, team)
     below = smooth(3.4, 0.0, s.high - s.b)
     # Rain: grey curtains below each upper edge, with thin dark runs in them.

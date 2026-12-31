@@ -414,6 +414,7 @@ def bastion():
             for x in (-0.75, 0.75):
                 m.lathe([x, 8.6, 0], [(0.56, 0), (0.56, 0.16), (0.44, 0.16)], "blackwork", 12, cap="black")
     m.place()
+    _grown(m)
     _garrison(m)
     return m
 
@@ -499,6 +500,36 @@ def _garrison(m):
     # The walk behind the parapet: aerials, a bench, a tub with flowers.
     y_.aerial(m, 7.4, 7.3, -6.8, 3.0, 5, 0.8), y_.aerial(m, -6.9, 7.3, -7.3, 2.4, 4, -0.5), y_.dish(m, 2.6, 7.3, -9.9, 0.5, 2.8), y_.seat(m, -7.0, 7.3, 6.6, np.pi * 1.25, 1.5), y_.pots(m, 6.3, 7.3, 7.6, (1, 0, -1), 3)
     for t in np.arange(10) * TURN / 10: m.stain("rust", [3.3 * np.sin(t), 19.4, 3.3 * np.cos(t)], 1.6, 0.6), m.stain("water", [2.4 * np.sin(t + 0.3), 21.0, 2.4 * np.cos(t + 0.3)], 1.0, 0.5)
+
+
+def _grown(m):
+    """Parts between a wall and a bolt, which change the outline of the Command Bastion."""
+    for k in (3, 5):    # chimneys stand in groups of three
+        t = k * TURN / 8
+        m.place(12.0 * np.sin(t), 0, 12.0 * np.cos(t), t)
+        for s_, top in ((-1, 14.6), (1, 16.2)):
+            with m.same("pier"):
+                m.box([s_ * 2.75, 4.7, -0.3], [1.35, 8.4, 1.6], "brick", taper=(0.90, 0.90), bevel=0.06)
+                with m.only(0, 2): m.box([s_ * 2.70, 8.95, -0.3], [1.45, 0.36, 1.65], "ashlar", bevel=0.05)
+            stack(m, s_ * 2.70, -0.3, 9.0, top, 0.55, sides=10, bands=3, name=f"small stack {s_}")
+    for k in (2, 4, 6):    # rooms of the staff that stand out of the second step, under roofs of copper
+        m.place(8.35 * np.sin(k * TURN / 8), 0, 8.35 * np.cos(k * TURN / 8), k * TURN / 8)
+        with m.same("bay"):
+            m.box([0, 10.65, 0.35], [3.3, 3.3, 2.2], "ashlar", bevel=0.06, bottom=True)
+            with m.only(0, 1):
+                for x in (-1.0, 0, 1.0): m.face([[x - 0.38, 9.75, 1.47], [x + 0.38, 9.75, 1.47], [x + 0.38, 11.75, 1.47], [x - 0.38, 11.75, 1.47]], "warmglass")
+                for x in (-1.5, -0.5, 0.5, 1.5): m.box([x, 10.75, 1.50], [0.20, 2.2, 0.16], "blackwork", bevel=0.02)
+                for y in (9.70, 11.85): m.box([0, y, 1.50], [3.2, 0.16, 0.18], "blackwork", bottom=True)
+            m.box([0, 12.75, 0.45], [3.7, 0.95, 2.6], "oldcopper", taper=(0.55, 0.30), shift=(0, -0.7), bevel=0.04, bottom=True)
+            with m.only(0, 2):
+                for x in (-1.2, 0, 1.2): m.solid(y_.outwards([[[x + d_, 9.0, 0.2], [x + d_, 9.0, 1.35], [x + d_, 8.75, 1.35], [x + d_, 7.75, 0.2]] for d_ in (-0.2, 0.2)] + [[[x - 0.2, 9.0, 1.35], [x + 0.2, 9.0, 1.35], [x + 0.2, 8.75, 1.35], [x - 0.2, 8.75, 1.35]], [[x - 0.2, 8.75, 1.35], [x + 0.2, 8.75, 1.35], [x + 0.2, 7.75, 0.2], [x - 0.2, 7.75, 0.2]]]), "ashlar", 0.03)
+    for k in range(8):    # hoods of copper on the posts of the second parapet
+        t = (k + 0.5) * TURN / 8
+        m.place(8.45 * np.sin(t), 0, 8.45 * np.cos(t), t)
+        with m.same("hood"): m.box([0, 15.85, 0], [1.6, 1.0, 1.4], "oldcopper", taper=(0.12, 0.12), bevel=0.03, bottom=True)
+    m.place()
+    for s_ in (-1, 1):    # and on the two pylons of the gate
+        with m.same("pylon hood"): m.box([s_ * 3.75, 13.0, 12.15], [1.7, 1.3, 2.05], "oldcopper", taper=(0.10, 0.10), bevel=0.04, bottom=True)
 
 
 def fan(m, x, y, z, radius, blades=6, material="steel"):

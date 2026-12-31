@@ -106,6 +106,14 @@ def steelframe(s):
     return colour, *rest
 
 
+def plateteam(s):
+    """The plates of the dome: each was painted on another day."""
+    colour, *rest = paints.Paint.team(s)
+    turn, up = np.arctan2(s.P[..., 2], s.P[..., 0]) / (np.pi / 4), s.b / max(float(s.high), 0.01) * 4
+    own = lattice(np.stack([np.floor(turn), np.floor(up), turn * 0], -1), 95)
+    return colour * (0.80 + 0.30 * own)[..., None], *rest
+
+
 def hall(s):
     """A hall behind a front of glass: a gallery, lamps in rows, desks with screens, people, and a map of the sea on the wall behind."""
     u, v = s.a, s.b / np.maximum(s.high, 0.01)
@@ -129,7 +137,7 @@ def hall(s):
 
 
 PAD = (-9.2, 9.2, 2.85)
-for _paint in (lead, apron, aqua, homely, beam, pad, stripes, quay, plasma, magma, workshop, steelframe, hall):
+for _paint in (lead, apron, aqua, homely, beam, pad, stripes, quay, plasma, magma, workshop, steelframe, plateteam, hall):
     setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
 paints.PAINTED |= {"lead", "apron", "pad", "quay"}
 paints.SOFT |= {"aqua", "homely", "beam", "pad", "plasma", "magma", "workshop", "hall"}
@@ -412,7 +420,7 @@ def command():
     big(m, [0, roof + 2.75, 0], [(5.45, 0), (5.80, 0.12), (5.80, 0.55), (5.55, 0.72), (5.12, 0.76)], "enamel", 32, None, (1, 2, 4), (1, 4))
     y = roof + 3.45
     bow = [(5.15 * np.cos(t), 4.25 * np.sin(t)) for t in np.linspace(0, np.pi / 2 - 0.20, 9)]
-    big(m, [0, y, 0], bow, "team", 32, None, (0, 2, 4, 6, 8), (0, 3, 6, 8))
+    big(m, [0, y, 0], bow, "plateteam", 32, None, (0, 2, 4, 6, 8), (0, 3, 6, 8))
     with m.only(0, 2):
         ribs(m, 0, y, 0, bow, 8, 0.62, 0.17, start=np.pi / 8, far=(0, 2, 4, 6, 8))
     with m.baked():    # plates of the dome, riveted to one another
@@ -544,7 +552,28 @@ def _lived_in(m, walls, roof):
     y_.steps(m, 4.35, g, g + 0.01, -9.6, 1.3, 1, 0.3, np.pi)
     y_.door(m, [4.35, g, -9.53], [0, 0, -1], 1.0, 2.05, "team")
     y_.cooler(m, [2.65, 3.55, -9.24], [0, 0, -1]), y_.cooler(m, [-3.7, 3.4, -9.24], [0, 0, -1]), y_.fuse_box(m, [-4.55, 1.95, -9.28], [0, 0, -1])
-    y_.ladder(m, (0.15, -9.22), (0, 0, -1), 0.8, 6.2, 0.5)
+    # A lift in a shaft of glass, from the yard to the roof.
+    m.box([0.0, 4.5, -10.05], [2.1, 7.8, 1.75], "aqua")
+    with m.only(0, 2):
+        for x in (-1.05, 1.05):
+            for z in (-10.92, -9.25):
+                with m.same("lift post"): m.box([x, 4.5, z], [0.24, 7.9, 0.24], "steelframe", bevel=0.03)
+        for y_at in (0.75, 3.3, 5.9): m.box([0, y_at, -10.05], [2.3, 0.26, 1.95], "steelframe", bevel=0.03, bottom=True)
+    m.box([0.0, 8.6, -10.05], [2.6, 0.45, 2.2], "team", taper=(0.85, 0.85), bevel=0.05, bottom=True)
+    with m.only(0, 1): m.box([0.0, 1.9, -10.96], [1.1, 2.1, 0.10], "steel", bevel=0.02), m.box([0.0, 8.95, -10.05], [1.0, 0.4, 0.9], "lead", bevel=0.03)
+    # Two white balls that hide aerials.
+    for x, z, r in ((6.0, 5.5, 1.30), (7.0, -5.75, 0.85)):
+        with m.only(0, 2): m.lathe([x, roof, z], [(r * 0.75, 0), (r * 0.62, 0.9)], "steelframe", 14)
+        big(m, [x, roof + 0.75 + r, z], [(r * np.sin(t), -r * np.cos(t)) for t in np.linspace(0.55, np.pi - 0.02, 9)], "cast", 18, None, (0, 2, 4, 6, 8), (0, 3, 5, 8))
+    # Who paints the dome walks around it, and climbs over it.
+    dome = roof + 3.45
+    y_.railing(m, [[5.62 * np.sin(t), dome + 0.05, 5.62 * np.cos(t)] for t in np.linspace(0, 2 * np.pi, 25)], 0.85, "steelframe", 5)
+    arc = [(5.33 * np.cos(t), 4.43 * np.sin(t)) for t in np.linspace(0, np.pi / 2 - 0.25, 12)]
+    with m.only(0, 1), m.thin():
+        for side in (-0.28, 0.28): m.hose([[side, dome + h, r] for r, h in arc], 0.045, "steelframe", 5)
+        for k in range(1, 45):
+            r, h = (np.interp(k / 45 * 11, range(12), [q[j] for q in arc]) for j in (0, 1))
+            m.tube([-0.28, dome + h, r], [0.28, dome + h, r], 0.028, "steelframe", 4)
     y_.seat(m, 3.0, g, -11.9, 0.3, 1.6), y_.pots(m, 5.5, g, -9.85, (0, 0, -1), 2)
     y_.barrels(m, -3.7, g, -12.0, "drum_blue", 0.15, 4), y_.drum(m, -1.3, g, -12.1, 0.62, 0.62, 0.5), y_.drum(m, 0.35, g, -12.0, 0.45, 0.5, 0.0, False)
     y_.pipe_run(m, [[-8.0, g + 0.35, -10.2], [-8.0, g + 0.35, -9.2], [-7.2, g + 0.35, -8.3]], 0.11, "steel"), y_.pipe_run(m, [[-9.45, g + 0.30, -10.6], [-9.05, g + 0.30, -11.0]], 0.11, "steel")
