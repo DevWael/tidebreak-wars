@@ -227,6 +227,8 @@ public sealed partial class World
         }
         if (ability.Holds && ability.Effect != Effect.SetDown && ConsiderLock(i, here, best, loss)) return;
         if (Locked[i] || Tick < _busyUntil[i]) return;
+        // Its target is in reach: only a better place is worth a step now. The goal waits, or it would walk past him without a shot.
+        if (place != here && Order[i] == OrderKind.AttackMove && Aim[i] >= 0 && _reload[i] == 0 && !_gathers && Has(i, Wit.Obeys) && best - Pull(i, Map.CentreX(place), Map.CentreY(place)) <= now + worthIt) place = here;
         if (place == here || best < stay + worthIt + Math.Abs(stay) / 10)
         {
             if (_step[i] >= 0) StopStep(i);

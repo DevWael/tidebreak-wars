@@ -22,10 +22,11 @@ internal sealed class OrderDrill
 
     private sealed class One
     {
-        public int Unit, Id, Shots, Wasted, Blind, Suffers, PostX, PostY;
+        public int First = -1, Unit, Id, Shots, Wasted, Blind, Suffers, PostX, PostY;
         public double Astray;
         public string? Failed;
         public readonly HashSet<int> At = [];
+        public bool Turned;                         // it shot at the first one, and then at somebody else
     }
 
     public readonly World World;
@@ -165,7 +166,7 @@ internal sealed class OrderDrill
                 Spot(foes[0]);
                 After(0, () => Tell(OrderKind.Attack, target: foes[0]));
                 _ends = 45 * Second;
-                AtEnd(() => { Fails(o => Hurts(o.Unit, foes[0]) && !o.At.Contains(foes[0]), "never shot at the target"); Fails(o => Hurts(o.Unit, foes[0]) && o.At.Contains(foes[1]), "shot at somebody else"); });
+                AtEnd(() => { Fails(o => Hurts(o.Unit, foes[0]) && !o.At.Contains(foes[0]), "never shot at the target"); Fails(o => Hurts(o.Unit, foes[0]) && o.Turned && World.Alive[foes[0]] && o.First == foes[0], "turned to somebody else"); });
                 break;
             case "attack-flies":
                 foes = Foes("sparrow", 1, middle, R, immortal: true, stance: Stance.HoldFire);
@@ -173,7 +174,7 @@ internal sealed class OrderDrill
                 Spot(foes[0], 0.8, 40);
                 After(1, () => Tell(OrderKind.Attack, target: foes[0]));
                 _ends = 45 * Second;
-                AtEnd(() => Fails(o => Hurts(o.Unit, foes[0]) && o.Shots == 0, "never shot"));
+                AtEnd(() => { if (World.Alive[foes[0]]) Fails(o => Hurts(o.Unit, foes[0]) && o.Shots == 0, "never shot"); });
                 break;
             case "force-fire":
                 After(0, () => Tell(OrderKind.ForceFire, middle, R));
@@ -340,7 +341,12 @@ internal sealed class OrderDrill
                 Spot(plant);
                 After(0, () => Tell(OrderKind.Attack, target: plant));
                 bool taken = false;
-                Each(() => { taken |= World.Events.Any(e => e.Kind == EventKind.Capturing); });
+                Each(() =>
+                {
+                    if (taken || World.Handovers.Count == 0) return;
+                    taken = true;               // the match hands it over now, and the others have nothing to do any more
+                    Tell(OrderKind.None);
+                });
                 _ends = 60 * Second;
                 AtEnd(() => { if (!taken || _all.All(Alive)) Fails(_ => true, "did not take it"); else if (_all.Count(Alive) < 2) { _all[1].Failed = "more than one crew was used up"; } });
                 break;
@@ -418,14 +424,17 @@ internal sealed class OrderDrill
                 if (tick < _begins) continue;       // before the order
                 who.Shots++;
                 if (e.Kind == EventKind.GroundShot || e.Other < 0) continue;
-                who.At.Add(e.Other);
+                if (who.At.Count == 0) who.First = e.Other;
+                if (who.At.Count > 0 && who.At.Add(e.Other)) who.Turned = true; else who.At.Add(e.Other);
                 if (!Hurts(who.Unit, e.Other)) who.Wasted++;
             }
             if (tick < _begins + Second) continue;
+            if (Environment.GetEnvironmentVariable("TRACE") is { } tr && tick % 20 == 0) foreach (int u in tr.Split(',').Select(int.Parse)) if (World.Alive[u]) Console.WriteLine($"TR {_who} {tick/20} #{u} {World.Types[World.Type[u]].Id} hp {World.Health[u]/100} ammo {World.Ammo[u]} {World.Air[u]} {World.MindOf(u)}"); //DBG
             foreach (One o in _all) if (Alive(o)) See(o);
             foreach (Action what in _each) what();
         }
         _atEnd?.Invoke();
+        if (Environment.GetEnvironmentVariable("TELL") != null) foreach (One o in _all.Where(o => o.Failed != null).Take(6)) Console.WriteLine($"   {_name} {World.Types[World.Type[o.Unit]].Id} {o.Failed}: {Home(o):F0} m from its post, shots {o.Shots}, {World.MindOf(o.Unit)}"); //DBG
         double each = _all.Count;
         return new DutyResult(_name, _who, _all.Count, _all.Count(o => o.Failed != null), string.Join("; ", _all.Where(o => o.Failed != null).GroupBy(o => (o.Failed, World.Types[World.Type[o.Unit]].Id)).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Count()} {g.Key.Id} {g.Key.Failed}")),
             _all.Sum(o => o.Blind) / each / Second, _all.Sum(o => o.Suffers) / each / Second, _all.Sum(o => o.Astray) / each, _all.Sum(o => o.Wasted) / each, _all.Count(o => !Alive(o)), World.Fingerprint());

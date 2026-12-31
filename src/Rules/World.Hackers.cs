@@ -33,7 +33,10 @@ public sealed partial class World
     private bool KeepsBack(int i) => TypeOf(i).Guards > 0 || TypeOf(i).Hacks > 0 || TypeOf(i).Helps;
     /// <summary>It walks by itself. A friend that brushes past and pushes it aside does not count.</summary>
     private bool Walks(int i) => IsMoving(i) && !StopsToFight(i);
-    private bool IsCovered(int hacker) => TypeOf(hacker).Ability.Effect == Effect.Hide && IsActive(hacker);
+    /// <summary>How near somebody has to be to see a hacker who covers his tracks.</summary>
+    public const int CoverSight = 8000;
+    internal bool Covers(int hacker) => Has(hacker, Wit.Obeys);
+    internal bool IsCovered(int hacker) => TypeOf(hacker).Ability.Effect == Effect.Hide && IsActive(hacker);
 
     /// <summary>The work of a hacker: what it was ordered to do, or what is worth most within its reach.</summary>
     private void Hack(int i)

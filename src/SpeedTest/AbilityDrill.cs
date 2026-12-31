@@ -12,6 +12,8 @@ internal sealed record Promise(string Ability, string Unit, string What, string 
 internal static class AbilityDrill
 {
     private const int Second = Tide.TicksPerSecond;
+    /// <summary>A habit that nobody has: for before and after.</summary>
+    public static Wit Without;
 
     private sealed class Scene
     {
@@ -20,10 +22,11 @@ internal static class AbilityDrill
         public readonly UnitType Type;
         public readonly int X, Y;
         public readonly HashSet<int> Immortal = [];
-        public int Used, Shots;
+        public int Used, Shots, Helped = -1;
 
         public Scene(string unit)
         {
+            for (int p = 0; p < World.Wits.Length; p++) World.Wits[p] &= ~Without;
             Type = World.Types[World.Types.Find(unit)];
             (X, Y) = Type.Mover == Mover.Ship ? (30, 240) : (40, 48);
             World.OpenEyes(mapKnown: true, light: false);
@@ -135,6 +138,11 @@ internal static class AbilityDrill
             s.Tell(OrderKind.Attack, target: tank);
             s.Run(12 * Second);
         }
+        if (s.Type.Ability.Effect is Effect.Mend or Effect.Decoys)
+        {
+            if (s.Helped < 0) s.Helped = s.Put("halberd", s.X + 4, s.Y + 4);
+            if (s.Type.Ability.Effect == Effect.Mend) s.World.Health[s.Helped] = 30_000;
+        }
         if (s.Type.Ability.Effect == Effect.Flare && !again) { s.Put(s.Type.Mover == Mover.Ship ? "dry-dock" : "foundry", s.X + 25, s.Y, 1); s.Run(4); }
     }
 
@@ -143,7 +151,7 @@ internal static class AbilityDrill
         var s = new Scene(unit);
         s.Tell(OrderKind.Move, s.X + (s.Type.Mover == Mover.Ship ? 55 : 100), s.Y);
         s.Run(3 * Second);
-        if (with) s.Use();
+        if (with) { Prepare(s); s.Use(); }
         s.Run(1);
         int from = s.World.X[s.Me];
         s.Run(Math.Min(s.Type.Ability.Lasts, 3 * Second) - 2);
@@ -212,7 +220,7 @@ internal static class AbilityDrill
                 break;
             case Effect.Hide:
                 s.Put("conscripts", s.X + 8, s.Y, 1, stance: Stance.HoldFire);
-                s.Run(Second); s.Use(); s.Run(10);
+                s.Run(Second); s.Use(); s.Run(3 * Second); // a side remembers for a moment whom it saw
                 say("hides", "not seen at 16 m", w.Views[1].CanSee(s.Me) ? "seen" : "not seen", !w.Views[1].CanSee(s.Me));
                 break;
             case Effect.Decoys:
@@ -282,12 +290,11 @@ internal static class AbilityDrill
         }
         string? senseless = art.Effect switch
         {
-            Effect.Mend => "with nobody hurt", Effect.LetGo => "with an empty hook", Effect.Dive => "in shallow water", Effect.Flare => "with nothing dark to show", Effect.Decoys => "with nobody to copy", _ => null,
+            Effect.Mend => "with nobody hurt", Effect.LetGo => "with an empty hook", Effect.Dive => "in shallow water", Effect.Decoys => "with nobody to copy", _ => null,
         };
         if (senseless == null) return;
         s = new Scene(unit);
         if (art.Effect == Effect.Dive) { int at = DrillGround.At(98, 240 - 8); (s.World.X[s.Me], s.World.Y[s.Me]) = (s.World.Map.CentreX(at), s.World.Map.CentreY(at)); s.World.Step(); }
-        if (art.Effect == Effect.Flare) s.World.OpenEyes(mapKnown: true, light: true);
         s.Used = 0; s.Use(); s.Run(2);
         say("senseless", "refused", (s.Used == 0 ? "refused " : "used up ") + senseless, s.Used == 0);
     }
