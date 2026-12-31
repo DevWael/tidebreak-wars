@@ -19,7 +19,7 @@ public sealed partial class Builder
 
     /// <summary>
     /// How much the one who chooses for a team likes to fight an enemy just now, in points. Without it the nearest one is always the best, and he has the whole team against him from the
-    /// beginning to the end. It changes with every second tide. Whoever is falling counts for more than this.
+    /// beginning to the end. It changes with every tide. Whoever is falling counts for more than this.
     /// </summary>
     private int Mood(int enemy)
     {
@@ -27,7 +27,7 @@ public sealed partial class Builder
         int allies = 0, enemies = 0;
         for (int p = 0; p < _match.Players.Length; p++) if (IsAlly(p)) { if (p < _player || IsPerson(p)) return 0; allies++; } else if (_match.Setup.Players[p].Side == _match.Setup.Players[enemy].Side && !_match.Players[p].Out) enemies++;
         if (allies == 0 || enemies < 2) return 0;
-        ulong dice = (_match.Setup.Seed * 0x9E3779B97F4A7C15UL + (ulong)(enemy * 31 + _player * 7 + Map.Clock.TidesBefore(_world.Tick) / 2 * 1009)) * 0xD6E8FEB86659FD93UL;
+        ulong dice = (_match.Setup.Seed * 0x9E3779B97F4A7C15UL + (ulong)(enemy * 31 + _player * 7 + Map.Clock.TidesBefore(_world.Tick) * 1009)) * 0xD6E8FEB86659FD93UL;
         dice = (dice ^ dice >> 32) * 0xD6E8FEB86659FD93UL;
         return (int)((dice >> 40) % Moods);
     }
