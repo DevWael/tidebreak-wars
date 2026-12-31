@@ -27,6 +27,7 @@ public sealed partial class Sailing : Node3D
         paint.Tell("sea_foam", GD.Load<Texture2D>("res://assets/terrain/sea_foam.webp"));
         _waves = new Throng(Throng.Empty(new PlaneMesh { Size = Vector2.One, SubdivideDepth = 7 }));
         AddChild(new MultiMeshInstance3D { Multimesh = _waves.Draw, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        MakeLines(land);
     }
 
     /// <summary>For the self-test: how many ships draw a wave now.</summary>
@@ -71,9 +72,10 @@ public sealed partial class Sailing : Node3D
         _makersBefore.AddRange(_makers);
         _makers.Clear();
         _waves.Begin();
+        _lines.Begin();
         (_delta, _clock) = (delta, _clock + delta);
     }
-    public void End() => _waves.End();
+    public void End() { _waves.End(); _lines.End(); }
 
     /// <summary>Read from the model itself, so a new hull has its wave at once.</summary>
     public Hull HullOf(UnitType type)
