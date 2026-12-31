@@ -78,6 +78,7 @@ void fragment() {
 		// Earth that was burnt black and thrown outwards in rays, brown and singed further out. Between the rays the grass still stands.
 		float round_ = atan(at.y, at.x) / TAU;
 		float rays = 0.60 * textureLod(paper_map, vec2(round_ * 2.0 + mark.w, far * 0.07), 0.0).r + 0.40 * textureLod(paper_map, vec2(round_ * 7.0 - mark.w, far * 0.16), 0.0).g;
+		rays = mix(0.5 + 0.6 * (lumps.x - 0.5) + 0.3 * (fine.x - 0.5), rays, smoothstep(0.2, 0.7, mark.z)); // what only fell and burnt leaves no star
 		float reach = far + 1.5 * (0.5 - rays) * smoothstep(0.15, 0.8, far) + 0.30 * (0.5 - lumps.x);
 		float burnt = smoothstep(0.74, 0.36, reach), singed = smoothstep(0.98, 0.50, reach);
 		colour = mix(vec3(0.120, 0.086, 0.050), vec3(0.019, 0.016, 0.014), burnt) * (0.55 + 0.9 * fine.x);
