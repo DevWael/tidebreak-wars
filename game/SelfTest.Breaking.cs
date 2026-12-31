@@ -99,6 +99,17 @@ public partial class SelfTest
             worst = Math.Max(worst, battle.BreakingCost);
         }
         GD.Print($"     240 tanks lost at once: {all} of them in pieces, at most {worst:F1} ms of a picture for that");
+
+        // Twelve buildings are badly hit in one moment, and then lost in one.
+        string[] built = ["foundry", "war-hangar", "drill-hall", "bastion"];
+        int[] town = [.. Enumerable.Range(0, 12).Select(n => world.Add(world.Types.Find(built[n % built.Length]), 0, home + (52 + n / 4 * 14) * Map.Width + n % 4 * 16 - 30))];
+        await Until(() => battle.Now.Count > town[^1] && built.All(k => battle.ReadyToBreak(world.Types[world.Types.Find(k)])), 600);
+        double hit = 0, fell = 0;
+        foreach (int one in town) world.Health[one] = world.TypeOf(one).Health * 20;
+        for (int n = 0; n < 60; n++) { await Frames(1); hit = Math.Max(hit, battle.BreakingCost); }
+        foreach (int one in town) battle.Wreck(one);
+        for (int n = 0; n < 200; n++) { await Frames(1); fell = Math.Max(fell, battle.BreakingCost); }
+        GD.Print($"     12 buildings hit at once: at most {hit:F1} ms of a picture; lost at once: at most {fell:F1} ms");
         Check("there is a limit for what lies in pieces", all is > 10 and <= Breakage.Slots && battle.GetChildren().Count == before, $"{all}");
         Check("many losses at once hold up no picture", worst < 60, $"{worst:F1} ms");
     }
