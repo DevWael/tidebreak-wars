@@ -142,6 +142,8 @@ Everything new against 0.22, in matches that chose nothing:
 
 ## Large coasts with two players (0.24)
 
+> **To be counted again.** On maps with more than two starts the match tool put two players on opposite places, 1,250 to 1,600 m apart. The game puts them on neighbouring ones, 480 to 610 m apart. The numbers of this section are for the long way.
+
 **Matches that did not end.** Hard against Hard often stood undecided after an hour, although one side had twice the army of the other or more. He knew where to go, and the sea did not stop him. He believed that the beaten one was still three times as strong as what he had seen of him, left half of his army at home, and sent every few new units after the others: up to 525 attacks in one match, each of them too small. The rules for gathering (`src/Rules/Builder.Press.cs`) were there already, but only for more than two players or unlimited money. Hard now has them against a single enemy too, from the first attack on. Only the walking island is left out: with it Hard beat the island in its first low water.
 
 **What a player notices:** the army stops on dry ground 200 to 350 m before your base until enough are there, and then all come together. What is left of an attack goes back there and comes with the next one. *Look for the place where it gathers, and strike there before it is full.*
@@ -201,6 +203,27 @@ Players told it three times: tanks that wait at the shore for low water stand in
 - **It goes well with arriving together** ([arrive-together.md](arrive-together.md)): the same 149 places with the first ones slowing down on the last 400 m and without. With known guns waiting in shelter brings 3,031 instead of 2,589 to the goal, and 3,051 instead of 2,603 without slowing down. From one tank of ten to nine of ten at the goal it is 44 s and not 50 s.
 - **It does not win matches:** Hard with it against Hard without it, 200 new matches each: Wadden Sea 49.0 % ± 1.6, Storm Coast 48.3 % ± 1.8, and both sides lose as much as each other (49.8 to 50.3 %). In a whole match few tanks wait at a shore before guns. It is there for the player who sees his tanks stand in the fire.
 
+## Against a team (0.28)
+
+An enemy whom an ally already fights counted 450 points more, for every level. So the two of a team held each other at the same player, the one who lives nearer: two people who played together saw it in both of their matches. Now (`Shares`, `Builder.Shares.cs`):
+
+- **Easy and Medium** take an enemy each, until one of them is falling.
+- **From Hard on** they still strike together, but only the first of them chooses, and with every tide he may like another one better.
+- **A person as an ally** is helped as before, and missions are as they were.
+
+Two against two, the usual match, 40 matches each, everybody with the same thoughts, until somebody is out:
+
+| | Same enemy | Only one of two friends attacked | The nearer friend gets |
+| --- | --- | --- | --- |
+| Easy, Storm Coast | 100 → 10 % of the time | 40 → 0 matches | 100 → 55 % |
+| Medium, Storm Coast | 100 → 24 % | 38 → 0 | not counted |
+| Medium, Great Delta | 100 → 29 % | 39 → 0 | not counted |
+| Hard, Storm Coast | 100 → 99 % | 40 → 9 | 99 → 77 % |
+| Hard, Great Delta | 100 → 99 % | 39 → 13 | 99 → 78 % |
+
+- **It does not end a decided match sooner:** on Medium 8.4 minutes without and 8.7 with it, 120 matches each.
+- **The unions stay even:** NATO won 59 of 111 without and 65 of 114 with it, Medium, four large coasts.
+
 ## Tried, and out again
 
 120 matches or more for each number, on Wadden Sea and Nile Delta, Admiral, if nothing else is said.
@@ -224,6 +247,42 @@ Players told it three times: tanks that wait at the shore for low water stand in
 
 - **A lesson:** Guards won 60 % with one number, and 49 % and 51 % with the numbers on both sides of it. That was luck with the same 60 pairs of matches. So only new matches count.
 
+## On trial: placing faster with money that has an end
+
+> **To be counted again.** On maps with more than two starts the match tool put two players on opposite places, 1,250 to 1,600 m apart. The game puts them on neighbouring ones, 480 to 610 m apart. The numbers of this section are for the long way.
+
+Nothing of this is in the game. Only the match tool gives these thoughts to anybody (`Places` 512, `GathersToo` 1024, `Breaks` 2048, added to 255).
+
+A computer places one finished building at a time, and one that finds no ground blocks all behind it for up to three minutes, a power plant too. Placing all at once repairs that, but more matches stay open. The usual match, Admiral on both sides, both with the same thoughts, 40 matches each from seed 60001, open after 60 minutes:
+
+| Thoughts of both sides | Storm Coast | Great Delta |
+| --- | --- | --- |
+| as in the game (255) | 1 open, 33.5 min | 4 open, 38.4 min |
+| places faster (767) | 10 open, 44.3 min | 9 open, 41.8 min |
+| goes with as many as it takes to break the base (2303) | 3 open, 38.2 min | 2 open, 37.5 min |
+| both (2815) | 10 open, 42.6 min | 7 open, 40.5 min |
+
+- **What changes:** at minute 40 the weaker side has 68,000 instead of 58,000 in its army on Storm Coast and 69,000 instead of 52,000 on Great Delta, and 14 instead of 10 to 11 buildings that earn. The stronger side has hardly more army.
+- **What was not the reason, or not the main one:** a leader sends 30 to 50 of strength against a base of 60 to 80. To send a quarter more than it has seen there helps little or nothing: the differences are within what chance does with 40 matches.
+- **Strength was not counted** with the usual match: first the matches have to end. Gathering besides (1791 against 767) won 43.0 % ± 3.5 of 100 on Storm Coast, and as many matches stayed open.
+
+## On trial: early visits to somebody greedy
+
+> **To be counted again.** On maps with more than two starts the match tool put two players on opposite places, 1,250 to 1,600 m apart. The game puts them on neighbouring ones, 480 to 610 m apart. The numbers of this section are for the long way.
+
+Not in the game either (`Punishes` 4096, `Builder.Greed.cs`). Until minute 12 a few quick ones (strength 4 to 14) go for an extractor of an enemy who has at least three of them and few troops, as far as the computer has seen. They go home before the water, or when they meet more than they can beat. A turret counts three times.
+
+China was thought to win by greed. The usual match, Hard, both sides with the same thoughts, 50 of her matches on each coast from seed 140000, won of those that ended:
+
+| Thoughts of both sides | Storm Coast | Great Delta | Salt Coast | Northern Fjords | Together | Open |
+| --- | --- | --- | --- | --- | --- | --- |
+| as in the game (255) | 32 of 43 | 26 of 43 | 24 of 48 | 27 of 45 | 61 % of 179 | 21 of 200 |
+| with visits (4351) | 24 of 39 | 31 of 41 | 18 of 47 | 26 of 43 | 58 % of 170 | 30 of 200 |
+
+- **No real difference in who wins.** At minute 16 China has 4,400 ± 1,100 less in her army and her enemy 2,900 ± 1,100 more, and that does not decide the match.
+- **She is not greedier than others:** 8.4 extractors against 8.6 at minute 8. Her army is about 15 % smaller until minute 10 and larger from minute 16.
+- **To measure it at all** there is an enemy who builds nothing that shoots before minute 8 (`Greeds` 8192, with turrets as usual 16384 more).
+
 ## To measure again
 
 ```
@@ -231,6 +290,7 @@ dotnet run -c Release --project src/SpeedTest -- clever shore matches=40 map="St
 dotnet run -c Release --project src/SpeedTest -- clever watch matches=10 story map="Storm Coast"          what they lose, why, and to whom
 dotnet run -c Release --project src/SpeedTest -- clever duel with=-1 without=0 matches=100 from=5001 map="Nile Delta"    with all thoughts against none
 dotnet run -c Release --project src/SpeedTest -- clever finish with=-1 matches=24 from=8101 level=Hard map="Great Delta"          how many end, and what the leader does
+dotnet run -c Release --project src/SpeedTest -- clever stands with=255 matches=40 from=60001 map="Storm Coast"          why they do not end: what the weaker and the stronger side have, build and lose every five minutes
 ```
 
 With `story` it also tells when and where a trick is played, for `tools/look.sh`: `countries=egypt,usa from=3` is the same match as `--teams=1v1 --countries=egypt,usa` there.
