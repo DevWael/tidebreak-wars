@@ -49,7 +49,7 @@ public partial class Weigh(Main main, string parts) : Node
         if (part == "town") at = Build(40);
         else if (late) at = Busiest();
         else if (part == "village") at = Village();
-        else if (part != "base") at = Armies(part is "war" ? 400 : 150, part == "giant");
+        else if (!part.StartsWith("base")) at = Armies(part is "war" ? 400 : 150, part == "giant");
         float zoom = Option("zoom", "205").ToFloat();
         _battle.LookFrom(at, zoom, 0);
         if (dark) _battle.ForceNight(true);

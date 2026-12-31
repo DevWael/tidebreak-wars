@@ -90,6 +90,7 @@ def read(path, said, names):
             what = kind(name, where, colours)
             uber, number = name.endswith(' !'), int(name.split()[0])
             name, throws = names[number - 1] if number else (f'the engine, {re.sub(r"  *[(].*", "", where)}', False)
+            throws = throws and uber # units wear one paint with it and one without
             if uber and not throws: name += ' (not yet its own program)'
             # Pictures that are made before the picture have a size of their own: of shadows, of lamps.
             of = AT if what == 'shade' or what == 'after' and turn(where) < opaque else points
