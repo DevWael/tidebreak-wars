@@ -18,10 +18,6 @@ The Falconer sends a mechanical falcon at targets up to 74 m away and gets it ba
 
 Shoot soldiers and light vehicles with her from behind your own line. The bird needs five seconds between strikes. That isn't enough to stop a tank or a charging squad, and with 280 health she won't survive either.
 
-<br clear="right">
-
-![Falconer up close](images/near-falconer.webp)
-
 ## Taking drones
 
 If an enemy drone comes within 62 m, she calls it over in three seconds. It's yours for as long as she lives and it stays close, but she can only hold one at a time. A [Shrike](Shrike) costs NATO 650, so that's a nice thing to get for nothing. Being hit interrupts her, and the enemy can see where she is the whole time.
@@ -29,6 +25,10 @@ If an enemy drone comes within 62 m, she calls it over in three seconds. It's yo
 It doesn't work on the drones a Drone Truck fires, nor on a [Hush](Hush).
 
 Mix two or three Falconers in with your [Conscripts](Conscripts). A house is a good spot for them, since soldiers inside see and shoot further and take much less damage.
+
+<br clear="right">
+
+![Falconer up close](images/near-falconer.webp)
 
 ![Falconer in battle](images/battle-falconer.webp)
 

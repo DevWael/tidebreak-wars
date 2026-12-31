@@ -17,23 +17,23 @@ For 400 you can switch off a turret for 15 seconds without a shot. The Codebreak
 
 Afterwards it has new passwords for 25 seconds and nobody can break in again. Have the army in position before you start.
 
-<br clear="right">
-
-![Codebreaker up close](images/near-codebreaker.webp)
-
 ## What to pick
 
 With tanks ready to go in, take the turret that hurts them most. A power plant can be even better in a base that is short of power, since every defence that needs it may stop together.
 
 An extractor pays you for as long as you hold it. At a vent with no guards he can go back in every time the passwords run out. He chooses a target by himself if you give him no orders, starting with big weapons, whose countdown stops as well.
 
-![Codebreaker in battle](images/battle-codebreaker.webp)
+<br clear="right">
+
+![Codebreaker up close](images/near-codebreaker.webp)
 
 ## Keeping him alive
 
 He has to stand still, any hit breaks the connection, and while it's up the enemy can see where he is. Cover Tracks hides that for ten seconds from everybody who isn't close to him. Put a few [Conscripts](Conscripts) between him and the base.
 
 If it won't let him in, look for a jammer. A [Hush](Hush) or an enemy [Static](Static) near the building keeps him out completely.
+
+![Codebreaker in battle](images/battle-codebreaker.webp)
 
 ## Numbers
 

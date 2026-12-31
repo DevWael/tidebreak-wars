@@ -17,19 +17,19 @@ Over water the Storm Glider does half as much damage again, which makes it a goo
 
 It hangs 13 metres up on a small cloud. That's just too high for rifles, autocannons and the quick gun of a [Coxswain](Coxswain), so a fleet of small boats can do nothing about it. A [Lamplighter](Lamplighter) can, and from almost twice as far away as the 46 m the lightning reaches.
 
-<br clear="right">
-
-![Storm Glider up close](images/near-storm-glider.webp)
-
 ## Getting there
 
 At 7.5 m/s it's barely quicker than a tank and it has only 640 health. Full Steam doubles the speed for six seconds, enough to close in on a ship or to leave when fighters turn up, and then you wait more than half a minute for the next time. Send it out over open water, where nobody has turrets.
 
-![Storm Glider in battle](images/battle-storm-glider.webp)
+<br clear="right">
+
+![Storm Glider up close](images/near-storm-glider.webp)
 
 ## Over land
 
 It still works there, against tanks bunched up at a ford for example, because most tanks can't shoot upwards. At a base with two [Skyguards](Skyguard-Battery) several of these won't achieve much. For an attack on a base a [Boar](Boar) is the safer choice, because it has more than twice the health.
+
+![Storm Glider in battle](images/battle-storm-glider.webp)
 
 ## Numbers
 

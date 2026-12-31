@@ -16,23 +16,23 @@ This is a [Harbour Command](Harbour-Command) on tracks. It costs the same 3,500,
 
 Most players will want one for a second gold field, or to put turrets beside a cluster of vents. Don't wait too long. If the good spots nearby already have enemy turrets, you've paid a lot for a slow truck.
 
-<br clear="right">
-
-![Base Carrier up close](images/near-base-carrier.webp)
-
 ## Getting it there
 
 It moves at 4.6 m/s, has no weapon, and no transport can lift it. Send tanks ahead to clear the way and look at the clock before crossing low ground, since it drowns like any other vehicle. The start of low water leaves you time for a wrong turn.
 
 The damage it takes on the road stays with it. A Carrier that arrives with half its health unfolds into a base with half its health.
 
-![Base Carrier in battle](images/battle-base-carrier.webp)
+<br clear="right">
+
+![Base Carrier up close](images/near-base-carrier.webp)
 
 ## Folding up again
 
 You can pack it up at any time unless the sea is about to arrive. Everything you've built around it stays where it is.
 
 A Base Carrier also keeps you in the match when all your other buildings are gone, so sending one to a quiet corner is a decent plan when things look bad.
+
+![Base Carrier in battle](images/battle-base-carrier.webp)
 
 ## Numbers
 

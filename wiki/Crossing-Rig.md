@@ -14,17 +14,15 @@
 
 Tanks within 17 m of a parked Crossing Rig don't drown. Its floats hold them up when the sea comes in, and they can go on shooting from there.
 
-<br clear="right">
-
-![Crossing Rig up close](images/near-crossing-rig.webp)
-
 ## Staying out over high water
 
 Drive the Rig with your attack and stop it in the middle of the tanks while the ground is still dry. Once the water is up, no tank can get onto the floats any more. Then leave it alone, because the floats come in as soon as you order it somewhere else.
 
 When the water goes out again your army is already on the enemy's doorstep. In the meantime nobody there can move, so bring anti-air and stay out of range of artillery. NATO's ships will come for you too if they aren't kept busy.
 
-![Crossing Rig in battle](images/battle-crossing-rig.webp)
+<br clear="right">
+
+![Crossing Rig up close](images/near-crossing-rig.webp)
 
 ## The other jobs
 
@@ -33,6 +31,8 @@ It repairs vehicles, ships and buildings for nothing, 40 health a second, and lo
 It can capture buildings like a crew of [Sappers](Sappers). Like them it stays inside, so you'd be paying 750 for something a 450 squad does. Do it when the building is worth it and nobody else is close.
 
 It has no weapon and 800 health. Build two if the attack depends on it.
+
+![Crossing Rig in battle](images/battle-crossing-rig.webp)
 
 ## Numbers
 

@@ -15,17 +15,15 @@
 
 NATO's giant is a lighthouse sixty metres tall that walks. It takes a [Deep Cradle](Deep-Cradle) for 2,000 and then 7,000 for the Longlight itself, you only ever get one, and everybody on the map hears you start. It doesn't win the match by itself: in test matches between computers on Wadden Sea, the owner of a Longlight won a bit more than half the time.
 
-<br clear="right">
-
-![Longlight up close](images/near-longlight.webp)
-
 ## The shield
 
 It wakes with a full shield, which soaks up 3,200 damage before its 9,500 health is touched. In deep water the shield refills once nobody has hit it for five seconds. On dry ground it fades away completely within 30 seconds, whether anyone shoots or not.
 
 That decides where you build the cradle and how you fight. Put the cradle close to deep water. Walk through the sea, shell what you can reach from there, and step back into it when the shield is gone. At high water the low ground counts as sea too.
 
-![Longlight in battle](images/battle-longlight.webp)
+<br clear="right">
+
+![Longlight up close](images/near-longlight.webp)
 
 ## Fighting with it
 
@@ -34,6 +32,8 @@ The ray burns everything along a line of 105 m, so it does best against tanks or
 Crowds are harder. A ray every three seconds can't deal with twenty squads of soldiers, so keep [Riflemen](Riflemen) on the shore and a few [Striders](Strider) around its feet, since those can follow it into the water. Its steps don't hurt your own units.
 
 Great Light is for when the crowd gets there anyway. For eight seconds nothing within 110 m can aim at you except another giant. That includes turrets, and you see every armed enemy in the circle. Use the time to kill the ones that matter or to walk away.
+
+![Longlight in battle](images/battle-longlight.webp)
 
 ## What falls off
 

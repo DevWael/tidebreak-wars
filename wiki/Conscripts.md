@@ -17,10 +17,6 @@ A squad of Conscripts is four soldiers with old rifles, and at 150 it's the chea
 
 Squad against squad they lose to [Riflemen](Riflemen), who cost 200. For the same money they come out about even, and you have more bodies to spread around. That matters most in the first minutes, when each squad can walk to a different vent or oil rig.
 
-<br clear="right">
-
-![Conscripts up close](images/near-conscripts.webp)
-
 ## What to do with them
 
 Put a few squads in front of your [Bulwarks](Bulwark). They shoot the rocket soldiers the tanks can't deal with, and rockets fired at a squad for 150 aren't being fired at a tank.
@@ -29,11 +25,15 @@ A squad in a house takes a quarter of the damage and shoots a fifth further, whi
 
 Rifles also reach drones, so a squad beside your artillery will bring down a [Gull Drone](Gull-Drone) that has come to look.
 
-![Conscripts in battle](images/battle-conscripts.webp)
+<br clear="right">
+
+![Conscripts up close](images/near-conscripts.webp)
 
 ## When to stop
 
 Later on, tanks drive over them and artillery catches whole groups. A few squads per army are plenty by then, and the rest of the money is better spent on [Grenadiers](Grenadiers) or armour. If you play China, a [Thunder Drummer](Thunder-Drummer) makes a large crowd of them walk and shoot a quarter faster.
+
+![Conscripts in battle](images/battle-conscripts.webp)
 
 ## Numbers
 

@@ -18,21 +18,21 @@ Build Mirror Tanks when the enemy is NATO. They send 75% of every beam, energy b
 
 A Halberd shooting at one does more harm to itself than to the mirror. It makes no difference how far away it is, so Lock Down doesn't help it either.
 
-<br clear="right">
-
-![Mirror Tank up close](images/near-mirror-tank.webp)
-
 ## What still gets through
 
 Shells, rockets, missiles and bombs all work normally. Germany's [Panther](Panther) fires a plain cannon and beats a Mirror Tank comfortably, and [Missile Teams](Missile-Team) are cheap. Bring [Conscripts](Conscripts) for those. Artillery is the other thing to look out for.
 
 Against another Soviet country you'll mostly meet guns and rockets, and then a [Bulwark](Bulwark) is better value: 1,250 for 1,850 health, where this one costs 1,180 and has 1,250. The main exceptions are the [Storm Coil](Storm-Coil) and the [Coil Crawler](Coil-Crawler).
 
-![Mirror Tank in battle](images/battle-mirror-tank.webp)
+<br clear="right">
+
+![Mirror Tank up close](images/near-mirror-tank.webp)
 
 ## Using it
 
 Lead with it and let the lasers open fire. Its own gun is weaker than a Bulwark's, so much of the damage it does is reflected. In matches between computers it earned back its price almost exactly.
+
+![Mirror Tank in battle](images/battle-mirror-tank.webp)
 
 ## Numbers
 

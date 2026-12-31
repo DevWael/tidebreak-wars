@@ -15,10 +15,6 @@
 
 This pickup carries guided missiles on its roof. It costs 640, needs no radar and takes nine seconds to build.
 
-<br clear="right">
-
-![Steppe Raider up close](images/near-steppe-raider.webp)
-
 ## Keeping your distance
 
 Its missiles reach 58 m and lose no accuracy while it drives. A [Bulwark](Bulwark) reaches 52 m and can't catch it, so four Raiders that keep moving can take a lone tank apart and lose nothing. Send them past the target with move orders instead of attack orders, or they'll stop to shoot.
@@ -27,13 +23,17 @@ It does less well once there are rifles about. 385 health doesn't last against [
 
 Surge Boost makes it 60% faster for four seconds. The crew uses it on its own unless you tell it not to, so check that it's ready before you go in deep.
 
-![Steppe Raider in battle](images/battle-steppe-raider.webp)
+<br clear="right">
+
+![Steppe Raider up close](images/near-steppe-raider.webp)
 
 ## Between raids
 
 After ten seconds without a hit it starts to repair itself, and it is good as new in about a minute and a half. You don't need to drive home, only out of sight. Rotating two groups of four works well: one bothers the vents while the other recovers behind a hill.
 
 Later in the match they're still useful for hunting [Thunderheads](Thunderhead), which can't hit anything closer than 38 m.
+
+![Steppe Raider in battle](images/battle-steppe-raider.webp)
 
 ## Numbers
 

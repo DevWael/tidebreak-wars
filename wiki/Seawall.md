@@ -16,17 +16,15 @@
 
 A fleet with a Seawall in the middle can sail up to a defended shore. The ship carries a dome that reaches 30 m to each side and swallows shells, rockets, missiles and bombs fired from outside, until it has taken 2200 damage. Everything of yours beneath it is covered, on land too.
 
-<br clear="right">
-
-![Seawall up close](images/near-seawall.webp)
-
 ## What gets through
 
 Torpedoes, lightning, flames, beams and the fire of light guns such as the [Mule](Mule)'s do. So does anything fired from inside the dome, which is why small boats like [Splinters](Splinter) are best used to rush in under it. Have a [Coxswain](Coxswain) or two ready for them, and a [Moray](Moray) if there are [Pikes](Pike) about.
 
 When the dome breaks it's gone for about 50 seconds, and it has to fill completely before it comes back. Turn the fleet round for that time. Going on without it is how you lose the ship, because at 6.4 m/s it can't get away from anything.
 
-![Seawall in battle](images/battle-seawall.webp)
+<br clear="right">
+
+![Seawall up close](images/near-seawall.webp)
 
 ## Good places for it
 
@@ -37,6 +35,8 @@ When the dome breaks it's gone for about 50 seconds, and it has to fill complete
 If the tide leaves it stranded, the dome stops working, so take it back to deep water in time.
 
 Its own guns are fine against soldiers and drones, and do little to tanks.
+
+![Seawall in battle](images/battle-seawall.webp)
 
 ## Numbers
 

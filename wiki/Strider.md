@@ -18,10 +18,6 @@ On its four long legs the Strider walks through the sea at any tide and climbs c
 
 Climbing is slow. It can't shoot on the way up and everybody can shoot at it, so do it where nobody is watching.
 
-<br clear="right">
-
-![Strider up close](images/near-strider.webp)
-
 ## What to shoot at
 
 Go for soldiers first. The two autocannons do twice as much damage to people as to tanks. They're good against light vehicles too, and a Strider wins against a [Mule](Mule). Drones and low helicopters are within reach of the guns as well, a [Hammerhead](Hammerhead) or a [Boar](Boar) for instance, but not the transports, which fly higher.
@@ -29,6 +25,10 @@ Go for soldiers first. The two autocannons do twice as much damage to people as 
 [Missile Teams](Missile-Team) shoot ten metres further than it does. Walk straight at them if there are only one or two, because a team lasts about three seconds once you're in range. Leave a [Halberd](Halberd) or a [Bulwark](Bulwark) alone. The Strider counts as a light vehicle and tank guns go through it fast.
 
 A cliff above a vent is a good place for one. Enemy tanks have to drive all the way round to get at it.
+
+<br clear="right">
+
+![Strider up close](images/near-strider.webp)
 
 ![Strider in battle](images/battle-strider.webp)
 

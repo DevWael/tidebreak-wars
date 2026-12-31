@@ -17,10 +17,6 @@ North Korea builds these in place of the [Mule](Mule), for the same price. The b
 
 You need nothing but a [Foundry](Foundry) or a [Dry Dock](Dry-Dock), so the first raid can leave in the opening minutes.
 
-<br clear="right">
-
-![Sea Tigers up close](images/near-sea-tigers.webp)
-
 ## A raid
 
 Four or five are enough for an extractor or a lone power plant. Go round by the water, come ashore behind the target and leave as soon as tanks or [Skiff Lancers](Skiff-Lancer) turn up. Surge Boost gives four seconds of extra speed for that. The crew's explosive charges are better against buildings than against anything armoured.
@@ -28,6 +24,10 @@ Four or five are enough for an extractor or a lone power plant. Go round by the 
 With 430 health against the Mule's 700, they lose a straight fight. They can't shoot at aircraft at all, and a [Hammerhead](Hammerhead) overhead will finish a whole group.
 
 A [Gull Drone](Gull-Drone) on a sweep finds them from further away. If the enemy uses those, attack two places at once.
+
+<br clear="right">
+
+![Sea Tigers up close](images/near-sea-tigers.webp)
 
 ![Sea Tigers in battle](images/battle-sea-tigers.webp)
 

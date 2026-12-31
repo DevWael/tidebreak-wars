@@ -16,21 +16,21 @@ With a Crawling Bastion you can start a second base anywhere on land you can dri
 
 Send it to high ground with a vent or gold nearby and use its button to unfold. That takes ten seconds. From then on you can build within 120 m of it just as you do at home, and an [Oil Works](Oil-Works) there earns the full amount again, because only refineries in the same base cut into each other. If you change your mind you can fold it up and drive on. Whatever you've built stays where it is.
 
-<br clear="right">
-
-![Crawling Bastion up close](images/near-crawling-bastion.webp)
-
 ## The drive
 
 It has no weapon and only does 4 m/s, so don't let it travel without a few [Bulwarks](Bulwark). NATO's [Base Carrier](Base-Carrier) is a little faster and noticeably weaker. Neither can swim, and an [Oxcart](Oxcart) won't take them, so check that the crossing stays dry for as long as you need.
 
 Have the money for a [Pillbox](Pillbox) ready when it unfolds.
 
-![Crawling Bastion in battle](images/battle-crawling-bastion.webp)
+<br clear="right">
+
+![Crawling Bastion up close](images/near-crawling-bastion.webp)
 
 ## As a reserve
 
 You aren't out of the match while you own one of these. If your main building is about to fall, a Crawling Bastion parked somewhere quiet lets you start again.
+
+![Crawling Bastion in battle](images/battle-crawling-bastion.webp)
 
 ## Numbers
 

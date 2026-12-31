@@ -17,21 +17,21 @@ Tanks are expensive and Grenadiers cost 300. Four squads need roughly ten second
 
 That assumes the rockets hit. A rocket flies straight to where it was aimed and can't follow, so a tank that keeps driving is often gone when it lands. NATO's [Missile Team](Missile-Team) has guided missiles and ten metres more range. On the other hand, jammers like the [Hush](Hush) have no effect on a Grenadier's rocket.
 
-<br clear="right">
-
-![Grenadiers up close](images/near-grenadiers.webp)
-
 ## Where they shoot from
 
 On open ground a Halberd fires first, as it reaches slightly further than their 50 m. From the window of a house they reach 60 m and take a quarter of the damage, which turns the fight around. A wood by the road does nearly as well, since tanks don't see them until they're close.
 
 They have to stand still to fire, so walk them into place early and let the enemy come. Tanks that have stopped to fight your own [Bulwarks](Bulwark) are ideal targets, and so are turrets and ships close to the shore. Quick Load doubles their fire for seven seconds.
 
-![Grenadiers in battle](images/battle-grenadiers.webp)
+<br clear="right">
+
+![Grenadiers up close](images/near-grenadiers.webp)
 
 ## What beats them
 
 [Riflemen](Riflemen) reach almost as far and Grenadiers do little to people. Send [Conscripts](Conscripts) with them. A [Volt Trooper](Volt-Trooper) helps in a different way: a tank he hits stops for a second, long enough for a rocket to arrive.
+
+![Grenadiers in battle](images/battle-grenadiers.webp)
 
 ## Numbers
 

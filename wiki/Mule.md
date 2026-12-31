@@ -17,19 +17,19 @@ For most of the match the low ground is under water, and the Mule is one of the 
 
 NATO's version is the [Skiff Lancer](Skiff-Lancer), which is faster and reaches four metres further but has 420 health to your 700.
 
-<br clear="right">
-
-![Mule up close](images/near-mule.webp)
-
 ## Raiding
 
 Three Mules destroy a [Brine Extractor](Brine-Extractor) in about eleven seconds and can swim away before the tanks arrive. Stay clear of turrets while you do it, because a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret) hits from well outside 46 m. Surge Boost is for the way out, or for catching a gold truck.
 
-![Mule in battle](images/battle-mule.webp)
+<br clear="right">
+
+![Mule up close](images/near-mule.webp)
 
 ## With the main army
 
 Two Mules beside a column of [Bulwarks](Bulwark) cover what Bulwarks are bad at. They shoot rocket soldiers, and they can hit drones and low helicopters such as the [Hammerhead](Hammerhead) when it pops up. Jets and airships fly too high for them. Against a real tank a Mule loses badly, so let it hang back once those turn up.
+
+![Mule in battle](images/battle-mule.webp)
 
 ## Numbers
 

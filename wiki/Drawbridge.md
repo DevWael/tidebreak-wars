@@ -16,15 +16,15 @@ Your tanks don't have to wait for low water. The Drawbridge takes eight squads o
 
 Right-click it with the units selected to load, and press **X** at the other end. The ship can land people on ground up to three metres above the water, so most beaches will do. Look for one without turrets. If the ship goes down at sea you lose everything inside. Close to land, every second passenger gets out with half his health at best.
 
-<br clear="right">
-
-![Drawbridge up close](images/near-drawbridge.webp)
-
 ## A good landing
 
 Load shortly before high water, sail around the front rather than through it, and unload near something that earns money. Bring [Engineers](Engineers) too: tanks knock a building down to half its health and the engineers take it. A [Lamplighter](Lamplighter) or two in front will keep small boats away, as the Drawbridge has no gun.
 
 You needn't hurry back. When the sea leaves, the ship settles on the sand undamaged and floats off again with the next tide. It can still be shot at there.
+
+<br clear="right">
+
+![Drawbridge up close](images/near-drawbridge.webp)
 
 ![Drawbridge in battle](images/battle-drawbridge.webp)
 

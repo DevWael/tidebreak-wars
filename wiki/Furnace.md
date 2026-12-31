@@ -18,15 +18,13 @@ The Furnace fires eight fire rockets in one go, and a crowd they land in is most
 
 It has to stand still to shoot, and it only reaches 50 m, less than a main tank or an ordinary turret. That's why it's built like a tank, with 1,250 health. Drive it up behind [Bulwarks](Bulwark) and stop when their targets are busy.
 
-<br clear="right">
-
-![Furnace up close](images/near-furnace.webp)
-
 ## Against turrets
 
 Leave them to artillery. A Pillbox reaches 62 m and a [Sentinel Turret](Sentinel-Turret) 70 m, so the Furnace takes several hits on the way in and then does less to the building than a [Thunderhead](Thunderhead) would from safety. Sentinels are what kills it most often in test matches.
 
-![Furnace in battle](images/battle-furnace.webp)
+<br clear="right">
+
+![Furnace up close](images/near-furnace.webp)
 
 ## The salvo
 
@@ -35,6 +33,8 @@ Seven seconds pass between salvos, and there's nothing in the gap except driving
 Lasers like the [Lightkeeper](Lightkeeper)'s can shoot down part of a salvo.
 
 One or two in an army are enough. It costs 1,200 and is poor against tanks, so beyond that you're better off with more Bulwarks.
+
+![Furnace in battle](images/battle-furnace.webp)
 
 ## Numbers
 

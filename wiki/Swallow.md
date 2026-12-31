@@ -19,15 +19,15 @@ For 1,350 you give up some reach compared with a [Kestrel](Kestrel) (62 m instea
 
 Against tanks, all five missiles take off about 700 health. Two Swallows kill a damaged [Bulwark](Bulwark) in one pass, three a fresh one. Don't send them at soldiers, where a missile does a quarter of its damage.
 
-<br clear="right">
-
-![Swallow up close](images/near-swallow.webp)
-
 ## Decoys
 
 Every 5 seconds one missile that would have hit it goes astray. That's often enough to beat a lone Kestrel. A [Comet](Comet) has 840 health, which is more than five missiles take off, so don't duel one without a second Swallow. Two enemy fighters together get through the decoys.
 
 Decoys do nothing against shells. A [Flak Tower](Flak-Tower) or a [Bristler](Bristler) shoots it down like any other jet, and both reach much further than its missiles. Look where the flak is before you go after tanks beside it, and use Afterburner to leave.
+
+<br clear="right">
+
+![Swallow up close](images/near-swallow.webp)
 
 ![Swallow in battle](images/battle-swallow.webp)
 

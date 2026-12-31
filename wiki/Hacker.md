@@ -15,17 +15,15 @@
 
 Fifteen seconds without a turret is long enough to get a dozen tanks past it, and that's what you're paying 450 for. The Hacker stands up to 75 m away, needs four seconds to break in, and then the building does nothing at all until the time is up. Nobody can hack it again for another 25 seconds.
 
-<br clear="right">
-
-![Hacker up close](images/near-hacker.webp)
-
 ## What to switch off
 
 Usually you'll want the turret in your way. If the enemy is short of power, a power plant may be better, since most turrets need it, but a [Pillbox](Pillbox) or a [Siege Mortar](Siege-Mortar) will keep firing. A hacked extractor pays its income to you. A big weapon stops counting down.
 
 Have the attack ready before you start. The tanks should already be driving when the link goes up.
 
-![Hacker in battle](images/battle-hacker.webp)
+<br clear="right">
+
+![Hacker up close](images/near-hacker.webp)
 
 ## Staying alive
 
@@ -34,6 +32,8 @@ Walking breaks the link, and so does any hit. The other side can also see where 
 A [Sentinel Turret](Sentinel-Turret) can't reach that far. A [Falcon Loft](Falcon-Loft), a [Firework Battery](Firework-Battery) or a [Vanishing Gun](Vanishing-Gun) can, so leave those alone unless something else is keeping them busy.
 
 A building near a [Static](Static) or a [Hush](Hush) can't be hacked. If this is being done to you, one of those beside your power plants puts an end to it.
+
+![Hacker in battle](images/battle-hacker.webp)
 
 ## Numbers
 

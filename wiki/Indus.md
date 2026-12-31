@@ -16,10 +16,6 @@
 
 An Indus fights like a [Halberd](Halberd) with a little more health and costs 1,400 to the Halberd's 1,100. The extra money is for swimming. On a map with a land route to the enemy, buy Halberds.
 
-<br clear="right">
-
-![Indus up close](images/near-indus.webp)
-
 ## Landing with it
 
 Swimming, it moves at 60% of its speed and takes a quarter more damage, but its gun keeps working. Pick the shortest stretch of water and don't stop in it. The best place to come ashore is a beach behind the turrets, since those usually cover the ford. Take four or five and go for something expensive, a refinery for example.
@@ -28,11 +24,15 @@ Warships are the danger on the way. A [Groundswell](Groundswell) reaches twice a
 
 You can order it from a [Naval Yard](Naval-Yard) as well as the [War Hangar](War-Hangar). That helps on island maps, where you may not want both.
 
-![Indus in battle](images/battle-indus.webp)
+<br clear="right">
+
+![Indus up close](images/near-indus.webp)
 
 ## On land
 
 Lock Down is missing, so it can't outrange a [Pillbox](Pillbox) the way a Halberd does. It does crush soldiers. And like a hovercraft it can't enter forest at all, which sometimes sends it on a long detour.
+
+![Indus in battle](images/battle-indus.webp)
 
 ## Numbers
 

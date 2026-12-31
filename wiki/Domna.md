@@ -17,19 +17,19 @@ The Soviet giant is a blast furnace on six legs, which is also what the word mea
 
 You order it by building a [Casting Pit](Casting-Pit). Work on the Domna begins as soon as the pit is placed, takes another 7,000 and 3 minutes 40, and every player on the map hears it start. If the pit is destroyed before the giant wakes, the money is gone.
 
-<br clear="right">
-
-![Domna up close](images/near-domna.webp)
-
 ## In a base
 
 The ladle throws burning slag up to 74 m and sets the ground alight. The hammer works at the same time as the ladle, reaches 24 metres and hits for 1,500, which flattens most things in a base in two or three blows. Eruption drops burning rocks on the richest cluster of enemies nearby. The crew fires it by itself when enough is standing together.
 
-![Domna in battle](images/battle-domna.webp)
+<br clear="right">
+
+![Domna up close](images/near-domna.webp)
 
 ## Land and sea
 
 It can cross the sea, but in deep water the fire goes out. Until it's back on shallow ground there is no slag and no Eruption, it walks at two thirds of its speed, and every hit hurts it a quarter more. At 3 m/s a long swim takes minutes, so go at low water if the route allows it.
+
+![Domna in battle](images/battle-domna.webp)
 
 ## Losing pieces
 

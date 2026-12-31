@@ -15,10 +15,6 @@
 
 This fighter can also carry vehicles away. It hangs over a light vehicle for two seconds, lifts it off the ground and carries it wherever you like.
 
-<br clear="right">
-
-![Lammergeier up close](images/near-lammergeier.webp)
-
 ## Lifting
 
 Right-click an enemy vehicle to pick it up. Fly it over deep water, press **F**, and it's gone. Dropped on land it loses a bit more than half its health.
@@ -29,13 +25,17 @@ If you don't give it anything to do, it hunts for light vehicles near its post b
 
 Your own vehicles come down softly. A [Lightkeeper](Lightkeeper) or a [Markhor](Markhor) on a plateau with no ramp is hard for anyone to get rid of.
 
-![Lammergeier in battle](images/battle-lammergeier.webp)
+<br clear="right">
+
+![Lammergeier up close](images/near-lammergeier.webp)
 
 ## As a fighter
 
 Its missiles reach 64 m and hit only aircraft. It never has to land and reload, unlike a [Kestrel](Kestrel), so it can stay over the army. In a straight duel with a [Comet](Comet) it loses: the Comet is quicker, reaches further and has 840 health to its 540.
 
 While carrying it flies at 70% speed. Keep it away from a [Flak Tower](Flak-Tower). If it's shot down, the enemy gets his vehicle back.
+
+![Lammergeier in battle](images/battle-lammergeier.webp)
 
 ## Numbers
 

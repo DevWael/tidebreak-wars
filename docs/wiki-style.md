@@ -83,3 +83,25 @@ What the old pages had wrong, and new ones easily repeat:
 ## What the tool counts
 
 `python3 tools/wiki.py --check` complains about a page where more than one sentence in seven has under five words, a sentence of six words or more that stands on two pages, a stiff phrase from the list `STIFF` in `tools/wiki_style.py`, and dashes between words.
+
+## What the readers said
+
+December 31, 2026. All 212 pages were rewritten. Every group had a reader for language and facts who had not written it, some 1,400 claims in all by their own rough count. The mixed test: our pages, shuffled with pages that people wrote for wikis of other strategy games, names changed. The reader says for each how likely it is that a machine wrote it.
+
+| Round | Our pages | Average | Pages by people | Average |
+| --- | ---: | ---: | ---: | ---: |
+| 1, first draft of ten pages | 10 | 70% | 10 | 5% |
+| 2, the same ten repaired | 10 | 64% | 11 | 4% |
+| 3, fifteen from all groups, two readers | 15 | 77% | 20 | 4% |
+
+**The aim was not reached.** Ours were picked out in every round, and two rounds brought nothing, so it ended there as the brief says. What the readers name:
+
+- Fact, then its consequence, in nearly every sentence; paragraphs that close neatly. The closing lines they quoted are gone, the rhythm is still there.
+- Pages by people have slips, repetitions and several voices. We do not fake those.
+- Nobody tells of a match he played, a nickname, a quarrel about tactics. We have no such players yet and invent none. **This is what would help most:** when people play, take their remarks, words and tricks into the pages.
+
+They also say what no longer is there: stock words, inflated claims, lists of three, empty summaries. The test has a weakness: our pages share one game and one voice, so a reader who suspects one suspects all.
+
+The player found the pages useful in the main. His weakest three (Radar Uplink, Egypt, Weather) and the advice that did not fit the numbers (Lamplighter's sonar) were repaired after his reading; nobody read them again.
+
+**Not proven:** times to destroy something are reckoned from the tables, not played. Results of test matches come from the counts in `docs/`, some older than the last changes of prices.

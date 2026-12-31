@@ -15,23 +15,23 @@
 
 For 3,000 you get a gunship that circles over one spot and doesn't stop firing until it's shot down or you call it away. It never has to reload, so over a few minutes it does far more damage than a pair of bombers would.
 
-<br clear="right">
-
-![Cloudbreaker up close](images/near-cloudbreaker.webp)
-
 ## When to buy one
 
 Wait until you know what the enemy has against aircraft. In a test against a small base with no anti-air, one Cloudbreaker destroyed about 6,850 worth of buildings in 90 seconds. Two [Skyguards](Skyguard-Battery) brought that down to 800, and it was usually lost. It flies at 16 m/s, so it won't escape once they start.
 
 Clear the anti-air with artillery or [Nightjars](Nightjar), and only then send it in. Its guns reach 50 m, and a Skyguard 95 m.
 
-![Cloudbreaker in battle](images/battle-cloudbreaker.webp)
+<br clear="right">
+
+![Cloudbreaker up close](images/near-cloudbreaker.webp)
 
 ## Other uses
 
 Park it over a ford at low water and the whole attack has to pass underneath. Over your own base it will take apart anything that gets through on the ground. It can't fire at other aircraft, though. Keep a couple of [Kestrels](Kestrel) close if the enemy has fighters.
 
 With no orders and about a third of its health left it flies home to the [Airfield](Airfield) for repairs. It won't do that while it's carrying out an attack order, so keep an eye on it.
+
+![Cloudbreaker in battle](images/battle-cloudbreaker.webp)
 
 ## Numbers
 

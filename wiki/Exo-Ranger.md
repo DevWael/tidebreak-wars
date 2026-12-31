@@ -18,23 +18,23 @@ Exo Rangers are two soldiers in powered suits, each with a cannon on the shoulde
 
 You buy them for the jump. They clear up to 36 m of cliff, wall or narrow water in one go, without you having to do anything: give a move order and they'll jump if it saves them enough of a walk. After a jump they need eight seconds before the next one.
 
-<br clear="right">
-
-![Exo Ranger up close](images/near-exo-ranger.webp)
-
 ## Where to send them
 
 Look for a vent or a corner of a base with a cliff behind it. The usual turret there faces the road. Two squads land, knock out a [Heat Plant](Heat-Plant) in about 25 seconds, and leave the way they came.
 
 They're also good at clearing soldiers off a hill. At 54 m they outrange [Conscripts](Conscripts) and [Grenadiers](Grenadiers), so stop and shoot from there instead of walking in.
 
-![Exo Ranger in battle](images/battle-exo-ranger.webp)
+<br clear="right">
+
+![Exo Ranger up close](images/near-exo-ranger.webp)
 
 ## What stops them
 
 Send them away from tanks. The cannon fires explosive shells that lose half their damage against heavy armour. If a [Bulwark](Bulwark) shows up, jump back over the cliff, where it can't follow.
 
 Flames are worse than anything else for them. A [Stoker](Stoker) has to get within 24 m, though, so shoot first.
+
+![Exo Ranger in battle](images/battle-exo-ranger.webp)
 
 ## Numbers
 

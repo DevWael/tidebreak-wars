@@ -17,21 +17,21 @@ The Boar does the work of a tank and ignores cliffs and water. It is slow for an
 
 Use it on what stands behind the enemy's front: artillery, trucks, extractors, a power plant at the edge of the base. In a test, two Boars took about 4,500 worth of buildings from an undefended base in 90 seconds. With two [Skyguards](Skyguard-Battery) standing there it was under 600, so look for anti-air before you go.
 
-<br clear="right">
-
-![Boar up close](images/near-boar.webp)
-
 ## Landing to repair
 
 Set Down puts it on the ground, where it gets back 3% of its health a second. It does this without being asked when it falls below about half, after flying some way back towards your side. If you choose the place yourself, take one behind a hill with your own soldiers around.
 
 On the ground everything can hit it, tanks included, and it can't shoot. Anti-air missiles can't aim at it there, which sometimes makes landing the right answer to a Skyguard. It needs dry land, so over open sea there is nowhere to go.
 
-![Boar in battle](images/battle-boar.webp)
+<br clear="right">
+
+![Boar up close](images/near-boar.webp)
 
 ## Trouble
 
 A [Kestrel](Kestrel) is far faster and the Boar has nothing to shoot at it with. Bring [Comets](Comet) if the enemy has an airfield. Rifles reach it as well.
+
+![Boar in battle](images/battle-boar.webp)
 
 ## Numbers
 

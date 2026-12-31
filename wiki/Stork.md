@@ -16,10 +16,6 @@ A Stork lands next to your army and repairs it. Everyone within 26 m gets back 2
 
 It also hands out ammunition. While it's on the ground, friends around it reload 30% faster. The crate (**F**) does the same for 30 seconds and stays behind when the plane leaves. By itself the crew drops it when three or more units nearby are fighting.
 
-<br clear="right">
-
-![Stork up close](images/near-stork.webp)
-
 ## Where to land
 
 Behind a hill, or at least out of [Conscripts](Conscripts)' range. Parked, it can be hit by anything on the field, and it has 420 health. In the air it flies so low that rifles and a [Mule](Mule) reach it too.
@@ -27,6 +23,10 @@ Behind a hill, or at least out of [Conscripts](Conscripts)' range. Parked, it ca
 For a planned attack, land it with the army before you go, let it top everyone up, then have it drop the crate where the shooting will be and fly off.
 
 [Steppe Raiders](Steppe-Raider) repair themselves, so the Stork is more use to [Wagon Forts](Wagon-Fort). They stand still, and a Stork parked in the middle keeps them repaired and firing faster. One is plenty for most armies. The second 750 is usually better spent on another wagon.
+
+<br clear="right">
+
+![Stork up close](images/near-stork.webp)
 
 ![Stork in battle](images/battle-stork.webp)
 

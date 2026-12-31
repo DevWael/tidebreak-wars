@@ -17,10 +17,6 @@ The Simurgh is a huge mechanical bird that carries five small ones. They dive at
 
 She hangs back on her own and lets the young ones do the work. Station her behind your army and move her forward as it advances. Rifles can't reach that high, and neither can the laser of a [Lightkeeper](Lightkeeper).
 
-<br clear="right">
-
-![Simurgh up close](images/near-simurgh.webp)
-
 ## What brings her down
 
 [Kestrels](Kestrel) are the main danger. She flies at 9.5 m/s and has only small guns for defence, so keep two [Comets](Comet) close by. She doesn't take up a place at the [Airship Mast](Airship-Mast), which leaves both free for them.
@@ -30,6 +26,10 @@ A [Skyguard Battery](Skyguard-Battery) reaches further than her young fly. Over 
 There's no crew on board either, so near a [Hush](Hush) or [Static](Static) the Fledglings fall out of the sky, and she'll go the same way if you leave her there.
 
 In matches between computers she destroyed about 125 for every 100 spent, the best of anything only Iran can build.
+
+<br clear="right">
+
+![Simurgh up close](images/near-simurgh.webp)
 
 ![Simurgh in battle](images/battle-simurgh.webp)
 

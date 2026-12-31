@@ -17,15 +17,15 @@ Keep the Hearthlight two ship lengths behind the fleet and it repairs everything
 
 It works on more than ships. Vehicles on the beach and buildings near the shore are repaired too, and for buildings that saves money.
 
-<br clear="right">
-
-![Hearthlight up close](images/near-hearthlight.webp)
-
 ## As a power plant
 
 Lying still within 110 m of your main building, a factory or a yard, it feeds 45 power into the base. That's nearly a [Fusion Plant](Fusion-Plant). It isn't a reason to build one, since a plant costs 665 and this costs 1,150, but it helps while the fleet is at home. If your turrets depend on it, they go dark when it sails.
 
 It has no gun. An [Iron Zeppelin](Iron-Zeppelin) is the usual end of it, so leave a Lamplighter close by. If the water leaves it stranded near the base, it carries on repairing and giving power.
+
+<br clear="right">
+
+![Hearthlight up close](images/near-hearthlight.webp)
 
 ![Hearthlight in battle](images/battle-hearthlight.webp)
 

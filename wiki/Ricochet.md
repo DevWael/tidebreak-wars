@@ -18,10 +18,6 @@ Keep it moving. At speed the Ricochet rises onto two wings, and torpedoes, harpo
 
 At 15 m/s no other warship catches it. That makes it a good answer to a [Pike](Pike), which has only its small deck gun left and must surface to use it. You'll still want a [Coxswain](Coxswain) or [Lamplighter](Lamplighter) to find submarines, because the Ricochet has no sonar.
 
-<br clear="right">
-
-![Ricochet up close](images/near-ricochet.webp)
-
 ## Raiding
 
 Its guns are best against soldiers, decent against boats, light vehicles and buildings, and poor against tanks. For 850 two of them can sail along a coast at high water and wreck an extractor or a power plant that somebody left unguarded near the shore.
@@ -31,6 +27,10 @@ Give it move orders, several in a row with **Shift**, and let it shoot in passin
 A [Pillbox](Pillbox) reaches slightly further than its 60 m and will sink it if you hang about. The wings don't help against sea mines either.
 
 When the tide goes out it needs a long, wide channel or a way home. In a narrow one it runs out of room and stops, and then everything hits it.
+
+<br clear="right">
+
+![Ricochet up close](images/near-ricochet.webp)
 
 ![Ricochet in battle](images/battle-ricochet.webp)
 

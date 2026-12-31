@@ -16,10 +16,6 @@
 
 One Lens Tower on its own is a poor buy. It costs 1,100 and does less damage to a single target than a [Sentinel Turret](Sentinel-Turret) for 720.
 
-<br clear="right">
-
-![Lens Tower up close](images/near-lens-tower.webp)
-
 ## Building them in groups
 
 Each other Lens Tower within 45 m adds 20% to its damage, up to four of them. Three close together are a good start, and five is the most that helps. They don't have to stand wall to wall. Leave some room between them so that one salvo can't hit all three.
@@ -28,11 +24,15 @@ The beam also splits to three more enemies near the first, at a bit less than ha
 
 A group of three uses 60 power, more than one [Fusion Plant](Fusion-Plant) makes, and a shortage turns off all of them at once.
 
-![Lens Tower in battle](images/battle-lens-tower.webp)
+<br clear="right">
+
+![Lens Tower up close](images/near-lens-tower.webp)
 
 ## What gets past it
 
 It reaches 78 m, further than most tanks. Artillery and big ships stand further off, with [Groundswells](Groundswell) and [Thunderheads](Thunderhead) the worst of them. Iran's [Mirror Tank](Mirror-Tank) throws 75% of the beam back.
+
+![Lens Tower in battle](images/battle-lens-tower.webp)
 
 ## Numbers
 

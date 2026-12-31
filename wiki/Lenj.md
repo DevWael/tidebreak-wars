@@ -18,10 +18,6 @@ The Lenj is a wooden sailing ship that builds rocket boats as she goes. The firs
 
 Her rockets reach 66 m, and at high water about 80 m. That's further than a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret), and turrets near the shore are a good use of her time while the sea is in.
 
-<br clear="right">
-
-![Lenj up close](images/near-lenj.webp)
-
 ## Boats first
 
 The boats have 150 health and a short range. Left alone they stay around her. You can also select them and send them ahead, to draw fire or to chase something, and she'll replace what's lost. If she sinks, those still afloat fight on but no more are made.
@@ -29,6 +25,10 @@ The boats have 150 health and a short range. Left alone they stay around her. Yo
 Keep her at the back, then. [Lamplighters](Lamplighter) and [Morays](Moray) go for her, and she can't do anything about submarines or aircraft. A [Pike](Pike) and a [Bristler](Bristler) cover those two.
 
 At 6.6 m/s she's too slow for raids.
+
+<br clear="right">
+
+![Lenj up close](images/near-lenj.webp)
 
 ![Lenj in battle](images/battle-lenj.webp)
 

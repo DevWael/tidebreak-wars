@@ -17,10 +17,6 @@ Nothing on the ground is faster than a Sun Chariot, and it's available as soon a
 
 It fires while driving and never stops for a fight. With an attack-move it carries on to where you sent it and burns whatever it passes, so pick a point beyond the target and turn round there. Trucks, [Engineers](Engineers) and lone extractors are what you're after.
 
-<br clear="right">
-
-![Sun Chariot up close](images/near-sun-chariot.webp)
-
 ## How long it lasts
 
 The beam reaches 40 m. Every NATO tank and turret reaches further, and with 660 health you won't cross that ground many times. The beam does hurt tanks more than you'd think, about 70 damage a second, so three Chariots can finish off a damaged [Halberd](Halberd) that's driving home. Don't take on a healthy group.
@@ -30,6 +26,10 @@ The burning ground it leaves is mostly for show. It does about 20 damage a secon
 In test matches between computers, Chariots destroyed about 80 for every 100 spent on them, which is average. Stop making them once you have [Tech Works](Tech-Works) and the money for [Bulwarks](Bulwark), and keep the ones you have for hunting artillery.
 
 It can't swim, but at this speed you can leave the flats later than anyone else.
+
+<br clear="right">
+
+![Sun Chariot up close](images/near-sun-chariot.webp)
 
 ![Sun Chariot in battle](images/battle-sun-chariot.webp)
 

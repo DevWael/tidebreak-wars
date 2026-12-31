@@ -17,10 +17,6 @@ You buy a Static when the enemy has started using drones or guided missiles, and
 
 A [Missile Team](Missile-Team) or a [Steppe Raider](Steppe-Raider) becomes half as dangerous, and so does a [Skyguard Battery](Skyguard-Battery) shooting at your aircraft overhead. The jamming does nothing about shells, lasers or the plain rockets of [Grenadiers](Grenadiers), and jets fly through it as if it weren't there.
 
-<br clear="right">
-
-![Static up close](images/near-static.webp)
-
 ## On the road and at home
 
 One is enough for a column if it drives in the middle. It outruns the [Bulwarks](Bulwark) around it, so have it escort one of them or it'll be the first thing the enemy meets. Full Power widens the circle by half for eight seconds but slows the truck down.
@@ -28,6 +24,10 @@ One is enough for a column if it drives in the middle. It outruns the [Bulwarks]
 At home it keeps hackers out. No [Hacker](Hacker) can break into a building that stands inside the circle.
 
 An enemy with a radar building always sees where it is, even in the dark or behind a hill. If you're trying to sneak up on somebody, leave it out.
+
+<br clear="right">
+
+![Static up close](images/near-static.webp)
 
 ![Static in battle](images/battle-static.webp)
 
