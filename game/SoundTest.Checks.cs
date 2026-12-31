@@ -111,6 +111,13 @@ public partial class SoundTest
             steal = Bend();
             lost += _out.Lost;
             double took = (Time.GetTicksMsec() - began) / 1000.0;
+            if (steal > calm * 2.5)
+            {
+                // Where it is, so that somebody can listen to it.
+                int[] sharp = [.. Enumerable.Range(2, Math.Max(0, _out.Heard.Count - 2)).Where(n => Math.Abs(_out.Heard[n].X - 2 * _out.Heard[n - 1].X + _out.Heard[n - 2].X) > calm * 2.5)];
+                GD.Print($"     a click at {string.Join(", ", sharp.Take(20))} of {_out.Heard.Count} samples, {took:F2} s for 2.6: user://click.wav");
+                _out.Save("user://click.wav");
+            }
             if (whole = lost == 0 && took < 5) break; // the tones last 5.8 s at least
             GD.Print($"     the machine stood still: {took:F1} s instead of 2.6, {lost} samples missing. Once more");
         }
