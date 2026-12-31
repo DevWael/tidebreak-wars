@@ -36,7 +36,7 @@ public sealed partial class LandPlan
     private readonly MapPlan _plan;
     private readonly Random _dice;
     private readonly int _wide, _high;    // of the grid: the whole painted world
-    private readonly string[] _kind;      // of each cell, of the rules inside of the map and of the picture outside
+    private readonly Kinds _kind;         // of each cell, of the rules inside of the map and of the picture outside
     private readonly float[] _ground;     // m
     private readonly bool[] _free;        // level, dry and green: here one can sow
     private readonly bool[] _taken;       // by a field or by a thing
@@ -56,7 +56,7 @@ public sealed partial class LandPlan
         (_wide, _high) = (land.Wide / Cell, land.High / Cell);
         (PaintWide, PaintHigh) = (_wide, _high);
         int all = _wide * _high;
-        (_kind, _ground, _free, _taken, _kept, _road, _way, _sea, Paint) = (new string[all], new float[all], new bool[all], new bool[all], new bool[all], new short[all], new int[all], new short[all], new byte[all * 4]);
+        (_kind, _ground, _free, _taken, _kept, _road, _way, _sea, Paint) = (new Kinds(all), new float[all], new bool[all], new bool[all], new bool[all], new short[all], new int[all], new short[all], new byte[all * 4]);
         if (_none || _plan.Practice) return;
         Read();
         FindHomes();
@@ -71,6 +71,7 @@ public sealed partial class LandPlan
         Woods();
         OldWar();
         Tread();
+        (_line, _far) = (null, null);
     }
 
     // ---- The ground ----
@@ -106,7 +107,7 @@ public sealed partial class LandPlan
         });
         Spread(_road, c => _kind[c] == "road", _way);
         Spread(_sea, c => _ground[c] < Dry - 0.2f, null);
-        var thick = new short[_wide * _high];
+        short[] thick = _far = new short[_wide * _high];
         Spread(thick, c => IsWood(_kind[c]) || _kind[c] is "hedge" or "wall" or "block" or "ruin" or "house" or "rock" or "reeds", null);
         Parallel.For(3, _high - 3, z =>
         {
@@ -150,7 +151,11 @@ public sealed partial class LandPlan
         .GroupBy(c => (_kind[c], Height: MathF.Floor(_ground[c] * 2) / 2)).Where(g => g.Count() > 60).OrderBy(g => g.Key).Select(g => $"{g.Key.Item1} {g.Key.Height}: {g.Count()}"));
 
     private readonly List<(Vector2 Middle, float Reach)> _towns = []; // behind walls: streets and houses, no fields
-    private bool InTown(Vector2 at) => _towns.Exists(t => (t.Middle - at).LengthSquared() < t.Reach * t.Reach);
+    private bool InTown(Vector2 at) // asked for each cell of the map, so it makes nothing
+    {
+        foreach ((Vector2 middle, float reach) in _towns) if ((middle - at).LengthSquared() < reach * reach) return true;
+        return false;
+    }
 
     /// <summary>How far around a start place nothing stands, in m.</summary>
     private static float BaseOf(StartPlace start) => Math.Max(46, start.LandReach * 2 + 8);
@@ -158,14 +163,20 @@ public sealed partial class LandPlan
     /// <summary>How far it is from here to the nearest base, in m: around it the land stays calm, because there one builds, and there the armies gather.</summary>
     private float ToBase(Vector2 at) => _plan.Starts.Length == 0 ? 999 : _plan.Starts.Min(s => (new Vector2(s.Land[0], s.Land[1]) / 1000 - at).Length() - BaseOf(s));
 
+    // Room for work that is needed again and again while a land is worked out, as large as the map. It goes with the last step.
+    private int[]? _line;
+    private short[]? _far;
+
     /// <summary>For each cell how many cells it is to the nearest one that is like this, up to 60.</summary>
     private void Spread(short[] far, Func<int, bool> like, int[]? which)
     {
         const short most = 60;
-        var line = new List<int>();
+        // Every place comes once at most: the nearest reach it first.
+        int[] line = _line ??= new int[far.Length];
+        int count = 0;
         Array.Fill(far, most);
-        for (int c = 0; c < far.Length; c++) if (like(c)) { far[c] = 0; if (which != null) which[c] = c; line.Add(c); }
-        for (int n = 0; n < line.Count; n++)
+        for (int c = 0; c < far.Length; c++) if (like(c)) { far[c] = 0; if (which != null) which[c] = c; line[count++] = c; }
+        for (int n = 0; n < count; n++)
         {
             int c = line[n], x = c % _wide, z = c / _wide;
             if (far[c] >= most - 1) continue;
@@ -179,7 +190,7 @@ public sealed partial class LandPlan
                 if (far[to] <= far[c] + 1) return;
                 far[to] = (short)(far[c] + 1);
                 if (which != null) which[to] = which[c];
-                line.Add(to);
+                line[count++] = to;
             }
         }
     }
@@ -207,7 +218,7 @@ public sealed partial class LandPlan
             float turn = _road[cell] is > 1 and < 60 && to.Length() > 1 ? Mathf.Atan2(to.Y, to.X) + (Chance(0.5f) ? Mathf.Pi / 2 : 0) : Any(0, Mathf.Pi);
             sites[n] = (at, Vector2.FromAngle(turn), _dice.NextSingle());
         }
-        var shut = new short[_wide * _high];
+        short[] shut = _far!;
         Spread(shut, c => !_free[c] || _taken[c] || InTown(Middle(c)), null);
         _torn = new bool[_wide * _high];
         (_plot, _edge) = (new short[_wide * _high], new float[_wide * _high]);

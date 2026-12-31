@@ -317,17 +317,19 @@ public sealed class SeaField
                 foreach (int beside in besides) if (height[n + beside] is >= 0 and < bins && from[n + beside] == -1) Reach(n + beside, n, bin);
             }
         // The water of all places runs down, from the highest to the lowest.
-        var water = new float[all];
+        Array.Clear(next); // nobody waits any more: the same room is for the water
+        Span<float> flows = System.Runtime.InteropServices.MemoryMarshal.Cast<int, float>(next.AsSpan());
         for (int k = count - 1; k >= 0; k--)
         {
             int n = order[k];
-            water[n] += fine * fine;
-            if (from[n] >= 0) water[from[n]] += water[n];
+            flows[n] += fine * fine;
+            if (from[n] >= 0) flows[from[n]] += flows[n];
         }
         var runs = new float[all]; // m to the sea, along the channel
         for (int k = 0; k < count; k++) if (from[order[k]] is >= 0 and var to) runs[order[k]] = runs[to] + fine * (order[k] % wide != to % wide && order[k] / wide != to / wide ? 1.414f : 1);
         Parallel.For(1, high - 1, row =>
         {
+            ReadOnlySpan<float> water = System.Runtime.InteropServices.MemoryMarshal.Cast<int, float>(next.AsSpan());
             for (int column = 1; column < wide - 1; column++)
             {
                 int n = row * wide + column;
