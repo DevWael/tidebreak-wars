@@ -1,0 +1,86 @@
+{
+ "longlight": {
+  "near": 8,
+  "above": 7,
+  "idle": 6,
+  "move": 5,
+  "world": 6,
+  "shot": 7,
+  "card": 7,
+  "worst": "Walking looks stiff; feet hardly press the ground and raise little dust.",
+  "change": "Make the body sway and dip, with dust and prints at each foot.",
+  "broken": "shot, 0.05 s to 0.5 s: beam starts at the gallery rim below the lens, not at the lens, and seems to end on its own knee"
+ },
+ "magnet-crane": {
+  "near": 6,
+  "above": 5,
+  "idle": 1,
+  "move": 3,
+  "world": 4,
+  "shot": 8,
+  "card": 7,
+  "worst": "Stands frozen when idle: magnet, smoke, lamps and cab all stay the same.",
+  "change": "Let the magnet swing on its cables, with engine smoke and track dust.",
+  "broken": "at night: the whole body glows red as if lit from inside; starts, curve: the heavy magnet does not swing"
+ },
+ "base-carrier": {
+  "near": 6,
+  "above": 6,
+  "idle": 3,
+  "move": 3,
+  "world": 4,
+  "shot": null,
+  "card": 7,
+  "worst": "Such a heavy carrier rolls flat, with no dust, tracks or lean.",
+  "change": "Add thick track dust, deep ruts and a slow heavy rocking body.",
+  "broken": "falls, 1.8 s and 3.5 s: the wreck keeps its shape and its blue strip still shines; at night: the body paint glows although the windows stay dark"
+ },
+ "summit-guard": {
+  "near": 7,
+  "above": 3,
+  "idle": 5,
+  "move": 4,
+  "world": 4,
+  "shot": 4,
+  "card": 7,
+  "worst": "From above they are two tiny specks nobody can name.",
+  "change": "Make the men larger from above, with a clear outline and bright packs.",
+  "broken": "shot, 0.05 s and 0.13 s: big white flashes float in the air away from the muzzles, one above a man's head"
+ },
+ "flak-tower": {
+  "near": 5,
+  "above": 6,
+  "idle": 1,
+  "move": 4,
+  "world": 5,
+  "shot": 4,
+  "card": 7,
+  "worst": "Fully frozen when idle; no crew, and the gun never looks around.",
+  "change": "Give the gun a crew and let it sweep the sky when idle.",
+  "broken": "is put up: whole finished tower drops from the air; on snow: no snow on the roof"
+ },
+ "furnace": {
+  "near": 7,
+  "above": 6,
+  "idle": 2,
+  "move": 3,
+  "world": 4,
+  "shot": 6,
+  "card": 7,
+  "worst": "Drives like a toy: no dust, no lean, no track marks.",
+  "change": "Add track dust, body rocking and heavy smoke from both chimneys.",
+  "broken": "shot, 0.05 s to 1 s: black jagged patches and hard white shards cut through the launcher box; at night: the whole hull glows red"
+ },
+ "firework-battery": {
+  "near": 6,
+  "above": 7,
+  "idle": 5,
+  "move": 4,
+  "world": 4,
+  "shot": 8,
+  "card": 8,
+  "worst": "Paper lanterns throw no light on the stone or ground at night.",
+  "change": "Make the lanterns sway and cast warm light on the platform at night.",
+  "broken": "is put up: the whole finished battery drops from the air; at night: the light beam starts in the air beside the fan, with no lamp to see; shot, all: no rocket leaves its tube, all tips stay; on snow: no snow on it"
+ }
+}

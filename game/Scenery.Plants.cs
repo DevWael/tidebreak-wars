@@ -13,6 +13,7 @@ public partial class Scenery
 
     private void BuildPlants()
     {
+        var sown = _land.Worked.Trees.Select(t => (t.X, t.Z)).ToHashSet();
         Planting planting = Planting.Of(_land);
         HashSet<string> woods = Flora.Woods(_land);
         float[] turns = [0, FirstTurn, planting.LastTurn, 0];
@@ -43,7 +44,7 @@ public partial class Scenery
             for (int n = 0; n < piece.Plants.Length; n++)
             {
                 (Transform3D where, float shade, float warm) = piece.Plants[n];
-                Root(new Tree { Where = where, Shade = shade, Warm = warm, High = low ? 0 : kind.High * where.Basis.Y.Length(), Drawn = drawn, Number = n, Middle = piece.Middle });
+                Root(new Tree { Where = where, Shade = shade, Warm = warm, High = low ? 0 : kind.High * where.Basis.Y.Length(), Drawn = drawn, Number = n, Middle = piece.Middle, Sown = sown.Contains((where.Origin.X, where.Origin.Z)) });
             }
         }
     }
