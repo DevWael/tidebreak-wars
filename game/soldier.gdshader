@@ -38,7 +38,7 @@ vec3 rotated(vec3 v, vec4 q) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q
 
 // How much of the turn to a target each bone takes part in: belly, chest, head, arms and what is in the hands.
 float turns_with(float bone) {
-	if (bone < 0.5 || (bone > 9.5 && bone < 15.5) || (bone > 18.5 && bone < 20.5)) return 0.0;
+	if (bone < 0.5 || (bone > 9.5 && bone < 15.5) || (bone > 18.5 && bone < 20.5) || bone > 23.5) return 0.0;
 	return bone < 1.5 ? 0.5 : 1.0;
 }
 
@@ -87,6 +87,12 @@ void vertex() {
 	else if (first > 20.5 && first < 21.5 && sign_.w > 0.5) VERTEX = vec3(0.0, 1.2, 3.0) + (VERTEX - vec3(0.0, 1.2, 3.0)) * (1.0 + sign_.y * high);
 	else if (first > 15.5 && first < 17.5) VERTEX = vec3(0.0, 1.2, first < 16.5 ? 3.0 : -3.0) + (VERTEX - vec3(0.0, 1.2, first < 16.5 ? 3.0 : -3.0)) * (1.0 + sign_.y * high) + NORMAL * 0.025 * high;
 	if (stuff < 0.5 && first > 15.5 && first < 17.5) stuff = -1.0; // held
+	// The skirts of a coat follow the leg down to the knee. What is below hangs, and lies on the ground when he sits: then it is no board.
+	float hem = 0.0;
+	if ((first > 18.5 && first < 19.5) || first > 23.5) {
+		hem = max(0.62 - VERTEX.y, 0.0);
+		VERTEX.y += hem;
+	}
 	follow(first, INSTANCE_CUSTOM.y, twist, cell, VERTEX, NORMAL, TANGENT, at, normal, along);
 	if (weight > 0.01) {
 		follow(second, INSTANCE_CUSTOM.y, twist, cell, VERTEX, NORMAL, TANGENT, at2, normal2, along2);
@@ -103,6 +109,14 @@ void vertex() {
 		}
 		at = mix(was, at, changed);
 		normal = mix(normal_was, normal, changed);
+	}
+	if (hem > 0.0) {
+		// The edge swings a little, each man in his own time.
+		float swings = 0.07 * sin(INSTANCE_CUSTOM.y * 0.9 + who + body.x * 5.0);
+		vec3 falls = normalize(vec3(normal.x * 0.16, -1.0, normal.z * 0.16 + swings));
+		at += falls * hem;
+		at.y = max(at.y, 0.015 + 0.02 * abs(facing.z));
+		normal = normalize(mix(normal, facing, clamp(hem * 3.0, 0.0, 0.7)));
 	}
 	// What another man of the squad has shrinks to nothing: 4 is for all but the first, 5 for all but the second, 6 for the first and the fourth, 7 for the fourth.
 	if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : has < 5.5 ? abs(man - 2.0) > 0.5 : has < 6.5 ? man < 1.5 || man > 3.5 : man > 3.5)) at = vec3(0.0, -4.0, 0.0);
