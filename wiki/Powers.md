@@ -1,5 +1,7 @@
 **What you do yourself, without a unit. Every battle gives points, and points buy help from the sky.**
 
+![Smoke in front of the turrets, and a repair drop behind it](images/scene-powers.webp)
+
 *Smoke in front of the turrets, and a repair drop behind it*
 
 ## Points

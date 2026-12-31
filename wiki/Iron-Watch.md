@@ -37,6 +37,8 @@ It looks, it turns, it shoots with four guns at once. It also shoots down missil
 - Not two in a poor base. One tank company costs the same.
 - Give it power that nobody can reach.
 
+![Iron Watch in battle](images/battle-iron-watch.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

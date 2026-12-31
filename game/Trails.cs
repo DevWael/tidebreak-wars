@@ -288,6 +288,9 @@ public sealed class Trails
 
     private void Finish() { if (!_painting.IsCompleted) _painting.Wait(); }
 
+    /// <summary>For the self-test: every square with marks knows how deep it is there.</summary>
+    internal bool KnowsDepth => Enumerable.Range(0, _marks.Length).All(n => _marks[n] == null || Volatile.Read(ref _depth[n]) != null);
+
     /// <summary>For the self-test: how strong the track is at a place, of 255.</summary>
     internal int TrackAt(float x, float z) => _marks[(int)z / Square * Across + (int)x / Square] is { } marks ? marks[((int)(z * Fine) % Inner + 1) * Side * 2 + ((int)(x * Fine) % Inner + 1) * 2] : 0;
 

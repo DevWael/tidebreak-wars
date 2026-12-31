@@ -32,6 +32,8 @@ Sixty rockets go up together and come down over a wide area, one here, one there
 - Aim at a crowd or at a part of a base with many small buildings.
 - Attack at the same time from the other side. Nobody knows where to look.
 
+![Dragon Battery at work](images/strike-dragon-rain.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

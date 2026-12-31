@@ -33,6 +33,8 @@ A cloud of ash goes across the map in the direction that you choose. Those insid
 - Send it over turrets: they shoot badly while it is there.
 - Do not walk into it yourself.
 
+![Ash Mast at work](images/strike-ash-storm.webp)
+
 ## What beats it and what it beats
 
 | Strong against | Weak against |

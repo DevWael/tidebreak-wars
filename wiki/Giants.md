@@ -1,5 +1,7 @@
 **One for each union. It takes long to build, everybody knows about it, and then it walks through your wall.**
 
+![Longlight gets up out of its dock](images/giant-longlight.webp)
+
 *Longlight gets up out of its dock*
 
 | | [Longlight](Longlight) | [Domna](Domna) |
@@ -11,6 +13,8 @@
 | **Strength** | 9,500 | 17,000 |
 | **Strong** | In deep water: the sea fills its shield | On dry ground: the furnace is hot |
 | **Weak** | On dry ground: the shield fades and does not come back | In deep water: the fire goes out, and every hit does more |
+
+![Domna wakes](images/giant-domna.webp)
 
 *Domna wakes*
 

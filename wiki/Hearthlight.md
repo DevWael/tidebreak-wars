@@ -36,6 +36,8 @@ Two chimneys, two cranes, warm windows, a smell of soup. It repairs all ships ne
 - At the beginning let it lie at home. It saves a power plant.
 - Move it early. It is slow and has no weapon.
 
+![Hearthlight in battle](images/battle-hearthlight.webp)
+
 ## What beats it and what it beats
 
 **Weak against:** All ships, submarines, bombers
