@@ -1,5 +1,5 @@
 #!/bin/sh
-# One speed test on the computer of a player, in about three minutes, and what it found in three lines: tools/mac_speed.sh
+# One speed test on the computer of a player, in less than five minutes, and what it found in three lines: tools/mac_speed.sh
 # It builds what is here and fetches nothing. Nothing else should run meanwhile; leave the window alone. The whole report: speed-report.txt beside this repository.
 cd "$(dirname "$0")/.." || exit 1
 [ -n "$GODOT" ] || GODOT="$HOME/Godot48/Godot_mono.app/Contents/MacOS/Godot"
@@ -12,12 +12,17 @@ case "$(uname)" in
     Darwin) report="$HOME/Library/Application Support/Godot/app_userdata/Tidebreak Wars Tide Test/speed-test.txt";;
     *) report="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/Tidebreak Wars Tide Test/speed-test.txt";;
 esac
-rm -f "$report"
-echo "The test runs for about two minutes. Please leave the window alone."
-"$GODOT" --path game "$@" -- --speedtest --quit > /dev/null 2>&1
-# On a very large screen the game ends and begins again by itself, twice.
+log=../speed-report.txt
+rm -f "$report" "$log"
+echo "The test runs for about three minutes, five at most. Please leave the window alone."
+"$GODOT" --path game "$@" -- --speedtest --quit > "$log" 2>&1 &
+game=$!
+# On a very large screen the game ends and begins again by itself, twice: then the report is what tells that it is over.
 waited=0
-while { [ ! -s "$report" ] || pgrep -f -- "--path game.*--speedtest" > /dev/null; } && [ $waited -lt 180 ]; do sleep 2; waited=$((waited + 2)); done
-[ -s "$report" ] || { echo "The test wrote no report."; exit 1; }
-cp "$report" ../speed-report.txt
-python3 tools/speed_tables.py --short "$report"
+while [ $waited -lt "${LIMIT:-290}" ]; do
+    [ -s "$report" ] && ! kill -0 $game 2> /dev/null && break
+    sleep 1; waited=$((waited + 1))
+done
+kill $game 2> /dev/null && echo "The test was stopped after five minutes. What it had measured until then:"
+[ -s "$report" ] && cp "$report" "$log"
+python3 tools/speed_tables.py --short "$log"

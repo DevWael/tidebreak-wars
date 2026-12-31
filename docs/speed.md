@@ -59,7 +59,7 @@ Far shapes and pictures of trees would save triangles only. The base has 389,000
 - How many ms all of this brings. Everything here is counted.
 - Whether the piece before the camera hides things with Metal as it does with Vulkan.
 
-**One command, about three minutes:** `tools/mac_speed.sh`. It says in three lines what a picture takes at High with 1440 lines and whether that is below 17 ms, what costs most, and what the sky, the world behind the panels and the dissolving paint would cost if they were still there. `-- --always-sky`, `--panels-hide-nothing` and `--grain` bring each of them back in a match.
+**One command, less than five minutes:** `tools/mac_speed.sh`. It says in three lines what a picture takes at High with 1440 lines and whether that is below 17 ms, what costs most, and what the sky, the world behind the panels and the dissolving paint would cost if they were still there. `-- --always-sky`, `--panels-hide-nothing` and `--grain` bring each of them back in a match.
 
 ## The speed test
 
