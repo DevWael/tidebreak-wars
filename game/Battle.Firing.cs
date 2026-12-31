@@ -12,6 +12,7 @@ public partial class Battle
     {
         public Vector3 Muzzle, Last;   // where it left, and where its smoke ends
         public int Target = -1;        // whom it was aimed at
+        public float Steep = 1;        // how much of its arc it flies: from an aircraft it goes straight out of its tube
         public Effects.Dress Dress;
         public float Gone, Seed;       // how far it has flown
         public int Seen;               // the last tick in which it was in the air
@@ -30,20 +31,23 @@ public partial class Battle
         Effects.Dress dress = DressOf(Match.World.Types[Now.Type[unit]].Army);
         Span<Effects.Round> rounds = stackalloc Effects.Round[Math.Clamp(gun.Volley, 1, 16)];
         int found = 0;
+        bool flies = Now.Kind[unit] == Mover.Air && Dressing.Shows;
         foreach (ShotView shot in Now.Shots)
         {
             if (shot.Gun != gun.Index || shot.Shooter != Now.Id[unit] || shot.Start < Now.Tick - 1 || found == rounds.Length) continue;
-            if (MissileModels.Shows(gun.Flight)) { var key = (shot.Gun, shot.Start, shot.From.X, shot.From.Z); _flying.TryAdd(key, new Flying { Muzzle = from, Last = from, Target = target, Dress = dress, Seed = Random.Shared.NextSingle() }); }
+            Vector3 mouth = Now.Type[unit] is var kind && !Match.World.Types[kind].IsBuilding && _units.MouthOf(unit, Match.World.Types[kind], found) is { } tube ? tube : from;
+            if (MissileModels.Shows(gun.Flight)) { var key = (shot.Gun, shot.Start, shot.From.X, shot.From.Z); _flying.TryAdd(key, new Flying { Muzzle = mouth, Last = mouth, Steep = flies ? 0.14f : 1, Target = target, Dress = dress, Seed = Random.Shared.NextSingle() }); }
             // On the target itself, unless it goes past.
             Vector3 aim = new Vector2(shot.To.X - to.X, shot.To.Z - to.Z).Length() < 1.6f ? to : shot.To with { Y = target >= 0 && Now.Kind[target] == Mover.Air ? to.Y : shot.To.Y + 0.4f };
-            rounds[found++] = new Effects.Round(aim, (shot.Start - Now.Tick + 1) * (float)TickLength, Math.Max(0.05f, (shot.Land - shot.Start) * (float)TickLength));
+            rounds[found++] = new Effects.Round(aim, (shot.Start - Now.Tick + 1) * (float)TickLength, Math.Max(0.05f, (shot.Land - shot.Start) * (float)TickLength)) { From = mouth == from ? null : mouth };
         }
         // Nothing in the air: it is there at once.
         if (found == 0) rounds[found++] = new Effects.Round(to, 0, Math.Max(0.05f, gun.FlightTicks((int)(from.DistanceTo(to) * 1000)) * (float)TickLength));
         _effects.Squad = Now.Kind[unit] == Mover.Foot && Now.Figures[unit] > 1; // the last man shoots alone
         _effects.Naval = Now.Kind[unit] == Mover.Ship;
+        _effects.Aloft = flies;
         _effects.Shot(gun, dress, from, to, rounds[..found]);
-        _effects.Naval = false;
+        _effects.Naval = _effects.Aloft = false;
         if (gun.Flight is Flight.Shell or Flight.Lob && Effects.Might(gun) >= 1.2f) Jolt(from, 1 + Effects.Might(gun) * 0.45f); // one feels a great gun, within the setting for it
     }
 
@@ -57,17 +61,17 @@ public partial class Battle
             int shooter = -1;
             for (int n = 0; n < Now.Count && shooter < 0; n++) if (Now.Alive[n] && Now.Id[n] == shot.Shooter) shooter = n;
             float high = shooter >= 0 && Now.Kind[shooter] == Mover.Air ? Math.Max(2, Now.Place[shooter].Y - shot.From.Y) : 2;
-            flying = new Flying { Muzzle = shot.From + Vector3.Up * high, Dress = DressOf(shooter >= 0 ? Match.World.Types[Now.Type[shooter]].Army : ArmyOf(gun)), Seed = Random.Shared.NextSingle() };
-            flying.Last = MissileModels.Between(gun, flying.Muzzle, shot.To, part, flying.Seed);
+            flying = new Flying { Muzzle = shot.From + Vector3.Up * high, Dress = DressOf(shooter >= 0 ? Match.World.Types[Now.Type[shooter]].Army : ArmyOf(gun)), Seed = Random.Shared.NextSingle(), Steep = high > 5 && Dressing.Shows ? 0.14f : 1 };
+            flying.Last = MissileModels.Between(gun, flying.Muzzle, shot.To, part, flying.Seed, flying.Steep);
             _flying[(shot.Gun, shot.Start, shot.From.X, shot.From.Z)] = flying;
         }
         Vector3 end = shot.To;
         if (flying.Target >= 0 && Now.Alive[flying.Target] && Now.Kind[flying.Target] == Mover.Air) end.Y = PlaceOf(flying.Target).Y;
-        Vector3 here = MissileModels.Between(gun, flying.Muzzle, end, part, flying.Seed), next = MissileModels.Between(gun, flying.Muzzle, end, part + 0.02f, flying.Seed), way = (next - here).Normalized();
+        Vector3 here = MissileModels.Between(gun, flying.Muzzle, end, part, flying.Seed, flying.Steep), next = MissileModels.Between(gun, flying.Muzzle, end, part + 0.02f, flying.Seed, flying.Steep), way = (next - here).Normalized();
         // It runs under the surface. From above that would hide it, so there it only goes down when a camera is in the water too.
         bool dives = gun.Flight == Flight.Torpedo && _dive is { Near: true };
         if (dives) { here.Y -= 1.3f * Math.Min(1, part * 7); _dive!.Machines.Run(here, way, (float)(_wet * 21 % Math.Tau), shot.Team == Sides.Own); }
-        else _missiles.Draw(gun, here, next - here, shot.Team == Sides.Own);
+        else if (gun.Id != "talon-charge") _missiles.Draw(gun, here, next - here, shot.Team == Sides.Own);
         Vector3 before = flying.Last;
         flying.Last = dives ? here : _effects.Fly(gun, flying.Dress, flying.Last, here, way, flying.Gone, flying.Seed, delta);
         flying.Gone = flying.Muzzle.DistanceTo(here);

@@ -13,9 +13,10 @@ public partial class Battle
     /// <summary>The bow wave of a ship that floats, and spray when it is seen from near.</summary>
     private void DrawWave(int i, UnitType type, Vector3 place, float heading, float level, float delta)
     {
-        if (place.Y - (type.Foils ? _wings[i] : 0) > level - 0.8f || Now.Depths[i] == Depth.Under || type.IsSnare) return;
+        if (place.Y - (type.Foils ? _wings[i] : 0) <= level - 0.8f && !type.IsSnare && _zoom < 300 && !(type.Foils && _wings[i] > 0.5f)) _sailing.Line(i, type, place, heading, level, Now.Depths[i] == Depth.None ? 0 : _sunk[i]);
+        if (place.Y - (type.Foils ? _wings[i] : 0) > level - 0.8f && Now.Depths[i] != Depth.Under || Now.Depths[i] == Depth.Under && _sunk[i] > HiddenDepth + 0.5f || type.IsSnare) return;
         float flies = type.Foils ? Math.Clamp(_wings[i] / 1.35f, 0, 1) : 0, pace = _sailing.PaceOf(i);
-        _sailing.Wave(i, type, place, heading, level, 1 - 0.45f * flies);
+        _sailing.Wave(i, type, place, heading, level, Now.Depths[i] == Depth.Under ? 0.7f : 1 - 0.45f * flies);
         if (pace < 0.55f || _zoom > 190 || !Camera.IsPositionInFrustum(place)) return;
         Sailing.Hull hull = _sailing.HullOf(type);
         Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), port = new(ahead.Z, 0, -ahead.X), stem = new Vector3(place.X, level + 0.2f, place.Z) + ahead * (hull.Stem - 0.5f);

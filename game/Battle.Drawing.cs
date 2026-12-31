@@ -202,7 +202,7 @@ public partial class Battle
 
     // ---- Under water ----
 
-    private const float HiddenDepth = 3.0f, SilentDepth = 5.6f;     // m: only the tower looks out, or only its tip
+    private const float HiddenDepth = 2.0f, SilentDepth = 5.6f;     // m: the back just breaks the water, or only the tip of the tower looks out
     private readonly float[] _sunk = new float[Snapshot.Capacity];
     private readonly int[] _sunkId = new int[Snapshot.Capacity];
     private readonly double[] _swept = new double[Snapshot.Capacity];
