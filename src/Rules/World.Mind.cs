@@ -308,6 +308,7 @@ public sealed partial class World
     private void Step(int i, int place)
     {
         _onSally[i] = false;
+        if (place != _berthAt[i]) _berth[i] = 0; // it has a reason to be elsewhere, such as deeper water
         Release(i);
         Reserve(i, place, 10 * Tide.TicksPerSecond);
         _step[i] = _goal[i] = place;
