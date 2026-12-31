@@ -267,7 +267,7 @@ public partial class SpeedTest
     /// <summary>The work of the graphics card by its own order. Only here the stopwatch is there, because it may cost something itself.</summary>
     private async Task ByPart(Battle battle)
     {
-        if (RenderingServer.GetRenderingDevice() == null) return;
+        if (RenderingServer.GetRenderingDevice() == null || RenderingServer.GetCurrentRenderingMethod() == "mobile") return; // there all is one round, and a watch between its parts would cut it up
         battle.Camera.Compositor = new Compositor { CompositorEffects = [.. StopWatch.Places.Select((_, n) => new StopWatch(n))] };
         await Frames(_quick ? 1 : Behind + 2);
         var steps = new List<double[]>();

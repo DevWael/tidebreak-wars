@@ -302,7 +302,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
   - Rocket grenades: 130 ap every 3.4 s, 50 m, 1.8 m blast. Damage a second: 10 to infantry, 38 to light vehicles, 38 to tanks, 38 to ships.
   - F, Quick Load: Reloads twice as fast for 7 seconds.
   - Strong against: Tanks, vehicles, ships.
-  - Weak against: Soldiers with rifles, fast vehicles.
+  - Weak against: Soldiers with rifles.
   - Sea: Can swim, but slowly and without shooting.
 - **Sappers.** Repair buildings, vehicles and ships. They can also take an enemy building that is badly damaged. No weapon.
   - F, Field Workshop: Repairs all nearby for 8 seconds.

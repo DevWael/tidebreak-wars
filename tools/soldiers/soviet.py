@@ -1,7 +1,8 @@
 """The soldiers of the Soviet Union: long coats, leather, brass and warm steel, and the colour of the side on helmet, shoulders and back."""
 import numpy as np
 
-import gear
+import caps
+import carried as gear    # tools/blender has a gear.py of its own, for vehicles
 from body import ARMS_L, ARMS_R, CLOAK, LEGS_L, LEGS_R, SKIRT, TORSO, Man
 from rig import *  # noqa: F401,F403
 from rig import ARM_L, ARM_R, CHEST, FORE_L, FORE_R, HAND_L, HAND_R, HEAD, HIPS, ITEM, PACK, SHIN_L, SHIN_R, UP, WEAPON, WHEEL, Bones, facing, pitch, roll, unit, yaw
@@ -12,9 +13,11 @@ def skirt(m, rows, material, folds=0.020, open=0.10, sides=17, lining=None, edge
     up = m.bones.stilts
     grid = []
     for k, (y, w, d, z) in enumerate(rows):
+        if 0.70 < y < 0.97:    # wide enough for the thighs under it
+            w, d = max(w, 0.226), max(d, 0.180)
         gap = open * (1 - k / max(1, len(rows) - 1)) + (0.02 if open else 0)
         u = np.linspace(gap, 2 * np.pi - gap, sides)
-        r = 1 + waves * (1 - k / max(1, len(rows) - 1)) * np.sin(u * 7)
+        r = 1 + waves * (1 - k / max(1, len(rows) - 1)) * np.sin(u * 7 + 0.8 * np.sin(u * 3))
         grid.append(np.stack([-w * r * np.sin(u), np.full(sides, y + up), z + d * r * np.cos(u)], 1))
     with m.of(SKIRT):
         with m.whole():
@@ -81,7 +84,7 @@ def coat(m, cloth="coat", wide=1.05, long=0.40, collar="fur", belt="leather", op
     """A long coat with a belt and a high collar."""
     m.torso(cloth, wide, 1.06, folds * 0.85, collar=False)
     w = wide
-    skirt(m, [(long, 0.290 * w, 0.262, -0.020), (long + 0.16, 0.258 * w, 0.232, -0.014), (long + 0.33, 0.224 * w, 0.194, -0.008), (0.90, 0.196 * w, 0.158, -0.004), (1.02, 0.184 * w, 0.142, 0.0)], cloth, folds * 1.25, open, lining=lining)
+    skirt(m, [(long, 0.290 * w, 0.262, -0.020), (long + 0.16, 0.258 * w, 0.232, -0.014), (long + 0.33, 0.236 * w, 0.204, -0.008), (0.90, 0.214 * w, 0.172, -0.004), (1.02, 0.186 * w, 0.144, 0.0)], cloth, folds * 1.9, open, lining=lining, sides=29, waves=0.055)
     m.belt(belt, wide * 1.03, 1.015, "brass", 1.10, 0.030)
     if collar:
         with m.of(TORSO):
@@ -96,7 +99,7 @@ def coat(m, cloth="coat", wide=1.05, long=0.40, collar="fur", belt="leather", op
 def conscripts():
     """Four in long coats: round helmets, rolled blankets, and a rifle of wood with a drum."""
     m = Man(191)
-    m.trousers("coat_dark", "boots_black", tucked=0.40, folds=0.014)
+    m.trousers("coat_dark", "boots_black", tucked=0.40, folds=0.014, thigh=0.86)
     coat(m, "coat", collar=None)
     m.sleeves("coat", "glove_brown", wide=1.10, cuff="coat_dark", folds=0.013)
     m.heads({6: "old", 2: "broad", 3: "lean"}, stern=0.6)
@@ -115,8 +118,9 @@ def conscripts():
     with m.only(0, 1):
         with m.just(5):
             helmet_old(m)
-        with m.just(2):
+        with m.just(caps.HAT_OF_THE_UNION):
             hat_of_fur(m)
+    caps.of_the_union(m)
     shoulders(m)
     # A bag for bread, magazines in leather, and over it a rolled blanket from shoulder to hip.
     with m.of(TORSO):
@@ -155,7 +159,7 @@ def conscripts():
 
 def basics(m, wide=1.05, collar=None, long=0.40, scarf="scarf", star=True, lining="leather_dark", trousers="coat_dark"):
     """A coat, boots and a round helmet: most of them wear these."""
-    m.trousers(trousers, "boots_black", tucked=0.40, folds=0.014)
+    m.trousers(trousers, "boots_black", tucked=0.40, folds=0.014, thigh=0.86)
     coat(m, "coat", wide, long, collar=collar, lining=lining)
     m.sleeves("coat", "glove_brown", wide=1.10, cuff="coat_dark", folds=0.013)
     if scarf:
@@ -238,7 +242,7 @@ def sappers():
                 m.beard("hair_grey", 0.05)
             with m.just(2):
                 m.moustache("hair_black")
-    helmet_old(m, "team_plate", star=False)
+    helmet_old(m, "safety", star=False, brim=0.028, rim="leather_dark")
     with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):    # round glasses, one of them has them down
         for one, y, z, tilt in ((1, 0.262, 0.150, 0.75), (2, 0.150, 0.118, 0.0)):
             with m.just(one):
@@ -310,8 +314,10 @@ def cracker():
         m.tube([0, 1.44, -0.255], [0, 2.300, -0.275], 0.016, "timber", 6)
         m.tube(c - [0.310, 0, 0], c + [0.310, 0, 0], 0.013, "timber", 6)
         t = np.linspace(0, 2 * np.pi, 17)
-        for r, z in ((0.310, -0.018), (0.310, 0.018)):
-            m.hose([c + [r * np.cos(a), r * np.sin(a), z] for a in t], 0.012, "brass", 5)
+        with m.only(0, 1):
+            for r, z in ((0.310, -0.018), (0.310, 0.018)):
+                m.hose([c + [r * np.cos(a), r * np.sin(a), z] for a in t], 0.012, "brass", 5)
+        m.hoop(c, 0.310, 0.034, "brass")
         for a in (0, np.pi / 2, np.pi, 3 * np.pi / 2):
             m.ball(c + [0.310 * np.cos(a), 0.310 * np.sin(a), 0], 0.024, "leather_dark", 6, 4)
         m.solid([[c + [-0.002, 0.040, 0], c + [0.190, -0.055, 0], c + [-0.002, -0.140, 0]], [c + [-0.002, 0.040, -0.002], c + [-0.002, -0.140, -0.002], c + [0.190, -0.055, -0.002]]], "team")
@@ -401,7 +407,7 @@ def volt_trooper():
 def stoker():
     """A mask with round eyes, two tanks with a small chimney between them, and a long lance with a flame."""
     m = Man(196)
-    m.trousers("coat_dark", "boots_black", wide=1.06, tucked=0.36, folds=0.014)
+    m.trousers("coat_dark", "boots_black", wide=1.06, tucked=0.36, folds=0.014, thigh=0.86)
     coat(m, "leather", 1.10, 0.46, collar=None, belt="leather_dark", folds=0.012)
     m.sleeves("leather", "leather_dark", wide=1.16, cuff="leather_dark", folds=0.012)
     m.face(mask="metal")
@@ -446,7 +452,7 @@ def stoker():
 def mesmer():
     """A slim man in a long red coat with a very high collar, and before him the great disc that turns."""
     m = Man(197)
-    m.trousers("black_cloth", "boots_black", wide=0.94, tucked=0.34, folds=0.010)
+    m.trousers("black_cloth", "boots_black", wide=0.94, tucked=0.34, folds=0.010, thigh=0.86)
     m.torso("wine", 0.96, 1.0, 0.009)
     skirt(m, [(0.17, 0.315, 0.300, -0.030), (0.45, 0.265, 0.245, -0.020), (0.72, 0.218, 0.196, -0.012), (0.90, 0.188, 0.156, -0.004), (1.02, 0.180, 0.141, 0.0)], "wine", 0.016, 0.24, sides=19, lining="team", edge="brass", waves=0.03)
     m.sleeves("wine", "glove", wide=0.96, cuff="team", folds=0.010)
@@ -480,7 +486,17 @@ def mesmer():
 
 def spiral(m, c, r):
     """Black and white, wound up twice. It turns with the bone of the wheels."""
-    with m.of(WHEEL), m.whole():
+    with m.of(WHEEL), m.whole(), m.only(2, 3):    # from above: black and white wedges, and a rim of the side
+        for z, back in ((0.016, False), (-0.016, True)):
+            at = lambda a, k, dz=0.0: c + [k * r * np.cos(a), k * r * np.sin(a), z + dz]
+            ring = [at(a, 1.0) for a in np.linspace(0, 2 * np.pi, 10, endpoint=False)]
+            m.solid([ring[::-1] if back else ring], "gun_black")
+            for k in range(3):
+                a = k * 2 * np.pi / 3
+                wedge = [at(a, 0.05, -0.010 if back else 0.010), at(a - 0.5, 0.96, -0.010 if back else 0.010), at(a + 0.5, 0.96, -0.010 if back else 0.010)]
+                m.solid([wedge[::-1] if back else wedge], "eye_clear")
+        m.hoop(c, r, 0.030, "team_plate")
+    with m.of(WHEEL), m.whole(), m.only(0, 1):
         t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
         for z, back in ((0.014, False), (-0.014, True)):
             m.disc(c + [0, 0, z], [0, 0, -1 if back else 1], r * 0.97, "bone", 24)
@@ -500,7 +516,7 @@ def spiral(m, c, r):
 def rusalka():
     """A woman who comes out of the sea: a dark suit of rubber, brass on her chest, swim fins on her back, and a fur cap with a snorkel standing up through it."""
     m = Man(198)
-    m.trousers("wet_rubber", "boots_black", wide=0.90, tucked=0.20, folds=0.005)
+    m.trousers("wet_rubber", "boots_black", wide=0.90, tucked=0.20, folds=0.005, thigh=0.86)
     up = [[0, 0.93, -0.004], [0, 0.985, -0.006], [0, 1.075, 0.0], [0, 1.16, 0.004], [0, 1.27, 0.008], [0, 1.37, 0.0], [0, 1.445, -0.014], [0, 1.495, -0.018], [0, 1.540, -0.014]]
     with m.of(TORSO):
         m.skin(up, [(0.170, 0.124), (0.182, 0.134), (0.142, 0.110), (0.146, 0.114), (0.172, 0.140), (0.182, 0.132), (0.168, 0.110), (0.108, 0.086), (0.074, 0.076)], "wet_rubber", 16, [2.2, 2.2, 2.2, 2.2, 2.3, 2.5, 2.4, 2.1, 2.0], 0.004, far=(0, 2, 4, 6, 8))

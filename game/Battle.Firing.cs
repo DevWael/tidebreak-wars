@@ -28,6 +28,7 @@ public partial class Battle
     /// <param name="target">Whom it is aimed at, or -1 for a place.</param>
     private void ShowVolley(Weapon gun, int unit, int target, Vector3 from, Vector3 to)
     {
+        if (gun.Id == "snare-hold") _caught[unit] = _clock;
         Effects.Dress dress = DressOf(Match.World.Types[Now.Type[unit]].Army);
         Span<Effects.Round> rounds = stackalloc Effects.Round[Math.Clamp(gun.Volley, 1, 16)];
         int found = 0;
@@ -46,6 +47,7 @@ public partial class Battle
         _effects.Barrels = Now.Kind[unit] == Mover.Foot ? _units.Barrels : null; // what a man holds is no gun of a tank
         _effects.Naval = Now.Kind[unit] == Mover.Ship;
         _effects.Aloft = flies;
+        if (flies) _effects.Nose = _units.On(unit, Vector3.Back) - _units.On(unit, Vector3.Zero);
         _effects.Shot(gun, dress, from, to, rounds[..found]);
         _effects.Naval = _effects.Aloft = false;
         _effects.Barrels = null;

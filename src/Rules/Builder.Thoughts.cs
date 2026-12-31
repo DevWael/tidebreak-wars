@@ -31,10 +31,13 @@ internal enum Thought
     Waves = 4096,
     /// <summary>On a map with more than two starts a second gun later, of a type that it does not have: Builder.Arsenal.cs.</summary>
     Varies = 16384,
-    All = 255 + Places + Shuns + Waves + Varies + Shares,
-    // On trial: only the match tool gives it to anybody.
     /// <summary>It knows that a blast hits several at once, for units as for defences: Builder.Warriors.cs.</summary>
     Blasts = 8192,
+    /// <summary>With a second gun on a map with more than two starts it can still have something that helps the guns, or reaches far: Builder.Arsenal.cs.</summary>
+    Domes = 65536,
+    /// <summary>What flies only once has a leader of its own: Builder.Stings.cs.</summary>
+    Stings = 131072,
+    All = 255 + Places + Shuns + Waves + Blasts + Varies + Shares + Domes + Stings,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
