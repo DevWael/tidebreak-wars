@@ -88,6 +88,42 @@ public partial class Battle
         LetAshFall(heart, 80, 4, 45, 1);
     }
 
+    /// <summary>Its weight stays in the ground for a while, and the joint above the foot lets off steam.</summary>
+    private void Presses(int unit, Vector3 foot, bool heavy, bool wet)
+    {
+        if (!wet) Strikes.Marks.Burn(StrikeMarks.Kind.Print, foot, heavy ? 6.4f : 4.6f, Now.Tick / (float)Tide.TicksPerSecond, 55);
+        Vector3 body = Giants.PlaceOn(unit, Vector3.Zero), joint = foot.Lerp(body, 0.5f) with { Y = Mathf.Lerp(foot.Y, body.Y, 0.75f) }, away = ((foot - body) with { Y = 0 }).Normalized();
+        for (int n = 0; n < 3; n++) _effects.Hiss(joint, away * (7 + 3 * n) + Vector3.Up * (2 + n), heavy ? 1.3f : 0.9f);
+        // Every step of the heavy one shakes glowing cinders out of the furnace.
+        if (heavy) for (int n = 0; n < 4; n++) _effects.Cinder(Giants.PlaceOn(unit, new Vector3(_plumes.Any(-5, 5), 4, 11)), new Vector3(_plumes.Any(-3, 3), _plumes.Any(0, 5), _plumes.Any(-3, 3)), 0.16f, _plumes.Any(0.8f, 1.5f));
+    }
+
+    private float _bleeds;
+
+    /// <summary>Below half of its health one sees what is inside: slag runs out of the furnace and burns where it falls, and the ring of the lighthouse throws lightning.</summary>
+    private void Bleeds(int unit, bool slender, Vector3 place, float delta)
+    {
+        float bad = 1 - Now.Health[unit] / 0.5f;
+        if (bad <= 0 || delta <= 0 || place.DistanceTo(_focus) > 300) return;
+        for (_bleeds += delta * (slender ? 0.6f + 1.8f * bad : 4 + 11 * bad); _bleeds > 1; _bleeds--)
+        {
+            float turn = _plumes.Any(0, Mathf.Tau);
+            if (slender)
+            {
+                Vector3 ring = Giants.PlaceOn(unit, new Vector3(7 * Mathf.Sin(turn), 17, 7 * Mathf.Cos(turn)));
+                bool down = _plumes.Any(0, 1) < 0.35f;
+                _effects.Lightning(ring, down ? On(place + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * 15) + Vector3.Up * 0.5f : Giants.PlaceOn(unit, new Vector3(7 * Mathf.Sin(turn + 1.7f), 16, 7 * Mathf.Cos(turn + 1.7f))), 0.55f, 2);
+                continue;
+            }
+            Vector3 wound = Giants.PlaceOn(unit, new Vector3(5 * Mathf.Sin(turn), -2, 9 * Mathf.Cos(turn))), falls = On(wound);
+            _effects.Cinder(wound, new Vector3(_plumes.Any(-1, 1), -1, _plumes.Any(-1, 1)), 0.34f, Mathf.Sqrt(Math.Max(0.1f, wound.Y - falls.Y) / 7));
+            if (_plumes.Any(0, 1) > 0.3f) continue;
+            if (BedAt(falls.X, falls.Z) < WaterLevel - 0.2f) { _effects.Hiss(falls, Vector3.Up * 5, 1.2f); continue; }
+            Strikes.Marks.Burn(StrikeMarks.Kind.Heat, falls, _plumes.Any(1.6f, 3), Now.Tick / (float)Tide.TicksPerSecond + 0.7f, 16);
+            if (_plumes.Any(0, 1) < 0.25f) KeepBurning(falls + Vector3.Up * 0.5f, 0.8f, 7, 0.7);
+        }
+    }
+
     private void DrawWakers(float delta)
     {
         for (int n = _slag.Count - 1; n >= 0; n--)

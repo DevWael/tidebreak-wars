@@ -3,7 +3,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 #include "res://fog.gdshaderinc"
 #include "res://night.gdshaderinc"
 
-// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud, 6 sand, 7 a rift that glows, 8 one with cold light, 9 a snow of ash, 10 a furrow; its last number is how long it takes to get whole, in tens of seconds), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own (4: washed).
+// Marks of great heat: see StrikeMarks.cs. INSTANCE_CUSTOM: kind (0 glass, 1 the star of lightning, 2 heat in a hole, 3 ash, 4 burnt for ever, 5 mud, 6 sand, 7 a rift that glows, 8 one with cold light, 9 a snow of ash, 10 a furrow; its last number is how long it takes to get whole, in tens of seconds, 11 the print of a giant's foot), age in seconds, age from 0 to 1 (4: how hot it was), a number of its own (4: washed).
 uniform sampler2D shape_map : filter_linear, repeat_disable; // height of the ground, see Terrain
 uniform vec4 world;
 varying vec2 at;
@@ -63,6 +63,14 @@ void fragment() {
 		float heat = exp(-age / 3.2) * body;
 		colour = vec3(0.022, 0.020, 0.022) + hot(heat) + vec3(0.35, 0.75, 1.9) * body * exp(-age / 0.7);
 		cover = body * 0.95;
+	} else if (mark.x > 10.5) {
+		// Pressed earth with a bank around it: dark on the side of the sun, light on the other. Near the sea water stands in it.
+		float rim = far + 0.10 * (lumps.x - 0.5) + 0.05 * (fine.x - 0.5), bank = smoothstep(0.60, 0.72, rim) * smoothstep(0.98, 0.76, rim), sole = smoothstep(0.70, 0.60, rim);
+		vec2 turned = (place.xz - (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xz) / size; // the mark is turned by luck, the sun is not
+		float side = dot(turned, vec2(0.67, 0.74)) / max(far, 0.1);
+		colour = mix(vec3(0.052, 0.038, 0.024) * (0.7 + 0.6 * fine.x), vec3(0.24, 0.19, 0.125) * (0.55 + 0.75 * clamp(0.5 + 0.7 * side, 0.0, 1.0)), bank);
+		colour = mix(colour, vec3(0.055, 0.105, 0.11), sole * smoothstep(1.6, 0.3, ground)) * mix(vec3(1.0), LEFT, night.x);
+		cover = max(0.72 * sole * (0.65 + 0.35 * smoothstep(0.1, 0.6, rim)), 0.62 * bank);
 	} else if (mark.x > 9.5) {
 		// Torn open from one end to the other: a deep line of melted ground between two banks of burnt earth. Its middle stays hot for longest.
 		float along = at.x * size, since = age - (at.x * 0.5 + 0.5) * mark.w * 10.0;
