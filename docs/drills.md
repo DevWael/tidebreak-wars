@@ -341,6 +341,8 @@ Somebody played with the new places and saw what no drill had shown ([whole-even
 
 **Not like a parade.** Seven Skiff Lancers in one row, with equal gaps and equal bows, looked drawn with a ruler. Now each place in a yard has its own few degrees (up to 4.6), and about every fourth one lies 2 m out of its row. It belongs to the place and not to chance, so both sides have the same. Ships stay straight: with it, 6 and not 3 of 60 lay in each other in a full bay.
 
+**Aground.** A ship that fled from the falling water stopped at the very edge of the deep, and a push of a neighbour set it aground for the whole ebb. Now it lies down in water that stays (drill `tide`, twelve large ships: 24 points and now 2).
+
 **An army of the computer as a tight ball** was seen once, beside a vent. In 12 matches 2 % of the idle vehicles stand closer than 1.5 m to another, and the air to the next one is 12 m on average (counted up to 20). The only ones that wait for the ebb hull at hull are pairs of gold runners. Letting them drive apart was tried: it changed nothing there, and in the river scenes one stood badly for 17 s and not 3. So nothing was changed.
 
 `rest` counts how ships lie in whole matches of the computer against itself. 48 matches on Hard, 20 minutes each, before and now: ships closer than 1.5 m to another 5.8 and 2.0 %. Of those with a neighbour within 12 m, the bow points another way for 29 and 21 % (Storm Coast) and for 49 and 35 % (Amber Estuary). What is left are mostly empty ferries that wait for the water.
