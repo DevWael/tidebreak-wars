@@ -92,7 +92,7 @@ def models():
 def old(names, rows, looks):
     """Each picture with a look that was changed after it was taken, and the file that was changed."""
     last, model, known, found, looked = dates(), models(), {}, [], seen()
-    here = [(f, when) for f, when in last.items() if f.startswith(('game/', 'design/shots/')) and not f.endswith(('.import', '.uid')) and (ROOT / f).exists()]
+    here = [(f, when) for f, when in last.items() if f.startswith(('game/', 'design/shots/', 'wiki/')) and not f.endswith(('.import', '.uid')) and (ROOT / f).exists()]
     def newest(pattern):
         if pattern not in known: known[pattern] = max(((when, f) for f, when in here if fnmatch.fnmatchcase(f, pattern)), default=(0, ''))
         return known[pattern]
