@@ -287,12 +287,17 @@ public sealed partial class World
         return true;
     }
 
+    private static ReadOnlySpan<int> Skewed => [0, 70, -45, 25, -80, 50, -20]; // of 1000: up to 4.6 degrees
+
     /// <summary>A ship at its berth turns its bow the way of the others, and drifts the last metres to its place without turning for them.</summary>
     private void LieInRow(int i, ref int moveX, ref int moveY)
     {
         if (!IsAtAnchor(i) || !Near(i, _berthAt[i], Drifts)) return;
         (int x, int y) = _ways[_berth[i] - 1];
-        FaceTowards(i, x, y);
+        // Vehicles do not park like a parade: each place has its own few degrees, the same for both sides. A fleet in a full bay needs the room.
+        bool turned = IsTurned(i);
+        int own = OwnCell(_berthAt[i], turned), skew = _yard[i] <= 0 ? 0 : Skewed[(own % Map.Width * 5 + own / Map.Width * 3) % Skewed.Length] * (turned && Map.Plan.Facing ? -1 : 1);
+        FaceTowards(i, x - y * skew / 1000, y + x * skew / 1000);
         if (Kind[i] != Mover.Ship) return; // no tank slides sideways
         int dx = Map.CentreX(_berthAt[i]) - X[i], dy = Map.CentreY(_berthAt[i]) - Y[i], far = Numbers.Sqrt((long)dx * dx + (long)dy * dy);
         if (far < 300 || !Map.NeverCloses(Mover.Ship, _berthAt[i]) && (Map.NeverCloses(Mover.Ship, CellOf(i)) || Map.UntilClosed(Mover.Ship, _berthAt[i], Tick) < Map.UntilClosed(Mover.Ship, CellOf(i), Tick))) return; // not to where the water goes earlier

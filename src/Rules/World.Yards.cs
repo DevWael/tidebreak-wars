@@ -8,6 +8,7 @@ public sealed partial class World
     private const int YardRow = 15_000;              // mm from one row to the next
     private const int YardLane = 7_000;              // mm: the way out of the door
     private const int YardAir = 2200;                // mm between two in one row
+    private static ReadOnlySpan<int> Uneven => [0, 2000, 0, 0, 0, 0, 2000]; // mm that a place lies out of its row: people do not park like a parade
     private const int YardRows = 8, YardSide = 4;    // rows, and how many stand on each side of the lane
 
     private readonly int[] _yard;                    // the id of the factory in whose rows it stands, plus one, or 0. Below zero: it comes out of that one now, and has no order yet
@@ -68,7 +69,7 @@ public sealed partial class World
                 if (kinds[row] != (pass == 0 ? Type[i] : -1)) continue;
                 for (int n = 0; n < 2 * YardSide; n++)
                 {
-                    long a = row * YardRow, b = (YardLane / 2 + TypeOf(i).Radius + n / 2 * (2 * TypeOf(i).Radius + YardAir)) * ((n & 1) == 0 ? 1 : -1);
+                    long a = row * YardRow + Uneven[(row * 3 + n) % Uneven.Length], b = (YardLane / 2 + TypeOf(i).Radius + n / 2 * (2 * TypeOf(i).Radius + YardAir)) * ((n & 1) == 0 ? 1 : -1);
                     int x = (int)(gx + (a * ax - b * ay) / 1000), y = (int)(gy + (a * ay + b * ax) / 1000);
                     if (x < 0 || y < 0 || x >= Map.Width * Map.CellSize || y >= Map.Height * Map.CellSize) continue;
                     int cell = Map.CellAt(x, y);
