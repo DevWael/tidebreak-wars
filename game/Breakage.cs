@@ -214,6 +214,7 @@ public sealed partial class Breakage : Node3D
         		ROUGHNESS = 1.0;
         		SPECULAR = 0.1;
         		EMISSION = mist_colour.rgb * mist;
+        		if (broken_house > 0.5 && broken_whole < 0.5 && broken_heat > 0.0) EMISSION += (inner + 0.03) * vec3(5.0, 1.7, 0.40) * broken_heat * (0.4 + 0.9 * broken_grain) * max(sight, 0.2);
         		if (night.x > 0.0) EMISSION += inner * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
         	}
         	if (broken_house > 0.5 && broken_torn < 0.5 && (broken_whole < 0.5 || SOOTLESS)) {
@@ -221,7 +222,7 @@ public sealed partial class Breakage : Node3D
         		vec3 broken_place = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
         		float broken_soot = 1.0 - broken_black + broken_black * smoothstep(0.42, 0.60, textureLod(paper_map, broken_body.xz * 0.039 + broken_body.y * vec2(0.05, 0.03), 0.0).r + 0.18 * (broken_grain - 0.5)), broken_up = smoothstep(0.35, 0.85, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
         		// Pale with dust, so that nobody takes a ruin for units of that side.
-        		ALBEDO = mix(ALBEDO, mix(vec3(0.30, 0.275, 0.24), broken_stone, 0.25) * (0.45 + broken_grain), (0.28 + 0.42 * broken_up) * broken_black * broken_soot);
+        		ALBEDO = mix(ALBEDO, mix(vec3(0.30, 0.275, 0.24), broken_stone, 0.25) * (0.45 + broken_grain), (0.16 + 0.36 * broken_up) * broken_black * broken_soot);
         		ALBEDO *= mix(SOOTLESS ? 0.5 : 0.34, 1.2, broken_soot);
         		EMISSION *= mix(0.2, 1.0, broken_soot);
         		METALLIC *= broken_soot;
@@ -250,6 +251,13 @@ public sealed partial class Breakage : Node3D
         	EMISSION += vec3(1.5, 0.27, 0.025) * max(broken_heat, 0.0) * (broken_torn > 1.5 ? 0.0 : broken_torn + 0.12 * (broken_open - broken_torn)) * smoothstep(0.57, 0.74, broken_grain) * mix(1.0, 0.45, broken_house) * max(sight, 0.2);
 
         """;
+
+    /// <summary>What burns in a building shines on its inner sides as long as it falls.</summary>
+    private static float Blazes(Broken broken, float age)
+    {
+        if (broken.Way is not { Falls: { To: > 0 } falls } || age > falls.To + 3) return 0;
+        return 1.5f * Mathf.SmoothStep(falls.From * 0.5f, falls.From + 0.5f, age) * (1 - Mathf.SmoothStep(falls.To, falls.To + 3, age)) * (0.8f + 0.2f * Mathf.Sin(age * 23) * Mathf.Sin(age * 9));
+    }
 
     /// <summary>
     /// The same paint for a model in pieces. It is the shader of the whole model with a few lines more at its beginning and
@@ -406,7 +414,7 @@ public sealed partial class Breakage : Node3D
                 colour.A += 32 * Mathf.Floor(Mathf.Clamp(broken.Pose.B, 0, 0.96f) * 32);
                 pose = new Color(broken.Pose.R, broken.Pose.G + 10 * broken.Pose.A, part, broken.Slot);
             }
-            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.16f }, (broken.Look.Manner is { Whole: false, Along: 0 } ? 0.03f : 0.18f) + age * (broken.Look.Manner is { Whole: true } ? 0.5f : broken.Look.Manner.Along > 0 ? 0.13f : 0.06f)), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / (broken.Look.Manner is { Whole: false, Along: 0 } ? 3.5f : 5.5f)) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
+            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.16f }, (broken.Look.Manner is { Whole: false, Along: 0 } ? 0.03f : 0.18f) + age * (broken.Look.Manner is { Whole: true } ? 0.5f : broken.Look.Manner.Along > 0 ? 0.13f : 0.06f)), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / (broken.Look.Manner is { Whole: false, Along: 0 } ? 3.5f : 5.5f)) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)) + Blazes(broken, age), part, broken.Slot);
             broken.Look.Group!.SetInstanceTransform(broken.Look.Next, where);
             broken.Look.Group.SetInstanceColor(broken.Look.Next, colour);
             broken.Look.Group.SetInstanceCustomData(broken.Look.Next++, pose);
