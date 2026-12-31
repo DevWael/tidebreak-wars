@@ -29,7 +29,13 @@ The ninth question of [long-run.md](long-run.md): is there a reason for each but
 
 - **Undecided matches:** in 4 of 9 that stood open nobody was far ahead. In the other 5 the leader had two to seven times the army and waited eight minutes and more for the next low water, while the other one built again.
 - **Prices that look wrong** went to the balance of the countries: Black Ice, Noonday and Iron Zeppelin too cheap; Refractor, Hornets, Markhor and Indus too dear or without a job.
-- **Still to do:** the Furnace, and those that destroy little: Pulse Array, Winter Tower, Magnet Crane.
+
+## Round two
+
+- **What a blast does** (`Blasts`): for its defences a computer knew that a blast hits several at once, for its units it did not. Now it knows it for both, and counts it for the enemy too. As strong as before: 51.7 % ± 2.3 of 240 (Admiral, Storm Coast 52.5 % ± 2.6; Hard, Great Delta 50.8 % ± 3.8). As many different units: evenly used types of a player 10.8 ± 0.2 against 11.1 ± 0.2 on Storm Coast, 8.5 ± 0.4 against 8.2 ± 0.3 on Wadden Sea, 50 matches each.
+- **The Furnace** comes in 4 of 16 matches of Russia on Storm Coast, before in none. It is good when it is there: at a trial price of 800 it was built in 60 % of 40 matches and destroyed 165 for 100, which is about 110 at its price of 1,200. So the rest is a question of its price.
+- **Tried, and not taken:** rockets of the Furnace that leave the ground burning for eight seconds. 172 for 100 instead of 165, 40 matches each: no difference.
+- **Pulse Array, Winter Tower and Magnet Crane** have a job: they switch off, freeze and hold. This count sees only what somebody destroys himself, so they stand too far up in the list. Computers build them where they are allowed to: 55 and 70 %, 28 and 82 %, 43 and 2 % of the matches on large and small coasts.
 
 ## The list
 
