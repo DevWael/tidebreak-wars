@@ -1,6 +1,6 @@
 A first match against an easy opponent takes about half an hour. You'll mostly use the mouse, plus a handful of keys.
 
-<<shot second-stranger-first-match|The first minute of a match. Your main building and a few units, gold on the left, the build menu on the right>>
+<<shot hidden|The first minute of a match. Your main building, a green place for the first plant, the build menu on the right>>
 
 ## Starting
 
