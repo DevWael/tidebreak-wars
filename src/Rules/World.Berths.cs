@@ -43,14 +43,15 @@ public sealed partial class World
         if (!Map.InGrid(goal)) return -1;
         if (TypeOf(i).Seats > 0 && IsNearShore(goal, Map.Region(Mover.Ship, CellOf(i)))) return -1; // it goes there to land somebody or to fetch him
         bool turned = IsTurned(i);
-        int region = Map.Region(Mover.Ship, CellOf(i)), own = OwnCell(goal, turned);
+        int region = Map.Region(Mover.Ship, Kind[i] == Mover.Ship ? CellOf(i) : goal), own = OwnCell(goal, turned);
+        if (region < 0) return -1; // a hovercraft with a gathering point on land
         long gx = Map.CentreX(own), gy = Map.CentreY(own);
         long nearest = (long)SameBow * SameBow;
         int way = -1;
         _lying.Clear();
         for (int o = 0; o < Count; o++)
         {
-            if (o == i || !Alive[o] || Kind[o] != Mover.Ship || Team[o] != Team[i] || _spot[o] < 0) continue;
+            if (o == i || !Alive[o] || Kind[o] != Mover.Ship && (Kind[o] != Mover.Hover || _berth[o] == 0) || Team[o] != Team[i] || _spot[o] < 0) continue;
             int at = Order[o] == OrderKind.Attack ? CellOf(o) : HasBerth(o) ? _berthAt[o] : _spot[o]; // where it lies or will lie
             (long ox, long oy) = OwnPlace(Map.CentreX(at), Map.CentreY(at), turned);
             if (Math.Abs(ox - gx) > 2 * BerthReach + 40_000 || Math.Abs(oy - gy) > 2 * BerthReach + 40_000) continue;
