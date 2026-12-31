@@ -49,6 +49,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](roadmap.md).
 | [Words of the game](wording.md) | The rules for every text, voice and sound, and one name for each thing. Read it before you write a text |
 | [The narrator](narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
 | [Weight](weight.md) | How vehicles, ships, aircraft and buildings lean, rock and roll, how the shader is told, and what it costs |
+| [Alive](alive.md) | Vehicles at rest, the people in their hatches, the dirt they carry, the shade under them, what it costs, and how to give a new one a lid |
 | [Smooth](smooth.md) | What a picture costs, what costs most, what was made cheaper, and how to look again |
 | [Light](light.md) | HDR: what shines above white and how that is measured, why the mirror in the sea and Fsr2 stayed out, why there is no ray tracing, and ten things to look at |
 | [Smaller parts of the download](download-parts.md) | How maps, .NET and models are packed, what to run after a change, and the check |
