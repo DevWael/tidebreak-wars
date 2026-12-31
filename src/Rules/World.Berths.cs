@@ -7,10 +7,11 @@ public sealed partial class World
 {
     private const int RowOfShips = 12_000;           // mm from the middle of a ship to the middle of the one beside it. A broader one takes a second row
     private const int WaterAhead = 4000, WaterAbeam = 2500; // mm between two hulls
-    private const int BerthReach = 120_000;              // mm from the goal: further away it looks for no berth
+    private const int BerthReach = 120_000;              // mm from the goal, and twice as far when all are taken
     private const int SameBow = 70_000;              // mm: so near to the goal others show it which way to look
     private const int Drifts = 14_000, DriftPace = 90; // mm, and mm a tick: so near to its berth it does not turn and sail for it
-    private const int NarrowWater = 10;              // cells from the middle to the shore, on both sides
+    private const int Fairway = 24_000;              // mm before and behind a narrow water that stay free
+    private const int NarrowWater = 20;              // cells from shore to shore
 
     private readonly int[] _berth;                   // which way it looks where it lies: 1 to 8, or 0
     private readonly int[] _berthAt;                 // and the cell
@@ -35,7 +36,7 @@ public sealed partial class World
     }
 
     /// <summary>The berth for a ship that is nearest to a cell, or -1.</summary>
-    private int BerthFor(int i, int goal)
+    private int BerthFor(int i, int goal, bool again = false)
     {
         if (TypeOf(i).Seats > 0 && IsNearShore(goal, Map.Region(Mover.Ship, CellOf(i)))) return -1; // it goes there to land somebody or to fetch him
         bool turned = IsTurned(i);
@@ -49,7 +50,7 @@ public sealed partial class World
             if (o == i || !Alive[o] || Kind[o] != Mover.Ship || Team[o] != Team[i] || _spot[o] < 0) continue;
             int at = Order[o] == OrderKind.Attack ? CellOf(o) : _spot[o]; // where it lies or will lie
             (long ox, long oy) = OwnPlace(Map.CentreX(at), Map.CentreY(at), turned);
-            if (Math.Abs(ox - gx) > BerthReach + 40_000 || Math.Abs(oy - gy) > BerthReach + 40_000) continue;
+            if (Math.Abs(ox - gx) > 2 * BerthReach + 40_000 || Math.Abs(oy - gy) > 2 * BerthReach + 40_000) continue;
             int mine = _berth[o] > 0 ? OwnWay(_berth[o] - 1, turned) : -1;
             (int fx, int fy) = mine >= 0 ? _ways[mine] : !turned ? (FaceX[o], FaceY[o]) : (-FaceX[o], Map.Plan.Facing ? FaceY[o] : -FaceY[o]);
             _lying.Add(new Lies(ox, oy, fx, fy, TypeOf(o).Reach, TypeOf(o).Radius, mine));
@@ -61,9 +62,10 @@ public sealed partial class World
             (long hx, long hy) = OwnPlace(X[i], Y[i], turned);
             way = WayTo(gx - hx, gy - hy);
         }
-        bool calm = Map.NeverCloses(Mover.Ship, goal), careful = !IsNarrowWater(own, way, region, turned);
-        int cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], careful);
-        if (cell < 0 && careful) cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], false);
+        bool calm = Map.NeverCloses(Mover.Ship, goal), careful = again || !IsNarrowWater(own, region, turned);
+        int cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], careful, BerthReach);
+        if (cell < 0) cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], careful, 2 * BerthReach);
+        if (cell < 0 && careful) cell = NearestBerth(i, gx, gy, way, region, turned, calm, Map.Floor[goal], false, BerthReach);
         if (cell < 0) return -1;
         (_berth[i], _berthAt[i]) = (OwnWay(way, turned) + 1, cell);
         _nudges[i] = 0;
@@ -71,15 +73,15 @@ public sealed partial class World
     }
 
     /// <summary>Goes along each row from the middle outwards, until the first free berth on either side.</summary>
-    private int NearestBerth(int i, long gx, long gy, int way, int region, bool turned, bool calm, int floor, bool careful)
+    private int NearestBerth(int i, long gx, long gy, int way, int region, bool turned, bool calm, int floor, bool careful, int within)
     {
         (int ax, int ay) = _ways[way];
         // The rows are counted from the middle of the map, which is the same place for both sides.
         long fromX = gx - Map.Width * Map.CellSize / 2, fromY = gy - Map.Height * Map.CellSize / 2, across = (fromY * ax - fromX * ay) / 1000;
         long row = across / RowOfShips * RowOfShips - across;
-        long least = (long)BerthReach * BerthReach;
+        long least = (long)within * within;
         int best = -1;
-        for (int n = 0; n <= 2 * (BerthReach / RowOfShips); n++)
+        for (int n = 0; n <= 2 * (within / RowOfShips); n++)
         {
             long b = row + (n + 1) / 2 * RowOfShips * ((n & 1) == 0 ? 1 : -1);
             if (b * b >= least) continue;
@@ -91,7 +93,7 @@ public sealed partial class World
                     int x = (int)(gx + (a * ax - b * ay) / 1000), y = (int)(gy + (a * ay + b * ax) / 1000);
                     if (x < 0 || y < 0 || x >= Map.Width * Map.CellSize || y >= Map.Height * Map.CellSize) break;
                     int cell = Map.CellAt(x, y);
-                    if (!IsFreeBerth(i, Map.CentreX(cell), Map.CentreY(cell), ax, ay, WaterAhead, WaterAbeam) || !IsWaterFor(i, cell, ax, ay, region, turned, calm, floor) || careful && IsNarrowWater(cell, way, region, turned)) continue;
+                    if (!IsFreeBerth(i, Map.CentreX(cell), Map.CentreY(cell), ax, ay, WaterAhead, WaterAbeam) || !IsWaterFor(i, cell, ax, ay, region, turned, calm, floor) || careful && Closes(i, cell, ax, ay, region, turned)) continue;
                     (least, best) = (far, cell);
                     break;
                 }
@@ -136,21 +138,35 @@ public sealed partial class World
         }
     }
 
-    /// <summary>A strait or the mouth of a harbour: there is a shore on both sides. Who anchored there would lock the others in.</summary>
-    private bool IsNarrowWater(int own, int way, int region, bool turned)
+    /// <summary>Whether its bow, its middle or its stern would lie in a narrow water.</summary>
+    private bool Closes(int i, int cell, int ax, int ay, int region, bool turned)
     {
-        (int ax, int ay) = _ways[way & 1];
-        return Shore(ax, ay) && Shore(-ax, -ay) || Shore(-ay, ax) && Shore(ay, -ax);
+        int reach = TypeOf(i).Reach;
+        for (int n = -1; n <= 1; n++) if (IsNarrowWater(Map.CellAt(Map.CentreX(cell) + n * reach / 1000 * ax, Map.CentreY(cell) + n * reach / 1000 * ay), region, turned)) return true;
+        // Nor right before it: the way in and out goes straight on there.
+        for (int n = 0; n < 12; n++)
+        {
+            int far = (n / 4 + 1) * (reach + Fairway) / 3, x = Map.CentreX(cell) + _ways[n % 4 * 2].X * (far / 100) / 10, y = Map.CentreY(cell) + _ways[n % 4 * 2].Y * (far / 100) / 10;
+            if (x >= 0 && y >= 0 && x < Map.Width * Map.CellSize && y < Map.Height * Map.CellSize && Map.CellAt(x, y) is var there && OwnCell(there, turned) is var at && Map.Has(at) && Map.Region(Mover.Ship, at) == region && IsNarrowWater(there, region, turned)) return true;
+        }
+        return false;
+    }
 
-        bool Shore(int dx, int dy)
+    /// <summary>A strait or the mouth of a harbour: there is a shore on both sides. Who anchored there would lock the others in.</summary>
+    private bool IsNarrowWater(int own, int region, bool turned)
+    {
+        for (int n = 0; n < 4; n += 2) if (Shore(_ways[n].X, _ways[n].Y) + Shore(-_ways[n].X, -_ways[n].Y) <= NarrowWater) return true;
+        return false;
+
+        int Shore(int dx, int dy)
         {
             for (int far = 1; far <= NarrowWater; far++)
             {
                 int px = Map.CentreX(own) + dx * far * Map.CellSize / 1000, py = Map.CentreY(own) + dy * far * Map.CellSize / 1000;
-                if (px < 0 || py < 0 || px >= Map.Width * Map.CellSize || py >= Map.Height * Map.CellSize) return false;
-                if (OwnCell(Map.CellAt(px, py), turned) is var at && (!Map.Has(at) || Map.Region(Mover.Ship, at) != region)) return true;
+                if (px < 0 || py < 0 || px >= Map.Width * Map.CellSize || py >= Map.Height * Map.CellSize) return NarrowWater;
+                if (OwnCell(Map.CellAt(px, py), turned) is var at && (!Map.Has(at) || Map.Region(Mover.Ship, at) != region)) return far;
             }
-            return false;
+            return NarrowWater;
         }
     }
 
@@ -164,7 +180,7 @@ public sealed partial class World
         if (Kind[i] == Mover.Ship && Near(i, _berthAt[i], Drifts) && tries % 8 != 0) return false; // it drifts there
         if (tries > 48) { _berthAt[i] = CellOf(i); return false; } // so be it
         if (Kind[i] != Mover.Ship && tries > 6) { _berthAt[i] = CellOf(i); return false; }
-        if (Kind[i] == Mover.Ship && tries % 8 == 0) { BerthFor(i, CellOf(i)); _nudges[i] = tries; } // somebody lies there: the next free one
+        if (Kind[i] == Mover.Ship && tries % 8 == 0) { BerthFor(i, CellOf(i), again: true); _nudges[i] = tries; } // somebody lies there: the next free one
         Step(i, _berthAt[i]);
         return true;
     }

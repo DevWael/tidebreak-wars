@@ -282,6 +282,7 @@ public sealed partial class World
         _goal[i] = place;
         _step[i] = -1;
         _march[i] = order == OrderKind.AttackMove ? place : -1;
+        if (_yard[i] < 0 && order == OrderKind.Move) GatherInRows(i, cell); else _yard[i] = 0;
         Request(i);
     }
 
