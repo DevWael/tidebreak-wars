@@ -25,7 +25,7 @@ MOMENTS = {
     "strike-monsoon": ("--moment=strike:monsoon", "3,6,12", 0),
     "strike-tsar-bomb": ("--moment=strike:tsar-bomb", "0.5,1.2,3", 1),
     "strike-dragon-rain": ("--moment=strike:dragon-rain", "2,5,8", 2),
-    "strike-high-dam": ("--moment=strike:high-dam --map=Wadden_Sea --minute=12.5", "2.5,4,6", 1),
+    "strike-high-dam": ("--moment=strike:high-dam --minute=12.5", "2.5,4,6", 1),
     "strike-ash-storm": ("--moment=strike:ash-storm", "4,6,9", 1),
     "strike-thousand-wings": ("--moment=strike:thousand-wings", "3,6,10", 2),
     "giant-longlight": ("--moment=giant:longlight", "5,6.5,8.9", 1),
