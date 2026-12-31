@@ -57,7 +57,7 @@ void fragment() {
 	vec3 up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, on = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 skin = colour.rgb * state.x * (1.0 - 0.35 * state.w);
 	skin *= 1.0 - 0.22 * smoothstep(sea_line.y + 0.10, sea_line.y - 0.15, on.y); // wet from the sea
-	skin = mix(skin, vec3(0.17, 0.145, 0.10), 0.28 * smoothstep(110.0, 200.0, length(VERTEX))); // from high above small things are quieter than an army
+	skin = mix(skin, vec3(0.17, 0.145, 0.10), 0.38 * smoothstep(110.0, 200.0, length(VERTEX))); // from high above small things are quieter than an army
 	if (snow_cover > 0.0) skin = mix(skin, vec3(0.74, 0.79, 0.84), snow_cover * smoothstep(0.15, 0.75, up.y));
 	if (weather.x + weather.z > 0.0) skin = mix(skin * (1.0 - 0.28 * weather.x), DUST, 0.45 * weather.z * smoothstep(0.15, 0.75, up.y));
 	if (ash_fall.w > 0.0) skin = mix(skin, ASH, 0.85 * ash_at(on.xz) * smoothstep(0.25, 0.8, up.y));

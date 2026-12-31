@@ -4,8 +4,8 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 #include "res://fog.gdshaderinc"
 
 // What lies on the sea, all in one drawing: see WaterMarks.cs. It is flat like the sea itself, and leans with the same small waves.
-// COLOR: 0 oil, 1 boiling foam, 2 rings of waves or 3 the light of flames; seed; size in m; how much of it is there.
-// INSTANCE_CUSTOM: age in s, and for oil how much of it has burnt, for rings how far the first has run, in m; how long it is drawn along the wind.
+// COLOR: 0 oil, 1 boiling foam, 2 rings of waves, 3 the light of flames, 4 a whirl or 5 pieces that swim; seed; size in m; how much of it is there.
+// INSTANCE_CUSTOM: age in s, and for oil how much of it has burnt, for rings how far the first has run, in m, for whirls which way they turn; how long it is drawn along the wind.
 uniform sampler2D shape_map : filter_linear, repeat_disable;
 uniform sampler2DArray waves : filter_linear_mipmap, repeat_enable;
 uniform sampler2D lumps_map : filter_linear_mipmap, repeat_enable; // round lumps, fine noise
@@ -62,6 +62,13 @@ void fragment() {
 		one = off * (1.0 - 0.45 * turn) / 9.0 + mark.y * 7.0;
 		two = off * (1.0 - 0.45 * fract(turn + 0.5)) / 9.0 + mark.y * 3.0 + 0.4;
 		three = off / 23.0 + mark.y * 5.0 + now * 0.012;
+	} else if (mark.x > 3.5 && mark.x < 4.5) {
+		// It turns as a whole, and its middle is wound up tight.
+		float wound = state.y * (now * 0.9 + 3.4 * exp(-1.8 * far / size) + mark.y * TAU);
+		vec2 round = vec2(off.x * cos(wound) - off.y * sin(wound), off.x * sin(wound) + off.y * cos(wound));
+		one = round / 7.0 + mark.y * 7.0;
+		two = round / 3.1 + mark.y * 3.0;
+		three = round / 19.0 + mark.y * 5.0;
 	} else {
 		one = place.xz / 7.0 + now * 0.03;
 		two = place.xz / 15.0 - now * 0.02;
@@ -113,6 +120,27 @@ void fragment() {
 		share = 1.0;
 		light *= shore;
 		cover *= shore;
+	} else if (mark.x > 4.5) {
+		// Planks, boxes and drums, each in a square of its own, turning slowly.
+		const float WIDE = 2.6;
+		vec2 grid = (off + lean * 2.5) / WIDE + mark.y * 31.0, cell = floor(grid), luck = fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5);
+		float turn = luck.x * TAU + 0.12 * now * (luck.y - 0.5) + 0.1 * sin(now + luck.y * 30.0), kind = fract(luck.x * 7.3);
+		vec2 in_cell = (fract(grid) - 0.5 - (luck - 0.5) * 0.25) * WIDE, it = vec2(in_cell.x * cos(turn) - in_cell.y * sin(turn), in_cell.x * sin(turn) + in_cell.y * cos(turn));
+		vec2 half_of = kind < 0.6 ? vec2(0.50 + 0.35 * luck.y, 0.10 + 0.07 * luck.x) : kind < 0.85 ? vec2(0.27, 0.24) : vec2(0.34, 0.20);
+		vec2 over = abs(it) - half_of;
+		float beyond = max(over.x, over.y), soft = fwidth(off.x) + 0.02, there = step(fract(luck.y * 9.7), 0.17 * smoothstep(1.35, 0.3, length(cell + 0.5 - mark.y * 31.0) * WIDE / size));
+		vec3 colour = kind < 0.6 ? vec3(0.115, 0.070, 0.036) : kind < 0.85 ? vec3(0.165, 0.110, 0.052) : vec3(0.130, 0.022, 0.014);
+		colour *= (0.75 + 0.5 * a.g) * (1.0 + 0.8 * clamp(it.y / half_of.y, -1.0, 1.0) * 0.3);
+		float body = there * smoothstep(soft, -soft, beyond), rim = there * smoothstep(0.40, 0.05, beyond) * (1.0 - body);
+		light = colour * day * body + lamp_light * 0.3 * body + vec3(0.40, 0.47, 0.47) * day * rim * 0.12;
+		cover = max(body, rim * 0.25);
+	} else if (mark.x > 3.5) {
+		// Threads of foam wound round a hollow that is darker than the sea.
+		float r = far / size, body = smoothstep(1.0, 0.45, r + 0.5 * (c.r - 0.5));
+		float web = texture(foam_map, one).r, arms = cos(2.0 * (atan(off.y, off.x) + state.y * (now * 0.9 + 8.5 * sqrt(r + 0.02)) + 0.9 * (a.r - 0.5)));
+		float white = smoothstep(0.40, 1.0, arms) * smoothstep(0.22, 0.62, web + 0.35 * (b.r - 0.5) + 0.25 * (1.0 - r)) * smoothstep(0.06, 0.18, r) * body, hollow = exp(-r * r * 9.0) * 0.45;
+		light = mix(vec3(0.045, 0.20, 0.21) * 0.35 * body, vec3(0.70, 0.77, 0.77), white * 0.6) * day + lamp_light * 0.4 * white;
+		cover = max(max(white * 0.62, hollow), 0.26 * body);
 	} else {
 		// Fire on the water: a pool of light that the waves break, drawn out towards the eye.
 		vec2 eye = normalize(look.xz);
