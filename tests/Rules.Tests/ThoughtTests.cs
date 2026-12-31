@@ -90,18 +90,18 @@ public class ThoughtTests
         Assert.True(with * 2 < without, $"{with} seconds with it and {without} without");
     }
 
-    /// <summary>Seconds that finished buildings waited for their ground in twelve minutes, all together.</summary>
+    /// <summary>Seconds that finished buildings waited for their ground in eight matches of up to twelve minutes, all together. An extractor waits for a vent, and that is something else.</summary>
     private static int Waits(Thought thoughts)
     {
         int waited = 0;
-        for (ulong seed = 5; seed < 8; seed++)
+        for (ulong seed = 5; seed < 13; seed++)
         {
             var match = new Match(MatchSetup.Bases(seed, BotLevel.Admiral).With("germany", "russia") with { Map = "Storm Coast", Sea = SeaSpeed.Slow });
             for (int p = 0; p < 2; p++) if (match.BuilderOf(p) is { } builder) Set(builder, "_thoughts", thoughts);
             while (match.World.Tick < 12 * 60 * Tide.TicksPerSecond && match.Winner < 0)
             {
                 match.Step();
-                if (match.World.Tick % Tide.TicksPerSecond == 0) waited += match.Players.Sum(p => p.Queue.Count(j => j.Ready));
+                if (match.World.Tick % Tide.TicksPerSecond == 0) waited += match.Players.Sum(p => p.Queue.Count(j => j.Ready && !match.World.Types[j.Type].OnVent));
             }
         }
         return waited;
