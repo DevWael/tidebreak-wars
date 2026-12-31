@@ -24,6 +24,9 @@ public abstract partial class StrikeLook(Terrain terrain, Effects effects) : Nod
     public float Hush { get; protected set; }
     /// <summary>Marks of heat on the ground, for all strikes together.</summary>
     public StrikeMarks Marks { get; set; } = null!;
+    /// <summary>The black star of a hit, as BurntList knows it.</summary>
+    protected void BurnFor(StrikeState strike, Vector3 place, float now) { if (BurntList.Of(strike.Power) is var (size, hot)) Marks.Blast(place, size, now, hot); }
+    public Action<Vector3, float> Dig { get; set; } = (_, _) => { };
     /// <summary>Fires that stay, columns of water and mist.</summary>
     public Plumes Plumes { get; set; } = null!;
     /// <summary>The building it came from is at work: its doors are open.</summary>

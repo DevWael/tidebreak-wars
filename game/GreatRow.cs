@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// Development only: the great moments of a match as one row (docs/great-moments.md, tools/great.sh). Each one happens in a match between two computers
 /// that has gone on for some minutes, and is seen from the usual height. --great=FOLDER --moment=KIND[:ID] with KIND strike, giant, felled, main, airship, wild, sea or
 /// victory, --ages=SECONDS,... around the blow, --minute=N when it begins, --map=NAME, --seed=N, --countries=ID,ID, --zoom=M, --aside=X,Z how far the view looks beside it.
-/// Use it with --fixed-fps 15. --preset=0 is Low. --cost=1 says how long our own work for one picture took at most.
+/// Use it with --fixed-fps 15. --preset=0 is Low. --cost=1 says how long our own work for one picture took at most, --hear=1 (headless, without --fixed-fps) how loud it is.
 /// </summary>
 public sealed partial class GreatRow(Main main, string folder) : Node
 {
@@ -85,14 +85,14 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                     _battle.Match.Give(new Command(0, OrderKind.Strike, power.Aim == Aim.Way ? side : to, -1, power.Aim == Aim.Places ? [to, to - 24, side] : [], CellEnd: power.Aim == Aim.Way ? to : side, Type: Type(id)));
                     _battle.SkipTo(World.Tick + 2);
                     if (_battle.Match.Strikes.Count == before) GD.Print("it did not start"); // no text
-                    if (power.Aim == Aim.Steered) act = () => { if (World.Tick > blow + 40 && World.Tick % 10 == 0) _battle.Match.Give(new Command(0, OrderKind.Steer, CellAt(middle + new Vector2(45, 20)), -1, [])); };
+                    if (power.Aim == Aim.Steered) act = () => { while (!_battle.CanHandOn) System.Threading.Thread.Yield(); if (World.Tick > blow + 40 && World.Tick % 10 == 0) _battle.Match.Give(new Command(0, OrderKind.Steer, CellAt(middle + new Vector2(45, 20)), -1, [])); };
                     break;
                 case "giant": // it gets up out of its dock
                     int dock = Put(id == "domna" ? "casting-pit" : "deep-cradle", 0, Of(MainOf(0)), 16);
                     World.Charge(dock);
                     UnitType giant = World.Types.All.First(t => t.Id == id);
                     _battle.Match.Players[0].Money += 9000;
-                    _battle.Match.Players[0].Queue.Insert(0, new Job(giant.Index, World.IdOf(dock)) { Work = giant.BuildTicks * 98L is var work ? (int)work : 0, Paid = giant.Cost });
+                    _battle.Match.Players[0].Queue.Insert(0, new Job(giant.Index, World.IdOf(dock)) { Work = giant.BuildTicks * 97L is var work ? (int)work : 0, Paid = giant.Cost });
                     middle = Of(dock);
                     blow = -1;
                     act = () => { if (blow < 0 && Enumerable.Range(0, World.Count).Any(i => World.Alive[i] && World.Type[i] == giant.Index)) blow = World.Tick; };
@@ -138,6 +138,8 @@ public sealed partial class GreatRow(Main main, string folder) : Node
         var parts = new double[Spent.Names.Length];
         List<(double Took, float At, string Of)> costs = [];
         if (counts) Spent.Switch(true);
+        if (Option("hear") != null) { await Hear(middle, zoom, blow, act); return; }
+        if (kind == "giant") for (int n = 0; n < 24; n++) _battle.RunTo(_battle.TickNow + 1); // what its dock does before it
         for (int n = 0; n < ages.Length; n++)
         {
             act?.Invoke();
@@ -147,9 +149,10 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                 if (ends && World.Tick >= blow - 2) await _battle.PlayForTest(1 / 30.0);
                 else
                 {
+                    double translated = counts ? System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds : 0; // .NET makes each piece of the program when it is needed first
                     if (counts) Spent.Take(parts);
                     _battle.RunTo(_battle.TickNow + (counts ? 0.5 : 1)); // many times quicker than whole frames of the engine
-                    if (counts) { Spent.Rest(); Spent.Take(parts); costs.Add((parts[(int)Spent.Part.Effects] + parts[(int)Spent.Part.Buildings] + parts[(int)Spent.Part.Land], (World.Tick - blow) / 20f, string.Join(", ", parts.Select((ms, k) => (ms, k)).Where(p => p.ms > 1).Select(p => $"{Spent.Names[p.k]} {p.ms:F1}")))); } // no text
+                    if (counts) { Spent.Rest(); Spent.Take(parts); costs.Add((parts[(int)Spent.Part.Effects] + parts[(int)Spent.Part.Buildings] + parts[(int)Spent.Part.Land], (World.Tick - blow) / 20f, $"{System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - translated:F1} of it translating; " + string.Join(", ", parts.Select((ms, k) => (ms, k)).Where(p => p.ms > 1).Select(p => $"{Spent.Names[p.k]} {p.ms:F1}")))); } // no text
                 }
                 act?.Invoke();
                 if (++frames % 40 == 0 && Option("tell") != null) GD.Print($"{n}: tick {World.Tick} of {blow}, winner {_battle.Match.Winner}, ended {_battle.EndedFor:F1}, {watch.Elapsed.TotalSeconds:F1} s"); // no text
@@ -164,6 +167,40 @@ public sealed partial class GreatRow(Main main, string folder) : Node
         }
         foreach ((double took, float when, string what) in costs.OrderByDescending(c => c.Took).Take(6)) GD.Print($"COST {took:F1} ms at {when:F1} s: {what}"); // no text
         GD.Print($"{Option("moment")}: done in {watch.Elapsed.TotalSeconds:F0} s"); // no text
+    }
+
+    /// <summary>--hear=1, headless and without --fixed-fps: plays the moment in real time and says how loud it is before, in the breath, in the blow and around it, in LUFS.</summary>
+    private async Task Hear(Vector2 middle, float zoom, int blow, Action? act)
+    {
+        for (int bus = 0; bus < 5; bus++) { AudioServer.SetBusVolumeDb(bus, 0); AudioServer.SetBusMute(bus, false); }
+        SoundTest.Ear raw = new(), heard = new();
+        AudioServer.AddBusEffect(0, raw.Capture, 1); // before the limiter of the whole game
+        AudioServer.AddBusEffect(0, heard.Capture);
+        if (blow >= 0 && World.Tick < blow - 400) _battle.SkipTo(blow - 400);
+        _battle.LookFrom(middle, zoom, 0);
+        for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        raw.Clear();
+        heard.Clear();
+        int from = World.Tick, end = 0;
+        double slack = 0;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (clock.Elapsed.TotalSeconds < 75 && (blow < 0 || World.Tick < blow + 600))
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            while (!_battle.CanHandOn && _battle.Match.Winner < 0) System.Threading.Thread.Yield();
+            _battle.LookFrom(middle, zoom, 0); // else the mouse, which is in a corner, moves it
+            act?.Invoke();
+            if (blow >= 0 && end == 0 && World.Tick >= blow) { end = heard.Heard.Count; slack = clock.Elapsed.TotalSeconds - (blow - from) / 20.0; }
+            raw.Listen();
+            heard.Listen();
+        }
+        double rate = AudioServer.GetMixRate(), at = end / rate;
+        List<double> all = heard.Moments(); // each is 0.4 s long, and one begins every 0.1 s
+        double Loudest(double a, double b) => all.Where((_, n) => n / 10.0 >= at + a && n / 10.0 <= at + b).DefaultIfEmpty(-99).Max();
+        double Mean(double a, double b) => 10 * Math.Log10(all.Where((_, n) => n / 10.0 >= at + a && n / 10.0 <= at + b).DefaultIfEmpty(-99).Average(m => Math.Pow(10, m / 10)));
+        int top = all.IndexOf(all.Max());
+        GD.Print($"HEAR before {Mean(-14, -3):F1}, breath {Mean(-1.3, -0.5):F1}, blow {Loudest(-0.4, 3):F1}, loudest of all {all[top]:F1} at {top / 10.0 - at:F1} s; before the limiter peak {Mathf.LinearToDb(raw.Peak):F1} dB, {raw.Heard.Count(s => Math.Max(Math.Abs(s.X), Math.Abs(s.Y)) >= 1)} samples over 0; heard peak {Mathf.LinearToDb(heard.Peak):F1} dB; late {slack:F1} s, lost {heard.Lost}"); // no text
+        GD.Print("HEAR each second: " + string.Join(" ", Enumerable.Range(-12, 24).Select(s => $"{s}:{Mean(s, s + 0.9):F0}"))); // no text
     }
 
     /// <summary>Where most ground of the first player's coast goes under when the sea rises, and the moment in which it is as high as it gets.</summary>

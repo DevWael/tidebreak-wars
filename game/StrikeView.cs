@@ -26,6 +26,8 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes 
     public float Flash { get; private set; }
     public float Shake { get; private set; }
     public float Hush { get; private set; }
+    /// <summary>How much the battle holds its breath before a blow, 0 to 1.</summary>
+    public float Held { get; private set; }
     /// <summary>How dark it gets for something great that is no strike: a giant that wakes, a main building that goes. 0 to 1.</summary>
     public float Dusk { get; set; }
 
@@ -44,7 +46,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes 
     /// <param name="focus">What the camera looks at.</param>
     public void Draw(Snapshot now, float tick, float level, Camera3D camera, Vector3 focus, float delta)
     {
-        Flash = Shake = Hush = 0;
+        Flash = Shake = Hush = Held = 0;
         float dazzle = Dusk;
         Open.Clear();
         Turned.Clear();
@@ -69,6 +71,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes 
             float breath = over ? 0 : Breath(strike, tick) * StrikeLook.Nearness(strike.At, focus);
             dazzle = Math.Max(dazzle, Math.Max(seen.Look.Dazzle, 0.62f * breath));
             Hush = Math.Max(Hush, Math.Max(seen.Look.Hush, 0.9f * breath));
+            Held = Math.Max(Held, breath);
             if (seen.Look.Opens && strike.From >= 0) Open.Add(strike.From);
             if (seen.Look.Target is { } target && strike.From >= 0) Turned[strike.From] = (target, seen.Look is GunStrike { Fired: true });
             foreach (Vector3 place in seen.Look.Bangs) Bangs.Add(place);
@@ -90,11 +93,22 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes 
     }
 
     private StrikeMarks? _marks;
+    /// <summary>Digs a hole of so many m: the holes belong to the battle.</summary>
+    public Action<Vector3, float> Digs { get; set; } = (_, _) => { };
 
     private StrikeLook Marked(StrikeLook look)
     {
-        (look.Marks, look.Plumes) = (Marks, plumes);
+        (look.Marks, look.Plumes, look.Dig) = (Marks, plumes, Digs);
         return look;
+    }
+
+    /// <summary>Behind the loading screen: the first blow of a match must not be the moment in which its shapes, its materials and its part of the program are made.</summary>
+    public void Rehearse()
+    {
+        NuclearBlast blast = NuclearBlast.Ahead(terrain, effects, new Vector3(0, -90, 0), 1, false, 0);
+        AddChild(blast);
+        blast.QueueFree();
+        WaveStrike.Warm();
     }
 
     /// <summary>What great blows leave on the ground.</summary>
