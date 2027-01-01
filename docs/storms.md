@@ -6,7 +6,7 @@ The brief: [next/storms.md](next/storms.md). Only for the eye: what weather does
 
 ## What a player sees
 
-- **Sand and snow** fly in ribbons along the wind, with clear gaps. Over the sea they are a thin veil, so water, foam and shore stay in sight.
+- **Sand and snow** fly in low soft banks along the wind, with clear gaps. Over the sea they are a thin veil, so water, foam and shore stay in sight.
 - **Rain** comes in gusts and slants. The ground is dark, puddles fill the hollows and show the clouds, shadows of clouds cross the land, and lamps burn behind the windows. There is no grey veil any more, only thin curtains.
 - **Evenings** are golden: a strong low sun, long shadows, cool shade.
 - **Nights** have a moon that stands lower and shines more, so slopes throw shadows. Forts have torches on their walls, at their gates and on their towers.
@@ -33,6 +33,7 @@ The brief: [next/storms.md](next/storms.md). Only for the eye: what weather does
 - **Black dashes in the rain.** With smooth edges a streak thinner than a point was asked for places outside of itself, where its strength was below 0.
 - **White spots on dry land at low sun.** Dry ground hardly mirrors the evening sun now.
 - **Hard ends of the beams of lighthouses.** They fade out before their end and lie higher over the ground.
+- **Rain nobody could see from above.** A drop should never be thinner than a point of the screen, but the rule reckoned with a number that is below 0 in this engine, so it never worked.
 - **Wet grass that burned white.** It mirrored the whole sky where it faced it.
 
 ## What it costs
@@ -46,6 +47,41 @@ The brief: [next/storms.md](next/storms.md). Only for the eye: what weather does
 | Sand | 20, 4 % fewer | clear paint 18 % less |
 | Snow | 20, 4 % fewer | clear paint 3 % more |
 | Storm at night | 37, 2 % fewer | 308 drawings, 3 % more |
+
+## What judges said
+
+Two fresh judges, one after the other. Neither knew the game or which picture was which. The goal was storm 7, light 7.5 and clear 7 on every coast.
+
+- **Old against new**, the same places side by side: the new one was better in 7 of 7 sets. The ground was newer there, too.
+- The first judge found hard lines of sand and snow, puddles like torn paper, and no rain to be seen from above. After that was repaired, the second found the repaired one better in 4 of 4 sets.
+
+| Coast | Storm, first | Storm, now | Light | Clear in storms, now |
+| --- | --- | --- | --- | --- |
+| Bay | 6 | 6 | 7 | 7 |
+| Coral | 5 | 6 | 8 | 6 |
+| Ember | 6 | 6 | 7 | 5 |
+| Estuary | 7 | 7 | 8 | 6 |
+| Fjords | 7 | 7 | 8 | 5 |
+| Great Delta | 5 | 6 | 8 | 7 |
+| Malacca | 6 | 7 | 8 | 7 |
+| Nile Delta | 7 | 8 | 8 | 7 |
+| Salt Coast | 6 | 6 | 8 | 7 |
+| Storm Coast | 6 | 7 | 8 | 5 |
+| Sunken | 7 | 8 | 7 | 8 |
+| Wadden Sea | 6 | 7 | 7 | 6 |
+| White Sea | 7 | 7 | 8 | 6 |
+
+Storm has its 7 on 8 of 13 coasts and light its 7.5 on 9. In storms, clear has its 7 on 6. The light was judged without noon.
+
+## For later
+
+- **Lightning begins in the empty air**, low over the ground, and its fire burns on open water too (Bay).
+- **Dark ground in rain** is murky: Ember, Storm Coast. Lit edges of walls and cliffs would help.
+- **Ice, snow and land share one white**: Fjords, White Sea. The ice could be bluer.
+- **Water on land stays bright blue in rain**, as if the storm did not touch it.
+- **Near views of the Salt Coast** are nearly calm in a sandstorm.
+- On the Estuary a grey shade on the snow ends in a straight edge beside the units (home). Not looked into.
+- The straight bright edge on the ice of the White Sea is the border of the map. It is meant to be seen.
 
 ## What is not as wished
 
