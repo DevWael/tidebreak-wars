@@ -51,6 +51,10 @@ if set(wanted) - {'rules'}:
     newest = max(code, key=os.path.getmtime)
     if not os.path.exists(built) or os.path.getmtime(newest) > os.path.getmtime(built):
         sys.exit(f'The game is older than {os.path.relpath(newest, here)}: build it first, as tools/test_all.sh does.')
+    # The ground is the same kind of trap: see tools/fresh_shaders.sh.
+    look = subprocess.run([f'{here}/tools/fresh_shaders.sh', '--look'], capture_output=True, text=True)
+    if look.returncode:
+        sys.exit(look.stdout.strip() + ', after tools/fresh_shaders.sh.')
 
 
 def memory_free():
