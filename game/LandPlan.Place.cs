@@ -53,17 +53,19 @@ public sealed partial class LandPlan
         _luck = new Random(_land.Id.Aggregate(71, (sum, letter) => unchecked(sum * 31 + letter)));
         int coast = HomeStyle.Of(_land.Id).Number, many = _plan.Starts.Length > 4 ? 3 : 1;
         float wide = coast is 7 or 4 ? 13 : 12, apart = Math.Min(_land.MapWide, _land.MapHigh) * 0.38f;
-        for (; _places.Count < many; )
+        int give = 0; // how much it gives way on a full map: first a field makes room, then it lies nearer to a way and a base, then trees reach over its rim
+        while (_places.Count < many)
         {
             (float Good, Vector2 At) best = (float.MinValue, default);
             for (int n = 0; n < 5000; n++)
             {
                 Vector2 at = new(Some(40, _land.MapWide - 40), Some(40, _land.MapHigh - 40));
-                float good = Suits(at, wide, apart);
+                float good = Suits(at, wide, apart, give);
                 if (good > best.Good) best = (good, at);
             }
             if (best.Good <= -1000)
             {
+                if (give < 3 && _places.Count == 0) { give++; continue; }
                 if (wide < 8) break; // no room for it on this map
                 wide *= 0.85f;
                 continue;
@@ -76,11 +78,11 @@ public sealed partial class LandPlan
     }
 
     /// <summary>How well it would lie here. Less than -1000: not at all.</summary>
-    private float Suits(Vector2 at, float wide, float apart)
+    private float Suits(Vector2 at, float wide, float apart, int give)
     {
         int middle = At(at);
         const float no = -5000;
-        if (_taken[middle] || _kept[middle] || _road[middle] * Cell < wide + 5 || _ground[middle] < Dry + 0.5f || ToBase(at) < 22) return no;
+        if (_taken[middle] && give == 0 || _kept[middle] || _road[middle] * Cell < (give < 2 ? wide + 5 : wide * 0.8f) || _ground[middle] < Dry + 0.3f || ToBase(at) < (give < 2 ? 22 : 12)) return no;
         foreach (Remembered other in _places) if ((other.At - at).Length() < apart) return no;
         float low = 99, high = -99;
         int used = 0, count = 0;
@@ -89,13 +91,13 @@ public sealed partial class LandPlan
             {
                 if (x * x + z * z > (wide + 2) * (wide + 2)) continue;
                 int c = At(at.X + x, at.Y + z);
-                if (_kept[c] || _plot[c] > 0 || _ground[c] < Dry + 0.25f || !(IsGreen(_kind[c]) || _kind[c] is "sand" or "dune" or "gravel" or "salt" or "packed")) return no;
+                if (_kept[c] || _plot[c] > 0 && give == 0 || _ground[c] < Dry + 0.1f || !(give > 2 && IsWood(_kind[c]) || IsGreen(_kind[c]) || _kind[c] is "sand" or "dune" or "gravel" or "salt" or "packed" or "farm")) return no;
                 (low, high) = (Math.Min(low, _ground[c]), Math.Max(high, _ground[c]));
                 if (_taken[c]) used++;
                 count++;
             }
-        if (high - low > 2.4f || used > count / 12) return no;
-        foreach (Landscape.Thing thing in _land.Things) if (Math.Abs(thing.X - at.X) < wide + 5 && Math.Abs(thing.Z - at.Y) < wide + 5) return no;
+        if (high - low > (give < 2 ? 2.4f : 3.6f) || used > count / 12 && give == 0) return no;
+        foreach (Landscape.Thing thing in _land.Things) if (new Vector2(thing.X - at.X, thing.Z - at.Y).Length() < wide + (give < 3 ? 5 : -2)) return no;
         foreach (int[] vent in _plan.Vents.SelectMany(v => v.Places).SelectMany(p => p).Concat(_plan.Salvage.SelectMany(s => s).SelectMany(s => s))) if ((new Vector2(vent[0], vent[1]) / 1000 - at).Length() < wide + 20) return no;
         foreach (FortPlace fort in _plan.Forts ?? []) if ((new Vector2(fort.Place[0], fort.Place[1]) / 1000 - at).Length() < fort.Reach * 2 + wide + 8) return no;
         // Level, and where armies come by: between a base and what lies before it.
@@ -114,6 +116,7 @@ public sealed partial class LandPlan
             {
                 int c = At(at.X + x, at.Y + z);
                 _taken[c] = true;
+                if (_plot[c] > 0) (_plot[c], Paint[c * 4], Paint[c * 4 + 1], Paint[c * 4 + 2]) = (0, 0, 0, 0); // a field makes room
                 if (clear > 0 && Paint[c * 4] < 16 && (Middle(c) - at).Length() < clear) Paint[c * 4 + 2] = 255;
             }
         // What the land had here before makes room.
