@@ -158,7 +158,7 @@ On December 28, 2026 the start places of the four big maps were made fairer. No 
 - **The Toll**, the mission on Storm Coast, has another seed (20, not 11). With seed 11 the pilot of the tests had no money for ten minutes on Easy and needed 39 minutes on the new map, where 32 are allowed. With twelve seeds it won every time, seven times within 20 minutes.
 - Vents whose names did not fit their new places got names that other maps already had in all languages.
 
-![Northern Fjords start 2, at low and at high water](../design/shots/fair-starts-fjords.jpg)
+![The land around start 2 of Northern Fjords, at low and at high water](../design/shots/fair-starts-fjords.jpg)
 
 **All these numbers are from before the giants, the new prices of the units and the repair of matches that did not end.** With them (the rules of commit b0f8a7f3) 80 matches a map were played again on December 28, 2026, seeds 3001 to 3080, 40 for each start:
 
