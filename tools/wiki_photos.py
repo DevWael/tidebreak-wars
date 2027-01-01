@@ -64,7 +64,7 @@ def flies(unit):
 
 
 TALL = {"clay-guard": 1.45, "sand-conjurer": 1.25}  # larger than other people, or with something long in the hand
-BUILT = 7  # seconds until every building has put itself together
+BUILT, ALONE, SMALL = 7, 30, 9  # seconds until every building has put itself together, and until its builders have gone: they would hide one of less than 9 m
 GIANTS = {"longlight": (30, 60), "domna": (34, 50)}
 
 
@@ -110,7 +110,7 @@ def near(unit, place):
         turn = -0.75 if unit["mover"] == "foot" else 0.62
         view = f"{0.3 if 'jet' in unit['traits'] else 0 if unit['mover'] == 'air' else 1},@NUMBER,0,{far:.1f},near-{unit['id']},{turn},{steep},40"
         return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", view, f"near-{unit['id']}:{aim:.1f}"
-    return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", f"{BUILT},{x},{z},{far:.1f},near-{unit['id']},{turn},{steep},40", f"near-{unit['id']}:" + (f"{3 + high * 0.35:.1f}" if sort(unit) == "sea" else f"+{aim:.1f}")
+    return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", f"{ALONE if long < SMALL else BUILT},{x},{z},{far:.1f},near-{unit['id']},{turn},{steep},40", f"near-{unit['id']}:" + (f"{3 + high * 0.35:.1f}" if sort(unit) == "sea" else f"+{aim:.1f}")
 
 
 def foes(unit):
