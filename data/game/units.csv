@@ -131,7 +131,7 @@ oil-refinery,Oil Refinery,nato,oilrefinery,fixed,heavy,,concord-oilworks,,,,1300
 oil-works,Oil Works,soviet,oilrefinery,fixed,heavy,,ironward-oilworks,,,,1300,1900,0,0,60,8500,0,10000,20,14,-5,structures,26000,0,bastion,heat-plant,0,420,ground
 splinter,Splinter,soviet,vessel,ship,hull,surge-boost,splinter,splinter-missiles,,,480,460,13000,90,95,2300,-4800 0 4800,7400,0,0,0,ships,10000,1,dry-dock,,0,0,none
 bristler,Bristler,soviet,vessel,ship,hull,,bristler,bristle-guns,,guards=48 shield_ms=900,1200,1300,8000,45,115,3600,-6600 0 6600,10600,0,0,0,ships,17000,2,dry-dock,drill-hall,0,0,none
-groundswell,Groundswell,soviet,vessel,ship,hull,star-shell,groundswell,swell-guns,,,2400,3300,5200,22,90,4300,-11200 -3700 3700 11200,15800,0,0,0,ships,32000,5,dry-dock,tech-works,0,0,none
+groundswell,Groundswell,soviet,vessel,ship,hull,star-shell,groundswell,swell-guns,,,3000,3300,5200,22,90,4300,-11200 -3700 3700 11200,15800,0,0,0,ships,32000,5,dry-dock,tech-works,0,0,none
 coxswain,Coxswain,nato,vessel,ship,hull,sonar-ping,coxswain,coxswain-gun,depth-charges,sonar=50,500,560,13000,90,100,2300,-4600 0 4600,7200,0,0,0,ships,9000,1,naval-yard,,0,0,none
 dovecote,Dovecote,nato,vessel,ship,hull,lead-drone,dovecote,dovecote-drones,,,2400,1700,6400,30,115,4300,-8800 0 8800,13400,0,0,0,ships,27000,4,naval-yard,radar-uplink,0,0,none
 hammerhead,Hammerhead,nato,flyer,air,air,rapid-salvo,hammerhead,cliff-missiles,,flies=9 pops,1180,520,17000,110,95,2600,0,4600,0,0,0,aircraft,17000,2,airfield,,0,0,none
