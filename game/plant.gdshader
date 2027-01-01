@@ -24,6 +24,7 @@ varying flat vec2 state;   // in sight, burnt
 varying vec4 thing;         // 1 leaf 0 wood, mist, how much light comes through, how much snow it holds
 
 varying float open_sky;
+const float BROWN = 0.5; // so far burnt it is only dry
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
@@ -31,7 +32,8 @@ void vertex() {
 	// The sprays that the next level does not have shrink into their branches, and the others grow to cover for them.
 	float away = distance(MAIN_CAM_INV_VIEW_MATRIX[3].xyz, vec3((floor(root.x / piece) + 0.5) * piece, middle_high, (floor(root.z / piece) + 0.5) * piece));
 	float size = mix(1.0, CUSTOM0.w, smoothstep(turns.x, turns.y, away));
-	if (burnt > 0.0) size *= leaf > 0.5 ? smoothstep(0.0, 0.25, luck * 0.75 + 0.36 - burnt) : 1.0;
+	// Beside a fire leaves turn brown first and stay. Only in the fire itself they go, and the wood turns black.
+	if (burnt > BROWN) size *= leaf > 0.5 ? smoothstep(0.0, 0.25, luck * 0.75 + 0.36 - (burnt - BROWN) / (1.0 - BROWN)) : 1.0;
 	if (INSTANCE_CUSTOM.w > 0.0 && leaf > 0.5) size *= smoothstep(0.0, 0.2, luck + 0.15 - INSTANCE_CUSTOM.w); // a blast has torn leaves off
 	if (living_area.w > 0.5 && leaf > 0.5 && big > 0.0) {
 		// Who stands under it or behind it is seen: three of four sprays draw back into their boughs, each at its own moment, and the wood stays. Clearings.cs.
@@ -51,11 +53,12 @@ void vertex() {
 	if (stands > 0.0) {
 		vec2 way = wind_way();
 		gust = gust_at(root.xz, way, weather.w);
-		float force = mix(0.35 + 0.65 * gust, 2.4 + 2.6 * gust, weather.w), bent = up * up / (up + 5.0);
+		// Nearly still between two gusts, and bent when one goes over it. What is low and soft, like reeds, gives way most.
+		float force = mix(0.14 + 2.9 * gust, 3.4 + 5.2 * gust, weather.w), bent = up * up / (up + 5.0);
 		// The stem leans and swings, each bough a little later, each leaf for itself.
 		float phase = root.x * 0.31 + root.z * 0.23, swing = sin(TIME * 1.25 + phase) + 0.5 * sin(TIME * 2.3 + phase * 1.7 + up * 0.25);
-		vec2 lean = way * bent * 0.030 * force * (0.8 + 0.45 * swing) + vec2(-way.y, way.x) * bent * 0.010 * force * sin(TIME * 0.9 + phase * 1.3);
-		vec3 shiver = vec3(sin(TIME * 3.1 + luck * 40.0 + phase), sin(TIME * 4.3 + luck * 71.0), cos(TIME * 3.7 + luck * 55.0 + phase)) * COLOR.b * 0.055 * force * big;
+		vec2 lean = way * bent * 0.030 * force * (0.9 + 0.32 * swing) + vec2(-way.y, way.x) * bent * 0.009 * force * sin(TIME * 0.9 + phase * 1.3);
+		vec3 shiver = vec3(sin(TIME * 3.1 + luck * 40.0 + phase), sin(TIME * 4.3 + luck * 71.0), cos(TIME * 3.7 + luck * 55.0 + phase)) * COLOR.b * 0.042 * min(force, 5.0) * big;
 		vec3 push = vec3(lean.x, -0.35 * length(lean), lean.y) + shiver;
 		vec3 wash = rotor_wash(root.xz);
 		if (wash.z > 0.0) push += vec3(wash.x, -0.45 * length(wash.xy), wash.y) * up * up / (up + 3.0) * 0.55 + shiver * wash.z * 3.0;
@@ -81,9 +84,9 @@ void vertex() {
 	tone *= mix(1.0, mix(0.86 + 0.28 * luck, 0.98 + 0.04 * luck, far_off), leaf);
 	tone *= mix(vec3(1.0), mix(vec3(0.60, 0.66, 0.74), vec3(0.88, 0.90, 1.0), smoothstep(0.55, 1.0, sky)), far_off * leaf);
 	tone *= mix(vec3(0.26, 0.33, 0.38), vec3(1.0), sky); // the shade between the leaves is cool
-	tone *= 1.0 + leaf * sky * (0.24 * gust - 0.08) * stands;
+	tone *= mix(vec3(1.0), mix(vec3(0.95), vec3(1.30, 1.33, 1.38), gust), leaf * sky * stands);
 	tone *= mix(1.0, 0.52, wet);
-	thing.z = leaf * sky * (1.0 - burnt);
+	thing.z = leaf * (0.25 + 0.75 * sky) * (0.30 + 0.70 * COLOR.b) * (0.7 + 0.5 * luck) * (1.0 - burnt); // thin at its tip, and deep inside of the crown nothing comes through
 	thing.w = smoothstep(0.15, 0.72, sky) * mix(0.35, 1.0, smoothstep(0.35, 0.75, luck)) * (1.0 - 0.6 * burnt); // in cushions, on what the sky sees
 	open_sky = mix(light_around(root.xz).a, 1.0, smoothstep(0.5, 7.0, up));
 }
@@ -94,18 +97,29 @@ void fragment() {
 	vec3 normal = FRONT_FACING ? NORMAL : -NORMAL; // both sides of a leaf take the light of the crown
 	NORMAL = normal;
 	float up = (INV_VIEW_MATRIX * vec4(normal, 0.0)).y;
-	colour = mix(colour, vec3(0.018, 0.015, 0.013) + 0.06 * colour.r, min(1.0, burnt * 1.3));
+	float seared = smoothstep(0.03, 0.32, burnt) * leaf, black = smoothstep(BROWN - 0.05, 0.92, burnt) * mix(1.0, smoothstep(0.35, 0.8, burnt), leaf);
+	if (burnt > 0.0) colour = mix(mix(colour, dot(colour, vec3(0.35, 0.55, 0.10)) * vec3(1.62, 0.92, 0.44), seared), vec3(0.018, 0.015, 0.013) + 0.06 * colour.r, black);
 	float snow = min(1.0, snow_cover * (0.8 + 2.0 * snow_cover) * thing.w) * smoothstep(0.25, 0.80, up);
 	if (snow > 0.0) colour = mix(colour, vec3(0.74, 0.79, 0.84), snow);
 	if (ash_fall.w > 0.0) colour = mix(colour, ASH, 0.62 * ash_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * smoothstep(0.1, 0.8, up));
 	if (weather.x + weather.z > 0.0) colour = mix(colour * (1.0 - 0.28 * weather.x), DUST, 0.45 * weather.z * smoothstep(0.15, 0.75, up));
 	// What lies between the corners of one that is thinner than a point may be a huge number, and the glow makes a disc of it: see gull.gdshader.
 	ALBEDO = clamp(remembered(colour, state.x) * (1.0 - thing.y), 0.0, 1.0);
-	BACKLIGHT = clamp(colour * vec3(1.05, 1.0, 0.35) * thing.z * 0.9 * (1.0 - snow) * mix(0.3, 1.0, state.x), 0.0, 1.0);
+	BACKLIGHT = vec3(clamp(thing.z * (1.0 - snow) * mix(0.3, 1.0, state.x) * (1.0 - thing.y), 0.0, 1.0)); // how much goes through: see light()
 	ROUGHNESS = mix(mix(0.92, mix(0.68, 0.50, weather.x), leaf), 0.38, wet);
 	SPECULAR = 0.35;
 	AO = open_sky;
 	METALLIC = 0.0;
 	EMISSION = mist_colour.rgb * thing.y * mix(0.62, 1.0, state.x);
 	if (night.x > 0.0) EMISSION += colour * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * mix(0.12, 0.85, state.x);
+}
+
+// A leaf is no wall. What the sun does not find on this side comes through from the other, yellower and deeper, and most of it where one looks towards the sun.
+void light() {
+	float facing = dot(NORMAL, LIGHT), into = max(dot(-LIGHT, VIEW), 0.0), thin = BACKLIGHT.r;
+	vec3 sent = LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += sent * ATTENUATION * mix(max(facing, 0.0), clamp((facing + 0.25) / 1.25, 0.0, 1.0), thin);
+	if (thin > 0.0) DIFFUSE_LIGHT += sent * vec3(1.30, 1.18, 0.34) * thin * mix(ATTENUATION, 1.0, 0.22) * (0.34 * clamp(0.35 - facing, 0.0, 1.0) + 1.5 * into * into * clamp(0.75 - facing, 0.0, 1.0));
+	float gloss = max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0);
+	SPECULAR_LIGHT += sent * ATTENUATION * SPECULAR_AMOUNT * mix(0.02, 0.35, 1.0 - ROUGHNESS) * pow(gloss, mix(8.0, 60.0, 1.0 - ROUGHNESS)) * step(0.0, facing);
 }

@@ -4,6 +4,7 @@
 #include "res://sea.gdshaderinc"
 #include "res://one_hand.gdshaderinc"
 #include "res://light_around.gdshaderinc"
+#include "res://wind.gdshaderinc"
 global uniform float snow_cover; // above nothing where it is always winter
 
 // The map says which colour every metre of ground has, as from an aeroplane, and which materials lie there. The
@@ -96,8 +97,19 @@ void fragment() {
 	float inside = step(0.0, min(min(place.x, place.z), min(map_size.x - place.x, map_size.y - place.z)));
 	float track = trail_at(on_map).r * inside, yard = smoothstep(0.78, 1.02, track + 0.42 * specks); // Pressed in Trails.cs
 	track = min(track * 1.31, 1.0) * (1.0 - 0.75 * yard);
+	// What grows here thickly enough for the wind to run over it: corn, and the grass of a meadow.
+	float corn = smoothstep(0.050, 0.072, p.high) * smoothstep(0.03, 0.08, max(colour.r, colour.g) - colour.b), meadow = smoothstep(0.012, 0.050, min(colour.r, colour.g) - colour.b) * smoothstep(0.94, 1.06, colour.g / max(colour.r, 0.001));
+	float soft = max(corn, 0.62 * meadow) * (1.0 - p.paved) * step(level, height) * (1.0 - max(weather.y, 0.8 * snow_cover));
+	// Where something drove the corn lies flat: paler, for it shows its stalks, and the wind finds nothing there.
+	float laid = corn * smoothstep(0.10, 0.34, track);
+	if (soft > 0.02) {
+		vec2 way = wind_way();
+		float gust = gust_at(place.xz, way, weather.w) * (1.0 - laid);
+		colour *= 1.0 + soft * (0.40 * gust * (1.0 + 0.34 * close * waves_at(place.xz, way)) - 0.05);
+	}
+	colour = mix(colour, colour * vec3(1.20, 1.15, 1.02) + vec3(0.020, 0.015, 0.004), laid);
 	track *= mix(clamp(0.55 + 2.2 * specks + 0.35 * track, 0.25, 1.0), 1.0, close); // pressed into the ground here more, there less
-	colour *= 1.0 - mix(0.38, 0.50, close) * track * (1.0 - 0.12 * smoothstep(0.45, 0.8, close) * step(fract(dot(place.xz, vec2(1.1, 0.9))), 0.4)); // the links are seen from near; from far they would be a hatching
+	colour *= 1.0 - mix(0.38, 0.50, close) * track * (1.0 - 0.72 * laid) * (1.0 - 0.12 * smoothstep(0.45, 0.8, close) * step(fract(dot(place.xz, vec2(1.1, 0.9))), 0.4)); // the links are seen from near; from far they would be a hatching
 	colour = mix(colour, (0.62 * dot(colour, vec3(0.3, 0.6, 0.1)) + 0.058) * vec3(1.12, 1.0, 0.82), 0.60 * yard);
 
 	// What the sea leaves when it goes: dark sand that shines like a mirror and dries in patches, rills that run after it, pools in the hollows.

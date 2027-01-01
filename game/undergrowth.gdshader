@@ -44,20 +44,50 @@ varying float open_sky;
 
 void vertex() {
 	vec2 home = MODEL_MATRIX[3].xz, root = home + side * round((centre - home) / side), at = (root - world.xy) / world.zw;
-	float luck = INSTANCE_CUSTOM.x, high = textureLod(shape_map, at, 0.0).r;
+	float luck = INSTANCE_CUSTOM.x, border = 0.0;
+	if (patches > 0.0) {
+		// Flowers stand in a row where a field ends, as the plough has left them: who is near to an edge is drawn to it.
+		vec2 point = vec2(2.0) / world.zw;
+		vec4 near_ = textureLod(field_map, at, 0.0);
+		float here = near_.b;
+		if (near_.r > 0.06 && here > 0.35 && here < 0.65) {
+			vec2 down = vec2(textureLod(field_map, at + vec2(point.x, 0.0), 0.0).b - textureLod(field_map, at - vec2(point.x, 0.0), 0.0).b, textureLod(field_map, at + vec2(0.0, point.y), 0.0).b - textureLod(field_map, at - vec2(0.0, point.y), 0.0).b);
+			if (length(down) > 0.05) { root -= normalize(down) * (here * 31.9 - 16.0 + 0.5 + 1.1 * (luck - 0.4)); at = (root - world.xy) / world.zw; border = 1.0; }
+		}
+	}
+	float high = textureLod(shape_map, at, 0.0).r;
 	vec4 some = textureLod(share_0, at, 0.0), more = textureLod(share_1, at, 0.0);
 	float grows = dot(some, likes_0) + dot(more, likes_1);
 	float dune = dot(some, dunes_0) + dot(more, dunes_1);
 	vec4 told = textureLod(field_map, at, 0.0);
 	int crop = int(told.r * 255.0 + 0.5) / 16;
+	bool vines = crop == 13 && (int(told.r * 255.0 + 0.5) & 15) > 9;
 	float field = crop > 0 ? smoothstep(-0.4, 0.8, (told.b * 255.0 - 128.0) / 8.0) : 0.0, high_ = 1.0;
 	vec3 corn = vec3(0.0);
+	vec2 row_way = vec2(0.0);
+	float slim = 1.0;
 	if (sown > 0.5) {
 		// Ripe corn, young corn, rice, rape: how high it stands and its colour.
-		vec4 as = crop == 2 ? vec4(0.335, 0.245, 0.100, 1.0) : crop == 11 ? vec4(0.40, 0.35, 0.065, 1.05) : crop == 9 ? vec4(0.32, 0.26, 0.085, 0.85) : crop == 8 ? vec4(0.160, 0.265, 0.070, 0.75) : crop == 5 ? vec4(0.125, 0.205, 0.062, 0.42) : crop == 14 ? vec4(0.092, 0.190, 0.036, 0.34) : crop == 15 ? vec4(0.150, 0.205, 0.075, 1.55) : crop == 3 ? vec4(0.26, 0.215, 0.125, 0.16) : vec4(0.0);
+		vec4 as = crop == 2 ? vec4(0.335, 0.245, 0.100, 1.0) : crop == 11 ? vec4(0.40, 0.35, 0.065, 1.05) : crop == 9 ? vec4(0.32, 0.26, 0.085, 0.85) : crop == 8 ? vec4(0.160, 0.265, 0.070, 0.75) : crop == 5 ? vec4(0.125, 0.205, 0.062, 0.42) : crop == 14 ? vec4(0.092, 0.190, 0.036, 0.34) : crop == 15 ? vec4(0.150, 0.205, 0.075, 1.55) : crop == 3 ? vec4(0.26, 0.215, 0.125, 0.16) : crop == 6 ? vec4(0.105, 0.185, 0.066, 0.36) : vines ? vec4(0.088, 0.150, 0.046, 1.25) : vec4(0.0);
 		corn = as.rgb;
 		high_ = as.a;
 		grows = as.a > 0.0 ? 1.4 * field : 0.0;
+		// What is sown in rows stands in the rows that ground_fields.gdshaderinc paints.
+		float apart = crop == 5 ? 0.9 : crop == 6 ? 1.05 : crop == 14 ? 1.0 : vines ? 2.4 : 0.0;
+		if (apart > 0.0) {
+			float turn_ = told.g * 255.0 / 255.99 * PI;
+			row_way = vec2(cos(turn_), sin(turn_));
+			vec2 over = vec2(-row_way.y, row_way.x);
+			float v = dot(root, over) + 0.5 * (textureLod(paper_map, root / 19.0 + 0.31, 0.0).r - 0.5); // bent as they are there
+			root += over * ((floor(v / apart) + 0.25) * apart - v);
+			slim = vines ? 0.42 : 0.30;
+			if (crop == 6) { // another kind in each bed
+				float own = float(int(told.r * 255.0 + 0.5) & 15) / 15.0, kind = fract(sin(floor(v / 4.2 + own * 7.0) * 12.99 + own * 78.2) * 4375.85);
+				corn = kind < 0.3 ? vec3(0.085, 0.165, 0.062) : kind < 0.55 ? vec3(0.160, 0.220, 0.085) : kind < 0.75 ? vec3(0.125, 0.160, 0.105) : vec3(0.20, 0.215, 0.095);
+				if (kind > 0.88) grows = 0.0; // this bed is dug over
+				high_ *= 0.6 + 0.9 * fract(kind * 7.0);
+			}
+		}
 	} else if (crop != 12 && crop != 13) grows *= 1.0 - field;
 	if (crop == 0) grows *= 1.0 - told.b; // a place that LandPlan.Place.cs keeps clear
 	if (dune > 0.0) {
@@ -72,14 +102,19 @@ void vertex() {
 		float long_ = 0.62 * textureLod(paper_map, (root + 17.0) / 27.0, 0.0).r + 0.38 * textureLod(paper_map, (root.yx + 3.0) / 8.0, 0.0).r;
 		grows *= mix(0.48, 1.70, smoothstep(0.48, 0.55, long_)) * (1.0 + 0.4 * turf);
 	}
-	if (patches > 0.0) grows *= smoothstep(0.62, 0.74, textureLod(paper_map, root / 83.0 + 0.2, 0.0).r);
+	if (patches > 0.0) grows = max(grows * smoothstep(0.62, 0.74, textureLod(paper_map, root / 83.0 + 0.2, 0.0).r), 0.95 * border * smoothstep(0.40, 0.56, textureLod(paper_map, root / 37.0 + 0.7, 0.0).r) * step(flood, high));
 	float size = smoothstep(luck, luck + 0.18, grows) * amount * smoothstep(0.5, 0.40, max(abs(root.x - centre.x), abs(root.y - centre.y)) / side) * step(sea_line.x + 0.05, high) * (1.0 - 0.9 * smoothstep(0.1, 0.6, weather.y));
 	vec2 fog = fog_of(vec3(root.x, high, root.y));
 	size *= uncovered(fog.x);
 	vec2 press = vec2(0.0);
+	float laid = 0.0;
 	if (size > 0.0) {
 		vec2 inside = step(vec2(0.0), root) * step(root, map_size);
-		size *= 1.0 - 0.85 * smoothstep(0.10, 0.45, trail_at(clamp(root, vec2(0.0), map_size - 0.01)).r) * inside.x * inside.y;
+		// Where something drove it lies flat, this way and that, and it stays so.
+		laid = smoothstep(0.10, 0.34, trail_at(clamp(root, vec2(0.0), map_size - 0.01)).r) * inside.x * inside.y;
+		float lies = 6.28318 * (textureLod(paper_map, root / 29.0, 0.0).r * 2.0 + 0.25 * luck);
+		press = vec2(cos(lies), sin(lies)) * laid * 0.75;
+		size *= 1.0 - 0.30 * laid;
 		for (int n = 0; n < 24; n++) {
 			vec2 off = root - things[n].xy;
 			float near = smoothstep(things[n].z, things[n].z * 0.7, length(off));
@@ -89,19 +124,21 @@ void vertex() {
 	}
 	mat3 turn = mat3(MODEL_MATRIX);
 	vec3 rel = turn * (VERTEX * vec3(1.0, high_, 1.0)) * size;
+	if (slim < 1.0) { vec2 over = vec2(-row_way.y, row_way.x); rel.xz -= over * dot(rel.xz, over) * (1.0 - slim); }
 	float up = max(rel.y, 0.0), gust = 0.0;
 	if (size > 0.0) {
 		vec2 way = wind_way();
-		gust = gust_at(root, way, weather.w);
+		gust = gust_at(root, way, weather.w) * (1.0 - laid);
 		vec3 wash = rotor_wash(root);
-		vec2 lean = way * (0.10 + 0.42 * gust + 0.7 * weather.w) * (1.0 + 0.35 * sin(TIME * 3.4 + root.x * 0.8 + root.y * 0.6)) + wash.xy * (1.3 + 0.4 * sin(TIME * 17.0 + root.x)) + 1.6 * press;
+		vec2 lean = way * (0.03 + 0.95 * gust * (1.0 + 0.34 * waves_at(root, way)) + 0.45 * weather.w * (1.0 - laid)) + wash.xy * (1.3 + 0.4 * sin(TIME * 17.0 + root.x)) + 1.6 * press;
 		if (shock_one.w + shock_two.w > 0.0) lean += pushed(root) * 1.5;
 		float flat_ = length(lean);
 		// The foot stands firm and the tip goes far. Every leaf of a tuft answers a little later than the one beside it.
 		float give = up * mix(0.45, 1.15, COLOR.b);
 		rel.xz += lean / max(flat_, 0.001) * give * min(flat_, 1.4) * 0.75;
-		rel.xz += vec2(-way.y, way.x) * give * (0.05 + 0.10 * gust) * sin(TIME * (2.1 + 1.7 * COLOR.g) + COLOR.g * 40.0 + root.x);
+		rel.xz += vec2(-way.y, way.x) * give * (0.015 + 0.13 * gust) * sin(TIME * (2.1 + 1.7 * COLOR.g) + COLOR.g * 40.0 + root.x);
 		rel.y -= give * min(0.85, 0.42 * flat_ * flat_);
+		rel.y *= 1.0 - 0.70 * laid;
 	}
 	VERTEX = transpose(turn) * (vec3(root.x, high - 0.03, root.y) + rel - MODEL_MATRIX[3].xyz) / dot(turn[1], turn[1]);
 	NORMAL = normalize(vec3(0.0, 1.0, 0.0) + 0.35 * NORMAL);
@@ -114,9 +151,9 @@ void vertex() {
 	// Every fifth tuft is dry, and carries pale seed at its tips.
 	green = mix(green, vec3(1.55, 1.18, 0.72) * (1.0 + 0.5 * smoothstep(0.72, 0.95, COLOR.b)), step(0.80, fract(luck * 91.7)) * (1.0 - sown));
 	// The foot has the colour of the ground, so it grows out of it.
-	tone = mix(vec3(1.0), mix(vec3(1.0), land * 3.5, blend) * mix(vec3(1.10, 0.90, 0.80), green, smoothstep(0.0, 0.42, COLOR.b)), COLOR.a) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.92 + 0.30 * gust * COLOR.r);
+	tone = mix(vec3(1.0), mix(vec3(1.0), land * 3.5, blend) * mix(vec3(1.10, 0.90, 0.80), green, smoothstep(0.0, 0.42, COLOR.b)), COLOR.a) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.93 + 0.50 * gust * COLOR.r + 0.12 * laid);
 	tone *= mix(vec3(1.0), vec3(0.52, 0.58, 0.60), min(dune, 1.0)); // grey and green on the sand
-	if (sown > 0.5) tone = corn * mix(0.52, 1.16, COLOR.b) * (0.80 + 0.40 * COLOR.g) * (0.90 + 0.34 * gust * COLOR.b) * (0.90 + 0.2 * luck);
+	if (sown > 0.5) tone = corn * mix(0.52, 1.16, COLOR.b) * (0.80 + 0.40 * COLOR.g) * (0.91 + 0.52 * gust * COLOR.b + 0.22 * laid) * (0.90 + 0.2 * luck);
 	tone *= 1.0 - 0.28 * weather.x;
 	float white = max(snow_cover, weather.y) * smoothstep(0.3, 1.0, COLOR.r);
 	tone = mix(tone, vec3(2.6, 2.8, 3.0), white * 0.6);
