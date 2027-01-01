@@ -48,8 +48,8 @@ public sealed partial class Companions
 
     private static void DragonHead(LifeShape s)
     {
-        const string red = "a82a20", gold = "b98832", green = "4f6b3a";
-        s.Paint(red, 0, Cloth).Tube([(new(0, 0.02f, -0.50f), 0.56f, 0.52f), (new(0, 0.06f, -0.10f), 0.70f, 0.60f), (new(0, 0.08f, 0.30f), 0.62f, 0.50f), (new(0, 0.04f, 0.62f), 0.42f, 0.30f), (new(0, 0.05f, 1.02f), 0.38f, 0.20f), (new(0, 0.05f, 1.14f), 0.28f, 0.12f)], 10, 2);
+        const string own = "d8d8d8", gold = "b98832", green = "4f6b3a";
+        s.Paint(own, 1, Cloth).Tube([(new(0, 0.02f, -0.50f), 0.56f, 0.52f), (new(0, 0.06f, -0.10f), 0.70f, 0.60f), (new(0, 0.08f, 0.30f), 0.62f, 0.50f), (new(0, 0.04f, 0.62f), 0.42f, 0.30f), (new(0, 0.05f, 1.02f), 0.38f, 0.20f), (new(0, 0.05f, 1.14f), 0.28f, 0.12f)], 10, 2);
         s.Paint(Ink, 0, Cloth).Box(new(0, -0.20f, 0.72f), new(0.52f, 0.14f, 0.66f)); // the dark of its mouth
         s.Paint("8f2018", 0, Cloth).Box(new(0, -0.20f, 1.02f), new(0.22f, 0.04f, 0.46f), 1, 0.9f); // its tongue
         s.Paint(gold, 0, Cloth).Bar(new(0, -0.30f, 0.05f), new(0, -0.38f, 1.04f), 0.34f, 0.24f, 0.30f, 8);

@@ -101,7 +101,7 @@ public partial class UnitModels
     {
         if (!_onRopes[unit]) yield break;
         if (_clock - _comesOut[unit] > (type.Figures - 1) * NextOnRope + Slides + 0.25f) { _onRopes[unit] = false; yield break; }
-        if (!_models.TryGetValue(type.Model, out int m) || Models[m].Rides) yield break;
+        if (!Find(type, out int m) || Models[m].Rides) yield break;
         for (int n = 0; n < Math.Min(_figures[unit], MostFigures); n++)
         {
             Man man = _men[unit * MostFigures + n];
@@ -163,6 +163,11 @@ public partial class UnitModels
     // The first slots are those of portraits and of a stage: there a squad stands as it is turned.
     private static bool Alone(int unit) => unit == 0;
 
+    /// <summary>Where a squad stood in the last picture, and for whom of it the place is known.</summary>
+    private struct Stood { public int Type, Known; public Vector3 Place, Middle; public float Heading; }
+    private readonly Stood[] _stood = new Stood[Snapshot.Capacity];
+    private readonly Vector3[] _posts = new Vector3[Snapshot.Capacity * MostFigures];
+
     private void DrawSquad(int unit, int m, UnitType type, Vector3 place, float heading, float? aim, bool moves, float burnt, int figures, Color colour, Func<float, float, float>? ground)
     {
         Model model = Models[m];
@@ -173,7 +178,11 @@ public partial class UnitModels
         if (_figures[unit] < figures) { for (int n = _figures[unit]; n < figures; n++) _men[unit * MostFigures + n].There = false; _figures[unit] = figures; }
         for (; _figures[unit] > figures; _figures[unit]--) Die(unit, _figures[unit] - 1, m, type, place, heading, colour, ground, deed);
         _pose[unit] = new Transform3D(new Basis(Vector3.Up, heading), place);
-        Vector3 middle = type.Figures > 1 ? OffWalls(place) : place;
+        // Most squads of an army stand. Then everybody belongs where he belonged in the last picture; now and then it is asked again, for a house may have fallen.
+        ref Stood stood = ref _stood[unit];
+        bool stands = stood.Type == type.Index && stood.Place == place && stood.Heading == heading && (unit + _picture) % 16 != 0;
+        Vector3 middle = stands ? stood.Middle : type.Figures > 1 ? OffWalls(place) : place;
+        if (!stands) stood = new Stood { Type = type.Index, Place = place, Heading = heading, Middle = middle };
         bool seen = _edges.See(place, model.Long + 6);
         // From high above men are drawn larger (soldier.gdshader), so they stand farther apart, or they would run into each other.
         float wider = type.Figures > 1 ? 0.15f * Mathf.SmoothStep(110, 190, (place - _eye).Length()) : 0;
@@ -183,7 +192,9 @@ public partial class UnitModels
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
         {
             ref Man man = ref _men[unit * MostFigures + n];
-            Vector3 post = Free(middle, Post(unit, n, type.Figures, model.Apart, middle, heading));
+            int own = unit * MostFigures + n;
+            if ((stood.Known & 1 << n) == 0) (_posts[own], stood.Known) = (Free(middle, Post(unit, n, type.Figures, model.Apart, middle, heading)), stood.Known | 1 << n);
+            Vector3 post = _posts[own];
             if (other || !man.There || man.At.DistanceTo(post) > (model.Rides ? 18 : 9))
             {
                 bool first = other || !man.There;
@@ -464,7 +475,7 @@ public partial class UnitModels
     /// <summary>The end of what a man holds, as he was drawn last. Null when he is not there.</summary>
     public Vector3? EndOf(int unit, UnitType type, int n)
     {
-        if (!_models.TryGetValue(type.Model, out int m) || Models[m].Style == "" || _men[unit * MostFigures + n] is not { There: true } man) return null;
+        if (!Find(type, out int m) || Models[m].Style == "" || _men[unit * MostFigures + n] is not { There: true } man) return null;
         SoldierMoves all = SoldierMoves.Of(Models[m].Style);
         return man.At + new Basis(Vector3.Up, man.Faces) * (all.Bone(all.MuzzleOn, man.Row) * all.Muzzle) * Models[m].Scale;
     }
@@ -472,7 +483,7 @@ public partial class UnitModels
     /// <summary>Where the tools of those are who work now, one after another.</summary>
     public Vector3? ToolOf(int unit, UnitType type)
     {
-        if (_deeds[unit].Deed != Deed.Works || !_models.TryGetValue(type.Model, out int m) || Models[m].Style == "") return null;
+        if (_deeds[unit].Deed != Deed.Works || !Find(type, out int m) || Models[m].Style == "") return null;
         Man man = _men[unit * MostFigures + GD.RandRange(0, Math.Max(0, Math.Min(_figures[unit], MostFigures) - 1))];
         if (!man.There || man.Does != "work" || man.Changed < 1) return null;
         SoldierMoves all = SoldierMoves.Of(Models[m].Style);

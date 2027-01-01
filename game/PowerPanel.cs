@@ -54,6 +54,9 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
     private string Owner(PowerState power) => IsFriends(power) ? T(Sides.NationOf(power.Player)?.Name ?? "Ally") : Sides.Enemy(power.Team);
     internal bool Lights(PowerState power, int type) => Hud.Alarms.Lights(power.Left == 0 ? AlarmKind.WeaponReady : AlarmKind.Weapon, Alarms.WeaponOf(power.Player, type));
 
+    /// <summary>The time of another one's weapon that stands still: darker, so that nobody waits for it.</summary>
+    private static Color Stands => new(Quiet, 0.45f);
+
     internal static string TimeOf(PowerState power) => power.Left == 0 && !power.Held ? T("READY") : Minutes(power.Left + Tide.TicksPerSecond - 1);
 
     /// <summary>A small sign and the time on the steel of the clock. White and still; only the own one is green when it is ready.</summary>
@@ -70,7 +73,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         Icon(this, IconOf(type), new Vector2(box.GetCenter().X, 32), 28, tell ? Sides.Colour(power.Team) : light);
         string time = TimeOf(power);
         // The own one that stands still for want of power looks like one that runs, unless its time says so.
-        Plain(this, new Vector2(box.GetCenter().X, 68), time, Menu.Letters(time, Kit.Text, box.Size.X - 6, Title, true), own && power.Held ? Bad : light, HorizontalAlignment.Center, Title);
+        Plain(this, new Vector2(box.GetCenter().X, 68), time, Menu.Letters(time, Kit.Text, box.Size.X - 6, Title, true), own && power.Held ? Bad : power.Held ? Stands : light, HorizontalAlignment.Center, Title);
         if (Sides.Many) Sides.Draw(this, new Vector2(box.GetCenter().X + 20, 18), 5, power.Team);
         int left = more < 0 ? 0 : Hud.Alarms.Weapons.Count - more;
         // Whose it is: his flag. A player took the silo of his friend for a bomb that falls on himself (docs/second-stranger.md).
@@ -103,7 +106,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
             if (own && Battle.Aiming == type) Part(this, half.Grow(-3), Kit.Lit);
             Icon(this, IconOf(type), new Vector2(half.Position.X + 14, half.GetCenter().Y), 19, own ? light : whose);
             string time = TimeOf(power);
-            Plain(this, new Vector2(half.Position.X + 26, half.GetCenter().Y + 6), time, Menu.Letters(time, Kit.Text, 31, Title, true), own && power.Held ? Bad : own ? light : Ink, font: Title);
+            Plain(this, new Vector2(half.Position.X + 26, half.GetCenter().Y + 6), time, Menu.Letters(time, Kit.Text, 31, Title, true), own && power.Held ? Bad : own ? light : power.Held ? Stands : Ink, font: Title);
             if (!own) DrawRect(new Rect2(half.Position.X + 6, half.End.Y - 5, half.Size.X - 18, 2), whose);
             Tip tip = TipOf(power, type);
             if (n == 1 && Hud.Alarms.Weapons.Count > 2) tip = tip with { Text = tip.Text + "\n" + string.Join("\n", Hud.Alarms.Weapons.Skip(2).Select(w => $"{Owner(w.Power)}: {T(NameOf(w.Type))} {TimeOf(w.Power)}")) }; // no text

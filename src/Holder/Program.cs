@@ -22,7 +22,7 @@ var keep = new MethodReference("KeepAlive", module.TypeSystem.Void, new TypeRefe
 // Values that hold an object inside: they are held through their address, because KeepAlive would make a copy on the heap each time.
 TypeDefinition holder = module.GetType("TidebreakWars.Game.Handed") ?? throw new InvalidOperationException("Handed is gone");
 Dictionary<string, MethodReference> holds = holder.Methods.Where(m => m.Name == "Hold").ToDictionary(m => ((ByReferenceType)m.Parameters[0].ParameterType).ElementType.FullName, m => (MethodReference)m);
-int calls = 0, filled = 0;
+int calls = 0, filled = 0, once = Once.Mark(module);
 foreach (MethodDefinition method in module.GetTypes().SelectMany(t => t.Methods).Where(m => m.HasBody && m.DeclaringType != holder).ToList())
 {
     if (!method.Body.Instructions.Any(i => IsForEngine(i, out _))) continue;
@@ -83,7 +83,7 @@ var writtenSymbols = new MemoryStream();
 module.Write(written, new WriterParameters { WriteSymbols = symbols, SymbolStream = symbols ? writtenSymbols : null, SymbolWriterProvider = symbols ? new PortablePdbWriterProvider() : null });
 File.WriteAllBytes(file, written.ToArray());
 if (symbols) File.WriteAllBytes(pdb, writtenSymbols.ToArray());
-Console.WriteLine($"{calls} calls of the engine hold what they get, {filled} lists are never left out");
+Console.WriteLine($"{calls} calls of the engine hold what they get, {filled} lists are never left out, {once} methods that run once are translated quickly");
 return 0;
 
 MethodReference? Hold(TypeReference type) => holds.GetValueOrDefault((type is ByReferenceType one ? one.ElementType : type).FullName);

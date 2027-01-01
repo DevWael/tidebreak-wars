@@ -30,7 +30,7 @@ public partial class Inspect
         await Frame();
         if (GetWindow() is { Size.X: > 700 } window) (window.MinSize, window.Size) = (Vector2I.Zero, new Vector2I(960, 540));
         int home = Enumerable.Range(0, World.Count).First(i => World.Alive[i] && World.Player[i] == 0 && World.Kind[i] == Mover.Fixed);
-        foreach (string id in Option("put", "fusion-plant,fusion-plant,fusion-plant,radar-uplink,war-hangar,barracks,airfield,oil-refinery,gold-refinery,field-hospital,tech-center,missile-silo").Split(','))
+        foreach (string id in Option("put", "fusion-plant,fusion-plant,fusion-plant,radar-uplink,war-hangar,barracks,airfield,oil-refinery,gold-refinery,field-hospital,tech-works,missile-silo").Split(','))
         {
             int type = World.Types.Find(id);
             float Far(int c) => new Vector2(World.Map.CentreX(c) - World.X[home], World.Map.CentreY(c) - World.Y[home]).Length() / 1000;

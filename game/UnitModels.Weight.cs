@@ -46,7 +46,7 @@ public partial class UnitModels
 
     private Springs SpringsOf(UnitType type, Model model)
     {
-        int m = _models[type.Model];
+        int m = ModelOf(type);
         if (_springs[m] is { } known) return known;
         Rolls? rolls = _rolls.GetValueOrDefault(type.Model);
         bool glides = type.Mover == Mover.Hover && rolls is not { Wheels.Length: > 0 } && !model.Strides;
@@ -140,7 +140,7 @@ public partial class UnitModels
     /// <param name="strong">How far it leans, in radians.</param>
     public void Push(int unit, UnitType type, Vector3 way, float strong)
     {
-        if (strong > 0 && _models.TryGetValue(type.Model, out int m)) Push(unit, m, way, strong);
+        if (strong > 0 && Find(type, out int m)) Push(unit, m, way, strong);
     }
 
     private void Push(int unit, int m, Vector3 way, float strong)
@@ -222,7 +222,7 @@ public partial class UnitModels
             dt = _delta * 2;
         }
         Vector3 up = turn.Y;
-        if (_clock - it.Seen > Lately || went.LengthSquared() > 64) it = new Heft { Model = _models[type.Model], Up = up, Heading = heading, Left = unit * 7 % Round, Right = unit * 7 % Round };
+        if (_clock - it.Seen > Lately || went.LengthSquared() > 64) it = new Heft { Model = ModelOf(type), Up = up, Heading = heading, Left = unit * 7 % Round, Right = unit * 7 % Round };
         else if (!_edges.See(place, model.Long + 6))
         {
             // Nobody looks: it only remembers how fast it is, so that it comes into view as it should be.

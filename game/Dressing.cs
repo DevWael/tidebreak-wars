@@ -128,12 +128,13 @@ public sealed partial class Dressing : Node3D
         if (outfit.Crew == null || !manned || seen * larger * Tall * Large < 7) return;
         float grows = larger * Large * (1 + 0.08f * Mathf.SmoothStep(24, 9, seen)); // from the height of play a little more
         CrewKind kind = Posts.Under(outfit.Kind, colour);
-        for (int n = 0; n < outfit.Crew.Length; n++) Post(kind, outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, colour, grows, since);
+        Basis stand = where.Basis.Orthonormalized(), swung = turret != 0 ? turned.Basis.Orthonormalized() : stand;
+        for (int n = 0; n < outfit.Crew.Length; n++) Post(kind, outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, outfit.Crew[n].Part > 0 ? swung : stand, colour, grows, since);
     }
 
     private static float Luck(int seed) { float s = Mathf.Sin(seed * 12.9898f) * 43758.547f; return s - MathF.Floor(s); }
 
-    private void Post(CrewKind kind, in Hand hand, int n, int who, in Transform3D on, Color coat, float grows, float since)
+    private void Post(CrewKind kind, in Hand hand, int n, int who, in Transform3D on, in Basis upright, Color coat, float grows, float since)
     {
         int own = who * 13 + n * 7, key = who * 16 + n;
         double now = _clock + Luck(own) * 40;
@@ -164,7 +165,7 @@ public sealed partial class Dressing : Node3D
         float ducks = since - n * 0.07f;
         if (ducks is > 0 and < 1.5f && hand.Duty is not (Duty.Serves or Duty.Loads or Duty.Walks or Duty.Sits)) (move, part) = ("duck", ducks / 1.5f); // the gun beside him goes off // no text
         if (part < 0) part = (float)(now / Posts.Of(kind, move).Seconds % 1);
-        _crews.Put(kind, key, new Transform3D(on.Basis.Orthonormalized() * new Basis(Vector3.Up, turn) * Basis.FromScale(Vector3.One * grows), on * at), move, part, coat);
+        _crews.Put(kind, key, new Transform3D(upright * new Basis(Vector3.Up, turn) * Basis.FromScale(Vector3.One * grows), on * at), move, part, coat);
     }
 
     private static Color LightOf(Glow glow, Color side) => glow switch

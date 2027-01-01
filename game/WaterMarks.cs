@@ -170,6 +170,8 @@ public sealed partial class WaterMarks : Node3D
         return shown;
     }
 
+    private bool _still, _dark; // nothing lay on the water, or burned there, in the last picture
+
     /// <summary>Call it every frame.</summary>
     /// <param name="delta">0 while the match stands still.</param>
     public void Draw(float level, Vector3 focus, float zoom, NightView? night, float delta)
@@ -237,12 +239,15 @@ public sealed partial class WaterMarks : Node3D
             Put(shown++, place, wide * 1.25f, new Color(3, Mathf.PosMod(place.X * 0.137f, 1), wide, strength), default);
             night?.Glow(place, wide * 3.6f, Fire * (0.15f * strength * (0.92f + 0.08f * Mathf.Sin(_now * 3 + place.X))));
         }
+        // With nothing on the water the lists stay as they are and are not sent again.
+        (bool still, bool dark) = (shown == 0, flames == 0);
         // Always one, or the first would hold up a frame. It is too small to see.
         if (shown == 0) Put(shown++, focus with { Y = -50 }, 0.0001f, new Color(2, 0, 1, 0), default, -50);
         if (flames == 0) PutFlame(flames++, focus with { Y = -50 }, 0.0001f, default);
-        RenderingServer.MultimeshSetBuffer(_flat.GetRid(), _flatList);
-        RenderingServer.MultimeshSetBuffer(_flames.GetRid(), _flameList);
+        if (!still || !_still) RenderingServer.MultimeshSetBuffer(_flat.GetRid(), _flatList);
+        if (!dark || !_dark) RenderingServer.MultimeshSetBuffer(_flames.GetRid(), _flameList);
         (_flat.VisibleInstanceCount, _flames.VisibleInstanceCount) = (shown, flames);
+        (_still, _dark) = (still, dark);
     }
 
     private void Put(int at, Vector3 place, float half, Color look, Color state, float? height = null)

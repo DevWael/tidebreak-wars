@@ -20,6 +20,20 @@ public static class Budget
     /// <summary>The same for people, animals, boats and carts: there are many of them.</summary>
     public const int LifeNear = 1_800, LifeFar = 420;
 
+    /// <summary>
+    /// What the program asks the memory for in one picture of a battle of 300, in KB, ticks of the rules and all. Time cannot be a limit: it is up to 15 % longer or shorter by chance.
+    /// This is the same to 1 % in each run (143, without the rehearsal beside the menu), and it is what brings clean-ups, which are long pictures.
+    /// </summary>
+    public const int Kilobytes = 160;
+    /// <summary>--battle: it needs --headless --fixed-fps 60 too, because only with the same time for each picture each has the same work.</summary>
+    public static bool CountsPictures => OS.GetCmdlineUserArgs().Contains("--battle"); // no text
+
+    public static List<string> Check(double kilobytes)
+    {
+        GD.Print($"     a picture of a battle of 300 asks the memory for {kilobytes:F0} of {Kilobytes} KB");
+        return kilobytes > Kilobytes ? [$"a picture of a battle of 300 asks the memory for {kilobytes:F0} KB, {Kilobytes} are allowed"] : [];
+    }
+
     /// <summary>The parts of the game that .NET was told not to make quick. Players and whoever starts the game from the repository should have none.</summary>
     public static string[] SlowCode() => [.. AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Tidebreak") && a.IsDefined(typeof(System.Diagnostics.DebuggableAttribute), false)
         && a.GetCustomAttributes(typeof(System.Diagnostics.DebuggableAttribute), false).Cast<System.Diagnostics.DebuggableAttribute>().Any(d => d.IsJITOptimizerDisabled)).Select(a => a.GetName().Name!)]; // no text

@@ -222,6 +222,27 @@ public sealed partial class Snapshot
     /// <param name="before">The snapshot of the last tick: what is remembered comes from there.</param>
     public void Read(Match match, Snapshot? before = null)
     {
+        if (_ahead != (match.World.Tick, Open, _own)) ReadWorld(match, before);
+        _ahead = null;
+        // What happened is taken last and only by the thread that draws: others listen to it first.
+        TeamView view = match.World.Views[_own];
+        bool all = Open || match.Winner >= 0 && !_replay;
+        foreach (Event happened in match.World.Events) if (all || view.Notices(happened)) Events.Add(happened);
+        match.World.Events.Clear();
+    }
+
+    private (int Tick, bool Open, int Own)? _ahead;
+
+    /// <summary>The same beside the drawing, in the thread of the tick and right after it: with many units it was a fifth of the work of the picture that shows a tick. What happened stays for <see cref="Read"/>.</summary>
+    public void ReadAhead(Match match, Snapshot before)
+    {
+        _ahead = null;
+        ReadWorld(match, before);
+        _ahead = (match.World.Tick, Open, _own);
+    }
+
+    private void ReadWorld(Match match, Snapshot? before)
+    {
         World world = match.World;
         TeamView view = world.Views[_own];
         bool all = Open || match.Winner >= 0 && !_replay;
@@ -235,7 +256,7 @@ public sealed partial class Snapshot
         Array.Clear(Army);
         float water = Battle.SeaAt(world.Map.Clock, Tick);
         world.ListRigs(_rigs);
-        ForgetBeds(world.Map);
+        _beds.Look(world.Map);
         for (int i = 0; i < Count; i++)
         {
             bool guise = !all && LooksLikeAFriend(world, view, i) && !view.CanSee(i);
@@ -308,7 +329,7 @@ public sealed partial class Snapshot
             Auto[i] = world.Auto[i];
             Cares[i] = world.Cares[i];
             AbilityReady[i] = world.AbilityReady[i];
-            AbilityWasted[i] = world.IsWasted(i);
+            AbilityWasted[i] = mine && world.IsWasted(i); // it looks at everybody on the map, and only his own buttons tell it
             Aim[i] = world.Aim[i];
             Ails[i] = 0;
             Locks[i] = world.LocksLeft(i);
@@ -453,8 +474,6 @@ public sealed partial class Snapshot
                 from >= 0 ? new Vector3(world.X[from] / 1000f, GroundAt(world.Map, world.X[from], world.Y[from]), world.Y[from] / 1000f) : null, [.. strike.Places.Select(p => new Vector3(p.X / 1000f, GroundAt(world.Map, p.X, p.Y), p.Y / 1000f))],
                 new Vector3(strike.X / 1000f, GroundAt(world.Map, strike.X, strike.Y), strike.Y / 1000f), [.. strike.Plan.TakeWhile(h => h.Tick < world.Tick + 4 * Tide.TicksPerSecond)], [.. strike.Landed], [.. strike.Stopped], [.. strike.Hunters], strike.Health, world.Map.IsTurned(world.StartOf(strike.Player))));
         }
-        foreach (Event happened in world.Events) if (all || view.Notices(happened)) Events.Add(happened);
-        world.Events.Clear();
     }
 
     /// <summary>The height of a soldier: on the ground or a roof, up to his neck in the sea, on the ice under his feet, or somewhere on a jump.</summary>

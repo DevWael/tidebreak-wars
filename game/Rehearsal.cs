@@ -63,6 +63,7 @@ public static class Rehearsal
     {
         long began = Stopwatch.GetTimestamp();
         int count = 0;
+        List<(double Took, string Of)>? slow = OS.GetCmdlineUserArgs().Contains("--times") ? [] : null; // no text
         const BindingFlags all = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
         foreach (Assembly part in Ours)
         {
@@ -75,7 +76,9 @@ public static class Rehearsal
                 while (!Beside.Ends && _next.TryPop(out MethodBase? method))
                     try
                     {
+                        long from = Stopwatch.GetTimestamp();
                         Translate(method);
+                        if (slow != null) slow.Add((Stopwatch.GetElapsedTime(from).TotalMilliseconds, $"{method.DeclaringType?.Name}.{method.Name}")); // no text
                         count++;
                         foreach (MethodBase called in CallsOf(method)) if (NotReady(called)) Note(called);
                     }
@@ -85,11 +88,17 @@ public static class Rehearsal
         _seen.Clear();
         _seen.TrimExcess();
         Done = (count, Stopwatch.GetElapsedTime(began).TotalSeconds);
-        if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"rehearsal: {count} methods in {Done.Seconds:F1} s");
+        if (slow == null) return;
+        GD.Print($"rehearsal: {count} methods in {Done.Seconds:F1} s"); // no text
+        foreach ((double took, string of) in slow.OrderByDescending(s => s.Took).Take(30)) GD.Print($"  {took:F0} ms {of}"); // no text
     }
+
+    // Only for who changes the program while it runs, or writes a record of it as a text: nobody in a match.
+    private static readonly HashSet<string> Needless = ["SaveGodotObjectData", "RestoreGodotObjectData", "PrintMembers"]; // no text
 
     private static void Note(MethodBase method)
     {
+        if (Needless.Contains(method.Name)) return;
         if (!method.IsAbstract && !method.ContainsGenericParameters && method.DeclaringType?.ContainsGenericParameters != true && _seen.Add((method.MethodHandle.Value, method.DeclaringType))) _next.Push(method);
     }
 

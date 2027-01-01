@@ -77,13 +77,15 @@ public sealed partial class PathFinder(Map map)
     private (int Team, Tread Tread, Mover Mover, int Speed, int Start, int Goal, int Tick, int Margin, bool Crawl) _task;
     private bool _hopeless;
 
+    private static Mover MoverOf(Tread tread) => tread switch { Tread.Hover => Mover.Hover, Tread.Keel => Mover.Ship, Tread.Foot => Mover.Foot, _ => Mover.Land };
+
     /// <summary>Starts a search that Go carries on, so that a long one can be spread over several ticks.</summary>
     /// <param name="turned">Whether the player starts at a place that is turned half around (Map.IsTurned). Left out: whether it is side 1.</param>
     public void Begin(int team, Tread tread, int speed, int start, int goal, int tick, bool wades = false, bool? turned = null) => Begin(team, tread, speed, start, goal, tick, wades, turned, known: -1);
 
     private void Begin(int team, Tread tread, int speed, int start, int goal, int tick, bool wades, bool? turned, int known)
     {
-        Mover mover = tread switch { Tread.Hover => Mover.Hover, Tread.Keel => Mover.Ship, Tread.Foot => Mover.Foot, _ => Mover.Land };
+        Mover mover = MoverOf(tread);
         _wades = wades;
         Opened = 0;
         Unsure = false;

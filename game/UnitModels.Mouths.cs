@@ -27,7 +27,7 @@ public partial class UnitModels
     /// <summary>The mouth of the nth shot of a volley, or null when a model has one for all.</summary>
     public Vector3? MouthOf(int unit, UnitType type, Weapon gun, int n)
     {
-        if (!Dressing.Shows || !_models.TryGetValue(type.Model, out int m)) return null;
+        if (!Dressing.Shows || !Find(type, out int m)) return null;
         Model model = Models[m];
         if (Mouths.TryGetValue($"{type.Model}/{gun.Id}!", out Vector3[]? hull)) return _pose[unit] * (hull[n % hull.Length] * model.Scale);
         if (!Mouths.TryGetValue($"{type.Model}/{gun.Id}", out Vector3[]? mouths) && !Mouths.TryGetValue(type.Model, out mouths)) return null;
@@ -47,7 +47,7 @@ public partial class UnitModels
         Dressing.Shows && Arcs.TryGetValue(type.Model, out var arcs) && arcs[n % arcs.Length] is var (from, to) ? (_pose[unit] * Turned(unit, type, from), _pose[unit] * Turned(unit, type, to)) : null;
 
     /// <summary>A point of a turret, after it has turned. What has none stays as it is.</summary>
-    private Vector3 Turned(int unit, UnitType type, Vector3 of) => _models.TryGetValue(type.Model, out int m) && Models[m] is { Turns: true } model && model.Ring != default ? model.Ring + new Basis(Vector3.Up, _turret[unit]) * (of - model.Ring) : of;
+    private Vector3 Turned(int unit, UnitType type, Vector3 of) => Find(type, out int m) && Models[m] is { Turns: true } model && model.Ring != default ? model.Ring + new Basis(Vector3.Up, _turret[unit]) * (of - model.Ring) : of;
 
     /// <summary>A point of a machine, where it is in the picture now.</summary>
     public Vector3 On(int unit, Vector3 of) => _pose[unit] * of;

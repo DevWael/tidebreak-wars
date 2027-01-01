@@ -31,7 +31,6 @@ public partial class UnitModels
     /// <summary>Crew, blades, lamps and glass of what is put into the picture now.</summary>
     private void Dress(Model model, in Transform3D where, Color colour, Color pose)
     {
-        if (!Dressing.Has(model.File)) return;
         // What the shader is told of springs lies over these numbers: see Told.
         static float Own(float value) => value >= 2 ? value % 2 : value;
         float burnt = Own(pose.A);

@@ -31,7 +31,7 @@ public sealed partial class LifeView : Node3D
     private LifePlan? _plan;
     private readonly Random _dice = new(77);
     private float _time = -1;
-    private int _tick = -1;
+    private int _tick = -1, _pictures;
     private Moment _moment;
 
     /// <param name="Afraid">Everybody is at home, and no lamp is lit.</param>
@@ -128,6 +128,7 @@ public sealed partial class LifeView : Node3D
         _crowd.Begin(_battle.Camera, moment.Zoom);
         BeginPosts(); // LifeView.Posts.cs
         float share = Easing.Scenery(Share);
+        _pictures++;
         ShowPeople(delta, share);
         ShowBoats(delta, share);
         ShowTrips(delta, share);
@@ -144,6 +145,9 @@ public sealed partial class LifeView : Node3D
         double took = System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
         Cost = Cost == 0 ? took : Cost + (took - Cost) * 0.05;
     }
+
+    /// <summary>Whom nobody sees lives in steps of four pictures: nobody can tell, and there are hundreds. Not when the match runs so fast that a step would be long.</summary>
+    private bool Waits(int number, bool seen, float delta) => !seen && delta < 0.05f && (number + _pictures) % 4 != 0;
 
     /// <summary>A match begins, was loaded, or a replay jumped: everybody is where he would be now.</summary>
     private void Begin(in Moment moment)
