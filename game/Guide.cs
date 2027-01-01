@@ -140,7 +140,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (refinery >= 0 && own.Jobs.Any(j => j.Type == refinery && j.State == JobState.Ready))
             return Get(own, types, refinery, "") with { Text = Battle.Placing == refinery ? T("Click close to the gold.") : T("Click its picture, then close to the gold."), Place = NearestGold() };
         // What is finished wants a place before anything else is ordered.
-        if (own.Jobs.FirstOrDefault(j => j.State == JobState.Ready && types[j.Type].IsBuilding, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0 } done && !(types[done.Type].OnVent && !Enumerable.Range(0, now.Owner.Length).Any(v => now.Owner[v] == Battle.Player))) return Get(own, types, done.Type, "");
+        if (own.Jobs.FirstOrDefault(j => j.State == JobState.Ready && types[j.Type].IsBuilding, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0 } done && !(types[done.Type].OnVent && FreeVent() == null)) return Get(own, types, done.Type, "");
         // Money comes right after power, before the rest of the way.
         int extractor = own.Offers(Tab.Structures).FirstOrDefault(t => types[t].OnVent, -1), next = Next(own, types, tank, 0);
         bool power = types[next].Power > 0;
