@@ -1179,6 +1179,15 @@ class Rider(Style):
             self.bar(p)
             return tails(p, 0.5 + 0.1 * wave(u, 2), 0.08 * wave(u))
 
+        def curves(u, t, way):
+            """The game lays the whole bike into the curve. He stays more upright than it, looks where he goes, and the front wheel turns in."""
+            p = Pose(self.bones)
+            self.seat(p, 0.40, 0, wave(u, 2), rolls=TAU * u, head=-0.08, chest=roll(0.26 * way) @ yaw(0.12 * way))
+            p.r[HEAD] = p.r[HEAD] @ roll(0.20 * way) @ yaw(0.30 * way)
+            p.r[WHEEL2] = yaw(0.14 * way) @ p.r[WHEEL2]
+            self.bar(p)
+            return tails(p, 0.5 + 0.1 * wave(u, 2), 0.08 * wave(u))
+
         def waits(u, t, kind):
             p = Pose(self.bones)
             # One foot is down and the machine leans on it. He sits up, looks over one shoulder and the other, and pats the tank.
@@ -1227,11 +1236,12 @@ class Rider(Style):
             p.p[WEAPON][1] += 0.0
             return tails(p, 0.1)
         long = 2 * np.pi * self.radius
-        self.strides = dict(walk=long, run=long, press=long)
+        self.strides = dict(walk=long, run=long, press=long, left=long, right=long)
         return dict(idle=(5.0, 7, True, lambda u, t: waits(u, t, 0)), look=(5.0, 8, True, lambda u, t: waits(u, t, 1)), fiddle=(4.0, 8, True, lambda u, t: waits(u, t, 2)),
                     walk=(1.0, 16, True, lambda u, t: rides(u, t, False)), run=(0.6, 16, True, lambda u, t: rides(u, t, True)), press=(1.0, 16, True, lambda u, t: aims(u, t, False, True)),
                     aim=(3.0, 5, True, lambda u, t: aims(u, t, False)), fire=(0.7, 24, False, lambda u, t: aims(u, t, True)), swim=(1.5, 10, True, drowns), drown=(1.6, 10, True, drowns), cheer=(1.0, 8, True, cheers_),
-                    drop=(0.6, 8, False, lambda u, t: waits(u, t, 0)), **{how: (1.3, 18, False, lambda u, t, how=how: topples(u, t, how)) for how in ("back", "front", "side", "blast")})
+                    drop=(0.6, 8, False, lambda u, t: waits(u, t, 0)), **{how: (1.3, 18, False, lambda u, t, how=how: topples(u, t, how)) for how in ("back", "front", "side", "blast")},
+                    left=(0.6, 16, True, lambda u, t: curves(u, t, 1)), right=(0.6, 16, True, lambda u, t: curves(u, t, -1)))
 
 
 class Drums(Style):

@@ -109,7 +109,7 @@ public partial class UnitModels : Node3D
         // Those of one country.
         Warrior("exo-ranger", "exo", ManScale, 2.8f) with { Apart = 1.15f, Circle = 4 },
         Warrior("blade-dancer", "sword", 1.95f, 2.1f), Warrior("shield-bearer", "shield", ManScale, 2) with { Apart = 1.3f }, Warrior("summit-guard", "rifle", ManScale, 2.2f),
-        Warrior("wind-rider", "rider", ManScale, 2) with { Rides = true, Long = 4.2f, Apart = 1.5f, Circle = 4.2f },
+        Warrior("wind-rider", "rider", ManScale, 2) with { Rides = true, Long = 4.2f, Apart = 1.75f, Circle = 4.2f },
         Warrior("frost-walker", "lance", 2, 2.1f, 1), Warrior("thunder-drummer", "drums", 1.95f, 2.9f, 1),
         Warrior("sand-conjurer", "fan", 1.95f, 3.1f),
         Warrior("mole", "drill", ManScale, 2) with { Apart = 1.25f },

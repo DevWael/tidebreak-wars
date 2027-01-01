@@ -25,6 +25,7 @@ public partial class UnitModels
         public bool There;
         public float Row, Wet, Dirty, Slow; // Row: of the last picture. Wet and dirty from 0 to 1. Slow: how long he needs into what he does now, in s
         public Vector3 Was; // of who rides: where his place in the squad was
+        public Vector2 Follows; // the way of his squad, a moment late
         public float Steers, Tilts, Nods; // and how fast he turns, in radians in a second, how far he lies in the curve, and how far his nose is down. The last two in a leap too
         public float Tips; // how far he leans ahead (above 0) or back, because he starts, stops or climbs
         public byte Dirt;
@@ -295,6 +296,7 @@ public partial class UnitModels
         else if (man.Turning > 0.5f && man.Does is not ("sit" or "sit_down" or "get_up" or "knocked" or "help" or "duck")) wants = "walk";
         else wants = Rests(ref man, unit, n, all);
 
+        if (model.Rides) wants = Curves(man, wants);
         if (wants != man.Does || once && fired < _delta * 1.5)
         {
             if (man.Does != null && !(wants.StartsWith("fire", StringComparison.Ordinal) && man.Does!.StartsWith("fire", StringComparison.Ordinal))) (man.Before, man.Changed) = (RowOf(man, all), 0);
