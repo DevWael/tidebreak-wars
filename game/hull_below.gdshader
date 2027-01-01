@@ -19,6 +19,7 @@ void vertex() {
 	body = VERTEX;
 	side = COLOR.rgb;
 	spine = INSTANCE_CUSTOM.z;
+	if (spine > 90.0) side *= clamp(0.34 / max(dot(side, vec3(0.25, 0.65, 0.10)), 0.02), 1.0, 2.2); // a tank that drowns: dark sides would be lost in the sea
 	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	under = INSTANCE_CUSTOM.x - at.y;
 	up = normalize(mat3(MODEL_MATRIX) * NORMAL).y;

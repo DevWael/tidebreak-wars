@@ -72,6 +72,9 @@ public partial class Battle
 
     public bool CarriesCompany(int i) => _carriersNow.Any(c => c.Unit == i);
 
+    /// <summary>On the ground, away from who looks.</summary>
+    private Vector3 Beyond() => (-Camera.GlobalBasis.Z with { Y = 0 }).Normalized();
+
     private Vector3 Goal(Company company, int i, Vector3 place, float heading)
     {
         (float sin, float cos) = MathF.SinCos(heading);
@@ -79,7 +82,7 @@ public partial class Battle
         return company switch
         {
             Company.Dogs => place + new Vector3(sin * 1.2f + cos * 3.1f, 0, cos * 1.2f - sin * 3.1f),
-            Company.Balloons => place + Vector3.Up * (8.5f + high),
+            Company.Balloons => place + Vector3.Up * (8.5f + high) + Beyond() * 6, // straight above it hid its own tank from the camera
             Company.Dragons => place + new Vector3(1.6f, 7.5f + high, 0.6f),
             _ => place + Vector3.Up * (8 + high),
         };

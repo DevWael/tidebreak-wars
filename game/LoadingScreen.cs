@@ -43,6 +43,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Control root = Menu.Ground(MissionPlan.Find(setup.Mission) is { } story ? MissionScreen.PictureOf(story) : "loading", dark: 0.10f);
         AddChild(root);
+        if (MissionPlan.Find(setup.Mission) == null) CoatPictures.Dress((CanvasItem)root.GetChild(0), setup);
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 72), ("right", 72), ("top", 56), ("bottom", 44)]) edges.AddThemeConstantOverride("margin_" + side, wide);
