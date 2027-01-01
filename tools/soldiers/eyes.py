@@ -19,6 +19,7 @@ ASSETS = Path(__file__).resolve().parent.parent.parent / "game/assets"
 HEAD, NECK = 3, np.array([0, 1.535, -0.012])    # as in rig.py
 EYE = np.array([0.034, 0.145])                  # from the neck, in m: as in body.py
 DONE = b"calm eyes"
+OWN = {"rusalka", "understudy", "cracker"}       # a face of their own, or glasses over their eyes
 
 
 def read(path):
@@ -151,7 +152,7 @@ def main():
         Image.fromarray(np.concatenate(faces, 1)).save(out)
         return
     for one in all_:
-        if words and one.name not in words or not one.with_name(one.name + "_colour.webp").exists():
+        if words and one.name not in words or one.name in OWN or not one.with_name(one.name + "_colour.webp").exists():
             continue
         if count := paint(one):
             print(f"{one.name}: {count} places")
