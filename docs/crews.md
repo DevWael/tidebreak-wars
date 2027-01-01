@@ -53,3 +53,57 @@ On a ship that burns nobody stands calmly on deck any more.
 - **Skin in the shade was almost black,** with holes in place of the eyes, and so were black trousers.
 
 In [found.md](long-run/found.md) and [life.md](long-run/life.md) what is repaired is crossed out. Much of it had been repaired by other work since: no flame of a damaged machine hangs in the air any more (the test `lightfire` measures 12,216 of them), and dirt that is thrown up is torn lumps.
+- **Workers lost their crate.** When one of them had no free ground, all after him got the number of somebody else and began their movement anew. Everybody keeps his number now.
+
+## The walls
+
+Skyguard Battery, Oil Rig, Ash Mast, High Dam Sluice, Thousand Wings, Orbital Uplink, Submarine Pen, Crystal Spire, Ricochet and Lenj boat: what each got, and how one sees how far the Ash Mast is loaded, stands in [long-run/crews-walls.md](long-run/crews-walls.md).
+
+## What a blind judge said
+
+30 pairs, before and now, left and right mixed; the judge did not know which was which. Marks from 1 to 10.
+
+| | Pairs | Before | Now | Prefers now | No difference | Prefers before |
+| --- | --- | --- | --- | --- | --- | --- |
+| Crews from near | 8 | 2.0 | 6.5 | 8 | | |
+| Workers of a base | 3 | 3.7 | 5.3 | 3 | | |
+| Walls from near | 10 | 4.3 | 6.1 | 8 | 2 | |
+| The same from the height of play | 8 | 5.8 | 6.1 | 4 | 3 | 1 |
+
+One more pair, the Flak Tower, is not counted in the marks: the judge preferred the new one but gave it the lower number, so the two were most likely mixed up.
+
+**The goal of 8 is not reached.** One crew has an 8 (Pulse Array), the others 5 to 7.
+
+What the judge wanted repaired, and what came of it:
+
+| Wish | |
+| --- | --- |
+| The Ash Mast has lost its glow, and from above it was better before | Its rock glows dully also when it is empty |
+| Dark clothes are black in the shade | Lighter |
+| Hands that carry nothing | The crate is there |
+| White specks at the belt | Painted over |
+| Men who do nothing | More of them serve at a wheel, look out or rub their hands |
+| Eyes that stare, a face like a mask | Open: all soldiers have the same face |
+| Men on roofs and rims without a rail | Open |
+
+![Before above, now below: Flak Tower, Iron Watch, Winter Tower, Lenj boat, Pulse Array, and the workers of a Gold Refinery before (left) and now](long-run/crews-pairs.jpg)
+
+## What it costs
+
+| | Before | Now |
+| --- | --- | --- |
+| **Processor,** a base with 40 buildings, scripts of a picture, middle of five runs in turn | 2.94 ms | 2.73 ms |
+| Of it the life of the bases | 0.72 ms | 0.52 ms |
+| **Processor,** battle of 150 against 150, middle of six runs in turn | 2.99 ms | 3.03 ms |
+| **Download,** as the game packs it (`tools/blender/growth.py`) | | + 27.5 MB, of it walls 7.6 |
+| `--budget` | | passes |
+
+The base got cheaper although its people got bodies: who stays at his place looks for free ground once in a second and not in every picture. Single runs lie up to 15 % apart. The battle was measured before the last repairs.
+
+## Not proven
+
+- On a real graphics card nobody has looked at it. All pictures come from a software renderer.
+- The eyes of the driver in his hatch and of the nurse were not looked at from near by a judge.
+- How the crews look in the thick of a match, for an hour: judges saw stills.
+- Of the mistakes in found.md and life.md about 240 were not looked at again.
+
