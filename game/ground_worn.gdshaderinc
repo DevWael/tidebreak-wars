@@ -95,8 +95,22 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	colour = mix(colour, mix(DEEP[coast], colour * 0.72, 0.5), low * much);
 	colour = mix(colour, mix(HIGH[coast], colour * 1.18, 0.5), high * much * 0.85);
 
+	// The edge of what is trodden. Which way it runs says the map: across from bare to green.
+	vec4 bare_0 = vec4(is_bare(PALETTE(0)), is_bare(PALETTE(1)), is_bare(PALETTE(2)), is_bare(PALETTE(3))), bare_1 = vec4(is_bare(PALETTE(4)), is_bare(PALETTE(5)), is_bare(PALETTE(6)), is_bare(PALETTE(7)));
+	float east = 0.0, south = 0.0, all = 0.0;
+	for (int k = 0; k < 4; k++) {
+		vec2 to = k == 0 ? vec2(1.0, 0.0) : k == 1 ? vec2(-1.0, 0.0) : k == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0), one = at + to * 2.6 * metre;
+		float is = share_of(textureLod(share_0, one, 0.0), textureLod(share_1, one, 0.0), bare_0, bare_1);
+		east += is * to.x; south += is * to.y; all += is * 0.25;
+	}
+	vec2 across = vec2(east, south);
+	float sharp = length(across);
+	across = sharp > 0.02 ? across / sharp : vec2(0.0, 1.0);
+
+	// On some coasts the map calls all of the land earth, and the home has painted it green: there only a way is bare.
+	float naked = GREEN[coast] > 0.5 ? bare : bare * smoothstep(0.04, 0.20, sharp);
 	// Long grass and short turf between it. The edge has a height: light on the side of the sun, and a dark foot on the other.
-	float stands_long = LONG[coast] * free_ * gentle * (1.0 - bare) * (1.0 - 0.60 * from_high);
+	float stands_long = LONG[coast] * free_ * gentle * (1.0 - naked) * (1.0 - 0.60 * from_high);
 	if (stands_long > 0.01) {
 		float here = long_grass(ground, size), tall = smoothstep(0.495, 0.535, here), blade_ = combed(ground, normalize(vec2(0.8, 0.45)), 1.3, size);
 		vec2 to = vec2(long_grass(ground + vec2(0.5, 0.0), size), long_grass(ground + vec2(0.0, 0.5), size)) - here;
@@ -135,17 +149,6 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		colour *= 1.0 - 0.30 * tread * smoothstep(0.16, 0.05, abs(stair - 0.80)) * smoothstep(0.1, 0.05, size);
 	}
 
-	// The edge of what is trodden. Which way it runs says the map: across from bare to green.
-	vec4 bare_0 = vec4(is_bare(PALETTE(0)), is_bare(PALETTE(1)), is_bare(PALETTE(2)), is_bare(PALETTE(3))), bare_1 = vec4(is_bare(PALETTE(4)), is_bare(PALETTE(5)), is_bare(PALETTE(6)), is_bare(PALETTE(7)));
-	float east = 0.0, south = 0.0, all = 0.0;
-	for (int k = 0; k < 4; k++) {
-		vec2 to = k == 0 ? vec2(1.0, 0.0) : k == 1 ? vec2(-1.0, 0.0) : k == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0), one = at + to * 2.6 * metre;
-		float is = share_of(textureLod(share_0, one, 0.0), textureLod(share_1, one, 0.0), bare_0, bare_1);
-		east += is * to.x; south += is * to.y; all += is * 0.25;
-	}
-	vec2 across = vec2(east, south);
-	float sharp = length(across);
-	across = sharp > 0.02 ? across / sharp : vec2(0.0, 1.0);
 	float edge = smoothstep(0.12, 0.60, sharp) * free_ * gentle, road = bare * free_ * gentle;
 	vec2 along = vec2(-across.y, across.x);
 	Near n = Near(0.0, vec2(0.0), colour, 0.0, 1.0);

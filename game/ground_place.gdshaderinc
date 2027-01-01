@@ -93,11 +93,11 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		pool_at(colour, lean, rough, n, d, vec3(0.085, 0.125, 0.095), vec3(0.028, 0.070, 0.072), vec3(0.120, 0.095, 0.058), 3.0);
 		if (d < 0.0) for (int k = 0; k < 2; k++) {
 			float cell = k == 0 ? 1.25 : 0.82;
-			vec2 p = ground / cell + float(k) * 5.3;
+			vec2 p = (k == 0 ? mat2(0.88, 0.47, -0.47, 0.88) : mat2(0.55, -0.84, 0.84, 0.55)) * (ground + 1.1 * (textureLod(paper_map, ground / 9.0, 2.0).rg - 0.5)) / cell + float(k) * 5.3;
 			vec4 luck = chance(ivec2(floor(p)), 851 + 2 * k), more = chance(ivec2(floor(p)), 852 + 2 * k);
-			vec2 off = (fract(p) - 0.36 - 0.28 * luck.xy) * cell;
-			float leaf = length(off) / (cell * (0.26 + 0.10 * luck.w)), slit = abs(mod(atan(off.y, off.x) + 6.2832 * more.x, 6.2832) - 3.1416);
-			float there = step(luck.z, smoothstep(0.34, 0.52, small + 0.25 * (broad - 0.5) + 0.12)) * smoothstep(-0.3, -1.0, d) * smoothstep(1.0 + 1.5 * size, 1.0 - 1.5 * size, leaf) * smoothstep(0.06, 0.16, slit);
+			vec2 off = (fract(p) - 0.32 - 0.36 * luck.xy) * cell;
+			float leaf = length(off) / (cell * (0.16 + 0.17 * luck.w)), slit = abs(mod(atan(off.y, off.x) + 6.2832 * more.x, 6.2832) - 3.1416);
+			float there = step(luck.z, 0.88 * smoothstep(0.40, 0.56, small + 0.25 * (broad - 0.5) + 0.10)) * smoothstep(-0.3, -1.0, d) * smoothstep(1.0 + 1.5 * size, 1.0 - 1.5 * size, leaf) * smoothstep(0.06, 0.16, slit);
 			vec3 green = mix(vec3(0.075, 0.185, 0.060), vec3(0.165, 0.260, 0.085), more.y) * (0.80 + 0.35 * leaf);
 			colour = mix(colour, green, 0.94 * there);
 			rough = mix(rough, 0.55, there);
