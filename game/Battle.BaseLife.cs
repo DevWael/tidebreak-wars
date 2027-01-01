@@ -10,6 +10,7 @@ public partial class Battle
     internal int WorksForShow { get; set; } = -1;
     /// <summary>For tests: how many puffs and sparks the buildings gave until now.</summary>
     internal int Breaths { get; private set; }
+    private int _breathed, _breathTurn; // the last building that was asked, and the picture
     private BuildingLife.Vent[]?[]? _breathing; // by type: what each building breathes
     private const float BreathSeen = 300; // m: from farther away nobody sees it, so it is not worked out
 
@@ -32,6 +33,7 @@ public partial class Battle
     /// <summary>What is ready drives out of the gate, and the warm air of the hall comes out with it. Only from the player's own works.</summary>
     private void LetOut()
     {
+        foreach ((int gone, double until) in _out) if (_clock > until) _out.Remove(gone);
         if (!BuildingLife.Rich) return;
         foreach (Event e in Now.Events)
         {
@@ -45,8 +47,14 @@ public partial class Battle
     private readonly Dictionary<int, double> _out = []; // by building: until when its gate breathes
 
     /// <summary>Steam, foam and sparks of one building in view.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] // the loop over all buildings stays small
     private void BreatheBase(int i, UnitType type, bool busy, float delta)
     {
+        // Each building has its turn in every fourth picture. Only what comes on a stroke is looked at in each.
+        if (i <= _breathed) _breathTurn++;
+        _breathed = i;
+        bool turn = (i + _breathTurn) % 4 == 0;
+        if (!turn && type.Role != Role.Extractor && _out.Count == 0) return;
         if (_zoom > BreathSeen || Now.Asleep[i] || Now.Unpowered[i] || !BuildingLife.Rich) return;
         BuildingLife.Vent[] vents = (_breathing ??= new BuildingLife.Vent[]?[Match.World.Types.All.Count])[type.Index] ??= BuildingLife.VentsOf(type.Model);
         if (vents.Length == 0 && _out.Count == 0) return;
@@ -57,7 +65,7 @@ public partial class Battle
         {
             float much = Mathf.Lerp(vent.Calm, vent.Busy, load);
             if (vent.Stroke > 0) { float at = vent.Stroke * Mathf.Tau; if (!(before < at && clock >= at)) continue; }
-            else much *= delta;
+            else if (turn) much *= delta * 4; else continue;
             for (; much > 0 && (much >= 1 || Random.Shared.NextSingle() < much); much--, Breaths++) _effects.Breathes(vent.Kind, where * vent.At, where.Basis * vent.Way, vent.Size, vent.Wide);
         }
         if (_out.TryGetValue(i, out double until) && !type.OnWater)
@@ -66,8 +74,8 @@ public partial class Battle
             else if (Random.Shared.NextSingle() < delta * 16) _effects.Breathes(BuildingLife.Breath.Steam, where * (BuildingLife.GateOf(type) + new Vector3((Random.Shared.NextSingle() - 0.5f) * 4.5f, 0.5f, -0.6f)), where.Basis * new Vector3(0, 0.5f, 2.2f), 1.0f, 0.4f);
         }
         // The dragon breathes out through its nose, when its mouth closes.
-        if (type.Model == "dragon-battery" && Mathf.Sin(clock * 2) < 0.2f)
+        if (turn && type.Model == "dragon-battery" && Mathf.Sin(clock * 2) < 0.2f)
             for (int side = -1; side <= 1; side += 2)
-                if (Random.Shared.NextSingle() < delta * (2.5f + 7 * load)) { (Vector3 at, Vector3 way) = BuildingLife.NoseOf(clock, load, side); _effects.Breathes(load > 0.6f && Random.Shared.NextSingle() < load - 0.5f ? BuildingLife.Breath.Ember : BuildingLife.Breath.Steam, where * at, where.Basis * way, load > 0.6f ? 0.45f : 0.4f, 0.1f); }
+                if (Random.Shared.NextSingle() < delta * 4 * (2.5f + 7 * load)) { (Vector3 at, Vector3 way) = BuildingLife.NoseOf(clock, load, side); _effects.Breathes(load > 0.6f && Random.Shared.NextSingle() < load - 0.5f ? BuildingLife.Breath.Ember : BuildingLife.Breath.Steam, where * at, where.Basis * way, load > 0.6f ? 0.45f : 0.4f, 0.1f); }
     }
 }
