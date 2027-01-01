@@ -34,6 +34,9 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
         base._Process(delta);
     }
 
+    private const double WatchStays = 8; // s
+    private double _watchesSince;
+
     /// <summary>Where the first message begins on the screen, or nothing when there is none. For the self-test.</summary>
     public float? Top { get; private set; }
 
@@ -45,7 +48,9 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
         Shown = null;
         if (_defeats.Count > 0) Fall(_defeats[0].Defeat, (float)(Clock - _defeats[0].From));
         foreach ((string text, Color colour, double until) in _messages) Say(text, Kit.Text, colour, (float)Math.Clamp((until - Clock) / 0.8, 0, 1));
-        if (Battle.Watching && Battle.Replay == null) Say(Pad.InUse ? $"{Pad.Sign(PadKey.Menu)} {T("menu")}" : T("You are watching. Esc: menu"), Kit.Small, Quiet, 1);
+        // Who watches is told once how to leave, and then he has the field for himself.
+        if (!Battle.Watching) _watchesSince = Clock;
+        if (Battle.Watching && Battle.Replay == null && Clock - _watchesSince < WatchStays) Say(Pad.InUse ? $"{Pad.Sign(PadKey.Menu)} {T("menu")}" : T("You are watching. Esc: menu"), Kit.Small, Quiet, 1);
         if (Battle.Planning) Say(T($"PLANNING   {Keys.Name(Act.Planning)}: start"), Kit.Text, Gold, 1);
         if (Battle.Frozen && Battle.Replay == null && Battle.Together == null) Say(T("Paused").Caps(), Kit.Text, Gold, 1);
         if (Battle.ShowTide && Battle.Tides.Still) Say(T("No tide in this match"), Kit.Small, Ink, 1);

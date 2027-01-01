@@ -63,12 +63,21 @@ public partial class Battle
     /// <summary>What a save has cost the thread that draws, in ms: its work, and the time by the clock.</summary>
     public (double Work, double Took) PictureCost { get; private set; }
 
+    /// <summary>One tick, and the picture of it for the drawing. Only the list that nobody looks at now is written. A replay and a match together can go back or change eyes, so there the drawing reads it itself.</summary>
+    private Action PlayAhead()
+    {
+        if (Replay != null || Together != null || _projector != null) return Play;
+        (Snapshot next, Snapshot now) = (_spare, Now);
+        return () => { Play(); next.ReadAhead(Match, now); };
+    }
+
     // Only when the last tick is over. First comes the save, when somebody wants one, and then the tick.
     private void StartStep(bool tick)
     {
         TaskCompletionSource<SavedMoment?>? wanted = _wanted;
-        if (wanted == null) { if (tick) _step = Beside.Run(Play); return; }
+        if (wanted == null) { if (tick) _step = Beside.Run(PlayAhead()); return; }
         _wanted = null;
+        Action play = PlayAhead();
         WorkClock clock = WorkClock.Start();
         SaveHead? head = null;
         byte[] screen = [];
@@ -91,7 +100,7 @@ public partial class Battle
                     });
                 }
                 catch (Exception problem) { wanted.SetException(problem); }
-            if (tick) Play();
+            if (tick) play();
         });
         SaveCost = (clock.Work, clock.Took);
     }
@@ -215,6 +224,7 @@ public partial class Battle
         [(typeof(Battle), "_horns")] = "belongs to it", [(typeof(Battle), "Fell")] = Short,
         [(typeof(Battle), "_toolEnded")] = "one second after a sale", [(typeof(Battle), "_toLate")] = "a mouse button that is down", [(typeof(Battle), "_toldStopped")] = "a missile that was shot down is told once more after loading, for less than a minute",
         [(typeof(Battle), "_next")] = "which of the last ones is looked at next",
+        [(typeof(Battle), "_seaOf")] = Again, [(typeof(Battle), "_seaNow")] = Again, [(typeof(Battle), "_beds")] = Made, [(typeof(Battle), "_asks")] = "whose turn it is to push the grass aside",
         [(typeof(Battle), "SpySigns")] = Again, [(typeof(Battle), "WhatIf")] = "such a match is not saved", [(typeof(Battle), "State")] = "it is the match, which is saved beside this", [(typeof(Battle), "Match")] = "saved beside this", [(typeof(Battle), "Id")] = "in the head of the save", [(typeof(Battle), "WentBack")] = "in the head of the save",
         [(typeof(Battle), "Replay")] = "a replay is never saved", [(typeof(Battle), "_projector")] = "a replay is never saved", [(typeof(Battle), "_broken")] = "a replay is never saved", [(typeof(Battle), "_replayTaken")] = "whoever goes on with the match has a longer replay",
         [(typeof(Battle), "Level")] = Made, [(typeof(Battle), "Levels")] = Made, [(typeof(Battle), "CanBeHarder")] = Made, [(typeof(Battle), "Seed")] = Made,
@@ -250,7 +260,7 @@ public partial class Battle
         [(typeof(Battle), "_steps")] = Short, [(typeof(Battle), "_notices")] = Short, [(typeof(Battle), "_stolen")] = Short, [(typeof(Battle), "_bows")] = Short, [(typeof(Battle), "_loot")] = Short, [(typeof(Battle), "_finders")] = Short, [(typeof(Battle), "_lastStep")] = Short, [(typeof(Battle), "_hitAt")] = Short, [(typeof(Battle), "_volleys")] = Short, [(typeof(Battle), "_nextPass")] = Short, [(typeof(Battle), "_commandHit")] = "set and used within one tick", [(typeof(Battle), "_flares")] = Short, [(typeof(Battle), "_wings")] = Short, [(typeof(Battle), "_wasSettled")] = Short, [(typeof(Battle), "_wrecks")] = Short, [(typeof(Battle), "_ruins")] = Short, [(typeof(Battle), "_oilFires")] = Short, [(typeof(Battle), "_crashed")] = Short, [(typeof(Battle), "_swept")] = Short,
         [(typeof(Battle), "_flashAt")] = Short, [(typeof(Battle), "_links")] = Again,
         [(typeof(Battle), "Camera")] = Again, [(typeof(Battle), "_up")] = Again, [(typeof(Battle), "_soaring")] = Again, [(typeof(Battle), "_sunk")] = Again, [(typeof(Battle), "_sunkId")] = Again, [(typeof(Battle), "_rings")] = Again, [(typeof(Battle), "_ringDraw")] = Again,
-        [(typeof(Battle), "_vehicles")] = Again, [(typeof(Battle), "_alive")] = Again, [(typeof(Battle), "_upgrades")] = Again, [(typeof(Battle), "_companions")] = Again, [(typeof(Battle), "_fellows")] = Again, [(typeof(Battle), "_carriers")] = Again, [(typeof(Battle), "_carriersNow")] = Again, [(typeof(Battle), "_could")] = Again, [(typeof(Battle), "_couldNow")] = Again, [(typeof(Battle), "_fighters")] = Again, [(typeof(Battle), "_loudUntil")] = Short, [(typeof(Battle), "_mirrorSaid")] = Short, [(typeof(Battle), "_mended")] = Short, [(typeof(Battle), "_ambushes")] = Short, [(typeof(Battle), "_domes")] = Again, [(typeof(Battle), "_sailing")] = Again, [(typeof(Battle), "_seaLife")] = Again, [(typeof(Battle), "_homing")] = Short, [(typeof(Battle), "_iced")] = Again, [(typeof(Battle), "_plates")] = Short, [(typeof(Battle), "_lastPlate")] = Short, [(typeof(Battle), "_beatAt")] = Again, [(typeof(Battle), "_vents")] = Again, [(typeof(Battle), "_places")] = Again, [(typeof(Battle), "_parcels")] = Again, [(typeof(Battle), "_levers")] = Again, [(typeof(Battle), "_lampPosts")] = Again, [(typeof(Battle), "Glimpses")] = Short, [(typeof(Battle), "_units")] = Again, [(typeof(Battle), "_buildings")] = Again, [(typeof(Battle), "_effects")] = Again, [(typeof(Battle), "_missiles")] = Again, [(typeof(Battle), "_pontoons")] = Again, [(typeof(Battle), "_flags")] = Again, [(typeof(Battle), "_poles")] = Again, [(typeof(Battle), "_caught")] = Short, [(typeof(Battle), "_ensigns")] = Again,
+        [(typeof(Battle), "_vehicles")] = Again, [(typeof(Battle), "_under")] = Again, [(typeof(Battle), "_alive")] = Again, [(typeof(Battle), "_upgrades")] = Again, [(typeof(Battle), "_companions")] = Again, [(typeof(Battle), "_fellows")] = Again, [(typeof(Battle), "_carriers")] = Again, [(typeof(Battle), "_carriersNow")] = Again, [(typeof(Battle), "_could")] = Again, [(typeof(Battle), "_couldNow")] = Again, [(typeof(Battle), "_fighters")] = Again, [(typeof(Battle), "_loudUntil")] = Short, [(typeof(Battle), "_mirrorSaid")] = Short, [(typeof(Battle), "_mended")] = Short, [(typeof(Battle), "_ambushes")] = Short, [(typeof(Battle), "_domes")] = Again, [(typeof(Battle), "_sailing")] = Again, [(typeof(Battle), "_seaLife")] = Again, [(typeof(Battle), "_homing")] = Short, [(typeof(Battle), "_iced")] = Again, [(typeof(Battle), "_plates")] = Short, [(typeof(Battle), "_lastPlate")] = Short, [(typeof(Battle), "_beatAt")] = Again, [(typeof(Battle), "_vents")] = Again, [(typeof(Battle), "_places")] = Again, [(typeof(Battle), "_parcels")] = Again, [(typeof(Battle), "_levers")] = Again, [(typeof(Battle), "_lampPosts")] = Again, [(typeof(Battle), "Glimpses")] = Short, [(typeof(Battle), "_units")] = Again, [(typeof(Battle), "_buildings")] = Again, [(typeof(Battle), "_effects")] = Again, [(typeof(Battle), "_missiles")] = Again, [(typeof(Battle), "_pontoons")] = Again, [(typeof(Battle), "_flags")] = Again, [(typeof(Battle), "_poles")] = Again, [(typeof(Battle), "_caught")] = Short, [(typeof(Battle), "_ensigns")] = Again,
         [(typeof(Battle), "_breakage")] = "ruins are seen for a minute", [(typeof(Battle), "_plumes")] = Short, [(typeof(Battle), "_known")] = Again, [(typeof(Battle), "_wounds")] = Again, [(typeof(Battle), "Cameraman")] = "only for pictures of the inspection", [(typeof(Battle), "_hitFrom")] = Short, [(typeof(Battle), "_onSkin")] = Short, [(typeof(Battle), "_shieldWas")] = Again, [(typeof(Battle), "_singed")] = Again, [(typeof(Battle), "_lingers")] = Short, [(typeof(Battle), "_houseHoles")] = Again, [(typeof(Battle), "_ofHouses")] = Again, [(typeof(Battle), "_costs")] = Again, [(typeof(Battle), "BreakingCost")] = Again, [(typeof(Battle), "_cleared")] = Again, [(typeof(Battle), "_threatened")] = Again,
         [(typeof(Battle), "_mines")] = Again, [(typeof(Battle), "_mineFrom")] = Hand, [(typeof(Battle), "_minePlan")] = Hand, [(typeof(Battle), "MineBlasts")] = Short,
         [(typeof(Battle), "_salvage")] = Again, [(typeof(Battle), "_gold")] = Again, [(typeof(Battle), "_bridges")] = Again, [(typeof(Battle), "_life")] = "everybody is where he would be at this time", [(typeof(Battle), "_aim")] = Again, [(typeof(Battle), "_flash")] = Again,

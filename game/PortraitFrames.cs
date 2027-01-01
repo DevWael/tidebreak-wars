@@ -142,7 +142,7 @@ public static class PortraitFrames
         ["saltkeep"] = new(0.237f, 0.171f, 0.526f, 0.657f),
         ["sand-conjurer"] = new(0.393f, 0.079f, 0.217f, 0.691f),
         ["sappers"] = new(0.307f, 0.081f, 0.387f, 0.553f),
-        ["sea-tigers"] = new(0.236f, 0.219f, 0.527f, 0.562f),
+        ["sea-tigers"] = new(0.237f, 0.221f, 0.526f, 0.560f),
         ["seawall"] = new(0.236f, 0.181f, 0.527f, 0.636f),
         ["shield-bearer"] = new(0.245f, 0.081f, 0.511f, 0.553f),
         ["shield-dome"] = new(0.321f, 0.081f, 0.357f, 0.840f),

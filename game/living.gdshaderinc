@@ -10,6 +10,13 @@ float living_at(vec3 eye, vec3 place, float bottom) {
 	return textureLod(living_map, (eye.xz + ray.xz * far - living_area.xy) * living_area.z, 0.0).r;
 }
 
+// The same, but it comes and goes slowly: for what stands in front of somebody, and may not flicker when he moves.
+float living_slow_at(vec3 eye, vec3 place, float bottom) {
+	vec3 ray = place - eye;
+	float far = ray.y < -0.5 ? max(1.0, (bottom + 1.0 - eye.y) / ray.y) : 1.0;
+	return textureLod(living_map, (eye.xz + ray.xz * far - living_area.xy) * living_area.z, 0.0).g;
+}
+
 // What is left of smoke at one corner of a puff. Asked half way to the corner, and in the middle: what lies between comes by itself.
 float clear_of(vec3 eye, vec3 middle, vec3 corner, float bottom) {
 	if (living_area.w < 0.5) return 1.0;

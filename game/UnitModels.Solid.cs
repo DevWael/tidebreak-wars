@@ -62,7 +62,7 @@ public partial class UnitModels
     }
 
     /// <summary>For the self-test: whether all lists of this model wear the paint that throws points away.</summary>
-    internal bool Dissolves(UnitType type) => _models[type.Model] is var m && Enumerable.Range(0, Levels).All(level => _groups[m * Levels + level]!.Worn == _paints[m]) && _shadows[m * 2]!.Worn == _paints[m];
+    internal bool Dissolves(UnitType type) => ModelOf(type) is var m && Enumerable.Range(0, Levels).All(level => _groups[m * Levels + level]!.Worn == _paints[m]) && _shadows[m * 2]!.Worn == _paints[m];
 
     /// <summary>For Ahead: all wear the paint that dissolves, so that it is ready before the first enemy leaves.</summary>
     internal UnitModels Dissolving()

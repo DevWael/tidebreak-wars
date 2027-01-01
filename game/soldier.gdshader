@@ -20,6 +20,7 @@ uniform vec3 plain : source_color = vec3(0.56, 0.60, 0.65); // his cloth when he
 uniform vec4 sign_ = vec4(0.30, 0.42, 0.0, 0.0); // how much larger is seen from afar: his head, what he holds, what stands on his back. The last: 1, what turns belongs to what he holds; 2, all that he carries on his back grows and not only what stands above it
 uniform float dark_below; // from the usual height the coat of the Soviet Union is one broad dark block below the belt, and legs of NATO stay pale
 uniform float own_head; // 1: from the usual height his head keeps its own colour, because it tells what he is: a white helmet, a yellow one, a tall black hat. A judge found the others easier to know in the colour of the side
+uniform float sides; // what would look the same on both sides from the usual height: 1, the tube in his hands gets a broad band of his side; 2, his shoulders and his back get its colour though their own is strong, as that of fired clay
 uniform float warm; // how much of that is left under the coat of a country
 
 varying flat vec3 team;
@@ -119,7 +120,7 @@ void vertex() {
 			was = mix(was, at2, weight);
 			normal_was = mix(normal_was, normal2, weight);
 		}
-		at = mix(was, at, changed);
+		at = min(was.y, at.y) < -20.0 ? (changed < 0.5 ? was : at) : mix(was, at, changed); // what is hidden below the sea is in his hand at once, and does not rise through the ground
 		normal = mix(normal_was, normal, changed);
 	}
 	// He is drawn leaning when he starts, stops and turns (UnitModels.Strides.cs). Cloth stays behind: it flies out to the other side.
@@ -167,7 +168,11 @@ void fragment() {
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	vec3 painted = colour.rgb * mix(1.05, 1.55, far); // from near a white plate must not burn out, or nobody sees what is on it
 	float mark = 0.0;
-	if (stuff > 2.5) painted = flesh_of(country, me) * bright * 2.1;
+	if (stuff > 2.5) {
+		// The dark of its folds was painted for cloth: around the eyes and under a cap it made holes. Skin lets light through, so its dark is never black.
+		float soft = 0.50 * pow(min(bright * 2.0, 1.0), 0.50);
+		painted = flesh_of(country, me) * vec3(1.10, 1.0, 0.90) * soft * 1.25; // brighter, and the sun makes chalk of it
+	}
 	else if (stuff > 1.5) {
 		vec3 coat = country < 9.5 ? mix(coat_of(country, body * mix(5.2, 3.1, far), facing, 1.0, 0.4 + 0.6 * far), plain, warm) : plain;
 		// Cloth that is almost white or black is brought nearer to the middle, so that a small man stands out from sand and from mud.
@@ -183,15 +188,22 @@ void fragment() {
 	// From the usual height one sees his back, his shoulders and his helmet. What is pale or grey there takes the colour of his side, so that one knows at once whose
 	// he is. What has a strong colour of its own (brass, lamps, a red cape) keeps it, and so does what he holds.
 	float high = smoothstep(0.0, 0.30, far);
+	if (sides > 0.5) high = max(high, smoothstep(60.0, 125.0, length(VERTEX))); // sooner than the others: there is nothing else to tell them by
 	if (high > 0.0 && stuff > -0.5 && stuff < 2.5 && mark < 0.5) {
 		float most = max(max(colour.r, colour.g), colour.b), strong = most > 0.001 ? (most - min(min(colour.r, colour.g), colour.b)) / most : 0.0;
 		float seen_ = max(smoothstep(-0.1, 0.4, facing.y), smoothstep(0.1, 0.5, -facing.z)) * smoothstep(0.50, 0.85, body.y);
-		float covers = high * seen_ * (0.85 - 0.85 * head) * (stuff > 1.5 ? 1.0 : 1.0 - smoothstep(0.35, 0.60, strong)) * (1.0 - colour.a);
+		float covers = high * seen_ * (0.85 - 0.85 * head) * (stuff > 1.5 || sides > 1.5 ? 1.0 : 1.0 - smoothstep(0.35, 0.60, strong)) * (1.0 - colour.a);
 		painted = mix(painted, side_mark(team, enemy, body, 0.34, far) * (0.55 + 0.9 * bright), covers);
 		mark = 0.7 * covers;
 	}
+	if (high > 0.0 && sides > 0.5 && sides < 1.5 && stuff < -0.5 && body.z > 2.0) { // what is in his hands was made around z = 3
+		float band = 0.92 * high * smoothstep(-0.44, -0.40, body.z - 3.0) * smoothstep(0.22, 0.18, body.z - 3.0); // its front stays white: that is the missile
+		painted = mix(painted, side_mark(team, enemy, body, 0.34, far) * (0.55 + 0.9 * bright), band);
+		mark = 0.7 * band;
+	}
 	// And his colours are stronger there: each is only a few points on the screen.
 	painted = max(mix(vec3(dot(painted, vec3(0.3, 0.6, 0.1))), painted, 1.0 + 0.35 * far), 0.0) * (1.0 + 0.45 * far) + 0.012 * far;
+	if (stuff > -0.5) painted += vec3(0.032, 0.033, 0.037) * (1.0 - far); // black cloth and boots are grey in the light: without it legs in the shade were a hole
 	// What cloth is woven of, and the scratches of leather and steel: the picture that all machines share. What is dull is cloth.
 	if (close > 0.0 && stuff < 2.5) {
 		vec3 across, along;
@@ -221,6 +233,7 @@ void fragment() {
 	SPECULAR = 0.45 - 0.35 * burnt;
 	AO = open_sky;
 	EMISSION = colour.rgb * colour.a * 2.6 * (1.0 - burnt) + mist_colour.rgb * mist;
+	if (stuff > 2.5) EMISSION += painted * vec3(0.16, 0.13, 0.12) * (1.0 - night.x) * (1.0 - burnt) * max(sight, 0.25); // what the ground and his collar throw back into a face in the shade
 	if (night.x > 0.0) {
 		// In the dark a man keeps a little light of his own, and his marks more, so that nobody has to look for him.
 		vec3 lit = lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);

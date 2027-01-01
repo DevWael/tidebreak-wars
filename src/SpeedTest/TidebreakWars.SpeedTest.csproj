@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ServerGarbageCollection>false</ServerGarbageCollection>
-    <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops> <!-- as in the game: else "ticks" shows long ticks that nobody has there -->
+    <TieredCompilationQuickJit>false</TieredCompilationQuickJit> <!-- as in the game: else "ticks" shows long ticks that nobody has there -->
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../Rules/TidebreakWars.Rules.csproj" /><ProjectReference Include="../Record/TidebreakWars.Record.csproj" /><ProjectReference Include="../Commanders/TidebreakWars.Commanders.csproj" /><ProjectReference Include="../Saves/TidebreakWars.Saves.csproj" /><ProjectReference Include="../Film/TidebreakWars.Film.csproj" /><ProjectReference Include="../Conquest/TidebreakWars.Conquest.csproj" /></ItemGroup>
 </Project>

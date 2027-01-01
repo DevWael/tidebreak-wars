@@ -53,12 +53,13 @@ public partial class Battle
         one.Place = before.Lerp(goal, 1 - Mathf.Exp(-delta * (company == Company.Dogs ? 3.4f : 1.7f)));
         if (one.Size <= 0.01f || !_companions.Sees(place)) return;
         float clock = (float)_clock + i * 1.37f;
+        Color coat = Sides.CoatOf(Now.Team[i], Now.Player[i]); // what flies over an army may not have the colour of another one
         switch (company)
         {
             case Company.Dogs: DrawDog(ref one, before, goal, i, level, clock, delta); break;
-            case Company.Balloons: _companions.Balloon(_units.PlaceOn(i, UnitModels.MountOf(type).RearTop with { X = 0 }), one.Place, clock, one.Size); break;
-            case Company.Dragons: _companions.Dragon(place + Vector3.Up * (ship ? 4 : 1.6f), one.Place, clock, one.Size); break;
-            case Company.Falcons: _companions.Falcon(one.Place, clock, one.Size * FromHigh); break;
+            case Company.Balloons: _companions.Balloon(_units.PlaceOn(i, UnitModels.MountOf(type).RearTop with { X = 0 }), one.Place, coat, clock, one.Size); break;
+            case Company.Dragons: _companions.Dragon(place + Vector3.Up * (ship ? 4 : 1.6f), one.Place, coat, clock, one.Size); break;
+            case Company.Falcons: _companions.Falcon(one.Place, coat, clock, one.Size * FromHigh); break;
             case Company.Snow: DrawSnow(i, type, place, heading, level, delta, one.Size); break;
         }
     }
@@ -71,6 +72,9 @@ public partial class Battle
 
     public bool CarriesCompany(int i) => _carriersNow.Any(c => c.Unit == i);
 
+    /// <summary>On the ground, away from who looks.</summary>
+    private Vector3 Beyond() => (-Camera.GlobalBasis.Z with { Y = 0 }).Normalized();
+
     private Vector3 Goal(Company company, int i, Vector3 place, float heading)
     {
         (float sin, float cos) = MathF.SinCos(heading);
@@ -78,7 +82,7 @@ public partial class Battle
         return company switch
         {
             Company.Dogs => place + new Vector3(sin * 1.2f + cos * 3.1f, 0, cos * 1.2f - sin * 3.1f),
-            Company.Balloons => place + Vector3.Up * (8.5f + high),
+            Company.Balloons => place + Vector3.Up * (8.5f + high) + Beyond() * 6, // straight above it hid its own tank from the camera
             Company.Dragons => place + new Vector3(1.6f, 7.5f + high, 0.6f),
             _ => place + Vector3.Up * (8 + high),
         };
@@ -126,7 +130,7 @@ public partial class Battle
         var unit = new Transform3D(_units.TurnOf(i), _units.PlaceOn(i, Vector3.Zero));
         // The colour of the side stays free: a heap at the back, and in a small army more of it.
         _couldNow[Now.Player[i]]++;
-        bool few = Video.Get(Setting.Effects) == 0, crowd = few || _could[Now.Player[i]] > 16;
+        bool few = Video.Get(Setting.Effects) == 0, crowd = few || _could[Now.Player[i]] > 4; // five white roofs in a base had no side any more
         float wide = 0.95f * mount.Size * size;
         for (int side = -1; side <= 1; side += 2)
             if (side > 0 || !crowd) _companions.Snow(unit, mount.RearTop with { X = side * mount.RearTop.X }, wide * (side > 0 ? 1 : 0.85f), side * 0.6f + i);

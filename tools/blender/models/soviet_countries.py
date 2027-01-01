@@ -945,9 +945,12 @@ def sea_tigers():
         m.lathe([0, 2.24, -0.25], [(0.30, 0), (0.30, 0.14), (0.40, 0.18), (0.40, 0.28), (0.2, 0.36)], ["iron", "iron", "gilt", "iron"], 12, cap="iron")
     for side in (-1, 1):
         parts.aerial(m, side * 0.80, 2.2, -0.80, 1.6)
-    for z in (-1.98, -2.86, -3.74):
-        for side in (-1, 1):
-            g.commando(m, side * 0.60, 0.57, z, side * (0.10 if z > -2.5 else 0.45 if z > -3.5 else 0.9), z > -3.5)
+    for side in (-1, 1):    # two benches. Who sits on them is drawn by the game: Dressing.Places.cs
+        m.box([side * 0.66, 0.86, -2.90], [0.40, 0.58, 2.66], "iron", bottom=True, bevel=0.02, taper=(0.9, 1.0)), m.box([side * 0.66, 1.12, -2.90], [0.46, 0.08, 2.72], "black", bottom=True, bevel=0.02)
+        with m.only(0, 1):
+            for z in (-3.96, -3.08, -2.20):
+                m.beam([side * 0.95, 0.60, z], [side * 0.95, 1.52, z], 0.05, "iron")
+            m.hose([[side * 0.95, 1.50, -4.10], [side * 0.95, 1.54, -3.0], [side * 0.95, 1.50, -1.90]], 0.035, "gilt", 6)
     # The engines: thick drums with a brass ring and fire behind.
     for x in (-0.92, 0, 0.92):
         with m.same("engine"):

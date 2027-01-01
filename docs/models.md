@@ -20,7 +20,7 @@ It is judged from 205 m, the normal height, and there roofs are what one sees.
 ## How to make one
 
 ```sh
-python3 -m venv /opt/blender && /opt/blender/bin/pip install bpy numpy pillow    # once, 1 GB
+python3 -m venv /opt/blender && /opt/blender/bin/pip install bpy numpy pillow scipy    # once, 1 GB
 /opt/blender/bin/python tools/blender/make.py --quick concord-hq                 # half a minute, a rough one
 /opt/blender/bin/python tools/blender/make.py concord-hq                         # the finished one
 /opt/blender/bin/python tools/blender/make.py --paint concord-hq                 # only new paint

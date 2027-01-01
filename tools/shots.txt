@@ -244,6 +244,7 @@ design/shots/clever-*.jpg | stays | moments of matches that were measured on tha
 design/shots/close-ups-*.jpg | stays | before and after the ten worst from near
 design/shots/drills-*.jpg | stays | plans out of a measurement, before and now
 design/shots/evening3*.jpg | stays | what was found in evenings that were played: faults and their repair
+design/shots/third-evening-*.jpg | stays | the third evening: what was found in 0.33 and how it looks after its repair
 design/shots/first-hour-*.jpg | stays | what a stranger saw in the first hour, then and after the repair
 design/shots/second-stranger-*.jpg | stays | what a stranger saw on that day
 design/shots/third-stranger-*.jpg | stays | what a stranger saw on that day
@@ -273,6 +274,8 @@ design/shots/battle-music-line.jpg | stays | a drawing of a measurement
 design/shots/own-sounds.jpg | stays | sounds as pictures
 design/shots/download/* | stays | measurements, before and now
 design/shots/trailer-sheet.jpg | stays | the trailer as it is: a new one gets a new sheet
+design/shots/clear-two-*.jpg | stays | before and now, of the thread that made units stand out from the ground
+docs/lighter/* | stays | version 0.33 and the lighter one beside each other
 docs/long-run/* | stays | before and now, of the thread that changed it, and the sheets of its judge
 docs/ui-review/* | stays | before and after the first review of the screens: the page links the folder
 

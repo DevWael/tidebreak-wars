@@ -10,6 +10,7 @@ public sealed partial class LifeView
     private readonly float[] _ease = [.. Enumerable.Repeat(1f, Snapshot.Capacity)]; // of each building: 1 while they work, 0 when all are inside
     private readonly Dictionary<int, (int Id, Vector3 Place, float Since, float Left)> _parked = []; // aircraft on the ground, for their crews
     private readonly Color[] _overall = [Ochre, Grey, Sand, Olive];
+    private readonly (int Id, bool Welds, float There)[] _task = new (int, bool, float)[Snapshot.Capacity]; // of each building: what its people do, and how far they have come out with what they need for it
     private const float Builds = 26; // seconds in which a new building still gets its last touch
     /// <summary>How many work in the bases in view.</summary>
     public int AtWork { get; private set; }
@@ -47,12 +48,15 @@ public sealed partial class LifeView
             if (!_crowd.Sees(place, 16)) continue;
             bool empty = _ease[i] <= 0.02f; // everybody hides, but what they work with stays where it is
             _site = (i, place, new Basis(Vector3.Up, now.Heading[i]), _ease[i], delta);
+            Serves(i);
+            bool welds = NextTask(i, now, rises);
             float wide = type.Wide * Map.CellSize / 2000f, deep = type.Deep * Map.CellSize / 2000f, age = now.Born[i] == 0 ? 1000 : (now.Tick - now.Born[i]) / (float)Tide.TicksPerSecond; // half of its ground, in m
 
             bool works = now.Works[i] && !now.Asleep[i];
             if (!rises && !empty) Deck(type, works); // LifeView.Decks.cs
             if (now.Floats[i] || now.Legs[i] || type.OnWater) continue; // no ground beside it
-            if (rises || age < Builds || now.Health[i] < 0.85f) Weld(wide, deep, rises || age < Builds ? 3 : 2);
+            _site.Ease = Math.Min(_site.Ease, _task[i].There);
+            if (welds) Weld(wide, deep, rises || age < Builds ? 3 : 2);
             else
             {
                 Work(type, wide, deep, works, now.Asleep[i]);
@@ -62,13 +66,35 @@ public sealed partial class LifeView
         ShowCrews(delta);
     }
 
+    /// <summary>Whether they weld. Who begins another work goes in first and comes out again with his things, so nothing is there from one picture to the next.</summary>
+    private bool NextTask(int i, Snapshot now, bool rises)
+    {
+        bool welds = rises || now.Born[i] != 0 && now.Tick - now.Born[i] < Builds * Tide.TicksPerSecond || now.Health[i] < (_task[i].Welds ? 0.9f : 0.85f);
+        ref (int Id, bool Welds, float There) task = ref _task[i];
+        if (task.Id != now.Id[i] || rises) task = (now.Id[i], welds, 1);
+        else if (task.Welds == welds) task.There = Mathf.MoveToward(task.There, 1, _site.Delta * 0.25f);
+        else if ((task.There = Mathf.MoveToward(task.There, 0, _site.Delta * 0.4f)) <= 0) task.Welds = welds;
+        return task.Welds;
+    }
+
     private float Clock(float luck) => _time + _site.Slot * 13.7f + luck * 31;
     private Vector3 Spot(float x, float z) { Vector3 at = _site.Place + _site.Turn * new Vector3(x, 0, z); at.Y = _land.HeightAt(at.X, at.Z); return at; }
 
     /// <summary>Whether one can stand there: no other building, no water, no slope.</summary>
-    private bool IsFree(Vector3 at)
+    private bool IsFree(Vector3 at, bool stays = false)
     {
         if (at.Y < _moment.Level + 0.05f || Math.Abs(at.Y - _site.Place.Y) > 1.6f) return false;
+        if (!stays) return NothingAt(at);
+        // Who stays where he is, and his things, need not look around in every picture.
+        (int, int, int) place = (_site.Slot, (int)MathF.Round(at.X * 50), (int)MathF.Round(at.Z * 50));
+        if (_free.TryGetValue(place, out (bool Free, float Until) known) && known.Until > _time && known.Until < _time + 2) return known.Free;
+        if (_free.Count > 4000) _free.Clear();
+        return (_free[place] = (NothingAt(at), _time + 0.8f + 0.4f * Luck(place.Item2))).Item1;
+    }
+    private readonly Dictionary<(int, int, int), (bool Free, float Until)> _free = [];
+
+    private bool NothingAt(Vector3 at)
+    {
         foreach ((int unit, _) in _near.Around(at, 6))
         {
             if (unit == _site.Slot || _moment.Now.Kind[unit] != Mover.Fixed) continue;
@@ -83,9 +109,9 @@ public sealed partial class LifeView
     /// <param name="heading">0: he looks away from the building's front.</param>
     private bool Post(LifeKind kind, float x, float z, float heading, Color dye, float bend = 0, float phase = 0, float stride = 0, float lift = 0, float work = 0)
     {
-        if (_site.Ease <= 0.02f && !LifeModels.Stays(kind)) return false;
+        if (_site.Ease <= 0.02f && !LifeModels.Stays(kind)) return Missing(kind);
         Vector3 at = Spot(x, z);
-        if (!IsFree(at)) return false;
+        if (!IsFree(at, stride == 0)) return Missing(kind);
         float turn = _moment.Now.Heading[_site.Slot] + heading;
         if (_site.Ease < 0.98f && !LifeModels.Stays(kind))
         {
@@ -96,7 +122,7 @@ public sealed partial class LifeView
             turn = Mathf.Atan2(way.X, way.Z) + (_hides[_site.Slot] || _fights.Quiet(at, _time) < 14 ? 0 : Mathf.Pi);
             (bend, phase, stride, lift, work) = (0.15f, _time * 11 + x, 0.9f, 0, 0);
         }
-        _crowd.Put(kind, new Transform3D(Turned(turn, kind <= LifeKind.Pilot ? Tall : 1.1f), at), dye, bend, phase, stride, lift, work);
+        Put(kind, new Transform3D(Turned(turn, kind <= LifeKind.Pilot ? Tall : 1.1f), at), dye, bend, phase, stride, lift, work); // LifeView.Posts.cs
         if (!LifeModels.Stays(kind))
         {
             AtWork++;
@@ -108,7 +134,8 @@ public sealed partial class LifeView
     private void Thing(LifeKind kind, float x, float z, float heading, Color dye)
     {
         Vector3 at = Spot(x, z);
-        if (IsFree(at)) _crowd.Put(kind, new Transform3D(new Basis(Vector3.Up, _moment.Now.Heading[_site.Slot] + heading), at), dye);
+        float there = Mathf.SmoothStep(0.15f, 0.55f, _task[_site.Slot].There);
+        if (there > 0.02f && IsFree(at, true)) _crowd.Put(kind, new Transform3D(new Basis(Vector3.Up, _moment.Now.Heading[_site.Slot] + heading) * Basis.FromScale(Vector3.One * there), at), dye);
     }
 
     /// <summary>He goes to and fro between two places, rests at both, and carries something one way.</summary>
@@ -278,7 +305,8 @@ public sealed partial class LifeView
                     continue;
                 }
                 bool waves = !now.Landed[i] && crew.Left > 2;
-                _crowd.Put(n == 0 ? LifeKind.Worker : LifeKind.Worker, new Transform3D(Turned(waves ? heading + Mathf.Pi : heading, Tall), at), _overall[(i + n) % 4], runs ? 0.12f : 0.1f, runs ? _time * 11 + n : _time * 3 + n, runs ? 0.9f : 0, runs ? 0 : waves ? 2.3f : 1.1f, runs ? 0 : 0.5f);
+                Serves(i, n);
+                Put(LifeKind.Worker, new Transform3D(Turned(waves ? heading + Mathf.Pi : heading, Tall), at), _overall[(i + n) % 4], runs ? 0.12f : 0.1f, runs ? _time * 11 + n : _time * 3 + n, runs ? 0.9f : 0, runs ? 0 : waves ? 2.3f : 1.1f, runs ? 0 : 0.5f);
                 AtWork++;
             }
         }

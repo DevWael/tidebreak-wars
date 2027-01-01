@@ -66,7 +66,8 @@ public partial class Battle
             float much = Mathf.Lerp(vent.Calm, vent.Busy, load);
             if (vent.Stroke > 0) { float at = vent.Stroke * Mathf.Tau; if (!(before < at && clock >= at)) continue; }
             else if (turn) much *= delta * 4; else continue;
-            for (; much > 0 && (much >= 1 || Random.Shared.NextSingle() < much); much--, Breaths++) _effects.Breathes(vent.Kind, where * vent.At, where.Basis * vent.Way, vent.Size, vent.Wide);
+            float grown = vent.Kind == BuildingLife.Breath.Ash ? 0.45f + 0.75f * load : 1; // the cloud over the mouth is the larger, the more it is loaded
+            for (; much > 0 && (much >= 1 || Random.Shared.NextSingle() < much); much--, Breaths++) _effects.Breathes(vent.Kind, where * vent.At, where.Basis * vent.Way * grown, vent.Size * grown, vent.Wide);
         }
         if (_out.TryGetValue(i, out double until) && !type.OnWater)
         {

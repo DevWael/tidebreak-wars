@@ -627,6 +627,7 @@ public sealed partial class World
     private (OrderKind Kind, int Cell, int Target)[] FullPlanOf(int i) => [.. _plan[i].Select(p => (p.Kind, p.Cell, KnownSlot(i, p.Target)))];
 
     public bool IsMoving(int i) => _next[i] < _path[i].Count;
+    internal IReadOnlyList<PathFinder.Stop> WholeWayOf(int i) => _path[i];
 
     /// <summary>Where the unit is going, or -1.</summary>
     public int Destination(int i) => IsMoving(i) ? _path[i][^1].Cell : -1;

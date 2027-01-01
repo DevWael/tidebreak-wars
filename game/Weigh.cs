@@ -8,9 +8,9 @@ namespace TidebreakWars.Game;
 /// Development only: says what a picture of the game consists of. --weigh=PART,PART,... on --map=NAME puts up the same scenes in every
 /// version of the game: base, town (40 buildings), fight (300 units), war (800), late (eight players, --minutes=20), night, storm, stormnight, giant, village.
 /// It counts drawings, triangles and memory, and times the work of the processor. --pieces hides one thing after the other and says what
-/// each is worth, --textures lists the largest pictures. --headless times only, without the noise of a renderer that works on the same processors. --shot=FOLDER keeps a picture of each. See docs/smooth.md.
+/// each is worth, --textures lists the largest pictures. --headless times only, without the noise of a renderer that works on the same processors; --many=6000 goes on for longer than 20 s. --shot=FOLDER keeps a picture of each. See docs/smooth.md.
 /// </summary>
-public partial class Weigh(Main main, string parts) : Node
+public partial class Weigh(Main main, string parts, Action<double>? told = null) : Node
 {
     /// <summary>The models are chosen as if the picture had so many lines, however small the window is.</summary>
     public static float Lines { get; } = OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--weigh") || a == "--strip=weight") ? 1440 : 0;
@@ -28,11 +28,12 @@ public partial class Weigh(Main main, string parts) : Node
         // Without a screen the engine rests 6.9 ms after each picture, and that would be all that one measures. Give --fixed-fps 60 too, so that each picture has the same work.
         if (DisplayServer.GetName() == "headless") OS.LowProcessorUsageModeSleepUsec = 1; // no text
         // As for somebody who has been in the menu for some seconds.
-        if (!OS.GetCmdlineUserArgs().Contains("--unrehearsed")) { Rehearsal.Begin(); while (Rehearsal.Done.Methods == 0) await Frames(1); GD.Print($"loops at once: {AppContext.TryGetSwitch("System.Runtime.TieredCompilation.QuickJitForLoops", out bool quick) && !quick}, rehearsal: {Rehearsal.Done.Methods} methods in {Rehearsal.Done.Seconds:F1} s"); }
+        if (told == null && !OS.GetCmdlineUserArgs().Contains("--unrehearsed")) { Rehearsal.Begin(); while (Rehearsal.Done.Methods == 0) await Frames(1); GD.Print($"{CleanUps.Started}, rehearsal: {Rehearsal.Done.Methods} methods in {Rehearsal.Done.Seconds:F1} s"); }
         try { foreach (string part in parts.Split(',')) await Scene(part); }
         catch (Exception problem) { GD.PrintErr(problem); }
-        Beside.Quit(GetTree());
+        if (told != null) told(_asked); else Beside.Quit(GetTree());
     }
+    private double _asked = 9999; // KB for a picture, and what a scene that broke says
 
     private async Task Frames(int count) { for (int n = 0; n < count; n++) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); _began = Time.GetTicksUsec(); } }
 
@@ -66,13 +67,13 @@ public partial class Weigh(Main main, string parts) : Node
         (TimeSpan translated, long pieces) = (System.Runtime.JitInfo.GetCompilationTime(true), System.Runtime.JitInfo.GetCompiledMethodCount(true));
         GD.Print("WEIGHING"); // a profiler can begin
         await Frames(drawn ? 20 : 60);
-        int pictures = drawn ? Option("warm", "60").ToInt() : 1200; // no text
+        int pictures = drawn ? Option("warm", "60").ToInt() : Option("many", "1200").ToInt(); // no text
         var parts_ = new List<double>[Spent.Names.Length];
         for (int k = 0; k < parts_.Length; k++) parts_[k] = [];
         double[] took = new double[Spent.Names.Length];
         bool counts = !drawn && OS.GetCmdlineUserArgs().Contains("--parts"); // no text
         bool blink = OS.GetCmdlineUserArgs().Contains("--blink"); // no text: the life of the bases goes on and off every half second, so that both are measured in one run
-        if (counts) Spent.Switch(true);
+        if (counts) { Spent.Switch(true); Spent.EachPanel = []; }
         for (int n = 0; n < pictures; n++)
         {
             if (blink) BuildingLife.Shows = n / 37 % 2 == 0;
@@ -86,9 +87,12 @@ public partial class Weigh(Main main, string parts) : Node
             for (int on = 0; on < 2; on++)
                 GD.Print($"  {(on == 0 ? "WITH" : "WITHOUT")} " + string.Join(", ", Spent.Names.Select((name_, k) => $"{name_} {parts_[k].Where((_, n) => n / 37 % 2 == on && n % 37 > 2).Order().Skip(20).SkipLast(60).Average():F4}"))); // no text
         if (counts) GD.Print("  PARTS " + string.Join(", ", Spent.Names.Select((name_, k) => $"{name_} {parts_[k].Order().ElementAt(parts_[k].Count / 2):F3}")) + " ms in the middle");
+        if (counts) GD.Print("  PANELS " + string.Join(", ", Spent.EachPanel!.OrderByDescending(e => e.Value.All).Take(14).Select(e => $"{e.Key} {e.Value.All / pictures:F3} (most {e.Value.Most:F1})")) + " ms for each picture"); // no text
+        _asked = (GC.GetTotalAllocatedBytes() - asked) / 1024.0 / (pictures + 60);
         double[] order = [.. scripts.Order()];
         string name = $"{_map}, {part}"; // no text
         GD.Print($"WEIGH {name}: {Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Kind[i] != Mover.Fixed)} units, {Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Kind[i] == Mover.Fixed)} buildings");
+        if (!drawn) GD.Print("  in turn, 10 s each, middle and most: " + string.Join(", ", scripts.Chunk(600).Select(c => $"{c.Order().ElementAt(c.Length / 2):F2} {c.Max():F1}"))); // no text
         if (!drawn) GD.Print($"  scripts of a picture: middle {order[order.Length / 2]:F2} ms, average {order.Average():F2}, 99% {order[(int)(order.Length * 0.99)]:F1}, most {order[^1]:F1}, over 10 ms {order.Count(s => s > 10)} and over 16 ms {order.Count(s => s > 16)} of {order.Length}, all of the first second {scripts.Take(60).Sum():F0} ms; asks for {(GC.GetTotalAllocatedBytes() - asked) / 1024.0 / (pictures + 60):F0} KB, {GC.CollectionCount(0) - first} clean-ups ({GC.CollectionCount(2) - second} large), {(GC.GetTotalPauseDuration() - paused).TotalMilliseconds:F0} ms; {System.Runtime.JitInfo.GetCompiledMethodCount(true) - pieces} pieces of the program translated in the way of a picture, {(System.Runtime.JitInfo.GetCompilationTime(true) - translated).TotalMilliseconds:F0} ms");
         _battle.Paused = true;
         view.Disable3D = false;

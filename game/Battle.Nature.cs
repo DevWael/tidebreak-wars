@@ -9,6 +9,8 @@ public partial class Battle
     private readonly List<(float Far, Vector4 Rotor)> _rotors = [];
     private bool _washed = true; // the wind of the last battle has to go
 
+    private int _asks;
+
     private void DrawNature()
     {
         _rotors.Clear();
@@ -16,6 +18,9 @@ public partial class Battle
         Undergrowth? grass = _terrain.Undergrowth;
         grass?.Begin(_focus, _zoom);
         bool near = grass is { Shows: true };
+        // Nobody drives farther than half of his own width in three quick pictures, so each asks every third one what stands in his way.
+        int turns = Speed <= 1 && GetProcessDeltaTime() < 0.02 ? 3 : 1;
+        _asks++;
         for (int i = 0; i < Now.Count; i++)
         {
             UnitType type = Match.World.Types[Now.Type[i]];
@@ -33,7 +38,7 @@ public partial class Battle
             if (Now.Kind[i] is Mover.Ship || Now.Within[i] >= 0) continue;
             if (Hovers(type)) { Vector3 place = PlaceOf(i); float air = 0.30f + 0.45f * _units.SkirtOf(i); _rotors.Add((eye.DistanceSquaredTo(place) / (air * air), new Vector4(place.X, place.Z, air, 4 + 1.3f * UnitModels.CircleOf(type)))); }
             if (near) grass!.Press(PlaceOf(i), Now.Kind[i] == Mover.Foot ? 1.8f : UnitModels.CircleOf(type) * 0.8f, false);
-            if (Now.Moving[i] && Now.Kind[i] != Mover.Foot && Now.Crosses[i] != Crossing.Leap) _terrain.Scenery?.DriveOver(PlaceOf(i), UnitModels.CircleOf(type) * 0.45f);
+            if ((i + _asks) % turns == 0 && Now.Moving[i] && Now.Kind[i] != Mover.Foot && Now.Crosses[i] != Crossing.Leap) _terrain.Scenery?.DriveOver(PlaceOf(i), UnitModels.CircleOf(type) * 0.45f);
         }
         grass?.End();
         if (_rotors.Count == 0 && !_washed) return;
