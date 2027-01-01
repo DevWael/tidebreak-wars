@@ -233,14 +233,16 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	vec4 line = line_at(at, ground);
 	float strong = clamp(line.z, 0.0, 1.0) * smoothstep(flood - 0.1, flood + 0.3, form.x), side = 0.0;
 	if (line.y == 3.0) {
-		// A ditch: long grass at its edge, two banks, and dark water below.
+		// A creek: long grass at its edge, low banks and a little water. Everybody drives through it, and one has to see that: so it is as flat as a puddle, one sees its
+		// floor, and every some steps there is a ford, trodden wide, where the water is only a shine on the mud.
+		float ford = smoothstep(0.47, 0.55, paper_at(ground.yx + 11.0, 47.0, 1.0) + 0.10 * (small - 0.5));
 		float d = (line.x + 0.5 * (small - 0.5) + 0.35 * (fine - 0.5)) / max(strong * (0.8 + 0.5 * small), 0.1); // it begins and ends narrow
-		float bed = smoothstep(0.90, 0.35, d) * step(0.04, strong) * 0.85, bank = smoothstep(1.9, 0.7, d) * min(1.0, strong * 2.0);
-		colour = mix(colour, TUFT[coast] * vec3(0.72, 0.78, 0.70), 0.55 * smoothstep(3.0, 1.5, d) * strong);
-		colour = mix(colour, vec3(0.062, 0.054, 0.036), 0.62 * bank);
+		float bed = smoothstep(0.90, 0.35, d) * step(0.04, strong) * mix(0.66, 0.16, ford), bank = smoothstep(1.9, 0.7, d) * min(1.0, strong * 2.0);
+		colour = mix(colour, TUFT[coast] * vec3(0.72, 0.78, 0.70), 0.50 * smoothstep(3.0, 1.5, d) * strong * (1.0 - ford));
+		colour = mix(colour, mix(vec3(0.090, 0.080, 0.052), vec3(0.205, 0.170, 0.112) * (0.80 + 0.8 * (grit - 0.25)), ford), mix(0.46, 0.80, ford) * max(bank, ford * smoothstep(3.4, 1.6, d) * min(1.0, strong * 2.0)));
 		n.cover *= 1.0 - bank;
 		water = max(water * (1.0 - bank), bed);
-		mud = max(mud, bank);
+		mud = max(mud, bank * mix(0.7, 0.2, ford));
 	} else if (coast == 2 && line.y == 2.0) {
 		// Ember: the ground has torn open here. Black crust on both sides, and between them it glows.
 		float open_ = step(0.05, strong) * smoothstep(0.30, 0.46, paper_at(ground.yx + 3.0, 11.0, size) + 0.2 * strong), d = (line.x + 1.1 * (fine - 0.5) + 0.8 * (grit - 0.5)) / max(strong, 0.2);
