@@ -66,7 +66,7 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		vec3 crust = mix(vec3(0.335, 0.285, 0.195), vec3(0.225, 0.155, 0.090), smoothstep(0.05, 0.45, far));
 		crust = mix(crust, vec3(0.155, 0.110, 0.080), smoothstep(0.45, 1.0, far)) * (0.82 + 0.35 * fine) * (1.0 + 0.22 * lip);
 		float lies = smoothstep(1.0, 0.72, far + 0.5 * (small - 0.5));
-		colour = mix(colour, crust, 0.93 * lies);
+		colour = mix(colour, crust, mix(0.92, 0.55, smoothstep(0.1, 0.8, far)) * lies);
 		lean += out_ * vec2(1.0, -1.0) * (lip * 0.5 - 0.12) * lies * step(0.0, d) * shows(0.5, size);
 		pool_at(colour, lean, rough, n, d, vec3(0.175, 0.300, 0.265), vec3(0.012, 0.105, 0.150), vec3(0.380, 0.330, 0.230), wide * 0.36);
 	} else if (coast == 3) { // Amber Estuary: all leaves of one old tree, in a ring on the grass
@@ -196,7 +196,8 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		colour = mix(colour, vec3(0.400, 0.440, 0.500) * (0.82 + 0.35 * fine), 0.75 * smoothstep(wide * 1.05, wide * 0.9, r)); // trodden snow
 		colour = mix(colour, vec3(0.255, 0.240, 0.190), 0.50 * smoothstep(0.42, 0.62, small) * smoothstep(wide, wide * 0.8, r));
 		float entry = smoothstep(0.8, 1.1, abs(q.y)) + step(q.x, 0.0); // the way in
-		if (r > gap * 0.9 && r < wide && entry > 0.5) stone_row(n, lane, around + floor(turns) * 37.0, 0.72, size, out_, vec3(0.215, 0.205, 0.195) * (0.8 + 0.5 * fine) + 0.10 * smoothstep(0.55, 0.75, small), 911 + int(floor(turns)));
+		float snowed = smoothstep(0.52, 0.64, 0.5 * small + 0.3 * broad + 0.2 * fine); // here the snow lies over it
+		if (r > gap * 0.9 && r < wide && entry > 0.5 && snowed < 0.6) stone_row(n, lane, around + floor(turns) * 37.0, 0.72, size, out_, vec3(0.300, 0.300, 0.305) * (0.8 + 0.5 * fine) + 0.25 * snowed + 0.10 * smoothstep(0.55, 0.75, small), 911 + int(floor(turns)));
 		if (r < gap * 0.9) stones(n, ground, 1.1, 1.0, size, vec3(0.26), 931);
 	}
 	colour = mix(colour, n.own * (0.85 + 0.3 * fine), n.cover) * n.dark;

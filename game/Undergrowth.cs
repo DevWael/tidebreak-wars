@@ -59,7 +59,7 @@ public partial class Undergrowth : Node3D
         {
             float[] here = [.. terrain.Land.Palette.Select(p => p == 255 ? 0 : Grass[p])];
             if (here.Max() < 0.02f && HomeStyle.Of(terrain.Land.Id).Grass < 0.1f) return;
-            ShaderMaterial paint = Plant(PlantShapes.Of("grass").Mesh(0, 1), Sizes[6], 0, 0.95f, here, new Vector4[2]);
+            ShaderMaterial paint = Plant(PlantShapes.Of("grass").Mesh(0, 2), Sizes[6], 0, 0.95f, here, new Vector4[2]);
             paint.SetShaderParameter("homely", HomeStyle.Of(terrain.Land.Id).Grass);
             paint.SetShaderParameter("side", TurfSquare);
             paint.SetShaderParameter("turf", 1f);
@@ -137,7 +137,7 @@ public partial class Undergrowth : Node3D
             var data = new float[across * along * Numbers];
             for (int n = 0; n < across * along; n++)
             {
-                float turn = dice.NextSingle() * Mathf.Tau, size = (0.75f + 0.6f * dice.NextSingle()) * (turf ? 0.42f : (across, along, loose) == Sizes[0] || (across, along, loose) == Sizes[1] ? 0.76f : (across, along, loose) == Sizes[3] || (across, along, loose) == Sizes[4] ? 0.56f : 1);
+                float turn = dice.NextSingle() * Mathf.Tau, size = (0.75f + 0.6f * dice.NextSingle()) * (turf ? 0.46f : (across, along, loose) == Sizes[0] || (across, along, loose) == Sizes[1] ? 0.95f : (across, along, loose) == Sizes[3] || (across, along, loose) == Sizes[4] ? 0.9f : 1);
                 float x = (n % across + 0.5f + loose * (dice.NextSingle() - 0.5f)) * wide, z = (n / across + 0.5f + loose * (dice.NextSingle() - 0.5f)) * deep;
                 (float sin, float cos) = (Mathf.Sin(turn) * size, Mathf.Cos(turn) * size);
                 ReadOnlySpan<float> row = [cos, 0, sin, x, 0, size, 0, 0, -sin, 0, cos, z, 1, 1, 1, 1, dice.NextSingle() * 0.82f, 0, 0, 0];
@@ -153,7 +153,7 @@ public partial class Undergrowth : Node3D
     }
 
     public static void MakeReady() { foreach ((int across, int along, float loose) in Sizes) ListOf(across, along, loose); }
-    private static readonly (int Across, int Along, float Loose)[] Sizes = [(84, 84, 1), (58, 58, 1), (24, 24, 1), (27, 27, 1), (21, 21, 1), (100, 100, 0.8f), (104, 104, 1)];
+    private static readonly (int Across, int Along, float Loose)[] Sizes = [(84, 84, 1), (58, 58, 1), (24, 24, 1), (27, 27, 1), (21, 21, 1), (100, 100, 0.8f), (140, 140, 1)];
 
     /// <summary>Before the things of a picture are named.</summary>
     /// <param name="focus">Where the player looks.</param>

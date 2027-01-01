@@ -93,6 +93,39 @@ public sealed partial class LandPlan
         }
     }
 
+    /// <summary>Where a meadow ends, at a beach, a way or a field, bushes stand in a row along the edge, here a few and there none: from above their shade draws the edge.</summary>
+    private void Edges(int coast)
+    {
+        if (_bareHome || coast == 6) return;
+        bool dry = coast is 7 or 8 or 10 or 12 or 2;
+        var set = new List<Vector2>();
+        int want = (int)(_land.MapWide * _land.MapHigh / (dry ? 9_000f : 5_200f));
+        for (int n = 0; n < want * 40 && set.Count < want; n++)
+        {
+            Vector2 at = new(Some(10, _land.MapWide - 10), Some(10, _land.MapHigh - 10));
+            if (!Grows(at) || ToBase(at) < 6) continue;
+            // Which way the other ground lies.
+            Vector2 out_ = default;
+            for (int k = 0; k < 8; k++)
+            {
+                Vector2 to = Vector2.FromAngle(k * Mathf.Tau / 8);
+                int there = At(at + to * 5);
+                if (!IsGreen(_kind[there]) && !IsWood(_kind[there]) || _plot[there] > 0 || _ground[there] < Dry) out_ += to;
+            }
+            if (out_.Length() < 1.6f || set.Any(s => (s - at).LengthSquared() < 20 * 20)) continue;
+            set.Add(at);
+            Vector2 along = out_.Orthogonal().Normalized();
+            int many = _luck.Next(4, 11);
+            for (int k = 0; k < many; k++)
+            {
+                Vector2 one = at + along * (k - many / 2f) * Some(1.5f, 2.3f) + new Vector2(Some(-0.9f, 0.9f), Some(-0.9f, 0.9f));
+                if (Grows(one)) Trees.Add(new Landscape.Thing("shrub", one.X, one.Y, Some(0.38f, 0.85f), Some(0, 6), 0.1f));
+            }
+        }
+
+        bool Grows(Vector2 at) => At(at) is var c && !_taken[c] && !_kept[c] && _plot[c] == 0 && _road[c] >= 2 && _ground[c] > Dry + 0.25f && IsGreen(_kind[c]);
+    }
+
     /// <summary>Under single trees and at the edge of a wood the grass is thin, and leaves and roots lie there: ground_worn.gdshaderinc and Undergrowth read it in the third number of Paint.</summary>
     private void Shade()
     {

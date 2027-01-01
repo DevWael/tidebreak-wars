@@ -129,6 +129,7 @@ void fragment() {
 	colour *= vec3(0.50, 0.54, 0.46); // the sun is stronger there, and the grass would be paler than its ground
 #endif
 	colour = mix(colour, dot(colour, vec3(0.30, 0.59, 0.11)) * vec3(1.08, 0.90, 0.56), straw);
+	colour = mix(colour, vec3(dot(colour, vec3(0.30, 0.59, 0.11))) * vec3(1.02, 1.05, 0.72), 0.34 * (1.0 - sown)) * mix(0.86, 1.0, sown); // no leaf is greener than the meadow it stands in
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	// What lies between the corners of one that is thinner than a point may be a huge number, and the glow makes a disc of it: see gull.gdshader.
 	ALBEDO = clamp(remembered(colour, sight) * (1.0 - mist), 0.0, 1.0);

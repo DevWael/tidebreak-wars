@@ -6,7 +6,7 @@ const float MOIST[13]  = float[13](       0.60, 0.40, 0.55, 0.60, 0.65, 0.55, 0.
 const float COMBED[13] = float[13](       0.50, 0.45, 0.85, 0.55, 0.80, 0.45, 0.50, 0.85, 0.80, 0.70, 0.85, 0.40, 0.70); // how much rain or wind has drawn lines down the slopes
 const float STEPS[13]  = float[13](       0.80, 0.45, 0.80, 0.65, 0.85, 0.50, 0.55, 0.85, 0.90, 0.85, 0.90, 0.55, 0.60); // low steps along the slopes: sheep tread them into a meadow, rain and wind into sand and rock
 const float TWIGS[13]  = float[13](       0.40, 0.70, 0.12, 0.80, 0.45, 0.55, 0.75, 0.25, 0.25, 0.45, 0.25, 0.30, 0.25);
-const float RIMS[13]   = float[13](       0.75, 0.70, 0.90, 0.75, 0.80, 0.55, 0.60, 0.95, 1.00, 0.80, 0.90, 0.50, 0.85); // long low edges on flat land: old shores, rims of lava, of snow and of dunes
+const float RIMS[13]   = float[13](       0.80, 0.70, 0.90, 0.75, 0.55, 0.60, 0.60, 0.95, 1.00, 0.80, 0.90, 0.50, 0.85); // long low edges on flat land: old shores, rims of lava, of snow and of dunes
 const float LONG[13]   = float[13](       1.00, 0.55, 0.00, 0.80, 0.85, 0.35, 0.90, 0.00, 0.00, 1.00, 0.00, 0.90, 0.00); // long grass in patches, with an edge where the sheep and the boots have stopped
 const float BLOOM[13]  = float[13](       1.00, 0.30, 0.00, 0.25, 0.55, 0.20, 0.45, 0.00, 0.00, 0.85, 0.00, 0.80, 0.00); // small flowers in the short grass
 const float WET[13]    = float[13](       0.60, 0.15, 0.10, 0.70, 0.55, 0.80, 0.80, 0.00, 0.00, 0.70, 0.00, 0.90, 0.00); // puddles on bare ground
@@ -111,7 +111,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	// On some coasts the map calls all of the land earth, and the home has painted it green: there only a way is bare.
 	float naked = GREEN[coast] > 0.5 ? bare : bare * smoothstep(0.04, 0.20, sharp);
 	// Long grass and short turf between it. The edge has a height: light on the side of the sun, and a dark foot on the other.
-	float stands_long = LONG[coast] * free_ * gentle * (1.0 - naked) * (1.0 - 0.38 * from_high);
+	float stands_long = LONG[coast] * free_ * gentle * (1.0 - naked) * (1.0 - 0.45 * smoothstep(0.10, 0.22, size));
 	if (stands_long > 0.01) {
 		float here = long_grass(ground, size), tall = smoothstep(0.495, 0.535, here), blade_ = combed(ground, normalize(vec2(0.8, 0.45)), 1.3, size);
 		vec2 to = vec2(long_grass(ground + vec2(0.5, 0.0), size), long_grass(ground + vec2(0.0, 0.5), size)) - here;
@@ -143,7 +143,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		lean += vec2(-over.x, over.y) * beside * 1.9 * falls * smoothstep(0.20, 0.06, size);
 	}
 	// Flat land has an old edge here and there, a foot high: it winds, breaks off and goes on. Its lip is light, its foot lies in the shade, and the land below is a little moister.
-	float level_ = RIMS[coast] * free_ * smoothstep(0.16, 0.07, slope) * (1.0 - 0.85 * bare * (1.0 - step(GREEN[coast], 0.5)));
+	float level_ = RIMS[coast] * free_ * smoothstep(0.16, 0.07, slope) * mix(0.62, 1.15, from_high) * (1.0 - 0.85 * bare * (1.0 - step(GREEN[coast], 0.5)));
 	if (level_ > 0.01) {
 		float roll = rolling(ground), here = roll + 0.010 * (small - 0.5) + 0.006 * (fine - 0.5);
 		vec2 rises = vec2(rolling(ground + vec2(3.0, 0.0)), rolling(ground + vec2(0.0, 3.0))) - roll;
@@ -211,7 +211,8 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	clumps(n, ground + 4.1, 1.60, 0.45 * edge * (1.0 - water) * smoothstep(0.45, 0.60, small), size, blade * 0.92, colour, 965);
 	// From the height of play the border is a fringe of taller plants with a dark foot, here thick and there open: calm inside, rich at the edge.
 	clumps(n, ground + 6.7, 3.1, 0.62 * edge * (1.0 - water) * smoothstep(0.42, 0.56, 0.6 * small + 0.4 * broad) * (coast == 12 ? 0.25 : 1.0), size, mix(blade, DEEP[coast], 0.45), colour, 968);
-	colour *= 1.0 - 0.16 * edge * (1.0 - bare) * (1.0 - water) * smoothstep(0.35, 0.60, small + 0.3 * (fine - 0.5));
+	colour *= 1.0 + 0.10 * edge * bare * from_high;
+	colour *= 1.0 - mix(0.16, 0.30, from_high) * edge * (1.0 - bare) * (1.0 - water) * smoothstep(0.35, 0.60, small + 0.3 * (fine - 0.5));
 	float heap = smoothstep(0.50, 0.68, paper_at(ground + 70.0, 37.0, size) + 0.35 * (fine - 0.5) + 0.20 * high + 0.14 * falls);
 	vec3 stone = coast == 2 ? vec3(0.060, 0.056, 0.055) : mix(vec3(dot(HIGH[coast], green)) * vec3(1.12, 1.08, 1.01) * (GREEN[coast] > 0.5 ? 1.2 : 0.85), HIGH[coast] * 0.95, 0.45);
 	vec3 moss = coast == 2 || GREEN[coast] > 0.5 && coast != 12 || coast == 4 ? vec3(0.105, 0.130, 0.038) : DEEP[coast];

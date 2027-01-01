@@ -75,6 +75,7 @@ public sealed partial class LandPlan
         Remember(); // LandPlan.Place.cs
         Trodden();
         Groups(HomeStyle.Of(land.Id).Number);
+        Edges(HomeStyle.Of(land.Id).Number);
         Shade();
         (_line, _far) = (null, null);
     }
