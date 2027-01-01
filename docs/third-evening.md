@@ -25,6 +25,16 @@ The same fights of 50, 200 and 500 units in 0.32 and 0.33, side by side and draw
 
 So 0.33 lost, and nearly always for the same reason: the ground. Units, bars and signs look the same in both.
 
+**After the repairs** a second judge, who knew nothing of the first, saw 0.32 and the repaired game in the same way:
+
+| Units | Clearer | Calmer |
+| --- | --- | --- |
+| 50, two fights | **repaired, twice:** by a hair and clearly | **repaired, twice:** by a hair and clearly |
+| 200, two fights | **repaired, twice:** clearly and by a hair | **repaired, twice** by a hair |
+| 500, two fights | **repaired, twice:** by a hair and clearly | **repaired, twice:** clearly and much |
+
+One judge, one picture of each fight. The change for snow came after it and does not show in these fights.
+
 ## The list, worst first
 
 | | Where | What | State |
@@ -46,10 +56,12 @@ So 0.33 lost, and nearly always for the same reason: the ground. Units, bars and
 | 15 | 3 | "You are watching. Esc: menu" stands there for the whole match | repaired: eight seconds |
 | 16 | 3 | The countdown of an enemy's weapon stood still, and nothing said so | repaired: it is dark while it stands. Not seen in a match |
 | 17 | 1 | A page key under a resting mouse opens the card of whatever lies there now | repaired. Not seen in a match |
-| 18 | 5, 6 | Gold is nearly white in the sun | GOLD |
+| 18 | 5, 6 | Gold is nearly white in the sun | repaired: darker and less shiny |
 
 **Not repaired:**
 
+- In a fight of 500 a wall of 70 red bars stands over boats in the river, and it is louder than the front. Without the bars nobody would see the boats at all, so it stays.
+- Bars of an enemy are red, whatever colour his side has. Dark green units are hard to find on green ground.
 - Boats and tanks that stand deep in the water are hardly seen, and only their bars tell of them. Seen in a staged fight, not in a match.
 - Infantry, drones and wrecks are one dark field where many have died. Trees still hide who stands below them.
 - The balloon of France hides a part of its tank from above. It goes up only when nobody fights.
