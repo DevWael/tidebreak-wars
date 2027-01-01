@@ -167,7 +167,7 @@ void fragment() {
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	vec3 painted = colour.rgb * mix(1.05, 1.55, far); // from near a white plate must not burn out, or nobody sees what is on it
 	float mark = 0.0;
-	if (stuff > 2.5) painted = flesh_of(country, me) * bright * 1.15; // brighter, and the sun makes chalk of it
+	if (stuff > 2.5) painted = flesh_of(country, me) * vec3(1.10, 1.0, 0.90) * bright * 1.35; // brighter, and the sun makes chalk of it
 	else if (stuff > 1.5) {
 		vec3 coat = country < 9.5 ? mix(coat_of(country, body * mix(5.2, 3.1, far), facing, 1.0, 0.4 + 0.6 * far), plain, warm) : plain;
 		// Cloth that is almost white or black is brought nearer to the middle, so that a small man stands out from sand and from mud.
