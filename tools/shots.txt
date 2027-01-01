@@ -189,7 +189,7 @@ design/shots/malacca.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6 | <s
 design/shots/white-sea.jpg | land sea | ebb:0.6+cracks:0.6/breaks:0.6+flood:0.6 | <sea> "20,320,290,205,ebb;160,320,290,205,cracks;190,320,290,205,breaks;320,320,290,205,flood" 1600x900 "--map=White Sea" --quality=High
 design/shots/fair-starts-fjords.jpg | land sea | low0:0.6+high0:0.6 | <sea> "20,823,277,205,low0;320,823,277,205,high0" 1600x900 "--map=Northern Fjords" --quality=High
 design/shots/POINT-32-storm-near.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,1427,475,205,low0;20,1315,811,205,low1;20,1631,937,205,low2;320,1427,475,205,high0;320,1315,811,205,high1;320,1631,937,205,high2" 1600x900 "--map=Storm Coast" --quality=High
-design/shots/new-coast-isles.jpg | land sea | isles | <sea> "20,700,600,330,isles" 1600x900 "--map=New Coast 1.24" --quality=High
+design/shots/new-coast-isles.jpg | land sea | isles | <sea> "20,530,600,480,isles" 1600x900 "--map=New Coast 1.38" --quality=High
 design/shots/new-coast-plans.jpg | stays | the coasts as the tool for new land paints them, and that paints them the same today
 design/shots/own-coast-first.jpg | stays | strokes on paper and the plan of the coast: painted the same today
 design/shots/own-coast-repair.jpg | stays | two plans of a coast: painted the same today
