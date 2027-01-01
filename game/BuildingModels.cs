@@ -79,7 +79,18 @@ public partial class BuildingModels : Node3D
     private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
     /// <summary>What shots have left on them.</summary>
     public HitMarks Marks { get; } = new();
-    private Vector3 _eye;
+    private Vector3 _eye, _sunWay = new Vector3(0.4f, 0.8f, 0.45f).Normalized();
+
+    /// <summary>The way to the sun, for the flower that follows it.</summary>
+    public Vector3 Sun
+    {
+        set
+        {
+            if (_sunWay.DistanceSquaredTo(value) < 1e-6f) return;
+            _sunWay = value;
+            foreach (ShaderMaterial? paint in _paints) paint?.SetShaderParameter("sun_way", value);
+        }
+    }
     private readonly Edges _edges = new();
     private float _points, _delta;
     private double _clock;
@@ -114,6 +125,8 @@ public partial class BuildingModels : Node3D
         paint.SetShaderParameter("colour_map", Standins.Paint($"res://assets/buildings/{model.File}_colour.webp"));
         paint.SetShaderParameter("detail_map", Standins.Paint($"res://assets/buildings/{model.File}_detail.webp"));
         paint.SetShaderParameter("moves", model.Moves);
+        paint.SetShaderParameter("lives", BuildingLife.PaceOf(model.File).Lives);
+        paint.SetShaderParameter("sun_way", _sunWay);
         paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" || RedPaint.Contains(model.File) ? 1 : 0);
         paint.SetShaderParameter("fine", UnitModels.Fine(model.File) ? 1f : 0f);
         paint.SetShaderParameter("ring", model.Ring);
@@ -184,11 +197,19 @@ public partial class BuildingModels : Node3D
         float since = (float)(_clock - _fired[slot]);
         if (since < 1) aim = _shotWay[slot];
         Basis? leans = Heave(slot, model, aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : LooksFor(slot, type, model, asleep || unpowered), aim != null, asleep, works, unpowered, out float spins); // BuildingModels.Weight.cs
+        float load = _bulk[slot].Load;
+        spins = BuildingLife.Told(spins, load);
         bool dim = IsDim(slot, asleep);
         float sag = Sag(slot, unpowered);
         int light = dim ? unpowered ? 6 : 1 : dark ? 2 : works ? 7 : 0; // see building.gdshader
         if (model.Moves != 4) _door[slot] = Mathf.MoveToward(_door[slot], LetsOut(slot, works) && !asleep ? 1 : 0, _delta * 0.7f);
         float part = model.Moves switch { 1 => Mathf.SmoothStep(0, 1, _door[slot]) * 3.4f, 3 => Mathf.SmoothStep(0, 1, _door[slot]) * model.Slides, 2 => _door[slot] * 5.5f * Mathf.Sin((float)_clock * 0.35f + slot), _ => _turret[slot] };
+        if (BuildingLife.Shows && part == 0 && !asleep)
+        {
+            // The lid of a silo that is nearly loaded stands open a little, and the needle of the uplink rises with its load.
+            if (model.File == "missile-silo") part = 0.45f * Mathf.SmoothStep(0.80f, 1, load) * (1 + 0.15f * Mathf.Sin((float)_clock * 0.8f));
+            else if (model.File == "orbital-uplink") part = 1.5f * load + 0.12f * Mathf.Sin(_bulk[slot].Turns);
+        }
         // It is put together where it stands. A base that unfolds from its vehicle does the same, as long as the rules say.
         float risen = unfolded < 1 ? unfolded : Math.Clamp(age / SpanOf(type), 0, 1);
         _risen[slot] = risen;

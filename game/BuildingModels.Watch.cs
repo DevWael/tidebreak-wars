@@ -10,7 +10,7 @@ public partial class BuildingModels
     internal int Hands => _dress.Hands;
 
     /// <summary>Where a gun looks that has nobody to shoot at. A large one goes slowly over the land, one against aircraft sweeps the sky.</summary>
-    private float LooksFor(int slot, UnitType type, Model model, bool asleep) =>
+    private float LooksFor(int slot, UnitType type, Model model, bool asleep) => model.File == "thunder-gun" && BuildingLife.Shows && !asleep ? UnitModels.Watches(slot, _clock, 0.35f) :
         !Dressing.Shows || asleep || type.Guns.Length == 0 || model.Moves != 0 || model.Muzzle == default ? 0 : UnitModels.Watches(slot, _clock, type.Role == Role.AntiAir ? 1.5f : model.Muzzle.Z > 8 ? 0.3f : 0.7f);
 
     /// <summary>The searchlight of a gun: beside its barrel, and it looks where the gun looks. Null when it has none. The gun that hides has it on its rim.</summary>

@@ -1,0 +1,154 @@
+// What moves on a building while it works or waits: a pump, a drill, the turrets on a wall, a dragon that breathes. Each has a few lines here, and BuildingLife.cs says which
+// building has which. Two numbers rule all of it: how far its clock has gone (it stands still without power), and how far a great weapon is loaded. See docs/bases-work.md.
+uniform int lives; // 0 nothing, or a number of BuildingLife.Lives
+uniform vec3 sun_way = vec3(0.4, 0.8, 0.45); // to the sun, in the world
+
+vec2 swung(vec2 v, float angle) {
+	float s = sin(angle), c = cos(angle);
+	return vec2(c * v.x + s * v.y, c * v.y - s * v.x);
+}
+
+// Turns a part around an upright axle.
+void around_axle(vec2 axle_, float angle, inout vec3 at, inout vec3 normal, inout vec3 tangent, inout vec3 binormal) {
+	at.xz = swung(at.xz - axle_, angle) + axle_;
+	normal.xz = swung(normal.xz, angle); tangent.xz = swung(tangent.xz, angle); binormal.xz = swung(binormal.xz, angle);
+}
+
+// at: the place on the model. part: of UV2. clock: 0 to TAU, and it begins again, so only whole rounds of it do not jump. load: 0 to 1. stands: turns the world into the model.
+void live(mat3 stands, float part, float clock, float load, inout vec3 at, inout vec3 normal, inout vec3 tangent, inout vec3 binormal) {
+	vec3 a = at;
+	float far = length(a.xz);
+	if (lives == 1) { // Brine Extractor: the head of the pump goes slowly up and comes down on its legs, and the collars below go against each other
+		if (a.y > 7.95 && !(far < 1.1 && a.y < 8.8)) at.y += 0.18 + 0.50 * sin(clock * 2.0) + 0.10 * sin(clock * 4.0);
+		if (part == 0.0 && far > 0.52 && far < 1.1 && a.y > 2.25 && a.y < 7.5) at.y += a.y > 6.0 ? -0.55 + 0.75 * sin(clock * 2.0) : a.y < 4.0 ? -0.1 - 0.45 * sin(clock * 2.0) : 0.0;
+	} else if (lives == 2) { // Extractor Bunker: the drill is screwed up, and falls
+		float s = clock / TAU;
+		if (part == 3.0) at.y += 0.75 * (smoothstep(0.0, 0.84, s) - smoothstep(0.88, 0.95, s)) - 0.12;
+	} else if (lives == 3) { // Command Bastion: two turrets look over the land, each for itself
+		float side = sign(a.x);
+		vec2 off = vec2(abs(a.x), a.z) - 8.14;
+		float out_ = (off.x + off.y) * 0.7071, beside = abs(off.x - off.y) * 0.7071, d = length(off);
+		if (part == 0.0 && a.z > 0.0 && (d < 2.25 && a.y > 8.55 && a.y < 11.0 || a.y > 9.1 && a.y < 10.2 && out_ > 0.4 && out_ < 4.6 && beside < 1.25 && !(abs(a.y - 9.7) < 0.03 && d > 2.5 && d < 3.0)))
+			around_axle(vec2(8.14 * side, 8.14), 0.55 * sin(clock + side) + 0.20 * side * sin(clock * 2.0), at, normal, tangent, binormal);
+	} else if (lives == 4) { // Airship Mast: the great lamp looks for its ship, and the cable to the winch goes with it
+		if (part == 0.0 && (a.y > 28.35 || a.z > 6.3 && a.y > 27.5 || abs(a.x) < 0.1 && a.z > 5.5 && a.z < 6.2))
+			around_axle(vec2(0.0), 0.42 * sin(clock) * smoothstep(2.6, 28.2, a.y), at, normal, tangent, binormal);
+	} else if (lives == 5) { // Sunflower Array: closed while it is empty, open when it is full, and it leans to the sun
+		if (part == 3.0) {
+			float r = far - 3.6;
+			if (r > 0.0) {
+				float shut = 0.80 * pow(1.0 - load, 1.3) - 0.10 * load + (0.035 + 0.045 * load) * sin(clock * 3.0 + 2.0 * sin(atan(a.x, a.z) * 2.0));
+				vec2 q = swung(vec2(r, a.y - 14.4), -shut);
+				vec2 outward = a.xz / far;
+				at = vec3(outward * (3.6 + q.x), 14.4 + q.y).xzy;
+				vec2 n = swung(vec2(dot(normal.xz, outward), normal.y), -shut);
+				normal = vec3(normal.xz + outward * (n.x - dot(normal.xz, outward)), n.y).xzy;
+			}
+			vec3 sun = stands * sun_way;
+			float turn = atan(sun.x, sun.z) + 0.35 * sin(clock);
+			mat2 to = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn)));
+			at.xz = to * at.xz; normal.xz = to * normal.xz;
+			at.yz = swung(at.yz - vec2(13.2, 0.0), -0.20 - 0.03 * sin(clock * 2.0)) + vec2(13.2, 0.0);
+			normal.yz = swung(normal.yz, -0.20);
+			at.xz = transpose(to) * at.xz; normal.xz = transpose(to) * normal.xz;
+		}
+	} else if (lives == 6) { // Dragon Battery: a breath runs through its coil. Its head sways, rises the more it is loaded, and opens its mouth
+		if (a.y > 0.7 && a.y < 5.8 && far > 3.6 && far < 9.8) {
+			vec3 heart = vec3(a.xz / far * 6.4, 2.2).xzy;
+			at += (a - heart) * smoothstep(0.8, 1.9, a.y) * (0.030 + 0.030 * load) * sin(clock * 2.0 - atan(a.x, a.z));
+		}
+		if (part == 0.0) {
+			float head = a.y > 5.5 ? 1.0 : smoothstep(3.8, 5.5, a.y) * smoothstep(5.3, 4.4, far);
+			if (head > 0.0) {
+				if (a.y < 7.0 && a.y > 5.5 && a.z > -1.45 && abs(a.x) < 1.61) at.yz = swung(at.yz - vec2(6.9, -1.4), 0.05 + (0.10 + 0.16 * load) * (0.5 + 0.5 * sin(clock * 2.0))) + vec2(6.9, -1.4);
+				at.yz = swung(at.yz - vec2(4.5, -3.2), head * (0.05 * sin(clock * 2.0 + 0.6) - 0.10 * load)) + vec2(4.5, -3.2);
+				at.y += head * 0.5 * load;
+				around_axle(vec2(0.0, -3.2), head * (0.17 * sin(clock) + 0.05 * sin(clock * 3.0)), at, normal, tangent, binormal);
+			}
+		}
+	} else if (lives == 7) { // High Dam Sluice: the wheels of the gate
+		float side = sign(a.x);
+		vec2 off = vec2(abs(a.x) - 6.1, a.y - 14.9);
+		if (part == 0.0 && a.z > 0.0 && a.z < 0.9 && length(off) < 1.75) {
+			at.xy = swung(a.xy - vec2(6.1 * side, 14.9), clock * side) + vec2(6.1 * side, 14.9);
+			normal.xy = swung(normal.xy, clock * side);
+		}
+	} else if (lives == 9) { // Tsar Bomb: the propellers of the bomber, one pair after the other when it is nearly loaded
+		float inner = step(a.z, 4.5); // 0 the pair near the hull
+		vec2 off = vec2(abs(a.x) - mix(4.7, 8.9, inner), a.y - 4.17);
+		if (part == 1.0 && load > 0.70 + 0.12 * inner && length(off) < 1.9 && (a.z > 5.72 && a.z < 7.0 || a.z > 2.36 && a.z < 3.6))
+			at.xy = swung(off * vec2(sign(a.x), 1.0), clock * (load > 0.95 ? 3.0 : 1.0)) + vec2(mix(4.7, 8.9, inner) * sign(a.x), 4.17);
+	} else if (lives == 11) { // Thunder Gun: the lightning between its rails winds the more, the more it holds
+		if (part == 2.0 && abs(a.x) < 0.95 && a.z > 1.07 && a.y > 6.4 && a.z < 12.5) {
+			float free = smoothstep(1.0, 3.0, a.z) * (0.25 + 0.75 * load);
+			at.x += 0.30 * free * sin(a.z * 1.7 - clock * 8.0);
+			at.y += 0.24 * free * cos(a.z * 1.3 - clock * 6.0);
+		}
+	} else if (lives == 16) { // Oil Rig: the block goes up and down in its tower
+		vec2 off = abs(a.xz - vec2(-0.85, -0.75));
+		if (part == 0.0 && a.y > 10.1 && a.y < 11.9 && max(off.x, off.y) < 1.48 && !(a.y > 11.22 && a.y < 11.45)) at.y -= 1.9 - 1.9 * cos(clock);
+	} else if (lives == 17) { // Airfield: the fuel truck goes to the next place and back, and the wind sock moves
+		if (part == 0.0 && a.x > -9.3 && a.x < -3.9 && a.z > -5.3 && a.z < -3.4 && a.y > 0.51 && a.y < 3.0 && abs(a.y - 0.58) > 0.003) at.x += 4.2 * smoothstep(-0.55, 0.55, sin(clock)) - 6.3 * smoothstep(-0.2, -0.95, cos(clock));
+		if (part == 0.0 && a.x > 17.3 && a.y > 3.4 && a.y < 4.4 && a.z < -5.6) at.xz = swung(a.xz - vec2(17.2, -6.4), 0.30 * sin(TIME * 0.9) + 0.10 * sin(TIME * 2.3)) + vec2(17.2, -6.4);
+	}
+}
+
+// ---- What flows ----
+
+// Veins of light that wander: water from above, or the crust of something that melts. 0 to 1.
+float veins(vec2 p, float pace) {
+	float t = TIME * pace;
+	p += 0.55 * vec2(sin(p.y * 1.3 + t), sin(p.x * 1.1 - t * 0.8));
+	p += 0.35 * vec2(sin(p.y * 2.9 - t * 1.3), sin(p.x * 2.7 + t * 1.1));
+	return 1.0 - abs(sin(p.x * 1.5) * cos(p.y * 1.4 + 0.6 * sin(p.x)));
+}
+
+// Water that falls: streaks that run down.
+float falls(vec2 p) {
+	float streak = sin(p.x * 6.1 + 1.3 * sin(p.y * 0.9 + TIME * 3.0)) * 0.5 + 0.5, runs = sin(p.y * 2.3 + TIME * 8.5 + 3.0 * sin(p.x * 3.7)) * 0.5 + 0.5;
+	return 0.25 + 0.45 * streak * runs + 0.30 * (sin(p.y * 5.1 + TIME * 13.0 + 5.0 * sin(p.x * 2.3)) * 0.5 + 0.5);
+}
+
+// A band of light that runs along something.
+float band(float along) { float f = fract(along); return smoothstep(0.0, 0.25, f) * smoothstep(0.60, 0.25, f); }
+
+// Changes what the picture of the model says at this point. Gives back 1 where something flows, on which no snow lies.
+float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
+	if (lives == 5) { if (colour.b > colour.r) colour.a *= 0.55 + (0.5 + 1.1 * load) * band(at.y * 0.16 - TIME * (0.10 + 0.35 * load)); }
+	else if (lives == 7) {
+		bool low = at.y > 1.05 && at.y < 1.6 && at.z > 3.0 && at.z < 7.32 && up.y > 0.5, high = at.y < 10.7 && at.y > 10.5 && at.z < -1.2 && abs(at.x) < 10.45 && up.y > 0.5;
+		if (low || high) {
+			float v = veins(at.xz * (low ? 1.7 : 0.8) + vec2(0.0, low ? -TIME * 0.8 : TIME * 0.15), low ? 1.7 : 0.7);
+			float foam = low ? max(0.55 * smoothstep(0.80, 1.0, v), smoothstep(6.2, 3.6, at.z + 1.2 * v) * (0.35 + 0.6 * v)) : 0.20 * smoothstep(0.93, 1.0, v);
+			colour = vec4(mix(mix(vec3(0.015, 0.16, 0.22), vec3(0.04, 0.36, 0.42), v * v), vec3(0.82, 0.92, 0.95), foam), 0.06);
+			return 1.0;
+		}
+		if (colour.b > 0.96 * colour.r && at.z > -1.6 && (abs(at.x) > 6.97 && abs(at.x) < 8.36 && at.y > 1.4 && at.y < 11.1 || abs(at.x) < 4.95 && at.y < 3.3)) {
+			colour = vec4(mix(vec3(0.05, 0.36, 0.45), vec3(0.86, 0.94, 0.97), falls(vec2(at.x, at.y + at.z * 0.3))), 0.06);
+			return 1.0;
+		}
+	} else if (lives == 11) { if (colour.b > 1.3 * colour.r) colour.a *= 0.45 + (0.5 + 1.2 * load) * band(at.y * 0.35 - TIME * (0.12 + 0.6 * load) + at.x * 0.05); }
+	else if (lives == 12) { if (colour.b > 1.15 * colour.r) colour.a *= 0.40 + (0.5 + 1.2 * load) * band(length(at.xz) * 0.14 + at.y * 0.08 + TIME * (0.10 + 0.5 * load)); }
+	else if (lives == 13) {
+		if (at.y > 2.4 && colour.r > 2.2 * colour.b && length(at.xz) < 2.6) {
+			float runs = band(at.y * 0.16 - TIME * 0.13 + 0.05 * sin(at.x * 3.0 + at.z * 2.0)), vein = smoothstep(0.86, 1.0, veins(vec2(at.x + at.z, at.y) * 0.9, 0.25));
+			colour.a = max(min(colour.a, 0.30), 0.03 + 0.20 * runs + 0.20 * vein * (0.3 + runs));
+			colour.rgb = mix(colour.rgb, vec3(1.0, 0.36, 0.12), 0.30 * vein + 0.25 * runs);
+		}
+	} else if (lives == 14 || lives == 15) {
+		if (up.y > 0.6 && at.y < 1.0 && length(at.xz) < 10.6 && (lives == 14 ? colour.r > 2.0 * colour.b && colour.a > 0.02 : colour.b > 1.15 * colour.r)) {
+			float v = veins(at.xz * (lives == 14 ? 0.62 : 0.42), lives == 14 ? 0.22 : 0.8);
+			if (lives == 14) {
+				// A crust that drifts, bright where it tears, and a deeper glow below it that comes and goes.
+				float fine_ = veins(at.zx * 1.35 + 3.0, 0.30), torn = smoothstep(0.80, 1.0, v) + 0.55 * smoothstep(0.86, 1.0, fine_), deep = 0.5 + 0.5 * sin(at.x * 0.45 + TIME * 0.35) * sin(at.z * 0.5 - TIME * 0.27);
+				colour = vec4(mix(mix(vec3(0.16, 0.022, 0.006), vec3(0.55, 0.10, 0.012), 0.75 * deep * v), vec3(1.0, 0.50, 0.08), min(torn, 1.0)), 0.07 + 0.20 * deep + 0.60 * min(torn, 1.0) * (0.7 + 0.3 * load));
+			}
+			else {
+				float ring = sin(length(at.xz) * 2.6 - TIME * 1.5) * 0.5 + 0.5;
+				colour = vec4(mix(mix(vec3(0.010, 0.11, 0.15), vec3(0.03, 0.30, 0.36), 0.5 * v + 0.5 * ring), vec3(0.55, 0.85, 0.88), 0.55 * smoothstep(0.90, 1.0, v)), max(0.05, 0.5 * colour.a));
+			}
+			return 1.0;
+		}
+	}
+	return 0.0;
+}

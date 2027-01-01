@@ -162,6 +162,8 @@ public partial class Battle
         long wounded = System.Diagnostics.Stopwatch.GetTimestamp();
         Wound(i, type, delta);
         _costs += System.Diagnostics.Stopwatch.GetElapsedTime(wounded).TotalMilliseconds;
+        if (WorksForShow == i) Now.Works[i] = true;
+        _buildings.Load(i, LoadOf(i, type, Now.Works[i])); // Battle.BaseLife.cs
         _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i] || Now.Robbed[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: HasStrike(i), unpowered: Now.Unpowered[i], marks: _buildings.Marks.CodeOf(i, Now.Id[i]));
         if (Flags.FliesOn(type) && !_buildings.IsRising(i))
         {
@@ -180,7 +182,10 @@ public partial class Battle
         }
         Raises(i, type, place, age, delta); // Battle.Rising.cs
         if (_zoom < 520 && Now.Alive[i] && !Now.Remembered[i] && Now.Health[i] > 0.5f && !_buildings.IsRising(i) && _buildings.Sees(place, type.Reach / 1000f + 6))
-            _work.Draw(i, type.Model, _buildings.LastOf(i).Where, Paint.Of(Now.Team[i], Now.Player[i]), busy, Now.Asleep[i], delta);
+        {
+            _work.Draw(i, type.Model, _buildings.LastOf(i).Where, Paint.Of(Now.Team[i], Now.Player[i]), busy, Now.Asleep[i], delta, _buildings.LoadOf(i), _zoom);
+            BreatheBase(i, type, busy, delta);
+        }
         if (Now.Alive[i]) { DrawAilments(i, type, place, Now.Heading[i], delta); DrawReach(i, type, place, level); }
         if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.6f, place.Z), Vector3.Up, type.Reach / 1000f, 0.2f, new Color(0.62f, 1f, 0.60f, 0.8f));
     }
@@ -297,8 +302,9 @@ public partial class Battle
         _units.Begin(Camera, delta);
         DrawRest(delta);
         BeginAlive(level, delta);
+        _buildings.Sun = _terrain.Sun.GlobalBasis.Z;
         _buildings.Begin(Camera, delta);
-        _work.Begin();
+        _work.Begin(delta);
         _flags.Begin(Camera, delta);
         _ensigns = 0;
         _domes.Begin(delta);
