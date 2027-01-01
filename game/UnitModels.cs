@@ -492,6 +492,14 @@ public partial class UnitModels : Node3D
         return Models[m].Ring + new Basis(Vector3.Up, moves.R) * (at - Models[m].Ring);
     }
 
+    /// <summary>The way back of a place on the turret.</summary>
+    public static Transform3D Unturned(UnitType type, Color moves)
+    {
+        Vector3 ring = _models.TryGetValue(type.Model, out int m) ? Models[m].Ring : default;
+        var turn = new Basis(Vector3.Up, -moves.R);
+        return new Transform3D(turn, ring - turn * ring);
+    }
+
     /// <summary>A place on a unit as it was last drawn.</summary>
     public Vector3 PlaceOn(int unit, Vector3 spot) => _pose[unit] * spot;
     /// <summary>How it was turned then, without its size.</summary>

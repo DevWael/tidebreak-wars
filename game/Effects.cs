@@ -202,14 +202,24 @@ public partial class Effects : Node3D
     /// <param name="wide">1 for a tank.</param>
     /// <param name="who">A number of its own for each who burns for long: its smoke is even then.</param>
     /// <param name="going">How fast it moves, in m/s: the flames go with it and the smoke stays behind.</param>
-    public void Burn(Vector3 place, float amount, float delta, float wide = 1, Vector3 going = default, int who = 0)
+    /// <param name="seat">What it burns on: then each flame stands on its hull and not beside it in the air.</param>
+    public void Burn(Vector3 place, float amount, float delta, float wide = 1, Vector3 going = default, int who = 0, Pyre? seat = null)
     {
+        if (seat is { } under) place = under.On(place) + Vector3.Up * 0.2f;
         float black = Mathf.Clamp((amount - 0.05f) * 2.4f, 0, 1);
         if (Due(3.0f + 1.8f * amount, who, delta))
             Add(Kind.Smoke, place + Around(0.3f) + Vector3.Up * (0.4f + amount), Vector3.Up * Any(2.2f, 3.4f) + Around(0.3f), (0.95f + 0.75f * amount) * wide, (0.62f + 0.50f * amount) * wide, Any(3.0f, 4.0f) + 2.4f * amount, new Color(0.115f, 0.110f, 0.105f, 0.88f).Lerp(Soot with { A = 0.92f }, black), brake: 0.6f, fly: 1.1f);
         if (amount < 0.25f) return;
         // Each flame lives long enough to be seen as one, and there are always two or three.
-        if (_random.NextSingle() < delta * 2.6f) Flame(place + new Vector3(Any(-0.8f, 0.8f), -0.3f, Any(-0.8f, 0.8f)) * wide, (0.5f + 1.7f * amount) * wide * Any(0.5f, 1.3f), Any(0.9f, 1.5f), way: going);
+        // What moves fast turns away under its flames, so they are shorter there and come more often.
+        float hurry = seat == null ? 1 : 1 + 0.08f * going.Length();
+        if (_random.NextSingle() < delta * 2.6f * hurry)
+        {
+            Vector3 foot = place + new Vector3(Any(-0.8f, 0.8f), -0.3f, Any(-0.8f, 0.8f)) * wide;
+            float size = (0.5f + 1.7f * amount) * wide * Any(0.5f, 1.3f);
+            if (seat is { } hull) foot = hull.On(foot) + Vector3.Down * 0.12f * size;
+            Flame(foot, size, Any(0.9f, 1.5f) / hurry, way: going);
+        }
         if (_random.NextSingle() < delta * 3 * amount) Add(Kind.Spark, place, Around(1) + Vector3.Up * Any(4, 7), 0.05f, 0, Any(0.7f, 1.2f), Ember);
         if (amount > 0.6f && _random.NextSingle() < delta * 1.4f) Lights(place, 5 * wide, 0.9f, Warm * 0.24f * amount);
     }

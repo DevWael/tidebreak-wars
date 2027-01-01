@@ -79,7 +79,7 @@ public partial class Battle
             if (slight < 0)
             {
                 Vector3 half = cut.Box.Size / 2, top = cut.Box.GetCenter() + Vector3.Up * half.Y * 0.55f;
-                BurnAt([stands * (top + new Vector3(half.X * 0.35f, 0, half.Z * 0.3f)), stands * (top - new Vector3(half.X * 0.4f, 0, 0)), stands * (top - new Vector3(0, 0, half.Z * 0.35f))], Transform3D.Identity, harm, Math.Clamp(type.Reach / 9000f, 0.6f, 2.0f), delta);
+                BurnAt([stands * (top + new Vector3(half.X * 0.35f, 0, half.Z * 0.3f)), stands * (top - new Vector3(half.X * 0.4f, 0, 0)), stands * (top - new Vector3(0, 0, half.Z * 0.35f))], Transform3D.Identity, harm, Math.Clamp(type.Reach / 9000f, 0.6f, 2.0f), delta, cut.Hull is { } whole ? new Pyre(whole, stands) : null);
                 return;
             }
             Heal(slight);
@@ -112,19 +112,19 @@ public partial class Battle
     {
         if (seen.Way is not { Open.Count: > 0 } way || seen.Tag is not Remains it) return;
         Transform3D moved = stands * it.Scene.Stands.AffineInverse(); // it may float
-        BurnAt(way.Open, moved, harm, Math.Clamp(type.Reach / 9000f, 0.6f, 2.0f), delta);
+        BurnAt(way.Open, moved, harm, Math.Clamp(type.Reach / 9000f, 0.6f, 2.0f), delta, way.Left is { } left ? new Pyre(left, stands, Most: 0.8f) : null);
     }
 
-    private void BurnAt(List<Vector3> open, Transform3D moved, int harm, float size, float delta)
+    private void BurnAt(List<Vector3> open, Transform3D moved, int harm, float size, float delta, Pyre? seat = null)
     {
         if (harm == 1)
         {
             // A thin thread that is narrow at the hole and wide above it.
-            if (_plumes.Any(0, 1) < delta * 4.5f) _plumes.Puff(Plumes.Of.Smoke, moved * open[0] + _plumes.Around(0.15f), Vector3.Up * _plumes.Any(2.6f, 3.4f) + _plumes.Around(0.2f), 0.32f * size, 1.5f * size, _plumes.Any(3.2f, 4.6f), new Color(0.24f, 0.23f, 0.22f, 0.42f), 0.5f, 0, brake: 0.35f);
+            if (_plumes.Any(0, 1) < delta * 4.5f) _plumes.Puff(Plumes.Of.Smoke, (seat?.On(moved * open[0]) ?? moved * open[0]) + _plumes.Around(0.15f), Vector3.Up * _plumes.Any(2.6f, 3.4f) + _plumes.Around(0.2f), 0.32f * size, 1.5f * size, _plumes.Any(3.2f, 4.6f), new Color(0.24f, 0.23f, 0.22f, 0.42f), 0.5f, 0, brake: 0.35f);
             return;
         }
         for (int n = 0; n < Math.Min(open.Count, harm == 2 ? 2 : 5); n++)
-            _effects.Burn(moved * open[n], harm == 2 ? n == 0 ? 0.50f : 0.36f : n == 0 ? 1.15f : 0.8f, delta, size * (1.25f + 0.25f * harm));
+            _effects.Burn(moved * open[n], harm == 2 ? n == 0 ? 0.50f : 0.36f : n == 0 ? 1.15f : 0.8f, delta, size * (1.25f + 0.25f * harm), seat: seat);
     }
 
     // ---- The fall ----

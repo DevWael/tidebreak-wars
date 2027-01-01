@@ -37,6 +37,10 @@ public sealed class CutModel
     /// <summary>Places all over the walls and roofs, and where they look: for the marks of shots.</summary>
     public (Vector3 At, Vector3 Looks)[] Skin { get; private set; } = [];
     public Cut[] Pieces { get; private set; } = [];
+    /// <summary>How high it is at each place, for what burns on it. Hull and Turret: of one that is whole, without what spins and without masts.</summary>
+    public Hull Seen { get; }
+    public Hull.Top? Hull { get; }
+    public Hull.Top? Turret { get; }
     public Aabb Box { get; private set; }
     private Vector3[] _points = [], _normals = [];
     private float[] _tangents = [], _piece = [];
@@ -243,7 +247,7 @@ public sealed class CutModel
         }
 
         Lay(points, normals, tangents, uv, uv2, triangles, piece, manner.Thick);
-        if (manner.Whole || manner.Along > 0) return;
+        if (manner.Whole || manner.Along > 0) { (Seen, Hull, Turret) = Look(points, [.. triangles.Select((t, n) => (t.A, t.B, t.C, piece[n]))]); return; }
         int[] outer = [.. Enumerable.Range(0, piece.Length).Where(n => Pieces[piece[n]].Kind is Piece.Wall or Piece.Roof or Piece.Tower or Piece.Turret && FacingOf(triangles[n]).Length() > 0.05f && MiddleOf(triangles[n]).Y > box.Position.Y + 0.8f)];
         int each = outer.Length / 400 + 1;
         Skin = [.. outer.Where((_, n) => n % each == 0).Select(n => (MiddleOf(triangles[n]), FacingOf(triangles[n]).Normalized()))];
@@ -256,7 +260,17 @@ public sealed class CutModel
         for (int n = 0; n < frame.Points.Count; n++) (flat[n * 4], flat[n * 4 + 3]) = (1, 1);
         _tangents = [.. _tangents, .. flat];
 
+        int first_ = points.Count;
+        (Seen, Hull, Turret) = Look([.. points, .. frame.Points], [.. triangles.Select((t, n) => (t.A, t.B, t.C, piece[n])), .. Enumerable.Range(0, frame.Corners.Count / 3).Select(n => (first_ + frame.Corners[n * 3], first_ + frame.Corners[n * 3 + 1], first_ + frame.Corners[n * 3 + 2], (int)frame.Pieces[frame.Corners[n * 3] * 2]))]);
+
         static float Far(Vector3 a, Vector3 b) { Vector3 d = a - b; return Mathf.Sqrt(d.X * d.X + 3.2f * d.Y * d.Y + d.Z * d.Z); }
+    }
+
+    private (Hull, Hull.Top?, Hull.Top?) Look(IReadOnlyList<Vector3> points, (int, int, int, int)[] triangles)
+    {
+        var seen = new Hull(Box, points, triangles);
+        return (seen, seen.Of(p => Pieces[p].Part == 0 && Pieces[p].Kind is not (Piece.Mast or Piece.Tower or Piece.Spinner or Piece.Rubble or Piece.Frame)) ?? seen.Of(p => Pieces[p].Kind != Piece.Spinner) ?? seen.Of(_ => true),
+            Pieces.Any(p => p.Kind == Piece.Turret) ? seen.Of(p => Pieces[p].Kind == Piece.Turret) : null);
     }
 
     private static float Luck(Vector3 at) { float n = Mathf.Sin(at.X * 12.9898f + at.Y * 78.233f + at.Z * 37.719f) * 43758.547f; return n - Mathf.Floor(n); }
