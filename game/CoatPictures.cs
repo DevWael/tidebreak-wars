@@ -43,6 +43,17 @@ public static class CoatPictures
         });
     }
 
+    /// <summary>A large picture with an army of the player in it: coat_picture.gdshader.</summary>
+    public static void Dress(CanvasItem picture, MatchSetup setup)
+    {
+        Sides.Choose(setup);
+        if (Sides.IsBlue(Battle.Player)) return;
+        Color coat = Sides.CoatOf(Sides.Own, Battle.Player);
+        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://coat_picture.gdshader") };
+        paint.SetShaderParameter("coat", new Vector3(coat.R, coat.G, coat.B));
+        picture.Material = paint;
+    }
+
     /// <summary>The match is over: in the menus everything is blue again.</summary>
     public static void Leave() { lock (_door) { _coat = null; _round++; _ready.Clear(); } }
 
