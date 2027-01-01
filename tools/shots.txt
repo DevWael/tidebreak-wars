@@ -64,7 +64,7 @@ design/shots/medals-page.jpg | menus | medals | PARTS=medals <screens>
 [The armoury]
 design/shots/ARMOURY-hall.jpg | armoury models | hall | FPS=5 tools/armoury.sh {to} "wait=3;shot=hall" 1600x900 --quality=High
 design/shots/ARMOURY-near.jpg | armoury models | near | FPS=5 tools/armoury.sh {to} "piece=halberd;wait=4;shot=near" 1600x900 --quality=High
-design/shots/ARMOURY-range.jpg | armoury models | range | LIMIT=2400 FPS=5 tools/armoury.sh {to} "piece=bulwark;wait=1;try;wait=4;shot=range" 1600x900 --quality=High
+design/shots/ARMOURY-range.jpg | armoury models | range | LIMIT=560 tools/armoury.sh {to} "piece=bulwark;try;shot=first;wait=5;count=3;wait=3;shot=range" 1600x900 --quality=High
 
 [The camera]
 design/shots/camera-giant.jpg | units land sea | camera-giant | <stage> "domna,0,262,262,1,100,1,200;halberd,1,236,252,1,300,0,20;halberd,1,240,266,1,300,0,20;kestrel,1,250,250,2,300,0,20" "16,@0,0,85,camera-giant,2.35,5,46" 1600x900 --quality=High --stand --aim=24 --level=0 --tide=40 --sun=9,-60,ffc890,4.2,1d4a84,f0b08c
@@ -126,8 +126,8 @@ design/shots/isle-film.jpg | isle sea film | sheet | tools/film.sh "$(tools/tape
 design/shots/island-idea-*.jpg | stays | the three sketches that were compared before it was made
 
 [The power bar]
-design/shots/power-bar-states.jpg | panels units | power-1-enough@0.78,0,0.22,1+power-2-takes@0.78,0,0.22,1+power-3-gives@0.78,0,0.22,1+power-4-near@0.78,0,0.22,1+power-5-low@0.78,0,0.22,1+power-6-dark@0.78,0,0.22,1 | PARTS=power <screens>
-design/shots/power-bar-arabic.jpg | panels units | power-4-near-night@0,0,0.28,1 | PARTS=power-night tools/screens.sh {to} 1280x720 --quality=High --language=ar --set=InterfaceSize:4
+design/shots/power-bar-states.jpg | panels units | power-1-enough@0.814,0,0.186,0.9+power-2-takes@0.814,0,0.186,0.9+power-3-gives@0.814,0,0.186,0.9+power-4-near@0.814,0,0.186,0.9+power-5-low@0.814,0,0.186,0.9+power-6-dark@0.814,0,0.186,0.9 | PARTS=power <screens>
+design/shots/power-bar-arabic.jpg | panels units | power-5-low-night@0.72,0,0.28,1 | PARTS=power-night tools/screens.sh {to} 1280x720 --quality=High --language=ar --set=InterfaceSize:4
 design/shots/power-bar-drafts.jpg | stays | the three designs that were compared
 
 [Things break]
@@ -210,7 +210,7 @@ design/shots/sea-power-*.jpg | units sea land fire | {name} | by hand
 
 [Shots, stories and other pages]
 design/shots/firepower-families.jpg | fire units | families | by hand: tools/range.py, and four of its sheets one below the other
-design/shots/spies-models.jpg | units | a+b | <stage> "understudy,0,250,240,1,100,0,55;codebreaker,1,262,262,1,100,0,55" "1,@0,0,10,a,-0.75,7,40;1.2,@1,0,10,b,-0.75,7,40" 960x900 --calm --aim=1.5 --quality=High --level=0 --tide=40 <day>
+design/shots/spies-models.jpg | units | a+b | <stage> "understudy,0,250,240,1,100,0,55;rusalka,1,262,262,1,100,0,55" "1,@0,0,10,a,-0.75,7,40;1.2,@1,0,10,b,-0.75,7,40" 960x900 --calm --aim=1.5 --quality=High --level=0 --tide=40 <day>
 design/shots/spies-power.jpg | units | power | by hand: a match with a spy at the door of a building
 design/shots/spies-slip.jpg | units | slip | by hand: a match with a spy at the door of a building
 design/shots/spies-watched.jpg | units | watched | by hand: a match with a spy at the door of a building
@@ -250,6 +250,7 @@ design/shots/hits-*.jpg | stays | the rounds of the judge
 design/shots/look-*.jpg | stays | the rounds of the judge, and before and after
 design/shots/light-*.jpg | stays | a comparison of ways to draw
 design/shots/firepower-*.jpg | stays | before and after
+design/shots/shots-two-*.jpg | stays | before and after
 design/shots/fleet-before-after.jpg | stays | before and after
 design/shots/interface-*.jpg | stays | before and after
 design/shots/middle-*.jpg | stays | before, and what the repair looked like

@@ -85,7 +85,7 @@ public partial class Effects
             case 2 when luck < delta * 14: Add(Kind.Bolt, on, Around(1).Normalized() * Any(1.2f, 2.6f) * wide, 0.38f * wide, 0, 0.10f, new Color(0.45f, 0.65f, 1.6f)); break;
             case 3 when luck < delta * 9:
                 Add(Kind.Spark, on, Around(1.5f) + Vector3.Up * Any(1.5f, 4), 0.07f, 0, Any(0.4f, 0.8f), Ember);
-                Add(Kind.Light, on, Vector3.Zero, 0.9f * wide, 0, 0.7f, new Color(1.5f, 0.42f, 0.06f));
+                Glares(Glare.Burn, on, 0.55f * wide, WhiteHot, life: 0.8f);
                 break;
             case 4 when luck < delta * 6: Add(Kind.Smoke, on, Vector3.Down * 0.5f, 0.7f * wide, 0.9f * wide, Any(0.8f, 1.4f), new Color(0.80f, 0.92f, 1f, 0.42f), fly: 0.1f); break;
         }

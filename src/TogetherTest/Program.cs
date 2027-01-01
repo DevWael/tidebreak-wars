@@ -10,6 +10,7 @@ using TidebreakWars.TogetherTest;
 //   join --at=127.0.0.1:47816 [...]
 //   ... --do="400:pause;900:speed=400;1500:again;2000:leave" [--again=2] [--tick=70] [--builds=4000] [--stranger] [--longest=300]     what this person does at which tick, how many matches in a row, ms for each tick and to build the world,
 //                                                    rules that nobody else has, seconds of the clock at most. tools/breaker.py uses it
+//   prints FILE FILE                                  two replays of one match, one of each computer: did both have the same match? tools/friends.py prints
 //   village --people=2 --computers=2 --matches=50     all of them in one program, on a clock of its own
 //   war --people=3 --rounds=6 --wars=5 --minutes=2          the war for the coast together: rounds of so many minutes, and the table between them. --last: only its last battle
 //   ... --waves=Medium [--hurry]                        survival together instead of a match against each other
@@ -35,6 +36,7 @@ return args.FirstOrDefault() switch
     "host" => One(true),
     "join" => One(false),
     "village" => Villages.Run(people, computers, Number("matches", 1), until, Number("seed", 1), Text("map", "Storm Coast"), weather, speed, Text("story", "")),
+    "prints" => SameMatch.Compare(args[1], args[2]),
     "war" => WarVillages.Run(people, Number("rounds", 4), until, Number("wars", 1), Number("seed", 1), weather, speed, Text("story", ""), args.Contains("--last")),
     _ => Usage(),
 };

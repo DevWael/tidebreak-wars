@@ -20,7 +20,8 @@ void vertex() {
 	at.xz += vec2(1.5, 0.55) * gone + vec2(sin(gone * 1.7 + own.x * 40.0), cos(gone * 1.3 + own.y * 40.0)) * 1.6;
 	float ember = step(0.62, own.w) * exp(-gone * 0.16) * exp(-max(age - 9.0, 0.0) * 0.10);
 	vec3 middle = (VIEW_MATRIX * MODEL_MATRIX * vec4(at, 1.0)).xyz;
-	float point = -middle.z * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y), size = max(ember > 0.05 ? 0.17 : 0.15 + 0.12 * own.z, point * 0.8), spin = gone * (2.0 + 3.0 * own.z) + own.x * 20.0;
+	// abs: the picture is drawn standing on its head, so that number is below 0, and without abs no least width works
+	float point = -middle.z * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y), size = max(ember > 0.05 ? 0.17 : 0.15 + 0.12 * own.z, point * 0.8), spin = gone * (2.0 + 3.0 * own.z) + own.x * 20.0;
 	middle.xy += mat2(vec2(cos(spin), sin(spin)), vec2(-sin(spin), cos(spin))) * (VERTEX.xy * vec2(1.0, 0.45 + 0.4 * sin(gone * 4.0 + own.y * 30.0))) * size * alive;
 	float seen = alive * smoothstep(0.0, 1.0, gone) * smoothstep(0.0, 1.2, falls - gone);
 	paint = mix(vec4(dusked(vec3(0.17, 0.16, 0.155)) * 0.75, 0.75), vec4(2.6, 0.85, 0.16, 0.6), clamp(ember, 0.0, 1.0)) * seen;

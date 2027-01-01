@@ -363,6 +363,7 @@ public partial class Main : Node
         LoadClock.Start();
         Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? whatIf?.Player ?? 0);
         byte me = Battle.Player;
+        if (persons != null) Sides.Persons = persons; // the page that waits has their names too
         var screen = new LoadingScreen(setup, saved == null && replay == null && together == null, saved == null && replay == null && whatIf == null && chronicle == null, together);
         LoadClock.Of("the loading screen", () => Show(screen));
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own

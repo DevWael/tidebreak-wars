@@ -6,12 +6,14 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: a shooting range. Every weapon fires at what it is good against, in lanes beside each other, and pictures
 /// are taken from the muzzle to the hit. tools/range.py calls it and puts the pictures together.
-/// --range=FOLDER --guns=ID,ID,... [--moments=0.05,0.2,...] [--lanes=4] [--far=METRES] [--zoom=82] [--gap=14] [--at-sea] [--upgrades=ID] [--prey=ID]
+/// --range=FOLDER --guns=ID,ID,... [--moments=0.05,0.2,...] [--lanes=4] [--far=METRES] [--zoom=82] [--gap=14] [--at-sea] [--upgrades=ID] [--prey=ID] [--past] [--night]
 /// </summary>
 public partial class Range(Main main, string folder) : Node
 {
     private const int Fps = 30;
     private static string Option(string name, string normal) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? normal;
+
+    private static bool Said(string word) => OS.GetCmdlineUserArgs().Contains(word);
 
     public override async void _Ready()
     {
@@ -22,7 +24,7 @@ public partial class Range(Main main, string folder) : Node
 
     private async Task Run()
     {
-        Battle battle = main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy), open: true);
+        Battle battle = main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy) with { Hour = Said("--night") ? DayChoice.Night : DayChoice.Day }, open: true);
         World world = battle.Match.World;
         battle.HideHud();
         foreach (VentModel vent in battle.GetChildren().OfType<VentModel>()) vent.Visible = false;
@@ -31,7 +33,7 @@ public partial class Range(Main main, string folder) : Node
         int lanes = Option("lanes", "4").ToInt();
         float zoom = Option("zoom", "82").ToFloat(), wanted = Option("far", "44").ToFloat();
         float gap = Option("gap", "14").ToFloat();
-        bool sea = OS.GetCmdlineUserArgs().Contains("--at-sea");
+        bool sea = Said("--at-sea");
         Vector2 middle = Place(world.Map, sea, 76, lanes * gap + 10);
         GD.Print($"{Time.GetTicksMsec() / 1000} s: range at {middle}");
         Weapon[] guns = [.. Option("guns", "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(id => world.Types.Weapons.First(w => w.Id == id))];
@@ -52,7 +54,7 @@ public partial class Range(Main main, string folder) : Node
             battle.Match.Give(new Command(1, OrderKind.SetStance, (int)Stance.HoldFire, -1, [.. pairs.Select(p => world.IdOf(p.Target))]));
             battle.LookFrom(middle, zoom, 0);
             GetViewport().Disable3D = true;
-            for (int n = 0; n < Fps; n++) await Frame();
+            for (int n = pairs.Any(p => world.TypeOf(p.Unit).IsBuilding) ? -6 * Fps : 0; n < Fps; n++) await Frame(); // a building is put up first
             int begins = world.Tick;
             float age = 0;
             for (int next = 0; next < moments.Length; age += 1f / Fps)
@@ -62,7 +64,7 @@ public partial class Range(Main main, string folder) : Node
                     (Weapon gun, int unit, int target, int due) = pairs[p];
                     if (!world.Alive[unit] || !world.Alive[target] || age * Tide.TicksPerSecond < due) continue;
                     world.Health[target] = world.TypeOf(target).Health * 100;
-                    battle.FireForShow(gun, unit, target);
+                    battle.FireForShow(gun, unit, target, past: Said("--past"));
                     pairs[p] = (gun, unit, target, due + Math.Max(2, gun.Reload));
                 }
                 GetViewport().Disable3D = next >= moments.Length || moments[next] > age + 1.01f / Fps;
