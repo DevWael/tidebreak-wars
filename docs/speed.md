@@ -421,3 +421,19 @@ A tick has 50 ms, and the pictures need some of them. The heaviest match we know
 - **Looks for a lane every eighth tick and not every fourth** were tried: 435 fights won and 429 lost, but at most 1 % of a tick to win. It stays at four.
 
 **How to change something here:** `prints` before and after, and compare the lists. `ticks` alone on the machine, because the times of a cloud machine differ by half from one minute to the next.
+
+## What version 0.33 costs
+
+January 1, 2027, in the cloud, without a graphics card. Version 0.32 and the joined 0.33 in turns on one machine, six times each (`--weigh=town,fight,stormnight --headless --fixed-fps 60`), and four times each with `--parts`.
+
+| Work of the processor for one picture, the middle | 0.32 | 0.33 |
+| --- | --- | --- |
+| A base | 2.46 ms | 2.21 ms |
+| Battle of 220 | 2.28 ms | 2.42 ms |
+| The same in a storm at night | 2.05 ms | 2.48 ms |
+| Heavy battle (`--speedtest --heavy --headless`), all of the picture | 8.67 ms | 9.19 ms |
+
+- **The base did not get quicker.** Its average is the same (2.52 and 2.49 ms), and runs differ by more than that.
+- **Where it goes:** units 0.10 to 0.17 ms (weight, springs, feet that stand), at night 0.22 ms for effects. Of these 0.12 ms are the lamps of machines, and the beams in the air next to nothing.
+- **Tried and thrown away:** to look up ring, turn and colours once for a machine and not for each lamp. Four runs each in turns showed no gain that one could tell from chance.
+- **For the next version:** 0.3 to 0.4 ms more in each version would be too much in the long run. What comes next should bring some back.
