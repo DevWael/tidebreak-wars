@@ -4,68 +4,48 @@
 <tr><th colspan="2">Riflemen</th></tr>
 <tr><td colspan="2"><img src="images/card-riflemen.webp" width="310" alt="Riflemen"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>200</td></tr>
-<tr><td><b>Time</b></td><td>7 s</td></tr>
-<tr><td><b>Strength</b></td><td>400, soldier</td></tr>
+<tr><td><b>Cost</b></td><td>200</td></tr>
+<tr><td><b>Build time</b></td><td>7 s</td></tr>
+<tr><td><b>Health</b></td><td>400, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>4 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>70 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Assault rifles<br>reaches 45 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Assault rifles<br>range 45 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 </table>
 
-**Three soldiers with rifles: cheap, quick to train, and useful from the first minute to the last.**
+You can train Riflemen as soon as the [Barracks](Barracks) is up, for 200 a squad. Their main job is shooting the rocket soldiers who would otherwise kill your tanks. A squad does four times as much damage to people as to a tank.
 
-## What it is
+They have to stop to fire. Send them ahead of the tanks with an attack-move, so that they're already shooting when the [Halberds](Halberd) come up behind them.
 
-White armour, blue shoulders, a radio on one back. Riflemen are the first people out of the [Barracks](Barracks), and when nobody shoots an orange robot dog walks beside them. It belongs to nobody in particular.
+## Houses
 
-Their rifles fire without a pause. That is little against a tank and a lot against everybody who walks. They can look up, too: a drone that flies low is in reach.
-
-A squad is one unit. The fewer of the three are left, the less it does.
-
-- One squad is 3 soldiers
-
-## Its special ability
-
-**Dig In** (key **F**). Half damage. Cannot move. It stays on until you press the key again.
-
-Needs 1.5 s to begin; ready again after 1.5 s.
+Put a squad in a house beside a ford or a vent and it becomes a real nuisance. Inside, soldiers take 75% less damage and shoot 20% further. In the open, Dig In halves the damage for as long as they stay put. Neither helps for long against a [Stoker](Stoker), whose flames go straight into a house.
 
 <br clear="right">
 
-![Riflemen from near](images/near-riflemen.webp)
+![Riflemen up close](images/near-riflemen.webp)
 
-## The plan
+## What they won't do
 
-![Riflemen from the side, the front and above](images/plan-riflemen.webp)
+In test matches between computers, Riflemen destroyed about a third of what they cost. [Conscripts](Conscripts) did about twice as well for their price, although squad against squad the Riflemen win. Artillery and anything on tracks go through them quickly.
 
-## How to use it
+They can hit scout and attack drones, and a helicopter that hangs as low as the [Hammerhead](Hammerhead). Transports and jets are too high for a rifle.
 
-- Walk them beside your tanks, a little in front. They shoot the people who carry missiles.
-- Send one squad into a house. From the windows they see further, shoot further and take much less damage.
-- Hold a vent or a ford: press the key of the ability and they dig in.
-- A single squad at an empty corner of the map tells you what comes.
+If you play the [United States](United-States), an orange robot dog trots along with some of the squads, just for show.
 
 ![Riflemen in battle](images/battle-riflemen.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, vehicles | Tanks, artillery |
+**Dig In** (key **F**): half damage. Cannot move. It stays on until you press the key again. Takes 1.5 s to set up; can be used again after 1.5 s.
 
-They are good against most soldiers with rockets and special jobs, and in numbers against small vehicles. [Conscripts](Conscripts) for the same money are as strong. Tanks drive over them, artillery finds them when they stand still, and a [Stoker](Stoker) burns them out of any house.
+**Strong against:** soldiers, vehicles  
+**Weak against:** tanks, artillery
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Assault rifles | **23** | 14 | 6 | 6 | **23** | 6 |
+| Assault rifles | **23** | 14 | 6 | 6 | **23** | 1 |
 
-## At low and at high water
+- 3 to a squad
 
-They can swim. It is slow, and nobody shoots with a rifle over his head. Do not send them over deep water when somebody waits on the other shore.
-
-## Good together with
-
-- [Halberd](Halberd): they keep each other's enemies away.
-- [Missile Team](Missile-Team): one shoots people, the other shoots tanks.
-- [Engineers](Engineers), who never go anywhere alone.
+![Riflemen from the side, the front and above](images/plan-riflemen.webp)

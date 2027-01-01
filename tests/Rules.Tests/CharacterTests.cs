@@ -134,7 +134,7 @@ public class CharacterTests
         static double Late(string country)
         {
             int late = 0, sent = 0;
-            Parallel.For(0, 48, n => // 24 were too few: in 72 matches it is 1.0 s against 3.3 s, in the first 24 of them 1.9 s against 3.1 s
+            Parallel.For(0, 96, n => // 48 were too few: in 200 matches it is 0.9 s for Ukraine against 3.9 s for Russia, and four times 48 of them say 0.5 to 1.8 s against 3.2 to 5.8 s
             {
                 Match match = Between(country, Country.Find(country)!.Union == Union.Nato ? "russia" : "germany", BotLevel.Medium, (ulong)n / 2 + 1, n % 2 == 0 ? Map.WaddenSea : "Nile Delta");
                 World world = match.World;

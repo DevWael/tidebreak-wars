@@ -4,62 +4,44 @@
 <tr><th colspan="2">Markhor</th></tr>
 <tr><td colspan="2"><img src="images/card-markhor.webp" width="310" alt="Markhor"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Pakistan">Pakistan</a></td></tr>
-<tr><td><b>Price</b></td><td>1,260</td></tr>
-<tr><td><b>Time</b></td><td>17 s</td></tr>
-<tr><td><b>Strength</b></td><td>620, light</td></tr>
+<tr><td><b>Cost</b></td><td>1,260</td></tr>
+<tr><td><b>Build time</b></td><td>17 s</td></tr>
+<tr><td><b>Health</b></td><td>620, light</td></tr>
 <tr><td><b>Speed</b></td><td>8.5 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>110 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Shield missiles<br>reaches 65 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Shield missiles<br>range 65 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**A truck that keeps the sky empty. Pakistan named it after a goat with great horns.**
+Buy this when bombers are the problem. The Markhor's missiles reach 65 m, further than any Soviet aircraft can shoot at the ground. It's named after a mountain goat, which is where the twisted horns on the cab come from.
 
-## What it is
+Drive one or two in the middle of the column and leave them there. They have 620 health and can't fire at anything on the ground, so a single [Mule](Mule) that gets behind your tanks kills them for free. They miss more often on the move. If you see an [Iron Zeppelin](Iron-Zeppelin) coming, stop the column while they deal with it.
 
-Eight tubes at the back, a turning eye, and two twisted antennas in front that look like the horns of the animal. It lives on high rocks and is not afraid of anybody. The truck stays on the road and is not afraid of aircraft.
+## Markhor or Lightkeeper
 
-It shoots down everything that flies, and every 4 seconds it also stops a missile or a rocket near it.
-
-- Shoots down one missile every 4 s
-- Stops missiles and rockets within 42 m
+Both shoot down missiles and rockets for everyone within 42 m. The Markhor manages one every 4 seconds and a [Lightkeeper](Lightkeeper) more than two a second for 750. So the Lightkeeper is the better buy against [Grenadiers](Grenadiers) or a [Thunderhead](Thunderhead). It only reaches what flies low, though, such as drones, and for bombers you need to pay the 1,260.
 
 <br clear="right">
 
-![Markhor from near](images/near-markhor.webp)
+![Markhor up close](images/near-markhor.webp)
 
-## The plan
+## Nuclear missiles
 
-![Markhor from the side, the front and above](images/plan-markhor.webp)
-
-## How to use it
-
-- One in every group, in the middle.
-- Two at home beside the power plants.
-- Before you attack a base with a [Dragon Battery](Dragon-Battery) or many rockets, take two.
-- It cannot shoot at the ground. Never send it alone.
+Each Markhor in range of the target has a 35% chance of stopping one just before it lands. A [Skyguard Battery](Skyguard-Battery) has 9%. Park two or three in the base once you've seen a [Missile Silo](Missile-Silo), but don't rely on them: however many you have, it never gets better than 70%.
 
 ![Markhor in battle](images/battle-markhor.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| All aircraft, missiles | Tanks, vehicles, soldiers |
+**Strong against:** all aircraft, missiles  
+**Weak against:** tanks, vehicles, soldiers
 
-All aircraft, drones, missiles. Every tank, every vehicle and every soldier beats it.
-
-| Damage a second | Aircraft |
+| Damage per second | Aircraft |
 | --- | ---: |
 | Shield missiles | **83** |
 
-## At low and at high water
+- Shoots down a missile every 4 s
+- Shoots down missiles and rockets within 42 m
 
-It has to be off the low ground when the sea comes. Aircraft do not wait for the tide, so think of a place on high ground for it.
-
-## Good together with
-
-- [Indus](Indus) and [Halberd](Halberd).
-- [Saltkeep](Saltkeep), which stands on low ground and fears aircraft.
-- [Crystal Spire](Crystal-Spire) against those who come on wheels.
+![Markhor from the side, the front and above](images/plan-markhor.webp)

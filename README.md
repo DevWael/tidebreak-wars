@@ -8,7 +8,7 @@ At low water the seabed is dry and your tanks drive across it. Some minutes late
 
 | Low water | High water, the same place |
 | --- | --- |
-| ![Dry seabed between two shores](design/shots/ebb.jpg) | ![The same coast under water](design/shots/flood.jpg) |
+| ![Tanks on the dry sand before an old sea fort](design/shots/ebb.jpg) | ![Warships at the same place](design/shots/flood.jpg) |
 
 It plays like the great base-building games of the 2000s: build a base, earn money, raise an army, and take the coast from your enemy.
 
@@ -63,7 +63,7 @@ cd tidebreak-wars
 tools/play.sh
 ```
 
-The first start takes some minutes, because the pictures are prepared. If Godot is not in `~/Godot48`, tell the script where it is: `GODOT=/path/to/godot tools/play.sh`.
+The first start takes some minutes, because the pictures are prepared. If Godot is not in `~/Godot48`, tell the script where it is: `GODOT=/path/to/godot tools/play.sh`. Godot can close by itself, very rarely, so the script starts a copy of it with a small repair, in `~/.cache/tidebreak` (220 MB); your Godot stays as it is. On a Mac it asks before it makes the copy, because the copy loses its internet mark and is signed on your computer. Without a yes, or with `AS_IT_COMES=1 tools/play.sh`, your Godot is started as it is.
 
 ## Build the game files
 
@@ -135,7 +135,7 @@ The game is made with Godot and C#. The rules are a library of their own without
 
 ## State
 
-A hobby project, made for fun and not for sale. Version 0.31. The game is played and tested every day, and it changes quickly. Saved matches and replays only open in the version that made them.
+A hobby project, made for fun and not for sale. Version 0.32. The game is played and tested every day, and it changes quickly. Saved matches and replays only open in the version that made them.
 
 ## Made by
 

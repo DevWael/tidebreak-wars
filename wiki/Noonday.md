@@ -4,61 +4,46 @@
 <tr><th colspan="2">Noonday</th></tr>
 <tr><td colspan="2"><img src="images/card-noonday.webp" width="310" alt="Noonday"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Egypt">Egypt</a></td></tr>
-<tr><td><b>Price</b></td><td>1,650</td></tr>
-<tr><td><b>Time</b></td><td>25 s</td></tr>
-<tr><td><b>Strength</b></td><td>2,050, ship</td></tr>
+<tr><td><b>Cost</b></td><td>1,900</td></tr>
+<tr><td><b>Build time</b></td><td>25 s</td></tr>
+<tr><td><b>Health</b></td><td>2,050, ship</td></tr>
 <tr><td><b>Speed</b></td><td>5.2 m/s, on water</td></tr>
 <tr><td><b>Sight</b></td><td>95 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Noon mirror<br>reaches 82 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Noon mirror<br>range 82 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Dry-Dock">Dry Dock</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**A golden mirror on a barge. It looks at you, and it gets warm.**
+In our last count of test matches between computers, a Noonday destroyed more than twice what it costs. Few units did better, so if there's enough sea on your map, build a [Dry Dock](Dry-Dock) and make several.
 
-## What it is
+## Keeping the beam on
 
-Reeds, gold, a sail like a fan. The great mirror finds one target and stays on it. The longer it burns the same one, the more it hurts.
+The mirror needs time. It starts weak and reaches four times that after about 19 seconds on the same target, and it cools off when you switch. So give it one big ship or turret and leave it alone. A [Lamplighter](Lamplighter) under one beam lasts about ten seconds. Put two Noondays on the same target if you can.
 
-- At high water its weapons reach 25% further
+It outranges most of what it meets: 82 m normally and about 100 m at high water. Among ships the exceptions are the [Dovecote](Dovecote) and the American [Beeline](Beeline), which both reach well past that. At 5.2 m/s you won't catch them either, so send [Splinters](Splinter).
 
 <br clear="right">
 
-![Noonday from near](images/near-noonday.webp)
+![Noonday up close](images/near-noonday.webp)
 
-## The plan
+## What sinks it
 
-![Noonday from the side, the front and above](images/plan-noonday.webp)
+It can't shoot at aircraft or at anything under water. A [Moray](Moray) gets close before you notice, and a [Coxswain](Coxswain) or two can keep the beam jumping about while something larger moves in. Take a [Pike](Pike) along for the submarines and a [Bristler](Bristler) for drones and jets.
 
-## How to use it
-
-- Choose one large target and be patient.
-- Do not change it. Every new target begins cold.
-- Keep small boats away from it, they are too quick to get warm.
-- From the shore side it burns turrets.
+It doesn't mind being caught in a channel at low water, as the beam still works, but it can't leave. A [Crossing Rig](Crossing-Rig) can come out and repair it there.
 
 ![Noonday in battle](images/battle-noonday.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Ships, tanks, turrets | Splinter, drones, bombers |
+**Strong against:** ships, tanks, turrets  
+**Weak against:** splinter, drones, bombers
 
-Large ships, tanks, turrets. Many small targets, drones and bombers beat it.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Noon mirror | 69 | 92 | **115** | 92 | 92 |
+| Noon mirror | 69 | 92 | **115** | 92 | **115** |
 
-- **Noon mirror:** each shot at the same target does 8% more, up to 3 times.
+- Noon mirror: each shot at the same target does 8% more, up to 3 times
+- At high water its weapons have 25% more range
 
-## At low and at high water
-
-It stops when the water is gone, and goes on burning. Ships that are stuck in the same channel are the best targets there are.
-
-## Good together with
-
-- [Solar Ibis](Solar-Ibis) above it, for more light.
-- [Bristler](Bristler) against drones.
-- [Crossing Rig](Crossing-Rig), which repairs it.
+![Noonday from the side, the front and above](images/plan-noonday.webp)

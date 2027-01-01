@@ -1,45 +1,46 @@
 [Coasts](Coasts) › **Ember Island**
 
-**One young volcano, black sand around it, and a fortress in its crater.**
+All the bases on Ember Island lie around one young volcano, with a fortress in its crater. Ridges of lava run down between the bases, and nothing on the ground gets over them, so everything depends on which ways round are open.
 
 | Low water | High water |
 | --- | --- |
 | ![Ember Island at low water](images/coast-ember-low.webp) | ![Ember Island at high water](images/coast-ember-high.webp) |
 
-*The numbers are the start places. White squares are forts, the largest one is the fortress. An orange dot is a place where a vent can be: each match takes some of them.*
+*Numbers mark the start positions and white squares the forts; the biggest square is the fortress. Orange dots are possible vents. Only some of them are used in any one match.*
 
-**1,980 × 1,960 m, 8 start places, 5 forts**
+**1,980 × 1,960 m, 8 start positions, 5 forts**
 
-## What decides here
+## Low water
 
-Which way is open. Ridges of lava stand between the bases, and nobody crosses them.
+A black beach falls dry around the whole island, and the floor of the crater carries tanks. You can reach any neighbour along the shore and the far side through the middle. So can everybody else, and in those five minutes an attack may come from three directions.
 
-- **At low water** a black beach runs all the way round the island, and the floor of the crater carries tanks. You can come from everywhere.
-- **At high water** both are under water. Then four passes and a ledge inside the crater are all that is left, and each pass has a small fort. Ships come through the gorge in the west, right up to the great fortress.
-- **Take the fort at your pass** early. It is the door of your house.
-- **Hot basins** lie in front of the gaps in the small forts.
+## High water
 
-## Who feels at home
+The beach and the crater floor disappear. What stays open are four passes and a ledge inside the crater wall that connects them, with a small fort at each pass. If there's one near you and you hold its fort, hardly any tanks will reach you until the sea goes out again, and its guns and repairs cost you nothing.
 
-Whoever likes narrow places: turrets, artillery, [Pakistan](Pakistan). Harbours lie on the open sea, so fleets meet outside. And the volcano is not asleep: [Wild land](Wild-land).
+Ships can now sail through a gorge in the west right up to Crater Fortress. Bases near the gorge get their ships into the crater much sooner than those on the far side. All harbours lie on the open sea.
+
+## Who does well here
+
+Narrow passes suit turrets and artillery. [Pakistan](Pakistan) pays less for its defences, which helps. The volcano can also erupt during the match and leave a new way around one of the ridges, so a side that was safe may need a turret after all. See [Wild land](Wild-land).
 
 ## The land
 
 |  |  |
 | --- | --- |
-| **Black beach** | A road around the island in low water. The sea covers it in high water. |
-| **Crater floor** | Tanks cross it in low water. Ships come through the gorge in high water. |
+| **Black beach** | A road around the island at low water. The sea covers it at high water. |
+| **Crater floor** | Tanks cross it at low water. Ships come through the gorge at high water. |
 | **Crater ledge** | Dry at every tide. It joins the four passes. |
-| **Lava ridges** | Nobody gets up there. |
+| **Lava ridges** | Nobody can climb them. |
 | **Woods** | They hide units. Slow, and no hovercraft. |
-| **Fortresses** | Each has a gap in its wall that opens in low water. |
+| **Fortresses** | Each has a gap in its wall that opens at low water. |
 
 ## Forts
 
-**Crater Fortress** (the fortress), Sulphur Battery, Obsidian Tower, Cinder Fort, Bathhouse Ruin. What they do for you: [Places to capture](Places-to-capture).
+**Crater Fortress** (the fortress), Sulphur Battery, Obsidian Tower, Cinder Fort, Bathhouse Ruin. For what holding one gives you, see [Places to capture](Places-to-capture).
 
-![The wild land of this coast](images/shot-wild-volcano-2-wakes.jpg)
+![The volcano wakes up](images/shot-wild-volcano-2-wakes.jpg)
 
-*The wild land of this coast*
+*The volcano wakes up*
 
-More about it: [Wild land](Wild-land).
+When it comes and what to do is explained under [Wild land](Wild-land).

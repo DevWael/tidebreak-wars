@@ -1,13 +1,15 @@
-**Bought once, and from then on every unit of that kind has it. Also those that you made before.**
+An upgrade is bought once and then applies to every unit of its kind, the ones you already have as well as those you build later. You order it at the [[Radar Uplink]] or [[Tech Works]], it takes 30 seconds, and you keep it even if that building is destroyed.
 
-A radar or a technology building makes them. They stay when that building falls. A unit that changes hands has the upgrades of its new owner.
+Don't rush them. In tests, an upgrade was worth its price for an army of about 8,000. With fewer units than that, the same money did more as another tank. You can also do without them: of two equal computers, the one that was allowed upgrades won 52 matches in 100.
 
-## For a union
+## For a whole union
 
 <<upgrades union>>
+
+Shield Packs are strong against soldiers and weak against tanks, and Swim Vests change nothing on dry land. Look at what the enemy builds before you pick one.
 
 ## One for each country
 
 <<upgrades country>>
 
-One can see on a unit that it has one: coils on the barrel, plates on the side, vests in another colour. Look at the tanks of the enemy before you send yours.
+You can see upgrades on the units: Blast Plates hang on the side of a tank, soldiers with Swim Vests wear orange, and Leaf Nets cover a parked vehicle in leaves. Have a look before you send your army at them.

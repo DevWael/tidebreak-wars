@@ -19,7 +19,7 @@ public partial class SelfTest
         Wars.Clear();
         Main.Curtains = false;
         Button? Seen(string name) => Find<Button>(main).LastOrDefault(b => b.Name == name && b.IsVisibleInTree() && !b.IsQueuedForDeletion());
-        bool Reads(string text) => Find<Label>(main).Any(l => l.Text == text && l.IsVisibleInTree() && !l.IsQueuedForDeletion());
+        bool Reads(string text) => Find<Label>(main).Any(l => Plain(l) == text && l.IsVisibleInTree() && !l.IsQueuedForDeletion());
         async Task Hit(string name) { await Click(Seen(name)!.GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(5); }
         async Task<bool> Soon(Func<bool> done, int seconds = 30)
         {
@@ -162,7 +162,7 @@ public partial class SelfTest
         if (Coastal().Plays) Coastal().Hurry();
         await Frames(10);
         Rect2 screen = GetViewport().GetVisibleRect();
-        Check("the end of a war with twelve friends fits too", Find<Label>(main).Any(l => l.Text == "Friend number 11" && !l.IsQueuedForDeletion()) && Seen("New") is { } next && screen.Encloses(next.GetGlobalRect()) && screen.Encloses(next.GetParent().GetParent<Control>().GetGlobalRect()) && Fits() && Inside());
+        Check("the end of a war with twelve friends fits too", Find<Label>(main).Any(l => Plain(l) == "Friend number 11" && !l.IsQueuedForDeletion()) && Seen("New") is { } next && screen.Encloses(next.GetGlobalRect()) && screen.Encloses(next.GetParent().GetParent<Control>().GetGlobalRect()) && Fits() && Inside());
         Shoot("ends-many");
         await Press("Back");
         await Soon(() => Seen("OpenWar") != null);

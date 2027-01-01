@@ -1,6 +1,6 @@
 # The great moments of tools/great.sh: a name and the options of game/GreatRow.cs.
 sea --moment=sea --ages=-90,-60,-40,-25,-12,-3,2,8,20,40
-nuclear --moment=strike:missile-silo --ages=-6,-1.5,-0.3,0.12,0.5,1.2,3,7,16,40
+nuclear --moment=strike:missile-silo --seed=4 --ages=-6,-1.5,-0.3,0.12,0.5,1.2,3,7,16,40
 tsar --moment=strike:tsar-bomb --ages=-12,-5,-1,0.12,0.5,1.2,3,7,16,40
 hammer --moment=strike:orbital-hammer --ages=-8,-3,-0.4,0.12,0.6,2,4,6,12,24
 submarine --moment=strike:strike-submarine --ages=-4,-1,-0.3,0.12,0.6,1.6,3.1,5,10,25
@@ -8,7 +8,7 @@ gun --moment=strike:thunder-gun --ages=-4,-0.5,0.12,0.5,1.8,3.6,9,17,22,35
 sunflower --moment=strike:sunflower --ages=-8,-3,-0.5,0.2,1,4,8,14,18,30
 monsoon --moment=strike:monsoon --ages=-8,-3,0.2,1,3,6,12,18,23,35
 dragon --moment=strike:dragon-rain --ages=-9,-3,-0.5,0.5,2,5,8,12,16,28
-dam --moment=strike:high-dam --map="Wadden Sea" --minute=12.5 --ages=-6,-3,-0.5,1,2.5,4,6,9,14,24
+dam --moment=strike:high-dam --minute=12.5 --ages=-6,-3,-0.5,1,2.5,4,6,9,14,24
 ash --moment=strike:ash-storm --ages=-6,-3,0.2,2,4,6,9,14,20,34
 wings --moment=strike:thousand-wings --ages=-6,-2,0.2,1,3,6,10,14,18,28
 longlight --moment=giant:longlight --ages=-3,0.5,1.5,2.5,3.5,5,6.5,8,8.9,14

@@ -50,7 +50,7 @@ public partial class SelfTest
         MatchChoice.SetEnemy("usa");
         await Press("START");
         await Frames(2);
-        Check("the loading screen names both commanders, and no more", Find<CommanderPoster>(main) is { } both && both.Count() == 2 && both.Any(p => p.IsVisibleInTree() && p.Shown.Contains("Tarbrook")) && both.Any(p => p.IsVisibleInTree() && p.Shown == Commander.Of("russia")!.Name) && !Find<Label>(main).Any(l => l.Text == Commander.Of("usa")!.Plays));
+        Check("the loading screen names both commanders, and no more", Find<CommanderPoster>(main) is { } both && both.Count() == 2 && both.Any(p => p.IsVisibleInTree() && p.Shown.Contains("Tarbrook")) && both.Any(p => p.IsVisibleInTree() && p.Shown == Commander.Of("russia")!.Name) && !Find<Label>(main).Any(l => Plain(l) == Commander.Of("usa")!.Plays));
         Rect2 screen = GetViewport().GetVisibleRect();
         Check("each portrait stands in one panel, and covers no words", Find<CommanderPoster>(main).All(poster => screen.Encloses(poster.GetGlobalRect())
             && Find<PanelContainer>(main).Where(p => p.IsVisibleInTree() && p.GetGlobalRect().Intersects(poster.GetGlobalRect())).ToArray() is [{ } panel] && panel.GetGlobalRect().Encloses(poster.GetGlobalRect())

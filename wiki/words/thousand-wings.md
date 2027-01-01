@@ -1,15 +1,5 @@
-A house like a hive. When it opens, there is no sky.
+The Drone Hive is Iran's big weapon. It sends forty-four small drones to a circle about 65 m in every direction, where they pick their own targets for eighteen seconds.
 
-## What it is
+One hit does 520 damage to a unit and 900 to a building. A base full of power plants and turrets loses a great deal if it has little anti-air.
 
-Forty-four small drones fly to a place and hunt whatever they find there. They look for the next target by themselves until they are used up.
-
-## How to use it
-
-- Send them where many units stand and little anti-air.
-- Break flak first with something else.
-- An army on the way is a better target than a base.
-
-## What beats it and what it beats
-
-Groups of units. Anti-air, lasers and jammers bring them down in numbers, so keep a [[Lightkeeper]] or a [[Flak Tower]] with the army.
+Anything that can shoot upwards thins them out, about two drones in three seconds for each unit, and even [[Riflemen]] count. Jammers don't affect them. Send bombers or artillery against the flak first, or aim at an army that's travelling without any.

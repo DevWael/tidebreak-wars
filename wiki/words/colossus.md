@@ -1,28 +1,13 @@
-A battleship that took the road.
+The Colossus is a land battleship on four tracks, with three big guns for the ground and six small ones for the sky. You can only have one at a time and it costs {colossus.cost}, which is more than four [[Bulwark|Bulwarks]].
 
-## What it is
+For a plain exchange of fire you'd be better off with the four, which have more health between them and do about twice the damage. The reason to buy a Colossus is its reach. At {colossus.range} it hits tanks and a [[Pillbox]] before they can answer, and unlike a Bulwark it can shoot at jets. It only fires at one target at a time, though.
 
-Four tracks, three great guns, six small ones, a bridge with windows, and a chimney. The engineers were asked for a ship for shallow water. They took the word shallow seriously.
+## Moving it
 
-It can shoot at tanks and at aircraft, but only at one target at a time. A player has only one, and it costs {colossus.cost}.
+At {colossus.speed} this is the slowest tank in the game. It drowns like any other, and no landing ship will take it. Keep it to high ground, or send it across in the first minute of low water and not later. Start its retreat long before everyone else's.
 
-## How to use it
+A place it can hold for a long time suits it best, such as the ramp to your base.
 
-- Never alone. Everybody will shoot at it, so give it guards.
-- Keep [[Sappers]] behind it all the time.
-- Drive it to one important place and let it stand there.
-- It is the slowest tank of the game. Begin the way home when others begin the attack.
+## Keeping it in one piece
 
-## What beats it and what it beats
-
-Nearly everything that stands in front of it. Bombers, many soldiers with missiles at once, and the sea beat it.
-
-## At low and at high water
-
-At {colossus.speed} low water is short. Use it on high ground, or only when the sea has just left.
-
-## Good together with
-
-- [[Static]], against missiles.
-- [[Thunder Drummer]] of China: a Colossus in a hurry.
-- [[Grenadiers]] and [[Conscripts]] on both sides.
+Two crews of [[Sappers]] should follow it everywhere. Their Field Workshop gives back about a third of its health in eight seconds, even in the middle of a fight. Put a [[Static]] next to it if the other side has [[Missile Team|Missile Teams]], and [[Conscripts]] around it against [[Grenadiers]]. In counted matches no unit destroyed more of them than the [[Hammerhead]], so keep a few [[Comet|Comets]] close by.

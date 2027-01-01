@@ -4,67 +4,49 @@
 <tr><th colspan="2">Groundswell</th></tr>
 <tr><td colspan="2"><img src="images/card-groundswell.webp" width="310" alt="Groundswell"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>2,400</td></tr>
-<tr><td><b>Time</b></td><td>32 s</td></tr>
-<tr><td><b>Strength</b></td><td>3,300, ship</td></tr>
+<tr><td><b>Cost</b></td><td>2,400</td></tr>
+<tr><td><b>Build time</b></td><td>32 s</td></tr>
+<tr><td><b>Health</b></td><td>3,300, ship</td></tr>
 <tr><td><b>Speed</b></td><td>5.2 m/s, on water</td></tr>
 <tr><td><b>Sight</b></td><td>90 m</td></tr>
-<tr><td><b>Weapon</b></td><td>305 mm guns<br>reaches 28 to 110 m</td></tr>
+<tr><td><b>Weapon</b></td><td>305 mm guns<br>range 28 to 110 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Dry-Dock">Dry Dock</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Tech-Works">Tech Works</a></td></tr>
 </table>
 
-**Four long guns, and a base far inland that thought it was safe.**
+Most ships can't reach a base from the water, but the four guns of a Groundswell carry 110 m. At high water they reach 137 m, far enough to shell the middle of most bases over the sea wall.
 
-## What it is
+Get it into position while the tide is coming in and it'll have the whole of high water to work with. At low water it can go on firing from a deep channel.
 
-Heavy, slow, yellow lines, a tower with a chimney and a crane at the back. The guns reach 110 m. From a deep channel that is far enough for nearly every base.
+## Finding targets
 
-Its star shell hangs over the nearest enemy building for twelve seconds and shows where to shoot.
+It sees 90 m, less than it can shoot. Star Shell hangs a light over the nearest enemy building you already know about, and the crew fires one by itself when the guns are loaded with nothing to aim at. That means somebody has to have seen the base once, so send a [Sparrow Drone](Sparrow-Drone) over before you start. After that take the turrets facing the water, then the power plants.
 
-- At high water its weapons reach 25% further
-
-## Its special ability
-
-**Star Shell** (key **F**). Lights up the nearest enemy building for 12 seconds.
-
-Lasts 12 s; ready again after 28 s; works 30 m around.
+The shells are slow and come down on a spot, so tanks and ships that keep moving get out from under them.
 
 <br clear="right">
 
-![Groundswell from near](images/near-groundswell.webp)
+![Groundswell up close](images/near-groundswell.webp)
 
-## The plan
+## Guarding it
 
-![Groundswell from the side, the front and above](images/plan-groundswell.webp)
+At 2,400 it's the most valuable thing you have afloat, and it's too slow to run. It can't find submarines, which makes them the worst threat. Small boats try to get within 28 metres, where the guns can't aim any more. Keep a [Pike](Pike) and some [Splinters](Splinter) with it, and a [Bristler](Bristler) once bombers appear.
 
-## How to use it
-
-- Lie in deep water, where the sea never leaves.
-- Star shell first, then the guns.
-- Break the turrets, then the power, then the rest.
-- Never without guards.
+On land only the [Siege Mortar](Siege-Mortar) is certain to outrange it.
 
 ![Groundswell in battle](images/battle-groundswell.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Turrets, buildings, soldiers | Submarines, small boats, bombers |
+**Star Shell** (key **F**): lights up the nearest enemy building for 12 seconds. Lasts 12 s; can be used again after 28 s; reaches 30 m around the unit.
 
-Turrets, buildings, soldiers who stand still. Submarines, small boats that come close, and bombers beat it. What is closer than 28 m is safe from it.
+**Strong against:** turrets, buildings, soldiers  
+**Weak against:** submarines, small boats, bombers
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 305 mm guns | 78 | 58 | 39 | 58 | **117** |
+| 305 mm guns | **78** | 58 | 39 | 58 | 58 |
 
-## At low and at high water
+- At high water its weapons have 25% more range
 
-In a deep channel it works at low water, too. That is the best time: no other ship can reach it.
-
-## Good together with
-
-- [Bristler](Bristler) against bombers.
-- [Splinter](Splinter) and [Pike](Pike) against boats.
-- [Conscripts](Conscripts), who walk in when the turrets are quiet.
+![Groundswell from the side, the front and above](images/plan-groundswell.webp)

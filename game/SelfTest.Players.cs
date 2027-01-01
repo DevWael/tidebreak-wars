@@ -48,7 +48,7 @@ public partial class SelfTest
         await HitIn("Country1", "Away");
         await Tap(Key.Escape);
         await Frames(3);
-        Check("nor when only a friend would be left", Teams(MatchChoice.Setup(7)) == "0P 1E 0H" && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Somebody has to play against you"), Teams(MatchChoice.Setup(7)));
+        Check("nor when only a friend would be left", Teams(MatchChoice.Setup(7)) == "0P 1E 0H" && Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l) == "Somebody has to play against you"), Teams(MatchChoice.Setup(7)));
         Check("a computer can be a friend", Teams(MatchChoice.Setup(7)) == "0P 1E 0H", Teams(MatchChoice.Setup(7)));
         await Hit("AddComputer");
         await Level(3, "Medium");
@@ -56,7 +56,7 @@ public partial class SelfTest
         await Team(1, 1);
         Check("a third one does not fit beside you, so one friend changes sides", Teams(MatchChoice.Setup(7)) == "0P 0E 1H 1M", Teams(MatchChoice.Setup(7)));
         await Team(3, 1);
-        Check("who is sent to a full side gets there, and the window says who had to go", Teams(MatchChoice.Setup(7)) == "0P 1E 1H 0M" && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.StartsWith("Computer 1 plays against you now")), Teams(MatchChoice.Setup(7)));
+        Check("who is sent to a full side gets there, and the window says who had to go", Teams(MatchChoice.Setup(7)) == "0P 1E 1H 0M" && Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l).StartsWith("Computer 1 plays against you now")), Teams(MatchChoice.Setup(7)));
         await Press("You against two");
         await HitIn("Country1", "Away");
         MatchSetup lone = MatchChoice.Setup(7);
@@ -66,7 +66,7 @@ public partial class SelfTest
         await Press("2 against 2");
         await Press("You against two");
         await Hit("AddComputer");
-        Check("a new one takes the room that is left, and the window says so", Teams(MatchChoice.Setup(7)) == "0P 1E 1H 0E" && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.StartsWith("Computer 3 plays for you now")), Teams(MatchChoice.Setup(7)));
+        Check("a new one takes the room that is left, and the window says so", Teams(MatchChoice.Setup(7)) == "0P 1E 1H 0E" && Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l).StartsWith("Computer 3 plays for you now")), Teams(MatchChoice.Setup(7)));
         await Press("You against two");
         Check("a press on a usual match sets all places", Teams(MatchChoice.Setup(7)) == "0P 1E 1H" && MatchChoice.Line == "You against all 2", Teams(MatchChoice.Setup(7)));
         await Press("One against one");
@@ -188,7 +188,7 @@ public partial class SelfTest
         Check("a level in the set-up is for all computers", MatchChoice.Setup(7).Players.All(p => p.Computer is null or BotLevel.Hard));
         main.ShowHome();
         await Frames(3);
-        Check("the first screen says how many play", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.EndsWith("7 players")) && Fits());
+        Check("the first screen says how many play", Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l).EndsWith("7 players")) && Fits());
         await Press("PLAY");
         await Frames(3);
 

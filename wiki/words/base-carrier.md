@@ -1,28 +1,15 @@
-A harbour with an engine. It stops, and there is your second base.
+This is a [[Harbour Command]] on tracks. It costs the same {base-carrier.cost}, but you aren't limited to the ground next to your base: drive it wherever you like on land, unfold it, and you can build around it ten seconds later. The new base also brings in {harbour-command.income} by itself.
 
-## What it is
+Most players will want one for a second gold field, or to put turrets beside a cluster of vents. Don't wait too long. If the good spots nearby already have enemy turrets, you've paid a lot for a slow truck.
 
-White, wide, with a glass front, a small dome and a radar. Inside is everything that a [[Harbour Command]] has, folded.
+## Getting it there
 
-Drive it to a good place and unfold it. Now you can build around it. Fold it up again and drive on, when the place was not so good.
+It moves at {base-carrier.speed}, has no weapon, and no transport can lift it. Send tanks ahead to clear the way and look at the clock before crossing low ground, since it drowns like any other vehicle. The start of low water leaves you time for a wrong turn.
 
-## How to use it
+The damage it takes on the road stays with it. A Carrier that arrives with half its health unfolds into a base with half its health.
 
-- Take it to the second vent or the second gold field, early.
-- Send tanks first, the Carrier behind.
-- Unfold on high ground, never on low ground.
-- When a base is lost, it is the best way to begin again.
+## Folding up again
 
-## What beats it and what it beats
+You can pack it up at any time unless the sea is about to arrive. Everything you've built around it stays where it is.
 
-No weapon, slow, {base-carrier.cost} in one vehicle. Everybody will come for it.
-
-## At low and at high water
-
-It drowns on low ground like a truck. Cross at the beginning of low water and not at the end.
-
-## Good together with
-
-- [[Halberd]] and [[Lightkeeper]] as guards.
-- [[Sentinel Turret]] as the first building.
-- [[Engineers]] on board of the first [[Haversack]].
+A Base Carrier also keeps you in the match when all your other buildings are gone, so sending one to a quiet corner is a decent plan when things look bad.

@@ -56,7 +56,7 @@ public sealed partial class PathFinder(Map map)
         int x = cell % map.Width - there % map.Width, y = cell / map.Width - there / map.Width;
         return x * x + y * y >= (goal == Refuge ? Elbow : Squeezed);
     }
-    private const int Elbow = 13, Squeezed = 5; // square cells: hull beside hull, and as they stand when it is that or drown
+    private const int Elbow = 10, Squeezed = 4; // square cells: hull beside hull, and as they stand when it is that or drown
 
     /// <summary>Cells opened by the last search. The world uses it as a time budget that every computer agrees on.</summary>
     public int Opened { get; private set; }
@@ -107,6 +107,7 @@ public sealed partial class PathFinder(Map map)
     {
         if (_hopeless) { path.Clear(); return false; }
         bool? found = map.Blocks != null ? GoFar(cells, path) : GoNear(cells, path);
+        if (found != null) StopMeasuring();
         if (found != null) _heapSize = 0; // it is over, and what is left in the tables means nothing: see SearchPart in src/Saves/LeftOut.cs
         return found;
     }

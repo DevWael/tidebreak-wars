@@ -1,40 +1,24 @@
-An actor who never got the great part. Today he plays one of yours.
-
-## What it is
-
-The coat has the uniforms of half the world as its lining, in the bag are a moustache and a second moustache. To the enemy he looks like one of his own soldiers.
-
-He walks to a door, needs three seconds, and takes something: money from a refinery or an extractor, the plans of the whole base from the main building. At a power plant the lights go out. At a big weapon the clock begins again. Then he runs, without his mask, and may try the next door.
-
-## What each door gives
+Your enemy sees one of his own soldiers walking through his base. It's your spy, and at the first unguarded door he'll need three seconds to rob the building. Afterwards he runs, and if he gets away he can do it again somewhere else.
 
 | Building | What you get | How long |
 | --- | --- | --- |
-| Refinery, extractor | 800 money, and the owner loses it | At once |
-| Power plant | No power for the owner | 30 s |
-| Radar | The small map of the owner stands still | 45 s |
-| Main building | You see all buildings of the owner and what they make | 60 s |
-| Barracks, factory, yard | The next unit that it makes comes to you | 90 s at most |
-| Big weapon | Its clock begins again | At once |
+| Refinery, extractor | 800 money, taken from the owner | At once |
+| Power plant | The owner has no power | 30 s |
+| Radar | The owner's small map freezes | 45 s |
+| Main building | You see all his buildings and what they're making | 60 s |
+| Barracks, factory, dock, airfield | The next unit it makes is yours | Up to 90 s |
+| Big weapon | Its countdown starts again | At once |
 
-There are no spies in missions, in survival and against the walking island.
+A robbed building is safe for two minutes. Spies can't be built in missions, in survival or against the walking island.
 
-## How to use it
+## Getting to the door
 
-- Walk in calmly, from the side where soldiers usually come.
-- Choose what helps now: a power plant before an attack, a big weapon in the last minute.
-- After the theft drive a fight somewhere else, so he can run.
+Keep him moving. If he stands around near an enemy building for eight seconds he gives himself away. A turret sees through the disguise at 14 m and a scout drone at 35, but both need a second and a half, and you'll see red dots and a warning over his head in time to turn round. Going through an enemy gate takes the mask off as well.
 
-## What beats it and what it beats
+At the door everybody can see him. While somebody is hitting him he gets nowhere, so pick a building with no soldiers next to it.
 
-Buildings only. Scout drones, turrets and walls with gates are what he fears. A commander who sees one soldier that never obeys begins to think.
+Extractors pay for him with the first theft. The power plant is the one to rob if your army is ready to attack at that moment. If a big weapon is almost loaded and you can't reach it any other way, he's worth sending even if he doesn't come back.
 
-## At low and at high water
+## Catching one
 
-He can swim, and the make-up holds.
-
-## Good together with
-
-- [[Halberd|Halberds]], ready when the light goes out.
-- [[Hacker]] for a second building.
-- [[Haversack]], which waits outside.
+A single soldier who isn't yours to command is suspicious, and every six seconds the hat shows for an instant. Send a scout drone over. A turret and a squad beside your power plants make the job much harder for him.

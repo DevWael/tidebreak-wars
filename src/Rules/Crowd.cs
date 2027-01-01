@@ -12,7 +12,7 @@ public sealed class Crowd
     /// compares it, so whoever changes the rules on purpose sees it there first, with the new number.
     /// </summary>
     public const int ProofUnits = 300;
-    public const ulong ProofSeed = 1961, Expected = 0xFD7D2D9DDABAE2AF;
+    public const ulong ProofSeed = 1961, Expected = 0x4C31CDE505EA88BA;
 
     public int OrdersGiven { get; private set; }
     private readonly int[] _timer;

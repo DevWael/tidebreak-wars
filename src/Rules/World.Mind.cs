@@ -308,7 +308,6 @@ public sealed partial class World
     private void Step(int i, int place)
     {
         _onSally[i] = false;
-        if (place != _berthAt[i]) _berth[i] = 0; // it has a reason to be elsewhere, such as deeper water
         Release(i);
         Reserve(i, place, 10 * Tide.TicksPerSecond);
         _step[i] = _goal[i] = place;
@@ -346,6 +345,7 @@ public sealed partial class World
         if (Has(i, Wit.HelpsFar) && _onSally[i] && _step[i] >= 0 && Tick >= _sally[i] && Tick - _lastHit[i] >= Recent && Calls(i).Enemy < 0) StopStep(i);
         int post = _guard[i];
         if (post < 0 || IsMoving(i) || _queued[i] || Tick < _sally[i] || Tick - _lastSeen[i] < (Stances[i] == Stance.Aggressive ? 5 : 3) * Tide.TicksPerSecond) return;
+        if (_berth[i] != 0 && Near(i, _berthAt[i], HomeWithin)) { _guard[i] = -1; _nudges[i] = 0; if (!Near(i, _berthAt[i], 2000)) Step(i, _berthAt[i]); return; } // back into the row
         if (Near(i, post, 4000)) { _guard[i] = -1; return; }
         if (CanStand(i, post, Numbers.Sqrt(Distance(i, post)) / SpeedOf(i))) Step(i, post);
         else if (Near(i, post, 12_000)) _guard[i] = -1; // somebody else stands there now

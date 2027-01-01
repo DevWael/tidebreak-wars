@@ -140,7 +140,7 @@ public partial class SelfTest
         await Frames(3);
         Check("it becomes night", view.Battle.Night is { Dark: > 0.5f });
         await Click(Named(screen, "Numbers").GetGlobalRect().GetCenter(), MouseButton.Left);
-        Check("the numbers come for who asks", Find<Label>(screen).Any(l => l.Text.Contains("m/s")));
+        Check("the numbers come for who asks", Find<Label>(screen).Any(l => Plain(l).Contains("m/s")));
         await Click(Named(screen, "Day").GetGlobalRect().GetCenter(), MouseButton.Left);
         ArmouryPiece now = view.Chosen!;
         await Tap(Key.Right);

@@ -32,7 +32,8 @@ public partial class Effects
     /// <summary>The line of hot air behind something that is much faster than all others. Call it every frame.</summary>
     public void FastTrail(Vector3 place, Vector3 way, float delta)
     {
-        Add(Kind.Flash, place, -way * 11, 0.75f, 0, 0.05f, new Color(0.7f, 0.9f, 1.5f));
+        if (delta <= 0) return;
+        Add(Kind.Flash, place, -way * 11, 0.75f, 0, delta * 1.4f, Colors.White, more: 3);
         if (_random.NextSingle() < delta * 60) Add(Kind.Smoke, place - way * Any(0, 3), Vector3.Zero, 0.55f, 0.5f, Any(1.6f, 2.4f), new Color(0.85f, 0.90f, 0.96f, 0.34f));
     }
 

@@ -60,13 +60,13 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
             Vector3 place = Ground(hit, at.Level);
             bool wet = place.Y <= at.Level + 0.01f;
             Effects.Glow(place + Vector3.Up * 3, 24, new Color(1.5f, 0.75f, 0.3f), 0.22f);
-            Shock.Send(place, 0.03f);
+            Shock.Send(place, _landed == 0 ? 0.30f : 0.05f);
             if (wet) { Plumes.Column(place, 2.8f); continue; }
-            Effects.Explode(place, 2.1f);
+            Effects.Explode(place, 2.1f + 1.1f * (_landed * 7 % 5) / 4);
             Terrain.Trails.Stain(place, 7, false, 240);
             Marks.Burn(StrikeMarks.Kind.Heat, place, 6.5f, at.Now, 20);
             Terrain.Scenery?.Fell(place, 10, true, 0.25f);
-            if (_landed % 3 == 0) Plumes.Fire(place, 2.1f, 34);
+            if (_landed % 2 == 0) Plumes.Fire(place, 2.6f, 42);
         }
         if (strike.Landed.Length > 0)
         {

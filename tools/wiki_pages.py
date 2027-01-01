@@ -2,7 +2,7 @@
 import re
 
 import wiki
-from wiki import (ABILITIES, AIMS, COUNTRIES, DAMAGE, EFFECTS, OTHERS, PAGES, POWERS, SAYS, SECTIONS, TABS, UNIONS, UNITS, UPGRADES, WEAPONS, borrow, html, number, paged, picture, portrait, seconds, speed,
+from wiki import (ABILITIES, AIMS, COUNTRIES, DAMAGE, EFFECTS, OTHERS, PAGES, POWERS, SAYS, TABS, UNIONS, UNITS, UPGRADES, WEAPONS, borrow, html, number, paged, picture, portrait, seconds, speed,
                   table, to, words)
 
 KINDS = {"bullet": "bullets", "ap": "armour-piercing", "he": "explosive", "fire": "fire", "energy": "energy"}
@@ -44,81 +44,81 @@ def small_rules(unit):
             out.append(text(value) if callable(text) else text)
     tenth = lambda v: f"{int(v) / 10:g} s"
     condition = lambda v: EFFECTS[v.split(":")[0]]["text"]
-    say("figures", lambda v: f"One squad is {v}" + (" aircraft" if unit["mover"] == "air" else " figures" if unit["tab"] != "infantry" else " soldiers"))
-    say("crushes", "Drives over enemy soldiers")
-    say("stout", "No tank can drive over them")
-    say("repairs", "Repairs buildings, vehicles and ships, and takes enemy buildings")
+    say("figures", lambda v: f"{v} to a squad" if unit["tab"] == "infantry" else f"Flies as a group of {v}" if unit["mover"] == "air" else f"A group of {v}")
+    say("crushes", "Can crush enemy soldiers")
+    say("stout", "Tanks can't crush them")
+    say("repairs", "Repairs buildings, vehicles and ships, and captures enemy buildings")
     say("flies", lambda v: f"Flies {v} m above the ground")
     if "jet" in has:
-        out.append("A jet: it needs no field and circles over a place" if "circles" in has else "A jet: it needs a free place on an airfield")
-    say("ammo", lambda v: f"Attacks {v} times, then flies home" if v != "1" else "Attacks once, then flies home")
-    say("rearm", lambda v: f"Needs {v} s to load again at home")
-    say("pads", lambda v: f"Places for {v} jets")
-    say("lasts", lambda v: f"Works for {v} s")
-    say("dives", lambda v: f"Under water it is found only from {v} m, or by sonar")
-    say("sonar", lambda v: f"Finds submarines up to {v} m away")
-    say("quiet", lambda v: f"Sonar hears it only from {v}% of the usual distance")
-    say("hacks", lambda v: f"Stops enemy buildings up to {v} m away")
-    say("robs", lambda v: f"Needs {tenth(v)} at the door of an enemy building")
-    say("comesback", "Lives on after a theft")
-    say("sinks", lambda v: f"In deep water found only from {v} m, or by sonar")
-    say("fins", lambda v: f"Swims at {int(v) / 100:g} times the speed of other soldiers")
-    say("jams", lambda v: f"Disturbs drones and missiles within {v} m")
-    say("dome", lambda v: f"A dome {v} m to each side stops shells, rockets, missiles and bombs")
-    say("store", lambda v: f"The dome holds {int(v):,} damage")
-    say("refill", lambda v: f"It fills by {v} a second: an empty dome needs {round(int(has['store']) / int(v))} s to come back")
+        out.append("Needs no airfield: it circles over the place you send it to" if "circles" in has else "Needs a free place on an airfield")
+    say("ammo", lambda v: f"Has ammunition for {v} attacks, then flies home to reload" if v != "1" else "Attacks once, then flies home to reload")
+    say("rearm", lambda v: f"Takes {v} s to reload at home")
+    say("pads", lambda v: f"Room for {v} jets")
+    say("lasts", lambda v: f"Lasts {v} s")
+    say("dives", lambda v: f"Under water, enemies only notice it within {v} m, or with sonar")
+    say("sonar", lambda v: f"Its sonar finds submarines within {v} m")
+    say("quiet", lambda v: f"Quiet: sonar picks it up at {v}% of the usual distance")
+    say("hacks", lambda v: f"Shuts down enemy buildings from up to {v} m away")
+    say("robs", lambda v: f"Has to stand at the door of an enemy building for {tenth(v)}")
+    say("comesback", "Survives the theft and can do it again")
+    say("sinks", lambda v: f"In deep water, enemies only notice it within {v} m, or with sonar")
+    say("fins", lambda v: f"Swims {int(v) / 100:g} times as fast as other soldiers")
+    say("jams", lambda v: f"Jams drones and missiles within {v} m")
+    say("dome", lambda v: f"The dome has a radius of {v} m and stops shells, rockets, missiles and bombs")
+    say("store", lambda v: f"The dome can absorb {int(v):,} damage")
+    say("refill", lambda v: f"It recovers {v} a second, so an empty dome takes {round(int(has['store']) / int(v))} s to fill")
     say("aura", lambda v: f"Within {v.split(':')[1]} m, enemies: {condition(v)[0].lower()}{condition(v)[1:]}" if v.split(":")[0] != "lit" else f"Lights up enemies within {v.split(':')[1]} m: {condition(v)[0].lower()}{condition(v)[1:]}")
-    say("returns", lambda v: f"Gives {v}% of a hit back to whoever shot from within {has['returns_m']} m")
-    say("mends", lambda v: f"Repairs itself when nobody hits it")
+    say("returns", lambda v: f"Throws {v}% of a hit back at anyone who shot from within {has['returns_m']} m")
+    say("mends", lambda v: "Repairs itself when it isn't being hit")
     say("buried", lambda v: f"Takes only {v}% of a hit while it is " + ("closed" if unit["speed_mm_s"] != "0" else "down"))
-    say("stealth", lambda v: f"Hidden: enemies see it only from {v} m, or when it shoots")
-    say("tunnel", "Soldiers who go in come out at another one of yours")
-    say("leaps", lambda v: f"Jumps {v} m where the way round is long")
+    say("stealth", lambda v: f"Hidden until it shoots or an enemy comes within {v} m")
+    say("tunnel", "Soldiers who go in can come out of any other one you own")
+    say("leaps", lambda v: f"Jumps up to {v} m when the way round is long")
     say("climbs", lambda v: f"Climbs cliffs, up to {v} m in one go")
     say("digs", lambda v: f"Digs a tunnel of up to {v} m")
     say("skates", "Walks over water")
-    say("rides", "Shoots while it drives past")
-    say("still", lambda v: f"Whoever stands still is seen only from {v} m")
-    say("ambush", lambda v: f"The first shot out of hiding does {v}% more")
+    say("rides", "Can shoot on the move")
+    say("still", lambda v: f"Standing still, it is only seen from within {v} m")
+    say("ambush", lambda v: f"The first shot out of hiding does {v}% more damage")
     say("charms", lambda v: f"Takes over one enemy crew within {v} m")
     say("calls", lambda v: f"Takes over one enemy drone within {v} m")
-    say("loyal", "Nobody can take it over")
-    say("low", "Hills and cliffs hide it like a tank")
-    say("pops", "Hides behind a cliff, comes up, shoots and goes down again")
-    say("dodges", lambda v: f"{v} of 100 shots miss it")
-    say("photo", lambda v: f"Shows the ground {v} m around its way for 12 s")
-    say("glides", lambda v: f"On the way to a target nobody hears it from further than {v} m. Scouts and radar do")
-    say("overwater", lambda v: f"Fires {int(v) - 100}% more over water")
+    say("loyal", "Can't be taken over by the enemy")
+    say("low", "Flies so low that hills and cliffs hide it")
+    say("pops", "Hides behind a cliff, pops up to shoot and drops down again")
+    say("dodges", lambda v: f"{v}% of shots miss it")
+    say("photo", lambda v: f"Reveals everything within {v} m of its path for 12 s")
+    say("glides", lambda v: f"On its way to a target it is only noticed within {v} m, except by scouts and radar")
+    say("overwater", lambda v: f"Does {int(v) - 100}% more damage over water")
     say("brood", lambda v: f"Carries {v.split(':')[1]} small {UNITS[v.split(':')[0]]['name']}s")
-    say("launches", lambda v: f"Sends them at enemies within {v} m")
+    say("launches", lambda v: f"Launches them at enemies within {v} m")
     say("lifts", "Lifts one light vehicle")
-    say("grounded", "Can land anywhere. On the ground tanks hit it too")
+    say("grounded", "Can land anywhere, but tanks can hit it on the ground")
     say("serves", lambda v: f"On the ground it repairs friends within {v} m")
-    say("uncrewed", "A robot: whatever disturbs drones works on it")
-    say("screen", lambda v: f"Friends within {v} m behind the shields take {has['screens']}% less from the front")
+    say("uncrewed", "Has no crew, so anything that jams drones works on it")
+    say("screen", lambda v: f"Friends up to {v} m behind the shields take {has['screens']}% less damage from the front")
     say("cheers", lambda v: f"Friends within {v.split(':')[1]} m: {condition(v)[0].lower()}{condition(v)[1:]}")
-    say("joins", lambda v: f"Each other one within {v} m takes {has['joint']}% off a direct shot, three at most")
-    say("paves", "Shallow water freezes around it, and others can drive there")
-    say("mirrors", lambda v: f"Gives {v}% of a beam or lightning back")
+    say("joins", lambda v: f"Each other one within {v} m takes {has['joint']}% off a direct hit (three count at most)")
+    say("paves", "Freezes the shallow water around it, and others can drive on the ice")
+    say("mirrors", lambda v: f"Reflects {v}% of beams and lightning")
     say("swims", lambda v: f"Swims at {v}% of its speed")
     say("stilts", "Walks through the sea")
-    say("single", "One at a time")
+    say("single", "You can only have one at a time")
     say("tends", lambda v: f"Repairs friends within {v} m")
     say("raises", lambda v: f"Can put up a {UNITS[v]['name']}")
     say("holds", lambda v: f"Carries {int(v):,} gold")
-    say("carries", "Carries tanks over the water")
-    say("foils", "At full speed torpedoes, harpoons and snares pass below it")
-    say("settles", lambda v: f"Where the water leaves it, it stands and takes {100 - int(v)}% less" if v != "100" else "Where the water leaves it, it stands on the ground and waits")
-    say("settled_reload", lambda v: f"There it loads in {v}% of the time")
-    say("seats", lambda v: f"{v} places for others")
-    say("plugs", lambda v: f"Gives {unit['power']} power when it lies within {v} m of your base")
+    say("carries", "Carries tanks across water")
+    say("foils", "At full speed, torpedoes, harpoons and snares pass underneath it")
+    say("settles", lambda v: f"When the water leaves, it settles on the ground and takes {100 - int(v)}% less damage" if v != "100" else "When the water leaves, it settles on the ground and waits")
+    say("settled_reload", lambda v: f"Settled, it reloads in {v}% of the usual time")
+    say("seats", lambda v: f"Carries {v} squads, or {int(v) // 2} vehicle{'s' if int(v) > 3 else ''}" if int(v) > 1 else "Carries one squad")
+    say("plugs", lambda v: f"Gives {unit['power']} power when it is within {v} m of your base")
     say("breaks", lambda v: f"Breaks into {v.split(':')[1]} smaller ships that fight on")
-    say("boats", lambda v: f"Makes up to {v.split(':')[1]} small boats, one in {has['boat_s']} s")
-    say("oneway", "Flies into its target and is gone")
-    say("shield", lambda v: f"Shoots down one missile every {v} s")
-    say("guards", lambda v: f"Stops missiles and rockets within {v} m")
+    say("boats", lambda v: f"Makes up to {v.split(':')[1]} small boats, one every {has['boat_s']} s")
+    say("oneway", "Flies into its target and explodes, so you can use it only once")
+    say("shield", lambda v: f"Shoots down a missile every {v} s")
+    say("guards", lambda v: f"Shoots down missiles and rockets within {v} m")
     if unit["weapon"] and "dives" not in has and (unit["mover"] == "ship" or unit["stands_on"] in ("water", "deep")) and unit["id"] not in POWERS:
-        out.append("At high water its weapons reach 25% further")
+        out.append("At high water its weapons have 25% more range")
     if int(unit["build_range_m"] or 0):
         out.append(f"You can build within {unit['build_range_m']} m of it")
     return [line for line in out if line]
@@ -127,13 +127,13 @@ def small_rules(unit):
 def weapon_rules(w):
     has, out = traits(w["traits"]), []
     if "jumps" in has:
-        out.append(f"jumps on to {has['jumps']} more, each within {has['over']} m")
+        out.append(f"jumps to {has['jumps']} more targets, each within {has['over']} m of the last")
     if "splits" in has:
         out.append(f"splits and hits up to {has['splits']} more beside the target")
     if "heats" in has:
         out.append(f"each shot at the same target does {has['heats']}% more, up to {int(has['hottest']) / 100:g} times")
     if "flushes" in has:
-        out.append("woods, houses and digging in do not help against it")
+        out.append("ignores the protection of woods, houses and digging in")
     if "razes" in has:
         out.append(f"only {has['razes']}% damage to buildings")
     if w["effect"]:
@@ -148,13 +148,19 @@ def reach(w):
     return (f"{w['least_m']} to " if int(w["least_m"]) else "") + f"{w['range_m']} m"
 
 
+def against_walls(damage):
+    """Percent that gets through to a building: nearly all have heavy armour, and the game multiplies both numbers (Catalogue.cs)."""
+    return int(damage["heavy"]) * int(damage["structure"]) / 100
+
+
 def per_second(w):
     """Damage a second against each kind it can hit."""
     shots = int(w["damage"]) * int(w["volley"]) / (int(w["reload_ms"]) / 1000)
     out = {k: shots * int(DAMAGE[w["damage_type"]][k]) / 100 for k in ("infantry", "light", "heavy", "hull", "air") if int(w["prefer_" + k])}
     if any(k != "air" for k in out):
         raze = traits(w["traits"]).get("razes")
-        out["structure"] = shots * int(DAMAGE[w["damage_type"]]["structure"]) / 100 * (int(raze) / 100 if raze else 1)
+        if int(w["prefer_heavy"]):
+            out["structure"] = shots * against_walls(DAMAGE[w["damage_type"]]) / 100 * (int(raze) / 100 if raze else 1)
     return out
 
 
@@ -164,7 +170,7 @@ def damage_table(guns):
     if not guns:
         return ""
     kinds = [k for k in AIMS if any(k in per_second(w) for w in guns)]
-    lines = ["| Damage a second | " + " | ".join(AIMS[k].capitalize() for k in kinds) + " |", "| --- |" + " ---: |" * len(kinds)]
+    lines = ["| Damage per second | " + " | ".join(AIMS[k].capitalize() for k in kinds) + " |", "| --- |" + " ---: |" * len(kinds)]
     for w in guns:
         does = per_second(w)
         most = max(does.values())
@@ -194,15 +200,15 @@ def unit_box(unit):
     power = int(unit["power"] or 0)
     capture = not makers and unit["army"] == "none"
     rows = [("Army", army_link(unit["army"])),
-            ("Price", None if capture or unit["mover"] == "fixed" and "lasts" in traits(unit["traits"]) or int(unit["cost"]) < 2 else number(unit["cost"])),
-            ("Time", None if capture or not int(unit["build_ms"]) else seconds(unit["build_ms"])),
-            ("Strength", f"{number(unit['health'])}" + (f", {ARMOUR[unit['armour']]}" if unit["mover"] != "fixed" else "")),
+            ("Cost", None if capture or unit["mover"] == "fixed" and "lasts" in traits(unit["traits"]) or int(unit["cost"]) < 2 else number(unit["cost"])),
+            ("Build time", None if capture or not int(unit["build_ms"]) else seconds(unit["build_ms"])),
+            ("Health", f"{number(unit['health'])}" + (f", {ARMOUR[unit['armour']]}" if unit["mover"] != "fixed" else "")),
             ("Speed", f"{speed(unit)}, {MOVES[unit['mover']]}" if int(unit["speed_mm_s"]) else None),
             ("Sight", f"{unit['sight_m']} m" if int(unit["sight_m"]) else None)]
-    rows += [("Weapon" if n == 0 else "Second weapon", f"{w['name']}<br>reaches {reach(w)}") for n, w in enumerate(guns)]
-    rows += [("Power", f"gives {power}" if power > 0 else f"needs {-power}") if power and unit["mover"] == "fixed" else ("Power", None),
-             ("Earns", f"{income:,} a minute" if income else None),
-             ("Stands", GROUNDS.get(unit["stands_on"])),
+    rows += [("Weapon" if n == 0 else "Second weapon", f"{w['name']}<br>range {reach(w)}") for n, w in enumerate(guns)]
+    rows += [("Power", f"+{power}" if power > 0 else f"needs {-power}") if power and unit["mover"] == "fixed" else ("Power", None),
+             ("Income", f"{income:,} a minute" if income else None),
+             ("Built", GROUNDS.get(unit["stands_on"])),
              ("Made in" if unit["mover"] != "fixed" else "Built by", " or ".join(makers)),
              ("Needs", ", ".join(dict.fromkeys(html(counterpart(unit, n)["name"]) for n in unit["needs"].split())))]
     return box(unit["name"], portrait(unit), rows)
@@ -222,26 +228,20 @@ def path_line(unit):
 
 
 def ability_text(unit):
-    if not unit["ability"]:
-        return ""
     a = ABILITIES[unit["ability"]]
     facts = []
     if int(a["lasts_ms"]) > 999:
         facts.append(f"lasts {seconds(a['lasts_ms'])}")
     if int(a["setup_ms"]):
-        facts.append(f"needs {seconds(a['setup_ms'])} to begin")
+        facts.append(f"takes {seconds(a['setup_ms'])} to set up")
     if int(a["rest_ms"]):
-        facts.append(f"ready again after {seconds(a['rest_ms'])}")
+        facts.append(f"can be used again after {seconds(a['rest_ms'])}")
     if int(a["radius_m"]):
-        facts.append(f"works {a['radius_m']} m around")
-    text = f"**{a['name']}** (key **F**). {a['text']}."
+        facts.append(f"reaches {a['radius_m']} m around the unit")
+    text = f"**{a['name']}** (key **F**): {a['text'][0].lower() if a['text'][1:2].islower() else a['text'][:1]}{a['text'][1:]}."
     if a["use"] == "hold":
         text += " It stays on until you press the key again."
-    return text + (f"\n\n{'; '.join(facts).capitalize()}." if facts else "")
-
-
-def names_in(text):
-    return text
+    return text + (f" {'; '.join(facts).capitalize()}." if facts else "")
 
 
 def fights(unit):
@@ -249,34 +249,41 @@ def fights(unit):
     return unit["mover"] != "fixed" or bool(unit["weapon"])
 
 
+BESIDE = 130  # words
+
+
 def unit_page(unit):
-    say, own = SAYS.get(unit["id"], {}), words(unit["id"], [s for s in SECTIONS if not (s in ("At low and at high water", "Good together with") and unit["mover"] == "fixed")])
+    """The box, then what a person wrote with its own headings and in its own order, and at the end the drawing and the numbers of the tables."""
+    say, own = SAYS.get(unit["id"], {}), dict(words(unit["id"]))
     guns = [WEAPONS[unit[w]] for w in ("weapon", "weapon2") if unit[w]]
-    out = [path_line(unit), "", unit_box(unit), "", f"**{own.get('') or say.get('job', '').split('. ')[0].rstrip('.') + '.'}**", ""]
-    out += ["## What it is", "", own.get("What it is") or say.get("job", ""), ""]
-    rules = small_rules(unit)
-    if rules:
-        out += [*(f"- {r}" for r in rules), ""]
+    first = own.pop("", "")
+    if not first:
+        wiki.problems.append(f"wiki/words/{unit['id']}.md has no beginning")
+    out = [path_line(unit), "", unit_box(unit), "", first, ""]
+    near = ['<br clear="right">', "", picture(f"near-{unit['id']}.webp", f"{unit['name']} up close"), ""]
+    battle = [picture(f"strike-{unit['id']}.webp", f"{unit['name']} at work") if unit["id"] in POWERS else picture(f"battle-{unit['id']}.webp", f"{unit['name']} in battle", fights(unit)), ""]
+    pictures, beside = [near, battle], len(first.split())
+    for heading, text in own.items():
+        # The box is as high as some 130 words: a wide picture above that would leave a hole beside it.
+        if pictures and beside >= BESIDE:
+            out += pictures.pop(0)
+        out += [f"## {heading}", "", text, ""]
+        beside += len(text.split()) + 20
+    for rest in pictures:
+        out += rest
+    out += ["## Numbers", ""]
     if unit["ability"]:
-        out += ["## Its special ability", "", ability_text(unit), ""]
-        if own.get("Its special ability"):
-            out += [own["Its special ability"], ""]
-    out += ["<br clear=\"right\">", "", picture(f"near-{unit['id']}.webp", f"{unit['name']} from near"), "", "## The plan", "", picture(f"plan-{unit['id']}.webp", f"{unit['name']} from the side, the front and above"), ""]
-    out += ["## How to use it", "", own.get("How to use it", ""), "", picture(f"strike-{unit['id']}.webp", f"{unit['name']} at work") if unit["id"] in POWERS else picture(f"battle-{unit['id']}.webp", f"{unit['name']} in battle", fights(unit)), ""]
-    out += ["## What beats it and what it beats", ""]
-    if say.get("strong") or say.get("weak"):
-        # A building without a gun is strong against nobody: then only the other half is said.
-        out += ["| Strong against | Weak against |", "| --- | --- |", f"| {say['strong']} | {say.get('weak', '—')} |", ""] if say.get("strong") else [f"**Weak against:** {say['weak']}", ""]
-    out += [own.get("What beats it and what it beats", ""), ""]
+        out += [ability_text(unit), ""]
+    if say.get("strong"):
+        out += [f"**Strong against:** {say['strong'][0].lower() + say['strong'][1:]}  "]
+    if say.get("weak"):
+        out += [f"**Weak against:** {say['weak'][0].lower() + say['weak'][1:]}"]
+    out += [""]
     does = damage_table(guns)
     if does:
         out += [does, ""]
-        extra = [f"- **{w['name']}:** " + "; ".join(weapon_rules(w)) + "." for w in guns if weapon_rules(w)]
-        out += extra + [""] if extra else []
-    if own.get("At low and at high water") or say.get("sea"):
-        out += ["## At low and at high water", "", own.get("At low and at high water") or say["sea"] + ".", ""]
-    if own.get("Good together with"):
-        out += ["## Good together with", "", own["Good together with"], ""]
+    out += [f"- {w['name']}: " + "; ".join(weapon_rules(w)) for w in guns if weapon_rules(w)]
+    out += [*(f"- {r}" for r in small_rules(unit)), "", picture(f"plan-{unit['id']}.webp", f"{unit['name']} from the side, the front and above")]
     PAGES[unit["name"]] = tidy(out)
 
 
@@ -333,7 +340,7 @@ def commanders():
 
 def country_page(country):
     name, title = country["id"], COUNTRIES[country["id"]]
-    own = words(name, ["The country", "The commander", "How to play it", "How to play against it"])
+    own = dict(words(name, ["The commander"]))
     leader = commanders()[name]
     borrow(f"flags/{name}.webp", f"flag-{name}.webp")
     borrow(f"commanders/{name}.webp", f"commander-{name}.webp")
@@ -342,11 +349,14 @@ def country_page(country):
     weapon = next(u for u in things if u["role"] == "national-weapon")
     better = next((u for u in UPGRADES.values() if u["army"] == name), None)
     rows = [("Union", html(UNIONS[country["union"]])), ("Commander", leader["name"]), ("Advantages", "<br>".join(bonuses(country)) or None), ("Big weapon", html(weapon["name"])), ("Upgrade", better and f"{better['name']}<br><sub>{better['text']}</sub>")]
-    out = [f"{to(UNIONS[country['union']])} › {title}", "", box(title, f"images/flag-{name}.webp", rows), "", f"**{own.get('', '')}**" if own.get("") else "", "", own.get("The country", ""), "", '<br clear="right">', "",
-           picture(f"army-{name}.webp", f"The army of {title}"), "", "## Only here", "", tiles(things, 4, lambda u: CALLED.get(u["role"], "Its own " + {"tank": "tank", "raider": "raider", "bomber": "bomber"}.get(u["role"], "vehicle"))), ""]
-    out += ["## The commander", "", f'<img align="left" src="images/commander-{name}.webp" width="220" alt="{leader["name"]}">', "", f"### {leader['name']}", "", own.get("The commander", ""), "", '<br clear="left">', ""]
-    out += ["## How to play it", "", own.get("How to play it", ""), "", "## How to play against it", "", own.get("How to play against it", ""), ""]
-    out += ["Everything else it shares with its union: " + to(UNIONS[country["union"]]) + ".", ""]
+    out = [f"{to(UNIONS[country['union']])} › {title}", "", box(title, f"images/flag-{name}.webp", rows), "", own.pop("", ""), "", '<br clear="right">', "",
+           picture(f"army-{name}.webp", f"The army of {title}"), "", f"## Only in {'the ' if name == 'usa' else ''}{title}", "", tiles(things, 4, lambda u: CALLED.get(u["role"], {"tank": "Tank", "raider": "Raider", "bomber": "Bomber"}.get(u["role"], "Vehicle"))), "",
+           f"Everything else comes from the {to(UNIONS[country['union']], UNIONS[country['union']] + ' list')}.", ""]
+    for heading, text in own.items():
+        if heading == "The commander":
+            out += [f"## {leader['name']}", "", f'<img align="left" src="images/commander-{name}.webp" width="220" alt="{leader["name"]}">', "", text, "", '<br clear="left">', ""]
+        else:
+            out += [f"## {heading}", "", text, ""]
     PAGES[title] = tidy(out)
 
 

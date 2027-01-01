@@ -19,3 +19,5 @@
 **Quota:** at most two sub-agents in all, one of them as the fresh judge at the end. Few and short messages.
 
 **At the end:** the newest shared branch merged in, the parts you touched pass, `tools/check.py` names only missing texts in the eleven languages, your page with two or three pictures. No pull request and no full test: send me (your parent session) the hash, what a player will notice, and what is not reached or not proven. I join, test and merge.
+
+**History:** pull requests are never squashed (the owner, Dec 31). Each commit you make stands in the public history for good: one thing per commit, a line that a stranger understands, the owner's name as author, and no line about tools or sessions.

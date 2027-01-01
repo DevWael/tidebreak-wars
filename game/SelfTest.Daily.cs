@@ -66,7 +66,7 @@ public partial class SelfTest
         await Tap(Key.Escape);
         await Frames(4);
         string special = DailyFace.TwistsOf(setup);
-        Check("the menu of the match has the special rules", special != "" && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == special) && Fits() && Inside(), special);
+        Check("the menu of the match has the special rules", special != "" && Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l) == special) && Fits() && Inside(), special);
         Shoot("daily-pause");
         await Tap(Key.Escape);
         await Frames(2);
@@ -93,7 +93,7 @@ public partial class SelfTest
         await Frames(4);
         DailyScreen Page() => Find<DailyScreen>(main).Last(s => !s.IsQueuedForDeletion());
         int row = Days.Row(Days.Of(Records.Book.Matches), today);
-        Check("the calendar opens at the day that was played, and the row has grown", Page().Chosen == today && row == 6 && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "6 days in a row"), $"{Page().Chosen} {row}");
+        Check("the calendar opens at the day that was played, and the row has grown", Page().Chosen == today && row == 6 && Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l) == "6 days in a row"), $"{Page().Chosen} {row}");
         foreach (int size in (int[])[4, 2])
         {
             Video.Set(Setting.InterfaceSize, size);
@@ -103,7 +103,7 @@ public partial class SelfTest
         }
         if (today.Day < DateTime.DaysInMonth(today.Year, today.Month)) Check("tomorrow is closed", Find<Button>(main).Single(b => b.Name == $"Day{today.Day + 1}" && b.IsVisibleInTree()).Disabled);
         while (Page() is var page && Find<Button>(page).Single(b => b.Name == "Before") is { Disabled: false }) await Hit("Before");
-        Check("the calendar goes back to the first month and no further", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == Records.MonthOf(Daily.First).Caps()));
+        Check("the calendar goes back to the first month and no further", Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l) == Records.MonthOf(Daily.First).Caps()));
         await Hit("Day2");
         Check("an older day can be chosen", Page().Chosen == new DateOnly(2026, 12, 2));
         await Press("START");

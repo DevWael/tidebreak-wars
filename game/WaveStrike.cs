@@ -13,12 +13,15 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
     private static readonly (Shader Shader, Texture2D Foam, CompressedTexture2DArray Waves) _look = (GD.Load<Shader>("res://wave.gdshader"), GD.Load<Texture2D>("res://assets/terrain/foam.webp"), GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
     /// <summary>What all waves share, made while the match loads.</summary>
     public static void Warm() => _ = _sheet.GetSurfaceCount() + (_look.Waves == null ? 1 : 0);
+    internal static ArrayMesh Sheet => _sheet;
+    internal static CompressedTexture2DArray Waves => _look.Waves;
     private readonly float[] _stops = new float[Columns];
     private readonly bool[] _broken = new bool[Columns];
     private ShaderMaterial? _water;
     private MeshInstance3D? _wave;
     private WaveDrift? _drift;
     private float _spray;
+    private bool _felt;
 
     /// <summary>Fine at the front and coarse behind it. x is along the way, z from -1 to 1 across.</summary>
     private static ArrayMesh MakeSheet()
@@ -63,6 +66,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         _water.Tell("level", at.Level);
         _water.Tell("height", high);
         _water.Tell("thin", Mathf.SmoothStep(lasts + Drains * 0.4f, lasts + Drains, since));
+        if (since > 0 && since < 1 && !over && !_felt) { _felt = true; Shock.Send(from, 0.4f, hot: false); }
         if (since > -1.5f && since < lasts) Break(from, way, side, power.Outer / 1000f, run, high, at);
         Vector3 front = from + way * run;
         if (since > 0 && !over) Soak(from, way, side, power.Outer / 1000f, run, at);

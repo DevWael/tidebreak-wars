@@ -4,66 +4,48 @@
 <tr><th colspan="2">Iron Zeppelin</th></tr>
 <tr><td colspan="2"><img src="images/card-zeppelin.webp" width="310" alt="Iron Zeppelin"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>3,000</td></tr>
-<tr><td><b>Time</b></td><td>34 s</td></tr>
-<tr><td><b>Strength</b></td><td>2,900, aircraft</td></tr>
+<tr><td><b>Cost</b></td><td>3,500</td></tr>
+<tr><td><b>Build time</b></td><td>34 s</td></tr>
+<tr><td><b>Health</b></td><td>2,900, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>6 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>100 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Bomb bay<br>reaches 18 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Bomb bay<br>range 18 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Airship-Mast">Airship Mast</a></td></tr>
 </table>
 
-**Slow, huge, and nobody can pretend not to have seen it.**
+An Iron Zeppelin over a base without anti-air will take the whole base apart, one building after another. It carries 2,900 health and drops three heavy bombs every six seconds on whatever is underneath. It costs 3,500 and flies no faster than a [Halberd](Halberd) drives, so the enemy has plenty of time to shoot at it on the way in.
 
-## What it is
+## Clearing the way
 
-Sixty years of red cloth, iron ribs, four small engines and a house below. The whole Soviet Union has sewn on it. It flies 6 m/s, about as fast as a tank drives.
-
-Under it everything breaks: it drops bombs by itself on whatever is below. When it falls, it burns what is under it, so even that is an attack.
-
-- Flies 24 m above the ground
-
-## Its special ability
-
-**Full Steam** (key **F**). Twice as fast for 6 seconds.
-
-Lasts 6 s; ready again after 40 s.
+Two [Skyguards](Skyguard-Battery) and a couple of fighters are too much for it. Knock out the turrets on one side with [Thunderheads](Thunderhead), or have a [Codebreaker](Codebreaker) switch one off as it arrives. Then come in from that side. A Skyguard reaches 95 metres and your bombs only 18 m, and Full Steam covers most of that gap in six seconds. Don't use it earlier. [Comets](Comet) alongside deal with the fighters.
 
 <br clear="right">
 
-![Iron Zeppelin from near](images/near-zeppelin.webp)
+![Iron Zeppelin up close](images/near-zeppelin.webp)
 
-## The plan
+## Over the target
 
-![Iron Zeppelin from the side, the front and above](images/plan-zeppelin.webp)
+Once it's there it looks after itself. It flies to anything worth bombing within 75 metres of where you sent it and starts with what can shoot at it.
 
-## How to use it
+When it's shot down it crashes on whatever is below and the ground burns for a few seconds. That hurts your own side as much as the enemy, so keep your soldiers out from underneath, at home too.
 
-- Break the anti-air first. Really first.
-- Come from the side with the fewest turrets.
-- The ability doubles its speed for six seconds. Keep it for the last part.
-- Repair it at the [Airship Mast](Airship-Mast) and come again.
+Tanks can't shoot back at all. In early tests on the big coasts, about a third of all losses were to Zeppelins, [Hammerheads](Hammerhead) and [Storm Gliders](Storm-Glider), mostly armies that had marched off without anything that fires upwards. Since then the computer has learnt to build more anti-air when it sees them.
+
+Send a damaged one back to the [Airship Mast](Airship-Mast) for free repairs.
 
 ![Iron Zeppelin in battle](images/battle-zeppelin.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Buildings, groups of soldiers | Anti-air, fighters |
+**Full Steam** (key **F**): twice as fast for 6 seconds. Lasts 6 s; can be used again after 40 s.
 
-Buildings and soldiers. Fighters and anti-air have a lot of time to shoot at it.
+**Strong against:** buildings, groups of soldiers  
+**Weak against:** anti-air, fighters
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Bomb bay | 160 | 120 | 80 | 120 | **240** |
+| Bomb bay | **160** | 120 | 80 | 120 | 120 |
 
-## At low and at high water
+- Flies 24 m above the ground
 
-High water keeps the tanks of the other side at home. The Zeppelin does not notice.
-
-## Good together with
-
-- [Comet](Comet) against fighters.
-- [Codebreaker](Codebreaker) and [Thunderhead](Thunderhead) against flak.
-- [Static](Static) for the first part of the way.
+![Iron Zeppelin from the side, the front and above](images/plan-zeppelin.webp)

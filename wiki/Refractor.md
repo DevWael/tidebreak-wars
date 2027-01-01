@@ -4,60 +4,43 @@
 <tr><th colspan="2">Refractor</th></tr>
 <tr><td colspan="2"><img src="images/card-refractor.webp" width="310" alt="Refractor"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>1,300</td></tr>
-<tr><td><b>Time</b></td><td>18 s</td></tr>
-<tr><td><b>Strength</b></td><td>620, light</td></tr>
+<tr><td><b>Cost</b></td><td>1,300</td></tr>
+<tr><td><b>Build time</b></td><td>18 s</td></tr>
+<tr><td><b>Health</b></td><td>620, light</td></tr>
 <tr><td><b>Speed</b></td><td>7 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>90 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Breaking beam<br>reaches 74 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Breaking beam<br>range 74 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**One beam arrives, four are hit.**
+The Refractor is for enemy armies that arrive in a tight bunch. Its beam hits one target, then splits and does half damage to up to three more within 14 m of it.
 
-## What it is
+It reaches 74 m, which beats a [Bulwark](Bulwark) by more than 20 metres and is enough to pick off a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret) without being hit back. A [Halberd](Halberd) with Lock Down on reaches three metres further, but hits one target at a time.
 
-A great glass between two rings on the back of a truck. The light goes in as one and breaks at the target: up to three enemies beside it are hit as well.
+## Where to put it
 
-It reaches 74 m, further than a [Halberd](Halberd) or a [Panther](Panther). The truck under it is an ordinary truck.
+The Refractor has to stand still to fire, and with 620 health it won't survive much attention. Park it well behind your tanks and leave a couple of units next to it, because a pair of [Mules](Mule) coming round the side will kill it in seconds. Shoot at somebody in the middle of the crowd. The beam finds more neighbours there than at the edge.
+
+A [Mirror Tank](Mirror-Tank) throws most of the beam back at you, and against a single tank you're paying 1,300 for roughly the damage of a Halberd.
+
+It can't shoot upwards at all, so a group of Refractors without anti-air is easy prey for helicopters and airships. In one test match the computer lost 23 of them that way.
 
 <br clear="right">
 
-![Refractor from near](images/near-refractor.webp)
-
-## The plan
-
-![Refractor from the side, the front and above](images/plan-refractor.webp)
-
-## How to use it
-
-- Far behind the tanks, always. It has to stand to shoot.
-- Aim at the middle of a group, not at the first one.
-- Two of them against a crowd do more than four tanks.
+![Refractor up close](images/near-refractor.webp)
 
 ![Refractor in battle](images/battle-refractor.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Groups of vehicles, groups of tanks | Fast vehicles, artillery |
+**Strong against:** groups of vehicles, groups of tanks  
+**Weak against:** fast vehicles, artillery
 
-Groups of tanks and vehicles. It is thin: fast vehicles that come around the side, and artillery, end it. A [Mirror Tank](Mirror-Tank) sends the light back.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Breaking beam | 38 | 50 | **62** | 50 | 50 |
+| Breaking beam | 38 | 50 | **62** | 50 | **62** |
 
-- **Breaking beam:** splits and hits up to 3 more beside the target.
+- Breaking beam: splits and hits up to 3 more beside the target
 
-## At low and at high water
-
-It drowns. From a high shore it reaches ships in the bay.
-
-## Good together with
-
-- [Halberd](Halberd) and [Shield Bearer](Shield-Bearer), who hold the front.
-- [Lens Tower](Lens-Tower), its relative at home.
-- [Longshot](Longshot) beside it against soldiers.
+![Refractor from the side, the front and above](images/plan-refractor.webp)

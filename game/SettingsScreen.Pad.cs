@@ -32,20 +32,26 @@ public partial class SettingsScreen
         ShowPicture("pad"); // no text
     }
 
-    private void AddPadKeys(VBoxContainer[] columns)
+    /// <summary>The controller large in the middle, and at both its sides what its buttons do: each is said once, and a press on it changes it.</summary>
+    private void AddPadKeys(VBoxContainer right)
     {
         _padKeys.Clear();
         PadKey[] all = Enum.GetValues<PadKey>();
+        HBoxContainer three = Menu.Row(right, 24);
+        three.SizeFlagsVertical = SizeFlags.ExpandFill;
+        VBoxContainer first = Menu.Column(three, 0), middle = Menu.Column(three, 0, true), last = Menu.Column(three, 0);
+        middle.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(240, Menu.Tight ? 300 : 440) });
+        foreach (VBoxContainer side in (ReadOnlySpan<VBoxContainer>)[first, last]) side.CustomMinimumSize = new Vector2(Menu.Tight ? 430 : 490, 0);
         foreach (PadKey key in all)
         {
-            if ((int)key == all.Length / 2) _rows = columns[1];
+            _rows = (int)key < all.Length / 2 ? first : last;
             HBoxContainer row = Line(Pad.NameOf(key), out PanelContainer back, () => !Pad.IsStandard(key));
-            back.MouseEntered += () => { if (!PadHand.Asks) ShowPicture("pad" + key); }; // no text
-            Button button = _padKeys[key] = Menu.Key(row, "", () => AskPad(key), KeyWide + 30, Kit.Low, size: Kit.Text, option: true);
+            back.MouseEntered += () => { if (!PadHand.Asks) ShowPicture("pad@" + key); }; // no text
+            Button button = _padKeys[key] = Menu.Key(row, "", () => AskPad(key), 104, Kit.Low, size: Kit.Text, option: true);
             button.Name = $"Pad{key}";
         }
         ShowPadKeys();
-        ShowPicture("pad"); // no text
+        ShowPicture("pad@"); // no text
     }
 
     private void AskPad(PadKey key)
@@ -53,9 +59,9 @@ public partial class SettingsScreen
         ShowPadKeys();
         Button button = _padKeys[key];
         button.Text = T("Press a button");
-        button.AddThemeFontSizeOverride("font_size", Menu.Letters(button.Text, Kit.Small, KeyWide + 12, Look.Strong));
+        button.AddThemeFontSizeOverride("font_size", Menu.Letters(button.Text, Kit.Small, button.CustomMinimumSize.X - 12, Look.Strong));
         button.SetPressedNoSignal(true);
-        PadHand.Ask(pressed => { Pad.Set(key, pressed); if (IsInstanceValid(this)) { ShowPadKeys(); ShowPicture("pad" + key); } });
+        PadHand.Ask(pressed => { Pad.Set(key, pressed); if (IsInstanceValid(this)) { ShowPadKeys(); ShowPicture("pad@" + key); } });
     }
 
     // ---- All actions ----

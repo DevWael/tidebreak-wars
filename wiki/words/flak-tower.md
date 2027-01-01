@@ -1,15 +1,7 @@
-Two quick guns on a tower of brick. The sky is closed.
+This is the Soviet anti-air turret, and it does two jobs. It shoots at aircraft up to {flak-tower.range} away, and it brings down missiles, rockets and attack drones that come within {flak-tower.guards} m.
 
-## What it is
+The second job is a reason to put one near the front, behind your Pillboxes. It can stop one missile every 1.2 seconds, which is good against a few [[Missile Team|Missile Teams]]. Most of a [[Thunderhead]]'s twelve rockets will still get through. Shells and tank shots pass it by.
 
-It shoots at everything that flies, up to {flak-tower.range}, and it also hits missiles and rockets that pass within {flak-tower.guards} m. It needs power.
+It's also the best thing to have near whatever you'd hate to lose to a [[Missile Silo]]. One tower stops the missile in about a third of cases, where a [[Skyguard Battery]] does in one of eleven.
 
-## How to use it
-
-- Beside the power plants and beside the [[Tech Works]].
-- Two together stop three bombers.
-- Near the front it protects turrets from missiles.
-
-## What beats it and what it beats
-
-All aircraft. Soldiers, tanks and artillery beat it.
+The tower needs a [[Drill Hall]] and power. Computers in test matches got nearly twice its price back in destroyed aircraft.

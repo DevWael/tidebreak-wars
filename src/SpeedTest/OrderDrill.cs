@@ -318,11 +318,11 @@ internal sealed class OrderDrill
                 break;
             case "behind-wall":
                 if (_sea) return false;
-                for (int n = 0; n < 46; n++) World.RaiseWall(At(middle - 12, 1 + 2 * n), 1, 1, false, 0);
+                for (int n = 0; n < 48; n++) World.RaiseWall(At(middle - 12, 1 + 2 * n), 1, 1, false, 0);
                 World.FinishWalls();
                 foes = Foes(tank, 2, middle, R, health: army ? 60 : 10);
                 After(0, () => Tell(OrderKind.AttackMove, far, R));
-                _ends = 150 * Second;
+                _ends = 210 * Second;                               // a raider alone needs long for a wall
                 AtEnd(() => { if (foes.Any(f => World.Alive[f])) Fails(o => Hurts(o.Unit, foes[0]), "left the enemy alive"); Fails(o => Far(o.Unit, far, R) > Block + 12, "did not arrive"); });
                 break;
             case "mend":

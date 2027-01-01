@@ -18,7 +18,7 @@ public partial class SelfTest
         await Press("Done");
         await Frames(3);
         Shoot("night-setup");
-        Check("the choice stands on the set-up screen, and it fits", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Contains("Day and night")) && Fits());
+        Check("the choice stands on the set-up screen, and it fits", Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l).Contains("Day and night")) && Fits());
         MatchChoice.LoadAgain();
         Check("the choice is kept, and the match gets it", MatchChoice.Day == DayChoice.Changing && MatchChoice.Setup(5).Hour == DayChoice.Changing);
         MatchChoice.SetDay(DayChoice.Day);

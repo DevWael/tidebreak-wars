@@ -1,28 +1,15 @@
-Two soldiers on electric bikes. They throw something and are gone.
+Wind Riders fight on the move. They throw their charges while riding past and keep going, so you use them by drawing a route.
 
-## What it is
+Press **A** and click on a spot behind the target. They'll throw at whatever they pass and come out the other side. Then send them back through from another direction. If you send them to a point in the middle of an army, they stop there and get shot.
 
-No engine noise, only wind and gravel. One bike, one rider, one arm in the air. In the bags are charges, bread, and a letter for somebody in the next village.
+## Good targets
 
-They never stop to fight. They shoot while they drive past, turn round and come back from another side.
+Charges have a small blast and do most to soldiers. Light vehicles and buildings take three quarters of that. An undefended extractor or a gold truck on the road is ideal for a group of six squads. Tanks take half.
 
-## How to use it
+You have to get within {wind-rider.range}, so go around turrets, which get to shoot first.
 
-- Give an attack order to a place behind the enemy. They throw on the way.
-- Hunt gold trucks and lonely extractors.
-- Go with four or more. One charge does little, eight destroy a target.
-- Do not send them at turrets.
+## Looking after them
 
-## What beats it and what it beats
+At {wind-rider.health} health for {wind-rider.cost} they're much tougher than other soldiers at that price. The [[Barracks]] heals them for free. A [[Stork]] does it closer to the front.
 
-Soldiers and vehicles that are slower than they are, so nearly all. Turrets hit them on the way in, tanks stand it. In a wood they are slow.
-
-## At low and at high water
-
-Very slow in the water. They belong on dry sand, and at low water that is everywhere.
-
-## Good together with
-
-- [[Steppe Raider]]: it hits what they frighten.
-- [[Stork]], which repairs them out there.
-- [[Wagon Fort]] to come home to.
+They count as soldiers, so they swim and don't drown. They're very slow at it, though, and can't throw anything until they're out. They can't go into houses either, because of the bikes.

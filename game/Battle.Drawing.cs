@@ -21,7 +21,7 @@ public partial class Battle
     public WeatherView Weather => _weather;
     private BridgeView? _bridges;
 
-    public float WaterLevel => Tides.Level(Now.Tick) / 1000f + _lift;
+    public float WaterLevel => SeaAt(Tides, Now.Tick) + _lift;
 
     private void LeaveTrails()
     {
@@ -239,6 +239,7 @@ public partial class Battle
     /// <summary>A circle of small marks. A whole ring of this size would cost more to draw than the unit.</summary>
     private void Dots(Vector3 place, float level, float radius, Color colour)
     {
+        if (!_ringDraw.Visible) return; // not in a picture without rings
         int count = (int)(radius * 0.7f);
         for (int n = 0; n < count; n++)
         {
@@ -282,7 +283,7 @@ public partial class Battle
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Land);
         float blend = (float)Math.Clamp(_sinceTick / TickLength, 0, 1), tick = Now.Tick - 1 + blend + (float)_after;
-        float level = Mathf.Lerp(Tides.Level(Math.Max(0, Now.Tick - 1)), Tides.Level(Now.Tick), blend) / 1000f + _lift;
+        float level = Mathf.Lerp(SeaAt(Tides, Math.Max(0, Now.Tick - 1)), SeaAt(Tides, Now.Tick), blend) + _lift;
         float left = Tides.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
         float warning = !Filmed && Photo == null && Tides.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
         _terrain.Show(level, tick, ShowTide && !Tides.Still ? 1 : 0, warning, _zoom);
@@ -292,6 +293,7 @@ public partial class Battle
         _terrain.Trails.Send(_focus, _zoom * 2.5f + 60);
         Fog?.Fade(delta);
         Spent.To(Spent.Part.Units);
+        (_units.Chosen, _units.Pointed) = (Selected, HoverUnit);
         _units.Begin(Camera, delta);
         DrawRest(delta);
         BeginAlive(level, delta);
@@ -368,7 +370,7 @@ public partial class Battle
             }
             else DrawHurt(i, type, place, level, delta);
             if (kind == Mover.Air && !Now.Landed[i])
-                foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)), Now.Active[i], _zoom, delta);
+                foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), (_units.On(i, Vector3.Back) - _units.On(i, Vector3.Zero)).Normalized(), Now.Active[i], _zoom, delta);
             if (kind == Mover.Air) DrawFlyer(i, type, place, heading, level, delta);
             DrawAilments(i, type, place, heading, delta);
             if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, again: true); }
@@ -463,6 +465,7 @@ public partial class Battle
         DrawStrikes(tick, level, delta);
         DrawWild(tick, level, delta);
         DrawGround(level, delta);
+        DrawHome(delta);
         Spent.To(Spent.Part.Life);
         DrawLife(tick, level);
         DrawUnder(level, tick, delta);

@@ -1,28 +1,13 @@
-A truck full of rockets. It shoots over the hill, and the hill is not the problem.
+If a turret is in your way, this is what you build. The truck fires twelve rockets at a time over {thunderhead.range}, which is further than any NATO turret.
 
-## What it is
+It can't see that far itself, though. Its own sight ends at {thunderhead.sight}, so something else has to keep the target in view. A [[Sparrow Drone]] costs {sparrow.cost} and does the job.
 
-Blue or red cabin, yellow bumper, six thick tubes. When it fires, the truck jumps a little.
+## Where to put it
 
-The rockets reach {thunderhead.range} and fall in a wide circle. It has to stop, and somebody has to see the target.
+Park it on high ground behind your tanks, since it can't fire on the move. The rockets come down in a wide circle around the place they were aimed at. A building gets the full load, while a moving tank has often left. Three trucks on one target with Rapid Salvo running should be enough for most turrets.
 
-## How to use it
+Inside 38 metres it can't fire at all, and with {thunderhead.health} health it won't survive a visit from a couple of [[Skiff Lancer|Skiff Lancers]]. Leave a [[Mule]] or two squads with it.
 
-- Keep it far behind the tanks, with two soldiers beside it.
-- Let a [[Sparrow Drone]] hang over the target.
-- Shoot at bases, at groups that stand, at soldiers in a line.
-- The ability loads twice as fast. Three trucks with it break a whole corner of a base.
+## When it doesn't work
 
-## What beats it and what it beats
-
-Soldiers and buildings. What is quick has left when the rockets arrive. A laser takes some of them out of the air, and at less than 38 m it can do nothing.
-
-## At low and at high water
-
-Place it on high ground at the shore. From there it reaches into the bay at any water.
-
-## Good together with
-
-- [[Bulwark]] and [[Conscripts]] in front.
-- [[Siege Mortar]], when the war stands still.
-- [[Codebreaker]] for the turret that shoots at the drone.
+A [[Lightkeeper]] burns some of each salvo out of the air, and a [[Shield Dome]] swallows all of it until the dome is used up. Among other artillery the [[Gun Truck]] has to come closer than you do, but the [[Siege Mortar]] and the [[Carrier Hunter]] both outrange you, and you'll have to move after every few salvos when one of them is about.
