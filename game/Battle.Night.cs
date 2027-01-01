@@ -106,6 +106,7 @@ public partial class Battle
         if (lit && night.Shows(place, reach + 14)) _lamps!.Light(night, type.Model, where, Now.Works[i], now, (int)((_zoom > 330 ? 4 : _zoom > 150 ? 7 : 12) * Math.Clamp(Now.Health[i] * 1.5f, 0.2f, 1)), _zoom < 180);
         if (night.Shows(place, reach + 14)) LightTurning(night, i, type, now, _zoom > 260 ? 2 : 6);
         if (type.Role is not (Role.Command or Role.Turret or Role.AntiAir or Role.Defence or Role.Tech or Role.Airfield)) return;
+        if (type.Model == "crystal-spire") { night.Glow(place, 26, new Color(1, 0.42f, 0.16f) * (0.55f + 0.22f * Mathf.Sin(now * 1.1f + i))); return; } // it is a lamp itself, and breathes
         // Its searchlight follows what it aims at, and looks around when there is nothing.
         int target = Now.Aim[i];
         (float high, float outward) = _buildings.LampOf(type);

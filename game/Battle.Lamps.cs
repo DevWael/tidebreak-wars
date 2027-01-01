@@ -23,14 +23,14 @@ public partial class Battle
             UnitLamps.Lamp lamp = lamps[n];
             Vector3 at = where * UnitModels.Moved(type, moves, lamp.Part, lamp.Place);
             Vector3 way = where.Basis * (lamp.Part is 1 or 2 ? new Basis(Vector3.Up, moves.R) * lamp.Way : lamp.Way);
-            if (type.Model == "refractor" && lamp.Kind != UnitLamps.Kind.Tail) { lamp = lamp with { Colour = Broken[n % Broken.Length] }; at += way with { Y = 0 } * 2.5f; }
+            if (type.Model == "refractor" && lamp.Kind != UnitLamps.Kind.Tail) { lamp = lamp with { Colour = Broken[n % Broken.Length] }; at += way with { Y = 0 } * 6.5f; }
             thrown |= Throws(night, lamp, at, way, where.Basis.Scale.X, moving, now, i * 1.7f + n * 2.4f, _zoom < 240);
         }
         return thrown;
     }
 
     /// <summary>What a prism makes of white light.</summary>
-    private static readonly Color[] Broken = [new(0.35f, 0.75f, 1), new(1, 0.30f, 0.40f), new(0.35f, 1, 0.45f), new(1, 0.80f, 0.25f), new(0.70f, 0.40f, 1)];
+    private static readonly Color[] Broken = [new(0.20f, 0.60f, 1), new(1, 0.22f, 0.30f), new(1, 0.72f, 0.15f), new(0.25f, 1, 0.35f), new(0.65f, 0.28f, 1)];
 
     private static bool Throws(NightView night, in UnitLamps.Lamp lamp, Vector3 at, Vector3 way, float scale, bool moving, float now, float own, bool beam)
     {
