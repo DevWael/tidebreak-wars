@@ -111,9 +111,9 @@ float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
 	else if (lives == 6) { // what is in its belly wanders along the coil and up to its throat, the brighter the more it holds
 		float far = length(at.xz), warm = smoothstep(0.15, 1.0, load);
 		float runs = far > 3.6 && far < 9.8 && at.y > 0.9 && at.y < 5.8 ? band(atan(at.x, at.z) / TAU - TIME * (0.07 + 0.10 * load)) : at.y > 5.5 && at.y < 8.2 && at.z > -1.5 && abs(at.x) < 1.55 ? 0.35 + 0.65 * band(0.4 - TIME * (0.07 + 0.10 * load)) : 0.0;
-		float hot = warm * runs;
-		colour.rgb = mix(colour.rgb, vec3(1.0, 0.34, 0.05), 0.75 * hot);
-		colour.a = max(colour.a, 0.42 * hot);
+		float hot = warm * runs * (0.15 + 0.85 * smoothstep(0.06, 0.25, colour.r));
+		colour.rgb = mix(colour.rgb, vec3(1.0, 0.36, 0.03), 0.75 * hot);
+		colour.a = max(colour.a, 0.27 * hot);
 	}
 	else if (lives == 11) { if (colour.b > 1.3 * colour.r) colour.a *= 0.45 + (0.5 + 1.2 * load) * band(at.y * 0.35 - TIME * (0.12 + 0.6 * load) + at.x * 0.05); }
 	else if (lives == 12) { if (colour.b > 1.15 * colour.r) colour.a *= 0.40 + (0.5 + 1.2 * load) * band(length(at.xz) * 0.14 + at.y * 0.08 + TIME * (0.10 + 0.5 * load)); }
