@@ -86,7 +86,7 @@ void fragment() {
 	EMISSION = colour.rgb * colour.a * glow * mix(0.3, 1.0, sight) * (1.0 - 0.5 * mist) + mist_colour.rgb * mist * mix(0.62, 1.0, sight) + skin * around.rgb * under_cloud * max(sight, 0.25);
 	if (weather.x > 0.0) { // what is nearly black would sink into dark ground in the rain: there the flat tops of walls mirror the grey sky, and roofs a little. Slate and pale stone stay dark and wet
 		float looks_up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, top = smoothstep(0.84, 0.97, looks_up), edge_on = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-		float black = smoothstep(0.060, 0.020, dot(skin, vec3(0.3, 0.6, 0.1)));
+		float black = smoothstep(mix(0.060, 0.120, top), mix(0.020, 0.050, top), dot(skin, vec3(0.3, 0.6, 0.1)));
 		EMISSION += (vec3(0.17, 0.20, 0.23) * (0.16 * top + 0.10 * smoothstep(0.35, 0.60, looks_up) + 0.30 * edge_on * edge_on * edge_on) + 0.6 * skin) * (0.10 * top + 0.90 * black) * weather.x * around.a * (1.0 - burnt) * (1.0 - 0.8 * night.x) * mix(0.3, 1.0, sight) * (1.0 - mist);
 	}
 	float lamp_hour = max(night.x, 0.75 * weather_falls.x); // people light their lamps in the rain too
