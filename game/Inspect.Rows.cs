@@ -97,6 +97,9 @@ public partial class Inspect
         see(front, 16, 1.9f);
         if (!flies) Hold(at() + flow * 0.4f + Vector3.Up * lift);
         await Six("curve");
+        // What is fast was there already, and nobody saw it stop. So it gets a way that is long enough.
+        flow = await Flow();
+        if (flow.Length() > 1) Go(at() + flow.Normalized() * Math.Clamp(flow.Length() * 3.5f, 20, 70));
         await Wait(1.5f);
         flow = await Flow();
         see(front, 16, 1.7f);
