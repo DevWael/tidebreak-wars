@@ -254,10 +254,10 @@ void fragment() {
 	SPECULAR = mix(0.2 * (1.0 - 0.85 * night.y), 0.4 * (1.0 - 0.6 * night.y), wet) * (1.0 - covered); // a low sun would burn white spots into dry ground
 	AO = mix(1.0, min(shade, 1.0), 0.6) * around.a;
 	EMISSION += colour * around.rgb * sun * (1.0 - covered);
-	// Only what is wet shines. Dry grass and sand burnt white where the sun stood opposite, at every hour.
+	// Only what is wet shines. Dry grass and sand burnt white where the sun stood opposite, at every hour. In the evening the line above is stronger, and then it alone counts.
 	float gloss = max(damp, weather.x);
 	ROUGHNESS = max(ROUGHNESS, mix(0.82, 0.3, gloss));
-	SPECULAR *= mix(0.35, 1.0, gloss);
+	SPECULAR = min(SPECULAR, mix(0.2, 0.4, wet) * mix(0.35, 1.0, gloss));
 	}
 	}
 }
