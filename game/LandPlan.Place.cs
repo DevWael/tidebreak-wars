@@ -75,7 +75,7 @@ public sealed partial class LandPlan
     {
         if (_bareHome || coast is 6 or 12) return;
         var set = new List<Vector2>();
-        int want = (int)(_land.MapWide * _land.MapHigh / (coast is 7 or 8 or 10 ? 16_000f : 9_000f));
+        int want = (int)(_land.MapWide * _land.MapHigh / (coast is 7 or 8 or 10 ? 20_000f : 15_000f));
         for (int n = 0; n < want * 60 && set.Count < want; n++)
         {
             Vector2 at = new(Some(12, _land.MapWide - 12), Some(12, _land.MapHigh - 12));
@@ -102,7 +102,7 @@ public sealed partial class LandPlan
         if (_bareHome || coast == 6) return;
         bool dry = coast is 7 or 8 or 10 or 12 or 2;
         var set = new List<Vector2>();
-        int want = (int)(_land.MapWide * _land.MapHigh / (dry ? 9_000f : 5_200f));
+        int want = (int)(_land.MapWide * _land.MapHigh / (dry ? 11_000f : 7_800f));
         for (int n = 0; n < want * 40 && set.Count < want; n++)
         {
             Vector2 at = new(Some(10, _land.MapWide - 10), Some(10, _land.MapHigh - 10));
@@ -118,7 +118,7 @@ public sealed partial class LandPlan
             if (out_.Length() < 1.6f || set.Any(s => (s - at).LengthSquared() < 20 * 20)) continue;
             set.Add(at);
             Vector2 along = out_.Orthogonal().Normalized();
-            int many = _luck.Next(4, 11);
+            int many = _luck.Next(3, 8);
             for (int k = 0; k < many; k++)
             {
                 Vector2 one = at + along * (k - many / 2f) * Some(1.5f, 2.3f) + new Vector2(Some(-0.9f, 0.9f), Some(-0.9f, 0.9f));
