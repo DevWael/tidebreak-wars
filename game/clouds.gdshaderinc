@@ -28,13 +28,15 @@ vec4 clouds(vec2 at) {
 }
 
 // What the wind drives over the ground: curtains of rain, ribbons of sand or snow, long along the wind and narrow across it, with clear gaps
-// between them. Like clouds(): its colour, and in the last how thick it is here. Two looks and not three.
+// between them. Like clouds(): its colour, and in the last how thick it is here. Two looks and not three, for rain only one.
 vec4 driven(vec2 at) {
 	vec2 way = mist_front.xy, run = at + weather_drift, on = vec2(dot(run, way), dot(run, vec2(-way.y, way.x)));
 	bool rain = weather_falls.y < 2.5;
-	float gust = texture(paper_map, rain ? on / vec2(230.0, 700.0) : on / vec2(900.0, 300.0)).r; // rain comes in walls across the wind, sand and snow in lanes along it
+	vec2 wide = texture(paper_map, rain ? on / vec2(230.0, 700.0) : on / vec2(900.0, 300.0)).rg;
+	float gust = wide.r; // rain comes in walls across the wind, sand and snow in lanes along it
 	on.y += 5.0 * sin(on.x * 0.011 + 3.0 * gust); // no ribbon is straight
-	vec2 thread = texture(paper_map, (rain ? on / vec2(150.0, 60.0) : on / vec2(weather_falls.y > 3.5 ? vec2(430.0, 58.0) : vec2(520.0, 74.0))) + 0.37).rg;
+	vec2 thread = wide.gr; // the curtains of rain are so thin that one look is enough
+	if (!rain) thread = texture(paper_map, on / (weather_falls.y > 3.5 ? vec2(430.0, 58.0) : vec2(520.0, 74.0)) + 0.37).rg;
 	// A lane is a low bank of dust, and its ribbons are only thicker parts of it: lines of their own would look like scratches from high up.
 	float thick = rain ? smoothstep(0.42, 0.70, 0.7 * gust + 0.3 * thread.r) : smoothstep(0.32, 0.76, gust) * (0.30 + 0.70 * smoothstep(0.15, 0.95, thread.r)) * (0.55 + 0.75 * thread.g);
 	return vec4(vec3(0.66 + 0.36 * thread.r + 0.24 * thread.g), clamp(thick, 0.0, 1.0));
