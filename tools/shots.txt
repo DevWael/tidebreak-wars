@@ -147,16 +147,16 @@ design/shots/destruction-splash.jpg | units fire sea | a:0.5+b:0.5+c:0.5/d:0.5+e
 design/shots/destruction-*.jpg | units fire land | {name} | by hand
 
 [Wild land, ground and sea]
-design/shots/wild-volcano-1-smoke.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,30,110
-design/shots/wild-volcano-2-wakes.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,30,110
-design/shots/wild-volcano-3-sea.jpg | land sea fire | 02 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,30,110
-design/shots/wild-volcano-4-new-ground.jpg | land sea fire | 03 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,30,110
+design/shots/wild-volcano-1-smoke.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,55,230
+design/shots/wild-volcano-2-wakes.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,55,230
+design/shots/wild-volcano-3-sea.jpg | land sea fire | 02 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,55,230
+design/shots/wild-volcano-4-new-ground.jpg | land sea fire | 03 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,55,230
 design/shots/wild-rockfall.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Northern Fjords" --minute=10 --ages=3,60
 design/shots/wild-rockfall-after.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Northern Fjords" --minute=10 --ages=3,60
 design/shots/wild-whirlwind.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Coral Isles" --minute=10 --blow=20 --ages=0
 design/shots/wild-sand.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Salt Coast" --minute=10 --blow=40 --ages=0
-design/shots/wild-ghost-ship.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Storm Coast" --minute=10 --blow=86 --ages=-20,12
-design/shots/wild-ghost-ship-ashore.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Storm Coast" --minute=10 --blow=86 --ages=-20,12
+design/shots/wild-ghost-ship.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Storm Coast" --minute=10 --blow=86 --ages=12,48
+design/shots/wild-ghost-ship-ashore.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Storm Coast" --minute=10 --blow=86 --ages=12,48
 design/shots/wild-forest-fire.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Amber Estuary" --minute=10 --ages=25
 design/shots/wild-great-delta.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Great Delta" --minute=10 --blow=20 --ages=0
 design/shots/wild-new-coast.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=New Coast 1.7" --minute=10 --ages=6
