@@ -156,13 +156,14 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	float high = (roll - 0.5) * 4.0; // about -1 to 1
 
 	// The colours: dry on the rises, moist in the hollows, with an edge of tufts.
-	float drift = high + 0.9 * (small - 0.5) + 0.8 * (fine - 0.5);
+	// Outside of the bases the large patches are weaker than the grain: armies stand there, and the eye has to find them and no brown spots.
+	float broad = much * mix(0.55, 1.0, smoothstep(0.84, 1.0, is_home)), drift = high + 0.9 * (small - 0.5) + 0.8 * (fine - 0.5);
 	vec3 own = mix(MEAN[coast], HIGH[coast], smoothstep(0.10, 0.55, drift));
 	own = mix(own, DEEP[coast], smoothstep(-0.12, -0.60, drift));
 	float light = dot(colour, vec3(0.30, 0.59, 0.11)), is = dot(own, vec3(0.30, 0.59, 0.11));
 	float grain = clamp(light / max(dot(MEAN[coast], vec3(0.30, 0.59, 0.11)), 0.02), 0.75, 1.3); // what the map says, light or dark, stays a little
-	colour = mix(colour, own * mix(1.0, grain, 0.45 * (1.0 - gone_way)) * (0.90 + 0.40 * (grit - 0.5) + 0.30 * (fine - 0.5)), mix(TINT[coast], coast == 12 ? 1.0 : 0.90, gone_way) * much);
-	colour = mix(colour, SPREAD[coast].rgb * (0.80 + 0.8 * (grit - 0.25)), SPREAD[coast].a * much * smoothstep(0.50, 0.60, paper_at(mat2(0.28, 0.96, -0.96, 0.28) * ground + 80.0, 127.0, 1.0) + 0.45 * (small - 0.5) + 0.35 * (fine - 0.5)));
+	colour = mix(colour, own * mix(1.0, grain, 0.45 * (1.0 - gone_way)) * (0.90 + 0.40 * (grit - 0.5) + 0.30 * (fine - 0.5)), mix(TINT[coast], coast == 12 ? 1.0 : 0.90, gone_way) * broad);
+	colour = mix(colour, SPREAD[coast].rgb * (0.80 + 0.8 * (grit - 0.25)), SPREAD[coast].a * broad * smoothstep(0.50, 0.60, paper_at(mat2(0.28, 0.96, -0.96, 0.28) * ground + 80.0, 127.0, 1.0) + 0.45 * (small - 0.5) + 0.35 * (fine - 0.5)));
 
 	Near n = Near(0.0, vec2(0.0), colour, 0.0, 1.0);
 	float patch_ = smoothstep(-0.35, 0.45, high + 1.1 * (small - 0.5)), group = smoothstep(0.40, 0.62, paper_at(mat2(0.6, 0.8, -0.8, 0.6) * ground, 61.0, size) + 0.3 * (fine - 0.5));
@@ -184,7 +185,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		vec3 both = (large + 0.7 * less) * plates;
 		n.dark *= 1.0 - 0.62 * clamp(both.x, 0.0, 1.0);
 		rise += both.yz * 0.7;
-		if (coast == 8) colour = mix(colour, vec3(0.62, 0.60, 0.56), 0.55 * plates * smoothstep(0.35, 0.62, small)); // salt lies on it
+		if (coast == 8) colour = mix(colour, vec3(0.62, 0.60, 0.56), 0.55 * plates * (broad / max(much, 0.01)) * smoothstep(0.35, 0.62, small)); // salt lies on it
 	}
 	if (coast == 2) {
 		// Tongues of black lava that came down here long ago: a hard skin in ropes and folds, over the soil, with fire in its deepest cracks.
