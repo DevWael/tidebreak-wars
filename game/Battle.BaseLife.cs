@@ -10,6 +10,7 @@ public partial class Battle
     internal int WorksForShow { get; set; } = -1;
     /// <summary>For tests: how many puffs and sparks the buildings gave until now.</summary>
     internal int Breaths { get; private set; }
+    private BuildingLife.Vent[]?[]? _breathing; // by type: what each building breathes
     private const float BreathSeen = 300; // m: from farther away nobody sees it, so it is not worked out
 
     /// <summary>
@@ -46,11 +47,13 @@ public partial class Battle
     /// <summary>Steam, foam and sparks of one building in view.</summary>
     private void BreatheBase(int i, UnitType type, bool busy, float delta)
     {
-        if (_zoom > BreathSeen || Now.Asleep[i] || Now.Unpowered[i]) return;
+        if (_zoom > BreathSeen || Now.Asleep[i] || Now.Unpowered[i] || !BuildingLife.Rich) return;
+        BuildingLife.Vent[] vents = (_breathing ??= new BuildingLife.Vent[]?[Match.World.Types.All.Count])[type.Index] ??= BuildingLife.VentsOf(type.Model);
+        if (vents.Length == 0 && _out.Count == 0) return;
         float load = type.Role is Role.Silo or Role.NationalWeapon ? _buildings.LoadOf(i) : busy ? 1 : 0;
         (float clock, float before) = _buildings.ClockOf(i);
         Transform3D where = _buildings.LastOf(i).Where;
-        foreach (BuildingLife.Vent vent in BuildingLife.VentsOf(type.Model))
+        foreach (BuildingLife.Vent vent in vents)
         {
             float much = Mathf.Lerp(vent.Calm, vent.Busy, load);
             if (vent.Stroke > 0) { float at = vent.Stroke * Mathf.Tau; if (!(before < at && clock >= at)) continue; }
@@ -63,7 +66,7 @@ public partial class Battle
             else if (Random.Shared.NextSingle() < delta * 16) _effects.Breathes(BuildingLife.Breath.Steam, where * (BuildingLife.GateOf(type) + new Vector3((Random.Shared.NextSingle() - 0.5f) * 4.5f, 0.5f, -0.6f)), where.Basis * new Vector3(0, 0.5f, 2.2f), 1.0f, 0.4f);
         }
         // The dragon breathes out through its nose, when its mouth closes.
-        if (type.Model == "dragon-battery" && BuildingLife.Rich && Mathf.Sin(clock * 2) < 0.2f)
+        if (type.Model == "dragon-battery" && Mathf.Sin(clock * 2) < 0.2f)
             for (int side = -1; side <= 1; side += 2)
                 if (Random.Shared.NextSingle() < delta * (2.5f + 7 * load)) { (Vector3 at, Vector3 way) = BuildingLife.NoseOf(clock, load, side); _effects.Breathes(load > 0.6f && Random.Shared.NextSingle() < load - 0.5f ? BuildingLife.Breath.Ember : BuildingLife.Breath.Steam, where * at, where.Basis * way, load > 0.6f ? 0.45f : 0.4f, 0.1f); }
     }

@@ -52,7 +52,7 @@ public partial class BuildingModels
         }
         else
         {
-            BuildingLife.Pace own = BuildingLife.PaceOf(model.File);
+            BuildingLife.Pace own = model.Own;
             if (it.Turns == 0) (it.Turns, it.Pace) = (0.01f + slot * 0.7f % Mathf.Tau, asleep ? 0 : Mathf.Lerp(own.Calm, own.Busy, it.Load));
             it.Before = it.Turns;
             // A great wheel needs seconds until it turns, and seconds until it stands.

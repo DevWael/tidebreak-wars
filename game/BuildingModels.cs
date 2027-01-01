@@ -23,6 +23,8 @@ public partial class BuildingModels : Node3D
         public bool Surge; // a great weapon: its light is low while it charges, bright when it is ready, and beats while it strikes
         public (float Y, float Z, float Angle, int Part) Sags; // how it hangs without power: the axle, how far in radians, and what: 2 the barrel, 1 the whole head
         public string? Beside; // another model that always stands around this one
+        private BuildingLife.Pace? _own;
+        public BuildingLife.Pace Own => _own ??= BuildingLife.PaceOf(File); // what moves on it by itself
     }
 
     // The joints of the models, in m. They come from the scripts in tools/models or the files of the asset pack.
@@ -88,7 +90,7 @@ public partial class BuildingModels : Node3D
         {
             if (_sunWay.DistanceSquaredTo(value) < 1e-6f) return;
             _sunWay = value;
-            foreach (ShaderMaterial? paint in _paints) paint?.SetShaderParameter("sun_way", value);
+            for (int m = 0; m < Models.Length; m++) if (Models[m].Own.Lives == 5) _paints[m]?.SetShaderParameter("sun_way", value);
         }
     }
     private readonly Edges _edges = new();
@@ -125,7 +127,7 @@ public partial class BuildingModels : Node3D
         paint.SetShaderParameter("colour_map", Standins.Paint($"res://assets/buildings/{model.File}_colour.webp"));
         paint.SetShaderParameter("detail_map", Standins.Paint($"res://assets/buildings/{model.File}_detail.webp"));
         paint.SetShaderParameter("moves", model.Moves);
-        paint.SetShaderParameter("lives", BuildingLife.PaceOf(model.File).Lives);
+        paint.SetShaderParameter("lives", model.Own.Lives);
         paint.SetShaderParameter("sun_way", _sunWay);
         paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" || RedPaint.Contains(model.File) ? 1 : 0);
         paint.SetShaderParameter("fine", UnitModels.Fine(model.File) ? 1f : 0f);
@@ -207,8 +209,8 @@ public partial class BuildingModels : Node3D
         if (BuildingLife.Shows && part == 0 && !asleep)
         {
             // The lid of a silo that is nearly loaded stands open a little, and the needle of the uplink rises with its load.
-            if (model.File == "missile-silo") part = 0.45f * Mathf.SmoothStep(0.80f, 1, load) * (1 + 0.15f * Mathf.Sin((float)_clock * 0.8f));
-            else if (model.File == "orbital-uplink") part = 1.5f * load + 0.12f * Mathf.Sin(_bulk[slot].Turns);
+            if (model.Own.Lives == 18) part = 0.45f * Mathf.SmoothStep(0.80f, 1, load) * (1 + 0.15f * Mathf.Sin((float)_clock * 0.8f));
+            else if (model.Own.Lives == 12) part = 1.5f * load + 0.12f * Mathf.Sin(_bulk[slot].Turns);
         }
         // It is put together where it stands. A base that unfolds from its vehicle does the same, as long as the rules say.
         float risen = unfolded < 1 ? unfolded : Math.Clamp(age / SpanOf(type), 0, 1);

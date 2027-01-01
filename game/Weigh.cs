@@ -66,7 +66,20 @@ public partial class Weigh(Main main, string parts) : Node
         GD.Print("WEIGHING"); // a profiler can begin
         await Frames(drawn ? 20 : 60);
         int pictures = drawn ? Option("warm", "60").ToInt() : 1200; // no text
-        for (int n = 0; n < pictures; n++) { _battle.LookFrom(at, zoom, 0); double from = _began; await Frames(1); scripts.Add(drawn ? _scripts : (_began - from) / 1000); }
+        var parts_ = new List<double>[Spent.Names.Length];
+        for (int k = 0; k < parts_.Length; k++) parts_[k] = [];
+        double[] took = new double[Spent.Names.Length];
+        bool counts = !drawn && OS.GetCmdlineUserArgs().Contains("--parts"); // no text
+        if (counts) Spent.Switch(true);
+        for (int n = 0; n < pictures; n++)
+        {
+            _battle.LookFrom(at, zoom, 0);
+            double from = _began;
+            await Frames(1);
+            scripts.Add(drawn ? _scripts : (_began - from) / 1000);
+            if (counts) { Spent.Rest(); Spent.Take(took); for (int k = 0; k < took.Length; k++) parts_[k].Add(took[k]); }
+        }
+        if (counts) GD.Print("  PARTS " + string.Join(", ", Spent.Names.Select((name_, k) => $"{name_} {parts_[k].Order().ElementAt(parts_[k].Count / 2):F3}")) + " ms in the middle");
         double[] order = [.. scripts.Order()];
         string name = $"{_map}, {part}"; // no text
         GD.Print($"WEIGH {name}: {Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Kind[i] != Mover.Fixed)} units, {Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Kind[i] == Mover.Fixed)} buildings");

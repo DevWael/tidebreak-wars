@@ -28,7 +28,7 @@ public static class BuildingLife
     {
         ["concord-extractor"] = new(1), ["ironward-extractor"] = new(2), ["ironward-bastion"] = new(3, 0.20f, 0.30f), ["ironward-mast"] = new(4, 0.32f, 0.5f),
         ["concord-halo"] = new(5, 0.16f, 0.5f), ["dragon-battery"] = new(6, 0.55f, 1.05f), ["high-dam"] = new(7, 0.18f, 0.7f), ["ash-mast"] = new(8, 0.35f, 1.9f), ["bomber-base"] = new(9, 1.1f, 2.4f),
-        ["thunder-gun"] = new(11, 0.5f, 1.4f), ["orbital-uplink"] = new(12, 0.35f, 1.3f), ["crystal-spire"] = new(13), ["casting-pit"] = new(14), ["deep-cradle"] = new(15), ["oil-rig"] = new(16, 0.55f, 0.8f), ["concord-airfield"] = new(17, 0.13f, 0.2f),
+        ["thunder-gun"] = new(11, 0.5f, 1.4f), ["orbital-uplink"] = new(12, 0.35f, 1.3f), ["crystal-spire"] = new(13), ["casting-pit"] = new(14), ["deep-cradle"] = new(15), ["missile-silo"] = new(18), ["oil-rig"] = new(16, 0.55f, 0.8f), ["concord-airfield"] = new(17, 0.13f, 0.2f),
     };
 
     public static Pace PaceOf(string model) => Shows && Paces.TryGetValue(model, out Pace pace) ? pace : Usual;
@@ -71,7 +71,7 @@ public static class BuildingLife
         ["deep-cradle"] = [new(Breath.Foam, new(0, 0.7f, 0), Up * 0.8f, 0.45f, 1.2f, 5, Wide: 7), new(Breath.Steam, new(-13.2f, 2.6f, 7), Up * 1.4f, 0.5f, 0.3f, 1)],
     };
 
-    public static Vent[] VentsOf(string model) => Rich && Vents.TryGetValue(model, out Vent[]? all) ? all : [];
+    public static Vent[] VentsOf(string model) => Vents.TryGetValue(model, out Vent[]? all) ? all : [];
 
     /// <summary>The middle of its gate at the front, on the model, in m.</summary>
     public static Vector3 GateOf(UnitType type) => new(type.Model switch { "concord-hangar" => -2.2f, "ironward-foundry" => 3, "concord-barracks" => 2.4f, _ => 0 }, 0, type.Deep * Map.CellSize / 2000f);
