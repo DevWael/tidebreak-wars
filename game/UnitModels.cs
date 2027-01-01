@@ -414,6 +414,7 @@ public partial class UnitModels : Node3D
             var pose = new Color(_turret[unit], kick, model.Strides ? GaitOf(unit) : _spin[unit], burnt);
             if (burnt < 1 && SignAt(m, stands.Origin) is > 0.01f and var there) Mark(m, there, stands.Origin, heading, colour, unit * 0.618f % 1, 1);
             if (rides) (colour, pose) = Told(unit, colour, pose);
+            if (_tells && Lacks(unit, type) is > 0 and int gone) colour.B += 2 * 8192 * gone;
             Put(m, new Transform3D(stands.Basis * Basis.FromScale(Vector3.One * model.Scale), stands.Origin), colour, pose);
             return;
         }
@@ -496,6 +497,7 @@ public partial class UnitModels : Node3D
         Vector3 ring = pose * (model.Ring * model.Scale), end = model.Muzzle;
         if (other && !model.OneSide) end.X = -end.X;
         _fired[unit] = _clock;
+        _launched[unit] = (byte)(_racks.TryGetValue(model.File, out int lie) ? other && lie > 1 ? 2 : 1 : 0);
         _shotWay[unit] = Mathf.Atan2(target.X - ring.X, target.Z - ring.Z);
         if (model.Style != "") return FireOfSquad(unit, model, type, place, heading, _shotWay[unit]);
         Recoils(unit, type, target);

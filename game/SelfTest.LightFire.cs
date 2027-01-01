@@ -56,6 +56,17 @@ public partial class SelfTest
         Check("what it has fired is gone from under its wing", battle.MissilesGone(jet) == world.TypeOf(jet).Ammo - 2, $"{battle.MissilesGone(jet)}");
         Check("a jet carries as many missiles as it has shots", world.Types.All.Count(t => UnitModels.StoresOf(t) > 0) >= 6 && wrong.Count == 0, string.Join("; ", wrong));
 
+        // A rocket that lies open is gone after its shot, and back before the next one.
+        int raider = world.Add(world.Types.Find("steppe-raider"), 0, home);
+        battle.ReadForShow();
+        await Frames(3);
+        int full = battle.RocketsGone(raider);
+        battle.ShootForTest(raider);
+        await Frames(2);
+        int fired = battle.RocketsGone(raider);
+        await Frames(80);
+        Check("a rocket that lies open is gone after its shot, and back before the next one", full == 0 && fired > 0 && battle.RocketsGone(raider) == 0, $"{full} {fired} {battle.RocketsGone(raider)}");
+
         string[] lit = ["lightkeeper", "sun-chariot", "mule", "lamplighter", "engineers", "sappers", "stoker", "hush", "refractor", "coil-crawler"];
         string[] dark = [.. lit.Where(u => UnitLamps.Of(world.Types[world.Types.Find(u)].Model).Length == 0)];
         Check("the lamps of the models are found", dark.Length == 0 && UnitLamps.TurningOn("lens-tower").Length > 0, string.Join(" ", dark));
