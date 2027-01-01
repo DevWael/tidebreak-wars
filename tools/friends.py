@@ -10,7 +10,9 @@ that a player does not have: whoever wants to think presses pause in the match. 
   tools/friends.py cut | mend                the cable between the two
   tools/friends.py slow a|b PERCENT          so much of one processor (0: as much as there is)
   tools/friends.py prints                    the fingerprints in the newest replay of both, compared
-Steps are those of tools/hand.py (click, right, double, move, drag, key, type, wait ...), and for both at once: cut, mend, pause:SECONDS.
+Steps are those of tools/hand.py (click, right, double, move, drag, key, type, wait ...), and for both at once: cut, mend,
+run:SECONDS
+(both windows are tiny, the first presses pause, and after so long again: without a graphics card nothing else keeps the speed of the match).
 Needs root, and . /opt/tidebreak/env.sh first. GAME=/path/to/TidebreakWars.x86_64 takes another build.
 """
 import glob, os, shutil, signal, subprocess, sys, time
@@ -23,6 +25,10 @@ from hand import Hand, HERE, ROOT, SIZE
 GAME = os.environ.get("GAME", HERE + "/build/friends/TidebreakWars.x86_64")
 GROUP = "/sys/fs/cgroup/cpu/friends-"
 USER = "/home/data/godot/app_userdata/Tidebreak Wars Tide Test"
+
+
+FRAMELESS = """<?xml version="1.0"?><openbox_config xmlns="http://openbox.org/3.4/rc"><applications>
+<application class="*"><decor>no</decor><position force="yes"><x>0</x><y>0</y></position></application></applications></openbox_config>"""
 
 
 def run(*words, check=True):
@@ -52,6 +58,15 @@ def cable(there):
 
 
 class Friend(Hand):
+    def away(self, goes):
+        """A tiny window costs next to nothing to draw, so the match keeps its speed without a graphics card."""
+        window = self.window()
+        self.x("windowsize", window, *((256, 144) if goes else SIZE.split("x")))
+        self.x("windowmove", window, 0, 0)
+
+    def tell(self, key):
+        self.x("key", "--delay", "90", key)
+
     def env(self):
         env = super().env()
         env.pop("TIDE_JUMPS")
@@ -59,12 +74,16 @@ class Friend(Hand):
 
     def start(self, words=()):
         self.stop()
-        number = {"a": 81, "b": 82}[self.name]
+        number = next(n for n in range({"a": 300, "b": 400}[self.name], 500) if not os.path.exists(f"/tmp/.X11-unix/X{n}"))
         self.s = {"display": f":{number}", "played": 0, "shots": self.s.get("shots", 0), "slow": self.s.get("slow", 0)}
         user = self.dir + USER
         os.makedirs(user, exist_ok=True)
         if not os.path.exists(user + "/graphics.cfg"):
-            open(user + "/graphics.cfg", "w").write(hand.PLAIN)
+            open(user + "/graphics.cfg", "w").write(hand.PLAIN + "Mode=2\nWindowSize=0\n") # only a plain window can be made tiny: see away
+        os.makedirs(self.dir + "/home/config/openbox", exist_ok=True)
+        open(self.dir + "/home/config/openbox/rc.xml", "w").write(FRAMELESS)
+        # As tools/hand.py does: a slow picture may still move the match on by its whole length.
+        open(os.path.dirname(GAME) + "/override.cfg", "w").write("[physics]\n\ncommon/max_physics_steps_per_frame=240\n")
         quiet = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         self.s["screen"] = subprocess.Popen(["Xvfb", f":{number}", "-screen", "0", SIZE + "x24", "-nolisten", "tcp"], **quiet).pid
         time.sleep(1)
@@ -111,6 +130,16 @@ def step(word):
         cable(who == "mend")
     elif who == "wait":
         time.sleep(float(rest))
+    elif who == "run":
+        # It goes and stands still while nothing is drawn: a computer that draws slowly slows the match down for both.
+        seconds, _, speed = rest.partition(",")
+        both(lambda h: h.away(True))
+        time.sleep(1)
+        HANDS["a"].tell("p")
+        time.sleep(float(seconds))
+        HANDS["a"].tell("p")
+        time.sleep(.7)
+        both(lambda h: h.away(False))
     elif who == "look":
         look(rest or None)
     else:
