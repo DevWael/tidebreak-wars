@@ -16,7 +16,7 @@ import numpy as np
 
 import rest
 from rig import *  # noqa: F401,F403
-from rig import ARM_L, ARM_R, BONES, HAND_L, CAPE, CHEST, FRONT, HEAD, HIPS, ITEM, PACK, TAIL, UP, WEAPON, WHEEL, WHEEL2, Bones, Pose, between, facing, pitch, roll, turn, unit, yaw
+from rig import ARM_L, ARM_R, BONES, CAPE, CHEST, FRONT, HEAD, HIPS, ITEM, PACK, TAIL, UP, WEAPON, WHEEL, WHEEL2, Bones, Pose, between, facing, pitch, roll, turn, unit, yaw
 
 RATE = 16    # rows for a second of a quick movement
 TAU = 2 * np.pi
@@ -242,7 +242,7 @@ def goes(s, u, t, kind):
         a = s.aim_body(p)
         p.body([m["sway"] * 0.6, m["bob"] - 0.055, 0], yaw(-0.22) @ m["hips"], a["chest"] @ pitch(0.05), a["head"], a.get("shrug", (0, 0)))
     else:
-        p.body([m["sway"], m["bob"] * (1 + 4 * sinks(s)) - sinks(s, 1.25), 0.0], m["hips"], yaw(0.17 * twist) @ pitch(m["lean"] + getattr(s, "heavy", 0.0) + 0.03 * m["beat"]) @ roll(-0.02 * twist), head, (0.008 * m["beat"],) * 2)
+        p.body([m["sway"], m["bob"] * (1 + 4 * sinks(s)) - sinks(s, 1.25), 0.0], m["hips"], yaw(0.17 * twist) @ pitch(m["lean"] + 0.03 * m["beat"]) @ roll(-0.02 * twist), head, (0.008 * m["beat"],) * 2)
     for side, foot, tilt in m["feet"]:
         p.leg(side, foot, tilt, out=0.06)
     if kind == "press":
@@ -688,23 +688,7 @@ class Pad(Style):
             self.board(p)
             self.types(p, u, 4)
             return tails(p, -0.1)
-
-        def works_on(u, t, looks):
-            """He waits for nobody: he types, listens with one hand at his ear, and what he has on his back turns and searches."""
-            p = Pose(self.bones)
-            up = key(u, (0, 0), (0.55, 0), (0.64, 1), (0.88, 1), (0.97, 0), (1, 0)) if looks else 0.0
-            sway = wave(u)
-            p.body([0.03 * sway, -0.03, 0], yaw(-0.06) @ roll(-0.05 * sway), yaw(-0.05 + 0.10 * sway) @ pitch(0.10 - 0.06 * up), yaw(0.10 * sway + 0.55 * up) @ pitch(0.36 - 0.34 * up))
-            stands(p, self, ahead=0.06)
-            self.board(p)
-            p.r[WEAPON] = p.r[CHEST] @ yaw(0.55 * wave(u)) @ p.r[CHEST].T @ p.r[WEAPON]
-            self.types(p, u, 4)
-            if up > 0:
-                keep, turned = p.p[HAND_L] + p.r[HAND_L] @ (self.bones.hand - self.bones.wrist), p.r[HAND_L] @ self.bones.down
-                h = p.r[HEAD]
-                p.arm(1, keep * (1 - up) + (p.p[HEAD] + h @ [0.135, 0.13, 0.02]) * up, turned * (1 - up) + (h @ [-0.25, 0.9, -0.1]) * up, h @ [-1, -0.1, 0.2], (0.95, -0.4, 0.1))
-            return tails(p, 0.03 * wave(u, 2), -0.03 * sway)
-        return dict(special=(3.0, 14, True, hack), idle=(5.0, 12, True, lambda u, t: works_on(u, t, False)), look=(6.0, 12, True, lambda u, t: works_on(u, t, True)))
+        return dict(special=(3.0, 14, True, hack))
 
     def cheer(self, p, hop):
         p.hold(ITEM, self.place(p, [0, 1.085, 0.325]), p.r[CHEST])
@@ -1249,7 +1233,6 @@ class Drums(Style):
     kneels, bursts = False, 1
     muzzle = (0, 0.06, 0.30)
     lets_go = (ITEM,)
-    heavy = 0.20
 
     def hit(self, p, u, beats=2, wild=1.0, sway=0.0):
         c = p.r[CHEST]
