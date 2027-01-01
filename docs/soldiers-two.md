@@ -23,6 +23,7 @@ Jobs 1 and 2 of [the second inspection](long-run/second.md). Everything here is 
 ## Dust and prints
 
 - **On grass there were no prints at all** and its dust had the dark green of the grass, so nobody could see it. Now boots press prints into grass for 9 s, and the dust is that of the earth between the blades.
+- **A road under snow** takes prints like snow.
 - **A boot that pushes throws dust and clods back,** the last step shoves them ahead, and a plain step leaves a small puff.
 - All of it only near the camera, as before.
 
@@ -62,7 +63,24 @@ Two judges who knew nothing of the game or of each other. Each got 28 sheets, ol
 - **From above** the second judge preferred the new picture in 15 of 25 pairs, the old one in 2, and saw no difference in 8. Of those, three kinds have no sign of their own and had not changed.
 - **Still weak in their eyes:** the Shield Bearer (the shield hides the man), two men of a squad who stand behind each other in the picture, a turn that is milder than start and stop, prints too faint on dark ground, the lights of the Illusionist ("cheap"), the Fledgling (4 and 6).
 
-**After the second judge, seen by no judge:** the waves of the Codebreaker are gone; the star of a Conscript comes down with him when he sits or kneels (it floated above one who sat); the lean at the start is a little less steep; prints are darker.
+**After the second judge, seen by no judge:** the waves of the Codebreaker are gone; the star of a Conscript comes down with him when he sits or kneels (it floated above one who sat); the lean at the start is a little less steep; prints are darker, also on a road under snow; coats do not puff up so much when they run.
 
 ![Before and now: Grenadiers, Shield Bearer, Understudy](long-run/soldiers-two-heavy.jpg)
 
+## What it costs
+
+- **Processor:** the heavy battle without a picture (342 squads, `--speedtest --heavy --headless`), old and new in turns, eight times each: 2.4 % more per pair (error 1.2), the middle goes from 7.11 to 7.38 ms (+3.7 %). Allowed are 5 %. The new state has the newest shared branch in it, the old one not. The first version cost 4.8 %: each man had asked for his sign by name in each picture.
+- **Graphics card, counted:** the battle of 300 before the last repairs: looks and drawings the same, triangles +0.1 %, on High and on Low. The count of the final state is still running.
+- **No new shader in a battle:** `above` stands in the list that is made beside the menu. That no program is made in the middle of a battle was not measured by itself.
+- **Low:** the same movements and signs, dust as the Effects setting allows.
+
+## Not proven
+
+- No real graphics card was there, and nobody has played with it.
+- **Movement** of 12 of 26 kinds was judged. The others I have seen myself: Sky Trooper, Exo Ranger and Mole leap or dig in the test, so their start and stop on foot was hardly seen.
+- **At night, in rain and on the other coasts** nobody has looked at the signs. They get darker at night by a fixed amount.
+- Each judge looked at pictures, 0.2 s apart. How it feels in motion no one has said.
+
+## Tools
+
+`tools/inspect_rows.py` has `--moves` (without the pictures at rest, half the time) and `--ground=sand` or `snow`. Its log says what each man does in each picture.
