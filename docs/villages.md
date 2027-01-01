@@ -1,0 +1,54 @@
+# Villages that somebody lives in
+
+January 1, 2027, for 0.35. Step D8 of [the long run](long-run.md). Before it: [rich-land.md](rich-land.md) for the land, [life.md](life.md) for its people.
+
+Everything here is for the eye. No rule knows of it and no map file has changed: where a house stands, how large it is, which way it looks and what it holds are the same. So are saves, replays and matches.
+
+## What one sees
+
+**Each coast builds as its people do.** 52 new houses, four for each coast. No two roofs of a coast are alike, because the roof is what one sees from the height of play.
+
+| Coast | Houses |
+| --- | --- |
+| Bay of the Mount | Beams over granite, the cider shop with its stair tower, the long farm under reed, granite with a stair outside |
+| Storm Coast | White cottage with a roof tied down by ropes, the grocer, a farm in a row behind its wall, the sailmaker |
+| Wadden Sea | Long house with a pointed gable, the great farm with one roof like a hill, the fish smoker, the captain's house |
+| Northern Fjords | Red house on posts at the water, storehouse on stones under grass, yellow house with a carved gallery, three boat sheds |
+| Ember Island | Row of gables under turf, house of corrugated iron, house half in the earth, black boards with a green roof |
+| Amber Estuary | Red farmhouse with a glass porch, bath house with boards to the water, granary, baker |
+| White Sea | House of logs with painted frames, house and barn under one roof, net shed, shop |
+| Great Delta | Three narrow town houses, house of three bays with a lotus pond, hut over the ditch, rice merchant |
+| Strait of Malacca | House with a stair of tiles, house with horns, shop with a covered walk, fisher's house over the water |
+| Coral Isles | Rice barn like a horseshoe, house with a high hat, shop with a veranda, boat builder's roof |
+| Nile Delta | Mud brick with straw on the roof and a tower for doves, two vaults with painted fronts, farm around a yard, baker and grocer |
+| Sunken Harbour | Stone house with three arches and a red roof, fish market under vaults, rooms between old columns, white steps with a blue dome |
+| Salt Coast | House with a wind tower, merchant's house with bays of wood, huts of palm fronds, coffee house with a round tower |
+
+**In the streets:** paths from door to door down to the well and the water, a market around the well, ovens, nets on lines, boats under repair, tables with fruit, fish and cloth, rugs, tea tables, sacks, firewood, flower pots, yards with walls, hens, and a dog that sleeps before its door. Shops have their signs in the writing of the coast.
+
+**A day.** In the morning every hearth smokes and some people sweep. At noon they are at the market. In the evening one house after the other lights its lamps, then the street lamps, and the lamp on the tower. A match whose light stays the same has hours too: eight minutes for a day.
+
+**When the war comes** open doors fall shut, people run in, and the lamps go out one after the other. When it has been quiet for a while, the first who come out have brooms.
+
+## Decided
+
+- **No house moves and none turns.** What makes a village of them is the ground between: each door has a path to the nearest neighbour who is closer to the well. That is how villages grow, and the map decides it.
+- **Only four houses for each coast, in a file of their own.** A match loads those of its coast and no others.
+- **Doors and flues are measured, not guessed:** `tools/blender/doors.py` writes `game/LandDoors.cs` from the same words that make the houses. So smoke comes out of chimneys and doors open where doors are.
+- **Strait of Malacca, Wadden Sea and White Sea have no houses inside of the map,** and the rules stay as they are. Their villages stand beyond the edge, where one sees them and nobody drives. Now they have doors, smoke, lamps and people too. At Malacca they stand on posts in the water, and there nobody walks.
+- **No sign of a faith** on any house ([countries.md](countries.md), Respect). The hall of each village, with its dome or its tower, stays as it was and has a lamp in the evening.
+- **Small things end at 225 m from the camera.** From the height of play a village is roofs, paths and trees.
+- **Things in the street are 1.2 times as large as life,** as people are 1.3 times.
+- **Clothes have more quiet colours,** another set for the Nile, the Gulf and the south. None is the blue or the red of a side.
+- **Nobody sweeps up anything bad.** They sweep dust before their doors, and nobody is ever hurt.
+
+## Where it is
+
+| File | What |
+| --- | --- |
+| `tools/blender/models/land_homes.py` | The houses: `make.py land-home-nile` and so on |
+| `tools/blender/models/land_street.py` | What stands in the streets: `make.py land-street` |
+| `game/LandStyle.cs` | Which houses and things each coast has |
+| `game/LandPlan.Street.cs` | Paths, market, landing, yards |
+| `game/LifePlan.Village.cs`, `LifeView.Village.cs` | Doors, smoke, hens, dogs, sweepers, the hours of the day |
+| `tools/village_views.py` | The largest village of each coast from 60 m and 205 m |
