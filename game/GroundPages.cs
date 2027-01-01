@@ -30,7 +30,7 @@ public sealed partial class GroundPages : Node
     private static bool _broken;
 
     /// <summary>So many pages for a picture with so many lines. 1 page is 0.68 MB.</summary>
-    private static int RoomFor(float lines) => lines <= 1100 ? 256 : lines <= 1500 ? 352 : 512;
+    private static int RoomFor(float lines) => _wish > 0 ? _wish : lines <= 1100 ? 256 : lines <= 1500 ? 352 : 512;
 
     /// <summary>MB that the pages take.</summary>
     public static double Memory => _room * (double)(Whole * Whole * 5 / 4 * 8) / (1 << 20);
@@ -139,6 +139,8 @@ public sealed partial class GroundPages : Node
     /// <summary>Development only, --page-lines=1440: as many pages as for a picture with so many lines, to count them with a small window.</summary>
     private static readonly float _lines = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--page-lines=")) is { } wish ? wish[13..].ToFloat() : 0;
     // A tool that takes one picture after a jump cannot wait for the pages.
+    /// <summary>Development only, --page-room=900: so many pages. The inspection looks at one place from many sides, and painting is slow without a graphics card.</summary>
+    private static readonly int _wish = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--page-room=")) is { } wish ? wish[12..].ToInt() : 0;
     private static readonly bool _atOnce = OS.GetCmdlineUserArgs() is { Length: > 0 } words && !words.Contains("--speedtest") && !words.Contains("--bit-by-bit"); // --bit-by-bit: as for a player
 
     public GroundPages(Terrain terrain, ShaderMaterial paint)
@@ -208,6 +210,7 @@ public sealed partial class GroundPages : Node
 
     private void Choose()
     {
+        if (GetViewport().Disable3D) return; // no picture of the land is drawn: the inspection while it waits
         bool can = _card != null && !_never && !_terrain.Dived && GetViewport().GetCamera3D() is { } eye && Watch(eye);
         if (can == Works) return;
         Works = can;

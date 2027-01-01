@@ -1,0 +1,86 @@
+{
+ "foundry": {
+  "near": 5,
+  "above": 7,
+  "idle": 3,
+  "move": 3,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "The whole building drops from the sky in one piece when put up.",
+  "change": "Build it up from frame, walls and chimneys, with workers and dust.",
+  "broken": "is put up: the finished building hangs in the air with its floor"
+ },
+ "wind-rider": {
+  "near": 6,
+  "above": 3,
+  "idle": 3,
+  "move": 2,
+  "world": 4,
+  "shot": 4,
+  "card": 7,
+  "worst": "The bikes drive bolt upright, with no lean and no dust.",
+  "change": "Lean the bikes into the curve and throw dust from the back wheels.",
+  "broken": "shot, 0.05 s and 0.13 s: a huge white blast hides the rider who throws"
+ },
+ "skiff-lancer": {
+  "near": 6,
+  "above": 6,
+  "idle": 2,
+  "move": 5,
+  "world": 5,
+  "shot": 7,
+  "card": 8,
+  "worst": "Nothing visible changes while it stands; no crew and a dead skirt.",
+  "change": "Let the skirt breathe, turn the fan and blow dust from below.",
+  "broken": "shot, 0.05 s and 0.13 s: the beam starts in the air between the two barrels"
+ },
+ "lamplighter": {
+  "near": 7,
+  "above": 6,
+  "idle": 4,
+  "move": 7,
+  "world": 6,
+  "shot": 6,
+  "card": 8,
+  "worst": "The deck is empty: no sailor is seen anywhere.",
+  "change": "Put sailors on deck and let the big lamp sweep its light.",
+  "broken": "half broken: the ship shows no damage, no smoke and no fire"
+ },
+ "skyguard": {
+  "near": 4,
+  "above": 7,
+  "idle": 3,
+  "move": 3,
+  "world": 4,
+  "shot": 7,
+  "card": 8,
+  "worst": "Plain clean boxes with few details, like a toy.",
+  "change": "Put hatches, cables, ladders and dirt on the base and launchers.",
+  "broken": "is put up: the whole building hangs in the sky, high above its place"
+ },
+ "harbour-command": {
+  "near": 6,
+  "above": 8,
+  "idle": 6,
+  "move": null,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "Snow and sand leave no trace on the dome or the roof.",
+  "change": "Put snow and sand on dome, roof and helipad.",
+  "broken": "is put up: both pictures show the finished building, so move cannot be judged"
+ },
+ "gull": {
+  "near": 6,
+  "above": 6,
+  "idle": 3,
+  "move": 6,
+  "world": 4,
+  "shot": null,
+  "card": 8,
+  "worst": "It hangs still, and its rotors look as if they stand.",
+  "change": "Blur the rotors, sway the body and blow dust and grass below.",
+  "broken": "at night, from 205 m: the light cone starts away from the drone"
+ }
+}

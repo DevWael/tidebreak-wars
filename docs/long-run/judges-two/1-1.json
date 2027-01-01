@@ -1,0 +1,98 @@
+{
+ "flak-tower": {
+  "near": 6,
+  "above": 6,
+  "idle": 6,
+  "move": 7,
+  "world": 7,
+  "shot": 5,
+  "card": 7,
+  "worst": "The shot is small: a short flash and hardly any smoke.",
+  "change": "Give each barrel a big flash, recoil, smoke and falling shells.",
+  "broken": ""
+ },
+ "bastion": {
+  "near": 7,
+  "above": 8,
+  "idle": 5,
+  "move": 8,
+  "world": 8,
+  "shot": null,
+  "card": 7,
+  "worst": "Only the flag and thin smoke move; no people are seen.",
+  "change": "Put guards on the walls and thick smoke on the big chimneys.",
+  "broken": ""
+ },
+ "mule": {
+  "near": 8,
+  "above": 7,
+  "idle": 7,
+  "move": 6,
+  "world": 7,
+  "shot": 6,
+  "card": 8,
+  "worst": "The shot is thin, with little smoke and no kick.",
+  "change": "Give the twin guns a bigger flash, smoke and a kick of the turret.",
+  "broken": "starts: a flame floats in the air beside the chimney"
+ },
+ "pike": {
+  "near": 5,
+  "above": 7,
+  "idle": 6,
+  "move": 7,
+  "world": 6,
+  "shot": 6,
+  "card": 8,
+  "worst": "The crew are stiff block dolls, and the tower is flat and bare.",
+  "change": "Give the crew better bodies and put rust and water streaks on the tower.",
+  "broken": "front, 15 m: the bow is under water and loose rails stick out of the sea"
+ },
+ "halberd": {
+  "near": 8,
+  "above": 7,
+  "idle": 7,
+  "move": 6,
+  "world": 7,
+  "shot": 8,
+  "card": 7,
+  "worst": "The heavy tank starts and turns flat, with little dust.",
+  "change": "Rock the hull at the start and throw dirt from both tracks.",
+  "broken": "starts: a flame stands in the air behind the turret of a whole tank"
+ },
+ "riflemen": {
+  "near": 7,
+  "above": 5,
+  "idle": 7,
+  "move": 5,
+  "world": 5,
+  "shot": 5,
+  "card": 7,
+  "worst": "The shots are tiny sparks with no tracer and no smoke.",
+  "change": "Give the rifles bright tracers, bigger flashes and hits in the dirt.",
+  "broken": ""
+ },
+ "hammerhead": {
+  "near": 7,
+  "above": 7,
+  "idle": 6,
+  "move": 7,
+  "world": 6,
+  "shot": 8,
+  "card": 7,
+  "worst": "The rotor blows hardly any sand or snow so close to the ground.",
+  "change": "Blow a ring of dust or snow and bend the grass below the rotor.",
+  "broken": ""
+ },
+ "fort-gun": {
+  "near": 7,
+  "above": 5,
+  "idle": 5,
+  "move": 6,
+  "world": 6,
+  "shot": 7,
+  "card": 8,
+  "worst": "The crew are stiff block dolls beside a well made gun.",
+  "change": "Give the crew better bodies and let them load, ram and light the gun.",
+  "broken": "half broken: the platform with the heavy gun floats on one piece of wall"
+ }
+}

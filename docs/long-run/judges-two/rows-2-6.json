@@ -1,0 +1,128 @@
+{
+ "black-ice": {
+  "rest": 7,
+  "start": 7,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "The gun never turns and no cold mist comes off the ice.",
+  "odd": ""
+ },
+ "chameleon": {
+  "rest": 0,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The rock never shows a small sign of life, like an eye.",
+  "odd": "does nothing 6 to starts 1: one never sees the rock turn into the tank."
+ },
+ "codebreaker": {
+  "rest": 2,
+  "start": 4,
+  "curve": 5,
+  "stop": 4,
+  "up": null,
+  "dead": "The ring on his back never turns and his hands do nothing.",
+  "odd": ""
+ },
+ "coil-crawler": {
+  "rest": 2,
+  "start": 7,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "No sparks jump between the glowing balls.",
+  "odd": ""
+ },
+ "crawling-bastion": {
+  "rest": 5,
+  "start": 7,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "The chimneys give no smoke at rest and the big wheel stands still.",
+  "odd": ""
+ },
+ "drawbridge": {
+  "rest": 8,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The great ramp does not shake or swing when it stops.",
+  "odd": ""
+ },
+ "drone-truck": {
+  "rest": 1,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "No crew works at the drones and nothing moves at rest.",
+  "odd": "turns 1 to 6: the dirt thrown up is hard dark squares."
+ },
+ "fusion-plant": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The blue light in the towers does not flow or pulse.",
+  "odd": "is put up 4: roof pieces hang in the air over the towers."
+ },
+ "magnet-crane": {
+  "rest": 3,
+  "start": 7,
+  "curve": 8,
+  "stop": 8,
+  "up": null,
+  "dead": "The cabin and the arm never turn when it stands.",
+  "odd": ""
+ },
+ "mast": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "The big lamp never turns and no man is on the tower.",
+  "odd": "is put up 5: the lamp hangs in the air far from the tower; does nothing 1 to 6: dark plates fly round the roof without a holder."
+ },
+ "moray": {
+  "rest": 5,
+  "start": 7,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The periscope and the radar never turn.",
+  "odd": ""
+ },
+ "siege-mortar": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The crew never load and the barrel never turns.",
+  "odd": "is put up 3: whole shells and wall pieces hang in the air; does nothing 1 to 6: a white ball of light sits on the rim."
+ },
+ "snare": {
+  "rest": 6,
+  "start": 0,
+  "curve": 3,
+  "stop": 1,
+  "up": null,
+  "dead": "It does not move from its place and makes no wave.",
+  "odd": "starts, turns and stops: it stays on the same spot; does nothing 3 to 6: the whole net hangs above the waves; turns 4 to 6: parts of it vanish under the water."
+ },
+ "storm-glider": {
+  "rest": 8,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "No grass or dust is blown away under the two fans.",
+  "odd": ""
+ }
+}
