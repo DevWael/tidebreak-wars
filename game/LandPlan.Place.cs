@@ -28,6 +28,45 @@ public sealed partial class LandPlan
         return null;
     }
 
+    /// <summary>Between the bases too the tracks lead somewhere: wheels go from each vent to the nearest road or to the next vent, and feet from a remembered place to where people live and drive.</summary>
+    private void Trodden()
+    {
+        if (_bareHome) return;
+        Vector2[] vents = [.. _plan.Vents.SelectMany(v => v.Places).SelectMany(p => p).Select(p => new Vector2(p[0], p[1]) / 1000)];
+        var all = new List<Stretch>();
+        foreach (Vector2 vent in vents)
+        {
+            if (Road(vent, 90) is { } road) Lead(vent, road, HomeLine.Wheels, 0.75f, 7);
+            else if (vents.Where(v => (v - vent).Length() is > 30 and < 190).OrderBy(v => (v - vent).LengthSquared()).Select(v => (Vector2?)v).FirstOrDefault() is { } next) Lead(vent, next, HomeLine.Wheels, 0.6f, 7);
+        }
+        foreach (Remembered place in _places)
+        {
+            Vector2? to = Road(place.At, 110) ?? vents.OrderBy(v => (v - place.At).LengthSquared()).Select(v => (Vector2?)v).FirstOrDefault(v => (v!.Value - place.At).Length() < 170);
+            if (to is { } there) Lead(place.At, there, HomeLine.Path, 0.9f, place.Wide * 1.1f);
+        }
+        Lay(all, afar: true);
+
+        Vector2? Road(Vector2 from, float far) => _road[At(from)] * Cell is var d && d > 12 && d < far && _road[At(from)] < 60 ? Middle(_way[At(from)]) : null;
+
+        void Lead(Vector2 from, Vector2 to, HomeLine kind, float strong, float begin)
+        {
+            Vector2 on = to - from, side = on.Orthogonal() * Some(0.10f, 0.22f) * (_luck.Next(2) == 0 ? 1 : -1);
+            int steps = Math.Max(3, (int)(on.Length() / 3.5f));
+            Vector2 last = from;
+            float high = _ground[At(from)];
+            for (int n = 1; n <= steps; n++)
+            {
+                float s = n / (float)steps;
+                Vector2 next = from + on * s + side * 4 * s * (1 - s) + new Vector2(Landscape.Noise(from.X + on.X * s, from.Y + on.Y * s, 31, 81), Landscape.Noise(from.X + on.X * s, from.Y + on.Y * s, 31, 82)) * 3.6f * Math.Min(1, 6 * (1 - s));
+                int c = At(next);
+                if (_kind[c] is "house" or "wall" or "block" or "ruin" || Math.Abs(_ground[c] - high) > 1.5f) return; // nobody drives up a cliff or through a wall
+                high = _ground[c];
+                if ((next - from).Length() > begin) all.Add(new Stretch(last, next, kind, strong * (0.82f + 0.18f * Mathf.Sin(s * 9))));
+                last = next;
+            }
+        }
+    }
+
     /// <summary>Under single trees and at the edge of a wood the grass is thin, and leaves and roots lie there: ground_worn.gdshaderinc and Undergrowth read it in the third number of Paint.</summary>
     private void Shade()
     {

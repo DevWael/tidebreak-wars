@@ -73,6 +73,7 @@ public sealed partial class LandPlan
         Tread();
         Homely(); // LandPlan.Base.cs
         Remember(); // LandPlan.Place.cs
+        Trodden();
         Shade();
         (_line, _far) = (null, null);
     }
