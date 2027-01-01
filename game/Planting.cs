@@ -58,7 +58,9 @@ public sealed class Planting
         if (OS.GetCmdlineUserArgs().Contains("--nursery")) PlantNursery();
         else
         {
-            foreach (Landscape.Thing thing in land.Things) Grow(thing);
+            // Beyond the edge, where nobody drives, a village has its clearing, or one would never see it in the wood.
+            Vector2[] homes = [.. land.Worked.Homes.Select(h => h.Place).Where(Outside)];
+            foreach (Landscape.Thing thing in land.Things) if (homes.Length == 0 || !Outside(new Vector2(thing.X, thing.Z)) || !homes.Any(h => (h - new Vector2(thing.X, thing.Z)).LengthSquared() < 15 * 15)) Grow(thing);
             foreach (Landscape.Thing thing in land.Worked.Trees) Grow(thing);
             WashAshore();
         }
@@ -70,6 +72,8 @@ public sealed class Planting
         _all = null!;
         if (OS.GetCmdlineUserArgs().Contains("--times")) foreach (var kind in Groups.GroupBy(g => (g.Kind, g.Small))) GD.Print($"{kind.Key.Kind}{(kind.Key.Small ? ", small" : "")}: {kind.Sum(g => g.Plants.Length)} in {kind.Count()} drawings");
     }
+
+    private bool Outside(Vector2 at) => at.X < 0 || at.Y < 0 || at.X > _land.MapWide || at.Y > _land.MapHigh;
 
     private void Add(string kind, int shape, bool small, Transform3D where, float shade, float warm)
     {

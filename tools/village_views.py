@@ -11,7 +11,7 @@ words = [a for a in sys.argv[1:] if not a.startswith('--')]
 option = dict((a[2:].split('=', 1) + [''])[:2] for a in sys.argv[1:] if a.startswith('--'))
 root = pathlib.Path(option.get('game') or pathlib.Path(__file__).resolve().parent.parent)
 # The middle of the village, as  godot --headless --path game -- --landmap=FOLDER  prints it. Those of Malacca, the Wadden Sea and the White Sea stand beyond the edge of the map.
-PLACES = {'bay': (330, 278), 'coral': (735, 228), 'ember': (599, 516), 'estuary': (430, 476), 'fjords': (530, 458), 'great-delta': (730, 618), 'malacca': (636, 522, -1.57), 'nile-delta': (322, 364), 'salt-coast': (862, 229), 'storm-coast': (1146, 801), 'sunken': (866, 1062), 'wadden-sea': (356, -50, 0.0001), 'white-sea': (684, 384)}
+PLACES = {'bay': (330, 278), 'coral': (735, 228), 'ember': (599, 516), 'estuary': (430, 476), 'fjords': (530, 458), 'great-delta': (730, 618), 'malacca': (636, 522, -1.57), 'nile-delta': (322, 364), 'salt-coast': (862, 229), 'storm-coast': (1146, 801), 'sunken': (866, 1062), 'wadden-sea': (356, -50, 0.0001), 'white-sea': (684, 384, -1.57)}
 TITLES = {f.stem: json.load(open(f))['title'] for f in sorted((root / 'data/maps').glob('*.json'))}
 TICKS = int(re.search(r'const int TicksPerSecond = (\d+)', ''.join(f.read_text() for f in (root / 'src/Rules').glob('*.cs'))).group(1))
 # second of the match, zoom, how dark
