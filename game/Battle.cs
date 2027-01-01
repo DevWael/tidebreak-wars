@@ -106,7 +106,7 @@ public partial class Battle : Node3D
         _units.Ground = HeightAt;
         SetUpRest();
         if (Fog != null) _units.Sight = place => Fog.IsOn ? Fog.SightAt(place) : 1;
-        _units.Walled = (x, z) => Map.HouseAt(CellOf(new Vector3(x, 0, z))) >= 0 || BesideBridge(x, z);
+        _units.Walled = (x, z) => Map.HouseAt(CellOf(new Vector3(x, 0, z))) >= 0;
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         if (Match.HasBases && !Baseless) { Base = new BaseView(Match); Base.Read(); }

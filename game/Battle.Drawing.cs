@@ -509,17 +509,6 @@ public partial class Battle
     /// <summary>The ground or the road of a bridge, in m.</summary>
     private float HeightAt(float x, float z) => Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000));
 
-    /// <summary>Over the edge of a bridge. Who walks on it may not step there, or one of the squad wades in the sea below the others.</summary>
-    private bool BesideBridge(float x, float z)
-    {
-        if (Map.BridgeAt(CellOf(new Vector3(x, 0, z))) >= 0) return false;
-        float high = HeightAt(x, z);
-        if (high > WaterLevel - 0.5f) return false;
-        foreach ((float right, float down) in (ReadOnlySpan<(float, float)>)[(4, 0), (-4, 0), (0, 4), (0, -4)])
-            if (Map.BridgeAt(CellOf(new Vector3(x + right, 0, z + down))) >= 0 && HeightAt(x + right, z + down) > high + 1.5f) return true;
-        return false;
-    }
-
     /// <summary>Shots that take their time: missiles and rockets with their smoke. Quick ones are streaks: see Battle.Firing.cs.</summary>
     private void DrawShots(float tick, float delta)
     {
