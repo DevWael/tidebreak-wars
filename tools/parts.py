@@ -40,6 +40,18 @@ others = {
 }
 wanted = words[1:] or list(others) + listed + os.environ.get('MORE', '').split()
 
+# The game runs as it was built last, so without a new build a test says PASS about code of yesterday. It happened on January 1, 2027. The rules build by themselves.
+if set(wanted) - {'rules'}:
+    built = f'{here}/game/.godot/mono/temp/bin/Debug/TidebreakWars.dll'
+    code = []
+    for root in ('game', 'src'):
+        for folder, inside, names in os.walk(f'{here}/{root}'):
+            inside[:] = [i for i in inside if i not in ('.godot', 'bin', 'obj')]
+            code += [os.path.join(folder, name) for name in names if name.endswith(('.cs', '.csproj'))]
+    newest = max(code, key=os.path.getmtime)
+    if not os.path.exists(built) or os.path.getmtime(newest) > os.path.getmtime(built):
+        sys.exit(f'The game is older than {os.path.relpath(newest, here)}: build it first, as tools/test_all.sh does.')
+
 
 def memory_free():
     """In MB: what the machine has left, or what the group of processes that this one belongs to may still take, if that is less."""
