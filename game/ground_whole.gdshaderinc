@@ -230,6 +230,10 @@ void fragment() {
 	SPECULAR = mix(0.2, 0.4, wet) * (1.0 - covered);
 	AO = mix(1.0, min(shade, 1.0), 0.6) * around.a;
 	EMISSION += colour * around.rgb * sun * (1.0 - covered);
+	// Only what is wet shines. Dry grass and sand burnt white where the sun stood opposite, at every hour.
+	float gloss = max(damp, weather.x);
+	ROUGHNESS = max(ROUGHNESS, mix(0.82, 0.3, gloss));
+	SPECULAR *= mix(0.35, 1.0, gloss);
 	}
 	}
 }
