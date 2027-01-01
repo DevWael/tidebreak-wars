@@ -22,10 +22,16 @@ public partial class Effects
     }
 
     /// <summary>The fine spray that a foil at speed tears out of the water: low, and drawn out behind it.</summary>
-    public void Foil(Vector3 place, Vector3 ahead, Vector3 aside, float pace, float delta)
+    public void Foil(Vector3 place, Vector3 ahead, Vector3 aside, float pace, float delta, float size = 1)
     {
         for (float left = delta * 40 * Mathf.SmoothStep(0.35f, 0.9f, pace); left > 0; left--)
             if (_random.NextSingle() < left) Add(Kind.Spray, place - ahead * Any(0, 2.5f) + Around(0.2f), -ahead * Any(2, 6) + aside * Any(0.3f, 1.8f) + Vector3.Up * Any(0.5f, 1.9f), Any(0.16f, 0.34f), Any(0.4f, 0.8f), Any(0.3f, 0.6f), Foam with { A = 0.55f });
+        // And a sheet of water that it throws up behind itself, with white that stays on the sea for a moment.
+        for (float left = delta * 26 * Mathf.SmoothStep(0.45f, 0.95f, pace); left > 0; left--)
+        {
+            if (_random.NextSingle() < left) Add(Kind.Spray, place - ahead * Any(0.5f, 3.5f) + Around(0.25f), -ahead * Any(1, 4) + aside * Any(0.6f, 2.8f) + Vector3.Up * Any(2.2f, 5.2f) * size, Any(0.3f, 0.6f) * size, Any(0.9f, 1.7f) * size, Any(0.45f, 0.85f), Foam with { A = 0.50f });
+            if (_random.NextSingle() < left * 0.5f) Add(Kind.Smoke, place - ahead * Any(1, 5) + Around(0.3f) + Vector3.Up * 0.25f, aside * Any(0.2f, 1.1f) + Vector3.Up * 0.25f, Any(0.5f, 0.8f) * size, Any(1.5f, 2.4f) * size, Any(0.9f, 1.6f), Foam with { A = 0.30f }, fly: 0);
+        }
     }
 
     /// <summary>A breath that sinks down along a cold hull, or that leaves a nose.</summary>

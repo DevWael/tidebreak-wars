@@ -15,7 +15,8 @@ public static class Coarser
     /// outermost corners, each side in the one colour of the largest face that looks there, and the smallest pieces, such as buckles, are left out.
     /// </summary>
     /// <param name="triangles">Not many more than so many.</param>
-    public static ArrayMesh Man(ArrayMesh fine, int triangles)
+    /// <param name="serves">One of a crew: what he takes into his hands now and then counts least. Posts.cs</param>
+    public static ArrayMesh Man(ArrayMesh fine, int triangles, bool serves = false)
     {
         Godot.Collections.Array data = fine.SurfaceGetArrays(0);
         Vector3[] at = data[(int)Mesh.ArrayType.Vertex].AsVector3Array(), faces = data[(int)Mesh.ArrayType.Normal].AsVector3Array();
@@ -59,7 +60,7 @@ public static class Coarser
         return coarse;
 
         // What he holds and what is on his back tells what he is, and without head, shins and feet he is no man; his fingers tell nothing (the bones of tools/soldiers/rig.py). What comes last is left out when there are too many.
-        float Tells(int[] piece) => ((int)(knows[piece[0]].X + 0.02f) % 32) switch { 3 or 16 or 17 or 18 or 11 or 12 or 14 or 15 => 2, 6 or 9 => 0.5f, _ => 1 };
+        float Tells(int[] piece) => ((int)(knows[piece[0]].X + 0.02f) % 32) switch { (16 or 17 or 20 or 21 or 22) when serves => 0.2f, 3 or 16 or 17 or 18 or 11 or 12 or 14 or 15 => 2, 6 or 9 => 0.5f, _ => 1 };
 
         float Skin(int[] piece)
         {

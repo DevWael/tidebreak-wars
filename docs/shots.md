@@ -422,6 +422,10 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [men-at-rest.jpg](long-run/men-at-rest.jpg) | [soldiers](soldiers.md) | At rest now: Volt Trooper, Frost Walker, Riflemen, Stoker | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [men-first.jpg](long-run/men-first.jpg) | [soldiers](soldiers.md) | Before and after | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [men-in-coats.jpg](long-run/men-in-coats.jpg) | [soldiers](soldiers.md) | Before and now: Conscripts, Riflemen, and from 205 m | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [crews-first.jpg](long-run/crews-first.jpg) | [crews](crews.md) | Three crews and two walls, before and now | stays | before and now, of the thread that changed it |
+| [crews-pairs.jpg](long-run/crews-pairs.jpg) | [crews](crews.md) | Five crews and the workers of a base, before and now | stays | before and now, of the thread that changed it |
+| [crews-walls-first.jpg](long-run/crews-walls-first.jpg) | [crews-walls](long-run/crews-walls.md) | Skyguard Battery and Oil Rig, before and now | stays | before and now, of the thread that changed it |
+| [crews-walls-load.jpg](long-run/crews-walls-load.jpg) | [crews-walls](long-run/crews-walls.md) | The Ash Mast loaded to a tenth, half and nine tenths | stays | what the thread made |
 | [men-near-above.jpg](long-run/men-near-above.jpg) | [men-near](men-near.md) | The same battle from 205 m, before and now | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [men-near-first.jpg](long-run/men-near-first.jpg) | [men-near](men-near.md) | Before and now: Riflemen, Conscripts, Engineers and the Longshot, from near and from 205 m | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [men-near-pairs.jpg](long-run/men-near-pairs.jpg) | [men-near](men-near.md) | Conscripts, Codebreaker, Falconer, Wind Rider, Longshot and Clay Guard, before and now | stays | before and now, of the thread that changed it, and the sheets of its judge |

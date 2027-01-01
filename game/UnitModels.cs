@@ -419,6 +419,8 @@ public partial class UnitModels : Node3D
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
         {
             Vector3 flies = PlaceInSquad(unit, n, type.Figures, model.Apart, place, heading, ground);
+            // Two with long wings fly beside each other, one a little behind, and never through each other.
+            if (type.Figures == 2 && model.Long > 6) flies = place + new Basis(Vector3.Up, heading) * new Vector3(n == 0 ? 0.25f : -0.25f, 0, n == 0 ? 0.14f : -0.14f) * model.Long;
             // Drones in a swarm keep more air between them, and each one bobs a little by itself.
             flies = place + (flies - place) * 2.3f + Vector3.Up * 0.5f * Mathf.Sin((float)_clock * 1.7f + n * 2.1f + unit);
             Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), flies), colour, new Color(0, 0, _spin[unit] + n, burnt));
@@ -431,7 +433,7 @@ public partial class UnitModels : Node3D
     /// <summary>Where one of a squad stands: a loose group around the middle, everybody at the same place all the time.</summary>
     private static Vector3 PlaceInSquad(int unit, int n, int of, float apart, Vector3 place, float heading, Func<float, float, float>? ground)
     {
-        float angle = heading + n * Mathf.Tau / of + 0.5f * Mathf.Sin(unit * 1.3f + n * 2.9f), far = of < 2 ? 0 : 1.35f + 0.3f * Mathf.Sin(unit * 3.1f + n * 1.7f) + (of > 4 ? 0.5f : 0);
+        float angle = heading + n * Mathf.Tau / of + (of > 4 ? 0.18f : 0.5f) * Mathf.Sin(unit * 1.3f + n * 2.9f), far = of < 2 ? 0 : 1.35f + 0.3f * Mathf.Sin(unit * 3.1f + n * 1.7f) + (of > 4 ? 0.5f : 0);
         far *= apart;
         var at = new Vector3(place.X + Mathf.Sin(angle) * far, place.Y, place.Z + Mathf.Cos(angle) * far);
         if (ground != null) at.Y = ground(at.X, at.Z);

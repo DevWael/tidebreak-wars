@@ -63,7 +63,7 @@ public sealed partial class LifeView
             {
                 bool sparks = works && hand.Welds && Mathf.Sin(clock * 0.9f) > -0.4f;
                 Vector3 at = where * hand.From;
-                _crowd.Put(hand.Kind, new Transform3D(new Basis(Vector3.Up, where.Basis.GetEuler().Y + hand.Turn).Scaled(Vector3.One * Tall), at), dye, sparks ? 0.35f : 0, clock * 2, 0, sparks ? 1.1f : 0.2f, sparks ? 0.05f : 0.2f);
+                Put(hand.Kind, new Transform3D(new Basis(Vector3.Up, where.Basis.GetEuler().Y + hand.Turn).Scaled(Vector3.One * Tall), at), dye, sparks ? 0.35f : 0, clock * 2, 0, sparks ? 1.1f : 0.2f, sparks ? 0.05f : 0.2f);
                 if (sparks) _effects.Seam(at + where.Basis * new Vector3(Mathf.Sin(hand.Turn), 0, Mathf.Cos(hand.Turn)) * 0.8f + Vector3.Up * 1.0f, _site.Delta);
             }
             else
@@ -72,7 +72,7 @@ public sealed partial class LifeView
                 bool back = now > walk + rest, moves = (back ? now - walk - rest : now) < walk;
                 float gone = Math.Clamp((back ? now - walk - rest : now) / walk, 0, 1);
                 Vector3 way = back ? hand.From - hand.To : hand.To - hand.From, at = (back ? hand.To : hand.From) + way * gone;
-                _crowd.Put(hand.Kind, new Transform3D(new Basis(Vector3.Up, where.Basis.GetEuler().Y + Mathf.Atan2(way.X, way.Z) + (moves ? 0 : 1.6f)).Scaled(Vector3.One * Tall), where * at), dye, 0, moves ? gone * far * 3.9f : clock, moves ? 0.46f : 0, moves ? 0 : 0.3f, moves ? 0 : 0.15f);
+                Put(hand.Kind, new Transform3D(new Basis(Vector3.Up, where.Basis.GetEuler().Y + Mathf.Atan2(way.X, way.Z) + (moves ? 0 : 1.6f)).Scaled(Vector3.One * Tall), where * at), dye, 0, moves ? gone * far * 3.9f : clock, moves ? 0.46f : 0, moves ? 0 : 0.3f, moves ? 0 : 0.15f);
             }
             AtWork++;
         }
@@ -90,10 +90,12 @@ public sealed partial class LifeView
         bool calm = _site.Ease >= 0.98f;
         if (calm && !(IsFree(Spot(x, z + 0.7f)) && IsFree(Spot(-2, z + 0.7f)))) return;
         var turn = new Basis(Vector3.Up, _moment.Now.Heading[_site.Slot] + heading).Scaled(Vector3.One * Tall);
+        _drills = true;
         for (int n = 0; n < 6; n++)
-            if (calm) { _crowd.Put(LifeKind.Man, new Transform3D(turn, Spot(x + n % 3 * 1.35f - 1.35f, z + n / 3 * 1.4f)), dress, bend, moves ? gone * 3.9f : 0, moves ? 0.6f : 0, lift, 0); AtWork++; }
+            if (calm) { Put(LifeKind.Man, new Transform3D(turn, Spot(x + n % 3 * 1.35f - 1.35f, z + n / 3 * 1.4f)), dress, bend, moves ? gone * 3.9f : 0, moves ? 0.6f : 0, lift, 0); AtWork++; }
             else Post(LifeKind.Man, x + n % 3 * 1.35f - 1.35f, z + n / 3 * 1.4f, heading, dress, bend, moves ? gone * 3.9f : 0, moves ? 0.6f : 0, lift, 0);
         Post(LifeKind.Man, marches ? 2.6f : -2, marches ? z + 0.7f : z - 2, marches ? -Mathf.Pi / 2 : 0, Dress, 0, clock, 0, Mathf.Sin(clock * 0.7f) > 0.3f ? 0.9f : 0.1f, 0.15f);
+        _drills = false;
     }
 
     private static readonly Color Dress = new("3f4a5c");

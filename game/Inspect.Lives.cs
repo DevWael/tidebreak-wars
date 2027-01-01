@@ -39,6 +39,7 @@ public partial class Inspect
             if (cell >= 0) World.Add(type, 0, cell, quietly: true); else GD.Print($"town: no room for {id}");
         }
         GetViewport().Disable3D = true;
+        if (Option("folk", "") != "") { await Folk(); return; } // Inspect.Crews.cs
         void Over(float high) { _eye = null; _battle.Cameraman = null; _battle.LookFrom(new Vector2(World.X[home], World.Y[home] + 8000) / 1000, high, 0); }
         Over(150);
         LifeView life = _battle.Life!;

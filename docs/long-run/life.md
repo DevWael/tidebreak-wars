@@ -214,7 +214,9 @@ Written by `tools/inspect_marks.py`. A judge saw six pictures in four seconds wh
 
 ## What looks like a mistake in the rows
 
-- **Skiff Lancer (NATO):** starts 4 to 6, turns 1 to 5: the dirt thrown up is hard dark squares
+Crossed out: repaired since then, as [crews.md](../crews.md) tells. What is not crossed out was not looked at again, or is still so.
+
+- **Skiff Lancer (NATO):** ~~starts 4 to 6, turns 1 to 5: the dirt thrown up is hard dark squares~~
 - **Harbour Command (NATO):** is put up 5: a loose piece with a round hole stands on top of the dome
 - **Fusion Plant (NATO):** up 2 to 5: parts come by themselves, no builder is seen
 - **Fusion Plant (NATO):** is put up 4: roof pieces hang in the air over the towers
@@ -234,50 +236,50 @@ Written by `tools/inspect_marks.py`. A judge saw six pictures in four seconds wh
 - **Missile Silo (both):** up 1 to 3: the black lamp post stands there before the house
 - **Orbital Uplink (United States):** up 2 to 5: parts come by themselves, no builder is seen
 - **Submarine Pen (France):** is put up 2 to 3: the water is empty, and then half of the base is there
-- **Thunder Gun (Germany):** up 4 to 5: the whole giant gun is there at once; rest 4: workers and boxes appear at once
-- **Sunflower Array (Ukraine):** rest 4: a work stand is suddenly there
+- **Thunder Gun (Germany):** up 4 to 5: the whole giant gun is there at once; ~~rest 4: workers and boxes appear at once~~
+- **Sunflower Array (Ukraine):** ~~rest 4: a work stand is suddenly there~~
 - **Monsoon Tower (Pakistan):** is put up 4 to 5: the basin is full of water from one picture to the next
 - **Bomber Base (Russia):** is put up 4 to 5: the whole plane is there from one picture to the next
-- **Dragon Battery (China):** rest 5: a work stand and boxes are suddenly there
+- **Dragon Battery (China):** ~~rest 5: a work stand and boxes are suddenly there~~
 - **High Dam Sluice (Egypt):** is put up 1 and 2: the two red flowers stand in the air before their columns are there
-- **Ash Mast (North Korea):** rest 5: a work stand is suddenly there beside the tower
+- **Ash Mast (North Korea):** ~~rest 5: a work stand is suddenly there beside the tower~~
 - **Panther (Germany):** start 3 to 6: the dust rises on one side only
-- **Steppe Raider (Ukraine):** turns 1 to 6 and stops 1 to 4: the dirt thrown up is hard dark squares
-- **Sea Tigers (North Korea):** starts 4 to 6 and turns 1 to 6: the dirt thrown up is hard dark squares
-- **Drone Truck (Iran):** turns 1 to 6: the dirt thrown up is hard dark squares
+- **Steppe Raider (Ukraine):** ~~turns 1 to 6 and stops 1 to 4: the dirt thrown up is hard dark squares~~
+- **Sea Tigers (North Korea):** ~~starts 4 to 6 and turns 1 to 6: the dirt thrown up is hard dark squares~~
+- **Drone Truck (Iran):** ~~turns 1 to 6: the dirt thrown up is hard dark squares~~
 - **Command Bastion (Soviet Union):** up 6: the front tower still has no gun turret and the flag is missing
 - **Heat Plant (Soviet Union):** up 1 and 2: the chimney tops stand there first, before the house
 - **Extractor Bunker (Soviet Union):** is put up 4 and 5: pipes and the big wheel hang in the air over the roof
-- **Drill Hall (Soviet Union):** up 1 and 2: the chimney tops stand there first; rest 5: workers and boxes appear at once
+- **Drill Hall (Soviet Union):** up 1 and 2: the chimney tops stand there first; ~~rest 5: workers and boxes appear at once~~
 - **Foundry (Soviet Union):** is put up 4: slices of roof and tower hang in the air
 - **Dry Dock (Soviet Union):** is put up 1: two chimneys and four blocks stand alone on the water
-- **Tech Works (Soviet Union):** rest 5: a work stand and boxes are suddenly there
+- **Tech Works (Soviet Union):** ~~rest 5: a work stand and boxes are suddenly there~~
 - **Airship Mast (Soviet Union):** is put up 5: the lamp hangs in the air far from the tower; does nothing 1 to 6: dark plates fly round the roof without a holder
-- **Pillbox (Soviet Union):** rest 1 to 6: a ball of light lies on the roof without a lamp; rest 6: boxes are suddenly there
+- **Pillbox (Soviet Union):** ~~rest 1 to 6: a ball of light lies on the roof without a lamp~~; ~~rest 6: boxes are suddenly there~~
 - **Flak Tower (Soviet Union):** up 3 and 4: wall parts fly in by themselves, no builder is seen
 - **Sparrow Drone (Soviet Union):** stops 1 to 6: the hull hangs still in all six pictures
-- **Hornets (Soviet Union):** rest 3 and start 5: two hornets fly through each other
+- **Hornets (Soviet Union):** ~~rest 3 and start 5: two hornets fly through each other~~
 - **Iron Zeppelin (Soviet Union):** starts, turns and stops: the railing on top breaks into loose black dots
 - **Comet (Soviet Union):** start 3 to 4 and curve 3 to 6: it rolls from back to belly and back too suddenly
 - **Lens Tower (NATO):** is put up 5: the great lens rises through the closed top of the tower
-- **Shield Dome (NATO):** rest 6: workers, boxes and bottles are suddenly there
+- **Shield Dome (NATO):** ~~rest 6: workers, boxes and bottles are suddenly there~~
 - **Harpoon Pier (NATO):** up 3 to 5: parts come by themselves, no builder or ship is seen
-- **Storm Coil (Soviet Union):** rest 6: boxes and bottles are suddenly there
-- **Siege Mortar (Soviet Union):** is put up 3: whole shells and wall pieces hang in the air; does nothing 1 to 6: a white ball of light sits on the rim
-- **Fire Gate (Soviet Union):** rest 1 to 6: a man stands in the fire; rest 6: workers and boxes appear at once
+- **Storm Coil (Soviet Union):** ~~rest 6: boxes and bottles are suddenly there~~
+- **Siege Mortar (Soviet Union):** is put up 3: whole shells and wall pieces hang in the air; ~~does nothing 1 to 6: a white ball of light sits on the rim~~
+- **Fire Gate (Soviet Union):** ~~rest 1 to 6: a man stands in the fire~~; ~~rest 6: workers and boxes appear at once~~
 - **Pulse Array (United States):** is put up 4 to 5: the great dish comes out of the closed base all at once
-- **Vanishing Gun (France):** does nothing 1 to 6: balls of light float in the air without lamps
-- **Iron Watch (Germany):** rest 6: worker, boxes and bottles appear at once
+- **Vanishing Gun (France):** ~~does nothing 1 to 6: balls of light float in the air without lamps~~
+- **Iron Watch (Germany):** ~~rest 6: worker, boxes and bottles appear at once~~
 - **Crystal Spire (Pakistan):** is put up 3: dark loose plates hang in the air
-- **Windmill Coil (Ukraine):** rest 6: a work stand is suddenly there
+- **Windmill Coil (Ukraine):** ~~rest 6: a work stand is suddenly there~~
 - **Winter Tower (Russia):** is put up 1: blue ice pieces stand on the bare ground before the base is there
-- **Firework Battery (China):** is put up 4 to 5: the whole fan is there from one picture to the next; does nothing 1 to 6: a white ball of light floats over the fan
+- **Firework Battery (China):** is put up 4 to 5: the whole fan is there from one picture to the next; ~~does nothing 1 to 6: a white ball of light floats over the fan~~
 - **Pharos (Egypt):** is put up 5: the great dish rises through the closed top of the tower
-- **Tunnel Gun (North Korea):** rest 6: boxes and bottles are suddenly there
+- **Tunnel Gun (North Korea):** ~~rest 6: boxes and bottles are suddenly there~~
 - **Falcon Loft (Iran):** is put up 4: the falcon hangs in pieces in the air over the tower
 - **Oil Rig (nobody):** is put up 4 and 5: the flame is there as a dark solid lump before it burns
 - **Lighthouse (nobody):** is put up 5: the lamp comes up through the floor of the balcony
-- **Radio Mast (nobody):** rest 6: a work stand is suddenly there
+- **Radio Mast (nobody):** ~~rest 6: a work stand is suddenly there~~
 - **Fort Gun (nobody):** up 2 to 5: stones and gun come by themselves, no builder is seen
 - **Longshot (NATO):** starts 1 to 2: he lies, and in the next picture he already walks; stops 3 to 6: the rifle points straight up
 - **Sky Trooper (NATO):** starts 1 and 2: a fire ball and black smoke burst between the men; starts 4 to 6: nobody is in the picture
@@ -290,15 +292,15 @@ Written by `tools/inspect_marks.py`. A judge saw six pictures in four seconds wh
 - **Frost Walker (Russia):** does nothing 1 to 6: the glowing hose is a stiff ring under his back
 - **Mole (North Korea):** start 1: both men are gone at once, one does not see them dig
 - **Chameleon (NATO):** does nothing 6 to starts 1: one never sees the rock turn into the tank
-- **Cuirassier (France):** turns 1 to 6: the dirt thrown up is hard dark squares
+- **Cuirassier (France):** ~~turns 1 to 6: the dirt thrown up is hard dark squares~~
 - **Workshop Walker (Germany):** turns 1 to 6: it walks on legs but leaves two long tracks like a tank
 - **Field Turret (Germany):** up 4 to 5: the whole gun is there at once, no builder is seen
 - **Clay Guard (China):** rest 2: a brown lump is suddenly beside the head of the man behind
-- **Sun Chariot (Egypt):** starts 6 and turns 3 to 6: the dirt thrown up is hard dark squares
-- **Gold Refinery (NATO):** rest 4: a work stand and boxes are suddenly there
+- **Sun Chariot (Egypt):** ~~starts 6 and turns 3 to 6: the dirt thrown up is hard dark squares~~
+- **Gold Refinery (NATO):** ~~rest 4: a work stand and boxes are suddenly there~~
 - **Gold Smelter (Soviet Union):** is put up 3: many loose pieces hang in the air at once
 - **Oil Refinery (NATO):** is put up 1: two orange pipes stand alone in the air before the towers are there
-- **Oil Works (Soviet Union):** up 5: the flame hangs in the air above its pole; rest 5: workers and boxes appear at once
+- **Oil Works (Soviet Union):** up 5: the flame hangs in the air above its pole; ~~rest 5: workers and boxes appear at once~~
 - **Cloudbreaker (NATO):** stops 1 to 6: it does not stop but goes on to circle
 - **Boar (Soviet Union):** start 1 to 6: it swings round flat, as if on a turning plate
 - **Arrow (United States):** start 2 to 5: it rolls from back to belly very suddenly
@@ -308,7 +310,7 @@ Written by `tools/inspect_marks.py`. A judge saw six pictures in four seconds wh
 - **Blizzard (Russia):** stops 1 to 6: it does not stop but goes on to circle; starts 2 to 4: it rolls from one side to the other in two pictures
 - **Dragon Kite (China):** starts 4, turns 4 and 5: the head and the body parts hang apart with wide gaps; stops 1 to 6: it does not stop but goes on to circle
 - **Solar Ibis (Egypt):** all rows: the light beams jump to new places from picture to picture; curve 1 to 3: it flips over suddenly
-- **Night Crane (North Korea):** start 3 and stop 3: both planes melt into one
+- **Night Crane (North Korea):** ~~start 3 and stop 3: both planes melt into one~~
 - **Simurgh (Iran):** rest 2 and curve 4: small birds fly through the big wing
 - **Wren (nobody):** curve 2 to 5: it rolls wildly from side to side; rest 1 to 4: wheels hang below without legs
 - **Fledgling (nobody):** stops 1 to 6: it does not stop but goes on to circle
