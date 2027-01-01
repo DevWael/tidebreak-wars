@@ -30,7 +30,8 @@ public partial class Battle
         {
             if (_flock == null) AddChild(_flock = new Flock(_terrain.Land, Rules.MapFile.Alike(_terrain.Land.Id)));
             if (_sunRays == null) AddChild(_sunRays = new SunRays(_terrain.Land));
-            _sunRays.Show(_focus, _zoom, level, kind == WeatherKind.Clear || kind == WeatherKind.Fog ? 0 : _weather.Now.Strength, _terrain.Sun.GlobalBasis.Z, _night == null ? 1 : Mathf.SmoothStep(0.5f, 0.2f, _night.Dark), delta);
+            _sunRays.Show(_focus, _zoom, level, kind == WeatherKind.Clear || kind == WeatherKind.Fog ? 0 : _weather.Now.Strength, _terrain.Sun.GlobalBasis.Z, _night == null ? 1 : Mathf.SmoothStep(0.5f, 0.2f, _night.Dark),
+                _night == null || _weather.Now.Strength > 0.05f && kind != WeatherKind.Clear ? 0 : Mathf.SmoothStep(0.12f, 0.42f, _night.Dark) * Mathf.SmoothStep(0.68f, 0.55f, _night.Dark), delta);
             _flock.Show(_focus, _zoom, kind == WeatherKind.Clear && _night is not { Dark: > 0.45f } && Now.Isle == null, delta);
         }
         _damp = kind is WeatherKind.Rain or WeatherKind.Snow or WeatherKind.Fog ? _weather.Now.Strength : 0;
@@ -72,6 +73,14 @@ public partial class Battle
         (float wheels, float pulls, float bank, _, float rises) = _soaring.StateOf(i);
         Vector3 ahead = (_units.PlaceOn(i, Vector3.Back) - middle).Normalized();
         if (Undercarriage.Has(type)) _wheels!.Draw(type, new Transform3D(_units.TurnOf(i), middle), wheels, landed ? 0.07f : 0);
+
+        // An airship at rest lets its ropes hang: two at the nose, one behind.
+        if (type.Model == "zeppelin" && !Now.Moving[i] && _zoom < LinesEnd)
+            for (int n = 0; n < 3; n++)
+            {
+                Vector3 tied = _units.PlaceOn(i, new Vector3(n == 2 ? 0 : (n * 2 - 1) * reach * 0.07f, -reach * 0.16f, n == 2 ? -reach * 0.62f : reach * 0.66f));
+                _companions.Hangs(tied, Math.Min(reach * (n == 2 ? 0.38f : 0.5f), (tied.Y - Math.Max(0, HeightAt(tied.X, tied.Z))) * 0.85f), (float)_clock, i + n * 2.1f);
+            }
 
         // It touches the ground.
         if (landed && !it.Landed && type.Reach > 2500)

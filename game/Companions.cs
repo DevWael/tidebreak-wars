@@ -69,8 +69,19 @@ public sealed partial class Companions : Node3D
     /// <summary>The basket hangs at the place.</summary>
     public void Balloon(Vector3 from, Vector3 place, Color side, float clock, float size)
     {
-        Put(Shape.Balloon, new Transform3D(new Basis(Vector3.Up, 0.25f * Mathf.Sin(clock * 0.3f)).Scaled(Vector3.One * size), place), side, new Color(0, 0.7f + 0.3f * Mathf.Sin(clock * 5), 0, 0));
+        // The wind leans on it, and lets go again. No two do that together.
+        float own = side.R * 5 + size * 31 + MathF.Floor(from.X / 7), leans = Soaring.Flies ? 0.07f + 0.07f * Mathf.Sin(clock * 0.9f + own) + 0.03f * Mathf.Sin(clock * 2.3f + own * 2) : 0;
+        Put(Shape.Balloon, new Transform3D((new Basis(new Vector3(Wind.Z, 0, -Wind.X), leans) * new Basis(Vector3.Up, 0.25f * Mathf.Sin(clock * 0.3f))).Scaled(Vector3.One * size), place), side, new Color(0, 0.7f + 0.3f * Mathf.Sin(clock * 5), 0, 0));
         Line(from, place);
+    }
+
+    /// <summary>A rope that hangs down from an airship and swings: two pieces, so that it bends.</summary>
+    public void Hangs(Vector3 from, float long_, float clock, float own)
+    {
+        Vector3 swing = Wind * (0.10f + 0.10f * Mathf.Sin(clock * 0.8f + own)) + new Vector3(-Wind.Z, 0, Wind.X) * (0.07f * Mathf.Sin(clock * 1.1f + own * 3));
+        Vector3 knee = from + (Vector3.Down + swing * 0.6f) * long_ * 0.5f;
+        Line(from, knee);
+        Line(knee, knee + (Vector3.Down + swing * 2) * long_ * 0.5f);
     }
 
     private void Line(Vector3 from, Vector3 to)
