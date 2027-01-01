@@ -141,12 +141,6 @@ A hobby project, made for fun and not for sale. Version 0.32. The game is played
 
 [DevWael](https://github.com/DevWael)
 
-## License
-
-[MIT](LICENSE) © 2026 Ahmad Wael. You may use, change and share the game, as long as the copyright line stays with it.
-
-Some files come from others and keep their own license: the music (CC BY 4.0), the fonts (OFL), and the sounds and voices made by a computer. [Here is the list](docs/sources.md).
-
 ## Thanks
 
 Music by Kevin MacLeod (CC BY 4.0). Flags from [country-flags](https://github.com/hampusborgos/country-flags). Sounds made for this game. The voices are made by a computer. The [whole list](docs/developers.md#sounds).
