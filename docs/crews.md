@@ -72,7 +72,7 @@ Skyguard Battery, Oil Rig, Ash Mast, High Dam Sluice, Thousand Wings, Orbital Up
 
 One more pair, the Flak Tower, is not counted in the marks: the judge preferred the new one but gave it the lower number, so the two were most likely mixed up.
 
-**The goal of 8 is not reached.** One crew has an 8 (Pulse Array), the others 5 to 7.
+**The goal of 8 is not reached.** Two crews have had an 8 (Pulse Array, Fort Gun), the others 5 to 7.
 
 What the judge wanted repaired, and what came of it:
 
@@ -85,6 +85,21 @@ What the judge wanted repaired, and what came of it:
 | Men who do nothing | More of them serve at a wheel, look out or rub their hands |
 | Eyes that stare, a face like a mask | Open: all soldiers have the same face |
 | Men on roofs and rims without a rail | Open |
+
+**After these repairs** the same judge saw ten pairs again, in a new order, among them both of the Ash Mast and the Flak Tower. It preferred the new state in all ten.
+
+| | Before | First look | Second look |
+| --- | --- | --- | --- |
+| Fort Gun | 2 | 6 | 8 |
+| Lenj boat | 2 | 7 | 7 |
+| Flak Tower | 2 | not clear | 7 |
+| Winter Tower, Shield Dome | 2 | 6 | 6 |
+| Iron Watch | 2 | 5 | 5 |
+| Workers: Gold Refinery, War Hangar | 4, 3 | 5, 6 | 6, 6 |
+| Ash Mast from above | 6 to 7 | 5 | 7 |
+| Ash Mast from near | 5 | 5 | 7 |
+
+Still open: who stands on a gun housing or a rim has no reason to be there and no rail, while the man at the wheel of the Fort Gun shows how much a task helps; the eyes stare; the white patches on the vest of NATO's sailors shine too much; and a worker in deep shade is harder to see than the old one in yellow. Trousers were made a little lighter once more after this look.
 
 ![Before above, now below: Flak Tower, Iron Watch, Winter Tower, Lenj boat, Pulse Array, and the workers of a Gold Refinery before (left) and now](long-run/crews-pairs.jpg)
 
