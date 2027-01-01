@@ -25,8 +25,11 @@ public partial class Battle
             for (int n = 0; n < Now.Count; n++)
             {
                 if (!Now.Alive[n] || Now.Remembered[n] || Now.Team[n] == Now.Team[i] || Now.Kind[n] == Mover.Fixed) continue;
+                UnitType other = Match.World.Types[Now.Type[n]];
+                // A gun of the enemy must not show the player that it saw somebody it has not found.
+                if (other.Stealth + other.Dives + other.Still > 0 && Now.Team[n] == Side && !Now.Exposed[n]) continue;
                 float far = new Vector2(Now.Place[n].X - place.X, Now.Place[n].Z - place.Z).Length();
-                if (far >= best || gun.Prefers[(int)(Now.Kind[n] == Mover.Air && !Now.Landed[n] ? Armour.Air : Match.World.Types[Now.Type[n]].Armour)] == 0) continue;
+                if (far >= best || gun.Prefers[(int)(Now.Kind[n] == Mover.Air && !Now.Landed[n] ? Armour.Air : other.Armour)] == 0) continue;
                 (best, followed.Slot, followed.Id) = (far, n, Now.Id[n]);
             }
         }
