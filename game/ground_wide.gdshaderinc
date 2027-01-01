@@ -58,7 +58,7 @@ vec3 from_afar(vec3 colour, vec2 ground, vec2 at, vec2 metre, vec4 form, ivec3 k
 	float slope = max(length(form.yz), 0.02), high = form.x + 0.55 * (middle - 0.5) * slope * 12.0 + (small - 0.5) * slope * 5.0;
 	float first = abs(high - flood - 0.10) / slope, second = abs(high - flood - 0.42) / slope;
 	float torn = textureLod(paper_map, ground / 6.1 + 0.7, fine - 2.6).r;
-	float weed = smoothstep(1.3, 0.35, first) * smoothstep(0.36, 0.56, torn) + 0.5 * smoothstep(0.9, 0.2, second) * smoothstep(0.46, 0.62, torn);
+	float weed = smoothstep(0.5 + 2.2 * small, 0.25, first) * smoothstep(0.42, 0.60, 0.6 * torn + 0.5 * middle) + 0.5 * smoothstep(0.9, 0.2, second) * smoothstep(0.46, 0.62, torn);
 	weed *= open * smoothstep(0.35, 0.15, slope);
 	return mix(colour, vec3(0.085, 0.066, 0.040), 0.62 * clamp(weed, 0.0, 1.0));
 }

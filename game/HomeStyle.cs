@@ -11,6 +11,9 @@ public sealed record HomeStyle(int Number, int Ditches, HomeStyle.Lies[] Things)
     /// <summary>How thick grass stands from near on ground that carries none elsewhere, 0 to 1.</summary>
     public float Grass { get; init; } = 0.5f;
 
+    /// <summary>How much of the grass from near is straw and not green, 0 to 1.</summary>
+    public float Straw => Number switch { 7 or 8 or 10 => 0.72f, 2 or 12 => 0.5f, 3 or 5 => 0.45f, 4 => 0.25f, _ => 0.12f };
+
     /// <param name="Shape">A shape of LandShapes, or a plant of Flora.</param>
     /// <param name="Many">In a base.</param>
     /// <param name="Room">m around it in which nothing else stands.</param>

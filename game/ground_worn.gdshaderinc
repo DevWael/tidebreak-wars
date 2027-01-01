@@ -56,7 +56,7 @@ void sunken_stones(inout Near n, vec2 at, float wide, float much, float size, ve
 		if (d > 2.0) continue;
 		// The side on which the earth lies high has no shade, the other has a crack full of it.
 		float side = dot(off, way) / max(length(off), 0.001);
-		n.dark *= 1.0 - see * 0.36 * smoothstep(0.35, -0.5, side) * smoothstep(1.45, 0.98, d) * step(0.9, d);
+		n.dark *= 1.0 - see * 0.28 * smoothstep(0.35, -0.5, side) * smoothstep(1.45, 0.98, d) * step(0.9, d);
 		vec3 is = stone * (0.95 + 0.50 * more.w) * (1.0 + 1.1 * torn_too + 0.5 * torn);
 		is = mix(is, moss, 0.75 * smoothstep(-0.1, -0.7, side + 1.2 * torn) * smoothstep(0.25, 0.8, d));
 		is = mix(is, land, smoothstep(0.55, 1.0, d + 0.45 * side)); // dust and earth on its foot
@@ -164,7 +164,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	twigs(n, ground + 0.4, 0.42, TWIGS[coast] * open_ * (0.05 + 0.60 * smoothstep(0.52, 0.66, fine)), size, mix(vec3(0.30, 0.24, 0.14), HIGH[coast], 0.5), 985);
 
 	// What the last high water left from near: straw, weed and bits of wood in one torn line.
-	float line = (form.x - flood - 0.10 - 0.30 * (small - 0.5) * clamp(slope * 6.0, 0.2, 1.0)) / max(slope, 0.03), wrack = smoothstep(1.1, 0.2, abs(line)) * smoothstep(0.38, 0.55, fine + 0.3 * (broad - 0.5)) * smoothstep(0.45, 0.25, slope) * smoothstep(-0.2, 0.1, form.x - flood + 0.2);
+	float line = (form.x - flood - 0.10 - 0.30 * (small - 0.5) * clamp(slope * 6.0, 0.2, 1.0)) / max(slope, 0.03), wrack = smoothstep(1.1, 0.2, abs(line)) * smoothstep(0.46, 0.60, 0.5 * fine + 0.5 * broad) * smoothstep(0.45, 0.25, slope) * smoothstep(-0.2, 0.1, form.x - flood + 0.2);
 	if (wrack > 0.01) {
 		colour = mix(colour, vec3(0.085, 0.066, 0.040) * (0.6 + 0.9 * grit), 0.45 * wrack);
 		twigs(n, ground + 0.2, 0.55, wrack, size, vec3(0.34, 0.29, 0.21), 991);
