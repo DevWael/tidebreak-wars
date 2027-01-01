@@ -124,7 +124,7 @@ public sealed partial class Hud : Control
     private Vector3 _view;
     private Vector2? _rested;
     private bool _touched;
-    private Rect2? _clicked; // a beginner has done what the card is about: it goes until the mouse has been elsewhere
+    private Rect2? _clicked; // who has pressed a picture has done what its card is about, and looks at the battle behind it: it goes until the mouse has been elsewhere
     private int _stirred = 3;
     private bool _wasHidden;
 
@@ -141,7 +141,7 @@ public sealed partial class Hud : Control
                 if (_parts[n].Wheel(press.ButtonIndex == MouseButton.WheelDown ? 1 : -1)) GetViewport().SetInputAsHandled();
                 return;
             }
-            if (Newcomer.IsEased(Battle.Match.Setup)) _clicked = _parts[n].TipAt(press.Position)?.Box ?? _clicked;
+            if (_parts[n] is BuildMenu || Newcomer.IsEased(Battle.Match.Setup)) _clicked = _parts[n].TipAt(press.Position)?.Box ?? _clicked;
             _parts[n].Press(press);
             GetViewport().SetInputAsHandled();
             return;
