@@ -124,4 +124,6 @@ In the rain walls, houses and banks are told from the ground faster: 6.9 instead
 
 Each judge pointed at the same edge in both pictures of every place. The sandstorm was only seen by the first judge, who was unsure there. The third said that the sea of Bay of the Mount is nearly black in the troughs of the waves.
 
-It is worked out from numbers that the water had before: not one more look into a picture.
+It is worked out from numbers that the water had before: not one more look into a picture. Counted against the state before this round, Storm Coast and White Sea, calm base and storm at night: 0 % more looks. Sea, budget, weather, land, night and wild pass with the game built anew.
+
+The water was also looked at together with the work on ships of the branch `ships-alive`, on Coral Isles in rain: both fit, as far as two views with a few ships at rest can show it.
