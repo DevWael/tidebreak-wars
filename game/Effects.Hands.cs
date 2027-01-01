@@ -18,7 +18,7 @@ public partial class Effects
     /// <param name="size">1 is a rifle.</param>
     private void Spit(Vector3 end, Vector3 way, Color hot, float size, float wait)
     {
-        size *= 1 + 0.7f * Height;
+        size *= 1 + 1.1f * Height;
         Add(Kind.Flash, end - way * 0.05f, way * Any(0.8f, 1.35f) * size, Any(0.26f, 0.38f) * size, 0, 0.067f, hot, wait, more: 1);
         if (_far < 130) Glares(Glare.Petals, end + way * 0.06f, Any(0.24f, 0.36f) * size, hot, wait, 0.065f);
     }
@@ -60,7 +60,7 @@ public partial class Effects
                 if (r == 0 || Height < 0.5f || Barrels == null) Spit(end, ahead, hot, size, when);
                 // Not every shot leaves a line, or it would look like a hose.
                 // The gun on a machine is no rifle: each of its rounds is seen.
-                if (m == 0 && r == 0 || (r + m) % 3 == 2 || burst == 1 && m == 2 || Barrels == null) Add(Kind.Tracer, end, there + (m + r == 0 ? Vector3.Zero : Around(0.8f)), (0.022f + 0.085f * Height) * ((r + m) % 3 == 0 ? 1.4f : 1) * (Barrels == null ? 1.5f : 1), 0, flies + 0.03f, dress.Shot, when, fly: flies, more: Barrels == null ? 4.5f : 4 + 4 * Height);
+                if (m == 0 && r == 0 || (r + m) % 3 == 2 || burst == 1 && m == 2 || Barrels == null) Add(Kind.Tracer, end, there + (m + r == 0 ? Vector3.Zero : Around(0.8f)), (0.030f + 0.095f * Height) * ((r + m) % 3 == 0 ? 1.4f : 1) * (Barrels == null ? 1.4f : 1), 0, flies + 0.03f, dress.Shot, when, fly: flies, more: Barrels == null ? 4.5f : 5.5f + 7 * Height);
             }
             if (_far > 110) continue;
             Shell(end - ahead * 0.75f, side, burst == 1 ? 0.06f : 0.045f, wait + 0.05f);
@@ -198,7 +198,8 @@ public partial class Effects
                 // People: only dust. No blood in this game.
                 default:
                     Color dust = DustOf(at).Lerp(Colors.White, 0.25f);
-                    Add(Kind.Smoke, at, Vector3.Up * Any(2.2f, 4) - way * 0.8f, 0.13f * large, 0.9f * large, Any(0.45f, 0.8f), dust with { A = 0.8f }, wait, brake: 3.4f, fly: 0.1f);
+                    Add(Kind.Smoke, at, Vector3.Up * Any(2.6f, 4.6f) - way * 0.8f, 0.13f * large + 0.12f * Height, 1.1f * large, Any(0.45f, 0.8f), dust with { A = 0.85f }, wait, brake: 3.4f, fly: 0.1f);
+                    if (n == 0 && Height > 0.1f) Glares(Glare.Petals, at, 0.9f * Height, WhiteHot, wait, 0.06f); // from above nobody would see where it struck
                     if (_far < 130) for (int s = 0; s < 2; s++) Add(Kind.Chip, at, Around(1.4f) + Vector3.Up * Any(2, 4), Any(0.03f, 0.055f), 0, 0.9f, Clod, wait, Bottom(at) + 0.03f, 0.3f, more: 1.2f);
                     break;
             }

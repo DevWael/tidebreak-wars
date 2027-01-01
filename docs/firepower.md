@@ -54,9 +54,58 @@ Marks from 1 to 10 by a strict judge who compares with the best games of this ki
 | **Slag and hammer** | Burning slag (Domna), Burning rock, Steam hammer | Very good: made with the giants | 8 | As before; the drops glow on their way | 8 (own) |
 | **Mines and burning things** | Land mine, Sea mine, Burning ground, Burning wreck, Falling airship | Good: made with the mines and with destruction | 8 | As before | 8 (own) |
 
+## The second round: every shot tells what it is
+
+January 1, 2027. A fresh judge looked at all weapons as large as a player sees them from the usual height (`tools/range.py FOLDER all --zoom=205 --size=640x1080 --crop=640x420`) and named the weakest. Three faults were shared by nearly all: muzzle fire looked like petals cut out of white paper, every hit was the same white star, and an orange ball lay on every tank that was hit. So the forms in the shader came first, and then the twelve.
+
+**Forms that all share** (`shots.gdshader`; no new list, no new shader, no new number for the graphics card):
+
+| What | Now |
+| --- | --- |
+| Muzzle fire | A torn ball that leaves the barrel: white only close to it, then the colour of who shoots, with holes where it goes out. The ground below is lit, also by day |
+| Bullets | Round in front, thin behind, white only at the tip |
+| Shells | A glowing slug with a long thin tail |
+| Lances | A spindle with beads of light in it. The Sentinel Turret fires two, one from each barrel |
+| Ice | A cut splinter with a bright and a dark side, and no glow |
+| Rockets from a vehicle | Their fire comes out behind the launcher, low over the ground, and no longer hides it |
+| Steel that is hit | A shell that goes through leaves less fire and a fan of white sparks on the far side; what bursts on the plate makes more fire and smoke. Where it went in, a torn spot glows and cools |
+| Ground that is hit | Nearly black soil and pale dust: one of the two is seen on every ground. Before, brown dust flew over brown fields |
+
+**The twelve weakest**, with the marks of that judge, and what they do now (`Effects.Shots.cs`, `Effects.Hands.cs`):
+
+| | Weapon | Before | The fault | Now |
+| --- | --- | --- | --- | --- |
+| 1 | Thrown charge (Wind Rider) | 1 | A hair, no charge to see | A fuse that glows, a band of smoke, and a crown of earth around a short hard blast |
+| 2 | Digging charge (Mole) | 2 | The same hair, a dark hit | It goes off under the target: a spout of soil as high as a house |
+| 3 | Long rifle (Longshot) | 2 | A grey line that stays, no hit | A broad stroke of light that is gone at once, and a hard spark where it strikes |
+| 4 | Machine gun (Gold Crawler) | 2.5 | One thin dash | Three rounds one sees, and a flash for each |
+| 5 | Riot gun (Shield Bearer) | 3 | A dotted line | Seven pellets fan out, and dust is kicked up in a row |
+| 6 | Island flak | 3 | Tiny sparks | Large black flowers |
+| 7 | Island guns | 3 | Like a medium tank | The fire and the blow of a fortress |
+| 8 | Lance carbine (Sky Trooper) | 3.5 | A tiny dash | A spindle of light and a thread of glowing air from barrel to target |
+| 9 | Noon mirror (Noonday) | 3.5 | A thread | Rays from the whole rim of the mirror meet at the target: a wedge of gold. The spot melts and grows the longer it holds |
+| 10 | Burning mirror (Pharos), Beam of the sun (Sun Chariot) | 4 | A wire | The same, smaller |
+| 11 | Guided missiles (Steppe Raider) | 4 | Their own blast hides the car | It stays behind the car |
+| 12 | Side guns (Cloudbreaker) | 4 | Three loose dashes | A close stream, and a line of dirt that runs up to the target |
+
+And these, because they looked like something else: the broken beam of the Refractor has three colours, the pulse is a row of rings that open, the clay crossbow breaks in red dust without fire, the guns of the Ricochet skip over the water, and each dome of the Bristler fires in its turn.
+
+![Before and now, by day, as large as a player sees it](../design/shots/shots-two-day.jpg)
+
+![Before and now, at night](../design/shots/shots-two-night.jpg)
+
+The first three of the list, before and now: [shots-two-first.jpg](long-run/shots-two-first.jpg).
+
+**What a second judge said,** who saw seven pairs of sheets, mixed and without knowing which is which: by day from above and from near, at night, and shots that miss. 28 comparisons: the new one preferred in 23, none in 2, the old one in 3. Marks on average 5.4 before and 7.2 now. The three were the rifle from above (its line was too short), and the autocannon and the lance where they hit the ground (too faint, and soil that glowed orange). They were repaired after that, and nobody has judged them again.
+
+**Still to do:** a rifle over a field of crops is nearly lost from the middle height (2 of 10, before and now). Missiles of soldiers, cars and jets still look much alike. Hits on buildings were not judged.
+
+**What it costs:** the battle of 300 units on Storm Coast (`--speedtest --heavy`, 24 seconds, without a picture): a whole picture takes 6.7 ms on average, before 6.8. In the picture there is less over each other: 0.32 layers on average, before 0.38. About as many pieces are alive as before. Not measured: a real graphics card.
+
 ## Decisions
 
 - The colour of a shot tells the union and the country, not friend or foe: units and rings have the colours of the sides already, and an army is known by how it shoots.
+- In the second round nothing of damage, range, speed or place changed. Giants, big weapons and the fall of units were left alone.
 - No new sounds, and those that are there stay as they are: each follows its shot already.
 - The burst of a rifle is three to five lines although the rules count one shot. The first is the one that counts.
 - What an earlier thread made well stays: slag, the hammer, mines, burning wrecks, great explosions.

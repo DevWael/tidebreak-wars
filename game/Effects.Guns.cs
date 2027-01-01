@@ -93,7 +93,7 @@ public partial class Effects
             {
                 if (Aloft) { Strafes(dress, barrel, there, way, side, might, wait, flies); continue; }
                 // Three small rounds; the first of them is the one that counts.
-                for (int r = 0; r < 3; r++) Add(Kind.Tracer, barrel, there + (r == 0 ? Vector3.Zero : Around(0.9f)), (0.14f + 0.07f * might) * (Naval ? 1.5f : 1), 0, flies + 0.03f, dress.Shot, wait + r * 0.05f, fly: flies, more: 4.6f);
+                for (int r = 0; r < 3; r++) Add(Kind.Tracer, barrel, there + (r == 0 ? Vector3.Zero : Around(0.9f)), (0.17f + 0.08f * might) * (Naval ? 1.4f : 1), 0, flies + 0.03f, dress.Shot, wait + r * 0.05f, fly: flies, more: 5.6f);
                 Rattle(dress, barrel, way, side, Naval ? Math.Max(1.25f, might * 1.5f) : might, wait, low);
                 if (gun.Id == "skipping-guns") Skips(barrel, there, wait, flies);
             }
