@@ -49,7 +49,16 @@ public partial class Views(Main main, string folder, string wanted) : Node
             if (WeatherView.Shows + 1 < WeatherView.Wanted.Length) { (WeatherView.Shows, _wait) = (WeatherView.Shows + 1, 2); return; }
             WeatherView.Shows = 0;
         }
-        if (++_next == _views.Length) { Beside.Quit(GetTree()); return; }
+        if (++_next == _views.Length)
+        {
+            // --serve: it stays. When FOLDER/again appears, the ground is painted anew with the shaders as they are then, and all views are taken again. All of them need the same moment.
+            if (!OS.GetCmdlineUserArgs().Contains("--serve")) { Beside.Quit(GetTree()); return; }
+            GD.Print("served");
+            while (!System.IO.File.Exists($"{folder}/again")) System.Threading.Thread.Sleep(200);
+            System.IO.File.Delete($"{folder}/again");
+            GroundPages.Again();
+            _next = 0;
+        }
         string[] view = _views[_next];
         if (!OS.GetCmdlineUserArgs().Contains("--hud")) _battle.HideHud();
         _battle.SkipTo(int.Parse(view[0]));
