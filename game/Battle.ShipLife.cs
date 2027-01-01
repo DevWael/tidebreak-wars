@@ -62,7 +62,7 @@ public partial class Battle
     {
         if (!Dressing.Shows) return;
         float delta = Paused ? 0 : (float)GetProcessDeltaTime();
-        float ground = _terrain.Land.HeightAt(place.X, place.Z), sheds = _sailing.Leaves(i, Now.Id[i], ground < level - 0.25f, delta);
+        float ground = LandAt(place), sheds = _sailing.Leaves(i, Now.Id[i], ground < level - 0.25f, delta);
         if (ground < level - 0.25f && place.Y < level + 0.6f && _zoom < 300 && !type.Stilts && !type.Paves)
         {
             bool same = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i];

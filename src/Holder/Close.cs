@@ -18,8 +18,8 @@ internal static class Close
         {
             if ((method.ImplAttributes & (MethodImplAttributes.NoInlining | MethodImplAttributes.NoOptimization | MethodImplAttributes.AggressiveInlining)) != 0) continue;
             if (method.Body.CodeSize <= Always || method.Body.CodeSize > Most || method.Body.HasExceptionHandlers || method.IsVirtual && !method.IsFinal && !method.DeclaringType.IsSealed) continue;
-            // Who goes round, calls himself or only ends the work is called seldom for what he does.
-            if (method.Body.Instructions.Any(i => i.OpCode.Code is Code.Throw or Code.Localloc or Code.Switch || i.Operand is Instruction to && to.Offset <= i.Offset || i.Operand is MethodReference next && next.FullName == method.FullName)) continue;
+            // A number is nearly always asked for by a fixed place, and then nothing is left of the question. Who goes round, calls himself or only ends the work is called seldom for what he does.
+            if (method.Name != "get_Item" && method.Body.Instructions.Any(i => i.OpCode.Code is Code.Throw or Code.Localloc or Code.Switch || i.Operand is Instruction to && to.Offset <= i.Offset || i.Operand is MethodReference next && next.FullName == method.FullName)) continue;
             method.ImplAttributes |= MethodImplAttributes.AggressiveInlining;
             marked++;
         }

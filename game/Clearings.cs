@@ -115,7 +115,8 @@ public sealed class Clearings(Landscape land)
                 Vector128<float> across = Vector128.ConvertToSingle(Vector128.Create(left + n) + Vector128.Create(0, 1, 2, 3)) - Vector128.Create(x), far = across * across * part + Vector128.Create(down);
                 Vector128<float> strong = 255 * Vector128.Min(Vector128<float>.One, 1.7f * (Vector128<float>.One - far));
                 Vector128<int> points = Vector128.ConvertToInt32(strong) & Vector128.LessThan(far, Vector128<float>.One).AsInt32();
-                for (int k = 0; k < 4; k++) if (line[n + k] < points[k]) line[n + k] = (byte)points[k];
+                uint four = Vector128.Narrow(Vector128.Narrow(points.AsUInt32(), points.AsUInt32()), default).AsUInt32().ToScalar(), there = MemoryMarshal.Read<uint>(line[n..]);
+                MemoryMarshal.Write(line[n..], Vector128.Max(Vector128.CreateScalar(four).AsByte(), Vector128.CreateScalar(there).AsByte()).AsUInt32().ToScalar());
             }
             for (; n < line.Length; n++)
             {

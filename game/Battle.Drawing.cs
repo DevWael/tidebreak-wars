@@ -342,27 +342,28 @@ public partial class Battle
         long marked = System.Diagnostics.Stopwatch.GetTimestamp();
         DrawWounds();
         _costs += System.Diagnostics.Stopwatch.GetElapsedTime(marked).TotalMilliseconds;
+        Catalogue types = Match.World.Types;
         for (int i = 0; i < Now.Count; i++)
         {
             if (Now.Remembered[i]) DrawBuilding(i, Now.Place[i], level, delta);
             if (!Now.Alive[i]) continue;
+            UnitType type = types[Now.Type[i]];
             Vector3 place = PlaceOf(i);
             float heading = i < _before.Count && _before.Alive[i] ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];
             Mover kind = Now.Kind[i];
             if (kind == Mover.Fixed) { DrawBuilding(i, place, level, delta); continue; }
             if (Now.Within[i] >= 0) continue; // at a window: DrawHouses
-            if (IsGiant(Match.World.Types[Now.Type[i]])) continue; // DrawGiants
-            if (IsOfIsle(Match.World.Types[Now.Type[i]])) { if (Selected.Contains(i)) Ring(place, Vector3.Up, 15, 0.4f, new Color(1f, 0.5f, 0.3f, 0.95f)); continue; } // DrawIsle
+            if (IsGiant(type)) continue; // DrawGiants
+            if (IsOfIsle(type)) { if (Selected.Contains(i)) Ring(place, Vector3.Up, 15, 0.4f, new Color(1f, 0.5f, 0.3f, 0.95f)); continue; } // DrawIsle
             if (Now.Depths[i] != Depth.None) place.Y -= Sink(i, place, level, delta);
-            if (Dressing.Shows && Match.World.Types[Now.Type[i]].IsSnare) place.Y += Buoyed(i, place, level);
+            if (Dressing.Shows && type.IsSnare) place.Y += Buoyed(i, place, level);
             // What swims and drives stands still on the ground.
-            bool stands = kind == Mover.Hover && (Match.World.Types[Now.Type[i]] is { Stilts: true } || !Now.Afloat[i] && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Paves: true } && place.Y > level - 0.5f);
-            if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f || Dressing.Shows && Match.World.Types[Now.Type[i]].IsSnare ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) - Draught(Match.World.Types[Now.Type[i]], place.Y - level) + _sailing.HeaveOf(i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i) - Settles(Match.World.Types[Now.Type[i]], place, level);
-            if ((Filmed || Photo != null) && kind == Mover.Hover && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Id: "mule" } && Now.Crosses[i] == Crossing.None) place.Y = Math.Min(place.Y, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level - Snapshot.SwimsIn - 0.35f)); // its wheels are not on the water: from low above it one sees that
+            bool stands = kind == Mover.Hover && (type is { Stilts: true } || !Now.Afloat[i] && type is { Swims: > 0 } or { Paves: true } && place.Y > level - 0.5f);
+            if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f || Dressing.Shows && type.IsSnare ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) - Draught(type, place.Y - level) + _sailing.HeaveOf(i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i) - Settles(type, place, level);
+            if ((Filmed || Photo != null) && kind == Mover.Hover && type is { Swims: > 0 } or { Id: "mule" } && Now.Crosses[i] == Crossing.None) place.Y = Math.Min(place.Y, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level - Snapshot.SwimsIn - 0.35f)); // its wheels are not on the water: from low above it one sees that
             int target = Now.Aim[i];
-            DrawWading(i, Match.World.Types[Now.Type[i]], place, heading, level, delta);
+            DrawWading(i, type, place, heading, level, delta);
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
-            UnitType type = Match.World.Types[Now.Type[i]];
             if (kind == Mover.Foot && Now.Crosses[i] == Crossing.Dig) { DrawDigger(i, type, place, heading, level, delta); continue; }
             if (type.Foils) place.Y += RisesOnWings(i, delta);
             bool aloft = Now.Crosses[i] == Crossing.Leap || Now.OnIce[i];

@@ -188,13 +188,14 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         PaintSpies(now);
         NoteGiants();
         Battle.SpySigns.Clear();
+        TideClock? rises = Hud.Alarms.Calls.Count > 0 && Hud.Alarms.Calls[0].Kind == AlarmKind.Sea && Hud.Part<TideClock>() is var clock && clock.Threatens(now) != 0 ? clock : null;
         for (int i = 0; i < now.Count; i++)
         {
             if (!now.Alive[i] || now.Within[i] >= 0 || now.Young[i] && now.CarriedBy[i] >= 0 || now.Spies[i] == SpyLook.Guise) continue;
             bool spy = now.Spies[i] != SpyLook.None, chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit && Battle.Aiming < 0;
             if (now.Kind[i] == Mover.Foot && !spy && !chosen && i != Battle.HoverUnit && NoteSquad(i, now.Player[i]) && !now.Caught[i] && !now.Exposed[i]) continue; // the ring of the badge is its health, and a bar would lie below it
             // A bar is there for who is chosen, under the mouse or was just hit, and for all when the setting says so. Of a large army that is chosen only the hurt ones have one: the ring says the rest.
-            bool risks = now.Kind[i] is Mover.Land or Mover.Ship && Hud.Alarms.Calls.Count > 0 && Hud.Alarms.Calls[0].Kind == AlarmKind.Sea && Hud.Part<TideClock>().Warns(now, i);
+            bool risks = rises != null && now.Kind[i] is Mover.Land or Mover.Ship && rises.Warns(now, i);
             float shown = spy || Settings.Has(Habit.HealthBars) || pointed || chosen && (Battle.Selected.Count <= 8 || now.Health[i] < 0.995f) || now.Caught[i] || now.Exposed[i] || now.Melts[i] is > 0 and < MeltsSoon ? 1 : Mathf.Clamp((float)(HitStays + 1 - Battle.SinceHit(i)), 0, 1);
             if (shown <= 0 && !risks) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
