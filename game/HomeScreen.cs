@@ -79,6 +79,7 @@ public sealed partial class HomeScreen : Control
         {
             Newcomer.Meet();
             _foot.Small(T("SETTINGS"), "gear", () => Options?.Invoke());
+            _foot.Small(T("PLAY TOGETHER"), "person", () => Together?.Invoke()); // two who came to play together found nothing about it here
             _foot.Small(T("MORE"), "plus", () => { _more = true; Changed?.Invoke(); });
             Quick("");
             // What comes, before it is pressed: two strangers did not expect a mission, left it, and one of them then kept away from PLAY.
