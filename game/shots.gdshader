@@ -79,7 +79,8 @@ void vertex() {
 		at = (VIEW_MATRIX * vec4(middle, 1.0)).xyz;
 		along = (VIEW_MATRIX * vec4(along, 0.0)).xyz;
 		vec2 across = normalize(vec2(-along.y, along.x) + vec2(0.0001, 0.0));
-		float point = -at.z * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		// abs: the picture is drawn standing on its head, so that number is below 0, and without abs no least width works
+		float point = -at.z * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
 		size = max(size, (is(RIBBON) ? 1.0 : 1.5) * point);
 		if (is(RIBBON)) {
 			along += normalize(along + vec3(0.0001, 0.0, 0.0)) * size * 0.8; // the pieces overlap

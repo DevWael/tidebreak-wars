@@ -75,6 +75,15 @@ Marks from 1 to 10 by a strict judge who compares with the best games of this ki
 
 What bursts with a wide enough blast also tells the soldiers (`Effects.Felt`), so that whoever falls beside it is thrown aside.
 
+## Never thinner than a point
+
+A streak of light far away is thinner than one point of the picture, and then only pieces of it are drawn. So the shots, the flashes, the embers and the wires between the poles each have a least width in points. **It never worked**: the picture is drawn standing on its head, so the number for the lens is below 0, and the least width came out below 0 too. The four programs now take that number without its sign.
+
+![Left before, right now: bullets of the rifle and the machine gun from near, the lance's trail at night from 205 m, the wires from 205 m and from 70 m](long-run/width-repair.jpg)
+
+- Looked at from 205 m and from near, by day and at night: a bullet can be seen all the way, the trail of the lance is a line and not five dashes, and the wires are thin even lines and no longer rows of dots. Nothing became too wide, so the numbers stay as they were.
+- The embers after a nuclear strike were not seen in a picture. By calculation they stay as they are up to about 250 m, and grow a little beyond.
+
 ## Limits
 
 | What | At most |
