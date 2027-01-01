@@ -156,7 +156,7 @@ void fragment() {
 		hollow_here = hollow;
 		float soaked = weather.x * dry_land * (1.0 - wet);
 		colour *= mix(1.0, mix(0.62, 0.48, smoothstep(-0.12, 0.0, hollow)), soaked) * mix(1.0, 0.45, puddle);
-		rough = mix(mix(rough, 0.40, weather.x), 0.30, puddle);
+		rough = mix(mix(rough, 0.58, weather.x), 0.34, puddle);
 		shine = soaked * 0.16 * flat_here * smoothstep(-0.25, 0.35, specks); // wet stones and blades catch the sky
 		if (weather_falls.x > 0.0 && close > 0.2) rings = drop_rings(place.xz) * weather_falls.x * close * dry_land;
 	}
@@ -230,7 +230,7 @@ void fragment() {
 		vec3 tilted = normalize(vec3(up.x + (detail.r - 0.5) * 0.9, up.y, up.z + (detail.g - 0.5) * 0.9)), half_way = normalize(glitter.xyz - way);
 		float gleam = pow(max(dot(tilted, half_way), 0.0), 40.0), calm_gleam = pow(max(dot(up, half_way), 0.0), 16.0);
 		vec3 above_it = vec3(dot(sky_far, vec3(0.33))) * vec3(0.74, 1.0, 1.26) * mix(0.05, 0.42, smoothstep(0.20, 0.72, cloud)) * (0.10 + 0.8 * (1.0 + way.y) + 0.22 * calm_gleam);
-		EMISSION += (above_it * puddle * (1.0 + 2.4 * rings) + sky_far * vec3(0.90, 1.0, 1.10) * shine * (1.0 - puddle) * (0.03 + 0.55 * gleam) + vec3(0.030, 0.036, 0.042) * rings) * (1.0 - 0.80 * night.x) * (1.0 - mist) * mix(0.35, 1.0, fog.y) * (1.0 - covered);
+		EMISSION += (above_it * puddle * (1.0 + 2.4 * rings) + sky_far * vec3(0.90, 1.0, 1.10) * shine * (1.0 - puddle) * (0.03 + 0.26 * gleam) + vec3(0.030, 0.036, 0.042) * rings) * (1.0 - 0.80 * night.x) * (1.0 - mist) * mix(0.35, 1.0, fog.y) * (1.0 - covered);
 	}
 	if (film > 0.0) {
 		vec3 way = normalize(place - CAMERA_POSITION_WORLD), lean = normalize(vec3(up.x + (detail.r - 0.5) * 0.10, up.y, up.z + (detail.g - 0.5) * 0.10));
