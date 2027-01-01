@@ -165,7 +165,8 @@ public sealed partial class Collapse
         Vector3 to = (Flat(_scene.Hit - _root) + Vector3.Back * 0.75f) with { Y = 0 };
         to = to.LengthSquared() < 0.01f ? Vector3.Back : to.Normalized();
         Vector3 bite = _root + new Vector3(to.X * _size.X, 0, to.Z * _size.Z) * (high > 0.6f * Math.Max(_size.X, _size.Z) ? 0.20f : 0.36f) + Vector3.Up * 0.92f * high; // of a tall one it takes the crown
-        int[] order = [.. Enumerable.Range(0, _bodies.Length).Where(n => _model.Pieces[n].Kind is Piece.Wall or Piece.Roof && _bodies[n].First.Y - _root.Y > (high < 7 ? 0.12f : 0.27f) * high)
+        HashSet<int> carries = Carries();
+        int[] order = [.. Enumerable.Range(0, _bodies.Length).Where(n => _model.Pieces[n].Kind is Piece.Wall or Piece.Roof && !carries.Contains(n) && _bodies[n].First.Y - _root.Y > (high < 7 ? 0.12f : 0.27f) * high)
             .OrderBy(n => _bodies[n].First.DistanceTo(bite) + 0.09f * _size.Length() * (((n * 7919 + _scene.Seed) % 100) / 100f))];
         float all = order.Sum(n => _model.Pieces[n].Area), sum = 0;
         int before = 0, now = 0;
@@ -186,9 +187,10 @@ public sealed partial class Collapse
             (body.Kick, body.KickSpin) = ((flat + to * 0.7f) * Any(2.2f, 4.8f) + Vector3.Up * Any(1, 5) * Light(body), Vector3.Up.Cross(flat) * Any(1, 3) + Around(1));
             body.Crumbles = Math.Clamp(Math.Min(body.Half.X, Math.Min(body.Half.Y, body.Half.Z)) - 0.35f, 0, 1.6f);
         }
+        List<(int Piece, bool First)> alone = LeftAlone(order, before, now);
         // A chimney carries no fire, but where the tower is the building itself it does.
         HashSet<int> broad = [.. _model.Pieces.Where(c => c.Kind == Piece.Tower).GroupBy(c => c.Group).Where(g => Math.Min(g.Max(c => c.Middle.X + c.Half.X) - g.Min(c => c.Middle.X - c.Half.X), g.Max(c => c.Middle.Z + c.Half.Z) - g.Min(c => c.Middle.Z - c.Half.Z)) > 0.45f * Math.Min(_model.Box.Size.X, _model.Box.Size.Z)).Select(g => g.Key)];
-        Left = _model.Seen.Of(n => _model.Pieces[n] is { Part: 0 } cut && (cut.Kind != Piece.Tower || broad.Contains(cut.Group)) && cut.Kind is not (Piece.Mast or Piece.Spinner or Piece.Rubble) && Array.IndexOf(order, n, 0, now) < 0, _scene.Stands.Basis.Scale.X);
+        Left = _model.Seen.Of(n => _model.Pieces[n] is { Part: 0 } cut && (cut.Kind != Piece.Tower || broad.Contains(cut.Group)) && cut.Kind is not (Piece.Mast or Piece.Spinner or Piece.Rubble) && Array.IndexOf(order, n, 0, now) < 0 && !alone.Exists(a => a.Piece == n), _scene.Stands.Basis.Scale.X);
         // The fire stands on what is left beside the hole, and not in the air where the piece has been.
         Holes = [.. Open];
         if (Left != null) for (int n = 0; n < Open.Count; n++) if (_scene.Stands.AffineInverse() * Open[n] is var at && !Left.Holds(at)) Open[n] = _scene.Stands * Left.Near(at, 0.5f);
@@ -213,6 +215,14 @@ public sealed partial class Collapse
         }
         for (int n = 0; n < _bodies.Length; n++) if (_model.Pieces[n].Kind == Piece.Rubble) _gone.Add(n);
         Func<int, float, Transform3D>? masts = _scene.Harm > 1 ? Masts(_scene.Harm > 2 ? 0.22f : 0.08f, 0.1f) : null;
+        // What stood on a piece that is gone comes down too.
+        foreach ((int n, bool first) in alone)
+        {
+            if (first) { _gone.Add(n); continue; }
+            Body body = _bodies[n];
+            Vector3 flat = Flat(body.First - _root);
+            (body.Carrier, body.Release, body.Kick, body.KickSpin) = (-1, 0.45f + Any(0, 0.2f), (flat + to) * Any(0.8f, 2), Vector3.Up.Cross(flat + to) * Any(0.5f, 1.4f));
+        }
         _carry = (carrier, time) =>
         {
             if (carrier < Sinking) return masts?.Invoke(carrier, time) ?? Transform3D.Identity;

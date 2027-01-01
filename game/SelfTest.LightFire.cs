@@ -6,6 +6,8 @@ namespace TidebreakWars.Game;
 // --only=lightfire: every flame on every model stands on its hull, every jet has a shot of its own, and what shines lights the ground. docs/light-and-fire.md
 public partial class SelfTest
 {
+    private readonly List<string> _hanging = [];
+
     private async Task CheckLightFire()
     {
         Battle battle = main.StartMatch(MatchSetup.Bases(Seed) with { Hour = DayChoice.Night }, open: true);
@@ -23,13 +25,16 @@ public partial class SelfTest
             if (battle.SkinToBreak(type) is not { } skin) continue;
             CutModel.Raw raw = CutModel.Read(skin.Levels, skin.Triangles);
             models++;
-            (int before, int now, int all, double ms) = await Beside.Run(() => Hangs(type, raw, skin.Manner));
+            (int before, int now, int all, double ms) = await Beside.Run(() => Hangs(type, raw, skin.Manner, _hanging));
             (flames, hungBefore, hangNow, build, slowest) = (flames + all, hungBefore + before, hangNow + now, build + ms, Math.Max(slowest, ms));
             if (type.IsBuilding) (housesBefore, housesNow, housesAll) = (housesBefore + before, housesNow + now, housesAll + all);
             if (now * 20 > all) far.Add($"{type.Model} {now} of {all}");
         }
         GD.Print($"     {models} models, {flames} flames: {100f * hungBefore / flames:F1} % hung more than 1 m from the hull, now {100f * hangNow / flames:F1} % (of buildings {100f * housesBefore / housesAll:F1} and {100f * housesNow / housesAll:F1}); the height of a model is read in {build / models:F1} ms beside the drawing, the slowest in {slowest:F0}");
         Check("fire stands on what burns, on every model", models > 120 && far.Count == 0, string.Join("; ", far.Take(12)));
+
+        GD.Print($"     {_hanging.Count} pieces of damaged buildings stand on nothing"); foreach (string one in _hanging.Take(60)) GD.Print("       " + one);
+        Check("nothing on a building with holes hangs in the air", _hanging.Count == 0, string.Join("; ", _hanging.Take(8)));
 
         string[] jets = ["wren", "kestrel", "ghost", "comet", "nightjar", "simurgh", "blizzard", "dragon-kite", "arrow", "swallow", "night-owl", "night-crane"];
         Wing[] wings = [.. jets.Select(j => world.Types[world.Types.Find(j)]).Select(t => Effects.WingOf(t, t.Guns[0]))];
@@ -51,13 +56,24 @@ public partial class SelfTest
         Check("what it has fired is gone from under its wing", battle.MissilesGone(jet) == world.TypeOf(jet).Ammo - 2, $"{battle.MissilesGone(jet)}");
         Check("a jet carries as many missiles as it has shots", world.Types.All.Count(t => UnitModels.StoresOf(t) > 0) >= 6 && wrong.Count == 0, string.Join("; ", wrong));
 
+        // A rocket that lies open is gone after its shot, and back before the next one.
+        int raider = world.Add(world.Types.Find("steppe-raider"), 0, home);
+        battle.ReadForShow();
+        await Frames(3);
+        int full = battle.RocketsGone(raider);
+        battle.ShootForTest(raider);
+        await Frames(2);
+        int fired = battle.RocketsGone(raider);
+        await Frames(80);
+        Check("a rocket that lies open is gone after its shot, and back before the next one", full == 0 && fired > 0 && battle.RocketsGone(raider) == 0, $"{full} {fired} {battle.RocketsGone(raider)}");
+
         string[] lit = ["lightkeeper", "sun-chariot", "mule", "lamplighter", "engineers", "sappers", "stoker", "hush", "refractor", "coil-crawler"];
         string[] dark = [.. lit.Where(u => UnitLamps.Of(world.Types[world.Types.Find(u)].Model).Length == 0)];
         Check("the lamps of the models are found", dark.Length == 0 && UnitLamps.TurningOn("lens-tower").Length > 0, string.Join(" ", dark));
     }
 
     /// <summary>The flames of one model, half broken and nearly gone: how many are more than a metre from its skin.</summary>
-    private static (int Before, int Now, int All, double Ms) Hangs(UnitType type, CutModel.Raw raw, CutModel.Manner manner)
+    private static (int Before, int Now, int All, double Ms) Hangs(UnitType type, CutModel.Raw raw, CutModel.Manner manner, List<string> hanging)
     {
         var model = new CutModel(raw, manner);
         var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -82,6 +98,7 @@ public partial class SelfTest
             for (int harm = 2; harm < 4; harm++)
             {
                 var way = new Collapse(model, new Collapse.Scene(Ruin.Wound, stands, default, (_, at) => at, (_, _) => 0, -20, new Vector3(20, 0, 60), 77, Harm: harm));
+                hanging.AddRange(way.Unheld.Select(n => $"{type.Model} {model.Pieces[n].Kind} at {model.Pieces[n].Middle} harm {harm}"));
                 if (way.Left is not { } left) continue;
                 (Vector3, Vector3, Vector3)[] rest = Skin(way.IsOff);
                 for (int n = 0; n < Math.Min(way.Open.Count, harm == 2 ? 2 : 5); n++) places.Add((way.Holes[n], way.Open[n], Math.Clamp(reach / 9, 0.6f, 2) * (1.25f + 0.25f * harm), new Pyre(left, stands, Most: 1.2f), rest));

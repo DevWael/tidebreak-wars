@@ -22,7 +22,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![The first seconds of a match: the own shore, a place for the first plant, and clouds over everything else](../design/shots/hidden.jpg)
 
-**Status:** version 0.34. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
+**Status:** version 0.35. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](roadmap.md).
 

@@ -7,7 +7,7 @@ using TidebreakWars.Rules;
 /// </summary>
 internal static class Armies
 {
-    private sealed record Row(ulong Seed, int Player, string Country, bool Won, bool Open, string Type, int Built, int Lost, long Spent, long LostWorth, long Destroyed, long Lived);
+    private sealed record Row(ulong Seed, int Player, string Country, bool Won, bool Open, string Type, int Built, int Lost, long Spent, long LostWorth, long Destroyed, long Lived, int Minutes);
 
     /// <summary>What one player had of one type.</summary>
     private sealed class Tally
@@ -82,6 +82,11 @@ internal static class Armies
         // What everybody has at the start was not paid for, so what it destroys does not count.
         // beats=FILE writes for each type what took how much of it, in money. What a carrier lets out counts for the carrier.
         var beats = new System.Collections.Concurrent.ConcurrentDictionary<(int Victim, int By), long>();
+        // judge=FILE writes for each minute and type how often it was looked at, and the averages of its worth and what becomes of it. docs/main-tanks.md.
+        var judged = new System.Collections.Concurrent.ConcurrentDictionary<(int Minute, string Country, string Type), (int Times, long Worth, long Arrives, long Few, long Score, long Liking)>();
+        if (Said("judge") != null)
+            Builder.Weighed = (match, player, unit, worth, arrives, few, score, liking) => judged.AddOrUpdate((match.World.Tick / (60 * Tide.TicksPerSecond), match.Setup.Players[player].Country ?? "", unit.Id),
+                (1, worth, arrives, few, score, liking), (_, old) => (old.Times + 1, old.Worth + worth, old.Arrives + arrives, old.Few + few, old.Score + score, old.Liking + liking));
         World.Harmed = (world, by, victim, harm) =>
         {
             if (world.IsYoung(victim)) return;
@@ -92,10 +97,13 @@ internal static class Armies
         };
         Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads") ?? "4") }, n => rows[n] = Play(seeds[n]));
         World.Harmed = null;
+        Builder.Weighed = null;
+        if (Said("judge") is { } judge)
+            File.WriteAllLines(judge, judged.OrderBy(j => j.Key).Select(j => $"{j.Key.Minute},{j.Key.Country},{j.Key.Type},{j.Value.Times},{j.Value.Worth / j.Value.Times},{j.Value.Arrives / j.Value.Times},{j.Value.Few / j.Value.Times},{j.Value.Score / j.Value.Times},{j.Value.Liking / j.Value.Times}").Prepend("minute,country,type,times,worth,arrives,few,score,liking"));
         if (Said("beats") is { } beaten)
             File.WriteAllLines(beaten, beats.OrderBy(b => b.Key).Select(b => $"{types[b.Key.Victim].Id},{types[b.Key.By].Id},{b.Value / 100 * types[b.Key.Victim].Cost / types[b.Key.Victim].Health}").Prepend("type,by,worth"));
         if (Said("table") is { } table)
-            File.WriteAllLines(table, rows.SelectMany(r => r).Select(r => $"{r.Seed},{r.Player},{r.Country},{(r.Won ? 1 : 0)},{(r.Open ? 1 : 0)},{r.Type},{r.Built},{r.Lost},{r.Spent},{r.LostWorth},{r.Destroyed},{r.Lived}").Prepend("seed,player,country,won,open,type,built,lost,spent,lost_worth,destroyed,lived"));
+            File.WriteAllLines(table, rows.SelectMany(r => r).Select(r => $"{r.Seed},{r.Player},{r.Country},{(r.Won ? 1 : 0)},{(r.Open ? 1 : 0)},{r.Type},{r.Built},{r.Lost},{r.Spent},{r.LostWorth},{r.Destroyed},{r.Lived},{r.Minutes}").Prepend("seed,player,country,won,open,type,built,lost,spent,lost_worth,destroyed,lived,minutes"));
         if (course != null) File.WriteAllLines(Said("course")!, course);
         if (falls != null) File.WriteAllLines(Said("vents")!, falls);
         Row[] every = [.. rows.SelectMany(r => r)];
@@ -117,6 +125,14 @@ internal static class Armies
             }
         var unions = every.Select(r => (r.Seed, r.Player, r.Won, all.First(c => c.Id == r.Country).Union)).Distinct().Where(r => r.Won).Select(r => (r.Seed, r.Union)).Distinct().ToArray();
         Console.WriteLine($"  NATO wins {unions.Count(u => u.Union == Union.Nato)}, the Soviet Union {unions.Count(u => u.Union == Union.Soviet)}");
+        // docs/main-tanks.md: who has the main tank of his side in the matches that last, and how many kinds make up most of an army.
+        foreach (Union union in new[] { Union.Nato, Union.Soviet })
+        {
+            var armies = every.Where(r => r.Minutes >= 12 && all.First(c => c.Id == r.Country).Union == union && types[types.Find(r.Type)] is { IsBuilding: false, Damage: > 0 }).GroupBy(r => (r.Seed, r.Player)).ToArray();
+            int[] tanks = [.. armies.Select(a => a.Where(r => types[types.Find(r.Type)].Role == Role.Tank).Sum(r => r.Built))];
+            double kinds = armies.Select(a => a.Sum(r => (double)r.Spent) is > 0 and var spent ? 1 / a.Sum(r => r.Spent / spent * (r.Spent / spent)) : 0).DefaultIfEmpty().Average();
+            Console.WriteLine($"  main tanks, {union,-6} in {tanks.Count(t => t > 0)} of {armies.Length} that reached minute 12, each {tanks.Where(t => t > 0).DefaultIfEmpty().Average():F1}, three or more in {tanks.Count(t => t > 2)}; evenly used types {kinds:F1}");
+        }
         Console.WriteLine("  type              could  built    each  of money   destroyed for each 100 lost, and for each 100 paid");
         double money = every.Sum(r => (double)r.Spent);
         foreach (var kind in every.GroupBy(r => r.Type).OrderBy(g => (double)g.Count(r => r.Built > 0) / g.Count()))
@@ -218,7 +234,7 @@ internal static class Armies
             for (int p = 0; p < players; p++)
                 for (int t = 0; t < types.Count; t++)
                     if (could[p, t] || tally[p, t].Built > 0)
-                        list.Add(new(seed, p, names[p], match.Winner == world.SideOf(p), match.Winner < 0, types[t].Id, tally[p, t].Built, tally[p, t].Lost, (long)tally[p, t].Built * types[t].Cost, tally[p, t].LostWorth, tally[p, t].Destroyed, tally[p, t].Lived));
+                        list.Add(new(seed, p, names[p], match.Winner == world.SideOf(p), match.Winner < 0, types[t].Id, tally[p, t].Built, tally[p, t].Lost, (long)tally[p, t].Built * types[t].Cost, tally[p, t].LostWorth, tally[p, t].Destroyed, tally[p, t].Lived, world.Tick / (60 * Tide.TicksPerSecond)));
             tallies.Remove(world);
             hits.Remove(world);
             return list;

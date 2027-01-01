@@ -32,7 +32,8 @@ public sealed class CutModel
     /// <param name="Thick">How thick a broken wall looks, in m.</param>
     /// <param name="Whole">The body stays in one piece, and only what is on it comes off: a vehicle.</param>
     /// <param name="Along">The body breaks across its length: a ship or an aircraft. How many pieces that makes.</param>
-    public readonly record struct Manner(float Edge, int Seeds, float Thick, bool Whole = false, int Along = 0);
+    /// <param name="Flies">An aircraft: there are no columns and floors in it, and no heap of stones comes out of it.</param>
+    public readonly record struct Manner(float Edge, int Seeds, float Thick, bool Whole = false, int Along = 0, bool Flies = false);
 
     /// <summary>Places all over the walls and roofs, and where they look: for the marks of shots.</summary>
     public (Vector3 At, Vector3 Looks)[] Skin { get; private set; } = [];
@@ -250,7 +251,7 @@ public sealed class CutModel
         }
 
         Lay(points, normals, tangents, uv, uv2, triangles, piece, manner.Thick);
-        if (manner.Whole || manner.Along > 0) { (Seen, Hull, Turret) = Look(points, [.. triangles.Select((t, n) => (t.A, t.B, t.C, piece[n]))]); return; }
+        if (manner.Whole || manner.Along > 0 || manner.Flies) { (Seen, Hull, Turret) = Look(points, [.. triangles.Select((t, n) => (t.A, t.B, t.C, piece[n]))]); return; }
         int[] outer = [.. Enumerable.Range(0, piece.Length).Where(n => Pieces[piece[n]].Kind is Piece.Wall or Piece.Roof or Piece.Tower or Piece.Turret && FacingOf(triangles[n]).Length() > 0.05f && MiddleOf(triangles[n]).Y > box.Position.Y + 0.8f)];
         int each = outer.Length / 400 + 1;
         Skin = [.. outer.Where((_, n) => n % each == 0).Select(n => (MiddleOf(triangles[n]), FacingOf(triangles[n]).Normalized()))];

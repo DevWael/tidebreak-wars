@@ -120,9 +120,9 @@ public sealed class Hull
         /// <summary>Whether it still stands around a place as high as that: then fire there burns inside of it, and comes out of its hole.</summary>
         public bool Holds(Vector3 at)
         {
-            const float around = 0.8f;
+            const float around = 0.5f;
             for (int n = 0; n < 9; n++)
-                if (HeightAt(at + new Vector3(n % 3 - 1, 0, n / 3 - 1) * around) is { } y && y > at.Y - 0.3f && y < at.Y + 2.5f) return true; // what is far above, such as a crane, stands over air
+                if (HeightAt(at + new Vector3(n % 3 - 1, 0, n / 3 - 1) * around) is { } y && y > at.Y - 0.3f && y < at.Y + 0.8f) return true; // what is far above, such as a crane or the roof of a hall, stands over air
             return false;
         }
 

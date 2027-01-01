@@ -225,7 +225,7 @@ public partial class UnitModels
             if (model.Rides) body *= new Basis(Vector3.Back, -man.Tilts) * new Basis(Vector3.Right, man.Nods);
             else if (deed == Deed.Flies || man.Nods != 0) body *= Leaps(ref man, n, deed == Deed.Flies ? rise : null);
             else if (near && Tips(ref man, unit, n, went, ground, at) is var tips && tips != Vector2.Zero) body *= new Basis(Vector3.Right, new Vector3(tips.X, 1, tips.Y), Vector3.Back); // his soles stay flat on the ground
-            var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), Poses.Count == 0 ? man.Row : RowOf(shown, all), shown.Before, 4 * (n % 4 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(shown.Changed, 0.995f));
+            var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f) + (man.Fired > 0 && _clock - man.Fired is >= 0 and < Loads ? 64 : 0), Poses.Count == 0 ? man.Row : RowOf(shown, all), shown.Before, 4 * (n % 4 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(shown.Changed, 0.995f));
             if (sign > 0.01f) Mark(m, sign, at, shown.Faces, colour, Own(unit, n, 3), HeadOf(man.Does));
             Put(m, new Transform3D(body * Build(man, unit, n, model.Scale, model.Rides), at), colour, custom);
         }
@@ -438,6 +438,8 @@ public partial class UnitModels
             Put(dead.Model, lies, dead.Colour, new Color(4 * dead.Who, move.At(age / move.Seconds), 0, 4 * dead.Man + (dead.Burnt ? 2 : 0) + 0.995f));
         }
     }
+
+    private const float Loads = 2.4f; // s: so long the tube of a Grenadier is empty after a shot. The rules load for 3.4
 
     /// <summary>One of the squad fires, another one than the last time. Returns the end of his barrel.</summary>
     private Vector3 FireOfSquad(int unit, Model model, UnitType type, Vector3 place, float heading, float way)

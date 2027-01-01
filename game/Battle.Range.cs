@@ -35,6 +35,8 @@ public partial class Battle
     /// <summary>The picture knows whom somebody has just put there.</summary>
     internal void ReadForShow() { SkipTo(Match.World.Tick + 1); Now.Read(Match); }
     internal int MissilesGone(int unit) => _units.Gone(unit);
+    internal int RocketsGone(int unit) => _units.Lacks(unit, Match.World.TypeOf(unit));
+    internal void ShootForTest(int unit) => _units.Fire(unit, Match.World.TypeOf(unit), Now.Place[unit], Now.Heading[unit], Now.Place[unit] + new Vector3(0, 1, 40), false);
     internal int BornOfShots => _effects.Born;
     internal (int Haze, int Glow) LoadOfShots => _effects.Load;
 
