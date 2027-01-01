@@ -74,5 +74,5 @@ void fragment() {
 	ALPHA = clamp(all, 0.0, 1.0) * smoothstep(0.35, 0.8, sight) * (1.0 - 0.6 * mist);
 	ROUGHNESS = 0.7;
 	EMISSION = mist_colour.rgb * mist;
-	if (night.x > 0.0) EMISSION += ALBEDO * lamps(on_map) * 0.6 + vec3(0.015, 0.035, 0.045) * night.x * foam;
+	if (night.x > 0.0) EMISSION += ALBEDO * lamps(on_map) * 0.6 + vec3(0.028, 0.085, 0.10) * night.x * foam;
 }

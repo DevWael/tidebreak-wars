@@ -13,6 +13,7 @@ varying flat vec3 side;
 varying flat float spine;
 varying flat float sight;
 varying flat float mist;
+varying flat float far; // 1 from the usual height of a player: there its owner has to find it at once
 
 void vertex() {
 	body = VERTEX;
@@ -26,6 +27,7 @@ void vertex() {
 	at.xz += deep * 0.10 * vec2(sin(now + at.z * 0.9), cos(now * 0.8 + at.x * 1.1));
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 	mist = mist_worn(MODEL_MATRIX[3].xyz);
+	far = smoothstep(60.0, 170.0, length((VIEW_MATRIX * MODEL_MATRIX[3]).xyz));
 	vec3 seen = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
 	seen *= 1.0 - 0.9 / max(length(seen), 1.0); // in front of the hull that lies there already under the sea
 	POSITION = PROJECTION_MATRIX * vec4(seen, 1.0);
@@ -35,7 +37,10 @@ void fragment() {
 	if (under < 0.0) discard; // that part stands in the air
 	float back = smoothstep(0.25, 0.95, up), crown = smoothstep(0.9, 0.15, abs(body.x)) * back;
 	vec3 hull = mix(vec3(0.001, 0.006, 0.011), vec3(0.003, 0.020, 0.028), back);
-	hull = mix(hull, side * 0.16 + vec3(0.0, 0.01, 0.015), 0.5 * crown); // a line along its back in the colour of its side
+	// Its back in the colour of its side as the water lets it through: a line from near, from high up the whole back, with a pale edge.
+	vec3 through = side * mix(vec3(0.16), vec3(0.40, 0.46, 0.54), far) + mix(vec3(0.0, 0.01, 0.015), vec3(0.0, 0.03, 0.045), far);
+	hull = mix(hull, through, mix(0.5 * crown, smoothstep(1.9, 1.2, abs(body.x)) * smoothstep(0.1, 0.7, up), far));
+	hull = mix(hull, vec3(0.16, 0.34, 0.38), 0.55 * far * smoothstep(0.55, 0.15, up) * smoothstep(-0.5, 0.0, up));
 	// Close to the surface light runs over it.
 	float runs = sin(body.z * 2.3 + TIME * 1.1) * sin(body.x * 3.1 - TIME * 0.8 + body.z * 0.7);
 	hull *= 1.0 + 0.35 * back * exp(-under * 1.2) * runs;
@@ -43,5 +48,5 @@ void fragment() {
 	ALPHA = 0.90 * exp(-0.28 * max(under - 0.2, 0.0)) * smoothstep(-0.02, 0.10, under) * smoothstep(0.35, 0.8, sight) * (1.0 - 0.6 * mist);
 	ROUGHNESS = 0.9;
 	EMISSION = mist_colour.rgb * mist;
-	if (night.x > 0.0) EMISSION += (hull * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) + side * 0.07 * crown * night.x);
+	if (night.x > 0.0) EMISSION += (hull * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) + side * 0.07 * mix(crown, 1.5 * smoothstep(1.9, 1.2, abs(body.x)), far) * night.x);
 }
