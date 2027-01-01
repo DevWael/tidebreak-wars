@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What two stills cannot show: rows of six pictures while a piece does nothing, starts, turns and stops, or is put up, and a count of what changes at rest.
 
-  tools/inspect_rows.py FOLDER [NAME ...] [--jobs=2] [--missing] [--sheets] [--game=FOLDER]
+  tools/inspect_rows.py FOLDER [NAME ...] [--jobs=2] [--missing] [--sheets] [--game=FOLDER] [--ground=grass|sand|snow]
      names as in data/game/units.csv, all of them without a name. FOLDER gets NAME.jpg for each, the single pictures in FOLDER/pictures, and counted.csv
      --missing: only what has no pictures yet. --sheets: only the sheets and the count, from pictures that are there. --game: the game of another state
 
@@ -41,7 +41,7 @@ def run():
                 running = [r for r in running if r.poll() is None]
             running.append(subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 960x540x24', 'timeout', '-k', '5', str(300 + 150 * len(who)), os.environ['GODOT'], '--path', options.get('game', str(root / 'game')),
                 '--audio-driver', 'Dummy', '--fixed-fps', '30', '--rendering-method', 'forward_plus', '--windowed', '--resolution', '480x270', '--',
-                f'--inspect={pictures}', '--rows=yes', '--rough', '--plain', '--quality=High', '--page-room=900', '--ground=grass', '--who=' + ','.join(who)], stdout=open(folder / f'log-rows-{number}.txt', 'w'), stderr=subprocess.STDOUT, env=lean))
+                f'--inspect={pictures}', '--rows=yes', '--rough', '--plain', '--quality=High', '--page-room=900', f"--ground={options.get('ground', 'grass')}", '--who=' + ','.join(who)], stdout=open(folder / f'log-rows-{number}.txt', 'w'), stderr=subprocess.STDOUT, env=lean))
         for one in running: one.wait()
 
 
