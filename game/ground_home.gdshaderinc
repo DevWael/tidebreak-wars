@@ -306,9 +306,13 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	colour *= mix(vec3(1.0), vec3(0.66, 0.62, 0.56), mud);
 	// The sky lies in it, brighter here and there as the clouds are, and at its rim one sees the ground through it.
 	float cloud = smoothstep(0.36, 0.62, 0.35 * small + 0.65 * paper_at(ground.yx, 67.0, 0.8));
-	colour = mix(colour, mix(vec3(0.085, 0.150, 0.205), vec3(0.250, 0.345, 0.420), cloud), 0.92 * smoothstep(0.0, 0.85, water));
+	vec3 sky = mix(vec3(0.085, 0.150, 0.205), vec3(0.250, 0.345, 0.420), cloud);
+	// A flooded plot is a hand deep, brown and green with mud and seedlings. As pale as the sky it looked like a hole, with the clouds of the unknown land below it.
+	float plot_ = paddy > 0.0 ? smoothstep(0.0, 0.3, paddy) : 0.0;
+	sky = mix(sky, mix(vec3(0.052, 0.072, 0.050), vec3(0.090, 0.118, 0.098), cloud), plot_);
+	colour = mix(colour, sky, 0.92 * smoothstep(0.0, 0.85, water));
 	lean = mix(lean * (1.0 - 0.6 * n.cover) + vec2(-rise.x - n.lean.x, rise.y + n.lean.y) * mix(much, 1.0, n.cover), vec2(0.0), water);
-	rough = mix(mix(rough, 0.55, 0.7 * mud), 0.10, water);
+	rough = mix(mix(rough, 0.55, 0.7 * mud), mix(0.10, 0.42, plot_), water);
 	stands = max(stands, n.high * n.cover);
 	return colour;
 }
