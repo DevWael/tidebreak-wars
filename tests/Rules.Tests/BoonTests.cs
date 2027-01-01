@@ -303,7 +303,7 @@ public class BoonTests
     }
 
     [Theory]
-    [InlineData(BotLevel.Easy, 10)] // about one match in six on Easy sees fewer than two uses, and since help comes from 100 m the one of seed 9 is among them
+    [InlineData(BotLevel.Easy, 11)] // about one match in six on Easy sees fewer than two uses, and with the prices of 0.33 the one of seed 10 is among them
     [InlineData(BotLevel.Medium, 9)]
     [InlineData(BotLevel.Hard, 6)] // 12 of 30 matches on Hard end before the second use
     [InlineData(BotLevel.Admiral, 6)] // most matches of two Admirals are over soon after the first use: this one is not
