@@ -37,7 +37,9 @@ internal enum Thought
     Domes = 65536,
     /// <summary>What flies only once has a leader of its own: Builder.Stings.cs.</summary>
     Stings = 131072,
-    All = 255 + Places + Shuns + Waves + Blasts + Varies + Shares + Domes + Stings,
+    /// <summary>An army that shoots from behind wants somebody hard before it: Builder.Front.cs.</summary>
+    Fronts = 262144,
+    All = 255 + Places + Shuns + Waves + Blasts + Varies + Shares + Domes + Stings + Fronts,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
@@ -52,7 +54,7 @@ public sealed partial class Builder
     private readonly Thought _thoughts;
 
     // Missions were weighed without them.
-    private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch { >= BotLevel.Hard => Thought.All, BotLevel.Medium => Thought.Ends | Thought.Shares, _ => Thought.Shares });
+    private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch { >= BotLevel.Hard => Thought.All, BotLevel.Medium => Thought.Ends | Thought.Shares | Thought.Fronts, _ => Thought.Shares });
 
     /// <summary>For tests.</summary>
     internal Thought Thoughts => _thoughts;

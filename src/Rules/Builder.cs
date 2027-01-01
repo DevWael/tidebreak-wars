@@ -444,6 +444,7 @@ public sealed partial class Builder
         if (Me.Money < 1500 && Me.Queue.Any(j => j.State == JobState.NoMoney && _world.Types[j.Type].OnlySinks)) return;
         Consider();
         if (_grows) CountQueue(); else Array.Clear(_ordered);
+        CountFront();
         FindBare();
         // What every factory would make now, and how good that is. A poor choice waits when money is short.
         var wanted = factories.Select(f => (Factory: f, Best: BestOf(f))).Where(w => w.Best.Type >= 0).OrderByDescending(w => _world.Types[w.Best.Type].OnlySinks).ToArray();
@@ -531,7 +532,9 @@ public sealed partial class Builder
             if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * _habits.Quick / 100) / 100;
             if (Spreads) score = score * Dear(unit) / 100;
             score = score * (100 + 2 * Answers(unit)) / 100; // who can also shoot at what flies, when nobody else does
-            if (_presses && unit.Mover != Mover.Ship) score = score * Arrives(unit) / 100;
+            bool leads = Has(Thought.Fronts) && unit.Role == Role.Tank; // the others wait for the slowest one on the way: World.March.cs
+            if (_presses && unit.Mover != Mover.Ship && !leads) score = score * Arrives(unit) / 100;
+            score = score * InFront(unit) / 100;
             if (waits && MindsNoSea(unit)) score *= 2;
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
             score = score * 100 / (100 + 120 * _have[type] / army);
@@ -547,7 +550,7 @@ public sealed partial class Builder
             if (unit.Mover == Mover.Ship && (_mine.Where(i => _world.Kind[i] == Mover.Ship && !_world.TypeOf(i).OnlySinks).Sum(i => _world.TypeOf(i).Cost) * 10 > army * FleetShare || IsFleetFull(unit))) continue;
             // Somebody has to hear the submarines that it knows of.
             if (hunts && !hears && unit.Sonar > 0) score = score * 2;
-            Weighed?.Invoke(_match, _player, unit, Worth(unit), _presses && unit.Mover != Mover.Ship ? Arrives(unit) : 100, 10_000 / (100 + 120 * _have[type] / army), score, Liking(type));
+            Weighed?.Invoke(_match, _player, unit, Worth(unit), _presses && unit.Mover != Mover.Ship && !leads ? Arrives(unit) : InFront(unit), 10_000 / (100 + 120 * _have[type] / army), score, Liking(type));
             // A little taste of its own, that only changes when it has made one more: a quick thinker must not change its mind more often.
             best = Better(best, type, score * (92 + (type * 7919 + count * 104_729 + _taste) % 17) / 100 * Liking(type) / 100);
         }
