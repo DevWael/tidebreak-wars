@@ -1,0 +1,128 @@
+{
+ "ash-storm": {
+  "rest": 2,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The big blades stand still and hardly any ash comes out.",
+  "odd": "rest 5: a work stand is suddenly there beside the tower"
+ },
+ "boar": {
+  "rest": 4,
+  "start": 4,
+  "curve": 3,
+  "stop": 2,
+  "up": null,
+  "dead": "The body does not roll into the turn or lift to brake.",
+  "odd": "start 1 to 6: it swings round flat, as if on a turning plate"
+ },
+ "fire-gate": {
+  "rest": 2,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The flames keep their shape and the gun does not turn.",
+  "odd": "rest 1 to 6: a man stands in the fire; rest 6: workers and boxes appear at once"
+ },
+ "fusion-plant": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No light runs through the glowing towers.",
+  "odd": "up 2 to 5: parts come by themselves, no builder is seen"
+ },
+ "iron-watch": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The eye does not blink.",
+  "odd": "rest 6: worker, boxes and bottles appear at once"
+ },
+ "mesmer": {
+  "rest": 2,
+  "start": 4,
+  "curve": 4,
+  "stop": 4,
+  "up": null,
+  "dead": "The man stands like a post; coat and head hardly move.",
+  "odd": ""
+ },
+ "night-crane": {
+  "rest": 7,
+  "start": 7,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The pilots do not move.",
+  "odd": "start 3 and stop 3: both planes melt into one"
+ },
+ "nightjar": {
+  "rest": 8,
+  "start": 8,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "No white trails come from the wing tips in the turn.",
+  "odd": ""
+ },
+ "orbital-hammer": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The bowl and the needle do not turn or glow.",
+  "odd": "up 2 to 5: parts come by themselves, no builder is seen"
+ },
+ "sentinel-turret": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The turret does not look around.",
+  "odd": "up 5: the gun turret comes up through the closed roof"
+ },
+ "simurgh": {
+  "rest": 8,
+  "start": 6,
+  "curve": 5,
+  "stop": 5,
+  "up": null,
+  "dead": "The big bird does not roll into the turn.",
+  "odd": "rest 2 and curve 4: small birds fly through the big wing"
+ },
+ "strider": {
+  "rest": 1,
+  "start": 6,
+  "curve": 7,
+  "stop": 4,
+  "up": null,
+  "dead": "At rest the body, guns and legs stand fully still.",
+  "odd": ""
+ },
+ "thunder-drummer": {
+  "rest": 7,
+  "start": 4,
+  "curve": 4,
+  "stop": 4,
+  "up": null,
+  "dead": "He does not lean under the heavy drums when he walks.",
+  "odd": ""
+ },
+ "tunnel-gun": {
+  "rest": 2,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The gun and the heavy door do not move.",
+  "odd": "rest 6: boxes and bottles are suddenly there"
+ }
+}
