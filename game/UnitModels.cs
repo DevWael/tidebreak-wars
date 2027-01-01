@@ -26,6 +26,8 @@ public partial class UnitModels : Node3D
         public int Bears = 99;              // upgrades sit on its parts up to this one: not on a sun that turns above it, nor on horns in front of it
         public bool SpinForward, Turns = true, Walks;
         public bool Strides;                // a machine on four legs: the joints are its hips
+        public Vector3 Knee, Ankle;         // of the left one in front
+        public float Steps = 1;             // how far a foot goes ahead and back, in m of the file
         public string Style = "";           // how a soldier holds what he has: one of assets/units/moves. Then UnitModels.Soldiers.cs draws him
         public float Warm;                  // how much a soldier's coat keeps the khaki of the Soviet Union under the paint of his country
         public float Lifts;                 // its second part rises so far when it opens
@@ -107,7 +109,7 @@ public partial class UnitModels : Node3D
         // Those of one country.
         Warrior("exo-ranger", "exo", ManScale, 2.8f) with { Apart = 1.15f, Circle = 4 },
         Warrior("blade-dancer", "sword", 1.95f, 2.1f), Warrior("shield-bearer", "shield", ManScale, 2) with { Apart = 1.3f }, Warrior("summit-guard", "rifle", ManScale, 2.2f),
-        Warrior("wind-rider", "rider", ManScale, 2) with { Rides = true, Long = 4.2f, Apart = 1.5f, Circle = 4.2f },
+        Warrior("wind-rider", "rider", ManScale, 2) with { Rides = true, Long = 4.2f, Apart = 1.75f, Circle = 4.2f },
         Warrior("frost-walker", "lance", 2, 2.1f, 1), Warrior("thunder-drummer", "drums", 1.95f, 2.9f, 1),
         Warrior("sand-conjurer", "fan", 1.95f, 3.1f),
         Warrior("mole", "drill", ManScale, 2) with { Apart = 1.25f },
@@ -115,13 +117,13 @@ public partial class UnitModels : Node3D
         // The vehicles of the big arsenal, from tools/blender/models/{nato,soviet}_vehicles.py and {nato,soviet}_countries.py.
         new("chameleon", 3, 10, 3.6f) { Ring = new(0, 0, 0), Muzzle = new(0, 1.9f, 5.9f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.9f, -2.8f), Circle = 6.4f },
         new("refractor", 3, 8.2f, 4.6f) { Ring = new(0, 0, -1.1f), Muzzle = new(0, 2.85f, 2.35f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, 1.2f), Circle = 5.6f },
-        new("strider", 3, 9, 7.4f) { Strides = true, Joints = [new(1, 5, 0.95f), new(-1, 5, 0.95f), new(1, 5, -0.95f), new(-1, 5, -0.95f)], Muzzle = new(0.82f, 4.42f, 3.7f), Recoil = 0.25f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 5.8f, -2), Circle = 5.8f },
+        new("strider", 3, 9, 7.4f) { Strides = true, Knee = new(2.75f, 6.25f, 2.65f), Ankle = new(3.32f, 0.64f, 3.3f), Steps = 1.9f, Joints = [new(1, 5, 0.95f), new(-1, 5, 0.95f), new(1, 5, -0.95f), new(-1, 5, -0.95f)], Muzzle = new(0.82f, 4.42f, 3.7f), Recoil = 0.25f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 5.8f, -2), Circle = 5.8f },
         new("coil-crawler", 3, 9.4f, 5.4f) { House = 1, Ring = new(0, 0, -0.4f), Muzzle = new(0, 2.68f, 4.2f), FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -3.4f), Circle = 6.6f },
         new("colossus", 3, 23, 11.5f) { House = 1, Ring = new(0, 0, 5), Muzzle = new(0.82f, 4.25f, 8.1f), Recoil = 0.7f, FinerAbove = [700, 330, 90], CoarseShadow = 160, Smoke = new(0, 7.3f, -4), Circle = 13 },
         new("magnet-crane", 3, 11, 7.4f) { House = 1, Ring = new(0, 0, -1), Muzzle = new(0.55f, 2.8f, 6.1f), FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 3, -2.6f), Circle = 6.8f },
         new("longhorn", 3, 11.5f, 3.2f) { Bears = 1, Muzzle = new(0, 2.05f, 7.6f), Recoil = 0.4f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.8f },
         new("cuirassier", 3, 9.4f, 3.6f) { Muzzle = new(0, 2.3f, 6.7f), Recoil = 0.5f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6 },
-        new("workshop-walker", 3, 7.6f, 6.2f) { Strides = true, Joints = [new(1.25f, 1.9f, 1.5f), new(-1.25f, 1.9f, 1.5f), new(1.25f, 1.9f, -1.5f), new(-1.25f, 1.9f, -1.5f)], Ring = new(0, 0, -0.3f), Muzzle = new(0, 4.6f, 4), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0.8f, 5.2f, -1.9f), Circle = 5.4f },
+        new("workshop-walker", 3, 7.6f, 6.2f) { Strides = true, Knee = new(2.52f, 2.92f, 2.28f), Ankle = new(2.74f, 0.44f, 2.58f), Steps = 1.15f, Joints = [new(1.25f, 1.9f, 1.5f), new(-1.25f, 1.9f, 1.5f), new(1.25f, 1.9f, -1.5f), new(-1.25f, 1.9f, -1.5f)], Ring = new(0, 0, -0.3f), Muzzle = new(0, 4.6f, 3.9f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0.8f, 5.2f, -1.9f), Circle = 5.4f },
         new("indus", 3, 10.4f, 4.4f) { Ring = new(0, 0, -0.5f), Muzzle = new(0, 2.52f, 6.1f), Recoil = 0.5f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(1.1f, 4.4f, -3), Circle = 6.8f },
         new("wagon-fort", 3, 8.4f, 4.8f) { Ring = new(0, 0, 0.4f), Muzzle = new(0.22f, 4.25f, 2.7f), Recoil = 0.2f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 3.6f, -2), Circle = 5.8f },
         new("icebreaker", 3, 11.6f, 5.4f) { House = 1, Ring = new(0, 0, 1.6f), Muzzle = new(0, 2.8f, 3.4f), Recoil = 0.35f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 5.2f, -2.1f), Circle = 7.4f },
@@ -202,7 +204,6 @@ public partial class UnitModels : Node3D
     private readonly Throng?[] _groups = new Throng?[Models.Length * Levels], _shadows = new Throng?[Models.Length * 2];
     private readonly float[] _turret = new float[Snapshot.Capacity], _spin = new float[Snapshot.Capacity], _shotWay = new float[Snapshot.Capacity];
     private readonly float[] _opened = new float[Snapshot.Capacity]; // how far a shell is open, or how fast legs step, from 0 to 1
-    private readonly float[] _way = new float[Snapshot.Capacity], _lean = new float[Snapshot.Capacity]; // of those who ride: where they went before, and how far they lean
     private readonly Transform3D[] _pose = new Transform3D[Snapshot.Capacity];
     private readonly Mesh[][] _skins = new Mesh[Models.Length][];
     private readonly ShaderMaterial[] _paints = new ShaderMaterial[Models.Length];
@@ -253,6 +254,7 @@ public partial class UnitModels : Node3D
         paint.SetShaderParameter("recoil", model.Recoil);
         paint.SetShaderParameter("spin_forward", model.SpinForward ? 1f : 0f);
         paint.SetShaderParameter("strides", model.Strides ? 1f : 0f);
+        if (model.Strides) { paint.SetShaderParameter("knee", model.Knee); paint.SetShaderParameter("ankle", model.Ankle); paint.SetShaderParameter("steps_wide", model.Steps); }
         paint.SetShaderParameter("lifts", model.Lifts);
         paint.SetShaderParameter("flaps", model.Flaps);
         if (model.Style == "") paint.SetShaderParameter("burns_at", new Vector4(model.Smoke.X, model.Smoke.Y, model.Smoke.Z, 1 / Math.Max(1.2f, model.Long * 0.24f)));
@@ -329,6 +331,7 @@ public partial class UnitModels : Node3D
         foreach (Throng? signs in _signs) signs?.Begin();
         foreach (Throng? shadow in _shadows) shadow?.Begin();
         BeginBeneath();
+        BeginAbove();
         if (_close != Close) { _close = Close; for (int n = 0; n < _groups.Length; n++) if (n % Levels < 2) _groups[n]?.Casts(Close); }
         _edges.Look(camera);
         _eye = camera.GlobalPosition;
@@ -375,11 +378,6 @@ public partial class UnitModels : Node3D
         Color colour = Paint.Of(team, player);
         if (model.Style != "")
         {
-            if (model.Rides && _delta > 0)
-            {
-                float leans = Mathf.Clamp(Mathf.AngleDifference(_way[unit], heading) / _delta * 0.3f, -0.45f, 0.45f);
-                (_way[unit], _lean[unit]) = (heading, Mathf.Lerp(_lean[unit], leans * speed, 1 - Mathf.Exp(-5 * _delta)));
-            }
             DrawSquad(unit, m, type, place, heading, aim, speed > 0, burnt, figures, colour, ground);
             return;
         }
@@ -387,7 +385,7 @@ public partial class UnitModels : Node3D
         Transform3D stands = _pose[unit] = rides ? Ride(unit, type, model, place, turn, heading, burnt) : new Transform3D(turn, place);
         float runs = Weighs ? 0.42f + 0.03f * model.Long : 0.5f, kick = since < runs ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / runs, Weighs ? 0.27f : 0.35f)) : 0; // back at once, and slowly forward again
         if (model.Lifts > 0) kick = _opened[unit] = Mathf.MoveToward(_opened[unit], aim != null || since < 1.2f ? 1 : 0, _delta * 2.5f);
-        if (model.Strides) (_spin[unit], _opened[unit]) = ((_spin[unit] + _delta * 5.2f * speed) % Mathf.Tau, Mathf.MoveToward(_opened[unit], speed, _delta * 2.5f));
+        if (model.Strides) Stride(unit, model, place, heading);
         else _spin[unit] = (_spin[unit] + _delta * (model.SpinForward ? 9 + 16 * speed : model.Spin) * (1 - burnt) * Awake(unit)) % Mathf.Tau;
         if (!_edges.See(place, model.Long + 6)) return;
         (_who, _blows) = (unit, (1 - burnt) * (1 - _heft[unit].Asleep));
@@ -398,7 +396,8 @@ public partial class UnitModels : Node3D
         if (type.Chain) { PutChain(unit, m, place, turn, heading, colour, figures, speed, burnt); return; }
         if (type.Figures == 1)
         {
-            var pose = new Color(_turret[unit], kick, _spin[unit] + (model.Strides ? 10 * Mathf.Round(_opened[unit] * 8) : 0), burnt);
+            var pose = new Color(_turret[unit], kick, model.Strides ? GaitOf(unit) : _spin[unit], burnt);
+            if (burnt < 1 && SignAt(m, stands.Origin) is > 0.01f and var there) Mark(m, there, stands.Origin, heading, colour, unit * 0.618f % 1, 1);
             if (rides) (colour, pose) = Told(unit, colour, pose);
             Put(m, new Transform3D(stands.Basis * Basis.FromScale(Vector3.One * model.Scale), stands.Origin), colour, pose);
             return;
@@ -456,6 +455,7 @@ public partial class UnitModels : Node3D
         foreach (Throng? signs in _signs) signs?.End();
         foreach (Throng? group in _groups) group?.End(); // some may be left out: see the constructor
         foreach (Throng? shadow in _shadows) shadow?.End();
+        _above?.End();
         EndBeneath();
     }
 

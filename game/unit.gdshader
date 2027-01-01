@@ -26,7 +26,10 @@ uniform vec3 ring;
 uniform vec3 axle;
 uniform float recoil;
 uniform float spin_forward; // 1: spins around the length of the unit, 0: around the mast
-uniform float strides; // 1: a machine on four legs, parts 4 to 7, each with a hip in joints. INSTANCE_CUSTOM.z is where it is in its stride, plus 10 for each eighth of its speed
+uniform float strides; // 1: a machine on four legs, parts 4 to 7, each with a hip in joints. INSTANCE_CUSTOM.z tells its stride: game/UnitModels.Walks.cs
+uniform vec3 knee; // of such a machine: where the knee and the ankle of its left front leg are. The others have them mirrored
+uniform vec3 ankle;
+uniform float steps_wide; // and how far a foot goes ahead and back, in m of the file
 uniform float lifts; // how far the second part rises when it opens, in m: INSTANCE_CUSTOM.y says how far it has
 uniform float size = 1.0; // how much larger than its file it is drawn
 uniform float pivot; // the height of the line around which the body leans, in m
@@ -35,7 +38,7 @@ uniform float steers[24];
 uniform float round_way = 32.0; // m
 uniform vec4 burns_at = vec4(0.0, 2.0, 0.0, 0.3); // where its flames stand, in m, and one over how far their heat reaches
 uniform float half_way = 1.0; // how far the last wheel is from the middle
-uniform vec4 limb_at[8]; // the hinge, and what moves it: 0 the hatch, 1 it turns round, 2 the tool
+uniform vec4 limb_at[8]; // the hinge, and what moves it: 0 the hatch, 1 it turns round, 2 the tool, 3 a head: 0 is ahead, and above a half it looks to the other side
 uniform vec4 limb_way[8]; // around what, and how far, in radians
 uniform float flaps; // how far the wings of a bird beat. Its parts 4 and 5 are the right wing and its tip, 6 and 7 the left one
 
@@ -123,7 +126,7 @@ void vertex() {
 		// It turns around its own hinge first, and then with what it sits on.
 		int n = int(mod(belongs + 0.5, 10.0));
 		vec4 hinge = limb_at[n], way = limb_way[n];
-		float angle = way.w * (hinge.w < 0.5 ? tale.y : hinge.w < 1.5 ? tale.z : tale.w), s = sin(angle), c = cos(angle);
+		float angle = way.w * (hinge.w < 0.5 ? tale.y : hinge.w < 1.5 ? tale.z : hinge.w < 2.5 ? tale.w : (tale.w > 0.5 ? tale.w - 1.0 : tale.w) * 2.0), s = sin(angle), c = cos(angle);
 		mat3 round_it;
 		round_it[0] = vec3(c + way.x * way.x * (1.0 - c), way.y * way.x * (1.0 - c) + way.z * s, way.z * way.x * (1.0 - c) - way.y * s);
 		round_it[1] = vec3(way.x * way.y * (1.0 - c) - way.z * s, c + way.y * way.y * (1.0 - c), way.z * way.y * (1.0 - c) + way.x * s);
@@ -132,12 +135,51 @@ void vertex() {
 		NORMAL = round_it * NORMAL; TANGENT = round_it * TANGENT; BINORMAL = round_it * BINORMAL;
 	}
 	if (strides > 0.5 && part >= 4.0 && part < 8.0) {
-		// Two legs across from each other swing forward while the other two carry.
-		float going = floor(told.z / 10.0) / 8.0, step_at = mod(told.z, 10.0) + (part == 4.0 || part == 7.0 ? 0.0 : PI);
-		float swing = going * 0.30 * sin(step_at);
-		VERTEX = bent(VERTEX, joints[int(part) - 4], -swing);
-		VERTEX.y += going * 0.9 * max(0.0, cos(step_at));
-		NORMAL.yz = turned(NORMAL.yz, -swing);
+		// Each foot holds the ground while the body goes over it, and then swings ahead. Hip, knee and ankle follow from where it stands, also when the body leans.
+		float gait = floor(told.z / 10.0), phase = mod(told.z, 10.0) / TAU, goes = mod(gait, 9.0) / 8.0, turns = floor(gait / 9.0);
+		if (turns > 2.5) turns -= 5.0;
+		vec3 hip = joints[int(part) - 4], side = vec3(sign(hip.x), 1.0, sign(hip.z)), k = knee * side, a = ankle * side, t = a;
+		float much = min(1.0, goes + 0.5 * abs(turns));
+		if (much > 0.0) {
+			float at_ = fract(phase + (part == 4.0 || part == 7.0 ? 0.0 : 0.5)), back = at_ < 0.6 ? 1.0 - at_ / 0.3 : -cos((at_ - 0.6) / 0.4 * PI);
+			vec2 way = vec2(0.0, goes) + 0.5 * turns * vec2(a.z, -a.x) / length(a.xz);
+			t.xz += way / max(1.0, length(way)) * steps_wide * back;
+			t.y += much * steps_wide * 0.55 * max(0.0, sin((at_ - 0.6) / 0.4 * PI)) * step(0.6, at_);
+			t.y -= goes * 0.12 * abs(sin(told.z));
+		} else {
+			// It stands: now and then one of the four is put down anew.
+			float own = phase * 4.0 - (part - 4.0);
+			if (own > 0.0 && own < 1.0) t += vec3(0.16 * side.x * sin(own * TAU), 0.42 * sin(own * PI), 0.0) * steps_wide;
+		}
+		vec2 lean = vec2(minus(mod(leans, 1024.0), 1024.0), minus(rolls, 1024.0)) * 0.0004;
+		t.y -= (pivot + minus(mod(more, 256.0), 256.0) * 0.001) / size;
+		t.yz = turned(t.yz, lean.x);
+		t.xy = turned(t.xy, lean.y);
+		t.y += pivot / size;
+		vec2 out_ = a.xz - hip.xz, goes_out = t.xz - hip.xz;
+		float far_ = length(out_), far_now = max(length(goes_out), 0.01);
+		out_ /= far_; goes_out /= far_now;
+		// In the plane of the leg: how far out, and how high over the hip.
+		vec2 k_ = vec2(dot(k.xz - hip.xz, out_), k.y - hip.y), a_ = vec2(far_, a.y - hip.y), t_ = vec2(far_now, t.y - hip.y);
+		float thigh = length(k_), shin = length(a_ - k_), d = min(length(t_), (thigh + shin) * 0.999);
+		t_ = normalize(t_);
+		float along = (thigh * thigh - shin * shin + d * d) / (2.0 * d);
+		vec2 bends = t_ * along + vec2(-t_.y, t_.x) * sqrt(max(0.0, thigh * thigh - along * along)), ends = t_ * d;
+		vec3 rel = VERTEX - hip;
+		vec2 v = vec2(dot(rel.xz, out_), rel.y), n = vec2(dot(NORMAL.xz, out_), NORMAL.y);
+		float beside = dot(rel.xz, vec2(-out_.y, out_.x)), n_beside = dot(NORMAL.xz, vec2(-out_.y, out_.x));
+		bool below = dot(v - k_, normalize(normalize(k_) + normalize(a_ - k_))) > 0.0;
+		vec2 from = normalize(below ? a_ - k_ : k_), to = normalize(below ? ends - bends : bends);
+		vec2 by = vec2(dot(from, to), from.x * to.y - from.y * to.x);
+		vec2 moved = below ? v - k_ : v;
+		moved = vec2(by.x * moved.x - by.y * moved.y, by.y * moved.x + by.x * moved.y) + (below ? bends : vec2(0.0));
+		n = vec2(by.x * n.x - by.y * n.y, by.y * n.x + by.x * n.y);
+		vec3 leg = hip + vec3(goes_out.x * moved.x - goes_out.y * beside, moved.y, goes_out.y * moved.x + goes_out.x * beside);
+		// What is below the ankle stands flat.
+		float sole = below ? smoothstep(a.y + 0.25, a.y - 0.05, VERTEX.y) : 0.0;
+		VERTEX = mix(leg, VERTEX - a + t, sole);
+		NORMAL = normalize(mix(vec3(goes_out.x * n.x - goes_out.y * n_beside, n.y, goes_out.y * n.x + goes_out.x * n_beside), NORMAL, sole));
+		VERTEX.y += goes * 0.12 * abs(sin(told.z));
 	} else if (part >= 8.0) {
 		vec3 mast = joints[int(part) - 8];
 		float spun = told.z * (mod(part, 2.0) < 0.5 ? 1.0 : -1.0);
@@ -170,7 +212,7 @@ void vertex() {
 		}
 		VERTEX = v + axle;
 	}
-	if (strides > 0.5 && (part < 4.0 || part > 7.0)) VERTEX.y += floor(told.z / 10.0) / 8.0 * 0.12 * abs(sin(told.z));
+	if (strides > 0.5 && (part < 4.0 || part > 7.0)) VERTEX.y += mod(floor(told.z / 10.0), 9.0) / 8.0 * 0.12 * abs(sin(told.z));
 	if (belongs > 63.5 && belongs < 109.5) {
 		// It stays behind at its end. The turret has turned already.
 		float high = belongs >= 99.5 ? belongs - 100.0 : belongs >= 79.5 ? belongs - 80.0 : belongs - 64.0;

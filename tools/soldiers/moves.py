@@ -62,6 +62,7 @@ class Style:
     muzzle = (0, 0.07, 0.80)         # from the grip
     muzzle_on = WEAPON
     high = 0.55                      # how far up he aims at aircraft
+    load = 0.30                      # what he carries: 0 nothing, 1 as much as a man can. It bends him, and every step sinks deeper under it
 
     def place(self, p, spot):
         """A place on the chest, given as if he stood straight."""
@@ -89,8 +90,9 @@ class Style:
     def port(self, p, sway=0.0, bob=0.0):
         """On the run: across the chest, the barrel up."""
         c = p.r[CHEST]
-        way = c @ unit([0.78 + 0.10 * sway, 0.40 + 0.10 * bob, 0.48])
-        p.hold(WEAPON, self.place(p, [-0.170 + 0.02 * sway, 1.135 + 0.018 * bob, 0.225]), facing(way, c @ [-0.2, 1, 0.35]))
+        # It swings against the legs, and comes down a little after him.
+        way = c @ unit([0.78 + 0.16 * sway, 0.40 + 0.20 * bob - 0.10 * sway, 0.48 - 0.14 * sway])
+        p.hold(WEAPON, self.place(p, [-0.170 + 0.045 * sway, 1.125 + 0.030 * bob, 0.225 - 0.025 * sway]), facing(way, c @ [-0.2, 1, 0.35]))
         self.both(p, (-0.85, -0.35, -0.55), (0.80, -0.65, 0.1))
 
     def aim(self, p, kick=0.0, sway=0.0, up=0.0):
@@ -140,6 +142,11 @@ def tails(p, back=0.0, side=0.0, spread=0.0, front=0.0):
     return p
 
 
+def sinks(s, much=1.0):
+    """How much lower the hips of this build are, because its knees are bent."""
+    return getattr(s, "bent", 0.0) * much
+
+
 def stands(p, s, crouch=0.0, ahead=0.0, out=0.30, shift=0.0, back=0.0):
     """Two feet on the ground. ahead: how far the left one is before the right one."""
     w = 0.125 + s.wide
@@ -160,7 +167,7 @@ def idle(s, u, t, kind):
         bow = key(u, (0, 0), (0.10, 1), (0.42, 1), (0.54, 0), (1, 0))
         gaze, nod = 0.15 * bow, 0.42 * bow + 0.08 * bump(u, 0.75, 0.07)
     lift = ease(1 - abs(u - 0.75) / 0.17) if kind == 2 else 0.0
-    p.body([0.036 * shift, -0.024 - 0.004 * breath, 0], hips=yaw(-0.12 + 0.05 * shift) @ roll(-0.070 * shift), chest=yaw(-0.10 + 0.32 * gaze) @ pitch(0.035 - 0.018 * breath + 0.05 * bow) @ roll(0.03 * shift),
+    p.body([0.036 * shift, -0.024 - 0.004 * breath - sinks(s) * (1 + 0.16 * breath), -0.3 * sinks(s)], hips=yaw(-0.12 + 0.05 * shift) @ roll(-0.070 * shift), chest=yaw(-0.10 + 0.32 * gaze) @ pitch(0.035 - 0.018 * breath + 0.05 * bow) @ roll(0.03 * shift),
            head=yaw(gaze) @ pitch(0.05 + nod), shrug=(0.006 * breath + 0.03 * lift, 0.006 * breath))
     stands(p, s, ahead=0.045)
     s.low(p, t, breath, 0)
@@ -192,7 +199,9 @@ def fiddle(s, p, bow, lift):
 
 
 # How far he comes with one left and one right step, in m of his own size.
-STRIDES = dict(walk=1.42, run=2.30, press=1.50, dash=2.30, run_b=2.10, run_c=2.45, dash_b=1.95)
+STRIDES = dict(walk=1.42, run=2.30, press=1.50, dash=2.30, run_b=2.10, run_c=2.45, dash_b=1.95, off=1.75)
+HALTS = 0.42    # how far he still comes in "halt", in m of his own size, and when he has come so far, as a part of it
+HALTED = 0.42
 
 
 def gait(s, u, kind, long):
@@ -217,13 +226,13 @@ def gait(s, u, kind, long):
             tilt = key(t, (0, 0.95 if run else 0.62), (0.30, 1.15 if run else 0.55), (0.72, -0.05), (1, -0.16 if run else -0.34))
         feet.append((side, [w * side, y, z], tilt))
     # Highest in the middle of the flight when he runs, over the standing leg when he walks.
-    low, up = (-0.105, 0.058) if run else (-0.052, 0.030)
+    low, up = (-0.112 - 0.030 * s.load, 0.068) if run else (-0.066 - 0.050 * s.load, 0.036 + 0.008 * s.load)
     phase = u - stance / 2
     bob = low + up * (-np.cos(2 * TAU * phase) if run else np.cos(2 * TAU * phase))
     sway = (0.018 if run else 0.036) * np.cos(TAU * phase)
     step_ = np.cos(TAU * u)    # 1: the left foot is ahead
-    lean = 0.35 if run else 0.09
-    motion = dict(bob=bob, sway=sway, step=step_, lean=lean, hips=yaw((-0.14 if run else -0.19) * step_) @ pitch(lean * 0.6) @ roll((0.075 if run else 0.095) * np.cos(TAU * phase)), feet=feet)
+    lean = 0.42 + 0.14 * s.load if run else 0.13 + 0.26 * s.load
+    motion = dict(bob=bob, sway=sway, step=step_, lean=lean, hips=yaw((-0.20 if run else -0.22) * step_) @ pitch(lean * 0.55) @ roll((0.085 if run else 0.110) * np.cos(TAU * phase)), feet=feet)
     motion["beat"] = np.cos(2 * TAU * (phase + 0.05))
     return p, motion
 
@@ -232,12 +241,12 @@ def goes(s, u, t, kind):
     """Walk, run, and press: ahead with the weapon at the shoulder."""
     p, m = gait(s, u, "walk" if kind == "press" else kind, STRIDES[kind] * s.pace)
     twist, run = m["step"], kind == "run"
-    head = yaw(0.04 * twist) @ pitch(0.10 if run else 0.04)
+    head = yaw(0.04 * twist) @ pitch(0.10 if run else 0.05 + 0.08 * s.load)
     if kind == "press":
         a = s.aim_body(p)
         p.body([m["sway"] * 0.6, m["bob"] - 0.055, 0], yaw(-0.22) @ m["hips"], a["chest"] @ pitch(0.05), a["head"], a.get("shrug", (0, 0)))
     else:
-        p.body([m["sway"], m["bob"], 0.0], m["hips"], yaw(0.17 * twist) @ pitch(m["lean"] + 0.03 * m["beat"]) @ roll(-0.02 * twist), head, (0.008 * m["beat"],) * 2)
+        p.body([m["sway"], m["bob"] * (1 + 4 * sinks(s)) - sinks(s, 1.25), 0.0], m["hips"], yaw((0.27 if run else 0.22) * twist) @ pitch(m["lean"] + 0.05 * m["beat"]) @ roll(-0.05 * twist), head, (0.012 * m["beat"],) * 2)
     for side, foot, tilt in m["feet"]:
         p.leg(side, foot, tilt, out=0.06)
     if kind == "press":
@@ -246,10 +255,80 @@ def goes(s, u, t, kind):
         s.port(p, twist, m["beat"])
     else:
         s.stroll(p, twist, m["beat"], u) if hasattr(s, "stroll") else s.low(p, t, m["beat"])
-    p.p[PACK] = p.p[PACK] + [0, -0.012 * m["beat"], 0]
-    tails(p, (0.20 if run else 0.08) + 0.09 * np.cos(2 * TAU * (u + 0.13)), 0.07 * np.sin(TAU * (u + 0.1)))
+    bounces(p, s, u, run)
+    tails(p, (0.23 if run else 0.13) + (0.12 if run else 0.09) * np.cos(2 * TAU * (u + 0.13)), (0.12 if run else 0.09) * np.sin(TAU * (u + 0.1)))
     s.extra(p, u, t)
     return p
+
+
+def bounces(p, s, u, run=True):
+    """What he has on his back comes up and down a little later than he does, and swings from side to side."""
+    if s.muzzle_on == PACK:    # his gun stands on it
+        return
+    much = 1.0 if run else 0.7
+    later = np.cos(2 * TAU * (u - 0.13))
+    p.p[PACK] = p.p[PACK] + [0, 0.026 * much * later, 0]
+    p.r[PACK] = p.r[CHEST] @ pitch(0.055 * much * np.cos(2 * TAU * (u - 0.20))) @ roll(0.060 * much * np.sin(TAU * (u - 0.08)))
+
+
+def sets_off(s, u, t):
+    """The first steps: he throws himself ahead, his back foot pushes, and what he carries stays behind a little."""
+    p, m = gait(s, u, "run", STRIDES["off"] * s.pace)
+    twist, beat = m["step"], m["beat"]
+    p.body([m["sway"] * 1.6, m["bob"] + 0.035 - sinks(s), 0.090], m["hips"] @ pitch(0.10), yaw(0.36 * twist) @ pitch(0.52 + 0.10 * s.load + 0.05 * beat) @ roll(-0.06 * twist), yaw(0.05 * twist) @ pitch(0.16), (0.02, 0.02))
+    for side, foot, tilt in m["feet"]:
+        p.leg(side, np.array(foot) * [1, 1.15, 1] + [side * 0.02, 0, -0.16], tilt, out=0.14)
+    s.port(p, 1.25 * twist, beat)
+    bounces(p, s, u)
+    tails(p, 0.27 + 0.10 * np.cos(2 * TAU * (u + 0.13)), 0.12 * np.sin(TAU * (u + 0.1)))
+    s.extra(p, u, t)
+    return p
+
+
+def halts(s, u, t):
+    """The last step: one heel digs in far ahead, he sits back against his own weight, what he carries runs on and pulls him over, and the other foot comes up beside the first.
+    The game moves him on by HALTS until HALTED, and the feet on the ground go back as fast."""
+    p = Pose(s.bones)
+    part = np.clip(u / HALTED, 0, 1)
+    went = HALTS * s.pace * (1 - (1 - part) ** 2)
+    w = 0.105 + s.wide
+    heavy = 0.6 + 0.7 * s.load
+    sink = key(u, (0, -0.07), (0.16, -0.24 - 0.06 * heavy), (0.42, -0.22 - 0.06 * heavy), (0.66, -0.085), (0.76, -0.040), (1, -0.024))
+    sits = key(u, (0, 0.02), (0.16, -0.22), (0.38, -0.14), (0.62, 0.02), (1, 0))
+    bends = key(u, (0, 0.24), (0.14, -0.30 - 0.05 * heavy), (0.28, -0.22), (0.52, 0.44 + 0.18 * heavy), (0.74, -0.03), (0.88, 0.08), (1, 0.035))
+    turns = key(u, (0, 0.05), (0.20, -0.32), (0.50, -0.16), (1, -0.10))
+    p.body([0.02 * (1 - u), sink - sinks(s, key(u, (0, 1), (0.16, 0.3), (0.42, 0.3), (0.76, 1), (1, 1))), sits], yaw(-0.22 * (1 - u) - 0.10 * u) @ pitch(bends * 0.35), yaw(turns) @ pitch(bends), yaw(-0.05) @ pitch(0.05 + 0.25 * bends), (0.02 * (1 - u),) * 2)
+    # Left: in front, planted. It stays where it is in the world until he stands over it.
+    front = HALTS * s.pace + 0.045 + 0.10 * (1 - ease((u - 0.62) / 0.25))
+    p.leg(1, [w + 0.02, 0, front - went], key(u, (0, -0.42), (0.12, -0.28), (0.22, 0), (1, 0)), out=0.30 - 0.15 * (1 - u))
+    # Right: it drags behind on its toes and comes up at last.
+    comes = ease((u - 0.44) / 0.34)
+    rear = -0.10 - went
+    z = rear * (1 - comes) + -0.040 * comes
+    p.leg(-1, [-w - 0.01, 0.070 * np.sin(np.pi * comes), z], key(u, (0, 0.30), (0.24, 0.75), (0.48, 0.80), (0.72, 0.05), (1, 0)), out=0.30)
+    over = key(u, (0, 1), (0.34, 1), (0.66, 0), (1, 0))
+    jolt = key(u, (0, 0), (0.14, 0.9), (0.34, -1.2), (0.56, 0.7), (0.78, -0.25), (1, 0))
+    carried(s, p, over, jolt, t)
+    if s.muzzle_on != PACK:
+        p.r[PACK] = p.r[CHEST] @ pitch(0.11 * jolt)
+        p.p[PACK] = p.p[PACK] + [0, -0.030 * jolt, 0]
+    tails(p, key(u, (0, 0.34), (0.16, 0.05), (0.34, -0.42), (0.56, 0.22), (0.78, -0.08), (1, 0)), key(u, (0, 0), (0.3, 0.10), (0.6, -0.06), (1, 0)))
+    s.extra(p, u, t)
+    return p
+
+
+def carried(s, p, over, jolt, t):
+    """What he holds goes from how he ran with it to how he stands with it."""
+    if over >= 0.999:
+        return s.port(p, 0.3 * jolt, jolt)
+    if over <= 0.001:
+        return s.low(p, t, 1.5 * jolt, 0)
+    s.port(p, 0.3 * jolt, jolt)
+    held, turned = p.p.copy(), p.r.copy()
+    s.low(p, t, 1.5 * jolt, 0)
+    for bone in range(BONES):
+        if not np.allclose(held[bone], p.p[bone]) or not np.allclose(turned[bone], p.r[bone]):
+            p.p[bone], p.r[bone] = held[bone] * over + p.p[bone] * (1 - over), between(turned[bone], p.r[bone], 1 - over)
 
 
 def shoots(s, u, t, how, fires, up=0.0):
@@ -523,14 +602,16 @@ class Launcher(Style):
     """A tube on the right shoulder. On the way he holds it with one hand, and the other arm swings."""
     grip2, stock, muzzle, kick, bursts, high, runs = (0, 0.045, 0.27), (-0.010, 0.075, 0.170), (0, 0.150, 0.78), 0.09, 1, 0.75, True
     tube = 0.150
+    load = 0.75
 
     def left(self, p, pole=(0.55, -0.85, 0.05)):
         w = p.r[WEAPON]
         p.arm(1, p.on(WEAPON, self.grip2), w @ [-0.25, 0.1, 1.0], w @ [0, 1, 0.1], pole)
 
-    def carry(self, p, tilt, sway=0.0):
+    def carry(self, p, tilt, sway=0.0, swing_=0.0):
+        """The long tube nods after each step and swings a little to both sides."""
         c = p.r[CHEST]
-        r = c @ pitch(-tilt) @ yaw(-0.10)
+        r = steady(c) @ pitch(-tilt + 0.022 * sway) @ yaw(-0.10 + 0.045 * swing_)
         spot = self.place(p, [-0.222, 1.640 + 0.006 * sway, 0.10])
         p.hold(WEAPON, spot - r @ np.array([0, self.tube, 0]), r)
         self.right(p, (-0.80, -0.75, 0.15))
@@ -541,12 +622,12 @@ class Launcher(Style):
         p.arm(1, self.place(p, [0.275, 0.985, 0.10]), c @ [0.05, -1, 0.15], c @ [-0.2, 0, 1], (0.65, -0.1, -0.7))
 
     def stroll(self, p, twist, beat, u):
-        self.carry(p, 0.34, beat)
-        swing(self, p, 1, -twist, 0.30)
+        self.carry(p, 0.30, beat, twist)
+        swing(self, p, 1, -twist, 0.48)
 
     def port(self, p, sway=0.0, bob=0.0):
-        self.carry(p, 0.22, bob)
-        swing(self, p, 1, -sway, 0.62, bent=True)
+        self.carry(p, 0.26, bob, sway)
+        swing(self, p, 1, -sway, 0.80, bent=True)
 
     def aim_body(self, p):
         return dict(chest=yaw(-0.12) @ pitch(0.02), head=yaw(-0.02) @ pitch(0.04) @ roll(-0.16), shrug=(0.02, 0.02))
@@ -559,6 +640,7 @@ class Launcher(Style):
 
 class Rocket(Launcher):
     grip2, muzzle, tube = (0, 0.020, 0.215), (0, 0.125, 1.02), 0.125
+    load = 0.90
     stock = (-0.010, 0.075, 0.150)
 
 
@@ -579,6 +661,7 @@ class Tool(Style):
     """An engineer: a burner in the right hand, a case in the left one, and work on his knees."""
     muzzle, kneels, bursts = (0, 0.07, 0.32), False, 1
     lets_go = (ITEM,)
+    load = 0.55
 
     def hang(self, p, much=0.0, far=0.0, bent=False):
         swing(self, p, -1, much, far, bent)
@@ -596,10 +679,10 @@ class Tool(Style):
         self.hang(p, 0.05 * sway, 1.0)
 
     def stroll(self, p, twist, beat, u):
-        self.hang(p, twist, 0.42)
+        self.hang(p, twist, 0.55)
 
     def port(self, p, sway=0.0, bob=0.0):
-        self.hang(p, sway, 0.62, True)
+        self.hang(p, sway, 0.82, True)
 
     def aim(self, p, kick=0.0, sway=0.0, up=0.0):
         self.hang(p)
@@ -631,6 +714,11 @@ class Tool(Style):
         p.hold(ITEM, self.place(p, [0.0, 1.42, -0.36]), c @ pitch(-1.3))
 
 
+def steady(c):
+    """What is heavy does not nod as far as the chest that carries it: half of it."""
+    return c @ pitch(-0.5 * np.arcsin(np.clip(-c[1, 2], -1, 1)))
+
+
 def between_level(r, a):
     """The turn of something that hangs: only the way it looks is taken from the body."""
     return yaw(np.arctan2(r[0, 2], r[2, 2])) @ pitch(a)
@@ -641,6 +729,7 @@ class Pad(Style):
     muzzle, muzzle_on, kneels, bursts = (0, 0.05, 0.10), ITEM, True, 1
     lets_go = (ITEM,)
     tilt = 0.45
+    load = 0.50
 
     def board(self, p, bob=0.0, high=0.0):
         c = p.r[CHEST]
@@ -659,13 +748,17 @@ class Pad(Style):
             p.arm(side, p.on(ITEM, [side * 0.205, 0.0, 0.02]), c @ [side * 0.05, 0.1, 1], c @ [-side * 0.3, 1, 0], (side * 0.7, -0.7, -0.5))
 
     def stroll(self, p, twist, beat, u):
-        self.low(p, 0, beat)
+        """One hand keeps hold of it, the other arm swings."""
+        self.board(p, 1.6 * beat)
+        c = p.r[CHEST]
+        p.arm(1, p.on(ITEM, [0.205, 0.0, 0.02]), c @ [0.05, 0.1, 1], c @ [-0.3, 1, 0], (0.7, -0.7, -0.5))
+        swing(self, p, -1, twist, 0.50)
 
     def port(self, p, sway=0.0, bob=0.0):
-        self.board(p, bob, 0.02)
+        self.board(p, 2.0 * bob, 0.02)
         c = p.r[CHEST]
         p.arm(1, p.on(ITEM, [0.15, 0.10, 0.10]), c @ [-0.85, 0.05, 0.5], c @ [0.1, 1, 0.2], (0.9, -0.5, 0))
-        swing(self, p, -1, sway, 0.62, True)
+        swing(self, p, -1, sway, 0.82, True)
 
     def aim(self, p, kick=0.0, sway=0.0, up=0.0):
         self.board(p, 0)
@@ -698,6 +791,7 @@ class Staff(Style):
     kneels, runs, bursts = False, True, 1
     muzzle = (0, 1.05, 0.06)
     spin = None    # the place on the staff around which it turns
+    load = 0.05
 
     def __init__(self):
         if self.spin:
@@ -721,11 +815,11 @@ class Staff(Style):
     def stroll(self, p, twist, beat, u):
         # The staff comes ahead with the left leg.
         self.plant(p, 0.12 * twist, 0.05 * max(0, wave(u, 1, 0.55)), 0.06 * twist)
-        swing(self, p, 1, -twist, 0.42)
+        swing(self, p, 1, -twist, 0.55)
 
     def port(self, p, sway=0.0, bob=0.0):
         c = p.r[CHEST]
-        p.hold(WEAPON, self.place(p, [-0.300, 1.08 + 0.02 * bob, 0.14 + 0.10 * sway]), c @ pitch(0.75) @ roll(0.12))
+        p.hold(WEAPON, self.place(p, [-0.300, 1.08 + 0.02 * bob, 0.14 + 0.10 * sway]), between_level(c, 0.50 + 0.10 * bob) @ roll(0.12))
         self.right(p)
         swing(self, p, 1, -sway, 0.62, True)
 
@@ -793,7 +887,7 @@ class Gloves(Style):
 
     def port(self, p, sway=0.0, bob=0.0):
         for side in (1, -1):
-            swing(self, p, side, -side * sway, 0.55, True)
+            swing(self, p, side, -side * sway, 0.80, True)
 
     def aim(self, p, kick=0.0, sway=0.0, up=0.0):
         r = pitch(-up)
@@ -813,7 +907,7 @@ class Gloves(Style):
 
 class Sneak(Tool):
     """A spy: bent, on his toes, one hand on his collar and a case in the other. He looks over his shoulder, looks into his case, and opens locks."""
-    muzzle, pace = (0, 0.0, 0.20), 0.92
+    muzzle, pace, load = (0, 0.0, 0.20), 0.92, 0.10
 
     def on_hip(self, p, bone, spot, r):
         h = p.r[HIPS]
@@ -841,15 +935,13 @@ class Sneak(Tool):
 
     def stroll(self, p, twist, beat, u):
         self.picks(p)
-        self.case(p, -twist, 0.20)
-        self.shut(p, beat)
+        self.case(p, -twist, 0.34)
+        swing(self, p, -1, twist, 0.52)
 
     def port(self, p, sway=0.0, bob=0.0):
-        """In a hurry he holds his hat."""
         self.picks(p)
-        self.case(p, -sway, 0.50)
-        h = p.r[HEAD]
-        p.arm(-1, p.p[HEAD] + h @ np.array([-0.135, 0.325, 0.035]), h @ [0.80, 0.42, 0.10], h @ [0.1, -0.2, 1.0], (-1, 0.1, 0.25))
+        self.case(p, -sway, 0.62)
+        swing(self, p, -1, sway, 0.85, True)
 
     def aim(self, p, kick=0.0, sway=0.0, up=0.0):
         self.case(p)
@@ -943,14 +1035,15 @@ class Lance(Style):
     grip2, muzzle, bursts, kick, kneels = (0, -0.035, 0.380), (0, 0.062, 1.12), 1, 0.03, False
     hip = (-0.235, 1.030, 0.120)
     drop = 0.50
+    load = 0.85
 
     def left(self, p, pole=(0.55, -0.85, 0.05)):
         w = p.r[WEAPON]
         p.arm(1, p.on(WEAPON, self.grip2), w @ [-0.30, 0.05, 1.0], w @ [0, 1, 0.1], pole)
 
     def held(self, p, down, across, bob=0.0):
-        c = p.r[CHEST]
-        p.hold(WEAPON, self.place(p, np.asarray(self.hip) + [0, 0.010 * bob, 0]), facing(c @ unit([across, -down, 1.0]), c @ UP))
+        c = steady(p.r[CHEST])
+        p.hold(WEAPON, self.place(p, np.asarray(self.hip) + [0, 0.022 * bob, 0]), facing(c @ unit([across, -down - 0.05 * bob, 1.0]), c @ UP))
         self.both(p, (-0.75, -0.2, -0.75), (0.8, -0.65, 0.1))
 
     def low(self, p, t=0.0, sway=0.0, tired=0.0):
@@ -987,9 +1080,11 @@ class Exo(Style):
     """He stands in a frame with long legs of steel. The gun sits on his shoulder, and his hands hold its handles."""
     kneels, bursts, pace, wide, kick = False, 1, 1.45, 0.05, 0.10
     bones = Bones(1.0, 0.62)
+    bent = 0.16    # the frame never stands straight: it waits on springs, and goes lower with every step
     muzzle_on = PACK
     muzzle = (-0.31, 2.40, 1.02)
     level = 1.0
+    load = 0.35
 
     def low(self, p, t=0.0, sway=0.0, tired=0.0):
         c = p.r[CHEST]
@@ -1022,7 +1117,7 @@ class Exo(Style):
 
 class Sword(Style):
     """A fencer: the blade far ahead, the other arm raised behind."""
-    kneels, bursts = False, 1
+    kneels, bursts, load = False, 1, 0.0
     muzzle = (0, 0.05, 1.25)
 
     def grip_it(self, p, spot, way, up=UP, pole=(-0.8, -0.6, -0.2)):
@@ -1078,6 +1173,7 @@ class Shield(Style):
     """The shield stands before him, and the gun looks past its edge."""
     kneels, bursts, pace, muzzle, kick, wide = False, 1, 0.92, (0, 0.07, 0.62), 0.09, 0.03
     lets_go, item_lies = (ITEM,), pitch(np.pi / 2 * 0.97)
+    load = 0.70
 
     def guard(self, p, spot, r):
         p.hold(ITEM, spot, r)
@@ -1094,7 +1190,9 @@ class Shield(Style):
 
     def stroll(self, p, twist, beat, u):
         c = p.r[CHEST]
-        self.guard(p, self.place(p, [0.10, 1.04 + 0.012 * beat, 0.43]), between_level(c, -0.04) @ roll(0.02 * twist))
+        # He leans against it, and it swings with each step.
+        spot = self.place(p, [0.10 + 0.02 * twist, 1.01, 0.40])
+        self.guard(p, [spot[0], 0.985 + 0.030 * beat, spot[2]], between_level(c, 0.10 + 0.05 * beat) @ yaw(0.10 * twist) @ roll(0.07 * twist))
         self.gun(p, self.place(p, [-0.285, 1.06, 0.14 + 0.03 * twist]), c @ facing([0.05, -0.40, 0.9]))
 
     def port(self, p, sway=0.0, bob=0.0):
@@ -1130,7 +1228,7 @@ class Rider(Style):
         p.body([0, -0.03, -0.18], whole @ pitch(bend * 0.6), whole @ pitch(bend) @ chest, whole @ pitch(0.10 + head), (0.02, 0.02))
         p.p[:] = p.p @ whole.T
         p.leg(-1, None, 0.10, out=0.1, ankle=whole @ [-0.205, 0.33, 0.04], pole=[-0.35, 0.3, 1])
-        on, down = whole @ np.array([0.205, 0.33, 0.04]), np.array([0.40, 0.095, 0.10])
+        on, down = whole @ np.array([0.205, 0.33, 0.04]), np.array([0.50, 0.095, 0.02])
         p.leg(1, None, 0.10 * (1 - foot_down), out=0.1 + 0.4 * foot_down, ankle=on * (1 - foot_down) + down * foot_down, pole=[0.40, 0.3, 1])
         # The machine moves with the bone of the front of a coat, which he does not have.
         p.r[FRONT], p.p[FRONT] = whole, whole @ (self.bones.at[FRONT] + [0, 0.012 * bob, 0])
@@ -1153,16 +1251,30 @@ class Rider(Style):
     def more(self):
         def rides(u, t, fast):
             p = Pose(self.bones)
-            self.seat(p, 0.42 if fast else 0.28, 0, wave(u, 2), rolls=TAU * u, head=-0.05)
+            self.seat(p, 0.52 if fast else 0.34, 0, wave(u, 2), rolls=TAU * u, head=-0.05)
+            self.bar(p)
+            return tails(p, 0.5 + 0.1 * wave(u, 2), 0.08 * wave(u))
+
+        def curves(u, t, way):
+            """The game lays the whole bike into the curve. He stays more upright than it, looks where he goes, and the front wheel turns in."""
+            p = Pose(self.bones)
+            self.seat(p, 0.40, 0, wave(u, 2), rolls=TAU * u, head=-0.08, chest=roll(0.26 * way) @ yaw(0.12 * way))
+            p.r[HEAD] = p.r[HEAD] @ roll(0.20 * way) @ yaw(0.30 * way)
+            p.r[WHEEL2] = yaw(0.14 * way) @ p.r[WHEEL2]
             self.bar(p)
             return tails(p, 0.5 + 0.1 * wave(u, 2), 0.08 * wave(u))
 
         def waits(u, t, kind):
             p = Pose(self.bones)
-            gaze = [0.15 * wave(u), key(u, (0, 0), (0.12, 0.8), (0.4, 0.8), (0.55, -0.8), (0.8, -0.8), (1, 0)), 0.3 * wave(u)][kind]
-            self.seat(p, 0.14 + 0.01 * wave(u, 2), -0.12, 0, 1.0, chest=yaw(0.3 * gaze))
-            p.r[HEAD] = p.r[HEAD] @ yaw(0.7 * gaze) @ pitch(0.25 if kind == 2 else 0)
+            # One foot is down and the machine leans on it. He sits up, looks over one shoulder and the other, and pats the tank.
+            gaze = [key(u, (0, 0), (0.14, 0.55), (0.34, 0.65), (0.50, -0.45), (0.74, -0.60), (1, 0)), key(u, (0, 0), (0.12, 0.95), (0.4, 0.95), (0.55, -0.95), (0.8, -0.95), (1, 0)), 0.3 * wave(u)][kind]
+            rest = key(u, (0, 0), (0.12, 1), (0.70, 1), (0.86, 0), (1, 0)) if kind == 2 else 0
+            self.seat(p, 0.04 + 0.02 * wave(u, 2) + 0.16 * rest, -0.21 + 0.012 * wave(u), 0, 1.0, chest=yaw(0.38 * gaze))
+            p.r[HEAD] = p.r[HEAD] @ yaw(0.75 * gaze) @ pitch(0.32 * rest)
             self.bar(p)
+            if rest > 0:
+                w = self.whole
+                p.arm(-1, (w @ [-0.33, 1.055, 0.40]) * (1 - rest) + (w @ [-0.10, 1.02 + 0.03 * wave(u, 9), 0.20]) * rest, w @ [0.15 * rest + 0.05, -0.35, 1], w @ [1, 0.05, 0.15], (-0.8, -0.3, -0.5))
             return tails(p, 0.05)
 
         def aims(u, t, fires, moving=False):
@@ -1200,11 +1312,12 @@ class Rider(Style):
             p.p[WEAPON][1] += 0.0
             return tails(p, 0.1)
         long = 2 * np.pi * self.radius
-        self.strides = dict(walk=long, run=long, press=long)
+        self.strides = dict(walk=long, run=long, press=long, left=long, right=long)
         return dict(idle=(5.0, 7, True, lambda u, t: waits(u, t, 0)), look=(5.0, 8, True, lambda u, t: waits(u, t, 1)), fiddle=(4.0, 8, True, lambda u, t: waits(u, t, 2)),
                     walk=(1.0, 16, True, lambda u, t: rides(u, t, False)), run=(0.6, 16, True, lambda u, t: rides(u, t, True)), press=(1.0, 16, True, lambda u, t: aims(u, t, False, True)),
                     aim=(3.0, 5, True, lambda u, t: aims(u, t, False)), fire=(0.7, 24, False, lambda u, t: aims(u, t, True)), swim=(1.5, 10, True, drowns), drown=(1.6, 10, True, drowns), cheer=(1.0, 8, True, cheers_),
-                    drop=(0.6, 8, False, lambda u, t: waits(u, t, 0)), **{how: (1.3, 18, False, lambda u, t, how=how: topples(u, t, how)) for how in ("back", "front", "side", "blast")})
+                    drop=(0.6, 8, False, lambda u, t: waits(u, t, 0)), **{how: (1.3, 18, False, lambda u, t, how=how: topples(u, t, how)) for how in ("back", "front", "side", "blast")},
+                    left=(0.6, 16, True, lambda u, t: curves(u, t, 1)), right=(0.6, 16, True, lambda u, t: curves(u, t, -1)))
 
 
 class Drums(Style):
@@ -1212,6 +1325,7 @@ class Drums(Style):
     kneels, bursts = False, 1
     muzzle = (0, 0.06, 0.30)
     lets_go = (ITEM,)
+    load = 0.65    # three drums of wood and iron
 
     def hit(self, p, u, beats=2, wild=1.0, sway=0.0):
         c = p.r[CHEST]
@@ -1364,6 +1478,8 @@ def moves_of(s):
         walk=(1.0, 20, True, lambda u, t: goes(s, u, t, "walk")),
         run=(0.8, 24, True, lambda u, t: goes(s, u, t, "run")),
         press=(1.0, 18, True, lambda u, t: goes(s, u, t, "press")),
+        off=(0.7, 24, True, lambda u, t: sets_off(s, u, t)),
+        halt=(0.95, 24, False, lambda u, t: halts(s, u, t)),
         aim=(3.0, 5, True, lambda u, t: shoots(s, u, t, "stand", False)),
         fire=(0.55, 24, False, lambda u, t: shoots(s, u, t, "stand", True)),
         aim_up=(3.0, 5, True, lambda u, t: shoots(s, u, t, "stand", False, s.high)),
@@ -1379,6 +1495,8 @@ def moves_of(s):
         blast=(1.35, 18, False, lambda u, t: falls(s, u, t, "blast")),
         drown=(1.6, 14, True, lambda u, t: falls(s, u, t, "drown")),
     )
+    if isinstance(s, Rider):    # he takes no steps
+        del out["off"], out["halt"]
     if s.kneels and not isinstance(s, Pad):
         out |= dict(kneel=(3.0, 5, True, lambda u, t: shoots(s, u, t, "kneel", False)), fire_kneel=(0.55, 24, False, lambda u, t: shoots(s, u, t, "kneel", True)))
     if isinstance(s, Tool):

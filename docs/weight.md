@@ -1,6 +1,6 @@
 # Weight
 
-Vehicles, ships, aircraft and buildings move as if they were heavy. All of it is only for the eye: a unit is where the rules say, its circle and its bar do not rock, and matches, saves, prints and replays are the same as before.
+Vehicles, ships, aircraft and buildings move as if they were heavy. What came later, bikes that lie down, knees that bend and the wind below rotors, stands in [motion-two.md](motion-two.md). All of it is only for the eye: a unit is where the rules say, its circle and its bar do not rock, and matches, saves, prints and replays are the same as before.
 
 ![One tank before and after](../design/shots/weight-tank.jpg)
 

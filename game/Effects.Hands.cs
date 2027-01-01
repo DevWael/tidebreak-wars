@@ -211,12 +211,23 @@ public partial class Effects
     /// <summary>The colour of the ground, for a print in it.</summary>
     public Color GroundAt(Vector3 place) => DustOf(place) with { A = 1 };
 
-    /// <summary>Somebody runs: a little dust, sand or snow behind his boot.</summary>
-    public void StepOnLand(Vector3 place, Vector3 ahead)
+    /// <summary>A boot comes down: a little dust, sand or snow behind it. One that pushes him ahead throws more of it back, and clods; the last one shoves it before him.</summary>
+    /// <param name="to">-1: back, from a boot that pushes. 1: ahead of him, from the last step. 0: one step of many.</param>
+    /// <param name="much">How much of it: 1 where it is dry and he runs.</param>
+    public void StepOnLand(Vector3 place, Vector3 ahead, float to, float much)
     {
-        if (_random.NextSingle() > 0.7f * Calm) return;
-        Color dust = DustOf(place);
-        Add(Kind.Smoke, place + Vector3.Up * 0.12f, -ahead * Any(0.4f, 1.2f) + Vector3.Up * Any(0.3f, 0.8f), 0.12f, 0.45f, Any(0.4f, 0.8f), dust with { A = 0.38f }, 0, place.Y, 2.6f, 0.15f);
+        if (_far > 105 || _random.NextSingle() > (to == 0 ? 0.8f : 1.6f) * much * Calm) return;
+        Color under = DustOf(place), dust = (under.G > under.R * 1.02f && under.B < under.R ? new Color(0.80f, 0.68f, 0.50f) : under.Lerp(Dust, 0.2f)) with { A = 0.80f }; // between blades of grass there is earth
+        Vector3 on = place + Vector3.Up * 0.10f;
+        if (to == 0)
+        {
+            Add(Kind.Smoke, on, -ahead * Any(0.5f, 1.3f) + Vector3.Up * Any(0.3f, 0.8f), 0.28f, 1.15f, Any(0.7f, 1.1f), dust, 0, place.Y, 2.6f, 0.15f);
+            return;
+        }
+        for (int n = 0; n < 3; n++)
+            Add(Kind.Smoke, on + Around(0.10f), ahead * to * Any(0.8f, 2.4f) + Around(0.5f) + Vector3.Up * Any(0.3f, 0.9f), 0.40f, 1.75f, Any(0.8f, 1.3f), dust, 0.03f * n, place.Y, 2.4f, 0.12f);
+        for (int n = 0; n < 3; n++)
+            Add(Kind.Chip, on, ahead * to * Any(1.2f, 2.8f) + Around(0.7f) + Vector3.Up * Any(1.4f, 2.6f), Any(0.05f, 0.10f), 0, Any(0.6f, 0.9f), DustOf(place).Lerp(Clod, 0.5f) with { A = 1 }, 0, place.Y + 0.02f, 0.3f, more: 1);
     }
 
     /// <summary>A boot goes into the water.</summary>

@@ -44,7 +44,7 @@ public partial class Inspect
     /// <param name="at">Where the piece is now.</param>
     private async Task Rows(UnitType type, int one, byte player, Func<Vector3> at, Action<float, float, float> see, float size, float front, float side, Vector3 ahead, Vector3 aside, float span)
     {
-        bool still = type.IsBuilding, flies = type.Mover == Mover.Air;
+        bool still = type.IsBuilding, flies = type.Mover == Mover.Air || type.Crosses == Crossing.Leap;
         if (GetWindow() is { Size.X: > 500 } window) (window.MinSize, window.Size) = (Vector2I.Zero, new Vector2I(480, 270)); // small pictures are enough, and take a quarter of the time
         int CellAt(Vector3 place) => World.Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
         // By the time of the rules, which lag behind the pictures on a slow computer. So a fifth of a second is one everywhere.
@@ -60,23 +60,24 @@ public partial class Inspect
             }
         }
         see(side, 14, 1);
-        await Wait(still ? 1 : type.Dives > 0 ? 5 : Patience);
+        bool only = Option("moves", "") != "" && !still; // --moves: without the pictures at rest
+        await Wait(only ? 1 : still ? 1 : type.Dives > 0 ? 5 : Patience);
         while (still && Age() < span + Patience) await Frame();
-        for (int n = 0; n < 6; n++)
+        for (int n = 0; n < 6 && !only; n++)
         {
             await TakeBoth($"{type.Id}-rest-{n + 1}", size * 1.5f + Near + 6);
             await Wait(0.8f);
         }
         if (still) return;
 
-        // The camera stands still and the piece goes through its picture, so that one sees how far it comes. What flies is followed.
+        // The camera stands still and the piece goes through its picture, so that one sees how far it comes. What flies or leaps is followed.
         void Hold(Vector3 centre) => _eye = (() => centre, _eye!.Value.Far, _eye.Value.Yaw, _eye.Value.Steep, _eye.Value.Fov);
         async Task Six(string name)
         {
             for (int n = 0; n < 6; n++)
             {
                 await Take($"{type.Id}-{name}-{n + 1}");
-                GD.Print($"row {type.Id} {name} {n + 1}: {at()} tick {World.Tick} moves {_battle.Now.Moving[one]}");
+                GD.Print($"row {type.Id} {name} {n + 1}: {at()} tick {World.Tick} moves {_battle.Now.Moving[one]} heading {_battle.Now.Heading[one]:F2} does {string.Join(" ", Enumerable.Range(0, type.Mover == Mover.Foot ? type.Figures : 0).Select(n => _battle.DoesNow(one, n)))}");
                 await Wait(0.2f);
             }
         }
@@ -97,6 +98,9 @@ public partial class Inspect
         see(front, 16, 1.9f);
         if (!flies) Hold(at() + flow * 0.4f + Vector3.Up * lift);
         await Six("curve");
+        // What is fast was there already, and nobody saw it stop. So it gets a way that is long enough.
+        flow = await Flow();
+        if (flow.Length() > 1) Go(at() + flow.Normalized() * Math.Clamp(flow.Length() * 3.5f, 20, 70));
         await Wait(1.5f);
         flow = await Flow();
         see(front, 16, 1.7f);

@@ -340,11 +340,11 @@ def charges(s, u, t):
 def runs(s, u, t, how):
     """Two more ways to run, so that no squad runs like one man. b: short steps, what he fires held upright before his shoulder. c: long steps, deep over it,
     and it points to the ground before his left foot."""
-    from moves import STRIDES, gait, tails
+    from moves import STRIDES, bounces, gait, tails
     p, m = gait(s, u, "run", STRIDES["run_" + how] * s.pace)
     twist, beat = m["step"], m["beat"]
     c_ = how == "c"
-    lean = 0.46 if c_ else 0.24
+    lean = 0.54 if c_ else 0.34
     p.body([m["sway"] * (0.8 if c_ else 1.3), m["bob"] - (0.045 if c_ else 0.0), 0.02], m["hips"] @ pitch(0.05 if c_ else -0.04), yaw((0.30 if c_ else 0.11) * twist) @ pitch(lean + 0.04 * beat) @ roll(-0.03 * twist), yaw(0.05 * twist) @ pitch(0.02 if c_ else 0.12), (0.010 * beat, 0.03 + 0.010 * beat))
     for side, foot, tilt in m["feet"]:
         p.leg(side, foot, tilt, out=0.04 if c_ else 0.12)
@@ -355,8 +355,8 @@ def runs(s, u, t, how):
     else:
         p.hold(WEAPON, s.place(p, [-0.085 + 0.020 * twist, 1.135 + 0.014 * beat, 0.250]), facing(c @ unit([0.36, 0.86, 0.36]), c @ unit([-0.3, -0.35, 0.9])))
         s.both(p, (-0.85, -0.55, -0.25), (0.75, -0.75, 0.0))
-    p.p[PACK] = p.p[PACK] + [0, -0.016 * beat, 0]
-    tails(p, 0.18 + 0.10 * np.cos(4 * np.pi * (u + 0.13)), 0.08 * np.sin(2 * np.pi * (u + 0.1)))
+    bounces(p, s, u)
+    tails(p, 0.23 + 0.12 * np.cos(4 * np.pi * (u + 0.13)), 0.12 * np.sin(2 * np.pi * (u + 0.1)))
     s.extra(p, u, t)
     return p
 
