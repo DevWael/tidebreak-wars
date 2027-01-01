@@ -154,7 +154,7 @@ public sealed partial class LifeView
 
     // ---- Cars ----
 
-    private record struct TripState(float Far, bool Back, float Pace, float Timer, float Roll, float Turned, float Stuck);
+    private record struct TripState(float Far, bool Back, float Pace, float Timer, float Roll, float Turned, float Stuck, float Gone);
     private TripState[] _trips = [];
     public int Driving { get; private set; }
     /// <summary>For tests: cars in view that stand in the sea.</summary>
@@ -171,7 +171,7 @@ public sealed partial class LifeView
             LifePlan.Trip trip = _plan!.Trips[n];
             float luck = trip.Luck * 5.17f % 1;
             bool rests = !trip.Farm && (luck < 0.45f || !MayDrive(trip));
-            _trips[n] = new TripState(rests ? (luck < 0.2f ? trip.Way.Length : 0) : luck * trip.Way.Length, luck < 0.2f || luck > 0.7f, 0, rests ? 60 * trip.Luck : 0, 0, luck < 0.2f || luck > 0.7f ? 1 : 0, 0);
+            _trips[n] = new TripState(rests ? (luck < 0.2f ? trip.Way.Length : 0) : luck * trip.Way.Length, luck < 0.2f || luck > 0.7f, 0, rests ? 60 * trip.Luck : 0, 0, luck < 0.2f || luck > 0.7f ? 1 : 0, 0, 0);
         }
     }
 
@@ -245,7 +245,10 @@ public sealed partial class LifeView
             it.Roll = (it.Roll + it.Pace * delta / Math.Max(0.1f, wheel)) % Mathf.Tau;
             float lamp = _moment.Dark > 0.1f && !hot && (!parked || trip.Luck > 0.8f) ? 1 : 0;
             Basis turn = _map.BridgeAt(CellAt(place)) < 0 ? OnSlope(place, heading, 1.6f) : new Basis(Vector3.Up, heading);
-            _crowd.Put(trip.Kind, new Transform3D(turn.Scaled(Vector3.One * 1.15f), place), trip.Dye, 0, it.Roll, trip.Kind == LifeKind.Bicycle ? Math.Min(0.35f, it.Pace) : lamp, 0, 0);
+            // Where an army stands in war there is no car among its tanks: it has gone to the side before.
+            it.Gone = Mathf.MoveToward(it.Gone, hot && IsNear(place, it.Gone > 0 ? 16 : 11) ? 1 : 0, delta * 1.5f);
+            if (it.Gone >= 1) continue;
+            _crowd.Put(trip.Kind, new Transform3D(turn.Scaled(Vector3.One * 1.15f * (1 - it.Gone)), place), trip.Dye, 0, it.Roll, trip.Kind == LifeKind.Bicycle ? Math.Min(0.35f, it.Pace) : lamp, 0, 0);
             if (trip.Puller is { } puller)
             {
                 Vector3 before = place + turn.Z * LifeModels.PullOf(trip.Kind) * 1.15f * _crowd.Grown;
