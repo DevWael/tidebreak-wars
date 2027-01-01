@@ -24,6 +24,8 @@ public partial class UnitModels
         //                                // Since: when he began to aim, or to do nothing
         public bool There;
         public float Row, Wet, Dirty, Slow; // Row: of the last picture. Wet and dirty from 0 to 1. Slow: how long he needs into what he does now, in s
+        public Vector3 Was; // of who rides: where his place in the squad was
+        public float Steers, Tilts; // and how fast he turns, in radians in a second, and how far he lies in the curve
         public float Tips; // how far he leans ahead (above 0) or back, because he starts, stops or climbs
         public byte Dirt;
         public bool Gets; // he knows how to get up again
@@ -200,7 +202,7 @@ public partial class UnitModels
             Man shown = Posed(unit, n, all, man);
             float twist = TwistOf(shown, unit, aim, moves);
             var body = new Basis(Vector3.Up, shown.Faces);
-            if (model.Rides) body *= new Basis(Vector3.Back, -_lean[unit]);
+            if (model.Rides) body *= new Basis(Vector3.Back, -man.Tilts) * new Basis(Vector3.Right, man.Tips);
             else if (Tips(ref man, went, ground, at) is var tips && tips != 0) body *= new Basis(Vector3.Right, tips);
             var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), Poses.Count == 0 ? man.Row : RowOf(shown, all), shown.Before, 4 * (n % 4 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(shown.Changed, 0.995f));
             Put(m, new Transform3D(body * Build(man, unit, n, model.Scale, model.Rides), at), colour, custom);
@@ -235,15 +237,17 @@ public partial class UnitModels
         // He follows his place in the squad, some closer and some farther behind, and does not make tiny steps.
         var way = new Vector2(post.X - man.At.X, post.Z - man.At.Z);
         float far = way.Length(), step = 0;
-        if (type.Figures < 2) step = far;
+        if (model.Rides) step = Drive(ref man, unit, n, type, post, heading, moves);
+        else if (type.Figures < 2) step = far;
         else if (moves || far > 0.45f || man.Speed > 0.3f && far > 0.08f) step = Math.Min(far, Math.Max(far * (1 - Mathf.Exp(-(2.6f + 1.8f * own) * _delta)), Math.Min(far, 0.9f * scale * _delta)));
         bool down = man.Does is "knocked" && man.Part < 1 && !moves;
         if (down) step = 0;
+        if (model.Rides) far = 0; // he has gone already, and looks where he goes
         // Nobody is at full speed at once, and they do not all set off in the same moment: some look up first.
         if (type.Figures > 1 && _delta > 0 && step > 0 && (man.At - _eye).LengthSquared() < SeesSmall * SeesSmall) step = Math.Min(step, (man.Speed + (man.Speed < 0.2f ? 0.10f + 0.30f * own : 0.42f)) * scale * _delta);
         if (far > 1e-4f) (man.At.X, man.At.Z) = (man.At.X + way.X / far * step, man.At.Z + way.Y / far * step);
         float speed = _delta > 0 ? step / _delta / scale : 0; // in m of his own size
-        man.Speed = Mathf.Lerp(man.Speed, speed, 1 - Mathf.Exp(-12 * _delta));
+        if (!model.Rides) man.Speed = Mathf.Lerp(man.Speed, speed, 1 - Mathf.Exp(-12 * _delta));
         bool goes = man.Speed > 0.35f && deed is not Deed.Flies;
 
         // Where he turns: to his way, to his target, or a little aside to keep watch.
@@ -258,6 +262,7 @@ public partial class UnitModels
         else if (!goes && _deeds[unit].Work is { } work) ahead = Mathf.Atan2(work.X - man.At.X, work.Z - man.At.Z);
         else if (!goes && deed == Deed.None && Heeds(man, unit, n) is { } there) ahead = there;
         else if (!goes && deed == Deed.None && type.Figures > 1 && _clock - man.Since > 1 + 2 * own) ahead = heading + (Own(unit, n, 5) - 0.5f) * 2.3f;
+        if (model.Rides) ahead = man.Faces;
         float turn = Mathf.AngleDifference(man.Faces, ahead), can = (goes ? 9 : aim != null ? 7 : 2.6f) * _delta;
         man.Faces = Mathf.Wrap(man.Faces + Mathf.Clamp(turn, -can, can), -Mathf.Pi, Mathf.Pi);
         man.Turning = Math.Abs(turn) > 0.22f ? 1 : Mathf.MoveToward(man.Turning, 0, _delta * 5);

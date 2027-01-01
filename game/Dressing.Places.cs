@@ -78,6 +78,9 @@ public sealed partial class Dressing
         ["tunnel-gun"] = new([new(Duty.Looks, 3, 1.62f, -3.9f, 2.6f)], Kind: CrewKind.Kanonier),
         ["falcon-loft"] = new([new(Duty.Stands, 0.9f, 7.42f, 3, 0.3f)], Kind: CrewKind.Old),
         ["lightkeeper"] = new([new(Duty.Serves, 0, 2.12f, -3, 0, 1)], Kind: CrewKind.Gunner),
+        // On the decks and behind the slits of what drives.
+        ["colossus"] = new([new(Duty.Looks, 0.9f, 6.22f, 0.9f, 0.2f), new(Duty.Walks, 1.75f, 4.82f, -0.6f, 0, 0, 1.75f, -5), new(Duty.Stands, -1.7f, 4.82f, -3.6f, -1.2f), new(Duty.Looks, -0.9f, 5.06f, 4.4f, -0.3f, 1), new(Duty.Walks, -2, 3.32f, -9.3f, 0, 0, 2, -9.3f), new(Duty.Scrubs, 2, 3.32f, -6.4f, 2.4f)], Kind: CrewKind.Kanonier),
+        ["wagon-fort"] = new([new(Duty.Looks, 0.5f, 1.72f, 3.35f, 0.1f), new(Duty.Stands, -0.5f, 1.72f, 3.3f, -0.2f)], Kind: CrewKind.Old),
         // Glass and guns.
         ["refractor"] = new([new(Duty.Stands, 1.15f, 1.5f, -3.2f, 2.4f)], Gems: [new("prism", 0, 2.84f, -1.1f, 1, 1)]),
         ["fort-gun"] = new([new(Duty.Serves, 0.62f, 1.30f, -2.02f, -0.1f, 1), new(Duty.Looks, -1.85f, 1.30f, 1.05f, -0.3f, 1), new(Duty.Stands, 1.78f, 1.30f, 0.35f, 0.8f, 1)], Kind: CrewKind.Old),

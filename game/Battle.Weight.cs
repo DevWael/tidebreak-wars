@@ -29,7 +29,7 @@ public partial class Battle
     /// <summary>Dust, mud or spray behind what drives: most when it starts, brakes or turns hard.</summary>
     private void DrawWheelDust(int i, UnitType type, Vector3 place, float level, float delta)
     {
-        if (_zoom > 290 || !UnitModels.Weighs || type.Stilts || type.Paves) return;
+        if (_zoom > 290 || !UnitModels.Weighs || type.Stilts || type.Paves || UnitModels.Walks(type)) return;
         (float speed, float jerks, float turns) = _units.DrivesHow(i);
         if (speed < 0.6f && (jerks < 0.15f || Math.Abs(turns) < 0.25f)) return; // who only settles down throws up nothing
         // From high above there are fewer and larger clouds.

@@ -223,7 +223,7 @@ public partial class Battle
         [(typeof(Battle), "_firstCamp")] = "a loaded match looks where the camera was, and the units stand elsewhere by then",
         [(typeof(Battle), "_toCut")] = Again, [(typeof(Battle), "_footAt")] = Made, [(typeof(Battle), "_footBeside")] = Made,
         [(typeof(Battle), "_guns")] = Again, [(typeof(Battle), "_naval")] = Made, [(typeof(Battle), "_hits")] = Again, [(typeof(Battle), "_wasHigh")] = "follows from the tick", [(typeof(Battle), "_swell")] = Short, [(typeof(Battle), "_moment")] = Short,
-        [(typeof(Battle), "_wild")] = Again, [(typeof(Battle), "_stirred")] = Short,
+        [(typeof(Battle), "_wild")] = Again, [(typeof(Battle), "_stirred")] = Short, [(typeof(Battle), "_blown")] = Short,
         [(typeof(Battle), "_goalTold")] = "follows from the waves", [(typeof(Battle), "_harbours")] = Made, [(typeof(Battle), "GoalReached")] = Told,
         [(typeof(Battle), "Watching")] = Lost, [(typeof(Battle), "_fell")] = Lost, [(typeof(Battle), "_sideFell")] = Lost, [(typeof(Battle), "Saved")] = Lost, [(typeof(Battle), "FellOut")] = Told, [(typeof(Battle), "SideFell")] = Told, [(typeof(Battle), "_demo")] = Made, [(typeof(Battle), "Now")] = "read from the match", [(typeof(Battle), "_before")] = "read from the match", [(typeof(Battle), "_spare")] = "read from the match",
         [(typeof(Battle), "_sense")] = "the music listens to the match anew", [(typeof(Battle), "_senses")] = "the music listens to the match anew", [(typeof(Battle), "Heard")] = "the music listens to the match anew",

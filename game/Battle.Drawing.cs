@@ -29,6 +29,7 @@ public partial class Battle
         {
             if (!Now.Alive[i] || Now.Kind[i] is Mover.Fixed or Mover.Foot or Mover.Air) continue;
             UnitType type = Match.World.Types[Now.Type[i]];
+            if (UnitModels.Walks(type) && Now.Place[i].Y > WaterLevel - 0.3f) continue; // feet leave prints and no tracks: Treads
             (float wide, float broad, bool rolls) = UnitModels.TracksOf(type);
             _terrain.Trails.Follow(i, Now.Kind[i], type.Speed, Now.Place[i], Now.Heading[i], WaterLevel, type.Reach / 1000f, Now.Depths[i] == Depth.Under, Now.Kind[i] == Mover.Ship ? _sailing.HullOf(type) : default, wide, broad, rolls);
         }
@@ -346,8 +347,8 @@ public partial class Battle
             Basis turn;
             if (kind == Mover.Air)
             {
-                turn = _soaring.Lean(i, type, place, heading, Now.Landed[i] ? 1 : Now.Sits[i], Now.Jammed[i], _clock, delta, out float down);
-                (place.Y, _up[i]) = (place.Y + down, Vector3.Up);
+                turn = _soaring.Lean(i, type, place, heading, Now.Landed[i] ? 1 : Now.Sits[i], Now.Jammed[i], _clock, delta, out Vector3 off);
+                (place, _up[i]) = (place + off, Vector3.Up);
             }
             else turn = Stand(i, place, heading, level, delta);
             if (DrawDressed(i, place, turn, delta))
@@ -374,7 +375,8 @@ public partial class Battle
             if (kind == Mover.Air) DrawFlyer(i, type, place, heading, level, delta);
             DrawAilments(i, type, place, heading, delta);
             if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, again: true); }
-            if (kind is Mover.Tank or Mover.Hover) DrawWheelDust(i, type, place, level, delta);
+            if (Hovers(type)) DrawCushion(i, type, place, heading, level, delta);
+            else if (kind is Mover.Tank or Mover.Hover) DrawWheelDust(i, type, place, level, delta);
             if (Now.Active[i] && type.Ability.Effect == Effect.Sweep) Sweep(i, place, level, type.Ability.Radius / 1000f);
             if (Now.Depths[i] == Depth.Under) Outline(i, place, level, heading, type);
             // How far it hears submarines. Only for one alone, whose card says so too: around a fleet it is noise.

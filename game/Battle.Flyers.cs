@@ -16,9 +16,8 @@ public partial class Battle
     {
         var ahead = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
         if (Now.Slung[i] is >= 0 and var load && Now.Alive[load]) DrawHook(i, load, place, delta);
-        // Close over the ground its wind stirs up dust or spray, and so does one that lands.
-        float ground = HeightAt(place.X, place.Z), under = Math.Max(ground, level);
-        if (!type.Jet && place.Y - under < 6 && _zoom < 200 && Random.Shared.NextSingle() < delta * 9) _effects.Downwash(new Vector3(place.X, under, place.Z), type.Reach / 1000f, ground < level);
+        float under = Math.Max(HeightAt(place.X, place.Z), level);
+        DrawWind(i, type, place, heading, under, level, delta);
         if (type.Photo > 0 && Now.Moving[i] && _clock >= _flashAt[i])
         {
             _flashAt[i] = _clock + 0.55;

@@ -13,7 +13,7 @@ public sealed class Soaring
     private struct Wing
     {
         public Vector3 Place;
-        public float Heading, Speed, Slow, Turn, Bank, BankPace, Nose, NosePace, Sinks, SinksPace, Sits, Lists;
+        public float Heading, Speed, Slow, Turn, Bank, BankPace, Nose, NosePace, Sinks, SinksPace, Sits, Lists, Drifts, DriftsPace, Aside, AsidePace;
         public double Seen;
     }
 
@@ -25,8 +25,8 @@ public sealed class Soaring
     /// <summary>How an aircraft leans now. Call it once for each in every picture.</summary>
     /// <param name="sits">How far it is down on its legs, from 0 to 1.</param>
     /// <param name="jammed">Nobody holds the stick.</param>
-    /// <param name="down">How far it sinks into its legs, in m.</param>
-    public Basis Lean(int unit, UnitType type, Vector3 place, float heading, float sits, bool jammed, double clock, float delta, out float down)
+    /// <param name="off">How far its body is from where it is: down into its legs, and on its way, because nothing holds it in the air. In m.</param>
+    public Basis Lean(int unit, UnitType type, Vector3 place, float heading, float sits, bool jammed, double clock, float delta, out Vector3 off)
     {
         ref Wing it = ref _wings[unit];
         if (!UnitModels.Weighs)
@@ -34,7 +34,7 @@ public sealed class Soaring
             // How it was before, for pictures side by side.
             (float turned, float idle) = (delta > 0 && clock - it.Seen < 0.3 ? Mathf.AngleDifference(it.Heading, heading) / delta * 0.05f : 0, jammed ? 0.35f * Mathf.Sin((float)clock * 9 + unit) : 0.03f * Mathf.Sin((float)clock * 1.3f + unit * 2.1f));
             (it.Bank, bool stays, bool goes) = (Mathf.Lerp(it.Bank, sits > 0.6f ? 0 : Math.Clamp(turned * (type.Jet ? 9 : 2), type.Jet ? -0.95f : -0.3f, type.Jet ? 0.95f : 0.3f), 1 - Mathf.Exp(-5 * delta)), sits > 0.6f, place.DistanceTo(it.Place) > 0.01f);
-            (it.Place, it.Heading, it.Seen, down) = (place, heading, clock, 0);
+            (it.Place, it.Heading, it.Seen, off) = (place, heading, clock, Vector3.Zero);
             return new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, stays ? 0 : type.Jet ? idle * 0.5f : goes ? 0.22f + idle : idle) * new Basis(Vector3.Back, -it.Bank + (stays ? 0 : idle));
         }
         Vector3 went = place - it.Place;
@@ -44,16 +44,17 @@ public sealed class Soaring
         else if (dt > 0)
         {
             float full = Math.Max(3, type.Speed * Tide.TicksPerSecond / 1000f), soon = 1 - Mathf.Exp(-dt / 0.09f);
+            float before = it.Speed;
             it.Speed = Mathf.Lerp(it.Speed, (went.X * Mathf.Sin(heading) + went.Z * Mathf.Cos(heading)) / dt, soon);
             it.Slow = Mathf.Lerp(it.Slow, it.Speed, 1 - Mathf.Exp(-dt / (0.45f + 0.35f * heavy)));
             it.Turn = Mathf.Lerp(it.Turn, Mathf.AngleDifference(it.Heading, heading) / dt, soon);
             float climbs = Math.Clamp(went.Y / dt / full, -1, 1), hurries = Math.Clamp(it.Speed / full, 0, 1.2f), pushed = Math.Clamp((it.Speed - it.Slow) / full, -1, 1);
             // A wing turns by leaning, so it leans far. An airship hardly does, and to the outside.
             // What hangs under a rotor leans before it turns.
-            float bank = airship ? -Math.Clamp(it.Turn * 0.5f, -0.09f, 0.09f) : jet ? Math.Clamp(it.Turn * 0.62f, -1.05f, 1.05f) : Math.Clamp(it.Turn * (0.25f + 0.75f * hurries) * 0.55f, -0.62f, 0.62f);
-            float nose = airship ? -0.16f * pushed - 0.30f * climbs : jet ? 0.12f * pushed - 1.1f * climbs : 0.19f * hurries + 0.62f * pushed; // a helicopter pulls itself ahead with its nose down, and sits back to stop
+            float bank = airship ? -Math.Clamp(it.Turn * 0.5f, -0.09f, 0.09f) : jet ? Math.Clamp(it.Turn * 0.62f, -1.05f, 1.05f) : Math.Clamp(it.Turn * (0.42f + 0.58f * hurries) * 0.62f, -0.70f, 0.70f);
+            float nose = airship ? -0.38f * pushed - 0.30f * climbs : jet ? 0.12f * pushed - 1.1f * climbs : 0.21f * hurries + 0.72f * pushed; // a helicopter pulls itself ahead with its nose down, and sits back to stop
             (bank, nose) = (bank * (1 - rests), nose * (1 - rests));
-            float beat = (rests > 0.5f ? 8.5f : jet ? 6.5f : 5) / Mathf.Sqrt(heavy) / (airship ? 1.8f : 1), damp = beat * (rests > 0.5f ? 0.5f : airship ? 1.1f : 1.15f);
+            float beat = (rests > 0.5f ? 8.5f : jet ? 6.5f : 5) / Mathf.Sqrt(heavy) / (airship ? 1.8f : 1), damp = beat * (rests > 0.5f ? 0.5f : airship ? 0.75f : jet ? 1.15f : 0.72f);
             // It touches the ground: down into its legs, and a wobble.
             if (sits >= 0.97f && it.Sits < 0.97f)
             {
@@ -61,9 +62,16 @@ public sealed class Soaring
                 it.BankPace += (unit % 2 == 0 ? 0.30f : -0.30f) / Mathf.Sqrt(heavy);
                 it.NosePace += 0.34f / Mathf.Sqrt(heavy);
             }
+            // Nothing in the air holds it: it goes on where its rotors want to stop, and hangs back for a moment when they pull. Wings fly on anyhow.
+            float slow_ = 0.55f * beat, far = 0.45f + 0.15f * UnitModels.LengthOf(type);
+            if (!jet || airship) (it.DriftsPace, it.AsidePace) = (it.DriftsPace - (it.Speed - before) / full * far * slow_ * 1.8f * (1 - rests), it.AsidePace - it.Turn * hurries * dt * far * slow_ * 0.9f * (1 - rests));
             for (float left = Math.Min(dt, 0.5f); left > 1e-5f; left -= 0.017f)
             {
                 float step = Math.Min(left, 0.017f);
+                it.DriftsPace -= (it.Drifts * slow_ * slow_ + it.DriftsPace * slow_ * 0.9f) * step;
+                it.Drifts += it.DriftsPace * step;
+                it.AsidePace -= (it.Aside * slow_ * slow_ + it.AsidePace * slow_ * 0.9f) * step;
+                it.Aside += it.AsidePace * step;
                 it.BankPace -= ((it.Bank - bank) * beat * beat + it.BankPace * damp) * step;
                 it.Bank += it.BankPace * step;
                 it.NosePace -= ((it.Nose - nose) * beat * beat + it.NosePace * damp) * step;
@@ -75,7 +83,10 @@ public sealed class Soaring
         (it.Place, it.Heading, it.Seen, it.Sits) = (place, heading, clock, sits);
         float now = (float)clock, own = unit * 2.1f, air = (1 - rests) * (jet ? 0.012f : airship ? 0.012f : 0.03f / Mathf.Sqrt(heavy)), slow = airship ? 0.5f : 1.3f;
         float sways = jammed ? (1 - rests) * 0.35f * Mathf.Sin(now * 9 + unit) : air * Mathf.Sin(now * slow + own), nods = jammed ? sways : air * 0.8f * Mathf.Sin(now * slow * 0.77f + own * 1.7f);
-        down = rests > 0 ? Math.Clamp(it.Sinks, -0.35f, 0.15f) * rests : (1 - rests) * (jet ? 0 : (airship ? 0.25f : 0.14f) * Mathf.Sin(now * slow * 0.6f + own));
+        float down = rests > 0 ? Math.Clamp(it.Sinks, -0.35f, 0.15f) * rests : (1 - rests) * (jet ? 0 : (airship ? 0.25f : 0.14f) * Mathf.Sin(now * slow * 0.6f + own));
+        // With its nose up it rises a little before it hangs still.
+        if (!jet) down += (1 - rests) * Math.Clamp(-it.Nose, 0, 0.5f) * (airship ? 0 : 1.6f);
+        off = new Vector3(Mathf.Sin(heading) * it.Drifts + Mathf.Cos(heading) * it.Aside, down, Mathf.Cos(heading) * it.Drifts - Mathf.Sin(heading) * it.Aside);
         return new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, Math.Clamp(it.Nose, -0.6f, 0.6f) + nods) * new Basis(Vector3.Back, -Math.Clamp(it.Bank, -1.2f, 1.2f) + sways);
     }
 
