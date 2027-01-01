@@ -45,7 +45,7 @@ public partial class Battle
     private Basis Stand(int i, Vector3 place, float heading, float level, float delta)
     {
         if (Now.Kind[i] == Mover.Foot) { _up[i] = Vector3.Up; return new Basis(Vector3.Up, heading); }
-        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y - (Match.World.Types[Now.Type[i]].Foils ? _wings[i] : 0) < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f || Now.Carried[i] && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.2f; // a stranded ship lies still, one that rose on its wings does not
+        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y - Rides(i, Match.World.Types[Now.Type[i]]) < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f || Now.Carried[i] && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.2f; // a stranded ship lies still, one that rose on its wings does not
         Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up;
         if (!floats && !ship)
         {
@@ -212,7 +212,7 @@ public partial class Battle
 
     // ---- Under water ----
 
-    private const float HiddenDepth = 2.0f, SilentDepth = 5.6f;     // m: the back just breaks the water, or only the tip of the tower looks out
+    private const float HiddenDepth = 2.6f, SilentDepth = 5.6f;    // m: the sea washes over the back and only the tower stands out, or only its tip
     private readonly float[] _sunk = new float[Snapshot.Capacity];
     private readonly int[] _sunkId = new int[Snapshot.Capacity];
     private readonly double[] _swept = new double[Snapshot.Capacity];
@@ -329,7 +329,7 @@ public partial class Battle
             if (Dressing.Shows && Match.World.Types[Now.Type[i]].IsSnare) place.Y += Buoyed(i, place, level);
             // What swims and drives stands still on the ground.
             bool stands = kind == Mover.Hover && (Match.World.Types[Now.Type[i]] is { Stilts: true } || !Now.Afloat[i] && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Paves: true } && place.Y > level - 0.5f);
-            if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
+            if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) - Draught(Match.World.Types[Now.Type[i]], place.Y - level) + _sailing.HeaveOf(i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i) - Settles(Match.World.Types[Now.Type[i]], place, level);
             if ((Filmed || Photo != null) && kind == Mover.Hover && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Id: "mule" } && Now.Crosses[i] == Crossing.None) place.Y = Math.Min(place.Y, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level - Snapshot.SwimsIn - 0.35f)); // its wheels are not on the water: from low above it one sees that
             int target = Now.Aim[i];
             DrawWading(i, Match.World.Types[Now.Type[i]], place, heading, level, delta);
@@ -359,6 +359,8 @@ public partial class Battle
             }
             _units.Rests(i, kind == Mover.Air && Now.Sits[i] >= 0.97f);
             _units.Fired(i, type, Now.Ammo[i]);
+            if (Now.Depths[i] != Depth.None) _units.Shuts(i, _sunk[i] > 0.4f, Now.Silent[i]);
+            else if (kind == Mover.Ship) _units.Shuts(i, false, false);
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, turn, heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? _footAt ??= FootAt : _footBeside ??= FootBeside : null, HurtLook(i));
             if (kind is Mover.Tank or Mover.Hover) DrawAlive(i, type, place, turn);
             if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawOwnLife(i, type, delta); DrawWork(i, type, delta); DrawSpy(i, place, heading); }

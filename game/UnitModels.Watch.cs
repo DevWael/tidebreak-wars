@@ -33,6 +33,6 @@ public partial class UnitModels
         // What the shader is told of springs lies over these numbers: see Told.
         static float Own(float value) => value >= 2 ? value % 2 : value;
         float burnt = Own(pose.A);
-        _dress.Wear(model.File, _who, where, new Color(Own(colour.R), Own(colour.G), Own(colour.B)), model.Ring, model.Turns ? _turret[_who] : 0, _blows, burnt > 1 ? 0 : burnt, larger: where.Basis.X.Length() / model.Scale, since: (float)(_clock - _fired[_who]));
+        _dress.Wear(model.File, _who, where, new Color(Own(colour.R), Own(colour.G), Own(colour.B)), model.Ring, model.Turns ? _turret[_who] : 0, _blows, burnt > 1 ? 0 : burnt, larger: where.Basis.X.Length() / model.Scale, since: (float)(_clock - _fired[_who]), lit: !_dark[_who], manned: !_shut[_who]);
     }
 }

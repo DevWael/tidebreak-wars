@@ -28,6 +28,7 @@ public sealed partial class Sailing : Node3D
         _waves = new Throng(Throng.Empty(new PlaneMesh { Size = Vector2.One, SubdivideDepth = 7 }));
         AddChild(new MultiMeshInstance3D { Multimesh = _waves.Draw, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
         MakeLines(land);
+        AddChild(Life = new ShipLife(_everywhere));
     }
 
     /// <summary>For the self-test: how many ships draw a wave now.</summary>
@@ -73,9 +74,11 @@ public sealed partial class Sailing : Node3D
         _makers.Clear();
         _waves.Begin();
         _lines.Begin();
+        Life.Begin(delta);
+        foreach (Throng bodies in _bodies.Values) bodies.Begin();
         (_delta, _clock) = (delta, _clock + delta);
     }
-    public void End() { _waves.End(); _lines.End(); }
+    public void End() { _waves.End(); _lines.End(); Life.End(); foreach (Throng bodies in _bodies.Values) bodies.End(); }
 
     /// <summary>Read from the model itself, so a new hull has its wave at once.</summary>
     public Hull HullOf(UnitType type)
@@ -90,7 +93,7 @@ public sealed partial class Sailing : Node3D
             float wide = 0, stem = float.MinValue, stern = float.MaxValue;
             Godot.Collections.Array lists = shape.SurfaceGetArrays(0);
             foreach (Vector3 point in lists[(int)Mesh.ArrayType.Vertex].AsVector3Array())
-                if (point.Y is > 0.8f and < 1.8f) (wide, stem, stern) = (Math.Max(wide, Math.Abs(point.X)), Math.Max(stem, point.Z), Math.Min(stern, point.Z));
+                if (type.Mover == Mover.Hover ? point.Y is > 0.05f and < 0.9f : point.Y is > 0.8f and < 1.8f) (wide, stem, stern) = (Math.Max(wide, Math.Abs(point.X)), Math.Max(stem, point.Z), Math.Min(stern, point.Z));
             if (wide > 0.3f && stem - stern > 2) hull = hull with { Wide = Math.Min(wide, (stem - stern) * 0.24f), Stem = stem, Stern = stern };
         }
         return _hulls[type.Model] = hull;
@@ -108,7 +111,7 @@ public sealed partial class Sailing : Node3D
     public Basis Rock(int unit, UnitType type, float went, float turned, bool isNew, Vector3 place, float heading, in Sea sea)
     {
         float size = Math.Clamp(HullOf(type).Long / 22, 0.4f, 1.5f), now = (float)_clock, own = unit * 1.7f;
-        if (isNew) (_pace[unit], _turn[unit], _tilt[unit], _push[unit], _eased[unit]) = (0, 0, Vector2.Zero, Vector2.Zero, 0);
+        if (isNew) { (_pace[unit], _turn[unit], _tilt[unit], _push[unit], _eased[unit]) = (0, 0, Vector2.Zero, Vector2.Zero, 0); Forget(unit); }
         float slow = 1 - Mathf.Exp(-2.2f * _delta / size);
         _pace[unit] = Mathf.Lerp(_pace[unit], Math.Clamp(went * 1000 / Math.Max(1, type.Speed), 0, 1), slow);
         _turn[unit] = Mathf.Lerp(_turn[unit], turned, slow);
@@ -124,12 +127,14 @@ public sealed partial class Sailing : Node3D
         (_tilt[unit], _push[unit]) = (tilt, push);
         bool weighs = UnitModels.Weighs;
         float light = Math.Max(0, 1.05f - size), starts = weighs ? _pace[unit] - _eased[unit] : 0;
-        float pitch = 0.017f / size * Mathf.Sin(now * 1.15f / Mathf.Sqrt(size) + own) - (weighs ? 0.085f : 0.045f) * _pace[unit] * light - starts * 0.10f / Mathf.Sqrt(size) + tilt.X;
+        float pitch = 0.017f / size * Mathf.Sin(now * 1.15f / Mathf.Sqrt(size) + own) - (weighs ? 0.085f : 0.045f) * _pace[unit] * light - Surges(unit, starts, size) + tilt.X;
         // A light, quick boat lies down into a curve. A large ship leans out of it, slowly and far.
-        float curve = !weighs ? Math.Clamp(_turn[unit] * 1.5f, -0.10f, 0.10f) : size < 0.75f ? -Math.Clamp(_turn[unit] * 4.5f, -0.21f, 0.21f) : Math.Clamp(_turn[unit] * 3.6f, -0.14f, 0.14f);
+        float curve = !weighs ? Math.Clamp(_turn[unit] * 1.5f, -0.10f, 0.10f) : size < 0.75f ? -Math.Clamp(_turn[unit] * 4.5f, -0.21f, 0.21f) : Math.Clamp(_turn[unit] * 5.5f, -0.19f, 0.19f) * (0.35f + 0.65f * _pace[unit]);
         float roll = 0.030f / Mathf.Sqrt(size) * Mathf.Sin(now * 0.92f / Mathf.Sqrt(size) + own * 1.3f) + curve + tilt.Y;
         Vector2 tossed = Tossed(place, heading, size, sea);
         (pitch, roll) = (pitch + tossed.X, roll + tossed.Y);
+        // The deck of an open hold lies less than a meter over the sea: it must not lean so far that the sea stands in it.
+        if (type.Role == Role.Transport) return Basis.FromEuler(new Vector3(Math.Clamp(pitch * 0.45f, -0.045f, 0.045f), 0, Math.Clamp(roll * 0.45f, -0.075f, 0.075f)));
         return Basis.FromEuler(new Vector3(Math.Clamp(pitch, -0.19f, 0.19f), 0, Math.Clamp(roll, -0.28f, 0.28f)));
     }
 
@@ -137,11 +142,12 @@ public sealed partial class Sailing : Node3D
 
     /// <summary>The water that it moves. Nothing when it lies still.</summary>
     /// <param name="light">1 for a hull in the water, less for one that flies on wings.</param>
-    public void Wave(int unit, UnitType type, Vector3 place, float heading, float level, float light = 1)
+    /// <param name="deep">How far a submarine has gone down, in m: then only its tower cuts the water.</param>
+    public void Wave(int unit, UnitType type, Vector3 place, float heading, float level, float light = 1, float deep = 0)
     {
         float pace = _pace[unit] * light;
         if (pace < 0.06f) return;
-        Hull hull = HullOf(type);
+        Hull hull = deep > 0.5f ? CutAt(type, deep) : HullOf(type);
         float all = hull.Stem - hull.Stern, across = 2 * (hull.Wide + 0.36f * all * Reaches), along = (Reaches + 0.05f) * all;
         // Its middle lies behind the ship: the arms are longer than the hull.
         float back = hull.Stem + 0.05f * all - along / 2;

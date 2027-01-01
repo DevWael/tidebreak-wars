@@ -30,6 +30,11 @@ public partial class BuildingWork : Node3D
         ["ironward-drydock"] = [new(What.Crane, new(9.2f, 3.0f, -5), 3.4f, 1.2f), new(What.Crane, new(9.2f, 3.0f, 9), 0.6f, 0.85f), new(What.Beacon, new(-13, 14.8f, 0)), new(What.Beacon, new(13, 14.8f, 0))],
         ["ironward-goldworks"] = [new(What.Crane, new(-10.4f, 0.5f, -1.4f), 0.4f, 0.95f)],
         ["ironward-oilworks"] = [new(What.Fan, new(-3, 0.5f, -4.6f), Size: 1.2f)],
+        // On ships: docs/ships.md
+        ["groundswell"] = [new(What.Laundry, new(-0.2f, 2.95f, -13.6f), 0, 0.52f)],
+        ["saltkeep"] = [new(What.Laundry, new(0, 4.8f, -8.1f), 0, 0.5f)],
+        ["lenj"] = [new(What.Laundry, new(2.5f, 2.9f, -1.2f), 1.57f, 0.5f)],
+        ["oxcart"] = [new(What.Laundry, new(0, 3.8f, -11.1f), 0, 0.5f)],
         ["ironward-techworks"] = [new(What.Crane, new(-6.1f, 7.3f, 1.4f), 0.5f, 0.75f), new(What.Fan, new(7.2f, 0.5f, 3), Size: 1.1f)],
     };
 
@@ -46,7 +51,9 @@ public partial class BuildingWork : Node3D
     public void Begin() { foreach (Throng list in _lists) list.Begin(); }
     public void End() { foreach (Throng list in _lists) list.End(); }
 
-    /// <summary>All things of one building.</summary>
+    public static bool Has(string model) => Things.ContainsKey(model);
+
+    /// <summary>All things of one building, or of a ship.</summary>
     /// <param name="where">Where its model stands.</param>
     /// <param name="colour">Of its side.</param>
     /// <param name="busy">It makes something.</param>

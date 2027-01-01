@@ -5,6 +5,7 @@ shader_type spatial;
 #include "res://cloud_shade.gdshaderinc"
 #include "res://paint.gdshaderinc"
 #include "res://unit_dirt.gdshaderinc"
+#include "res://hull_wet.gdshaderinc"
 #include "res://unit_skin.gdshaderinc"
 
 // One material for each model. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar, 4 to 7 the legs of a machine or the
@@ -408,7 +409,8 @@ void fragment() {
 		painted = mix(painted, dead * mix(1.0, 1.05, far), burnt);
 	}
 	vec2 coated = vec2(0.0); // how much the dirt takes the shine away, and how much the water gives
-	if (burnt < 0.99 && dot(dirt, vec4(1.0)) > 0.0) painted = dirtied(painted, body * size, facing, dirt * vec4(vec3(known && made == 5 ? 1.0 - 0.92 * smoothstep(0.55, 0.9, abs(facing.x)) * (1.0 - far) : 1.0), 1.0), soaked, one_of, max(trim, min(4.0 * colour.a, 1.0)), far, body.z / max(half_way, 1.0), ran > -0.5, 1.0 - burnt, coated); // the wall of a tyre wipes clean, its tread does not
+	if (burnt < 0.99 && dirt.w > 0.0 && dirt.x + dirt.y + dirt.z <= 0.0) painted = wetted(painted, body * size, facing, dirt.w, soaked, one_of, far, coated);
+	else if (burnt < 0.99 && dot(dirt, vec4(1.0)) > 0.0) painted = dirtied(painted, body * size, facing, dirt * vec4(vec3(known && made == 5 ? 1.0 - 0.92 * smoothstep(0.55, 0.9, abs(facing.x)) * (1.0 - far) : 1.0), 1.0), soaked, one_of, max(trim, min(4.0 * colour.a, 1.0)), far, body.z / max(half_way, 1.0), ran > -0.5, 1.0 - burnt, coated); // the wall of a tyre wipes clean, its tread does not
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.24);
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);

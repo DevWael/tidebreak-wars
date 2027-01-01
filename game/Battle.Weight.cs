@@ -49,6 +49,6 @@ public partial class Battle
         bool beside = along > mount.Rear * 0.8f;
         Vector3 foot = _units.PlaceOn(i, new Vector3(beside ? Mathf.Sign(side) * (mount.Half + 0.45f * size) : side, 0, beside ? along : along - 0.5f * size));
         foot.Y = Math.Max(ground, level) + 0.25f;
-        _effects.WheelDust(foot, new Vector3(Mathf.Sin(Now.Heading[i]), 0, Mathf.Cos(Now.Heading[i])) * speed, size * Mathf.Lerp(1, 1.5f, high), Math.Clamp(0.55f * quick + 0.9f * jerks + 0.3f * bulk, 0.2f, 1), wet, beside ? _units.TurnOf(i).X * Mathf.Sign(side) : default);
+        _effects.WheelDust(foot, new Vector3(Mathf.Sin(Now.Heading[i]), 0, Mathf.Cos(Now.Heading[i])) * speed, size * Mathf.Lerp(1, 1.5f, high), Math.Clamp(0.55f * quick + 0.9f * jerks + 0.3f * bulk, 0.2f, 1), wet, beside ? _units.TurnOf(i).X * Mathf.Sign(side) : default, !glides || type.Stilts || type.Paves);
     }
 }
