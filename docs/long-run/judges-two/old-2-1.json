@@ -1,0 +1,98 @@
+{
+ "mule": {
+  "near": 5,
+  "above": 4,
+  "idle": 2,
+  "move": 3,
+  "world": 4,
+  "shot": 6,
+  "card": 6,
+  "worst": "Large flat brown and red faces look like smooth plastic.",
+  "change": "Put mud, scratches, door seams and tools on the hull sides.",
+  "broken": "starts: the left wheels stand apart from the tilted hull; on snow: white patches in the tyres; in the menu: the nose touches the right edge and is cut."
+ },
+ "pike": {
+  "near": 3,
+  "above": 4,
+  "idle": 2,
+  "move": 1,
+  "world": 3,
+  "shot": 5,
+  "card": 6,
+  "worst": "No hull is seen, only a red tower and a loose gun.",
+  "change": "Raise the hull so that the deck shows above the water.",
+  "broken": "front, behind, from 205 m and all shots: gun, rails and tower float apart, the hull between them is missing; starts and curve: no wake."
+ },
+ "hammerhead": {
+  "near": 6,
+  "above": 7,
+  "idle": 5,
+  "move": 6,
+  "world": 5,
+  "shot": 5,
+  "card": 6,
+  "worst": "Rockets rise from the rotor and not from the front pods.",
+  "change": "Fire the rockets out of the front pods, with flash and smoke there.",
+  "broken": "shot, 0.05 s to 1 s: rockets come out of the roof and rotor, not the pods; in the menu: the right pod is cut off."
+ },
+ "fort-gun": {
+  "near": 4,
+  "above": 5,
+  "idle": 0,
+  "move": 2,
+  "world": 3,
+  "shot": 6,
+  "card": 7,
+  "worst": "It looks like a painted toy and nothing at all moves.",
+  "change": "Give the gun a crew that loads, looks around and aims.",
+  "broken": "is put up: a shade lies on the grass but no gun is there."
+ },
+ "halberd": {
+  "near": 7,
+  "above": 6,
+  "idle": 2,
+  "move": 4,
+  "world": 4,
+  "shot": 8,
+  "card": 8,
+  "worst": "It drives without dust, torn ground or clear tracks.",
+  "change": "Throw up dust and dirt behind the tracks and leave deep marks.",
+  "broken": "starts: the hull tips away from the left track and leaves a gap."
+ },
+ "bastion": {
+  "near": 7,
+  "above": 8,
+  "idle": 6,
+  "move": null,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "Sharp grey camouflage pieces break up the walls and hide the stone.",
+  "change": "Replace the grey camouflage on the walls with worn stone and soot.",
+  "broken": "is put up, and 1 s later: the building is already finished, so how it is put up cannot be judged."
+ },
+ "riflemen": {
+  "near": 7,
+  "above": 4,
+  "idle": 3,
+  "move": 4,
+  "world": 3,
+  "shot": 5,
+  "card": 8,
+  "worst": "From above they are three tiny white specks with no team colour.",
+  "change": "Make the men bigger from above, with broad blue on the shoulders.",
+  "broken": "shot, 0.05 s and 0.13 s: big white blobs hang in the air, away from the barrels."
+ },
+ "flak-tower": {
+  "near": 5,
+  "above": 6,
+  "idle": 4,
+  "move": 3,
+  "world": 5,
+  "shot": 5,
+  "card": 7,
+  "worst": "The whole finished tower drops from the sky like a toy.",
+  "change": "Build the tower up from the ground with scaffold, stones and dust.",
+  "broken": "is put up: the finished tower hangs in the air above its place."
+ }
+}
