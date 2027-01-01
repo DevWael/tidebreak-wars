@@ -1,0 +1,128 @@
+{
+ "airfield": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No ground crew works and the truck never moves.",
+  "odd": "rest 1 to 6: a work frame stands on the finished landing pad"
+ },
+ "engineers": {
+  "rest": 3,
+  "start": 6,
+  "curve": 5,
+  "stop": 5,
+  "up": null,
+  "dead": "The sitting man holds his arms out and does nothing.",
+  "odd": "rest 1 to 6: the sitting man's arms reach into empty air"
+ },
+ "falconer": {
+  "rest": 2,
+  "start": 4,
+  "curve": 4,
+  "stop": 4,
+  "up": null,
+  "dead": "The falcon never opens its wings or turns its head clearly.",
+  "odd": ""
+ },
+ "furnace": {
+  "rest": 3,
+  "start": 7,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "No smoke comes from the two chimneys at rest.",
+  "odd": ""
+ },
+ "ghost": {
+  "rest": 8,
+  "start": 8,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "No white trails come from the wing tips in the turn.",
+  "odd": ""
+ },
+ "hornets": {
+  "rest": 7,
+  "start": 7,
+  "curve": 6,
+  "stop": 5,
+  "up": null,
+  "dead": "The bodies do not rear up to brake when they stop.",
+  "odd": "rest 3 and start 5: two hornets fly through each other"
+ },
+ "icebreaker": {
+  "rest": 3,
+  "start": 5,
+  "curve": 5,
+  "stop": 4,
+  "up": null,
+  "dead": "No smoke from the funnel at rest, no dirt from the tracks.",
+  "odd": ""
+ },
+ "kestrel": {
+  "rest": 8,
+  "start": 8,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "No white trails come from the wing tips in the turn.",
+  "odd": "start 2 to 4: it rolls from one side to the other very suddenly"
+ },
+ "lightkeeper": {
+  "rest": 6,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The big lamp does not look around at rest.",
+  "odd": ""
+ },
+ "mole": {
+  "rest": 4,
+  "start": 6,
+  "curve": 2,
+  "stop": 6,
+  "up": null,
+  "dead": "No heap of earth runs along above them in the turn.",
+  "odd": "start 1: both men are gone at once, one does not see them dig"
+ },
+ "night-net": {
+  "rest": 6,
+  "start": 7,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The net drum and the net wings do not move.",
+  "odd": ""
+ },
+ "shield-bearer": {
+  "rest": 3,
+  "start": 4,
+  "curve": 4,
+  "stop": 4,
+  "up": null,
+  "dead": "The men do not lean or bend behind the heavy shields.",
+  "odd": "start 1 to 2: both swing round a quarter turn at once"
+ },
+ "stoker": {
+  "rest": 4,
+  "start": 6,
+  "curve": 5,
+  "stop": 5,
+  "up": null,
+  "dead": "The coats do not swing when the men walk.",
+  "odd": "start 2: loose balls of light hang in the air beside the men"
+ },
+ "tech-works": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The big coil gives no sparks.",
+  "odd": "rest 5: a work stand and boxes are suddenly there"
+ }
+}
