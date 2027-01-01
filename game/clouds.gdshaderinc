@@ -34,9 +34,10 @@ vec4 driven(vec2 at) {
 	bool rain = weather_falls.y < 2.5;
 	float gust = texture(paper_map, rain ? on / vec2(230.0, 700.0) : on / vec2(900.0, 300.0)).r; // rain comes in walls across the wind, sand and snow in lanes along it
 	on.y += 5.0 * sin(on.x * 0.011 + 3.0 * gust); // no ribbon is straight
-	vec2 thread = texture(paper_map, (rain ? on / vec2(150.0, 60.0) : on / vec2(weather_falls.y > 3.5 ? vec2(380.0, 27.0) : vec2(460.0, 34.0))) + 0.37).rg;
-	float thick = rain ? smoothstep(0.42, 0.70, 0.7 * gust + 0.3 * thread.r) : smoothstep(0.30, 0.72, gust) * smoothstep(0.22, 0.88, thread.r) * (0.35 + 1.30 * thread.g);
-	return vec4(vec3(0.62 + 0.55 * thread.r + 0.35 * thread.g), clamp(thick, 0.0, 1.0));
+	vec2 thread = texture(paper_map, (rain ? on / vec2(150.0, 60.0) : on / vec2(weather_falls.y > 3.5 ? vec2(430.0, 58.0) : vec2(520.0, 74.0))) + 0.37).rg;
+	// A lane is a low bank of dust, and its ribbons are only thicker parts of it: lines of their own would look like scratches from high up.
+	float thick = rain ? smoothstep(0.42, 0.70, 0.7 * gust + 0.3 * thread.r) : smoothstep(0.32, 0.76, gust) * (0.30 + 0.70 * smoothstep(0.15, 0.95, thread.r)) * (0.55 + 0.75 * thread.g);
+	return vec4(vec3(0.66 + 0.36 * thread.r + 0.24 * thread.g), clamp(thick, 0.0, 1.0));
 }
 
 // In thick fog the known land lies in white, too. There the clouds of the unknown are much darker, so that one look tells them apart.

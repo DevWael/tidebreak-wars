@@ -24,7 +24,7 @@ public sealed partial class WeatherView : Node3D
         [WeatherKind.Fog] = new(new Color(0.50f, 0.56f, 0.60f), 0.60f, 0.55f, 0.45f, new Color("dfe9ee"), 0.12f, 5, 0.22f, 0.80f),
         [WeatherKind.Rain] = new(new Color(0.24f, 0.30f, 0.35f), 0.08f, 2, 0.50f, new Color("bcd0e4"), 0.75f, 17, 0.10f, 0.96f),
         [WeatherKind.Snow] = new(new Color(0.62f, 0.70f, 0.80f), 0.50f, 4, 0.36f, new Color("d9e6f5"), 0.85f, 22, 0.10f, 0.96f),
-        [WeatherKind.Sand] = new(new Color(0.52f, 0.345f, 0.18f), 0.70f, 3, 0.34f, new Color("ffd09a"), 1, 30, 0.12f, 1),
+        [WeatherKind.Sand] = new(new Color(0.52f, 0.345f, 0.18f), 0.68f, 3, 0.34f, new Color("ffd09a"), 1, 30, 0.12f, 1),
     };
 
     private const float Comes = 35, Goes = 30, Edge = 130; // seconds that the front needs over the map, before the weather counts and after it; Edge: how deep it is, in m
