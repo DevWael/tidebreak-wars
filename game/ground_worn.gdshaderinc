@@ -190,7 +190,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	}
 	// Under trees: dead leaves, bare earth between the roots, and no grass. told.b says how deep in their shade: LandPlan.Shade.
 	vec4 told = textureLod(field_map, at, 0.0);
-	float under = told.r * 255.0 < 15.5 && told.b < 0.62 ? told.b / 0.55 : 0.0;
+	float under = told.r * 255.0 < 15.5 && told.b < 0.62 && all(lessThan(textureGather(field_map, at, 2), vec4(0.62))) ? told.b / 0.55 : 0.0; // next to what is kept clear the blend would look like shade, and draw a ring
 	if (under > 0.02) {
 		vec2 point = 1.0 / vec2(textureSize(field_map, 0)), to_trunk = vec2(textureLod(field_map, at + vec2(point.x, 0.0), 0.0).b - textureLod(field_map, at - vec2(point.x, 0.0), 0.0).b, textureLod(field_map, at + vec2(0.0, point.y), 0.0).b - textureLod(field_map, at - vec2(0.0, point.y), 0.0).b);
 		float lies = smoothstep(0.10, 0.55, under + 0.5 * (small - 0.5) + 0.4 * (fine - 0.5)) * free_;
