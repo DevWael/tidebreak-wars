@@ -9,8 +9,12 @@ public sealed partial class LifeView
     /// <summary>What hour it is for the people, each from 0 to 1. A match whose light stays the same has hours too, eight minutes for a day.</summary>
     private float _morning, _noon, _evening;
 
+    /// <summary>Development only, --life-scare=100: at this second a shot falls in every village, for pictures of the time after it.</summary>
+    private static readonly float _scare = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--life-scare=")) is { } wish ? wish[13..].ToFloat() : float.MaxValue;
+
     private void TellHour()
     {
+        if (_time >= _scare && _time < _scare + 3) foreach (LifePlan.Village v in _plan!.Villages) _fear.Stir(v.Middle, v.Reach + 25, _time);
         DayClock day = _battle.Match.World.Day;
         float now;
         if (day.Choice == DayChoice.Changing)

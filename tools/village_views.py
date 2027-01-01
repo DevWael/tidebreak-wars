@@ -2,6 +2,7 @@
 """Photographs the largest village of every coast from 60 m and from the height of play: at noon, in the evening and, with --all, in the morning, at night and after a fight.
   tools/village_views.py FOLDER [COAST ...] [--jobs=2] [--only=near,far,evening] [--size=960x540] [--game=/another/checkout] [--more="--hud"]
   tools/village_views.py --sheet SHEET.jpg FOLDER [FOLDER] COAST ... [--views=near,far]     one folder, or before on the left and now on the right
+  --only=war --more=--life-scare=143        people run in, doors fall shut, lamps go out     --only=after --warm=160 --more=--life-scare=30        who comes back first has a broom
 It needs the same as tools/look.sh, and Pillow."""
 import concurrent.futures, json, os, pathlib, queue, re, signal, subprocess, sys, time
 from PIL import Image, ImageDraw, ImageFont
@@ -14,7 +15,7 @@ PLACES = {'bay': (330, 278), 'coral': (735, 228), 'ember': (599, 516), 'estuary'
 TITLES = {f.stem: json.load(open(f))['title'] for f in sorted((root / 'data/maps').glob('*.json'))}
 TICKS = int(re.search(r'const int TicksPerSecond = (\d+)', ''.join(f.read_text() for f in (root / 'src/Rules').glob('*.cs'))).group(1))
 # second of the match, zoom, how dark
-VIEWS = {'near': (140, 60, 0), 'far': (140, 205, 0), 'evening': (145, 60, 0.45), 'morning': (20, 60, 0.12), 'night': (150, 60, 1), 'close': (140, 30, 0), 'dusk-far': (145, 205, 0.45)}
+VIEWS = {'near': (140, 60, 0), 'far': (140, 205, 0), 'evening': (145, 60, 0.45), 'lamps': (147, 60, 0.72), 'morning': (20, 60, 0.12), 'night': (150, 60, 1), 'close': (140, 30, 0), 'dusk-far': (145, 205, 0.45), 'war': (150, 60, 0.45), 'after': (170, 60, 0)}
 chosen = [v for v in VIEWS if v in option['only'].split(',')] if option.get('only') else ['near', 'far', 'evening'] if 'all' not in option else list(VIEWS)
 
 if 'sheet' in option:
@@ -47,7 +48,7 @@ def take(name):
     files, home = [folder / name / f'{v}.png' for v in chosen], homes.get()
     home.mkdir(exist_ok=True)
     with open(folder / name / 'log.txt', 'w') as log:
-        game = subprocess.Popen(['sh', str(root / 'tools/look.sh'), str(folder / name), at, option.get('size', '960x540'), f'--map={TITLES[name]}', '--quality=High', '--day=Night', '--bases', '--warm=75', *option.get('more', '').split()], stdout=log, stderr=log, env={**os.environ, 'XDG_DATA_HOME': str(home), 'LIMIT': '900'}, start_new_session=True)
+        game = subprocess.Popen(['sh', str(root / 'tools/look.sh'), str(folder / name), at, option.get('size', '960x540'), f'--map={TITLES[name]}', '--quality=High', '--day=Night', '--bases', f"--warm={option.get('warm', 75)}", *option.get('more', '').split()], stdout=log, stderr=log, env={**os.environ, 'XDG_DATA_HOME': str(home), 'LIMIT': '900'}, start_new_session=True)
         began, late = time.time(), 0
         while game.poll() is None:
             time.sleep(1)
