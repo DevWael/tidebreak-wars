@@ -6,22 +6,22 @@ For 0.35. The Bulwark of the Soviet Union, the Halberd of NATO and the Panther o
 
 Counted on January 1, 2027, Hard, one against one, the usual match, seeds from 720000. `armies ... judge=FILE` writes what each free factory thinks of each unit, minute by minute. The first number is the score that decides, the one in brackets is the worth: how well the unit does for its money against what the computer expects.
 
-| Minute | Bulwark, near maps | Its place among the units of its side | Before it from the same Foundry | Bulwark, far maps |
-| --- | --- | --- | --- | --- |
-| 4 to 8 | 520 (553) | 30th | Thunderhead 800 (746), Mule 570 (577) | 437 (580) |
-| 8 to 12 | 515 (536) | 30th | Thunderhead 700 (666), Coil Crawler 556 (563) | 420 (540) |
-| 12 to 16 | 518 (532) | 30th | Mule 720 (495), Thunderhead 700 (614), Coil Crawler 555 (550) | 400 (500) |
-| 16 to 20 | 522 (533) | 28th | Thunderhead 680 (654), Mule 750 (491) | 375 (485) |
+| Minutes | Bulwark, near coasts | Place | Thunderhead | Mule | Coil Crawler | Bulwark, large coasts | Place | Thunderhead | Mule | Coil Crawler |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4 to 8 | 520 (553) | 30 of 31 | 662 | 598 | 574 | 411 (612) | 23 of 32 | 717 | 487 | 482 |
+| 8 to 12 | 515 (536) | 30 of 32 | 652 | 653 | 555 | 414 (590) | 24 of 31 | 647 | 520 | 470 |
+| 12 to 16 | 517 (532) | 30 of 32 | 677 | 627 | 554 | 391 (544) | 23 of 32 | 613 | 666 | 439 |
+| 16 to 20 | 522 (533) | 28 of 32 | 674 | 644 | 552 | 368 (513) | 24 of 31 | 593 | 678 | 424 |
 
-Near maps are Wadden Sea and Nile Delta, 40 matches each. Far maps are Storm Coast and Great Delta, a first look at 4 matches each.
+Near coasts are Wadden Sea and Nile Delta, large ones Storm Coast and Great Delta, 40 matches each. The place is the one among all units of its side that somebody had the choice of.
 
 It is **not the price and not the late Tech Works.** The factory has the choice hundreds of times and says no each time. Three things do it:
 
 1. **The sum is a duel.** It adds up what one unit does to each enemy alone, and there the Bulwark is average: 530 to 580 of 1000. That it takes the fire for those behind it is nowhere in the sum.
-2. **The sum punishes the slow twice.** On far maps the score loses another fifth because a slow unit "comes last and alone". But since armies march together (`World.March.cs`), nobody comes alone: the others wait.
+2. **The sum punishes the slow once more.** On large coasts the score loses another fifth or more because a slow unit "comes last and alone". But since armies march together (`World.March.cs`), nobody comes alone: the others wait.
 3. **The Coil Crawler has the same price, speed and factory** and is rated a little higher each time, so the Bulwark is never the first choice.
 
-The Halberd has the same trouble, but less: 530 to 570, place 26 to 32 on near maps.
+The Halberd has the same trouble, but less: 486 to 572, place 20 to 32.
 
 ## In the hand of a player
 
@@ -41,3 +41,85 @@ The Halberd has the same trouble, but less: 530 to 570, place 26 to 32 on near m
 | 40 % Mules, the rest Thunderheads | -17 |
 
 So a player who builds tanks and puts guns behind them does the right thing. **The price and the strength stay as they are.** Only the computer did not know it.
+
+## What computers do now
+
+`src/Rules/Builder.Front.cs`, the thought `Fronts`, for Medium, Hard and Admiral. Easy and the missions are as before.
+
+- **How much front is wanted:** two thirds of the price of its long guns (70 m and more), and one third of the price of everybody else on land who is not a front himself. That is 40 % in front of an army of guns alone, as in the table above. While less than one tank is wanted, nobody asks.
+- **Who stands in front:** heavy armour and a gun below 70 m, on land or afloat.
+- **What the place is worth:** as long as some of the front is missing, a unit that can stand there is worth more by what is missing, and by its health for its price. A main tank gets up to 70 % of that, others up to 20 %, because they have a trick that they are paid for.
+- **A main tank is not punished any more for being slow on a large coast.** The army waits for it.
+- It is a weight and no quota. Who has enough in front builds what he would have built before.
+
+The march itself is not new: tanks go first and guns stay behind (`RankOf` in `World.March.cs`). Now there are tanks to go first.
+
+**Tried first and not kept:** two thirds of the price of everybody, quick vehicles too. On Wadden Sea it won 45.0 % of 60 matches against the old computer, the finer rule 51.7 % of the same 60.
+
+## What was counted after it
+
+Players who had a main tank of their side, of those whose match reached minute 12, and how many of them they built. Before and after on the same seeds.
+
+| | NATO before | NATO after | Soviet Union before | Soviet Union after |
+| --- | --- | --- | --- | --- |
+| Hard, Nile Delta | 29 % of 92 | 68 %, 1.9 each | 13 % | 90 %, 2.5 each |
+| Hard, Wadden Sea | 28 % of 89 | 78 %, 2.0 each | 9 % | 86 %, 2.4 each |
+| Hard, Storm Coast | 36 % of 50 | 92 %, 7.9 each | 2 % | 100 %, 14.6 each |
+| Hard, Great Delta | 31 % of 49 | 92 %, 6.7 each | 2 % | 100 %, 12.0 each |
+| Medium, Nile Delta | 38 % of 24 | 75 %, 1.7 each | 0 % | 75 %, 2.7 each |
+| Medium, Wadden Sea | 42 % of 24 | 92 %, 1.5 each | 0 % | 79 %, 1.9 each |
+| Medium, Storm Coast | 40 % of 20 | 91 %, 5.0 each | 10 % | 100 %, 6.2 each |
+| Medium, Great Delta | 52 % of 23 | 96 %, 4.8 each | 13 % | 83 %, 5.8 each |
+| Admiral, Nile Delta | 38 % of 16 | **56 %**, 2.0 each | 19 % | 94 %, 2.9 each |
+| Admiral, Wadden Sea | 46 % of 13 | 85 %, 2.2 each | 0 % | 69 %, 2.2 each |
+| Admiral, Storm Coast | 47 % of 15 | 93 %, 12.8 each | 13 % | 100 %, 19.5 each |
+| Admiral, Great Delta | 44 % of 16 | 100 %, 12.6 each | 0 % | 100 %, 20.1 each |
+
+**New against old** (`clever duel`, each match from both sides; who owns three fifths after an hour has won):
+
+| | Matches | New wins |
+| --- | --- | --- |
+| Hard: Nile Delta, Wadden Sea, Storm Coast, Great Delta, Northern Fjords | 60 each | 50.0, 51.7, 50.8, 48.3 and 55.0 %, together **51.2 %** |
+| Medium: Nile Delta, Wadden Sea | 60 each | 56.7 and 53.3 % |
+| Medium: Storm Coast, Great Delta | 40 each | 45.0 and 42.5 %; Medium together **50.5 %** |
+
+**The countries,** Hard, the four coasts together, matches with an end, 55 to 60 for each. By chance alone each number can be 6.5 points off, and the difference of two of them 9.
+
+| | Before | After | | Before | After |
+| --- | --- | --- | --- | --- | --- |
+| United States | 42 % | 53 % | Russia | 59 % | 60 % |
+| France | 49 % | 54 % | China | 63 % | 54 % |
+| Germany | 33 % | 44 % | Egypt | 47 % | 49 % |
+| Pakistan | 40 % | 36 % | North Korea | 58 % | 53 % |
+| Ukraine | 54 % | 48 % | Iran | 56 % | 47 % |
+
+**NATO** wins on Hard, before and after: Nile Delta 35 and 36 %, Wadden Sea 52 and 56 %, Storm Coast 51 and 50 %, Great Delta 35 and 51 %. On Medium 46, 58, 50 and 52 % after it.
+
+**Evenly used types** on Hard (40 matches each): Soviet armies 5.9 to 6.6 on Storm Coast, 6.1 to 6.8 on Great Delta, 8.1 to 8.8 on Nile Delta and 7.9 to 8.4 on Wadden Sea; NATO 8.6 to 8.8, 8.5 to 9.0, 7.8 to 7.8 and 8.8 to 9.4. Nobody has an army of one kind.
+
+## The others that were hardly built
+
+Hard, four coasts, before and after. None of their numbers was changed.
+
+- **Colossus,** 20 and 18 %: stays rare. It is one for a whole army, costs more than four tanks and destroys more than it costs when it comes.
+- **Coil Crawler,** 20 and 20 %: stays. Same price as the Bulwark and weaker in front; its job is the crowd, where its lightning jumps.
+- **Furnace,** 3 and 5 %: **still open.** Cheaper does not help: at 1,200, 1,000 and 900 it came in 15, 20 and 20 % of the same 20 matches of Russia on Wadden Sea.
+- **Mole** (55 and 47 %), **Turtle** (67 and 77 %), **Falconer** (48 and 45 %), **Clay Guard** (43 % both): only one country has each of them, and that country builds them in about half of its matches. They need nothing.
+
+## Not reached, not proven
+
+- **Nile Delta on Hard is not fair to NATO,** 36 of 100, and it was not before either (35 of 100). The goal was 42 to 58 %. Main tanks neither made it nor mend it.
+- **NATO Admirals on Nile Delta** have the Halberd in 9 of 16 matches, 56 %, where 60 were wanted.
+- **Medium on the large coasts** may be a little weaker than before: 35 of 80. That can be chance.
+- On near coasts there are about two main tanks each. Matches are short there.
+- White Sea and Salt Coast, teams, and Easy were not counted. Nobody looked at pictures of it: this was work on the rules.
+
+## To count again
+
+```
+dotnet run -c Release --project src/SpeedTest -- armies 1v1 50 Hard map="Storm Coast" from=720000 judge=FILE table=FILE
+dotnet run -c Release --project src/SpeedTest -- clever duel map="Storm Coast" matches=30 from=5000 level=Hard with=521983 without=259839
+dotnet run -c Release --project src/SpeedTest -- fronts 15000 "bulwark:40 thunderhead:60" "thunderhead:100"
+```
+
+On Medium the two numbers are 295040 and 32896.
