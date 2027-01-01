@@ -2,6 +2,7 @@
 
 One tool takes the same pictures of every unit and building, and judges who have never seen them give marks. It is the measure for the long run: [../long-run.md](../long-run.md).
 
+- **The second inspection,** January 1: [second.md](second.md). What the rounds since then have brought, and the ten jobs that would help most. The numbers below are those of the first.
 - **Marks:** [pieces.md](pieces.md). **The worst thing of each piece, and what would help most:** [found.md](found.md). **The worst fifty, in the order of the work:** [worst.md](worst.md).
 - **What a sheet looks like:** [first.jpg](first.jpg).
 - **Pages and panels:** [pages.md](pages.md), with the worst fifty first. See below.
@@ -18,6 +19,21 @@ QUIET=1 tools/inspect.sh FOLDER halberd --only=grass     # no build and no impor
 ```
 
 FOLDER gets one sheet for each piece, and the single pictures in FOLDER/pictures (960 x 540). Keep the folder of before: the same names from a second folder are the after.
+
+## Rows of six, for what moves
+
+Nobody sees life in two stills. `tools/inspect_rows.py` takes six pictures of each move:
+
+```sh
+. /opt/tidebreak/env.sh
+python3 tools/inspect_rows.py FOLDER skiff-lancer foundry     # the game has to be built already
+python3 tools/inspect_rows.py FOLDER --missing                # goes on after a stop
+```
+
+- **Doing nothing:** six pictures in 4 seconds. **Starts, turns, stops:** six in 1 second each. **Buildings:** six while they are put up.
+- **It counts as well.** The piece stands once more alone before one plain colour. `counted.csv` says how many of its points change in those 4 seconds. A point has changed when one of its colours moves by more than 12 of 255.
+- The questions for these sheets are in [judge-rows.md](judge-rows.md).
+- `--game=FOLDER` takes the pictures in the game of another state, for then and now.
 
 ## What is on a sheet
 
@@ -40,6 +56,7 @@ FOLDER gets one sheet for each piece, and the single pictures in FOLDER/pictures
 - **Enough power:** each side has four power plants more, or the big buildings would stand there with their lights off.
 - **A submarine is photographed when it has gone down** to where it lies in a match: only tower and gun are seen. That is what a player sees, so it is what counts.
 - **Two programs at once,** not four: each takes up to 4.3 GB, and with three the computer stopped one of them. What is lost is taken again by itself.
+- **The place keeps away from fields, walls, trees and gold.** Since the second inspection the tool asks the plan of the land for them, so the place is not that of the first. It also waits until nothing burns before a piece starts.
 - **The clock stands still for each picture,** so a slow computer gets the same pictures as a quick one.
 - Aircraft that cannot stand still are photographed in flight; the camera turns with them.
 

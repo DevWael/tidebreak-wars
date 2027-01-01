@@ -1,0 +1,128 @@
+{
+ "carrier-hunter": {
+  "rest": 0,
+  "start": 8,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "Nothing lives at rest: no crew, no lamp, no steam.",
+  "odd": ""
+ },
+ "comet": {
+  "rest": 8,
+  "start": 6,
+  "curve": 5,
+  "stop": 7,
+  "up": null,
+  "dead": "No smoke trail follows it in the turn.",
+  "odd": "start 3 to 4 and curve 3 to 6: it rolls from back to belly and back too suddenly"
+ },
+ "dovecote": {
+  "rest": 7,
+  "start": 7,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "No drone flies in or out of the round holes.",
+  "odd": ""
+ },
+ "field-turret": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "The gun itself does not look around.",
+  "odd": "up 4 to 5: the whole gun is there at once, no builder is seen"
+ },
+ "gold-refinery": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "No gold runs up the belt.",
+  "odd": "rest 4: a work stand and boxes are suddenly there"
+ },
+ "grenadiers": {
+  "rest": 4,
+  "start": 6,
+  "curve": 5,
+  "stop": 5,
+  "up": null,
+  "dead": "The men do not lean under the heavy rockets.",
+  "odd": ""
+ },
+ "missile-silo": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No warning lamp blinks and no steam comes out.",
+  "odd": "up 1 to 3: the black lamp post stands there before the house"
+ },
+ "panther": {
+  "rest": 4,
+  "start": 7,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "At rest the turret does not look around; only the man moves.",
+  "odd": "start 3 to 6: the dust rises on one side only"
+ },
+ "pillbox": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The gun does not look around.",
+  "odd": "rest 1 to 6: a ball of light lies on the roof without a lamp; rest 6: boxes are suddenly there"
+ },
+ "radio-mast": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No waves or sparks come from the bright ball.",
+  "odd": "rest 6: a work stand is suddenly there"
+ },
+ "solar-ibis": {
+  "rest": 7,
+  "start": 5,
+  "curve": 6,
+  "stop": 6,
+  "up": null,
+  "dead": "The long thin wings do not bend.",
+  "odd": "all rows: the light beams jump to new places from picture to picture; curve 1 to 3: it flips over suddenly"
+ },
+ "stork": {
+  "rest": 5,
+  "start": 7,
+  "curve": 9,
+  "stop": 8,
+  "up": null,
+  "dead": "At rest the bag in the beak does not swing.",
+  "odd": ""
+ },
+ "thunder-gun": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 5,
+  "dead": "The gun does not turn and no energy runs in the tanks.",
+  "odd": "up 4 to 5: the whole giant gun is there at once; rest 4: workers and boxes appear at once"
+ },
+ "windmill-coil": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "No lightning jumps from the ball to the copper ring.",
+  "odd": "rest 6: a work stand is suddenly there"
+ }
+}

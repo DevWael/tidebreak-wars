@@ -1,0 +1,128 @@
+{
+ "blizzard": {
+  "rest": 7,
+  "start": 7,
+  "curve": 8,
+  "stop": 5,
+  "up": null,
+  "dead": "No white cold trail comes off the wings in the turn.",
+  "odd": "stops 1 to 6: it does not stop but goes on to circle; starts 2 to 4: it rolls from one side to the other in two pictures."
+ },
+ "coxswain": {
+  "rest": 7,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The gun never turns to look around.",
+  "odd": ""
+ },
+ "cuirassier": {
+  "rest": 1,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "No hatch opens, the turret never looks around.",
+  "odd": "turns 1 to 6: the dirt thrown up is hard dark squares."
+ },
+ "engineers": {
+  "rest": 4,
+  "start": 6,
+  "curve": 5,
+  "stop": 4,
+  "up": null,
+  "dead": "The sitting man holds out his arms but does no work.",
+  "odd": "does nothing 1 to 6: the tool box of the standing man hangs behind him in the air."
+ },
+ "falcon-loft": {
+  "rest": 1,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The great falcon does not move wings or head, no birds fly.",
+  "odd": "is put up 4: the falcon hangs in pieces in the air over the tower."
+ },
+ "gun-truck": {
+  "rest": 4,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "No driver is seen and nobody works at the gun.",
+  "odd": ""
+ },
+ "haversack": {
+  "rest": 6,
+  "start": 8,
+  "curve": 8,
+  "stop": 3,
+  "up": null,
+  "dead": "No grass or dust is blown away under the rotors.",
+  "odd": "stops 1 to 6: the hull hangs still at once, only the rotors turn."
+ },
+ "hearthlight": {
+  "rest": 7,
+  "start": 6,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "The two big chimneys give no smoke.",
+  "odd": ""
+ },
+ "monsoon": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "No lightning jumps between the ball and the horns.",
+  "odd": "is put up 4 to 5: the basin is full of water from one picture to the next."
+ },
+ "sappers": {
+  "rest": 3,
+  "start": 6,
+  "curve": 5,
+  "stop": 5,
+  "up": null,
+  "dead": "The sitting man does no work and the other does not look around.",
+  "odd": ""
+ },
+ "sentinel-turret": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The turret with its guns never turns to look around.",
+  "odd": "is put up 5: the guns stick out through the closed base."
+ },
+ "sparrow": {
+  "rest": 6,
+  "start": 8,
+  "curve": 8,
+  "stop": 3,
+  "up": null,
+  "dead": "It does not tip back or swing when it stops.",
+  "odd": "stops 1 to 6: the hull hangs still in all six pictures."
+ },
+ "war-hangar": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The door never opens and the crane never moves.",
+  "odd": "is put up 4: big roof plates hang in the air."
+ },
+ "zeppelin": {
+  "rest": 4,
+  "start": 6,
+  "curve": 5,
+  "stop": 3,
+  "up": null,
+  "dead": "The two guns on top never turn, no crew walks there.",
+  "odd": "starts, turns and stops: the railing on top breaks into loose black dots."
+ }
+}
