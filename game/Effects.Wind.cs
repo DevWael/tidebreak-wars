@@ -57,7 +57,9 @@ public partial class Effects
         float pace = Any(2.5f, 4.5f) + 4.5f * much;
         if (water)
         {
-            Add(Kind.Spray, place + Vector3.Up * 0.1f, way * pace + going * 0.25f + Vector3.Up * Any(1.0f, 2.6f) * (0.35f + much), 0.26f * size, 1.5f * size, Any(0.45f, 0.8f), Foam with { A = 0.22f + 0.30f * much }, low: place.Y);
+            // Many small ones that hardly grow: a large one comes apart into a speckled ball.
+            for (int n = 0; n < 3; n++)
+                Add(Kind.Spray, place + Around(0.35f * size) with { Y = 0.1f }, way * pace * Any(0.7f, 1.25f) + going * 0.25f + Vector3.Up * Any(0.7f, 2.6f) * (0.35f + much), Any(0.12f, 0.26f) * size, Any(0.35f, 0.65f) * size, Any(0.35f, 0.75f), Foam with { A = 0.30f + 0.32f * much }, low: place.Y);
             return;
         }
         (Color dust, float loose) = Stirs(place);

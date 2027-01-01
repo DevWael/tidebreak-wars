@@ -15,7 +15,7 @@ public partial class Effects
         if (!InView(place) || _random.NextSingle() > Calm) return;
         if (wet)
         {
-            Add(Kind.Spray, place, going * -0.12f + Vector3.Up * Any(1.4f, 3.2f) * (0.6f + much) + Around(1.2f), 0.45f * size, 1.1f * size, Any(0.45f, 0.75f), Foam with { A = 0.5f });
+            for (int n = 0; n < 2; n++) Add(Kind.Spray, place, going * -0.12f + Vector3.Up * Any(1.0f, 3.2f) * (0.6f + much) + Around(1.4f), Any(0.16f, 0.32f) * size, Any(0.4f, 0.7f) * size, Any(0.35f, 0.7f), Foam with { A = 0.55f });
             return;
         }
         Color dust = DustOf(place);

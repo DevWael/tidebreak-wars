@@ -209,7 +209,7 @@ void fragment() {
 		float streak = texture(sea_foam, drawn.yx / 47.0 - vec2(flow * 0.05, 0.0), SHARP).g, wild = smoothstep(0.3, 0.55, weather.w) * smoothstep(0.08, 0.45, swell.y);
 		float row = smoothstep(0.34, 0.60, tongue.w + 0.22 * uneven + 0.45 * (patches - 0.5)), behind = tongue.y - 0.05 + 0.13 * (0.5 - patches) + 0.08 * (0.5 - bubbles);
 		float lip = smoothstep(-0.02, 0.012, behind) * smoothstep(0.15, 0.05, behind), back = smoothstep(0.03, 0.10, behind) * exp(-3.0 * tongue.y);
-		horses = max(horses, wild * row * max(1.1 * lip, 0.75 * back));
+		horses = max(horses, wild * row * max(0.90 * lip, 0.75 * back)); // never so much that no hole is left: from near that is a white blot
 		foam += wild * 0.40 * froth(0.12 + 0.26 * smoothstep(0.7, 0.1, tongue.y), streak);
 	}
 	foam += froth(horses, grain) * smoothstep(0.0, 0.2, horses);
