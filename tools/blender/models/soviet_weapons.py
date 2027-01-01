@@ -266,9 +266,8 @@ def _gate_works(m, line, wide):
     at = lambda u: np.array([np.interp(u * (len(line) - 1), range(len(line)), [q[k] for q in line]) for k in (1, 0)])    # height, and how far in front
     for u, last in ((0.10, 2), (0.36, 3), (0.63, 3), (0.90, 2)):
         y, z = at(u)
-        with m.only(0, last): m.box([0, y, z + 0.13], [2 * wide - 0.15, 0.34, 0.30], "team", bottom=True, bevel=0.04)
-        m.row([-wide + 0.3, y, z + 0.28], [wide - 0.3, y, z + 0.28], [0, 0, 1], 0.45, 0.055, "goldleaf")
-        for x in (-3.7, -1.2, 1.2, 3.7): m.stain("rust", [x, y - 0.15, z + 0.1], 1.5, 0.5), m.stain("water", [x + 0.6, y - 0.1, z + 0.1], 1.4, 0.9)
+        with m.only(0, last): m.box([0, y, z + 0.13], [2 * wide - 0.15, 0.34, 0.20], "team", bevel=0.04)
+        m.row([-wide + 0.3, y, z + 0.23], [wide - 0.3, y, z + 0.23], [0, 0, 1], 0.45, 0.055, "goldleaf")
     for u0 in (0.23, 0.77):
         for x0 in (-3.72, -1.25, 1.25, 3.72):
             with m.only(0, 2):
