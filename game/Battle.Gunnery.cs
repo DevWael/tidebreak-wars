@@ -43,21 +43,6 @@ public partial class Battle
         }
     }
 
-    /// <summary>Whether something may lie beside a building there.</summary>
-    private bool IsYard(int slot, Vector3 at)
-    {
-        if (Now.WallAt(CellAt(at)) != null || Map.HouseAt(CellAt(at)) >= 0 || at.Y < WaterLevel + 0.1f) return false;
-        for (int n = 0; n < Now.Count; n++)
-        {
-            if (n == slot || !Now.Alive[n] || Now.Kind[n] != Mover.Fixed) continue;
-            Vector3 off = Now.Place[n] - at;
-            if (Math.Abs(off.X) > 24 || Math.Abs(off.Z) > 24) continue;
-            UnitType type = Match.World.Types[Now.Type[n]];
-            if (Math.Abs(off.X) < type.Wide + 0.9f && Math.Abs(off.Z) < type.Deep + 0.9f) return false;
-        }
-        return true;
-    }
-
     /// <summary>A gun of a base fires: the ground around it and the walls beside it feel it.</summary>
     private void Thunders(int i, Weapon gun, Vector3 muzzle, Vector3 to)
     {

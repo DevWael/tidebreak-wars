@@ -24,7 +24,7 @@ public partial class SelfTest
         {
             for (float t = 0; t < seconds; t += dt) { guns.Begin(camera, dt, seen: 30); guns.Look(5, sees); guns.Draw(5, type, 0, 0, at, 0, at.Y, false, false); guns.End(); }
         }
-        List<string> early = [], low = [], stays = [], crooked = [], alone = [];
+        List<string> early = [], low = [], stays = [], crooked = [], alone = [], outside = [];
         int count = 0;
         foreach (UnitType type in match.World.Types.All.Where(t => t.IsBuilding && guns.Aims(t)))
         {
@@ -40,7 +40,10 @@ public partial class SelfTest
             if (Math.Abs(BuildingModels.LiftIn(guns.LastOf(5).Where.Basis)) is < 0.02f or > 2) low.Add($"{type.Id} is not told to the shader");
             Vector3 to = at + new Vector3(Mathf.Sin(way), 0.1f, Mathf.Cos(way)) * 40, mouth = guns.Fire(5, type, to, false);
             if (new Vector2(mouth.X - at.X, mouth.Z - at.Z).Length() > 10 || mouth.Y < at.Y + 0.8f || mouth.Y > at.Y + 20 || !mouth.IsFinite()) crooked.Add($"{type.Id} {mouth - at}");
-            if (guns.Stores.Count == 0 && !type.OnWater) alone.Add(type.Id);
+            float most = guns.Stores.Furthest(5, type, at);
+            if (guns.Stores.Count == 0 && !type.OnWater && type.Id != "pharos") // it fills its whole ground
+                 alone.Add(type.Id);
+            if (most > 0.05f) outside.Add($"{type.Id} {most:F2} m");
             Pass(type, 24, null);
             if (Math.Abs(guns.LiftOf(5) - rest) > 0.03f) stays.Add(type.Id);
         }
@@ -49,6 +52,7 @@ public partial class SelfTest
         Check("its shot leaves from the end of its barrel", crooked.Count == 0, string.Join(", ", crooked));
         Check("after the fight the barrel goes back to its rest", stays.Count == 0, string.Join(", ", stays));
         Check("rounds and boxes lie beside each gun on land", alone.Count == 0, string.Join(", ", alone));
+        Check("and all of it on its own ground, so nobody drives through it", outside.Count == 0, string.Join(", ", outside));
         guns.QueueFree();
         camera.QueueFree();
         await Frames(2);

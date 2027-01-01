@@ -113,10 +113,10 @@ public sealed class Mason
     }
 
     /// <summary>A full sack of sand: round on top, flat below.</summary>
-    public Mason Bag(Vector3 middle, float turn, float long_ = 0.62f, Made made = Made.Bag)
+    public Mason Bag(Vector3 middle, float turn, float long_ = 0.62f, Made made = Made.Bag, float wide = 0.36f, float high = 0.20f)
     {
         var basis = new Basis(Vector3.Up, turn + Any(-0.10f, 0.10f));
-        float wide = 0.36f, high = 0.20f, light = Any(0.80f, 1.10f);
+        float light = Any(0.80f, 1.10f);
         const int round = 6;
         Span<Vector3> face = stackalloc Vector3[4];
         Span<float> shade = stackalloc float[4];
@@ -131,7 +131,7 @@ public sealed class Mason
             {
                 (face[0], face[1], face[2], face[3]) = (Point(rings[r].X, rings[r].Size, n), Point(rings[r + 1].X, rings[r + 1].Size, n), Point(rings[r + 1].X, rings[r + 1].Size, n + 1), Point(rings[r].X, rings[r].Size, n + 1));
                 float a = (n + 1f) / round * Mathf.Tau;
-                shade.Fill(light * (0.72f + 0.38f * Mathf.Sin(a)));
+                shade.Fill(light * (0.66f + 0.46f * Mathf.Sin(a)));
                 Face(face, basis * new Vector3(r - 1, Mathf.Sin(a), Mathf.Cos(a)), made, shade);
             }
         return this;

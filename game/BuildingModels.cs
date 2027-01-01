@@ -264,7 +264,7 @@ public partial class BuildingModels : Node3D
             if (!_close || level > 1) _shadows[b]!.Put(where, colour, pose);
         }
         if (risen >= 1 && burnt < 0.55f && !legs && !floats && !type.OnWater && footing < 1.2f && _land != null && Dressing.Shows && (type.Guns.Length > 0 || type.Role is Role.Turret or Role.AntiAir or Role.Defence) && size > 34)
-            Stores.Draw(slot, type, place, heading, colour, asleep || unpowered ? 0 : _gunners[slot].Mans, heading + (model.Moves is 0 or 4 ? _turret[slot] : 0), _gunners[slot].Shots, since, _clock, _points / (place - _eye).Length(), _dress, _gunners[slot].Calls);
+            Stores.Draw(slot, type, place, heading, colour, asleep || unpowered ? 0 : _gunners[slot].Mans, _gunners[slot].Shots, _clock, _points / (place - _eye).Length(), _dress);
         if (!(legs || floats || footing > 0) || type.OnWater) return;
         float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;
         // On a slope it stands on a foundation that goes down into the ground.

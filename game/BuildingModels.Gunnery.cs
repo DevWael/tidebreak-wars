@@ -16,29 +16,30 @@ public partial class BuildingModels
     /// <param name="Back">How long the barrel needs to come forward again after a shot, in s.</param>
     /// <param name="Pairs">Its barrels fire one after the other.</param>
     /// <param name="Lobs">It shoots high over everything: the nearer, the steeper.</param>
-    private sealed record Manner(float Y, float Z, int Part, float Built, float Rest, float Low, float High, float Turns, float Push, float Lifts, float Back = 0.6f, bool Pairs = false, bool Lobs = false);
+    /// <param name="Over">How much higher than its target it looks when that is as far away as it can shoot: a shell falls on its way.</param>
+    private sealed record Manner(float Y, float Z, int Part, float Built, float Rest, float Low, float High, float Turns, float Push, float Lifts, float Back = 0.6f, bool Pairs = false, bool Lobs = false, float Over = 0);
 
     private static readonly Dictionary<string, Manner> Manners = new()
     {
         // NATO: motors. They start quickly and stop without a swing.
-        ["concord-sentinel"] = new(3.4f, 1.4f, 2, 0, -0.15f, -0.25f, 0.45f, 3.0f, 9, 0.9f, 0.9f),
+        ["concord-sentinel"] = new(3.4f, 1.4f, 2, 0, -0.15f, -0.25f, 0.45f, 3.0f, 9, 0.9f, 0.9f, Over: 0.12f),
         ["concord-skyguard"] = new(3.55f, -0.35f, 2, 0.30f, 0.10f, 0.05f, 1.15f, 4.2f, 16, 1.6f, 0.5f),
         ["lens-tower"] = new(9.3f, 0.15f, 2, 0, 0.42f, -0.30f, 0.45f, 1.5f, 2.2f, 0.5f),
         ["pulse-array"] = new(5.4f, -0.1f, 2, 0, 0.45f, -0.10f, 0.45f, 1.9f, 3.4f, 0.6f),
-        ["vanishing-gun"] = new(3.0f, 1.7f, 2, 0, -0.06f, -0.12f, 0.35f, 2.4f, 5, 0.8f, 1.3f),
+        ["vanishing-gun"] = new(3.0f, 1.7f, 2, 0, -0.06f, -0.12f, 0.35f, 2.4f, 5, 0.8f, 1.3f, Over: 0.14f),
         ["iron-watch"] = new(3.7f, 1.6f, 2, 0, 0.30f, -0.15f, 0.55f, 2.2f, 6, 0.8f, 0.45f, Pairs: true),
         ["harpoon-pier"] = new(3.5f, 0.5f, 2, 0, 0.22f, -0.16f, 0.25f, 1.6f, 3, 0.5f),
-        ["field-turret"] = new(1.68f, 0.7f, 2, 0, -0.10f, -0.15f, 0.35f, 3.6f, 14, 1.4f, 0.35f),
-        ["fort-gun"] = new(2.5f, 0, 2, 0, -0.09f, -0.10f, 0.35f, 1.3f, 2.4f, 0.42f, 1.4f),
+        ["field-turret"] = new(1.68f, 0.7f, 2, 0, -0.10f, -0.15f, 0.35f, 3.6f, 14, 1.4f, 0.35f, Over: 0.12f),
+        ["fort-gun"] = new(2.5f, 0, 2, 0, -0.09f, -0.10f, 0.35f, 1.3f, 2.4f, 0.42f, 1.4f, Over: 0.15f),
         // The Soviet Union: wheels and men. They need a while, and swing once at the end.
-        ["ironward-pillbox"] = new(3.4f, 1.7f, 2, 0, -0.10f, -0.14f, 0.30f, 1.5f, 3.0f, 0.5f, 1.3f),
+        ["ironward-pillbox"] = new(3.4f, 1.7f, 2, 0, -0.10f, -0.14f, 0.30f, 1.5f, 3.0f, 0.5f, 1.3f, Over: 0.14f),
         ["ironward-flak"] = new(9.1f, 0.9f, 2, 0, -0.04f, -0.05f, 1.25f, 2.6f, 7, 1.1f, 0.32f, Pairs: true),
-        ["siege-mortar"] = new(1.7f, -0.3f, 2, 1.25f, 0.72f, 0.85f, 1.38f, 0.8f, 1.1f, 0.35f, 2.2f, Lobs: true),
+        ["siege-mortar"] = new(1.7f, -0.3f, 2, 1.25f, 0.42f, 0.85f, 1.38f, 0.8f, 1.1f, 0.35f, 2.2f, Lobs: true),
         ["fire-gate"] = new(4.2f, 0, 2, 0, -0.06f, -0.20f, 0.20f, 2.8f, 10, 1.2f),
         ["winter-tower"] = new(9.2f, 0, 2, 0, 0.35f, -0.28f, 0.40f, 1.4f, 2.6f, 0.5f),
         ["firework-battery"] = new(1.1f, 1.4f, 1, 0, -0.08f, -0.06f, 0.10f, 1.8f, 4, 0.5f, 0.3f),
         ["pharos"] = new(16.7f, 0, 2, 0, 0.55f, -0.38f, 0.50f, 1.0f, 1.2f, 0.4f),
-        ["tunnel-gun"] = new(5.7f, 3.1f, 2, 0, -0.08f, -0.14f, 0.28f, 1.6f, 3.2f, 0.5f, 1.2f),
+        ["tunnel-gun"] = new(5.7f, 3.1f, 2, 0, -0.08f, -0.14f, 0.28f, 1.6f, 3.2f, 0.5f, 1.2f, Over: 0.14f),
     };
 
     /// <summary>What a gun has before it.</summary>
@@ -53,7 +54,6 @@ public partial class BuildingModels
         public Sight? Sees;
         public float Lift, Pace, Heat, Mans, Lean, Last, Up;   // how far up it is and how fast it goes; how hot; how many of its crew are at their places; how crooked it stands; where it looked last
         public double Saw, Looked;
-        public bool Calls;                                      // it sees somebody who is too far away
         public Vector3 From;                                    // where the last hit came from, seen from it
         public int Shots, Volley;
         public float Gap;
@@ -94,18 +94,17 @@ public partial class BuildingModels
 
     private static Manner? MannerOf(Model model) => Dressing.Shows ? Manners.GetValueOrDefault(model.File) : null;
 
-    private static float Upwards(Manner manner, Sight sees) => manner.Lobs ? Mathf.Lerp(manner.High, manner.Low, Math.Clamp(sees.Far, 0, 1)) : Math.Clamp(sees.Up, manner.Low, manner.High);
+    private static float Upwards(Manner manner, Sight sees) => manner.Lobs ? Mathf.Lerp(manner.High, manner.Low, Math.Clamp(sees.Far, 0, 1)) : Math.Clamp(sees.Up + manner.Over * Math.Min(1, sees.Far), manner.Low, manner.High);
 
     /// <summary>Where the gun wants to look, and how fast it goes there. First it turns, then the barrel comes up. After the fight it waits a moment, lets the barrel down and turns back.</summary>
     private (float Way, float Most, float Push) Mind(int slot, Manner manner, float heading, float rest, bool asleep)
     {
         ref Gunner it = ref _gunners[slot];
         float since = (float)(_clock - _fired[slot]);
-        if (_clock - it.Looked > 1) it = it with { Lift = manner.Rest, Pace = 0, Mans = 0, Last = float.NaN, Saw = -99, Lean = -1, Shots = _clock - it.Looked > 20 ? 0 : it.Shots, Heat = 0 };
+        if (it.Looked == 0 || _clock - it.Looked > 1) it = it with { Lift = manner.Rest, Pace = 0, Mans = 0, Last = float.NaN, Saw = -99, Lean = -1, Shots = _clock - it.Looked > 20 ? 0 : it.Shots, Heat = 0 };
         it.Looked = _clock;
         float low = manner.Rest, way = rest, most = 0.6f, push = 1.5f;
         if (asleep) { it.Sees = null; it.Saw = -99; }
-        it.Calls = it.Sees is { Reaches: false };
         if (it.Sees is { } sees)
         {
             (way, most, push) = (Mathf.Wrap(sees.Way - heading, -Mathf.Pi, Mathf.Pi), manner.Turns * (sees.Reaches ? 1 : 0.55f), manner.Push * (sees.Reaches ? 1 : 0.5f));

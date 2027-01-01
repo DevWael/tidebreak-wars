@@ -5,8 +5,8 @@ using Made = TidebreakWars.Game.Mason.Made;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// What lies and who works on the ground around a gun: rounds, boxes, sacks, a drum with its cable, and the empty cases, more of them the more it has fired. One man
-/// fetches what it shoots, another one stands at the sacks, looks out and points at what comes. For the eye only: they block nothing and are no targets. docs/strongholds.md
+/// What lies in the four corners that a gun leaves free on its own ground: rounds, boxes, sacks, a drum with its cable, and the empty cases, more of them the more it has fired.
+/// Nothing lies outside that ground, so no tank drives through it and no neighbour stands in it. Two men stand there in peace; when an enemy comes they go inside. For the eye only. docs/strongholds.md
 /// </summary>
 public sealed partial class GunStores : Node3D
 {
@@ -18,18 +18,18 @@ public sealed partial class GunStores : Node3D
         public string Model = "";
         public double Asked = -99;
         public List<(Item Item, Transform3D Where)> Lies = [];
-        public Vector3 Stack, Foot, Post; // where the rounds lie, where they are handed in, where the one who looks out stands
-        public bool Serves, Posted;
+        public Vector3? Stacks, Watches; // where the one stands who counts the rounds, and the one behind the sacks
     }
 
     private readonly Throng[] _lists;
     private readonly Dictionary<int, Yard> _yards = [];
     private readonly Landscape? _land;
 
-    /// <summary>Whether a place is free of other buildings and of walls.</summary>
-    public Func<int, Vector3, bool>? Free { get; set; }
     /// <summary>How many things lie beside guns now: for the self-test.</summary>
     internal int Count => _lists.Sum(l => l.Count);
+    /// <summary>How far something sticks out of the ground of its gun, in m: for the self-test.</summary>
+    internal float Furthest(int slot, UnitType type, Vector3 place) => _yards.TryGetValue(slot, out Yard? yard)
+        ? yard.Lies.SelectMany(l => _lists[(int)l.Item].Draw.Mesh.GetFaces().Select(f => l.Where * f - place)).Select(p => Math.Max(Math.Abs(p.X) - type.Wide, Math.Abs(p.Z) - type.Deep)).DefaultIfEmpty(-1).Max() : -1;
 
     public GunStores(Landscape? land, Aabb field)
     {
@@ -62,24 +62,23 @@ public sealed partial class GunStores : Node3D
                 for (int n = 0; n < 4; n++) mason.Bar(new(0.42f + n * 0.13f, 0.38f, -0.10f + n * 0.04f), new(0.53f + n * 0.13f, 0.38f, 0.42f + n * 0.04f), 0.055f, Made.Brass, 0.03f, 6);
                 break;
             case Item.Sacks:
-                for (int row = 0; row < 5; row++)
-                    for (int n = 0; n < 5 - row / 2; n++)
+                for (int row = 0; row < 4; row++)
+                    for (int n = 0; n < 3 - row % 2; n++)
                     {
-                        float a = (n - (5 - row / 2 - 1) / 2f) * 0.29f + (row % 2) * 0.10f;
-                        mason.Bag(new(2.1f * Mathf.Sin(a), 0.10f + row * 0.18f, 2.1f * Mathf.Cos(a) - 2.1f), a);
-                        if (row < 2) mason.Bag(new(1.75f * Mathf.Sin(a + 0.1f), 0.10f + row * 0.18f, 1.75f * Mathf.Cos(a + 0.1f) - 2.1f), a);
+                        float a = (n - (2 - row % 2) / 2f) * 0.32f;
+                        mason.Bag(new(2.1f * Mathf.Sin(a), 0.15f + row * 0.25f, 2.1f * Mathf.Cos(a) - 2.0f), a, 0.74f, Made.Bag, 0.46f, 0.30f);
                     }
                 break;
             case Item.Drum:
                 mason.Bar(new(-0.45f, 0.72f, 0), new(-0.37f, 0.72f, 0), 0.70f, Made.Wood, sides: 12).Bar(new(0.37f, 0.72f, 0), new(0.45f, 0.72f, 0), 0.70f, Made.Wood, sides: 12).Bar(new(-0.37f, 0.72f, 0), new(0.37f, 0.72f, 0), 0.50f, Made.Steel, sides: 10);
                 mason.Block(new(0, 0.5f, 1.3f), new(0.75f, 1.0f, 0.5f), Made.Khaki, 0.04f).Block(new(0, 0.72f, 1.03f), new(0.5f, 0.22f, 0.04f), Made.Lamp, 0.01f).Block(new(0, 1.02f, 1.3f), new(0.6f, 0.05f, 0.36f), Made.Team, 0.01f);
-                mason.Bar(new(0.1f, 0.06f, 0.1f), new(0.16f, 0.05f, 1.1f), 0.06f, Made.Steel, sides: 5).Bar(new(0, 0.06f, 0.3f), new(-1.6f, 0.05f, 0.9f), 0.06f, Made.Steel, sides: 5);
+                mason.Bar(new(0.1f, 0.06f, 0.1f), new(0.16f, 0.05f, 1.1f), 0.06f, Made.Steel, sides: 5);
                 break;
             case Item.Missiles:
-                foreach (float x in (float[])[-0.42f, 0.42f])
+                foreach ((float y, float z) in ((float, float)[])[(0.46f, 0), (1.06f, 0.12f)]) // one box on the other
                 {
-                    mason.Block(new(x, 0.62f, 0), new(0.52f, 0.52f, 2.3f), Made.Khaki, 0.06f, floor: true).Block(new(x, 0.62f, 1.17f), new(0.40f, 0.40f, 0.05f), Made.Red, 0.02f).Block(new(x, 0.89f, 0.2f), new(0.34f, 0.03f, 0.9f), Made.Team, 0.01f);
-                    foreach (float z in (float[])[-0.75f, 0.75f]) mason.Block(new(x, 0.17f, z), new(0.62f, 0.36f, 0.16f), Made.Wood, 0.02f);
+                    mason.Block(new(0, y, z), new(0.54f, 0.52f, 2.0f), Made.Khaki, 0.06f, floor: true).Block(new(0, y, z + 1.02f), new(0.40f, 0.40f, 0.05f), Made.Red, 0.02f).Block(new(0, y + 0.27f, z + 0.2f), new(0.34f, 0.03f, 0.9f), Made.Team, 0.01f);
+                    foreach (float at in (float[])[-0.65f, 0.65f]) mason.Block(new(0, y - 0.33f, at), new(0.62f, 0.14f, 0.16f), Made.Wood, 0.02f);
                 }
                 break;
             case Item.Fuel:
@@ -113,76 +112,78 @@ public sealed partial class GunStores : Node3D
 
     private static bool Shoots(UnitType type) => type.Guns.FirstOrDefault() is { } gun && gun.Flight is Flight.Shell or Flight.Lob or Flight.Bolt && gun.DamageType != DamageType.Energy;
 
+    /// <summary>How far the foot of a model reaches towards its corners, in m, where it leaves any room there.</summary>
+    private static readonly Dictionary<string, float> Feet = new()
+    {
+        ["concord-sentinel"] = 2.9f, ["concord-skyguard"] = 3.3f, ["lens-tower"] = 2.9f, ["pulse-array"] = 4.2f, ["vanishing-gun"] = 5.7f, ["iron-watch"] = 3.9f, ["field-turret"] = 1.8f, ["fort-gun"] = 3.1f,
+        ["ironward-pillbox"] = 5.2f, ["ironward-flak"] = 3.3f, ["siege-mortar"] = 5.8f, ["fire-gate"] = 3.8f, ["winter-tower"] = 4.6f, ["firework-battery"] = 5.1f, ["tunnel-gun"] = 6.2f, ["storm-coil"] = 4.4f, ["windmill-coil"] = 3.8f, ["falcon-loft"] = 3.9f,
+    };
+    /// <summary>How wide each thing is and how deep, in m: this is how near to a corner it can lie.</summary>
+    private static readonly Vector2[] Sizes = [new(1.5f, 0.95f), new(1.9f, 1.0f), new(2.1f, 0.6f), new(2.3f, 1.0f), new(2.2f, 0.62f), new(1.4f, 1.3f), new(1.5f, 1.3f)];
+
     private Yard Lay(int slot, UnitType type, Vector3 place, float heading)
     {
-        float half = type.Wide, deep = type.Deep; // the half of its ground, in m: a cell has 2
         var yard = new Yard { Place = place, Model = type.Model };
+        float half = type.Wide, deep = type.Deep, root = Mathf.Sqrt(2), corner = (half + deep) / root; // the half of its ground, in m: a cell has 2
+        float free = corner - Feet.GetValueOrDefault(type.Model, 99);
+        if (free < 0.4f) return yard; // it fills its ground
         int side = slot % 2 == 0 ? 1 : -1; // not all the same way round
         var turn = new Basis(Vector3.Up, heading);
-        bool Put(Item item, float x, float z, float turned, out Vector3 at)
+        Item[] items = ItemsOf(type);
+        bool has = Put(items[0], side, -1), covers = Put(Item.Sacks, side, 1);
+        if (items.Length > 1) Put(items[1], -side, 1);
+        if (Shoots(type)) Put(Item.Cases, -side, -1);
+        // Between the foot and what lies there is room for a man.
+        if (free < 1.1f) return yard;
+        if (has) yard.Stacks = On(side, -1, free - 0.35f, Math.Min(0.9f, free - 0.5f));
+        if (covers) yard.Watches = On(side, 1, free - 0.35f, 0);
+        return yard;
+
+        // How far from the corner towards the middle, and how far to the side. It faces outwards.
+        Vector3 On(int x, int z, float inwards, float aside)
         {
-            at = place + turn * new Vector3(x, 0, z);
+            Vector3 at = place + turn * new Vector3(x * (half - (inwards + aside) / root), 0, z * (deep - (inwards - aside) / root));
             if (_land != null) at.Y = _land.HeightAt(at.X, at.Z);
-            if (Math.Abs(at.Y - place.Y) > 0.9f || Free?.Invoke(slot, at) == false) return false;
-            yard.Lies.Add((item, new Transform3D(turn * new Basis(Vector3.Up, turned), at)));
+            return at;
+        }
+        bool Put(Item item, int x, int z)
+        {
+            Vector2 size = Sizes[(int)item];
+            float scale = Math.Clamp((free + 0.35f) / (size.X / 2 + size.Y), 0.6f, 1);
+            Vector3 at = On(x, z, scale * (size.X + size.Y) / 2, 0);
+            if (Math.Abs(at.Y - place.Y) > 0.9f) return false;
+            bool along = item is Item.Drum or Item.Missiles; // their long side is z
+            yard.Lies.Add((item, new Transform3D(turn * new Basis(Vector3.Up, Mathf.Atan2(x, z) + (along ? Mathf.Pi / 2 : 0)) * Basis.FromScale(Vector3.One * scale), at).TranslatedLocal(item == Item.Drum ? new Vector3(0, 0, -0.45f) : Vector3.Zero)));
             return true;
         }
-        Item[] items = ItemsOf(type);
-        bool has = Put(items[0], side * (half + 0.95f), -deep * 0.35f, Mathf.Pi / 2 + 0.06f * (slot % 5 - 2), out yard.Stack);
-        if (items.Length > 1) Put(items[1], -side * (half + 0.80f), -deep * 0.45f, Mathf.Pi / 2 * side + 0.2f, out _);
-        yard.Posted = Put(Item.Sacks, side * (half + 0.55f), deep + 0.45f, side * 0.62f, out Vector3 sacks);
-        Put(Item.Sacks, -side * (half + 0.55f), deep + 0.45f, -side * 0.62f, out _);
-        if (Shoots(type)) Put(Item.Cases, -side * (half + 0.60f), deep * 0.28f, slot * 0.7f, out _);
-        yard.Serves = has && type.Guns.Length > 0;
-        yard.Foot = yard.Stack + turn * new Vector3(-side * 0.75f, 0, deep * 0.55f);
-        yard.Stack += turn * new Vector3(-side * 0.1f, 0, 0.95f);
-        yard.Post = sacks - turn * new Vector3(side * 0.45f, 0, 0.75f);
-        return yard;
     }
 
     public void Begin() { foreach (Throng list in _lists) list.Begin(); }
     public void End() { foreach (Throng list in _lists) list.End(); }
 
     /// <param name="mans">How many are at their posts, 0 to 1.</param>
-    /// <param name="looks">Where the gun looks, in the world.</param>
     /// <param name="near">Points of the picture for a metre.</param>
-    public void Draw(int slot, UnitType type, Vector3 place, float heading, Color colour, float mans, float looks, int shots, double since, double clock, float near, Dressing dress, bool calls)
+    public void Draw(int slot, UnitType type, Vector3 place, float heading, Color colour, float mans, int shots, double clock, float near, Dressing dress)
     {
-        if (!_yards.TryGetValue(slot, out Yard? yard) || yard.Model != type.Model || yard.Place.DistanceSquaredTo(place) > 0.04f || clock - yard.Asked > 2.5 || clock < yard.Asked)
-        {
-            _yards[slot] = yard = Lay(slot, type, place, heading);
-            yard.Asked = clock + slot % 9 * 0.1;
-        }
+        if (!_yards.TryGetValue(slot, out Yard? yard) || yard.Model != type.Model || yard.Place.DistanceSquaredTo(place) > 0.04f) _yards[slot] = yard = Lay(slot, type, place, heading);
         var look = new Color(0, 0, 0.3f, 0);
         foreach ((Item item, Transform3D where) in yard.Lies)
         {
-            if (item == Item.Cases) { if (shots > 0) _lists[(int)item].Put(where.ScaledLocal(new Vector3(1, 1, 1) * Math.Min(1.15f, 0.35f + shots * 0.035f)), colour, look); }
+            if (item == Item.Cases) { if (shots > 0) _lists[(int)item].Put(where.ScaledLocal(new Vector3(1, 1, 1) * Math.Min(1, 0.35f + shots * 0.03f)), colour, look); }
             else _lists[(int)item].Put(where, colour, look);
         }
-        if (near * 1.9f < 8) return;
+        if (near * 1.9f < 8 || mans > 0.9f) return;
         CrewKind kind = Posts.Under(type.Army == "soviet" ? CrewKind.Kanonier : CrewKind.Gunner, colour); // no text
-        if (yard.Serves)
-        {
-            // In the fight he runs to and fro with a box, and else he stands beside what he has to carry.
-            if (mans < 0.05f) Stand(0, yard.Stack, heading + Mathf.Pi * 0.6f, (int)((clock + slot * 7) / 17) % 3 == 0 ? "rubs" : "stand"); // no text
-            else
-            {
-                float far = yard.Stack.DistanceTo(yard.Foot), goes = far / 1.5f, waits = 0.9f, at = (float)((clock + slot) % (2 * (goes + waits)));
-                bool back = at > goes + waits;
-                float into = back ? at - goes - waits : at, share = Math.Min(1, into / goes);
-                Vector3 from = back ? yard.Foot : yard.Stack, to = back ? yard.Stack : yard.Foot, way = to - from;
-                float turn = Mathf.Atan2(way.X, way.Z);
-                string move = back ? share < 1 ? "walk" : "stand" : "carry"; // no text
-                if (share >= 1 && !back) move = "serve"; // no text
-                dress.Man(kind, slot * 16 + 13, new Transform3D(new Basis(Vector3.Up, share >= 1 && !back ? Mathf.Atan2(place.X - to.X, place.Z - to.Z) : turn), from.Lerp(to, share)), move, share < 1 ? share * far / dress.StrideOf(kind, move) : null, colour);
-            }
-        }
-        if (yard.Posted)
-        {
-            string move = since < 1.1 ? "duck" : calls ? "points" : mans > 0.3f ? "watch" : (int)((clock + slot * 5) / 14) % 4 == 0 ? "stand" : "watch"; // no text
-            dress.Man(kind, slot * 16 + 14, new Transform3D(new Basis(Vector3.Up, looks), yard.Post), move, since < 1.1 ? (float)since / 1.1f : null, colour);
-        }
+        if (yard.Stacks is { } stacks) Stand(13, stacks, 0, (int)((clock + slot * 7) / 17) % 3 == 0 ? "rubs" : "stand"); // no text
+        if (yard.Watches is { } watches) Stand(14, watches, 0.35f * Mathf.Sin((float)clock * 0.13f + slot), (int)((clock + slot * 5) / 14) % 4 == 0 ? "stand" : "watch"); // no text
 
-        void Stand(int who, Vector3 at, float turn, string move) => dress.Man(kind, slot * 16 + 13 + who, new Transform3D(new Basis(Vector3.Up, turn), at), move, null, colour);
+        // In peace he looks outwards. When somebody comes he goes inside, and after the fight he comes out again.
+        void Stand(int who, Vector3 at, float turn, string move)
+        {
+            Vector3 inwards = (place - at) with { Y = 0 };
+            float far = mans * 2.2f;
+            if (mans > 0.02f) dress.Man(kind, slot * 16 + who, new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(inwards.X, inwards.Z)), at + inwards.Normalized() * far), "walk", far / dress.StrideOf(kind, "walk") % 1, colour); // no text
+            else dress.Man(kind, slot * 16 + who, new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(-inwards.X, -inwards.Z) + turn), at), move, null, colour);
+        }
     }
 }
