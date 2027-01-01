@@ -175,7 +175,8 @@ void fragment() {
 	if (full && !wet_lens && below > 0.0 && below < 3.0) {
 		// Light dances on the ground under shallow water.
 		float glint = min(texture(foam_map, place.xz / 13.0 + TIME * vec2(0.013, 0.009)).r, texture(foam_map, place.zx / 11.0 - TIME * vec2(0.011, 0.014)).r);
-		colour += colour * 2.2 * glint * smoothstep(0.0, 0.3, below) * smoothstep(3.0, 0.4, below);
+		// The low sun of the evening does not get down there: pale sand under a hand of water burnt white.
+		colour += colour * 2.2 * (1.0 - 0.8 * max(night.x, night.y)) * glint * smoothstep(0.0, 0.3, below) * smoothstep(3.0, 0.4, below);
 	}
 
 	if (wet_lens && below > 0.0) {
