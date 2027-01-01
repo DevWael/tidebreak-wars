@@ -128,7 +128,7 @@ won|bait|170|128,103,40,mission-bait-won,0.75,9,46|2|--sun=16,60,ffd2a0,3.6,1d4a
 won|mortars|100|1213,751,29,mission-mortars-won,2.6,13,48|5|
 won|reef|164|1030,1190,60,mission-reef-won,1.3,10,48|3|
 won|bridge|52|425,342,75,mission-bridge-won,-1.2,16,48|3|
-won|wood|162|512,122,24,mission-wood-won,1.5,12,52|2|
+won|wood|160|512,122,24,mission-wood-won,1.5,12,52|2|
 won|lift|14|1352,1187,30,mission-lift-won,-2.2,9,50|19|
 won|airships|188|412,216,88,mission-airships-won,2.2,9,50|24|
 won|ice|112|350,103,42,mission-ice-won,-1.9,12,48|3|
