@@ -19,10 +19,13 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 	float trod = smoothstep(0.46, 0.58, much) * dry, light = dot(colour, vec3(0.30, 0.59, 0.11));
 	vec3 earth = mix(vec3(0.225, 0.172, 0.108), vec3(0.30, 0.245, 0.165), small) * (0.72 + 0.55 * tufts);
 	colour = mix(colour, earth, 0.80 * ragged * (1.0 - pale) * mix(1.0, 0.55, smoothstep(0.10, 0.25, light)));
-	colour *= 1.0 - 0.36 * dry * smoothstep(0.16, 0.46, much) * (1.0 - trod) * mix(0.5, 1.0, pale);
+	bool desert = given.coast == 7 || given.coast == 8 || given.coast == 10; // Nile Delta, Salt Coast, Sunken Harbour: in HomeStyle.cs
+	colour *= 1.0 - (desert ? -0.20 : 0.44) * dry * smoothstep(0.16, 0.46, much) * (1.0 - trod) * mix(0.5, 1.0, pale);
 	// Through grass it is bare earth, and a little lighter than the grass, or one would not see it from the height of play.
-	vec3 smoothed = mix(vec3(1.22, 0.96, 0.66) * max(light * 1.35, 0.13), min(colour * 1.42 + vec3(0.03, 0.026, 0.018), vec3(0.92, 0.80, 0.62)), pale);
-	colour = mix(colour, smoothed * (0.92 + 0.16 * tufts), 0.84 * trod);
+	vec3 smoothed = mix(vec3(1.22, 0.96, 0.66) * max(light * 1.75, 0.16), min(colour * 1.85 + vec3(0.03, 0.026, 0.018), vec3(1.25, 1.08, 0.84)), pale);
+	// On sand that is almost white paler feet do not show. There the sand is swept away, and the firm grey-brown ground lies open, as on the roads.
+	if (desert) smoothed = mix(smoothed, colour * vec3(0.56, 0.58, 0.63), pale);
+	colour = mix(colour, smoothed * (0.92 + 0.16 * tufts), 0.90 * trod);
 
 	vec4 told = texelFetch(field_map, clamp(ivec2((at + bent / (vec2(whole) * 2.0)) * vec2(whole)), ivec2(0), whole - 1), 0);
 	int both = int(told.r * 255.0 + 0.5), crop = both / 16;
