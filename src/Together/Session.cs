@@ -654,6 +654,9 @@ public sealed partial class Session : IDisposable
     /// <summary>The table stands, and I am still at the result.</summary>
     public bool IsAway { get { lock (_door) return Stage == Stage.Table && Table is { } table && Chair >= 0 && Chair < table.Chairs.Length && table.Chairs[Chair].Away; } }
 
+    /// <summary>The host has answered, and the match itself is not here yet: he still builds it from his save, or packs it.</summary>
+    public bool AwaitsHost { get { lock (_door) return _referee == null && _up != null && _lost < 0 && (Stage == Stage.Knocking || Stage == Stage.Loading && _wantsState); } }
+
     /// <summary>This computer shows the table. In every picture.</summary>
     public void SitsDown() { if (IsAway && _clock() - _satAt > 500) { _satAt = _clock(); Again(); } }
     private long _satAt = -1000;

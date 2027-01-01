@@ -243,7 +243,19 @@ public sealed partial class TogetherScreen
         bool knocks = _session is { Stage: Phase.Knocking };
         foreach (Button way in _ways.Where(IsInstanceValid)) way.Disabled = knocks || _finds || way.Name == "JoinTyped" && _address?.Text.Trim() == ""; // no text
         if (_message == null) return;
-        _message.Text = knocks || _finds ? T("Connecting") : _said;
-        _message.AddThemeColorOverride("font_color", knocks || _finds ? Kit.Quiet : Kit.Warning);
+        _message.Text = _awaits > SaysWhy && HostNow is { Length: > 0 } host ? T($"{host} is loading the match") : knocks || _finds ? T("Connecting") : _said;
+        _message.AddThemeColorOverride("font_color", knocks || _finds || _awaits > 0 ? Kit.Quiet : Kit.Warning);
+    }
+
+    // The host opens his save: his friend has pressed, and would else read for half a minute that it connects.
+    private const double SaysWhy = 1.5;
+    private double _awaits;
+    private string HostNow => _hostName != "" ? _hostName : _session?.PersonOf(_session.HostNumber)?.Name ?? "";
+
+    private void FollowHost(double delta)
+    {
+        double before = _awaits;
+        _awaits = _session is { AwaitsHost: true } ? before + delta : 0;
+        if (before <= SaysWhy != _awaits <= SaysWhy && IsInstanceValid(_message)) ShowFoot();
     }
 }
