@@ -86,7 +86,7 @@ After the match "To the table" brings all who are still there back, and they are
 
 ## Going on with a saved match together
 
-In Your matches the large key of such a save is **PLAY TOGETHER**, and beside it stands Play alone. The names of the friends are there.
+In Your matches the large key of such a save is **PLAY TOGETHER**, and beside it stands Play alone. The names of the friends are there. The newest one also stands at the top of the page PLAY TOGETHER, where a friend who comes back looks first.
 
 - **Whoever opens it is the host,** also when he was a guest. The match stands still at the moment of the save, and no computer touches the army of a friend meanwhile (`Referee.Rests`). Any friend finds it under PLAY TOGETHER with COME BACK, takes his old army, and gets the state as everybody does who was away. Somebody presses play, and it goes on.
 - **A friend is missing:** press play all the same. A computer leads his army until he comes.

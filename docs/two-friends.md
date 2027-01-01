@@ -37,9 +37,21 @@ An earlier survival, to 0:50 with Sami slow, was looked at only: its programs we
 | 4 | 6 | In a new war France was an enemy. Sami came with France and was Germany without a word, and his own commander stood against him | repaired: before the first round the enemy takes another country. Test `Before_a_war_begins_the_power_gives_way_and_not_the_friend`. Later, and when somebody asks for the country of an enemy, it stays as it was |
 | 5 | 1, 7 | The page that loads a saved match had no name for the friend | repaired, seen in the game. No test |
 | 6 | 7 | The host is gone, and Sami sees the hourglass beside his own name too | repaired, in the test of 2. Not seen again in the game |
-| 7 | 1 | Once a press on start place 8 did nothing while Nour chose something in the same moment | not seen again: 6 of 6 presses in the same moment arrived on both screens |
+| 7 | 1 | Once a press on start place 8 did nothing while Nour chose something in the same moment | not seen again in 26 tries, 20 of them with the cable out for 0.15 s again and again. All presses on two different places arrived. When both want the same place one gets it, and the other sees that name there |
 | 8 | 1 | COME BACK to somebody who still loads his save shows only "Connecting" until he is there, about a minute here | open, small |
 | 9 | all | Largest letters, Arabic: the line under "Quick match" is cut off | open, small |
+
+### The first evening of two who have read nothing
+
+Both begin with empty folders, type no name and choose no country.
+
+| Where one asks "what now?" | State |
+| --- | --- |
+| The first page of somebody new has PLAY, QUICK MATCH and MORE, and nothing for two | repaired: PLAY TOGETHER stands there |
+| The next day their match is nowhere: CONTINUE is only for matches alone, and the page for playing together knew nothing of it. It was behind "Your matches" | repaired: it stands at the top of that page with the name of the friend, the coast and the time. One press, and the friend finds COME BACK at the same place. Self-test part `friends` |
+| A computer that was slow for long and is quick again came back to full speed by a twentieth a second | repaired: full speed after five seconds. A computer that stays slow runs as evenly as before. Test `A_computer_that_gets_quick_again_is_soon_at_full_speed_and_a_slow_one_does_not_swing` |
+
+Everything between was clear without a word: one card with JOIN, READY, START, "Player" and "Player 2" in two colours, and the first steps of the base on both screens.
 
 ### For the coordinating session: these change a rule
 
