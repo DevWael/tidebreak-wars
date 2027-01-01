@@ -57,7 +57,7 @@ public sealed class Soaring
             // A drone may lie far over, a large one less, and nobody flies like that with a squad on board.
             float lies = (0.62f - 0.12f * Math.Clamp(heavy - 0.35f, 0, 1.2f)) * (type.Seats > 0 ? 0.72f : 1);
             float bank = airship ? -Math.Clamp(it.Turn * 0.5f, -0.09f, 0.09f) : jet ? Math.Clamp(it.Turn * 0.62f, -1.05f, 1.05f) : Math.Clamp(it.Turn * (0.42f + 0.58f * hurries) * 0.62f, -lies, lies);
-            float nose = airship ? 0.05f * hurries + 0.30f * pushed - 0.30f * climbs : jet ? 0.12f * pushed - 1.1f * climbs : 0.21f * hurries + 0.72f * pushed; // a helicopter pulls itself ahead with its nose down, and sits back to stop
+            float nose = airship ? 0.05f * hurries + 0.30f * pushed - 0.30f * climbs : jet ? 0.12f * pushed - 1.1f * climbs : (0.21f * hurries + 0.72f * pushed) * (type.Seats > 0 ? 0.72f : 1); // a helicopter pulls itself ahead with its nose down, and sits back to stop
             (bank, nose) = (bank * (1 - rests), nose * (1 - rests));
             float beat = (rests > 0.5f ? 8.5f : jet ? 6.5f : 5) / Mathf.Sqrt(heavy) / (airship ? 1.8f : 1), damp = beat * (rests > 0.5f ? 0.5f : airship ? 0.75f : jet ? 1.15f : 0.72f);
             // It touches the ground: down into its legs, and a wobble.
