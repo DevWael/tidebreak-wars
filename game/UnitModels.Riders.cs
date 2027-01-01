@@ -47,7 +47,7 @@ public partial class UnitModels
         // He lies as far into the curve as it pulls him out of it. The fork goes down when he brakes, and comes up when he leaves.
         float push = (pace - before) / dt;
         man.Tilts = Mathf.Lerp(man.Tilts, Math.Clamp(Mathf.Atan(man.Steers * pace / 9.8f) * 1.05f, -0.80f, 0.80f), 1 - Mathf.Exp(-9 * dt));
-        man.Tips = Mathf.Lerp(man.Tips, push > 0 ? -0.011f * push : 0.006f * -push, 1 - Mathf.Exp(-10 * dt));
+        man.Nods = Mathf.Lerp(man.Nods, push > 0 ? -0.011f * push : 0.006f * -push, 1 - Mathf.Exp(-10 * dt));
         return gone;
     }
 
@@ -60,7 +60,7 @@ public partial class UnitModels
             Man man = _men[unit * MostFigures + n];
             if (!man.There) continue;
             Vector3 way = new(Mathf.Sin(man.Faces), 0, Mathf.Cos(man.Faces));
-            yield return (man.At - way * 0.74f * Models[m].Scale, way, man.Speed * Models[m].Scale, Math.Clamp(Math.Abs(man.Tips) * 7 + Math.Abs(man.Tilts) * 1.1f, 0, 1));
+            yield return (man.At - way * 0.74f * Models[m].Scale, way, man.Speed * Models[m].Scale, Math.Clamp(Math.Abs(man.Nods) * 7 + Math.Abs(man.Tilts) * 1.1f, 0, 1));
         }
     }
 }

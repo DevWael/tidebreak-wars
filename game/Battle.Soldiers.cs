@@ -30,7 +30,7 @@ public partial class Battle
             Vector3 to = Now.Place[target];
             rise = Mathf.Atan2(to.Y - place.Y, Math.Max(1, new Vector2(to.X - place.X, to.Z - place.Z).Length()));
         }
-        if (deed == Deed.Flies) rise = Now.Crossed[i]; // how far he is on his leap: UnitModels.Leans.cs
+        if (deed == Deed.Flies) rise = Now.Crossed[i]; // how far he is on his leap: UnitModels.Leaps.cs
         _units.Say(i, deed, rise, deed == Deed.Works && work >= 0 ? Now.Place[work] : null);
     }
 

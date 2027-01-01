@@ -19,8 +19,11 @@ public sealed class Soaring
 
     private readonly Wing[] _wings = new Wing[Snapshot.Capacity];
 
+    /// <summary>Gas or a hull as long as a ship carries it. A gunship may be as hard to shoot down, but it hangs under its rotor: what can set down on the ground is one.</summary>
+    private static bool Airship(UnitType type) => World.FallsHard(type) && type.Grounded < 0;
+
     /// <summary>How heavy it is for the eye: 0.35 for a drone, 1 for a fighter, up to 2.6 for an airship.</summary>
-    private static float HeavyOf(UnitType type) => World.FallsHard(type) ? Math.Clamp(UnitModels.LengthOf(type) / 8, 1.7f, 2.6f) : Math.Clamp(UnitModels.LengthOf(type) / 11, 0.35f, 1.6f);
+    private static float HeavyOf(UnitType type) => Airship(type) ? Math.Clamp(UnitModels.LengthOf(type) / 8, 1.7f, 2.6f) : Math.Clamp(UnitModels.LengthOf(type) / 11, 0.35f, 1.6f);
 
     /// <summary>How an aircraft leans now. Call it once for each in every picture.</summary>
     /// <param name="sits">How far it is down on its legs, from 0 to 1.</param>
@@ -39,7 +42,7 @@ public sealed class Soaring
         }
         Vector3 went = place - it.Place;
         float dt = delta, heavy = HeavyOf(type), rests = Mathf.SmoothStep(0.55f, 0.98f, sits);
-        bool jet = type.Jet, airship = World.FallsHard(type);
+        bool jet = type.Jet, airship = Airship(type);
         if (clock - it.Seen > Math.Max(0.3, delta * 2.5) || went.LengthSquared() > 400) it = new Wing { Heading = heading, Sits = sits };
         else if (dt > 0)
         {

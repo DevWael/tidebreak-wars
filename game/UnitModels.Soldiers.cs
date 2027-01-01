@@ -25,7 +25,7 @@ public partial class UnitModels
         public bool There;
         public float Row, Wet, Dirty, Slow; // Row: of the last picture. Wet and dirty from 0 to 1. Slow: how long he needs into what he does now, in s
         public Vector3 Was; // of who rides: where his place in the squad was
-        public float Steers, Tilts; // and how fast he turns, in radians in a second, and how far he lies in the curve
+        public float Steers, Tilts, Nods; // and how fast he turns, in radians in a second, how far he lies in the curve, and how far his nose is down. The last two in a leap too
         public float Tips; // how far he leans ahead (above 0) or back, because he starts, stops or climbs
         public byte Dirt;
         public bool Gets; // he knows how to get up again
@@ -202,8 +202,9 @@ public partial class UnitModels
             Man shown = Posed(unit, n, all, man);
             float twist = TwistOf(shown, unit, aim, moves);
             var body = new Basis(Vector3.Up, shown.Faces);
-            if (model.Rides) body *= new Basis(Vector3.Back, -man.Tilts) * new Basis(Vector3.Right, man.Tips);
-            else body *= Leans(ref man, unit, n, model, went, ground, at);
+            if (model.Rides) body *= new Basis(Vector3.Back, -man.Tilts) * new Basis(Vector3.Right, man.Nods);
+            else if (deed == Deed.Flies || man.Nods != 0) body *= Leaps(ref man, n, deed == Deed.Flies ? rise : null);
+            else if (Tips(ref man, went, ground, at) is var tips && tips != 0) body *= new Basis(Vector3.Right, tips);
             var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), Poses.Count == 0 ? man.Row : RowOf(shown, all), shown.Before, 4 * (n % 4 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(shown.Changed, 0.995f));
             Put(m, new Transform3D(body * Build(man, unit, n, model.Scale, model.Rides), at), colour, custom);
         }
