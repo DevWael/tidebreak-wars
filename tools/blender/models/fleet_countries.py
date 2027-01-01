@@ -1178,6 +1178,18 @@ def lenj():
     return m
 
 
+def side_lamp(m, x, y, z, paint, radius=0.075):
+    """A lamp of a small boat: a round glass in a socket, with a cage of four thin bars and a cap. y: where it stands."""
+    with m.only(0, 2):
+        m.lathe([x, y, z], [(radius * 1.25, 0), (radius * 1.25, radius * 0.7), (radius, radius * 0.9)], "gun", 8)
+        m.lathe([x, y + radius * 0.8, z], [(radius * 0.92, 0), (radius, radius * 0.8), (radius * 0.80, radius * 1.7), (radius * 0.2, radius * 2.1)], paint, 8, cap=paint)
+    with m.only(0, 1):
+        for t in np.arange(4) * TURN / 4 + 0.4:
+            way = V(np.cos(t), 0, np.sin(t))
+            m.hose([V(x, y + radius * 0.6, z) + way * radius * 1.22, V(x, y + radius * 2.0, z) + way * radius * 1.22, V(x, y + radius * 3.0, z) + way * radius * 0.3], radius * 0.13, "gun", 3)
+        m.lathe([x, y + radius * 2.85, z], [(radius * 0.45, 0), (radius * 0.40, radius * 0.22)], "gun", 6, cap="gun")
+
+
 def lenj_boat():
     """One of her boats, a little larger than those that hang on her."""
     m = ship(512, 308)
@@ -1221,8 +1233,7 @@ def lenj_boat():
         m.box([0, 0.86, -0.12], [0.30, 0.30, 0.10], "gun", bottom=True, bevel=0.015)
     m.way, m.at = np.eye(3), np.zeros(3)
     with m.only(0, 2):
-        for x, paint in ((0.62, "portlamp"), (-0.62, "starlamp")):
-            m.box([x, 1.98, -0.35], [0.16, 0.14, 0.22], paint, bottom=True)
+        for x, paint in ((0.62, "portlamp"), (-0.62, "starlamp")): side_lamp(m, x, 1.86, -0.35, paint)
         for _ in m.both("jetglow"):
             m.disc([0.38, 1.62, -2.6], [0, 0, -1], 0.10, "jetglow", 8)
     with m.only(0, 1):
