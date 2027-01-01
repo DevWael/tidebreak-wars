@@ -115,7 +115,7 @@ Every unit and building you can buy, with its numbers. Where a unit has two weap
 | **[Moray](Moray)** | [NATO](NATO) | 1,600 | 23 s | 1,400 | 8.4 m/s | 95 m | 66 m |
 | **[Splinter](Splinter)** | [Soviet Union](Soviet-Union) | 480 | 10 s | 460 | 13 m/s | 95 m | 74 m |
 | **[Bristler](Bristler)** | [Soviet Union](Soviet-Union) | 1,200 | 17 s | 1,300 | 8 m/s | 115 m | 95 m |
-| **[Groundswell](Groundswell)** | [Soviet Union](Soviet-Union) | 2,400 | 32 s | 3,300 | 5.2 m/s | 90 m | 28 to 110 m |
+| **[Groundswell](Groundswell)** | [Soviet Union](Soviet-Union) | 3,000 | 32 s | 3,300 | 5.2 m/s | 90 m | 28 to 110 m |
 | **[Coxswain](Coxswain)** | [NATO](NATO) | 500 | 9 s | 560 | 13 m/s | 100 m | 50 m / 54 m |
 | **[Dovecote](Dovecote)** | [NATO](NATO) | 2,400 | 27 s | 1,700 | 6.4 m/s | 115 m | 18 to 130 m |
 | **[Beeline](Beeline)** | [United States](United-States) | 3,000 | 25 s | 1,900 | 7.4 m/s | 110 m | 124 m |
