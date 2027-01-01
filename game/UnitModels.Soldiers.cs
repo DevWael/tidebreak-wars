@@ -207,7 +207,7 @@ public partial class UnitModels
             if (model.Rides) body *= new Basis(Vector3.Back, -_lean[unit]);
             else if (near && Tips(ref man, went, ground, at) is var tips && tips != Vector2.Zero) body *= new Basis(Vector3.Right, new Vector3(tips.X, 1, tips.Y), Vector3.Back); // his soles stay flat on the ground
             var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), Poses.Count == 0 ? man.Row : RowOf(shown, all), shown.Before, 4 * (n % 4 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(shown.Changed, 0.995f));
-            if (sign > 0.01f) Mark(m, sign, at, shown.Faces, colour, Own(unit, n, 3), man.Does is "lie" or "fire_lie");
+            if (sign > 0.01f) Mark(m, sign, at, shown.Faces, colour, Own(unit, n, 3), HeadOf(man.Does));
             Put(m, new Transform3D(body * Build(man, unit, n, model.Scale, model.Rides), at), colour, custom);
         }
     }

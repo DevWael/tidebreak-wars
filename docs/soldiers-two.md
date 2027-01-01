@@ -8,9 +8,9 @@ Jobs 1 and 2 of [the second inspection](long-run/second.md). Everything here is 
 
 | When | What one sees | Where |
 | --- | --- | --- |
-| The first 0.55 s | He throws himself ahead, bent low, with long pushes of the back leg (`off`) | `sets_off` in `tools/soldiers/moves.py` |
+| The first 0.55 to 0.85 s | He throws himself ahead, with long pushes of the back leg (`off`) | `sets_off` in `tools/soldiers/moves.py` |
 | On the way | The more he carries, the deeper he bends and sinks with each step (`load` of each style, 0 to 1). Arms, tubes, shields and packs swing, and packs come down a little after him | `goes`, `bounces` |
-| In a turn | He leans into it, by up to 22 degrees, and his outer boot throws up dust | `Tips` in `game/UnitModels.Strides.cs` |
+| In a turn | He leans into it, by up to 24 degrees with his legs and less above the belt, and his outer boot throws up dust | `Tips` in `game/UnitModels.Strides.cs` |
 | The last 0.95 s | One heel digs in, he sits back against his weight, what he carries pulls him over, and the other foot comes up (`halt`) | `halts`, `Halts` |
 
 - **The lean is a spring,** so it goes too far and comes back. He is drawn slanted and not turned, so his soles stay flat on the ground.
@@ -32,15 +32,37 @@ One broad sign for each kind, flat above him or as light on the ground (`game/ab
 
 | Who | What |
 | --- | --- |
-| Illusionist | Three lights of a stage wander over the ground: blue, pink, yellow |
-| Hacker | A green beam looks around on the ground |
-| Codebreaker | Yellow waves run out over the ground |
+| Illusionist | Three beams of a stage wander over the ground around him: blue, pink, yellow |
 | Mesmer | A red and white spiral that turns, with a rim of his side |
 | Falconer | A falcon with the wing tips of her side circles over her |
-| Longshot | A cloak of leaves with a round mark of his side |
+| Longshot | A cloak of leaves with a broad band of his side |
 | Summit Guard | A long roll of his side across the pack |
 | Blade Dancer | A cape of his side that is spread behind him |
 | Conscripts | A star on a round helmet |
 | Fledgling | Wings of gold |
 | Grenadiers | No new sign: their red rockets are drawn twice as large from there |
+| Hacker, Codebreaker | No new sign: a judge preferred the Hacker without his green beam on the ground, and saw nothing gained by the waves around the Codebreaker. Both went out again. They keep the dish and the loop that grow from afar |
+
+![From 205 m, true to size and five times larger: before on the left, now on the right](long-run/soldiers-two-above.jpg)
+
+## What the judges said
+
+Two judges who knew nothing of the game or of each other. Each got 28 sheets, old and new mixed by chance, without a word which was which: twelve kinds on grass and two on sand. Then 25 pairs from 205 m.
+
+| | First judge, before | first version | Second judge, before | repaired version |
+| --- | --- | --- | --- | --- |
+| Starts | 4.1 | 6.4 | 3.5 | **6.6** |
+| Turns | 4.3 | 6.0 | 3.9 | **6.2** |
+| Stops | 3.9 | 6.4 | 3.3 | **7.0** |
+| World | 4.1 | 6.4 | 4.1 | **6.2** |
+| From above, eleven to fourteen kinds | 4.6 | 5.7 | 4.8 | **5.6** |
+
+- **The goal of 7 is reached for stops only.** The gain is 2.1 to 3.7 for each question of movement, and no kind got a lower mark than before. The goal is also missed from above.
+- **On sand** it is best: starts 8, world 8.
+- **From above** the second judge preferred the new picture in 15 of 25 pairs, the old one in 2, and saw no difference in 8. Of those, three kinds have no sign of their own and had not changed.
+- **Still weak in their eyes:** the Shield Bearer (the shield hides the man), two men of a squad who stand behind each other in the picture, a turn that is milder than start and stop, prints too faint on dark ground, the lights of the Illusionist ("cheap"), the Fledgling (4 and 6).
+
+**After the second judge, seen by no judge:** the waves of the Codebreaker are gone; the star of a Conscript comes down with him when he sits or kneels (it floated above one who sat); the lean at the start is a little less steep; prints are darker.
+
+![Before and now: Grenadiers, Shield Bearer, Understudy](long-run/soldiers-two-heavy.jpg)
 

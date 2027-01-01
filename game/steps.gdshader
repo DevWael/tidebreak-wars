@@ -24,5 +24,5 @@ void fragment() {
 	float left = (1.0 - life.x * life.x) * life.y * smoothstep(0.16, 0.30, life.x * life_s); // it is there when the boot has left it
 	// It darkens what lies there, so it is right in the sun, in the shade and at night. Snow turns blue in it.
 	float white = smoothstep(0.45, 0.75, dot(COLOR.rgb, vec3(0.3, 0.6, 0.1)));
-	ALBEDO = mix(vec3(1.0), mix(vec3(0.30, 0.28, 0.27), vec3(0.34, 0.46, 0.70), white), inside_ * left) * (1.0 - 0.28 * inside_ * smoothstep(0.05, -0.55, p.x) * left) * (1.0 + 0.80 * rim * (1.0 - inside_) * left);
+	ALBEDO = mix(vec3(1.0), mix(vec3(0.24, 0.22, 0.21), vec3(0.34, 0.46, 0.70), white), inside_ * left) * (1.0 - 0.28 * inside_ * smoothstep(0.05, -0.55, p.x) * left) * (1.0 + 0.80 * rim * (1.0 - inside_) * left);
 }

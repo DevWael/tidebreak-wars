@@ -36,7 +36,7 @@ public partial class UnitModels
         Vector2 wants = Vector2.Zero;
         if (man.Speed > 0.05f && man.Does != "halt" && (Gait(man.Does) || man.Does == "idle"))
         {
-            wants = new Vector2(Mathf.Clamp(man.Speed * man.Turns * 0.095f, -0.44f, 0.44f), Mathf.Clamp((man.Speed - went) / _delta * 0.11f, -0.32f, 0.42f));
+            wants = new Vector2(Mathf.Clamp(man.Speed * man.Turns * 0.095f, -0.44f, 0.44f), Mathf.Clamp((man.Speed - went) / _delta * 0.11f, -0.32f, 0.35f));
             if (man.Speed > 0.35f && ground != null) wants.Y += Mathf.Clamp((ground(at.X + 0.9f * Mathf.Sin(man.Faces), at.Z + 0.9f * Mathf.Cos(man.Faces)) - at.Y) * 0.32f, -0.07f, 0.17f);
         }
         for (float left = Math.Min(_delta, 0.1f); left > 0; left -= 0.02f)

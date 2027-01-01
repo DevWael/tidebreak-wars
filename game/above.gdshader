@@ -12,7 +12,7 @@ void vertex() {
 	told = INSTANCE_CUSTOM;
 	shade = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.5);
 	vec3 at = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	if (told.x < 3.5) at *= 1.0 - 1.1 / max(length(at), 1.0); // what lies on the ground is hidden by no bump of it
+	if (told.x < 1.5) at *= 1.0 - 1.1 / max(length(at), 1.0); // what lies on the ground is hidden by no bump of it
 	POSITION = PROJECTION_MATRIX * vec4(at, 1.0);
 }
 
@@ -24,7 +24,7 @@ void fragment() {
 	float r = length(p), a = atan(p.x, p.y), clock = told.z, soft = clamp(fwidth(p.x) * 0.8, 0.01, 0.2), covers = 0.0;
 	vec3 side = COLOR.rgb, colour = side;
 	const vec3 pale = vec3(0.86, 0.84, 0.78), dark = vec3(0.03, 0.03, 0.04);
-	bool light = told.x < 3.5;
+	bool light = told.x < 1.5;
 	if (told.x < 1.5) { // 1, the Illusionist: three beams of a stage wander around him over the ground
 		vec3 sum = vec3(0.0);
 		for (int n = 0; n < 3; n++) {
@@ -37,13 +37,6 @@ void fragment() {
 		}
 		colour = sum;
 		covers *= 0.62;
-	} else if (told.x < 3.5) { // 3, the Codebreaker: waves of a wireless run out
-		for (int n = 0; n < 2; n++) {
-			float runs = fract(clock * 0.45 + float(n) * 0.5 + told.w);
-			covers = max(covers, inside(abs(r - runs * 0.90) - 0.02, 0.10) * (1.0 - runs * runs));
-		}
-		covers *= 0.75;
-		colour = vec3(1.0, 0.62, 0.10);
 	} else if (told.x < 4.5) { // 4, the Mesmer: a spiral
 		covers = inside(r - 0.97, soft);
 		colour = mix(vec3(0.62, 0.02, 0.05), pale, smoothstep(0.42, 0.58, abs(fract(a / 6.2832 + r * 1.5 - clock * 0.35) * 2.0 - 1.0)));
