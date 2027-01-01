@@ -44,6 +44,23 @@ Soldiers are 0.4 and everything else less. Nothing of this was touched.
 
 Two runs of the same program differ by up to 15 percent when they run one after the other in the cloud, because the machine has neighbours. So old and new always run **side by side**, started in the same moment, in the same order of scenes.
 
+## What came of it
+
+Six rounds, 0.33 and 0.34 side by side, `--weigh=... --headless --fixed-fps 60 --many=1200 --parts`, 20 seconds of each battle from its first second. Each is the middle of the six runs, in brackets the lowest and the highest.
+
+| Work of the processor for one picture, ms | Middle, 0.33 | Middle, now | Average | The longest 1 of 100 | The longest of all | Warm, seconds 10 to 20 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Battle of 300 | 2.76 (2.59 to 3.91) | 1.88 (1.76 to 1.93) | 3.62 → 2.00 | 13.1 → 4.8 | 18.9 → 11.2 | 2.08 → 1.70 |
+| Storm at night | 3.07 (2.98 to 3.53) | 2.16 (1.97 to 2.22) | 4.04 → 2.24 | 14.6 → 5.1 | 22.9 → 10.9 | 2.42 → 1.96 |
+| Storm at night, after another battle | 2.47 (2.24 to 2.67) | 2.12 (2.04 to 2.37) | 2.71 → 2.21 | 7.5 → 5.0 | 13.8 → 10.1 | 2.30 → 1.98 |
+| Battle of 800 | 4.50 (4.19 to 4.67) | 3.81 (3.46 to 3.98) | 5.87 → 3.92 | 22.4 → 6.8 | 35.0 → 10.2 | 3.73 → 3.63 |
+| Late game of eight, Great Delta | 4.49 (3.92 to 5.44) | 2.87 (2.57 to 3.39) | 4.62 → 2.93 | 9.6 → 5.2 | 13.6 → 9.2 | 3.87 → 2.79 |
+| Town of 40 buildings | 0.98 (0.97 to 1.01) | 0.82 (0.80 to 0.88) | 1.08 → 0.91 | 5.0 → 1.6 | 9.9 → 6.8 | 0.97 → 0.81 |
+
+- **In the battle of 800 only the beginning got better.** Once everything is translated, the 3 percent are no more than chance. Its work is many small things of 1 to 2 percent each, most of them soldiers.
+- **A tick of the rules** takes what it took: 1.35 and 1.33 ms in the late game with eight computers, 4.00 and 3.79 ms in the battle of 800.
+- **The graphics card** is asked for the same in the battle of 300, counted: 32 looks for each point, drawn 3.24 times, 848,000 triangles, 325 drawings, 729 MB.
+
 ## What was done
 
 Each line does the same as before, and only the way there is shorter.
