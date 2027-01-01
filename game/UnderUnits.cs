@@ -31,10 +31,10 @@ public sealed partial class UnderUnits : Node3D
     /// <param name="wide">Half the width of the body, in m.</param>
     /// <param name="half">Half its length.</param>
     /// <param name="reach">How far it goes beyond the body.</param>
-    public void Put(bool sea, Vector3 place, in Basis turn, float wide, float half, float reach, float strong, Color side = default) =>
-        _all.Add(new Piece(sea, place, turn * Basis.FromScale(new Vector3(2 * (wide + reach), 1, 2 * (half + reach))), new Color(wide, half, reach, strong), side, (wide + half) / 2 + reach));
+    public void Put(bool sea, Vector3 place, in Basis turn, float wide, float half, float reach, float strong) =>
+        _all.Add(new Piece(sea, place, turn * Basis.FromScale(new Vector3(2 * (wide + reach), 1, 2 * (half + reach))), new Color(wide, half, reach, strong), (wide + half) / 2 + reach));
 
-    private readonly record struct Piece(bool Sea, Vector3 Place, Basis Turn, Color Body, Color Side, float Round);
+    private readonly record struct Piece(bool Sea, Vector3 Place, Basis Turn, Color Body, float Round);
     private readonly List<Piece> _all = [];
     private const float Square = 12;     // m
     private const int Squares = 1024;    // places for squares of the ground. Two far from each other may share one
@@ -66,7 +66,7 @@ public sealed partial class UnderUnits : Node3D
                     float off = one.Place.X - all[m].Place.X, down = one.Place.Z - all[m].Place.Z, both = Math.Min(one.Round + all[m].Round, Square), far = off * off + down * down;
                     if (far < both * both) over += (1 - MathF.Sqrt(far) / both) * all[m].Body.A;
                 }
-            (one.Sea ? _sea : _land).Put(new Transform3D(one.Turn, one.Place), one.Side, one.Body with { A = one.Body.A / (1 + 1.3f * over) });
+            (one.Sea ? _sea : _land).Put(new Transform3D(one.Turn, one.Place), default, one.Body with { A = one.Body.A / (1 + 1.3f * over) });
         }
         _all.Clear();
         _land.End();
@@ -87,8 +87,10 @@ public partial class Battle
         {
             if (place.Y > level + 1.5f || Now.Depths[i] == Depth.Under || type.IsSnare || Now.OnIce[i]) return;
             (float wide, float along) = foot ? (half * 0.3f, half * 0.3f) : Now.Kind[i] == Mover.Ship ? (_sailing.HullOf(type).Wide * 0.7f, half * 0.75f) : (half * 0.42f, half * 0.8f);
-            _under.Put(true, new Vector3(place.X, level + 0.06f, place.Z), new Basis(Vector3.Up, heading), wide, along, foot ? 2.2f : 1.8f + half * 0.35f, foot ? 0.5f : 0.75f,
-                foot || Now.Kind[i] == Mover.Ship ? default : Paint.Of(Now.Team[i], Now.Player[i]) with { A = Mathf.SmoothStep(0.25f, 0.7f, (level - place.Y) / UnitModels.HeightOf(type)) });
+            // Of a machine that is under, one sees the hull through the water, as that of a submarine, and little foam lies over it.
+            bool under = !foot && Now.Kind[i] != Mover.Ship && type.Figures <= 1 && level - place.Y > UnitModels.HeightOf(type) * 0.35f && UnitModels.Has(type.Model);
+            if (under) _sailing.Below(i, type, _units.PoseOf(i), level, Paint.Of(Now.Team[i], Now.Player[i]) with { A = 1 });
+            _under.Put(true, new Vector3(place.X, level + 0.06f, place.Z), new Basis(Vector3.Up, heading), wide, along, foot ? 2.2f : 1.8f + half * 0.35f, foot ? 0.5f : under ? 0.30f : 0.75f);
         }
         else if (place.Y > ground + 2.5f) return;
         else if (foot) _under.Put(false, place, turn, half * 0.3f, half * 0.3f, 2.3f, 0.44f);

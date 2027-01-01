@@ -245,7 +245,7 @@ public sealed partial class Breakage : Node3D
         	if (broken_whole < 0.0) {
         		// The fire is out: what is left is pale and dull like the dust that settles on it, and no longer the darkest thing on the field.
         		vec3 broken_dust = vec3(0.175, 0.165, 0.150) * (0.55 + 0.75 * broken_grain) * mix(0.62, 1.0, smoothstep(0.0, 0.8, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
-        		ALBEDO = mix(ALBEDO, remembered(broken_dust, max(sight, 0.25)) * (1.0 - mist), -0.80 * broken_whole);
+        		ALBEDO = mix(ALBEDO, remembered(broken_dust, max(sight, 0.25)) * (1.0 - mist), -0.92 * broken_whole);
         		METALLIC *= 1.0 + broken_whole;
         		SPECULAR *= 1.0 + 0.8 * broken_whole;
         	}
