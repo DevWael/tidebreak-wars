@@ -100,10 +100,15 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		vec2 falls = -up.xz / up.y; // how the ground rises to the east and to the south
 		float east = smoothstep(0.30, 0.70, up.x * up.x / max(up.x * up.x + up.z * up.z, 0.0001)), step_ = max(0.10, 1.5 * size);
 		vec2 here = bank_at(spot, east, size);
-		vec2 rise = vec2(bank_at(spot + vec3(step_, falls.x * step_, 0.0), east, size).x, bank_at(spot + vec3(0.0, falls.y * step_, step_), east, size).x) - here.x;
+		// Each step goes as far along the bank as it would on level ground, or nearly upright rock would be all folds.
+		vec2 rise = vec2(bank_at(spot + normalize(vec3(1.0, falls.x, 0.0)) * step_, east, size).x, bank_at(spot + normalize(vec3(0.0, falls.y, 1.0)) * step_, east, size).x) - here.x;
 		float lump = side_at(spot, east, 7.0, size), crumb = side_at(spot + 7.0, east, 2.1, size), broad = paper_at(ground, 47.0, size);
 		// Often it lies in the shade, where only the blue of the sky gets: so its own colour is warm.
 		vec3 earth = mix(DEEP[coast], HIGH[coast], clamp(0.16 + 0.50 * here.y + 1.6 * (lump - 0.5) + 1.0 * (broad - 0.5), 0.0, 1.0)) * clamp(0.95 + 1.5 * (crumb - 0.5) + 1.1 * (lump - 0.5), 0.45, 1.4) * vec3(1.50, 1.24, 0.93);
+		// What is nearly upright is rock: grey, and on green coasts with moss on its ledges.
+		float rocky = smoothstep(0.66, 0.44, up.y), pale = dot(earth, vec3(0.30, 0.59, 0.11));
+		earth = mix(earth, pale * vec3(1.14, 1.05, 0.93), mix(0.30, 0.80, GREEN[coast]) * rocky);
+		earth = mix(earth, MEAN[coast] * (0.55 + 0.9 * crumb), 0.60 * GREEN[coast] * rocky * smoothstep(0.50, 0.60, 0.6 * lump + 0.4 * broad));
 		colour = mix(colour, mix(earth, dot(earth, vec3(0.30, 0.59, 0.11)) * vec3(1.16, 1.02, 0.80), 0.5 * washed), mix(0.94, 0.72, washed) * steep);
 		lean = mix(lean, vec2(-rise.x, rise.y) * 0.33 / step_, steep);
 		rough = mix(rough, 0.95, steep);
