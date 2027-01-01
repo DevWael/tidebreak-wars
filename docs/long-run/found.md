@@ -214,6 +214,8 @@ Written by `tools/inspect_marks.py` from what fresh judges said about the sheets
 
 ## What looks like a mistake
 
+Crossed out: repaired since then, as [crews.md](../crews.md) tells. What is not crossed out was not looked at again, or is still so.
+
 Said by judges who do not know the game, so some of it may be meant. What comes back in many pieces is put together in [inspection.md](inspection.md). A dead man who lies beside living ones, and aircraft that show their tail in the picture called front, come from the tool and not from the game.
 
 - **Halberd (NATO):** starts: a flame stands in the air behind the turret of a whole tank
@@ -331,15 +333,15 @@ Said by judges who do not know the game, so some of it may be meant. What comes 
 - **Wren (nobody):** shot, 0.05 s: white bars appear behind and below the plane, not at a weapon; half broken: wheels hang loose below
 - **Fledgling (nobody):** on snow: it flies through a tree; ~~half broken: a flame hangs free under the beak~~; shot, 0.13 s: the bolts come from below the tail
 - **Beeline (United States):** shot, 0.05 s to 0.5 s: the beam goes through the target and no hit is seen
-- **Ricochet (France):** all pictures: the sheet says france, but the boat flies the flag of the USA
-- **Seawall (Germany):** all pictures: the sheet says germany, but the ship flies the flag of the USA
+- **Ricochet (France):** ~~all pictures: the sheet says france, but the boat flies the flag of the USA~~ (only on the sheet: in a match it always belongs to its own country)
+- **Seawall (Germany):** ~~all pictures: the sheet says germany, but the ship flies the flag of the USA~~ (only on the sheet: in a match it always belongs to its own country)
 - **Saltkeep (Pakistan):** ~~front, 15 m: a sailor walks on top of the wall teeth, half in the stone~~
 - **Hearthlight (Ukraine):** ~~half broken: a row of flames hangs in the air beside the chimney~~
 - **Black Ice (Russia):** front, 15 m and at night: the ice cubes at the bow hang beside the hull; ~~half broken: flames hang in the air over the bridge~~
 - **Ninelink (China):** shot, 0.5 s: the second tower fires straight into the back of the head
 - **Link (China):** front and behind, 15 m: open white gaps in the hull at bow and stern corner
-- **Noonday (Egypt):** all pictures: the sheet says egypt, but the ship flies the Russian flag
-- **Night Net (North Korea):** all pictures: the sheet says north-korea, but the boat flies the Russian flag
+- **Noonday (Egypt):** ~~all pictures: the sheet says egypt, but the ship flies the Russian flag~~ (only on the sheet: in a match it always belongs to its own country)
+- **Night Net (North Korea):** ~~all pictures: the sheet says north-korea, but the boat flies the Russian flag~~ (only on the sheet: in a match it always belongs to its own country)
 - **Snare (North Korea):** front, does nothing, half broken and on snow: the whole net floats above the waves; half broken: a flame burns on the water below it; shot: a great blue submarine stands almost on it
 - **Lenj boat (Iran):** front and behind, 15 m: heads are cut off; shot, 0.27 s: the fired rocket is still there
 - **Drawbridge (NATO):** falls, 0.9 s and 1.8 s: the yellow windows of the tower hang in the air without the wall

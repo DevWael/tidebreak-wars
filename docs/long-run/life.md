@@ -214,6 +214,8 @@ Written by `tools/inspect_marks.py`. A judge saw six pictures in four seconds wh
 
 ## What looks like a mistake in the rows
 
+Crossed out: repaired since then, as [crews.md](../crews.md) tells. What is not crossed out was not looked at again, or is still so.
+
 - **Skiff Lancer (NATO):** ~~starts 4 to 6, turns 1 to 5: the dirt thrown up is hard dark squares~~
 - **Harbour Command (NATO):** is put up 5: a loose piece with a round hole stands on top of the dome
 - **Fusion Plant (NATO):** up 2 to 5: parts come by themselves, no builder is seen
