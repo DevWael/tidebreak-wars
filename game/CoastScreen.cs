@@ -263,7 +263,7 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
             Vector3 place = view.PlaceOf(n) + Above;
             if (view.Camera.IsPositionBehind(place)) continue;
             Vector2 at = _at[n] = view.Camera.UnprojectPosition(place);
-            if (screen.Covers(new Rect2(at - new Vector2(70, 34), 140, 110))) continue; // nothing looks out from behind a panel
+            if (at.Y + 24 < Menu.HeadHigh || screen.Covers(new Rect2(at - new Vector2(70, 34), 140, 110))) continue; // nothing looks out from behind a panel or through the line at the top
             (bool open, bool threatened, bool chosen) = State(n);
             Color colour = Sides.Colour(owner), ring = threatened ? Look.Danger : open || chosen ? Menu.Gold : new Color("0a141b");
             float beat = 0.5f + 0.5f * Mathf.Sin((float)_clock * 4), size = chosen ? 34 : open || threatened ? 31 + 2 * beat : 16, strong = _loud < 0 || _loud == n ? 1 : 0.55f;
