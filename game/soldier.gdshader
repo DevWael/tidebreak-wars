@@ -124,6 +124,8 @@ void vertex() {
 	}
 	// He is drawn leaning when he starts, stops and turns (UnitModels.Strides.cs). Cloth stays behind: it flies out to the other side.
 	vec2 tilt = vec2(dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[0].xyz), dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[2].xyz)) / dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz);
+	// His legs lean most. Above the belt he bends back to where he looks, or he would tip over like a board.
+	at.xz -= tilt * vec2(0.80, 0.30) * max(at.y - 0.90, 0.0);
 	if (first > 22.5 && first < 23.5) at.xz -= tilt * 1.2 * max(1.40 - body.y, 0.0);
 	if (hem > 0.0) {
 		// The edge swings a little, each man in his own time.

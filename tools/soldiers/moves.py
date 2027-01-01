@@ -270,12 +270,12 @@ def sets_off(s, u, t):
     """The first steps: he throws himself ahead, his back foot pushes, and what he carries stays behind a little."""
     p, m = gait(s, u, "run", STRIDES["off"] * s.pace)
     twist, beat = m["step"], m["beat"]
-    p.body([m["sway"] * 1.6, m["bob"] - 0.060 - 0.030 * s.load, 0.060], m["hips"] @ pitch(0.16), yaw(0.34 * twist) @ pitch(0.66 + 0.10 * s.load + 0.05 * beat) @ roll(-0.06 * twist), yaw(0.05 * twist) @ pitch(0.16), (0.02, 0.02))
+    p.body([m["sway"] * 1.6, m["bob"] + 0.035, 0.090], m["hips"] @ pitch(0.10), yaw(0.36 * twist) @ pitch(0.52 + 0.10 * s.load + 0.05 * beat) @ roll(-0.06 * twist), yaw(0.05 * twist) @ pitch(0.16), (0.02, 0.02))
     for side, foot, tilt in m["feet"]:
-        p.leg(side, np.array(foot) + [side * 0.02, 0, -0.09], tilt, out=0.14)
+        p.leg(side, np.array(foot) * [1, 1.15, 1] + [side * 0.02, 0, -0.16], tilt, out=0.14)
     s.port(p, 1.25 * twist, beat)
     bounces(p, s, u)
-    tails(p, 0.50 + 0.12 * np.cos(2 * TAU * (u + 0.13)), 0.12 * np.sin(TAU * (u + 0.1)))
+    tails(p, 0.36 + 0.12 * np.cos(2 * TAU * (u + 0.13)), 0.12 * np.sin(TAU * (u + 0.1)))
     s.extra(p, u, t)
     return p
 
@@ -606,7 +606,7 @@ class Launcher(Style):
     def carry(self, p, tilt, sway=0.0, swing_=0.0):
         """The long tube nods after each step and swings a little to both sides."""
         c = p.r[CHEST]
-        r = c @ pitch(-tilt + 0.050 * sway) @ yaw(-0.10 + 0.090 * swing_)
+        r = steady(c) @ pitch(-tilt + 0.022 * sway) @ yaw(-0.10 + 0.045 * swing_)
         spot = self.place(p, [-0.222, 1.640 + 0.006 * sway, 0.10])
         p.hold(WEAPON, spot - r @ np.array([0, self.tube, 0]), r)
         self.right(p, (-0.80, -0.75, 0.15))
@@ -617,11 +617,11 @@ class Launcher(Style):
         p.arm(1, self.place(p, [0.275, 0.985, 0.10]), c @ [0.05, -1, 0.15], c @ [-0.2, 0, 1], (0.65, -0.1, -0.7))
 
     def stroll(self, p, twist, beat, u):
-        self.carry(p, 0.42, beat, twist)
+        self.carry(p, 0.30, beat, twist)
         swing(self, p, 1, -twist, 0.48)
 
     def port(self, p, sway=0.0, bob=0.0):
-        self.carry(p, 0.44, bob, sway)
+        self.carry(p, 0.26, bob, sway)
         swing(self, p, 1, -sway, 0.80, bent=True)
 
     def aim_body(self, p):
@@ -707,6 +707,11 @@ class Tool(Style):
         super().slung(p)
         c = p.r[CHEST]
         p.hold(ITEM, self.place(p, [0.0, 1.42, -0.36]), c @ pitch(-1.3))
+
+
+def steady(c):
+    """What is heavy does not nod as far as the chest that carries it: half of it."""
+    return c @ pitch(-0.5 * np.arcsin(np.clip(-c[1, 2], -1, 1)))
 
 
 def between_level(r, a):
@@ -1032,7 +1037,7 @@ class Lance(Style):
         p.arm(1, p.on(WEAPON, self.grip2), w @ [-0.30, 0.05, 1.0], w @ [0, 1, 0.1], pole)
 
     def held(self, p, down, across, bob=0.0):
-        c = p.r[CHEST]
+        c = steady(p.r[CHEST])
         p.hold(WEAPON, self.place(p, np.asarray(self.hip) + [0, 0.022 * bob, 0]), facing(c @ unit([across, -down - 0.05 * bob, 1.0]), c @ UP))
         self.both(p, (-0.75, -0.2, -0.75), (0.8, -0.65, 0.1))
 
@@ -1180,7 +1185,8 @@ class Shield(Style):
     def stroll(self, p, twist, beat, u):
         c = p.r[CHEST]
         # He leans against it, and it swings with each step.
-        self.guard(p, self.place(p, [0.10 + 0.02 * twist, 1.01 + 0.030 * beat, 0.40]), between_level(c, 0.10 + 0.05 * beat) @ yaw(0.10 * twist) @ roll(0.07 * twist))
+        spot = self.place(p, [0.10 + 0.02 * twist, 1.01, 0.40])
+        self.guard(p, [spot[0], 0.985 + 0.030 * beat, spot[2]], between_level(c, 0.10 + 0.05 * beat) @ yaw(0.10 * twist) @ roll(0.07 * twist))
         self.gun(p, self.place(p, [-0.285, 1.06, 0.14 + 0.03 * twist]), c @ facing([0.05, -0.40, 0.9]))
 
     def port(self, p, sway=0.0, bob=0.0):

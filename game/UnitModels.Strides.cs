@@ -25,7 +25,8 @@ public partial class UnitModels
         return true;
     }
 
-    private bool SetsOff(in Man man, SoldierMoves all) => _clock - man.SetOff < FirstSteps && all.Knows("off");
+    /// <summary>Some need a little longer than others, so that no squad rises in one moment.</summary>
+    private bool SetsOff(in Man man, SoldierMoves all) => _clock - man.SetOff < FirstSteps + 0.3f * Mathf.PosMod((float)man.SetOff * 7.3f + man.At.X, 1) && all.Knows("off");
 
     /// <summary>How far he leans, to his left and ahead: into the start, against the stop, into the turn, and up a slope. Near the camera only.</summary>
     private Vector2 Tips(ref Man man, float went, Func<float, float, float>? ground, Vector3 at)
@@ -35,7 +36,7 @@ public partial class UnitModels
         Vector2 wants = Vector2.Zero;
         if (man.Speed > 0.05f && man.Does != "halt" && (Gait(man.Does) || man.Does == "idle"))
         {
-            wants = new Vector2(Mathf.Clamp(man.Speed * man.Turns * 0.085f, -0.40f, 0.40f), Mathf.Clamp((man.Speed - went) / _delta * 0.095f, -0.32f, 0.34f));
+            wants = new Vector2(Mathf.Clamp(man.Speed * man.Turns * 0.095f, -0.44f, 0.44f), Mathf.Clamp((man.Speed - went) / _delta * 0.11f, -0.32f, 0.42f));
             if (man.Speed > 0.35f && ground != null) wants.Y += Mathf.Clamp((ground(at.X + 0.9f * Mathf.Sin(man.Faces), at.Z + 0.9f * Mathf.Cos(man.Faces)) - at.Y) * 0.32f, -0.07f, 0.17f);
         }
         for (float left = Math.Min(_delta, 0.1f); left > 0; left -= 0.02f)

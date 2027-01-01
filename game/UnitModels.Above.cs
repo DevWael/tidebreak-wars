@@ -9,15 +9,15 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class UnitModels
 {
-    /// <param name="Kind">Its number in above.gdshader: 1 to 3 are light on the ground.</param>
+    /// <param name="Kind">Its number in above.gdshader: 1 and 3 are light on the ground.</param>
     /// <param name="Wide">From its middle to its edge, in m.</param>
     /// <param name="High">Over the ground, and how far ahead of him, in m.</param>
     /// <param name="Tilts">How far it turns up towards who looks from the south, in radians.</param>
     private readonly record struct Sign(int Kind, float Wide, float High = 0, float Ahead = 0, float Tilts = 0);
     private static readonly Dictionary<string, Sign> Known = new()
     {
-        ["illusionist"] = new(1, 4.2f), ["hacker"] = new(2, 3.2f), ["cracker"] = new(3, 3.3f), ["mesmer"] = new(4, 1.3f, 4.5f, 1.3f, 0.3f), ["falconer"] = new(5, 3.1f, 7), ["longshot"] = new(6, 1.75f, 3.2f),
-        ["summit-guard"] = new(7, 1.5f, 3.3f, -0.5f), ["blade-dancer"] = new(8, 1.9f, 2.9f, -0.3f), ["conscripts"] = new(9, 0.62f, 3.75f), ["fledgling"] = new(10, 2.6f, 0.6f),
+        ["illusionist"] = new(1, 4.2f), ["cracker"] = new(3, 3.3f), ["mesmer"] = new(4, 1.15f, 4.4f, 1.6f, -0.1f), ["falconer"] = new(5, 2.4f, 6.5f), ["longshot"] = new(6, 1.6f, 2.7f),
+        ["summit-guard"] = new(7, 1.2f, 2.9f, -0.65f), ["blade-dancer"] = new(8, 1.6f, 2.7f, -0.5f), ["conscripts"] = new(9, 0.54f, 3.75f), ["fledgling"] = new(10, 2.15f, 0.5f),
     };
     private Throng? _above;
     // Made when it is asked for: the list of models stands in another file, and which of the two comes first is not said.
