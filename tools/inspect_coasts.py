@@ -6,7 +6,7 @@ COAST is the name of a file in data/maps. Without a name: all that can be played
 The places come from the map: the first home and its harbour, the great place in the middle, a shore from near, and the coast from high up;
 the shore and the harbour once more at Flood. It needs the same as tools/look.sh, and Pillow.
 The questions for the judges are in docs/long-run/judge-coasts.md."""
-import concurrent.futures, csv, json, os, pathlib, re, signal, subprocess, sys, tempfile, time
+import concurrent.futures, csv, json, os, pathlib, queue, re, signal, subprocess, sys, time
 from PIL import Image, ImageDraw, ImageFont
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -41,29 +41,46 @@ def hours(name):
     return {h: every[h] for h in ONLY} if ONLY else every
 
 
+# Each program that runs side by side keeps a home of its own, with the shaders that it has made: the next one begins sooner.
+homes = queue.SimpleQueue()
+for n in range(jobs):
+    homes.put(folder / f'home-{n}')
+
+
+DARK = {'noon': 0, 'evening': 0.5, 'night': 1}
+
+
 def take(job):
-    name, hour = job
-    out = folder / name / hour
-    out.mkdir(parents=True, exist_ok=True)
-    views = ';'.join(f"{tick},{at},{place.replace(' ', '-')},{turn}" for tick, at, turn, place in places(coasts[name]) if (not NAMED or (name, place, hour) in NAMED) and ('--lacking' not in sys.argv or not (out / f"{place.replace(' ', '-')}.png").exists()))
-    if not views:
+    """Noon, evening and night of a coast in one program, because its start takes longer than the pictures; the storm in another."""
+    name, some = job
+    wanted = [(tick, at, turn, hour, place.replace(' ', '-')) for tick, at, turn, place in places(coasts[name]) for hour in some if not NAMED or (name, place, hour) in NAMED]
+    wanted = [w for w in wanted if '--lacking' not in sys.argv or not (folder / name / w[3] / f'{w[4]}.png').exists()]
+    if not wanted:
         return
-    with tempfile.TemporaryDirectory() as home, open(out / 'log.txt', 'w') as told:
-        game = subprocess.Popen(['sh', str(root / 'tools/look.sh'), str(out), views, '1280x720', f"--map={coasts[name]['title']}", '--quality=High', *hours(name)[hour]], stdout=told, stderr=told, env={**os.environ, 'XDG_DATA_HOME': home, 'SMOOTH': '1', 'LIMIT': '1500'}, start_new_session=True)
-        wanted, late, began = [out / f"{v.split(',')[4]}.png" for v in views.split(';')], 0, time.time()
+    for hour in some:
+        (folder / name / hour).mkdir(parents=True, exist_ok=True)
+    files = [folder / name / w[3] / f'{w[4]}.png' for w in wanted]
+    views = ';'.join(f'{tick},{at},{hour}/{place},{turn}' + (f',{DARK[hour]}' if hour in DARK else '') for tick, at, turn, hour, place in wanted)
+    told = folder / name / f'log-{some[0]}.txt'
+    home = homes.get()
+    home.mkdir(exist_ok=True)
+    with open(told, 'w') as log:
+        game = subprocess.Popen(['sh', str(root / 'tools/look.sh'), str(folder / name), views, '1280x720', f"--map={coasts[name]['title']}", '--quality=High', *(hours(name)[some[0]] if some == ['storm'] else ['--day=Night'])], stdout=log, stderr=log, env={**os.environ, 'XDG_DATA_HOME': str(home), 'SMOOTH': '1', 'LIMIT': '2400'}, start_new_session=True)
+        late, began = 0, time.time()
         while game.poll() is None:
-            time.sleep(5)
-            late += 5 if all(f.exists() and f.stat().st_mtime > began for f in wanted) else 0
-            if late > 60: # a short run may wait for ever for its shaders at the end (see Beside.AwaitEngine), long after the last picture
+            time.sleep(2)
+            late += 2 if all(f.exists() and f.stat().st_mtime > began for f in files) else 0
+            if late > 6: # a short run may wait for ever for its shaders at the end (see Beside.AwaitEngine), long after the last picture
                 os.killpg(game.pid, signal.SIGTERM)
                 game.wait()
-    wrong = sorted({line.strip()[:160] for line in (out / 'log.txt').read_text(errors='replace').splitlines() if re.search(r'Exception|SCRIPT ERROR', line)})
-    print(name, hour, len(list(out.glob('*.png'))), 'pictures', *wrong, flush=True)
+    homes.put(home)
+    wrong = sorted({line.strip()[:160] for line in told.read_text(errors='replace').splitlines() if re.search(r'Exception|SCRIPT ERROR', line)})
+    print(name, *some, sum(f.exists() for f in files), 'of', len(files), 'pictures', *wrong, flush=True)
 
 
 if '--sheets' not in sys.argv:
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        list(pool.map(take, [(n, h) for n in coasts for h in hours(n)]))
+        list(pool.map(take, [(n, some) for n in coasts for some in ([h for h in hours(n) if h != 'storm'], [h for h in hours(n) if h == 'storm']) if some]))
 
 letters = ImageFont.load_default(20)
 if NAMED:
