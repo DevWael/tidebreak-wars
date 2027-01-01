@@ -392,6 +392,7 @@ public partial class Battle
             case EventKind.WentIn or EventKind.Stormed or EventKind.HouseBurns or EventKind.HouseFell: ReactToHouse(happened, place); break;
             case EventKind.SideOut: TellOut(happened.Unit); break;
             case EventKind.PlayerOut: TellOut(happened.Unit, happened.Other); break;
+            case EventKind.GaveUp: if (happened.Other == 1) TellGaveUp(happened.Unit); break;
             case EventKind.PlayerDown or EventKind.PlayerUp or EventKind.Gift: ReactToFriend(happened); break;
             case EventKind.VentTaken:
                 bool ours = happened.Other == Side;

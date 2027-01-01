@@ -185,6 +185,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=rising")) { await CheckRising(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=land")) { await CheckLand(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=lightfire")) { await CheckLightFire(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firepower")) { await CheckFirepower(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=story")) { await CheckStory(); CheckErrors(); return; }
@@ -259,6 +260,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=upgrades")) { await CheckUpgrades(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=flyers")) { await CheckFlyers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=companions")) { await CheckCompanies(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=alarms")) { await CheckAlarms(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=bane")) { await CheckBane(); CheckErrors(); return; }

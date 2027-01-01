@@ -11,10 +11,11 @@ public partial class Main
 {
     /// <summary>The match together that runs, or null.</summary>
     internal Session? Friends { get; private set; }
+    private bool _atResult;         // the result of the last match is on the screen, or a page that was opened from there
     private bool _staysTogether;    // the battle goes, but the others are still there
 
     /// <summary>The table is ready and everybody builds the world of the match.</summary>
-    private void RunTogether(Session session) { Friends = session; session.Breathe(); }
+    private void RunTogether(Session session) { (Friends, _atResult) = (session, false); session.Breathe(); }
 
     /// <summary>For pictures and tests: the way that START goes, without the table.</summary>
     internal void RunForPictures(Session session) => RunTogether(session);
@@ -25,7 +26,7 @@ public partial class Main
     private void LeaveTogether()
     {
         Friends?.Dispose();
-        Friends = null;
+        (Friends, _atResult) = (null, false);
     }
 
     private void LookTogether()
@@ -36,14 +37,14 @@ public partial class Main
         if (session.Stage == Now.Refused)
         {
             Refusal why = session.Refusal;
-            if (_loading) return; // when the world stands
+            if (_loading || _atResult) return; // when the world stands, or when he has seen enough
             ShowHome();
             ShowTogether(why);
             return;
         }
         if (_loading) return;
         if (session.TakeArrival() is { } arrival) { BuildTogether(session, arrival); return; }
-        if (session.Stage == Now.Table) { SitDownAgain(session); return; }
+        if (session.Stage == Now.Table) { if (!session.IsAway || !_atResult) SitDownAgain(session); return; } // somebody is at the table already. Who reads his result comes when he likes
         FollowWatching(session);
         while (session.NextNews() is { } news) if (_battle != null && Hud != null) Hud.Part<FriendsPanel>().Add(news);
     }
@@ -102,7 +103,8 @@ public partial class Main
         Replays.Keep(_battle);
         _staysTogether = true;
         EndBattle();
-        _staysTogether = false;
+        _staysTogether = _atResult = false;
+        session.SitsDown();
         Friends = null; // it belongs to the table again
         ShowTable(session);
     }
@@ -110,6 +112,7 @@ public partial class Main
     // It counts in no record and wins no medal: only the replay and the film stay.
     private void ShowResultTogether(Battle battle, string facts)
     {
+        _atResult = true;
         // Everybody counts the round for himself, before the host can go on.
         if (battle.Together!.FinishRound(battle.Match, battle.Now.Winner == battle.Side)) Wars.Keep(battle.Together.War!);
         battle.Together.IsOver();
@@ -123,12 +126,12 @@ public partial class Main
 
         void ShowIt()
         {
-            var result = new ResultScreen(battle, [], []) { Still = _still, Story = _story, Told = StoryTold, Saga = SagaNow };
+            var result = new ResultScreen(battle, [], []) { Still = _still, Story = _story, Told = StoryTold, Saga = SagaNow, Awaited = () => WhoWaits(Friends) };
             result.Replayed += moment => WatchMoment(moment, ShowIt);
             if (_matchFilm != null) result.Film += () => FilmMatch(ShowIt);
             if (_matchFilm != null) result.Opened += seconds => ShowStory(ShowIt, seconds);
-            result.Again += () => Friends?.Again();
-            result.Onward += () => Friends?.Again(); // back to the map of the war
+            result.Again += ToTheTable;
+            result.Onward += ToTheTable; // back to the map of the war
             result.Home += () => { Evening? evening = Friends?.Evening; if (evening is { IsEmpty: false }) ShowGoodbye(evening); else ShowHome(); };
             result.Notes += () =>
             {
@@ -139,6 +142,13 @@ public partial class Main
             Show(result);
         }
     }
+
+    // All others may have gone home while he read.
+    private void ToTheTable() { if (Friends is { Stage: Now.Refused }) _atResult = false; else Friends?.Again(); }
+
+    /// <summary>Who is at the table already while I am still at the result, or nothing.</summary>
+    private static string WhoWaits(Session? session) => session is { IsAway: true, Table: { } table } && table.Chairs.Where(c => c is { Kind: ChairKind.Person, Away: false }).Select(c => c.Name).ToArray() is { Length: > 0 } names
+        ? T($"Waiting: {Menu.Facts(names)}") : "";
 
     /// <summary>For us: what was not the same on two computers. No names and no addresses.</summary>
     private static void WriteReport(Session session, Arrival arrival, (int Tick, byte[] State)? own)

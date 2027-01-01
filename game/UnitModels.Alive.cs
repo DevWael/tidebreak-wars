@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>A part that moves by itself.</summary>
 /// <param name="Hinge">In m of the file, like Way, the line it turns around.</param>
 /// <param name="Far">How far it turns, in radians.</param>
-/// <param name="By">What moves it: 0 the hatch, 1 it turns round and round, 2 the tool.</param>
+/// <param name="By">What moves it: 0 the hatch, 1 it turns round and round, 2 the tool, 3 it is a head that looks around.</param>
 public readonly record struct Limb(Vector3 Hinge, Vector3 Way, float Far, int By);
 
 /// <param name="Looks">The rim of the hatch out of which somebody looks.</param>
@@ -53,6 +53,7 @@ public partial class UnitModels
     public static bool NeedsLid(UnitType type) => _limbs.GetValueOrDefault(type.Model) is { Looks: not null } limbs && limbs.Parts.All(l => l.By != 0);
     public static bool Turning(UnitType type) => _limbs.GetValueOrDefault(type.Model)?.Parts.Any(l => l.By == 1) ?? false;
     public static bool HasTool(UnitType type) => _limbs.GetValueOrDefault(type.Model)?.Parts.Any(l => l.By == 2) ?? false;
+    public static bool HasHead(UnitType type) => _limbs.GetValueOrDefault(type.Model)?.Parts.Any(l => l.By == 3) ?? false;
     /// <summary>Its tool is what it fires from: it rises when there is something to fire at.</summary>
     public static bool Raises(UnitType type) => type.Model == "thunderhead";
     public static bool TurnsItsGun(UnitType type) => _models.TryGetValue(type.Model, out int m) && Models[m] is { Turns: true, Lifts: 0, Style: "" };
@@ -74,6 +75,15 @@ public partial class UnitModels
         Vector3 rim = _limbs[type.Model].Looks!.Value;
         Basis turns = new(Vector3.Up, model.Turns ? _turret[unit] : 0);
         return _pose[unit] * new Transform3D(turns, (model.Ring + turns * (rim - model.Ring)) * model.Scale);
+    }
+
+    /// <summary>The end of an arm that is a tool and sits on what turns: how far it is down now, from 0 to 1.</summary>
+    public Vector3 TipDown(int unit, UnitType type, float down)
+    {
+        Model model = Models[_models[type.Model]];
+        Limb arm = _limbs[type.Model].Parts[0];
+        Vector3 tip = arm.Hinge + new Basis(arm.Way.Normalized(), arm.Far * down) * (model.Ring + model.Muzzle - arm.Hinge);
+        return _pose[unit] * ((model.Ring + new Basis(Vector3.Up, _turret[unit]) * (tip - model.Ring)) * model.Scale);
     }
 
     /// <summary>What it carries of the ground.</summary>

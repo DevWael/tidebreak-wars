@@ -390,7 +390,7 @@ public class TogetherTests
     }
 
     [Fact]
-    public void In_a_pause_nobody_waits_for_a_slow_computer()
+    public void In_a_pause_and_without_the_host_nobody_waits_for_a_slow_computer()
     {
         long now = 0;
         var village = new Village();
@@ -417,6 +417,12 @@ public class TogetherTests
         host.Session.SetPace(100, false);
         Lives(30, () => host.Session.Awaited.Any());
         Assert.NotEmpty(host.Session.Awaited);
+        // The program of the host dies: the slow one waits for him, and is not told that he himself is to blame.
+        Lives(30, () => IsSlow() && slow.Session.Waiting > 0);
+        for (long end = now + 4000; now < end; now += 5) slow.Look(now, 1 << 20);
+        Assert.Equal([0], slow.Session.Awaited.Select(p => p.Player));
+        Assert.Equal((0, Presence.Slow), (slow.Session.Waiting, slow.Session.PersonOf(1)!.Presence));
+        Assert.False(slow.Session.HoldsUp(slow.Session.PersonOf(1)!));
     }
 
     [Theory]
@@ -445,6 +451,41 @@ public class TogetherTests
         Lives(6000);
         Assert.InRange(host.Match.World.Tick - before, 108, 132); // 120 at normal speed
         Assert.DoesNotContain(host.Session.Persons, p => p.Presence == Presence.Slow);
+    }
+
+    [Theory]
+    [InlineData(70), InlineData(100), InlineData(200)]
+    public void A_computer_that_gets_quick_again_is_soon_at_full_speed_and_a_slow_one_does_not_swing(int takes)
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        using var host = new Participant("P0", Session.Host(house, Passport.New("P0"), Villages.Table(2, 0, Map.PracticeEight), clock: () => now), BotLevel.Hard);
+        using var guest = new Participant("P1", Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("P1"), clock: () => now), BotLevel.Hard);
+        int Lives(int length)
+        {
+            int before = host.Match?.World.Tick ?? 0;
+            for (long end = now + length; now < end; now += 5)
+            {
+                host.Look(now, 1 << 20);
+                guest.Look(now, 1 << 20);
+                if (guest.Session is { Stage: Stage.Table, Table: { } table } && !table.Chairs[guest.Session.Chair].Ready) guest.Session.Wish(table.Chairs[guest.Session.Chair] with { Ready = true });
+                if (host.Session.Stage == Stage.Table && host.Session.Table!.Chairs.All(c => c.Kind != ChairKind.Open)) host.Session.Start(5);
+            }
+            return (host.Match?.World.Tick ?? 0) - before;
+        }
+        Lives(5_000);
+        guest.TickTakes = takes;
+        Lives(20_000);
+        int[] every = [.. Enumerable.Range(0, 20).Select(_ => Lives(3000))]; // a minute, and 60 in each at normal speed
+        double can = 3000.0 / takes;
+        string told = $"{string.Join(" ", every)} of {can:F0}";
+        Assert.True(every.Average() > 0.85 * can, told);
+        Assert.True(every.Count(n => n < 0.6 * can || n > 1.3 * can) <= 3, told);
+        guest.TickTakes = 0;
+        Lives(5000);
+        int after = Lives(4000);
+        Assert.InRange(after, 74, 90); // 80 at normal speed
     }
 
     [Fact]

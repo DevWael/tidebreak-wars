@@ -51,8 +51,8 @@ Every unit and building you can buy, with its numbers. Where a unit has two weap
 | **[Bulwark](Bulwark)** | [Soviet Union](Soviet-Union) | 1,250 | 18 s | 1,850 | 5.6 m/s | 80 m | 52 m |
 | **[Thunderhead](Thunderhead)** | [Soviet Union](Soviet-Union) | 1,300 | 19 s | 700 | 7 m/s | 75 m | 38 to 115 m |
 | **[Static](Static)** | [Soviet Union](Soviet-Union) | 800 | 13 s | 520 | 8 m/s | 80 m | — |
-| **[Chameleon](Chameleon)** | [NATO](NATO) | 1,150 | 16 s | 1,000 | 6.6 m/s | 95 m | 56 m |
-| **[Refractor](Refractor)** | [NATO](NATO) | 1,300 | 18 s | 620 | 7 m/s | 90 m | 74 m |
+| **[Chameleon](Chameleon)** | [NATO](NATO) | 1,000 | 16 s | 1,000 | 6.6 m/s | 95 m | 56 m |
+| **[Refractor](Refractor)** | [NATO](NATO) | 1,100 | 18 s | 620 | 7 m/s | 90 m | 74 m |
 | **[Strider](Strider)** | [NATO](NATO) | 1,050 | 17 s | 900 | 7 m/s | 105 m | 50 m |
 | **[Coil Crawler](Coil-Crawler)** | [Soviet Union](Soviet-Union) | 1,250 | 18 s | 1,500 | 5.6 m/s | 75 m | 46 m |
 | **[Colossus](Colossus)** | [Soviet Union](Soviet-Union) | 5,600 | 50 s | 5,400 | 3.6 m/s | 100 m | 70 m / 70 m |
@@ -115,7 +115,7 @@ Every unit and building you can buy, with its numbers. Where a unit has two weap
 | **[Moray](Moray)** | [NATO](NATO) | 1,600 | 23 s | 1,400 | 8.4 m/s | 95 m | 66 m |
 | **[Splinter](Splinter)** | [Soviet Union](Soviet-Union) | 480 | 10 s | 460 | 13 m/s | 95 m | 74 m |
 | **[Bristler](Bristler)** | [Soviet Union](Soviet-Union) | 1,200 | 17 s | 1,300 | 8 m/s | 115 m | 95 m |
-| **[Groundswell](Groundswell)** | [Soviet Union](Soviet-Union) | 2,400 | 32 s | 3,300 | 5.2 m/s | 90 m | 28 to 110 m |
+| **[Groundswell](Groundswell)** | [Soviet Union](Soviet-Union) | 2,700 | 32 s | 3,300 | 5.2 m/s | 90 m | 28 to 110 m |
 | **[Coxswain](Coxswain)** | [NATO](NATO) | 500 | 9 s | 560 | 13 m/s | 100 m | 50 m / 54 m |
 | **[Dovecote](Dovecote)** | [NATO](NATO) | 2,400 | 27 s | 1,700 | 6.4 m/s | 115 m | 18 to 130 m |
 | **[Beeline](Beeline)** | [United States](United-States) | 3,000 | 25 s | 1,900 | 7.4 m/s | 110 m | 124 m |

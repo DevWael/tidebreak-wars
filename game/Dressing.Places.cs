@@ -57,7 +57,7 @@ public sealed partial class Dressing
         ["night-owl"] = new(Lamps: [new(7, 0.5f, 1.4f, Glow.Red, 1, 0.5f), new(-7, 0.5f, 1.4f, Glow.Green, 1, 0.5f), new(0.23f, 0.2f, -3.6f, Glow.White, 2, 0.6f)]),
         ["snare"] = new(Lamps: [new(0, 3.32f, 0, Glow.Green, 1, 0.8f)], Gems: [new("float", 0.00f, 1.42f, 3.35f, 0.35f, 0, 1, 0, 0.0f), new("float", 2.51f, 1.42f, 2.51f, 0.35f, 0, 1, 0, 0.7f), new("float", 3.25f, 1.42f, 0.00f, 0.35f, 0, 1, 0, 1.4f), new("float", 2.44f, 1.42f, -2.44f, 0.35f, 0, 1, 0, 2.1f), new("float", 0.00f, 1.42f, -3.30f, 0.35f, 0, 1, 0, 2.8f), new("float", -2.55f, 1.42f, -2.55f, 0.35f, 0, 1, 0, 3.5f), new("float", -3.20f, 1.42f, 0f, 0.35f, 0, 1, 0, 4.2f), new("float", -2.47f, 1.42f, 2.47f, 0.35f, 0, 1, 0, 4.9f)]),
         ["shield-dome"] = new([new(Duty.Stands, 1.8f, 0.42f, 1.6f, 2.4f), new(Duty.Serves, -0.9f, 0.42f, -2.2f, 0.4f)], Lamps: [new(3.1f, 0.6f, 0, Glow.Side, 0, 0.4f), new(-3.1f, 0.6f, 0, Glow.Side, 0, 0.4f), new(0, 0.6f, 3.1f, Glow.Side, 0, 0.4f), new(0, 0.6f, -3.1f, Glow.Side, 0, 0.4f)]),
-        ["fire-gate"] = new([new(Duty.Looks, 3, 2.14f, 0, 0.5f), new(Duty.Stands, -3, 2.14f, 0, -0.6f)], Lamps: [new(3.2f, 3.7f, 1.2f, Glow.Amber, 0, 0.45f), new(-3.2f, 3.7f, 1.2f, Glow.Amber, 0, 0.45f)], Kind: CrewKind.Kanonier),
+        ["fire-gate"] = new([new(Duty.Looks, -0.85f, 0.32f, 1.5f, 0.2f), new(Duty.Stands, -0.85f, 0.32f, -1.4f, 2.9f)], Lamps: [new(3.2f, 3.7f, 1.2f, Glow.Amber, 0, 0.45f), new(-3.2f, 3.7f, 1.2f, Glow.Amber, 0, 0.45f)], Kind: CrewKind.Kanonier),
         ["windmill-coil"] = new([new(Duty.Stands, 1.6f, 0.32f, 2.9f, 0.4f), new(Duty.Walks, -3, 0.32f, 1.6f, 0, 0, -3, -1.6f)], Lamps: [new(0, 14, 0, Glow.Red, 1, 0.5f)], Kind: CrewKind.Old),
         ["dragon-kite"] = new(Lamps: [new(2.7f, 0.7f, -2, Glow.Amber, 0, 0.5f), new(-2.7f, 0.7f, -2, Glow.Amber, 0, 0.5f)]),
         ["concord-sentinel"] = new([new(Duty.Stands, 1.95f, 2.38f, -1.15f, 0.8f, 1), new(Duty.Looks, -1.95f, 2.38f, -1.15f, -0.5f, 1)], Lamps: [new(0f, 5.3f, 0f, Glow.White, 2, 0.5f, 1), new(2f, 2.5f, 1.6f, Glow.Side, 0, 0.4f), new(-2f, 2.5f, 1.6f, Glow.Side, 0, 0.4f)]),
@@ -78,6 +78,8 @@ public sealed partial class Dressing
         ["tunnel-gun"] = new([new(Duty.Looks, 3, 1.62f, -3.9f, 2.6f)], Kind: CrewKind.Kanonier),
         ["falcon-loft"] = new([new(Duty.Stands, 0.9f, 7.42f, 3, 0.3f)], Kind: CrewKind.Old),
         ["lightkeeper"] = new([new(Duty.Serves, 0, 2.12f, -3, 0, 1)], Kind: CrewKind.Gunner),
+        // On the decks of what drives.
+        ["colossus"] = new([new(Duty.Looks, 0.9f, 6.22f, 0.9f, 0.2f), new(Duty.Walks, 1.75f, 4.82f, -0.6f, 0, 0, 1.75f, -5), new(Duty.Stands, -1.7f, 4.82f, -3.6f, -1.2f), new(Duty.Looks, -0.9f, 5.06f, 4.4f, -0.3f, 1), new(Duty.Walks, -2, 3.32f, -9.3f, 0, 0, 2, -9.3f), new(Duty.Scrubs, 2, 3.32f, -6.4f, 2.4f)], Kind: CrewKind.Kanonier),
         // Glass and guns.
         ["refractor"] = new([new(Duty.Stands, 1.15f, 1.5f, -3.2f, 2.4f)], Gems: [new("prism", 0, 2.84f, -1.1f, 1, 1)]),
         ["fort-gun"] = new([new(Duty.Serves, 0.62f, 1.30f, -2.02f, -0.1f, 1), new(Duty.Looks, -1.85f, 1.30f, 1.05f, -0.3f, 1), new(Duty.Stands, 1.78f, 1.30f, 0.35f, 0.8f, 1)], Kind: CrewKind.Old),

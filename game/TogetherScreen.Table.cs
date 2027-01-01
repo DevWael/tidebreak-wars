@@ -290,7 +290,9 @@ public sealed partial class TogetherScreen
         string[] rest = [.. all.Where(c => c is { Kind: ChairKind.Person, Ready: false }).Select(c => c.Name)];
         bool waits = IsHost && AwaitsSomebody(_session!, _shown);
         string enemy = waits ? T("Nobody else is here") : _shown.Missing == "enemy" && _shown.Race != null || all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
-        string why = enemy != "" ? enemy : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : (IsHost || Mine.Ready) && _shown.Missing == "ready" ? $"{T("Not ready")}: {Menu.Facts(rest)}" : IsHost || !Mine.Ready || _shown.Missing != null ? "" : T($"{_shown.Chairs[0].Name} can start now");
+        // They still read how the last match went. Nobody begins without them.
+        string[] away = [.. _shown.Chairs.Where(c => c is { Kind: ChairKind.Person, Away: true } && c != Mine).Select(c => c.Name)];
+        string why = away.Length > 0 ? T($"At the result: {Menu.Facts(away)}") : enemy != "" ? enemy : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : (IsHost || Mine.Ready) && _shown.Missing == "ready" ? $"{T("Not ready")}: {Menu.Facts(rest)}" : IsHost || !Mine.Ready || _shown.Missing != null ? "" : T($"{_shown.Chairs[0].Name} can start now");
         if (_other is { } match) { DressGo(T("JOIN"), true, false, T($"{match.Host} has a match open too")); return; }
         DressGo(IsHost ? _shown.Running != null ? T("NEXT MATCH") : _shown.Race == null && _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("WAIT FOR ME") : T("READY", "person"), IsHost || !Mine.Ready, IsHost && (waits || _shown.Missing != null), why);
     }

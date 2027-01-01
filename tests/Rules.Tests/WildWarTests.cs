@@ -129,6 +129,7 @@ public class WildWarTests(ITestOutputHelper output)
         {
             Session session = one.Session;
             session.Look();
+            if (one.Number % 3 != 0 || _now % 4000 < 10) session.SitsDown(); // some read for longer how the last round went
             if (session.Stage == Stage.Table)
             {
                 one.Tick = -1;
@@ -238,6 +239,7 @@ public class WildWarTests(ITestOutputHelper output)
             int[] open = [.. Coast.Regions.Select(r => r.Number).Where(r => war.War.FightFor(r) != null)];
             int region = open.OrderByDescending(r => war.War.FallAlong(r).Length + _dice.Next(3)).First();
             bool can = host.StartRound(region);
+            if (!can && host.Table?.Missing == "away") { Tell("somebody still reads how the last round went"); return; }
             Tell($"{(can ? "round" : "no round")} {war.War.Round} at {region} with {string.Join(", ", _all.Select(f => $"{f} {f.Session.Stage}"))}");
             if (!can) throw new Fault($"round {war.War.Round} does not begin");
         }
@@ -274,6 +276,7 @@ public class WildWarTests(ITestOutputHelper output)
                 if (map.Rounds.Count > 0 && !_kept[one.Number].ContainsKey((int)map.Id)) throw new Fault($"{when} {one} has not kept the war");
             }
             Chair[] chairs = [.. Host.Session.Table!.Chairs.Where(c => c.Kind == ChairKind.Person)];
+            if (chairs.Any(c => c.Away)) throw new Fault($"{when} nobody reads any more, and {chairs.First(c => c.Away).Name} is not at the table");
             if (chairs.Length != _all.Count) throw new Fault($"{when} {chairs.Length} sit at the table and {_all.Count} are here");
             if (chairs.Select(c => c.Colour).Distinct().Count() < chairs.Length || chairs.Any(c => map.IsTaken(c.Colour) || map.IsEnemy(c.Country))) throw new Fault($"{when} two have the same colour, or that of an enemy: {string.Join(", ", chairs.Select(c => $"{c.Name} {c.Colour} {c.Country}"))}");
         }

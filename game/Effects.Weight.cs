@@ -8,18 +8,19 @@ public partial class Effects
     /// <summary>A cloud behind a wheel, in the colour of the ground there. On snow it is snow, out of mud fly clods, and in shallow water it is spray.</summary>
     /// <param name="going">How the vehicle drives, in m/s.</param>
     /// <param name="much">From 0 to 1.</param>
+    /// <param name="clods">Whether it has links or wheels that tear at the ground.</param>
     /// <param name="aside">Which way it is pressed out from under the hull, or nothing for what stays behind.</param>
-    public void WheelDust(Vector3 place, Vector3 going, float size, float much, bool wet, Vector3 aside = default)
+    public void WheelDust(Vector3 place, Vector3 going, float size, float much, bool wet, Vector3 aside = default, bool clods = true)
     {
         if (!InView(place) || _random.NextSingle() > Calm) return;
         if (wet)
         {
-            Add(Kind.Spray, place, going * -0.12f + Vector3.Up * Any(1.4f, 3.2f) * (0.6f + much) + Around(1.2f), 0.45f * size, 1.1f * size, Any(0.45f, 0.75f), Foam with { A = 0.5f });
+            for (int n = 0; n < 2; n++) Add(Kind.Spray, place, going * -0.12f + Vector3.Up * Any(1.0f, 3.2f) * (0.6f + much) + Around(1.4f), Any(0.16f, 0.32f) * size, Any(0.4f, 0.7f) * size, Any(0.35f, 0.7f), Foam with { A = 0.55f });
             return;
         }
         Color dust = DustOf(place);
         bool heavy = dust == Mud, snow = dust.B > 0.8f, near = _far < 130;
-        if (near)
+        if (near && clods)
         {
             // Clods and grass that the links tear out: they fly in a bow behind it and stay lying for a moment.
             bool green = dust.R < 0.3f && !heavy;

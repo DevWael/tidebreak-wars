@@ -29,7 +29,7 @@ public partial class Battle
     /// <summary>Dust, mud or spray behind what drives: most when it starts, brakes or turns hard.</summary>
     private void DrawWheelDust(int i, UnitType type, Vector3 place, float level, float delta)
     {
-        if (_zoom > 290 || !UnitModels.Weighs || type.Stilts || type.Paves) return;
+        if (_zoom > 290 || !UnitModels.Weighs || type.Stilts || type.Paves || UnitModels.Walks(type)) return;
         (float speed, float jerks, float turns) = _units.DrivesHow(i);
         if (speed < 0.6f && (jerks < 0.15f || Math.Abs(turns) < 0.25f)) return; // who only settles down throws up nothing
         // From high above there are fewer and larger clouds.
@@ -49,6 +49,6 @@ public partial class Battle
         bool beside = along > mount.Rear * 0.8f;
         Vector3 foot = _units.PlaceOn(i, new Vector3(beside ? Mathf.Sign(side) * (mount.Half + 0.45f * size) : side, 0, beside ? along : along - 0.5f * size));
         foot.Y = Math.Max(ground, level) + 0.25f;
-        _effects.WheelDust(foot, new Vector3(Mathf.Sin(Now.Heading[i]), 0, Mathf.Cos(Now.Heading[i])) * speed, size * Mathf.Lerp(1, 1.5f, high), Math.Clamp(0.55f * quick + 0.9f * jerks + 0.3f * bulk, 0.2f, 1), wet, beside ? _units.TurnOf(i).X * Mathf.Sign(side) : default);
+        _effects.WheelDust(foot, new Vector3(Mathf.Sin(Now.Heading[i]), 0, Mathf.Cos(Now.Heading[i])) * speed, size * Mathf.Lerp(1, 1.5f, high), Math.Clamp(0.55f * quick + 0.9f * jerks + 0.3f * bulk, 0.2f, 1), wet, beside ? _units.TurnOf(i).X * Mathf.Sign(side) : default, !glides || type.Stilts || type.Paves);
     }
 }

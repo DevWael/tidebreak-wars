@@ -20,7 +20,8 @@ public sealed partial class NightView : Node3D
     private readonly SubViewport _picture;
     private readonly MultiMesh _lamps, _beams;
     private readonly float[] _list = new float[MostLamps * Numbers];
-    private int _count, _shafts;
+    private int _count, _shafts, _borne;
+    private float _throng; // how many beams of machines there were a moment ago
     private Rect2 _area;
     private float _side;
 
@@ -103,7 +104,7 @@ public sealed partial class NightView : Node3D
     {
         Dark = Held ?? Ending ?? (Wanted != null && float.TryParse(Wanted, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float held) ? held : DarkAt(_clock, tick));
         _terrain.SetHour(Dark);
-        (_count, _shafts) = (0, 0);
+        (_count, _shafts, _borne) = (0, 0, 0);
         See(camera, level);
         // Lamps are lit while the sun sets, and evening light is on everything in the middle of it.
         float lamps = Mathf.SmoothStep(0.15f, 0.60f, Dark), evening = Mathf.SmoothStep(0.05f, 0.45f, Dark) * Mathf.SmoothStep(0.80f, 0.55f, Dark);
@@ -181,11 +182,22 @@ public sealed partial class NightView : Node3D
         _beams.SetInstanceColor(_shafts++, colour * Mathf.SmoothStep(0.15f, 0.7f, Dark));
     }
 
+    /// <summary>A beam of a lamp on a machine. What they cover together is never more than a few of them alone would: in a crowd each one is shorter and narrower, so an army is no fog
+    /// and costs no more than a patrol.</summary>
+    public void BeamAmong(Vector3 from, Vector3 to, float near, float far, Color colour)
+    {
+        if (Video.Get(Setting.Effects) == 0 || !Shows(from, from.DistanceTo(to))) return; // with Low only the ground is lit
+        _borne++;
+        float part = Mathf.Sqrt(Math.Min(1, 4 / Math.Max(_throng, 1)));
+        Beam(from, from.Lerp(to, part), near, Mathf.Lerp(near, far, part), colour);
+    }
+
     /// <summary>Call it when all lamps of this picture are known.</summary>
     public void End()
     {
         RenderingServer.MultimeshSetBuffer(_lamps.GetRid(), _list);
         _lamps.VisibleInstanceCount = _count;
         _beams.VisibleInstanceCount = _shafts;
+        _throng = _throng == 0 ? _borne : Mathf.Lerp(_throng, _borne, 0.06f); // slowly, so that nothing jumps when one more comes into the picture
     }
 }

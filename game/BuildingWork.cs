@@ -9,11 +9,21 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class BuildingWork : Node3D
 {
-    private enum What { Crane, Fan, Laundry, Beacon }
+    private enum What { Crane, Fan, Laundry, Beacon, Belt, Drone, Piston }
 
     /// <param name="Place">On the model, in m.</param>
     /// <param name="Turn">Where it looks at rest, in radians.</param>
-    private sealed record Thing(What What, Vector3 Place, float Turn = 0, float Size = 1);
+    /// <param name="Steep">Of a belt: how steep it goes up, in radians. Long: how long it is, in m.</param>
+    private sealed record Thing(What What, Vector3 Place, float Turn = 0, float Size = 1, float Steep = 0, float Long = 0);
+
+    /// <summary>What came with docs/bases-work.md. It stands apart, so that one can count what it costs.</summary>
+    private static readonly Dictionary<string, Thing[]> Later = new()
+    {
+        ["ironward-foundry"] = [new(What.Belt, new(-9.6f, 1.9f, 10), Mathf.Pi, 1, 0.926f, 15.2f)],
+        ["field-hospital"] = [new(What.Laundry, new(4.9f, 0.3f, 4.2f), -0.75f, 0.72f)],
+    };
+
+    private const int MostDrones = 10;
 
     private static readonly Dictionary<string, Thing[]> Things = new()
     {
@@ -30,6 +40,11 @@ public partial class BuildingWork : Node3D
         ["ironward-drydock"] = [new(What.Crane, new(9.2f, 3.0f, -5), 3.4f, 1.2f), new(What.Crane, new(9.2f, 3.0f, 9), 0.6f, 0.85f), new(What.Beacon, new(-13, 14.8f, 0)), new(What.Beacon, new(13, 14.8f, 0))],
         ["ironward-goldworks"] = [new(What.Crane, new(-10.4f, 0.5f, -1.4f), 0.4f, 0.95f)],
         ["ironward-oilworks"] = [new(What.Fan, new(-3, 0.5f, -4.6f), Size: 1.2f)],
+        // On ships: docs/ships.md
+        ["groundswell"] = [new(What.Laundry, new(-0.2f, 2.95f, -13.6f), 0, 0.52f)],
+        ["saltkeep"] = [new(What.Laundry, new(0, 4.8f, -8.1f), 0, 0.5f)],
+        ["lenj"] = [new(What.Laundry, new(2.5f, 2.9f, -1.2f), 1.57f, 0.5f)],
+        ["oxcart"] = [new(What.Laundry, new(0, 3.8f, -11.1f), 0, 0.5f)],
         ["ironward-techworks"] = [new(What.Crane, new(-6.1f, 7.3f, 1.4f), 0.5f, 0.75f), new(What.Fan, new(7.2f, 0.5f, 3), Size: 1.1f)],
     };
 
@@ -43,18 +58,56 @@ public partial class BuildingWork : Node3D
         _lists = [.. Enum.GetValues<What>().Select(w => Throng.Under(this, Shape(w), paint, field, w == What.Beacon ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On))];
     }
 
-    public void Begin() { foreach (Throng list in _lists) list.Begin(); }
+    private double _clock;
+    public void Begin(float delta) { _clock += delta; foreach (Throng list in _lists) list.Begin(); }
     public void End() { foreach (Throng list in _lists) list.End(); }
 
-    /// <summary>All things of one building.</summary>
+    public static bool Has(string model) => Things.ContainsKey(model);
+
+    /// <summary>All things of one building, or of a ship.</summary>
     /// <param name="where">Where its model stands.</param>
     /// <param name="colour">Of its side.</param>
     /// <param name="busy">It makes something.</param>
-    public void Draw(int slot, string model, in Transform3D where, Color colour, bool busy, bool asleep, float delta)
+    /// <param name="load">How far its great weapon is loaded.</param>
+    /// <param name="zoom">How far away the camera is, in m.</param>
+    /// <param name="clock">The clock of the building, in radians: BuildingModels.ClockOf.</param>
+    public void Draw(int slot, string model, in Transform3D where, Color colour, bool busy, bool asleep, float delta, float load = 0, float zoom = 0, float clock = 0)
     {
-        if (!Things.TryGetValue(model, out Thing[]? things)) return;
+        bool rich = BuildingLife.Rich && zoom < 300, hive = rich && model == "drone-hive", pump = rich && model == "concord-extractor";
+        if (!Things.ContainsKey(model) && !(rich && Later.ContainsKey(model)) && !hive && !pump) return;
         _pace[slot] = Mathf.MoveToward(_pace[slot], asleep ? 0 : busy ? 1 : 0.28f, delta * 0.5f);
         float done = _done[slot] = (_done[slot] + _pace[slot] * delta) % 7200;
+        if (Things.TryGetValue(model, out Thing[]? things)) Put(things, slot, where, colour, done, asleep);
+        if (!rich) return;
+        if (Later.TryGetValue(model, out things)) Put(things, slot, where, colour, done, asleep);
+        if (pump) _lists[(int)What.Piston].Put(new Transform3D(where.Basis, where * new Vector3(0, 9.55f + 0.85f * (1 + Mathf.Sin(clock * 2)), 0)), colour, new Color(0, 0, 0, 1)); // in step with its steam and its collars
+        if (hive && !asleep) Swarm(slot, where, colour, load);
+    }
+
+    /// <summary>Small drones of the hive try their wings: one or two while it is empty, a swarm when it is loaded. Each leaves its cell, goes around and comes home.</summary>
+    private void Swarm(int slot, in Transform3D where, Color colour, float load)
+    {
+        for (int n = 0; n < MostDrones; n++)
+        {
+            float starts = n / (float)MostDrones;
+            if (n > 0 && load < starts) break;
+            double clock = _clock / (15 + n % 4 * 2.3) + n * 0.618 + slot * 0.37;
+            float round = (float)(clock - Math.Floor(clock)), way = n % 2 == 0 ? 1 : -1;
+            // Its cell, and the ring in which it flies.
+            int cell = (n * 7 + 3) % 18;
+            float ring = cell < 6 ? 3.8f : 7.0f, around = Mathf.Tau * (cell < 6 ? cell / 6f : (cell - 6) / 12f) + 0.26f;
+            var home = new Vector3(ring * Mathf.Sin(around), cell < 6 ? 8.1f : 5.1f, ring * Mathf.Cos(around));
+            float flies = Mathf.SmoothStep(0.06f, 0.20f, round) * Mathf.SmoothStep(0.95f, 0.82f, round), rises = Mathf.SmoothStep(0, 0.10f, round) * Mathf.SmoothStep(1, 0.92f, round);
+            if (rises <= 0.01f) continue;
+            Vector3 On(float r) { float a = around + way * r * Mathf.Tau * 2, far = 8.2f + 1.6f * Mathf.Sin(r * 17 + n); return new Vector3(far * Mathf.Sin(a), 11.2f + n % 5 * 0.9f + 0.9f * Mathf.Sin(r * 23 + n * 2), far * Mathf.Cos(a)); }
+            Vector3 at = (home + Vector3.Up * 2.4f * rises).Lerp(On(round), flies), next = (home + Vector3.Up * 2.4f * rises).Lerp(On(round + 0.004f), flies), goes = next - at;
+            var turn = new Basis(Vector3.Up, goes.LengthSquared() > 1e-6f ? Mathf.Atan2(goes.X, goes.Z) : 0) * new Basis(Vector3.Right, 0.22f * flies) * new Basis(Vector3.Back, -0.25f * way * flies);
+            _lists[(int)What.Drone].Put(new Transform3D(where.Basis * turn, where * at), colour, new Color(0, 0, (float)(_clock * 31 % Mathf.Tau), 1));
+        }
+    }
+
+    private void Put(Thing[] things, int slot, in Transform3D where, Color colour, float done, bool asleep)
+    {
         for (int n = 0; n < things.Length; n++)
         {
             Thing thing = things[n];
@@ -62,6 +115,7 @@ public partial class BuildingWork : Node3D
             Color pose = new(0, 0, 0, asleep ? 0 : 1);
             if (thing.What == What.Crane) (pose.R, pose.G) = Lift(done / 13 + slot * 0.37f + n * 0.43f);
             else if (thing.What == What.Fan) pose.B = (done * 5.5f + n) % Mathf.Tau;
+            else if (thing.What == What.Belt) { at.Basis *= new Basis(Vector3.Right, -thing.Steep); pose = new(done * 0.10f % 1, thing.Long, 0, asleep ? 0 : 1); }
             _lists[(int)thing.What].Put(at, colour, pose);
         }
     }
@@ -82,7 +136,7 @@ public partial class BuildingWork : Node3D
     {
         List<Vector3> points = [], normals = [];
         List<Vector2> stuff = [], parts = [];
-        const int steel = 0, side = 1, wood = 2, cloth = 3, sand = 4, black = 5;
+        const int steel = 0, side = 1, wood = 2, cloth = 3, sand = 4, black = 5, ore = 6, glow = 7;
         void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 d, int of, int part, float top, float low)
         {
             Vector3 normal = (c - a).Cross(b - a).Normalized();
@@ -142,6 +196,33 @@ public partial class BuildingWork : Node3D
                     float x = -2.3f + n * 0.92f, wide = n % 3 == 1 ? 0.72f : 0.5f, long_ = n % 3 == 1 ? 1.5f : n % 3 == 0 ? 0.9f : 1.15f;
                     int of = n == 2 ? side : n % 2 == 0 ? cloth : sand;
                     for (int s = 0; s < 3; s++) Face(new(x - wide / 2, 2.1f - long_ * s / 3, 0), new(x + wide / 2, 2.1f - long_ * s / 3, 0), new(x + wide / 2, 2.1f - long_ * (s + 1) / 3, 0), new(x - wide / 2, 2.1f - long_ * (s + 1) / 3, 0), of, 4, s / 3f, (s + 1) / 3f);
+                }
+                break;
+            case What.Belt:
+                // Lumps of ore, one behind the other. The shader carries them along: UV2.y says how far each is when the clock begins.
+                for (int n = 0; n < 15; n++)
+                {
+                    float share = n / 15f, large = 0.25f + 0.13f * (n * 7 % 5) / 4f;
+                    int from = points.Count;
+                    Box(new(-0.28f, large * 0.5f, 0), new(large * 1.5f, large * 1.2f, large * 1.6f), n % 4 == 1 ? glow : ore, 7, new Basis(new Vector3(0.4f, 1, 0.2f).Normalized(), n * 1.3f));
+                    Box(new(0.30f, large * 0.45f, 0.22f), new(large * 1.3f, large, large * 1.2f), ore, 7, new Basis(new Vector3(0.1f, 1, 0.5f).Normalized(), n * 2.1f));
+                    for (int k = from; k < points.Count; k++) parts[k] = new Vector2(7, share);
+                }
+                break;
+            case What.Drone:
+                Box(new(0, 0, 0), new(0.34f, 0.22f, 0.62f), side);
+                Box(new(0, 0.02f, 0.30f), new(0.20f, 0.14f, 0.16f), black);
+                foreach (float turn in (ReadOnlySpan<float>)[Mathf.Pi / 4, -Mathf.Pi / 4]) Box(new(0, 0.06f, 0), new(0.08f, 0.06f, 1.5f), steel, 0, new Basis(Vector3.Up, turn));
+                foreach ((float x, float z) in (ReadOnlySpan<(float, float)>)[(0.53f, 0.53f), (-0.53f, 0.53f), (-0.53f, -0.53f), (0.53f, -0.53f)]) Box(new(x, 0.14f, z), new(0.60f, 0.02f, 0.60f), sand, 0, new Basis(Vector3.Up, 0.4f));
+                break;
+            case What.Piston:
+                // The rod of a pump with its heavy head. It comes up out of the tank and goes down again.
+                foreach (float turn in (ReadOnlySpan<float>)[0, Mathf.Pi / 4])
+                {
+                    var t = new Basis(Vector3.Up, turn);
+                    Box(new(0, -0.6f, 0), new(0.46f, 2.6f, 0.46f), steel, 0, t);
+                    Box(new(0, 0.72f, 0), new(1.24f, 0.42f, 1.24f), black, 0, t);
+                    Box(new(0, 1.05f, 0), new(0.96f, 0.26f, 0.96f), side, 0, t);
                 }
                 break;
             case What.Beacon:

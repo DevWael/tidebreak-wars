@@ -39,6 +39,7 @@ internal sealed partial class Referee
     private void Seat(Alliance war, Member[] here, Func<int, Chair> before)
     {
         Chair[] old = [.. here.Select((_, n) => before(n))];
+        if (war.WithoutThese([.. old.Select(c => c.Country)]) is var other && other != war) WarNow = war = other;
         Table = Together.Table.OfWar(war, new Chair(ChairKind.Open, 0));
         for (int n = 0; n < here.Length; n++) (here[n].Chair, here[n].Mark) = (n, new(n, -1, -1, -1)); // all of them first: a chair of before is perhaps no more
         foreach (int n in Enumerable.Range(0, here.Length).OrderBy(n => war.Known(here[n].Print) != null ? 0 : 1)) // whoever has a colour in this war chooses before the others
@@ -82,7 +83,7 @@ internal sealed partial class Referee
     /// <param name="seats">Gives everybody his start place.</param>
     public bool StartRound(int region, Func<MatchSetup, MatchSetup>? seats, long now)
     {
-        if (Setup != null || Table.War is not { } war) return false;
+        if (Setup != null || Table.War is not { } war || Table.Missing == "away") return false;
         Member[] here = [.. _members.OrderBy(m => m.Chair)];
         if (!war.Choose(region, [.. here.Select(m => Table.Chairs[m.Chair] is var chair ? new Friend(m.Print, m.Name, chair.Country, chair.Colour) : null!)])) return false;
         WarNow = war;
@@ -102,6 +103,7 @@ internal sealed partial class Referee
         PlayerSetup[] players = [.. here.Select(m => Setup!.Players[m.Player])];
         ForgetMatch(here);
         Seat(war, here, n => new Chair(ChairKind.Person, 0, players[n].Country ?? Together.Table.Any, players[n].Colour ?? -1));
+        LetThemLook();
         TellTable();
     }
 

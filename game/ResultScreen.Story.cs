@@ -60,7 +60,14 @@ public sealed partial class ResultScreen
     }
 
     /// <summary>The numbers of the table already say how it was decided. Then no line stands above them.</summary>
-    private static bool SaysItself(Battle battle) => battle.Mission == null && battle.Now is { Wave: null, Isle: null } now && (now.Harbour is not { } harbour || harbour.Held[now.Winner] >= Harbour.Goal);
+    private static bool SaysItself(Battle battle) => GaveUp(battle) == null && battle.Mission == null && battle.Now is { Wave: null, Isle: null } now && (now.Harbour is not { } harbour || harbour.Held[now.Winner] >= Harbour.Goal);
+
+    /// <summary>Who has given up, when that decided it: Match.GiveUp.cs. No number of the table says so.</summary>
+    private static string? GaveUp(Battle battle)
+    {
+        if (!battle.Won && battle.Match.Players[Battle.Player].GaveUp && battle.Match.HasGivenUp(Sides.Own)) return T("You gave up");
+        return !Sides.Many && battle.Now.Winner is >= 0 and var winner && battle.Match.HasGivenUp(1 - winner) ? T($"{Sides.FullName(1 - winner)} gave up") : null;
+    }
 
     /// <summary>For a base that no enemy destroyed.</summary>
     private static string LostBase => T("Your base is lost.").TrimEnd('.', '。'); // the other reasons are no sentences with an end
@@ -74,6 +81,7 @@ public sealed partial class ResultScreen
         if (now.Wave is { } wave) return ReasonOf(wave, battle.SoldTheLast);
         if (now.Isle is { } isle) return won ? T("The island lies in the sea") : P(isle.Gone, $"It walked over your bases. {isle.Gone} part destroyed", $"It walked over your bases. {isle.Gone} parts destroyed");
         if (now.Harbour is { } harbour && harbour.Held[now.Winner] >= Harbour.Goal) return ReasonOf(battle, won);
+        if (GaveUp(battle) is { } gaveUp) return gaveUp;
         string who = Sides.Many || battle.Together != null ? Sides.FullName(now.Winner) : T("The enemy");
         int points = battle.Match.PointsToWin, others = Sides.Count - 1;
         if (Sides.Many && !won)
@@ -217,6 +225,7 @@ public sealed partial class Headline(bool won, string reason, string? verdict = 
 {
     /// <summary>From 0 to 1, while it comes.</summary>
     public float Strength { get; set; } = 1;
+    internal string Says => reason;
 
     public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
 

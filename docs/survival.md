@@ -17,6 +17,7 @@ You hold a base on a big shore, alone, with one computer friend, or together wit
 
 - **Everybody has a part of each wave of their own.** The coloured edge of a row in the panel says for whom it comes. Great waves, trials and all waves after the tenth come from more sides than there are defenders, but never from more than six.
 - **Share the sides:** one click on an arrow of the small map, or on the flag in the row, says "this one is mine". Arrow and flag get your colour, on the small map, in the panel and on the ground. Another click gives it back. Two can take the same side.
+- **Friends begin beside each other,** as near as the coast allows, so that one can help the other. Who has chosen a start place keeps it, and the others come to him.
 - **START NOW** needs all people who play. The dots in the key show who is ready.
 - **What comes next** stands below the wave: what is special about the next two waves, and for whom.
 - **Help:** in the row of a friend one key gives 500 money, the other one the units you have chosen. No giants, no gold trucks, no buildings, and never your last base vehicle. For more than five units the key asks, and a second click gives them.

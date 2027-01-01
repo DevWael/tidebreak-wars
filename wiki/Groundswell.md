@@ -4,7 +4,7 @@
 <tr><th colspan="2">Groundswell</th></tr>
 <tr><td colspan="2"><img src="images/card-groundswell.webp" width="310" alt="Groundswell"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Cost</b></td><td>2,400</td></tr>
+<tr><td><b>Cost</b></td><td>2,700</td></tr>
 <tr><td><b>Build time</b></td><td>32 s</td></tr>
 <tr><td><b>Health</b></td><td>3,300, ship</td></tr>
 <tr><td><b>Speed</b></td><td>5.2 m/s, on water</td></tr>
@@ -30,7 +30,7 @@ The shells are slow and come down on a spot, so tanks and ships that keep moving
 
 ## Guarding it
 
-At 2,400 it's the most valuable thing you have afloat, and it's too slow to run. It can't find submarines, which makes them the worst threat. Small boats try to get within 28 metres, where the guns can't aim any more. Keep a [Pike](Pike) and some [Splinters](Splinter) with it, and a [Bristler](Bristler) once bombers appear.
+At 2,700 it's the most valuable thing you have afloat, and it's too slow to run. It can't find submarines, which makes them the worst threat. Small boats try to get within 28 metres, where the guns can't aim any more. Keep a [Pike](Pike) and some [Splinters](Splinter) with it, and a [Bristler](Bristler) once bombers appear.
 
 On land only the [Siege Mortar](Siege-Mortar) is certain to outrange it.
 

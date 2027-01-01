@@ -1,0 +1,74 @@
+{
+ "mule": {
+  "rest": 1,
+  "start": 4,
+  "curve": 6,
+  "stop": 6,
+  "up": null,
+  "dead": "The turret never looks around when it stands.",
+  "odd": "starts 2 and 3: the left wheels stand far away from the tilted hull."
+ },
+ "pike": {
+  "rest": 3,
+  "start": 2,
+  "curve": 2,
+  "stop": 4,
+  "up": null,
+  "dead": "The water does not move: no bow wave, no wake.",
+  "odd": "all rows, all pictures: gun and tower float apart, the hull between them is not seen."
+ },
+ "hammerhead": {
+  "rest": 6,
+  "start": 8,
+  "curve": 8,
+  "stop": 5,
+  "up": null,
+  "dead": "The nose does not rise to brake when it stops.",
+  "odd": ""
+ },
+ "fort-gun": {
+  "rest": 0,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 1,
+  "dead": "There is no crew and the gun never turns.",
+  "odd": "is put up 2 to 5: the finished gun with its stone base falls from the sky."
+ },
+ "halberd": {
+  "rest": 1,
+  "start": 6,
+  "curve": 6,
+  "stop": 6,
+  "up": null,
+  "dead": "The turret never looks around and no hatch opens.",
+  "odd": "starts 3: the hull tips away from the left track."
+ },
+ "bastion": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 1,
+  "dead": "The chimneys give no smoke and the gun towers never turn.",
+  "odd": "is put up 1 to 3: the whole finished castle floats down from the sky."
+ },
+ "riflemen": {
+  "rest": 4,
+  "start": 5,
+  "curve": 5,
+  "stop": 4,
+  "up": null,
+  "dead": "No man kneels or raises his rifle after the stop.",
+  "odd": ""
+ },
+ "flak-tower": {
+  "rest": 0,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 1,
+  "dead": "The guns never turn to search the sky.",
+  "odd": "is put up 1 to 4: the finished tower falls from the sky in one piece."
+ }
+}

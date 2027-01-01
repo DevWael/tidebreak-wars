@@ -38,6 +38,7 @@ public partial class Inspect(Main main, string folder) : Node
         from.Y = Math.Max(from.Y, Math.Max(_battle.Ground.Land.HeightAt(from.X, from.Z), _battle.Match.World.Map.Clock.Level(World.Tick) / 1000f) + 1.2f);
         _battle.LookFrom(new Vector2(at.X, at.Z), 40, 0);
         _battle.Camera.LookAtFromPosition(from, at);
+        if (_bareFar > 0) _battle.Camera.Far = _bareFar;
     }
 
     /// <summary>From 205 m: what flies stands in the middle too, and not above it.</summary>
@@ -46,9 +47,10 @@ public partial class Inspect(Main main, string folder) : Node
         if (_eye is not { Far: 0 } eye) return;
         Vector3 at = eye.At(), way = -_battle.Camera.GlobalBasis.Z;
         if (way.Y < -0.2f) at += way * (at.Y / -way.Y);
-        _battle.LookFrom(new Vector2(at.X, at.Z), High, 0);
+        _battle.LookFrom(new Vector2(at.X, at.Z), _height, 0);
     }
 
+    private float _height = High;
     private async Task Frame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     private async Task Wait(float seconds) { for (int n = 0; n < seconds * Fps; n++) await Frame(); }
 
@@ -96,6 +98,11 @@ public partial class Inspect(Main main, string folder) : Node
         }
         foreach (Landscape.Thing thing in land.Things) Fill(thing.X, thing.Z, Planting.IsSmall(thing) ? 1 : reach);
         foreach (Planting.Group group in Planting.Of(land).Groups.Where(g => !g.Small)) foreach (Planting.Plant plant in group.Plants) Fill(plant.Where.Origin.X, plant.Where.Origin.Z, reach - 1);
+        // Fields, hedges, walls and fruit trees, of which the rules know nothing.
+        foreach (LandPlan.Field field in land.Worked.Fields) Fill(field.Middle.X, field.Middle.Y, (int)(MathF.Sqrt(field.Area) * 0.7f / step) + 1);
+        foreach (LandPlan.Put put in land.Worked.Things) Fill(put.X, put.Z, Math.Min(reach, 3));
+        foreach (Landscape.Thing tree in land.Worked.Trees) Fill(tree.X, tree.Z, reach);
+        foreach (GoldField gold in _battle.Match.Gold) Fill(map.CentreX(gold.Cell) / 1000f, map.CentreY(gold.Cell) / 1000f, 9);
         foreach (Vent vent in map.Vents) Fill(map.CentreX(vent.Cell) / 1000f, map.CentreY(vent.Cell) / 1000f, 9);
         foreach (Landmark mark in _battle.Match.Landmarks) Fill(map.CentreX(mark.Cell) / 1000f, map.CentreY(mark.Cell) / 1000f, 9);
         foreach (int side in (int[])[0, 1]) Fill(map.CentreX(map.Home(side, Mover.Land)) / 1000f, map.CentreY(map.Home(side, Mover.Land)) / 1000f, 14);
@@ -126,6 +133,7 @@ public partial class Inspect(Main main, string folder) : Node
 
     private async Task Run()
     {
+        if (Option("town", "") is { Length: > 0 } town) { await Town(town.ToInt()); return; }
         string ground = Option("ground", "grass");
         _battle = main.StartMatch(MatchSetup.Bases(3).With("usa", "russia") with { Map = Coasts[ground] }, open: true);
         _battle.HideHud();
@@ -140,7 +148,7 @@ public partial class Inspect(Main main, string folder) : Node
         foreach (string id in Option("who", "").Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
             ulong began = Time.GetTicksMsec();
-            try { await One(World.Types.All[World.Types.Find(id)], ground, land, sea); }
+            try { await (Option("sail", "") != "" ? Sail(World.Types.All[World.Types.Find(id)], sea) : One(World.Types.All[World.Types.Find(id)], ground, land, sea)); }
             catch (Exception problem) { GD.PrintErr($"inspect: {id}: {problem}"); }
             GD.Print($"inspect: {id} on {ground} in {(Time.GetTicksMsec() - began) / 1000f:F1} s");
         }
@@ -193,6 +201,15 @@ public partial class Inspect(Main main, string folder) : Node
         _fresh = true;
         See(front, 12);
         await Frame();
+        if (still && Option("lives", "") is { Length: > 0 } lives)
+        {
+            await Lives(type, one, (yaw, steep, wider) => See(yaw, steep, wider), high => { Look(At, 0, 0, 0, 40); _height = high; }, side, lives.ToInt());
+            _height = High;
+            await Remove(one);
+            return;
+        }
+        if (Option("rows", "") != "") { await Rows(type, one, player, At, (yaw, steep, wider) => See(yaw, steep, wider), size, front, side, ahead_, aside, BuildingModels.SpanOf(type)); await Remove(one); return; }
+        if (Option("parts", "") != "") { await Parts(type, one, player, At, See, Above, () => ahead_, size, front, heads, prey => Put(World.Types.All[World.Types.Find(prey)], (byte)(1 - player), CellBy(ahead_ * Math.Clamp(type.Guns[0].Range / 1000f * 0.9f, 3 + size / 2, 34 + size / 2)))); await Remove(one); return; }
         if (still && ground == "grass")
         {
             await Old(BuildingModels.SpanOf(type) * 0.36f); await Shot("go-1");
@@ -250,6 +267,7 @@ public partial class Inspect(Main main, string folder) : Node
         World.Health[one] = type.Health * 42;
         See(front, 12); await Wait(2.5f); await Shot("broken");
         World.Health[one] = type.Health * 100;
+        await Wait(1.5f); Clean(); // or it would still burn when it starts
         if (!still)
         {
             World.Give(new Command(player, OrderKind.Move, CellBy(ahead_ * 26 + aside * 14), -1, [World.IdOf(one)]));

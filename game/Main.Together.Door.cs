@@ -21,6 +21,7 @@ public partial class Main
         page.Parts += evening => ShowGoodbye(evening);
         page.Triumph += () => _music.Set(Music.Mood.Won);
         page.Races += RunRace;
+        page.GoesOn += file => LoadSaved(file, sentence => ShowTogether(new TogetherScreen(sentence)), true);
         page.Begins += session =>
         {
             _keeper?.QueueFree();

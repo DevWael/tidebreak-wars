@@ -443,7 +443,7 @@ public sealed partial class Builder
         // The only answer to something that it knows of comes before more of everything: nobody else spends while it waits for money.
         if (Me.Money < 1500 && Me.Queue.Any(j => j.State == JobState.NoMoney && _world.Types[j.Type].OnlySinks)) return;
         Consider();
-        if (_grows) CountQueue();
+        if (_grows) CountQueue(); else Array.Clear(_ordered);
         FindBare();
         // What every factory would make now, and how good that is. A poor choice waits when money is short.
         var wanted = factories.Select(f => (Factory: f, Best: BestOf(f))).Where(w => w.Best.Type >= 0).OrderByDescending(w => _world.Types[w.Best.Type].OnlySinks).ToArray();

@@ -42,18 +42,21 @@ public sealed partial class LifeView
             Vector3 place = now.Place[i];
             bool hides = _hides[i] || _fights.Quiet(place, _time) < 14 || now.Health[i] < 0.25f;
             _ease[i] = Mathf.MoveToward(_ease[i], hides ? 0 : 1, delta * (hides ? 0.4f : 0.12f));
-            if (_ease[i] <= 0.02f || !_crowd.Sees(place, 16) || _battle.Buildings.IsRising(i)) continue;
+            bool rises = _battle.Buildings.IsRising(i);
+            if (rises && !hides) _ease[i] = 1; // who puts it up is there before it stands, and need not come out of a door that is not there yet
+            if (!_crowd.Sees(place, 16)) continue;
+            bool empty = _ease[i] <= 0.02f; // everybody hides, but what they work with stays where it is
             _site = (i, place, new Basis(Vector3.Up, now.Heading[i]), _ease[i], delta);
             float wide = type.Wide * Map.CellSize / 2000f, deep = type.Deep * Map.CellSize / 2000f, age = now.Born[i] == 0 ? 1000 : (now.Tick - now.Born[i]) / (float)Tide.TicksPerSecond; // half of its ground, in m
 
             bool works = now.Works[i] && !now.Asleep[i];
-            Deck(type, works); // LifeView.Decks.cs
+            if (!rises && !empty) Deck(type, works); // LifeView.Decks.cs
             if (now.Floats[i] || now.Legs[i] || type.OnWater) continue; // no ground beside it
-            if (age < Builds || now.Health[i] < 0.85f) Weld(wide, deep, age < Builds ? 3 : 2);
+            if (rises || age < Builds || now.Health[i] < 0.85f) Weld(wide, deep, rises || age < Builds ? 3 : 2);
             else
             {
                 Work(type, wide, deep, works, now.Asleep[i]);
-                Rounds(type, wide, deep, works); // LifeView.Decks.cs
+                if (!empty) Rounds(type, wide, deep, works); // LifeView.Decks.cs
             }
         }
         ShowCrews(delta);
@@ -80,6 +83,7 @@ public sealed partial class LifeView
     /// <param name="heading">0: he looks away from the building's front.</param>
     private bool Post(LifeKind kind, float x, float z, float heading, Color dye, float bend = 0, float phase = 0, float stride = 0, float lift = 0, float work = 0)
     {
+        if (_site.Ease <= 0.02f && !LifeModels.Stays(kind)) return false;
         Vector3 at = Spot(x, z);
         if (!IsFree(at)) return false;
         float turn = _moment.Now.Heading[_site.Slot] + heading;
@@ -177,6 +181,7 @@ public sealed partial class LifeView
                 if (fair && _moment.Dark < 0.7f)
                     for (int n = 0; n < 4; n++) Lap(wide + 2.4f + n % 2 * 0.9f, deep + 2.4f + n % 2 * 0.9f, n);
                 Thing(LifeKind.Bench, -wide * 0.6f, deep + 1.2f, 0, Sand);
+                if (fair && BuildingLife.Rich && _moment.Zoom < 260) Drill(BuildingModels.IsBrick(type) ? Olive : Sand, deep + 6.8f, works); // LifeView.Decks.cs
                 break;
             case Role.Factory:
                 Fork(wide, deep, works);

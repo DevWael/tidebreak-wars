@@ -10,14 +10,20 @@ public partial class Battle
     internal Sailing Sailing => _sailing;
     private static readonly Color PortLamp = new(1f, 0.13f, 0.08f), StarLamp = new(0.10f, 1f, 0.36f);
 
+    /// <summary>How much higher a ship is drawn than it floats: on its wings, or by its own weight when it starts. Without that it would seem to have run aground.</summary>
+    private float Rides(int i, UnitType type) => (type.Foils ? _wings[i] : 0) + _sailing.HeaveOf(i);
+
     /// <summary>The bow wave of a ship that floats, and spray when it is seen from near.</summary>
     private void DrawWave(int i, UnitType type, Vector3 place, float heading, float level, float delta)
     {
-        if (place.Y - (type.Foils ? _wings[i] : 0) <= level - 0.8f && !type.IsSnare && _zoom < 300 && !(type.Foils && _wings[i] > 0.5f)) _sailing.Line(i, type, place, heading, level, Now.Depths[i] == Depth.None ? 0 : _sunk[i]);
-        if (place.Y - (type.Foils ? _wings[i] : 0) > level - 0.8f && Now.Depths[i] != Depth.Under || Now.Depths[i] == Depth.Under && _sunk[i] > HiddenDepth + 0.5f || type.IsSnare) return;
+        DrawShipLife(i, type, place, heading, level, delta);
+        if (Now.Depths[i] != Depth.None) _sailing.Below(i, type, _units.PoseOf(i), level, Paint.Of(Now.Team[i], Now.Player[i]) with { A = 1 });
+        if (place.Y - Rides(i, type) <= level - 0.8f && !type.IsSnare && _zoom < 300 && !(type.Foils && _wings[i] > 0.5f)) _sailing.Line(i, type, place, heading, level, Now.Depths[i] == Depth.None ? 0 : _sunk[i]);
+        if (place.Y - Rides(i, type) > level - 0.8f && Now.Depths[i] != Depth.Under || Now.Depths[i] == Depth.Under && _sunk[i] > HiddenDepth + 0.5f || type.IsSnare) return;
         float flies = type.Foils ? Math.Clamp(_wings[i] / 1.35f, 0, 1) : 0, pace = _sailing.PaceOf(i);
-        _sailing.Wave(i, type, place, heading, level, Now.Depths[i] == Depth.Under ? 0.7f : 1 - 0.45f * flies);
+        _sailing.Wave(i, type, place, heading, level, 1 - 0.45f * flies, Now.Depths[i] == Depth.None ? 0 : _sunk[i]);
         if (pace < 0.55f || _zoom > 190 || !Camera.IsPositionInFrustum(place)) return;
+        if (_sunk[i] > 0.5f && Now.Depths[i] != Depth.None || flies > 0.5f) return;
         Sailing.Hull hull = _sailing.HullOf(type);
         Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), port = new(ahead.Z, 0, -ahead.X), stem = new Vector3(place.X, level + 0.2f, place.Z) + ahead * (hull.Stem - 0.5f);
         if (Random.Shared.NextSingle() < delta * 14 * pace) _effects.BowSpray(stem, ahead, port * (Random.Shared.NextSingle() < 0.5f ? 1 : -1), Math.Clamp(hull.Long / 22, 0.45f, 1.3f) * pace);

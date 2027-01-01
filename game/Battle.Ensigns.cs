@@ -18,7 +18,7 @@ public partial class Battle
         if (!_poles.TryGetValue(type.Model, out Vector3? stern)) _poles[type.Model] = stern = PoleOn(type);
         if (stern is not { } at) return;
         _ensigns++;
-        _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), _units.On(i, at), EnsignSize);
+        _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), _units.On(i, at), EnsignSize, pace: type.Mover == Mover.Ship ? 1.6f * _sailing.PaceOf(i) - 0.6f : 0);
     }
 
     /// <summary>The middle of the deck at the stern, or null for a boat that is too small for a flag.</summary>

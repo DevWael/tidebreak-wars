@@ -55,7 +55,7 @@ public partial class Battle
     private void DrawVessel(int i, UnitType type, Vector3 place, float heading, float level, float delta)
     {
         Vector3 water = new(place.X, Math.Max(place.Y, level), place.Z), ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading));
-        if (_wings[i] > 0.6f && type.Foils && _zoom < 220) foreach (float side in (ReadOnlySpan<float>)[-4.2f, 4.2f]) _effects.Bubble(water with { Y = level } + new Vector3(ahead.Z, 0, -ahead.X) * side, 1.2f, delta * 2);
+        if (_wings[i] > 0.6f && type.Foils && _zoom < 220) foreach (float side in (ReadOnlySpan<float>)[-4.2f, 4.2f]) _effects.Foil(water with { Y = level } + new Vector3(ahead.Z, 0, -ahead.X) * side - ahead * 1.5f, ahead, new Vector3(ahead.Z, 0, -ahead.X) * Math.Sign(side), _sailing.PaceOf(i), delta);
         if (type.Dome > 0 && ShowsDome(i)) _domes.Dome(i, new Vector3(place.X, level - 1, place.Z), type.Dome / 1000f, Now.Store[i], Now.Dome[i], IsEnemy(i) ? Foreign : Shielded);
         if (type.Tends > 0) DrawTending(i, type, place, delta);
         if (type.Aura != null)

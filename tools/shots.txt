@@ -55,7 +55,7 @@ design/shots/hidden.jpg | panels land units | place | PARTS=place <screens>
 design/shots/start.jpg | menus | start | PARTS=start <screens>
 design/shots/countries.jpg | units land | countries | <stage> "halberd,1,276,262,1,100,0,200;panther,1,286,274,1,100,0,200;mule,0,240,246,1,100,0,20;bulwark,0,248,238,1,100,0,20;bulwark,0,236,258,1,100,0,20;halberd,1,292,262,1,100,0,200" "2.2,262,256,85,countries" 1600x900 --countries=egypt,france --quality=High --level=0 --tide=40
 design/shots/launch.jpg | units fire | strike-00.5 | xvfb-run -a -s "-screen 0 1600x900x24" timeout -k 5 900 $GODOT --path game --audio-driver Dummy --fixed-fps 15 --rendering-method forward_plus --windowed --resolution 1600x900 -- --showcase={to} --only=strike --ages=0.5 --source --zoom=85 --quality=High
-design/shots/nuclear.jpg | units fire | 01 | <row> --moment=strike:missile-silo --seed=4 --ages=0.5,1.2,3
+design/shots/nuclear.jpg | units fire | 01 | <row> --moment=strike:missile-silo --ages=0.5,1.2,3
 design/shots/weapons.jpg | units fire | strike-orbital-hammer:0.3+strike-strike-submarine:0.3+strike-thunder-gun:0.3+strike-monsoon:0.3+strike-sunflower:0.3/strike-tsar-bomb:0.3+strike-dragon-rain:0.3+strike-high-dam:0.3+strike-ash-storm:0.3+strike-thousand-wings:0.3 | cp wiki/images/strike-*.webp {to}
 design/shots/base.jpg | panels units land | base | PARTS=base <screens>
 design/shots/record-page.jpg | menus | record | PARTS=record <screens>
@@ -68,16 +68,16 @@ design/shots/ARMOURY-range.jpg | armoury models | range | LIMIT=560 tools/armour
 
 [The camera]
 design/shots/camera-giant.jpg | units land sea | camera-giant | <stage> "domna,0,262,262,1,100,1,200;halberd,1,236,252,1,300,0,20;halberd,1,240,266,1,300,0,20;kestrel,1,250,250,2,300,0,20" "16,@0,0,85,camera-giant,2.35,5,46" 1600x900 --quality=High --stand --aim=24 --level=0 --tide=40 --sun=9,-60,ffc890,4.2,1d4a84,f0b08c
-design/shots/camera-army.jpg | units land | camera-army | <stage> "volt-trooper,0,262,262,7,100,0,20;conscripts,0,270,268,8,100,0,20;grenadiers,0,256,270,6,100,0,20" "1,264,266,20,camera-army,1.4,6,44" 1600x900 --calm --quality=High --aim=+1.6 --level=0 --tide=40 --sun=14,-40,ffd2a0,3.6,1d4a74,e9b98c
+design/shots/camera-army.jpg | units land | camera-army | <stage> "volt-trooper,0,262,262,7,100,0,20;conscripts,0,270,268,8,100,0,20;grenadiers,0,256,270,6,100,0,20" "1,264,266,20,camera-army,1.4,6,44" 1600x900 --calm --quality=High --aim=+1.6 --level=0 --tide=40 --sun=14,75,ffd2a0,3.6,1d4a74,e9b98c
 design/shots/camera-rain.jpg | units land | camera-rain | <stage> "domna,0,262,262,1,100,1,200;riflemen,1,244,254,4,300,0,20" "16,@0,0,88,camera-rain,2.0,7,46" 1600x900 --quality=High --stand --aim=22 --level=0 --tide=40 --weather=Rain:60
-design/shots/camera-night.jpg | units land | camera-night | <stage> "bastion,0,200,330;heat-plant,0,224,322;foundry,0,180,316;storm-coil,0,214,346;bulwark,0,232,340,2" "3,204,334,75,camera-night,0.6,10,46" 1600x900 --calm --quality=High --aim=+7 --day=Night --level=0 --tide=40
+design/shots/camera-night.jpg | units land | camera-night | <stage> "bastion,0,200,330;heat-plant,0,224,322;foundry,0,180,316;storm-coil,0,214,346;bulwark,0,232,340,2" "30,204,334,75,camera-night,0.6,10,46" 1600x900 --calm --quality=High --aim=+7 --day=Night --level=0 --tide=40
 design/shots/camera-snow.jpg | units land | camera-snow | <stage> "volt-trooper,0,262,262,3,100,0,20;conscripts,0,268,268,4,100,0,20" "1,264,264,13,camera-snow,1.4,6,44" 1600x900 --calm --quality=High --aim=+1.6 --level=0 --tide=40 --weather=Snow:60
 design/shots/camera-row.jpg | units land panels | row | echo "row tick=14700 at=1620,1220 from=200 far=60 high=9 up=8 lens=40 look=1 signs open=Look" > {to}/list; tools/photo.sh "$(tools/tape.sh storm)" {to}/list {to} 1600x900 --quality=High
 
 [Powers, plans and allies]
 design/shots/POINT-15-choose.jpg | panels units land | choose | <stage> "halberd,0,276,268,1,70,0,200;halberd,0,284,276,1,60,0,200;halberd,0,268,276,1,80,0,200;halberd,0,276,286,1,50,0,200;missile-team,0,266,266,1,100,0,200;bulwark,1,234,246,1,100,0,20;bulwark,1,230,258,1,100,0,20;mule,1,240,238,1,100,0,20" "4,262,264,110,choose" 1600x900 --stand --panels --powers --open --earned=14 --quality=High --level=0 --tide=40
 design/shots/POINT-15-fight.jpg | panels units land fire | fight | <stage> "halberd,0,276,268,1,70,0,200;halberd,0,284,276,1,60,0,200;halberd,0,268,276,1,80,0,200;halberd,0,276,286,1,50,0,200;missile-team,0,266,266,1,100,0,200;bulwark,1,234,246,1,100,0,20;bulwark,1,230,258,1,100,0,20;mule,1,240,238,1,100,0,20" "7,258,262,120,fight" 1600x900 --stand --panels --powers --open --earned=40 "--uses=Repair,0,276,274,3;Smoke,0,248,254,2;Dark,0,232,248,3" --quality=High --level=0 --tide=40
-design/shots/POINT-15-held.jpg | panels units land sea | held | <stage> "halberd,0,262,262,3,100,0,200;mule,0,256,274,2,100,0,200;lamplighter,1,190,246,1,100,0,20" "5,236,258,150,held" 1600x900 --calm --panels --powers --open --earned=120 "--uses=Hold,0,236,258,2" --quality=High --tide=200
+design/shots/POINT-15-held.jpg | panels units land sea | held | <stage> "halberd,0,262,262,3,100,0,200;mule,0,256,274,2,100,0,200;lamplighter,1,190,246,1,100,0,20" "5,236,258,150,held" 1600x900 --calm --panels --powers --open --earned=120 "--uses=Hold,0,236,258,2" --quality=High --tide=158
 design/shots/POINT-33-asks.jpg | panels units land | allies-asks | PARTS=allies <screens>
 design/shots/POINT-33-coming.jpg | panels units land | allies-coming | PARTS=allies <screens>
 design/shots/POINT-33-there.jpg | panels units land | allies-there | PARTS=allies <screens>
@@ -114,7 +114,7 @@ design/shots/station-twelve-covers.jpg | menuart | mission-xii1:0.48+mission-xii
 design/shots/station-twelve-faces.jpg | stays | the faces of the story have not changed since
 
 [Survival and the walking island]
-design/shots/survival-break.jpg | panels units land | break | <stage> "" "100,0,0,170,break" 1600x900 --survival --panels --quality=High
+design/shots/survival-break.jpg | panels units land | break | <stage> "fusion-plant,0,1181,299;fusion-plant,0,1181,317;war-hangar,0,1243,317;radar-uplink,0,1213,357;barracks,0,1183,343;airfield,0,1245,355;brine-extractor,0,1271,297;sentinel-turret,0,1159,289;sentinel-turret,0,1201,279;skyguard,0,1237,279;halberd,0,1191,265;halberd,0,1203,263;halberd,0,1215,263;riflemen,0,1177,273;gun-truck,0,1229,265" "60,1211,315,170,break" 1600x900 --survival --panels --quality=High
 design/shots/survival-great-wave.jpg | stays | a moment of a match of the tenth wave: a new one needs such a match
 design/shots/survival-together-break.jpg | panels units land | shared-break | PARTS=shared <screens>
 design/shots/survival-together-side.jpg | panels units land | shared-ground | PARTS=shared <screens>
@@ -142,21 +142,21 @@ design/shots/destruction-nuclear.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03
 design/shots/destruction-beam.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --weapon=orbital-hammer "--map=Storm Coast" --ages=0.3,1.5,3,5,8,14
 design/shots/destruction-wave.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --weapon=high-dam "--map=Storm Coast" --ages=1,2.5,4,6,9,14
 design/shots/destruction-bridge.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --bridge=0 "--map=Storm Coast" --ages=0.2,1,2,4,7,12
-design/shots/destruction-houses.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --houses=8 "--map=Storm Coast" --ages=0.3,1.5,3,5,8,14
-design/shots/destruction-splash.jpg | units fire sea | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <row> --moment=felled:longlight --ages=-1,3,7,8.1,9.5,13
+design/shots/destruction-houses.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --houses=8 --target=463,400 --look=463,400,120 "--map=Storm Coast" --ages=0.3,1.5,3,5,8,14
+design/shots/destruction-splash.jpg | units fire sea | a:0.5+b:0.5+c:0.5/d:0.5+e:0.5+f:0.5 | <stage> "longlight,1,186,234,1,1,0,40;halberd,0,232,262,4,300,1,200;thunderhead,0,244,270,3,300,1,200;lamplighter,0,214,214,2,300,1,180" "33,188,236,130,a,0.7,24,46;37,188,236,130,b,0.7,24,46;39,188,236,130,c,0.7,24,46;40,188,236,130,d,0.7,24,46;41,188,236,130,e,0.7,24,46;44,188,236,130,f,0.7,24,46" 1600x900 --stand --quality=High --aim=14 --level=3 --tide=285 <day>
 design/shots/destruction-*.jpg | units fire land | {name} | by hand
 
 [Wild land, ground and sea]
-design/shots/wild-volcano-1-smoke.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,30,110
-design/shots/wild-volcano-2-wakes.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,30,110
-design/shots/wild-volcano-3-sea.jpg | land sea fire | 02 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,30,110
-design/shots/wild-volcano-4-new-ground.jpg | land sea fire | 03 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,30,110
+design/shots/wild-volcano-1-smoke.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,55,230
+design/shots/wild-volcano-2-wakes.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,55,230
+design/shots/wild-volcano-3-sea.jpg | land sea fire | 02 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,55,230
+design/shots/wild-volcano-4-new-ground.jpg | land sea fire | 03 | <row> --moment=wild:0 "--map=Ember Island" --minute=10 --ages=-8,3,55,230
 design/shots/wild-rockfall.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Northern Fjords" --minute=10 --ages=3,60
 design/shots/wild-rockfall-after.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Northern Fjords" --minute=10 --ages=3,60
 design/shots/wild-whirlwind.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Coral Isles" --minute=10 --blow=20 --ages=0
 design/shots/wild-sand.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Salt Coast" --minute=10 --blow=40 --ages=0
-design/shots/wild-ghost-ship.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Storm Coast" --minute=10 --blow=86 --ages=-20,12
-design/shots/wild-ghost-ship-ashore.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Storm Coast" --minute=10 --blow=86 --ages=-20,12
+design/shots/wild-ghost-ship.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Storm Coast" --minute=10 --blow=86 --ages=12,48
+design/shots/wild-ghost-ship-ashore.jpg | land sea fire | 01 | <row> --moment=wild:0 "--map=Storm Coast" --minute=10 --blow=86 --ages=12,48
 design/shots/wild-forest-fire.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Amber Estuary" --minute=10 --ages=25
 design/shots/wild-great-delta.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=Great Delta" --minute=10 --blow=20 --ages=0
 design/shots/wild-new-coast.jpg | land sea fire | 00 | <row> --moment=wild:0 "--map=New Coast 1.7" --minute=10 --ages=6
@@ -164,8 +164,8 @@ design/shots/wild-*.jpg | land sea fire | {name} | by hand
 design/shots/nature-usual.jpg | land units | nature-usual | <look> "9000,1390,475,150,nature-usual" 1600x900 "--map=Great Delta" --teams=1v1 --meet --quality=High
 design/shots/nature-small.jpg | land | wood:0.6+rocks:0.6 | <look> "40,1215,475,38,wood" 1600x900 "--map=Great Delta" --quality=High; <look> "40,1100,130,38,rocks" 1600x900 "--map=Storm Coast" --quality=High
 design/shots/nature-weather.jpg | land units | white:0.6+fjord:0.6 | <look> "1500,250,220,150,white" 1600x900 "--map=White Sea" --quality=High; <look> "1500,565,1391,150,fjord" 1600x900 "--map=Northern Fjords" --quality=High
-design/shots/under-sea-attack.jpg | sea units | attack | by hand: tools/under.sh with --units and --wreck, see under-sea.md
-design/shots/under-sea-floor.jpg | sea units | floor | by hand: tools/under.sh, see under-sea.md
+design/shots/under-sea-attack.jpg | sea units | a:0.6+b:0.6/c:0.6+d:0.6 | LIMIT=1800 tools/armoury.sh {to} "piece=moray;try;shot=x;wait=1.2;shot=y;wait=1.2;shot=a;wait=1.2;shot=b;wait=1.2;shot=c;wait=1.2;shot=d" 1600x900 --quality=High
+design/shots/under-sea-floor.jpg | sea units | reef:0.6+near:0.6/first:0.6+second:0.6 | LIMIT=600 tools/under.sh {to} "6000,232,-3,556,315,-4,60,reef;6006,232,-3,556,300,-8,34,near" 1600x900 --quality=High; LIMIT=900 tools/under.sh {to} "9900,262,3,580,0,-4,50,first;19500,262,3,580,0,-4,50,second" 1600x900 --quality=High --units=lamplighter,0,262,556,0 --wreck=6000,0 --before=4000
 design/shots/under-sea-*.jpg | sea units | {name} | by hand
 design/shots/places-to-capture.jpg | land units | a:0.6+b:0.6/c:0.6+d:0.6/e:0.6+f:0.6 | by hand: tools/look.sh with --places; --home=yes of tools/stage.sh says where they are
 design/shots/places-fortress.jpg | panels units land | fortress | by hand: tools/look.sh --places --hud
@@ -197,6 +197,9 @@ design/shots/own-coast-3-battle.jpg | land units | battle | by hand: tools/look.
 
 [Soldiers at work]
 design/shots/39-battle.jpg | stays | a pull request links it by the name of a branch
+design/shots/39-aim.jpg | units land | aim-riflemen | SIZE=400x400 tools/strips.sh {to} aim --count=8 --quality=High
+design/shots/39-shots.jpg | units land | shots-riflemen | SIZE=400x400 tools/strips.sh {to} shots --count=8 --quality=High
+design/shots/39-work.jpg | units land | work-engineers | SIZE=400x400 tools/strips.sh {to} work --count=8 --quality=High
 design/shots/39-*.jpg | units land | {id} | SIZE=400x400 tools/strips.sh {to} {id} --count=8 --quality=High
 
 [Ships and fleets]
@@ -210,21 +213,21 @@ design/shots/sea-power-*.jpg | units sea land fire | {name} | by hand
 
 [Shots, stories and other pages]
 design/shots/firepower-families.jpg | fire units | families | by hand: tools/range.py, and four of its sheets one below the other
-design/shots/spies-models.jpg | units | a+b | <stage> "understudy,0,250,240,1,100,0,55;rusalka,1,262,262,1,100,0,55" "1,@0,0,10,a,-0.75,7,40;1.2,@1,0,10,b,-0.75,7,40" 960x900 --calm --aim=1.5 --quality=High --level=0 --tide=40 <day>
+design/shots/spies-models.jpg | units | a+b | <stage> "understudy,0,262,262,1,100,0,55" "1,@0,0,9.4,a,-0.75,7,40" 960x900 --calm --aim=1.5 --quality=High --level=0 --tide=40 <day>; <stage> "rusalka,1,262,262,1,100,0,55" "1.2,@0,0,9.4,b,-0.75,7,40" 960x900 --calm --aim=1.5 --quality=High --level=0 --tide=40 <day>
 design/shots/spies-power.jpg | units | power | by hand: a match with a spy at the door of a building
 design/shots/spies-slip.jpg | units | slip | by hand: a match with a spy at the door of a building
 design/shots/spies-watched.jpg | units | watched | by hand: a match with a spy at the door of a building
 design/shots/spies-*.jpg | units | {name} | by hand
 design/shots/mission-pace-arms.jpg | panels units land | arms | <look> "3000,820,790,150,arms" 1600x900 --mission=nine4 --hud --fog --quality=High
 design/shots/mission-pace-mount.jpg | panels units land | mount | <look> "5000,300,280,205,mount" 1600x900 --mission=nine1 --hud --fog --quality=High
-design/shots/mission-pace-parcel.jpg | panels units land | parcel | <look> "60,1173,690,150,parcel" 1600x900 --mission=ten1 --hud --fog --quality=High
+design/shots/mission-pace-parcel.jpg | panels units land | parcel | <look> "60,1212,682,165,parcel" 1600x900 --mission=ten1 --hud --fog --quality=High
 design/shots/mission-pace-shift.jpg | panels units land | shift | <look> "5200,1004,905,205,shift" 1600x900 --mission=nine5 --hud --fog --quality=High
 design/shots/mission-pace-*.jpg | panels units land | {name} | by hand
 design/shots/story-lost.jpg | menus maps | page-0014 | tools/story.sh {to} "--tape=$(tools/tape.sh lost 1v1 Admiral from=11 "map=Amber Estuary" minutes=30 countries=egypt,russia first=Easy)" --story-at=14
 design/shots/story-run.jpg | menus maps | story-0003@0.22,0,0.56,1:0.7+story-0006@0.22,0,0.56,1:0.7+story-0010@0.22,0,0.56,1:0.7/story-0013@0.22,0,0.56,1:0.7+story-0016@0.22,0,0.56,1:0.7+story-0019@0.22,0,0.56,1:0.7 | tools/story.sh {to} "--tape=$(tools/tape.sh lost 1v1 Admiral from=11 "map=Amber Estuary" minutes=30 countries=egypt,russia first=Easy)" --alone --story-at=3,6,10,13,16,19
 design/shots/story-sides.jpg | menus maps | page-0013 | tools/story.sh {to} "--tape=$(tools/tape.sh sides 1v1v1 Hard from=5 "map=Storm Coast" minutes=35 countries=germany,russia,usa)" --story-at=13
 design/shots/story-*.jpg | menus | {name} | by hand
-design/shots/35-film-giant.jpg | film units | sheet | tools/film.sh "$(tools/tape.sh storm)" {to}
+design/shots/35-film-giant.jpg | film units | sheet | tools/film.sh "$(tools/tape.sh storm)" {to} --only=2 --each=3
 design/shots/arabic-together.jpg | panels units land | host-400:0.6+join-400:0.6 | AT=400 tools/together.sh {to} 1600x900 --teams=1v1 --robots --language=ar --quality=High
 design/shots/whole-war-battle.jpg | stays | the diary of a war that was played
 design/shots/whole-war-yours.jpg | stays | the diary of a war that was played

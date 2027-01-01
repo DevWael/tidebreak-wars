@@ -55,6 +55,34 @@ public class TeamsTests
         Assert.Equal([6, 5], Saves.SaveHead.Of(with, 0).Players.Select(p => p.Colour!.Value));
     }
 
+    [Theory]
+    [InlineData("Storm Coast"), InlineData(Map.PracticeEight)]
+    public void Friends_in_survival_begin_as_near_to_each_other_as_the_coast_allows(string map)
+    {
+        MapPlan plan = MapFile.Plan(map);
+        int places = plan.Starts.Length;
+        double Apart(int one, int two) => Math.Sqrt(Math.Pow(plan.Starts[one].Land[0] - plan.Starts[two].Land[0], 2) + Math.Pow(plan.Starts[one].Land[1] - plan.Starts[two].Land[1], 2));
+        double Nearest(int place, params int[] taken) => Enumerable.Range(0, places).Where(p => p != place && !taken.Contains(p)).Min(p => Apart(place, p));
+        var used = new HashSet<int>();
+        for (ulong seed = 0; seed < 40; seed++)
+        {
+            MatchSetup setup = MatchSetup.SurviveTogether(seed, map, BotLevel.Easy, null, BotLevel.Easy, null);
+            int[] seat = Seating.Deal(setup, plan)!;
+            Assert.Equal(seat.Length, seat.Distinct().Count());
+            Assert.True(Apart(seat[0], seat[2]) == Nearest(seat[0]) || Apart(seat[0], seat[2]) == Nearest(seat[2]), $"{seat[0]} and {seat[2]}");
+            used.Add(seat[0]);
+            // Who has chosen keeps his place, and his friend comes to him. Two who have chosen are left where they are.
+            setup.Players[0] = setup.Players[0] with { Start = (int)seed % places };
+            seat = Seating.Deal(setup, plan)!;
+            Assert.Equal(setup.Players[0].Start, seat[0]);
+            Assert.Equal(Nearest(seat[0]), Apart(seat[0], seat[2]));
+            setup.Players[2] = setup.Players[2] with { Start = ((int)seed + places / 2) % places };
+            seat = Seating.Deal(setup, plan)!;
+            Assert.Equal((setup.Players[0].Start, setup.Players[2].Start), (seat[0], seat[2]));
+        }
+        Assert.True(used.Count > places / 2); // and not always in the same corner
+    }
+
     [Fact]
     public void Whoever_chooses_a_start_place_gets_it()
     {

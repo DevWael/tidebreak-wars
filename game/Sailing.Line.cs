@@ -12,12 +12,13 @@ public sealed partial class Sailing
 
     private void MakeLines(Landscape land)
     {
-        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://hull_line.gdshader"), RenderPriority = 1 };
+        _everywhere = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600));
+        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://hull_line.gdshader"), RenderPriority = 2 }; // over the bodies of Sailing.Below.cs
         paint.Tell("sea_foam", GD.Load<Texture2D>("res://assets/terrain/sea_foam.webp"));
-        _lines = Throng.Under(this, new PlaneMesh { Size = Vector2.One }, paint, Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)), GeometryInstance3D.ShadowCastingSetting.Off);
+        _lines = Throng.Under(this, new PlaneMesh { Size = Vector2.One }, paint, _everywhere, GeometryInstance3D.ShadowCastingSetting.Off);
     }
 
-    /// <summary>A hull where the water cuts it when it has gone down so far.</summary>
+    /// <summary>A hull where the water cuts it; of a submarine that has gone down so far its tower, without the gun and the fin that stand out too.</summary>
     private Hull CutAt(UnitType type, float deep)
     {
         if (deep < 0.5f) return HullOf(type);
@@ -29,7 +30,7 @@ public sealed partial class Sailing
         {
             float at = 1.2f + deep, wide = 0, stem = float.MinValue, stern = float.MaxValue;
             foreach (Vector3 point in shape.SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex].AsVector3Array())
-                if (point.Y > at - 0.1f && point.Y < at + 0.9f) (wide, stem, stern) = (Math.Max(wide, Math.Abs(point.X)), Math.Max(stem, point.Z), Math.Min(stern, point.Z));
+                if (point.Y > at + 0.1f && point.Y < at + 2.2f && Math.Abs(point.X) < 1.5f && Math.Abs(point.Z) < 5.2f) (wide, stem, stern) = (Math.Max(wide, Math.Abs(point.X)), Math.Max(stem, point.Z), Math.Min(stern, point.Z));
             if (wide > 0.2f && stem - stern > 1) hull = hull with { Wide = wide * 0.8f, Stem = stem, Stern = stern };
         }
         return _awash[key] = hull;
@@ -41,9 +42,9 @@ public sealed partial class Sailing
     {
         if (!Dressing.Shows) return;
         Hull hull = CutAt(type, deep);
-        float all = hull.Stem - hull.Stern, middle = deep > 0.5f ? 0 : (hull.Stem + hull.Stern) / 2, half = deep > 0.5f ? Math.Max(hull.Stem, -hull.Stern) : all / 2;
+        float all = hull.Stem - hull.Stern, middle = (hull.Stem + hull.Stern) / 2, half = all / 2;
         var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
-        float wide = 2 * Math.Max(hull.Wide + 3.6f, deep > 0.5f ? hull.Long * 0.105f + 1.5f : 0), along = Math.Max(2 * half, deep > 0.5f ? hull.Long : 0) + 7;
-        _lines.Put(new Transform3D(new Basis(Vector3.Up, heading) * Basis.FromScale(new Vector3(wide, 1, along)), new Vector3(place.X, level + 0.06f, place.Z) + way * middle), new Color(_pace[unit], unit * 0.618f % 1, hull.Long), new Color(hull.Wide, half, -half, Math.Clamp(deep / 2, 0, 1)));
+        float wide = 2 * (hull.Wide + 3.6f), along = 2 * half + 7;
+        _lines.Put(new Transform3D(new Basis(Vector3.Up, heading) * Basis.FromScale(new Vector3(wide, 1, along)), new Vector3(place.X, level + 0.06f, place.Z) + way * middle), new Color(_pace[unit], unit * 0.618f % 1, 0.5f + Math.Clamp(_turn[unit] * 16, -0.5f, 0.5f), BrakesOf(unit)), new Color(hull.Wide, half, -half, Math.Clamp(deep / 2, 0, 1)));
     }
 }

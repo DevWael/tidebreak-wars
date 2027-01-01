@@ -17,6 +17,7 @@ public partial class Battle
     private void DrawWarrior(int i, UnitType type, Vector3 place, float heading, float level, float delta)
     {
         bool chosen = Selected.Contains(i);
+        if (type.Model == "wind-rider") DrawBikeDust(i, type, level, delta); // no text
         if (Now.Crosses[i] == Crossing.Leap)
         {
             foreach (Vector3 back in _units.BacksOf(i, type, Now.Figures[i])) _effects.Pack(back, delta);

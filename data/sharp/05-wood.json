@@ -2,7 +2,7 @@
   "id": "wood", "campaign": "sharp", "number": 5,
   "title": "The Quiet Wood",
   "map": "Strait of Malacca",
-  "minutes": 3, "sea": "Slow", "seed": 105, "look": [555, 130, 180],
+  "minutes": 3, "sea": "Slow", "seed": 112, "look": [555, 130, 180],
   "briefing": [{"who": "ukraine", "text": "Six trucks come through this wood. You are trees. Very patient trees.", "mood": "whispers, enjoys it"}],
   "aim": {"sign": "truck", "text": "Stop the trucks", "number": 3},
   "stars": [

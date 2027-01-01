@@ -183,14 +183,21 @@ public sealed class Trails
             bool wades = place.Y < level - 0.05f;
             foreach (float edge in (ReadOnlySpan<float>)[-apart, apart]) Line(from + side * edge, to + side * edge, wades ? 0.9f : broad, wades ? 1 : 0, wades ? 150 : 255);
         }
-        else if (under) Line(from, to, 0.6f, 1, (int)(130 * pace)); // only its tower cuts the water
+        else if (under)
+        {
+            // Its tower cuts the water, and its screw stirs it from below.
+            Line(from, to, 0.6f, 1, (int)(120 * pace));
+            Line(from + back * -hull.Stern, to + back * -hull.Stern, 1.3f, 1, (int)(165 * pace));
+        }
         else if (floats && kind == Mover.Ship)
         {
             // Boiling water behind the stern, as wide as this hull. The bow wave moves with the ship: Sailing.cs.
             float wide = hull.Wide > 0 ? hull.Wide : reach * 0.27f, stern = hull.Wide > 0 ? -hull.Stern : reach, size = Math.Clamp(wide / 3.4f, 0.45f, 1.3f);
-            foreach (float edge in (ReadOnlySpan<float>)[-0.62f, 0, 0.62f]) Line(from + side * edge * wide + back * stern, to + side * edge * wide + back * stern, (edge == 0 ? 2.4f : 1.9f) * size, 1, (int)((edge == 0 ? 215 : 165) * pace));
+            // A stream behind each screw and calmer water between them. A small boat has one.
+            if (wide < 1.8f) Line(from + back * stern, to + back * stern, 1.9f * size, 1, (int)(205 * pace));
+            else foreach (float edge in (ReadOnlySpan<float>)[-0.46f, 0, 0.46f]) Line(from + side * edge * wide + back * stern, to + side * edge * wide + back * stern, (edge == 0 ? 2.5f : 1.5f) * size, 1, (int)((edge == 0 ? 120 : 200) * pace));
         }
-        else if (floats) foreach (float edge in (ReadOnlySpan<float>)[-1.6f, 0, 1.6f]) Line(from + side * edge + back * 3, to + side * edge + back * 3, 0.8f, 1, (int)(235 * pace));
+        else if (floats) Line(from + back * reach * 0.7f, to + back * reach * 0.7f, Math.Clamp(reach * 0.55f, 1.2f, 2.8f), 1, (int)(200 * pace)); // one broad ruffled way
         else Line(from, to, 1.5f, 0, 55); // a hovercraft only ruffles the sand
     }
 

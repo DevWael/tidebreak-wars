@@ -108,6 +108,7 @@ public class WildEveningTests(ITestOutputHelper output)
         {
             Session session = one.Session;
             session.Look();
+            if (one.Number % 3 != 0 || _now % 4000 < 10) session.SitsDown(); // some read for longer how the last match went
             if (session.TakeArrival() is { } arrival) (one.Arrival, one.Builds) = (arrival, _dice.Next(4) == 0 ? 1500 : 200);
             if (one.Arrival is { } next && (one.Builds -= 10) <= 0)
             {

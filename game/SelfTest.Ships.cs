@@ -98,6 +98,7 @@ public partial class SelfTest
         battle.Paused = false;
         await Frames(4);
         await CheckShipsOfCountries(battle, sea, enemy, Put, Goes, Look, Go);
+        await CheckShipLife(battle, sea, enemy, Put, Goes, Look, Go);
         MatchChoice.SetMap(Map.WaddenSea);
     }
 

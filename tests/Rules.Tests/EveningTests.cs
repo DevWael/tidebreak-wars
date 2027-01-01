@@ -66,9 +66,16 @@ public class EveningTests
         public void Finish(int winner)
         {
             foreach (Session one in All) { Match match = Matches[one]; Decide(match, winner); Assert.True(one.FinishMatch(match, 2000)); Assert.False(one.FinishMatch(match, 2000)); one.IsOver(); }
-            All[^1].Again();
-            Wait(1500);
-            Assert.All(All, s => Assert.Equal(Stage.Table, s.Stage));
+            // The first one who presses is at the table. Nobody else is pulled away from his result, and nothing begins without him.
+            foreach (Session one in Enumerable.Reverse(All))
+            {
+                one.Again();
+                Wait(one == All[^1] ? 1500 : 300);
+                Session[] rest = [.. All.TakeWhile(s => s != one)];
+                Assert.All(All, s => Assert.Equal((Stage.Table, rest.Contains(s)), (s.Stage, s.IsAway)));
+                if (rest.Length > 0) { Assert.Equal("away", Host.Table!.Missing); Assert.False(Host.Start(1)); }
+            }
+            Assert.NotEqual("away", Host.Table!.Missing);
         }
 
         private static void Decide(Match match, int winner) => typeof(Match).GetProperty(nameof(Match.Winner))!.SetValue(match, winner);
@@ -212,8 +219,9 @@ public class EveningTests
         Assert.All(room.All, s => Assert.Null(s.Asking));
         Assert.All(room.All, s => Assert.Equal("P2", s.PersonOf(2)!.Name));
         foreach (Session one in room.All) one.IsOver();
-        late.Again();
+        foreach (Session one in room.All) one.Again(); // all in the same moment
         room.Wait(1500);
+        Assert.All(room.All, s => Assert.False(s.IsAway));
         // He has the chair of the computer now.
         Assert.All(room.All, s => Assert.Equal(Stage.Table, s.Stage));
         Assert.Equal(["P0", "P1", "P2"], room.Host.Table!.Chairs.Where(c => c.Kind != ChairKind.Closed).Select(c => c.Name));

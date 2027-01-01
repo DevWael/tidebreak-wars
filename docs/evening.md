@@ -7,7 +7,7 @@ Two to eight friends sit in the same house, each at his own computer. They play 
 1. **Nour opens a match.** PLAY TOGETHER, OPEN A MATCH. Sami finds it in the list and sits down. Beside Sami's name stands a small cup: he won the last evening of these friends.
 2. **The first match.** Nour against Sami on Storm Coast. Sami wins. Everybody sees the end, then the result.
 3. **Lena comes late.** The match runs, but it stands in her list with the word WATCH. She presses it, and half a minute later she sees the coast through the eyes of one side, with its fog. Had a computer played along, she could ask for its army: a card with her name comes up for the others, each presses one key, and the army is hers.
-4. **Back at the table with one press.** All three sit there, each on his place with his country and colour. Lena has a chair now. In each band stands a cup with a number: how many matches he has won tonight. Whoever has gone home stands with his cups in one line below the bands.
+4. **Back at the table with one press.** Sami still looks at his film, and nobody pulls him away: on his key stands "Waiting: Nour, Lena", and below START stands "At the result: Sami". Then all three sit there, each on his place with his country and colour. Lena has a chair now. In each band stands a cup with a number: how many matches he has won tonight. Whoever has gone home stands with his cups in one line below the bands.
 5. **The next match with one press.** **Revenge** begins it, and so does **Change sides**. **Another coast** is behind the name of the coast and **Mix the teams** in the field of the teams: they only change the table, and START begins. Nobody has to say READY again. Whoever wants a break presses WAIT FOR ME, and the match waits for him.
 6. **A tournament.** Three people, so everybody plays everybody, in a short race for vents. Who waits sees the match that runs. The plan of the tournament stands at the table, and the winner gets one cup for it.
 7. **A sharp battle for all.** Everybody plays The Last Bridge at the same time, each on his own computer, eight minutes by the clock. A small list says who has how many stars, and how fast. `R` begins anew. The best try counts.
@@ -28,6 +28,7 @@ Two to eight friends sit in the same house, each at his own computer. They play 
 | A sharp battle? | One cup for the first of the list | The same |
 | Two have the same number of cups? | Both have won the evening | Nobody has to play on because of a tie |
 | Does a match count that was left in the middle? | Only for those who are there at its end, and only when it has a winner | Who had to go has not lost |
+| Somebody gives up? | The other side has won, and its persons get the cup | He has said himself that it is over |
 | Who counts? | Every computer counts the same match by itself, and the word of the host stands. The next host has it already | As in the war with friends |
 | How long is an evening? | Until five hours have passed without a match. Whoever opens a match before that goes on with it when one of the friends sits down | A crash or a supper does not end it |
 | Does it count for the record or for medals? | No | Matches together never do |
