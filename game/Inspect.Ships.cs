@@ -85,7 +85,17 @@ public partial class Inspect
         float Ground(Vector2 at) => _battle.Ground.Land.HeightAt(at.X, at.Y);
         int CellAt(Vector2 at) => map.CellAt((int)(at.X * 1000), (int)(at.Y * 1000));
         bool Goes(Vector2 at) => at.X > 20 && at.Y > 20 && at.X < map.Wide * 2 - 20 && at.Y < map.High * 2 - 20 && map.CanPark(type.Mover, CellAt(at));
-        (float best, Vector2 line, Vector2 inland) = (float.MaxValue, default, default);
+        (float best, Vector2 line, Vector2 inland, float side) = (float.MaxValue, default, default, 62);
+        // Nothing may stand between the eye and the shore.
+        bool Clear(Vector2 at, Vector2 way, float turn)
+        {
+            float yaw = Mathf.Atan2(way.X, way.Y) + Mathf.DegToRad(turn);
+            var to = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw));
+            foreach (float from in new[] { -size * 1.2f, -size * 0.6f, 0, 8, 16 })
+                for (float m = 4; m < size / 2 + 34; m += 3)
+                    if (Ground(at + way * from + to * m) > level + 0.6f + m * 0.08f) return false;
+            return _battle.Ground.Land.Things.All(t => { Vector2 off = new Vector2(t.X, t.Z) - at; float m = off.Dot(to); return m < 2 || m > size / 2 + 28 || (off - to * m).Length() > 12; });
+        }
         for (float z = 60; z < map.High * 2 - 60; z += 9)
             for (float x = 60; x < map.Wide * 2 - 60; x += 9)
             {
@@ -97,7 +107,9 @@ public partial class Inspect
                     float deep = level - Ground(at - way * 30), high = Ground(at + way * 30) - level;
                     if (deep < 2.6f || high is < 0.3f or > 4 || !Goes(at - way * 30) || Enumerable.Range(0, 12).Any(k => Ground(at - way * 12 + Vector2.FromAngle(k * Mathf.Pi / 6) * 30) > level + 3) || !ship && !Enumerable.Range(-6, 13).All(k => Goes(at + way * k * 5))) continue;
                     float bad = Enumerable.Range(1, 5).Sum(k => Math.Max(0, Ground(at - way * k * 6) - Ground(at - way * (k - 1) * 6)) + Math.Max(0, Ground(at + way * (k - 1) * 6) - Ground(at + way * k * 6))) + 0.2f * Math.Abs(high - 1.5f) + 0.3f * Math.Abs(way.AngleTo(Vector2.FromAngle(Mathf.DegToRad(90 - sun - 75)))) + 4f / (1 + _battle.Ground.Land.Things.Min(t => new Vector2(t.X, t.Z).DistanceTo(at)));
-                    if (bad < best) (best, line, inland) = (bad, at, way);
+                    if (bad >= best) continue;
+                    foreach (float turn in new[] { 62f, -62f })
+                        if (Clear(at, way, turn)) { (best, line, inland, side) = (bad, at, way, turn); break; }
                 }
             }
         if (best == float.MaxValue) { GD.PrintErr($"inspect: no shore for {type.Id}"); return; }
@@ -105,8 +117,7 @@ public partial class Inspect
         int one = Put(type, player, CellAt(From(-30)));
         while (one >= _battle.Now.Count || !_battle.Now.Alive[one]) await Frame();
         (World.FaceX[one], World.FaceY[one]) = ((int)(inland.X * 1000), (int)(inland.Y * 1000));
-        float heads = Mathf.RadToDeg(Mathf.Atan2(inland.X, inland.Y)), yaw = heads + 62;
-        if (Math.Abs(Mathf.AngleDifference(Mathf.DegToRad(yaw), Mathf.DegToRad(sun))) > Math.Abs(Mathf.AngleDifference(Mathf.DegToRad(heads - 62), Mathf.DegToRad(sun)))) yaw = heads - 62;
+        float heads = Mathf.RadToDeg(Mathf.Atan2(inland.X, inland.Y)), yaw = heads + side;
         float far = size / 2 + 20;
         void Look(float more) { UnitModels.Close = true; _eye = (() => _battle.PlaceOf(one) + Vector3.Up * tall * 0.3f, far + more, Mathf.DegToRad(yaw), Mathf.DegToRad(22), Math.Clamp(Mathf.RadToDeg(2 * Mathf.Atan(size * 0.48f / far)), 14, 75)); _battle.Camera.Fov = _eye.Value.Fov; _battle.Cameraman = Hold; }
         float Past() => new Vector2(_battle.PlaceOf(one).X - line.X, _battle.PlaceOf(one).Z - line.Y).Dot(inland);

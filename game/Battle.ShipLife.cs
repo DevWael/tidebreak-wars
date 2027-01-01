@@ -78,11 +78,11 @@ public partial class Battle
     }
 
     /// <summary>Water, and on the beach wet sand, that a hull throws up in front of it and to both sides.</summary>
-    private void PressOut(in Transform3D pose, UnitType type, float level, float much, float ground, float delta)
+    private void PressOut(in Transform3D pose, UnitType type, float level, float much, float ground, float delta, float reach = 1)
     {
-        float half = UnitModels.LengthOf(type) / 2, wide = half * 0.42f, size = Math.Clamp(half / 7, 0.55f, 1.5f);
+        float half = UnitModels.LengthOf(type) / 2 * reach, wide = half * 0.42f, size = Math.Clamp(half / 7, 0.55f, 1.2f);
         Vector3 ahead = pose.Basis.Z with { Y = 0 }, aside = pose.Basis.X with { Y = 0 };
-        for (float left = delta * 120 * much; left > 0; left--)
+        for (float left = delta * 170 * much; left > 0; left--)
         {
             if (Random.Shared.NextSingle() > left) break;
             float side = Random.Shared.Next(2) * 2 - 1, along = Random.Shared.NextSingle() * 1.5f - 0.5f;
@@ -99,7 +99,7 @@ public partial class Battle
         Vector3 bow = pose * new Vector3(0, 1, _sailing.HullOf(type).Stem - 1);
         float ground = _terrain.Land.HeightAt(bow.X, bow.Z);
         if (ground < level - 1.5f || ground > level + 1) return;
-        PressOut(new Transform3D(pose.Basis, pose.Origin + pose.Basis.Z * _sailing.HullOf(type).Stem * 0.55f), type, level, 1.2f, ground, delta);
+        PressOut(new Transform3D(pose.Basis, pose.Origin + pose.Basis.Z * _sailing.HullOf(type).Stem * 0.7f), type, level, 0.7f, ground, delta, 0.3f);
     }
 
     /// <summary>What only this ship does.</summary>

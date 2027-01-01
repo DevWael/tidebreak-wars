@@ -53,7 +53,8 @@ public sealed partial class ShipLife : Node3D
         _birds = Throng.Under(this, SeaLife.GullShape(), new ShaderMaterial { Shader = Ahead.Load<Shader>("res://gull.gdshader") }, field);
     }
 
-    public void Begin(float delta) { _clock += delta; _streams.Begin(); _birds.Begin(); }
+    private bool _measured; // one model in a picture at most: reading one takes some ms
+    public void Begin(float delta) { _measured = false; _clock += delta; _streams.Begin(); _birds.Begin(); }
     public void End() { _streams.End(); _birds.End(); }
 
     private static float Luck(int seed) { float s = Mathf.Sin(seed * 12.9898f) * 43758.547f; return s - MathF.Floor(s); }
@@ -99,12 +100,14 @@ public sealed partial class ShipLife : Node3D
     public Vector3[] RimOf(UnitType type)
     {
         if (_rims.TryGetValue(type.Model, out Vector3[]? known)) return known;
+        if (_measured) return [];
         float half = UnitModels.LengthOf(type) / 2, high = type.Mover == Mover.Ship ? 1.9f : 0.95f;
         int count = Math.Clamp((int)(half * 0.9f), 3, 9);
         var rim = new List<Vector3>();
+        float[] sides = SidesOf(type, high, [.. Enumerable.Range(0, count).Select(n => half * (1.7f * (n + 0.5f) / count - 0.85f))]);
         for (int n = 0; n < count; n++)
         {
-            float z = half * (1.7f * (n + 0.5f) / count - 0.85f), x = SideAt(type, z, high);
+            float z = half * (1.7f * (n + 0.5f) / count - 0.85f), x = sides[n];
             if (x > 0.3f) { rim.Add(new(x + 0.05f, high, z)); rim.Add(new(-x - 0.05f, high, z + 0.4f)); }
         }
         return _rims[type.Model] = [.. rim];
@@ -113,29 +116,37 @@ public sealed partial class ShipLife : Node3D
     private Vector3[] OutletsOf(UnitType type, ShipWays ways)
     {
         if (_outlets.TryGetValue(type.Model, out Vector3[]? known)) return known;
-        return _outlets[type.Model] = [.. ways.Drains!.Select(d => (d, X: SideAt(type, d.Z, 2.1f))).Where(d => d.X > 0.3f).Select(d => new Vector3((d.X + 0.02f) * (d.d.Port ? 1 : -1), 2.1f, d.d.Z))];
+        if (_measured) return [];
+        float[] sides = SidesOf(type, 2.1f, [.. ways.Drains!.Select(d => d.Z)]);
+        return _outlets[type.Model] = [.. ways.Drains!.Select((d, n) => (d, X: sides[n])).Where(d => d.X > 0.3f).Select(d => new Vector3((d.X + 0.02f) * (d.d.Port ? 1 : -1), 2.1f, d.d.Z))];
     }
 
-    /// <summary>How far its side is from the middle at a place and a height, read from the model.</summary>
-    private static float SideAt(UnitType type, float z, float y)
+    /// <summary>How far its side is from the middle at some places and a height, read from the model.</summary>
+    private float[] SidesOf(UnitType type, float y, float[] places)
     {
+        _measured = true;
+        var wide = new float[places.Length];
         string file = $"res://assets/units/{type.Model}.glb"; // no text
-        if (!ResourceLoader.Exists(file) || UnitModels.LoadLevels(file)[2] is not ArrayMesh shape) return 0;
-        float size = UnitModels.SizeOf(type), wide = 0;
+        if (!ResourceLoader.Exists(file) || UnitModels.LoadLevels(file)[3] is not ArrayMesh shape) return wide; // the coarse one is enough, and its lists are small
+        float size = UnitModels.SizeOf(type);
         Godot.Collections.Array lists = shape.SurfaceGetArrays(0);
         Vector3[] points = lists[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         int[] order = lists[(int)Mesh.ArrayType.Index].AsInt32Array();
-        (z, y) = (z / size, y / size);
+        y /= size;
         // Where the line from the middle to the side leaves the last face.
         for (int n = 0; n + 2 < order.Length; n += 3)
         {
             (Vector3 a, Vector3 b, Vector3 c) = (points[order[n]], points[order[n + 1]], points[order[n + 2]]);
             float area = (b.Z - a.Z) * (c.Y - a.Y) - (c.Z - a.Z) * (b.Y - a.Y);
-            if (Math.Abs(area) < 1e-6f) continue;
-            float u = ((z - a.Z) * (c.Y - a.Y) - (c.Z - a.Z) * (y - a.Y)) / area, v = ((b.Z - a.Z) * (y - a.Y) - (z - a.Z) * (b.Y - a.Y)) / area;
-            if (u >= 0 && v >= 0 && u + v <= 1) wide = Math.Max(wide, a.X + u * (b.X - a.X) + v * (c.X - a.X));
+            if (Math.Abs(area) < 1e-6f || Math.Min(a.Y, Math.Min(b.Y, c.Y)) > y || Math.Max(a.Y, Math.Max(b.Y, c.Y)) < y) continue;
+            for (int k = 0; k < places.Length; k++)
+            {
+                float z = places[k] / size;
+                float u = ((z - a.Z) * (c.Y - a.Y) - (c.Z - a.Z) * (y - a.Y)) / area, v = ((b.Z - a.Z) * (y - a.Y) - (z - a.Z) * (b.Y - a.Y)) / area;
+                if (u >= 0 && v >= 0 && u + v <= 1) wide[k] = Math.Max(wide[k], (a.X + u * (b.X - a.X) + v * (c.X - a.X)) * size);
+            }
         }
-        return wide * size;
+        return wide;
     }
 
     /// <summary>Birds that circle over a ship and hope for fish.</summary>

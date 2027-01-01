@@ -38,9 +38,9 @@ public partial class Effects
 
     /// <summary>A sheet of water that is pressed out from under a hull.</summary>
     public void Sheet(Vector3 place, Vector3 way, float size) =>
-        Add(Kind.Spray, place + Around(0.3f), (way * Any(2.4f, 6.5f) + Vector3.Up * Any(0.8f, 3.6f)) * Mathf.Sqrt(size), Any(0.16f, 0.38f) * size, Any(0.5f, 0.9f) * size, Any(0.4f, 0.8f), Foam with { A = 0.6f });
+        Add(Kind.Spray, place + Around(0.3f), (way * Any(2.4f, 6.5f) + Vector3.Up * Any(0.8f, 3.6f)) * Mathf.Sqrt(size), Any(0.07f, 0.2f) * size, Any(0.25f, 0.5f) * size, Any(0.25f, 0.55f), Foam with { A = 0.5f });
 
     /// <summary>Wet sand that flies with it.</summary>
     public void WetSand(Vector3 place, Vector3 way, float size) =>
-        Add(Kind.Chip, place, (way * Any(2, 4.5f) + Vector3.Up * Any(2, 4)) * Mathf.Sqrt(size), Any(0.07f, 0.16f) * size, 0, Any(0.6f, 1), new Color(0.13f, 0.095f, 0.06f, 1));
+        Add(Kind.Chip, place, (way * Any(2, 4.5f) + Vector3.Up * Any(2, 4)) * Mathf.Sqrt(size), Any(0.025f, 0.055f) * size, 0, Any(0.4f, 0.8f), new Color(0.13f, 0.095f, 0.06f, 1));
 }
