@@ -25,14 +25,14 @@ What moves, breathes and carries in a base while one looks at it, and how a grea
 | --- | --- | --- |
 | **Sunflower Array** | leans to the sun | its petals open, light runs up its stem |
 | **Dragon Battery** | a breath runs through its coil, the head sways | a glow wanders through the coil to its throat, the head rises, the mouth opens, embers come from its nose |
-| **High Dam Sluice** | foam rises at the sluice | the wheels of the gate turn faster, more foam |
+| **High Dam Sluice** | white water runs down the falls, lines of foam go out from a white foot, spray | the wheels of the gate turn faster, more spray |
 | **Thousand Wings** | one drone tries its wings | up to ten fly around the hive |
-| **Ash Mast** | the fire in its cracks climbs | faster and brighter, more embers |
+| **Ash Mast** | the fire at its gates burns, a thin thread of ash | the fire fills the cracks and the slots in its ribs from foot to top; around the mouth one bowl of fire after the other is lit, one for each eighth; the mouth tears open; the column of ash grows |
 | **Tsar Bomb** | the crew walks around the bomber | steam, then one pair of propellers after the other |
 | **Missile Silo** | guards, a little steam | much steam, and in the last fifth the lid stands open a little |
 | **Thunder Gun** | looks around | the lightning between its rails winds, more sparks |
 | **Orbital Uplink** | rings of light run in | its needle rises, the rings run faster |
-| **Crystal Spire** | light climbs through the crystal | (it is never loaded) |
+| **Crystal Spire** | a wave of light climbs through the crystal, dark salt before and behind it | (it is never loaded) |
 | **Casting Pit, Deep Cradle** | a crust that drifts and tears, water with rings | while a giant is made: brighter, embers and bubbles |
 
 ![A base of each side at work, and the lorry](long-run/bases-work-base.jpg)
@@ -87,6 +87,5 @@ Two fresh judges saw each building in two versions, without names, in random ord
 - On a real graphics card nobody has looked at it. All pictures come from a software renderer.
 - How calm it is for an hour: judges saw stills, no film.
 - The last repairs (calmer dragon and hive, the squad farther from the runners, fire that climbs in the Ash Mast, the corner of the landing pad) came after the second judge. I have only looked at them myself.
-- **The Ash Mast tells its load only weakly:** single embers are hardly seen by day.
-- From the height of play the Crystal Spire and the dam hardly show that anything is new.
+- The Ash Mast, the dam and the Crystal Spire were made clearer after these judges: [long-run/crews-walls.md](long-run/crews-walls.md).
 - Two dark marks of wheels are painted on the ground of the Airfield, and stay there when the fuel truck drives off.

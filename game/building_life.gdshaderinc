@@ -72,6 +72,14 @@ void live(mat3 stands, float part, float clock, float load, inout vec3 at, inout
 			at.xy = swung(a.xy - vec2(6.1 * side, 14.9), clock * side) + vec2(6.1 * side, 14.9);
 			normal.xy = swung(normal.xy, clock * side);
 		}
+	} else if (lives == 8) { // Ash Mast: eight bowls around its mouth. A flame stands up in the next one with each eighth that is loaded
+		if (part == 0.0 && a.y > 15.5 && far > 7.0) {
+			float bowl = mod(floor(atan(a.x, a.z) / TAU * 8.0), 8.0), high = a.y - 15.3;
+			float turn = 2.0 * min(bowl, 7.0 - bowl) + step(3.5, bowl), lit = smoothstep(turn / 8.0, (turn + 0.8) / 8.0, load); // first the two in front, then to the back on both sides
+			vec2 middle = 7.58 * vec2(sin((bowl + 0.5) * TAU / 8.0), cos((bowl + 0.5) * TAU / 8.0));
+			at.y = 15.3 + 1.35 * high * lit * (1.0 + 0.16 * sin(TIME * 6.3 + bowl * 2.1 + high));
+			at.xz = middle + (a.xz - middle) * lit * 1.45 + 0.11 * high * lit * vec2(sin(TIME * 4.7 - high * 1.6 + bowl), cos(TIME * 3.9 - high * 1.4 + bowl * 1.7));
+		}
 	} else if (lives == 9) { // Tsar Bomb: the propellers of the bomber, one pair after the other when it is nearly loaded
 		float inner = step(a.z, 4.5); // 0 the pair near the hull
 		vec2 off = vec2(abs(a.x) - mix(4.7, 8.9, inner), a.y - 4.17);
@@ -85,7 +93,14 @@ void live(mat3 stands, float part, float clock, float load, inout vec3 at, inout
 		}
 	} else if (lives == 16) { // Oil Rig: the block goes up and down in its tower
 		vec2 off = abs(a.xz - vec2(-0.85, -0.75));
-		if (part == 0.0 && a.y > 10.1 && a.y < 11.9 && max(off.x, off.y) < 1.48 && !(a.y > 11.22 && a.y < 11.45)) at.y -= 1.9 - 1.9 * cos(clock);
+		if (part == 0.0 && a.y > 10.1 && a.y < 11.9 && max(off.x, off.y) < 1.52 && !(a.y > 11.22 && a.y < 11.45)) at.y -= 1.9 - 1.9 * cos(clock);
+		// The flame at the end of its arm licks and leans. What is higher moves more.
+		vec2 burner = a.xz - vec2(4.05, -2.6);
+		if (part == 0.0 && a.y > 14.62 && length(burner) < 1.7) {
+			float high = a.y - 14.5, own = atan(burner.x, burner.y);
+			at.xz += high * (0.10 * vec2(sin(TIME * 5.3 - high * 1.3), cos(TIME * 4.1 - high * 1.1)) + 0.05 * vec2(sin(TIME * 9.7 + own * 2.0 - high), sin(TIME * 8.3 + own * 3.0)) + vec2(0.06, 0.03));
+			at.y += high * (0.10 * sin(TIME * 6.9 + own * 2.0) + 0.07 * sin(TIME * 11.3 + own * 3.0 + high));
+		}
 	} else if (lives == 17) { // Airfield: the fuel truck goes to the next place and back, and the wind sock moves
 		if (part == 0.0 && a.x > -9.3 && a.x < -3.9 && a.z > -5.3 && a.z < -3.4 && a.y > 0.51 && a.y < 3.0 && abs(a.y - 0.585) > 0.015) at.x += 4.2 * smoothstep(-0.55, 0.55, sin(clock)) - 6.3 * smoothstep(-0.2, -0.95, cos(clock));
 		if (part == 0.0 && a.x > 17.3 && a.y > 3.4 && a.y < 4.4 && a.z < -5.6) at.xz = swung(a.xz - vec2(17.2, -6.4), 0.30 * sin(TIME * 0.9) + 0.10 * sin(TIME * 2.3)) + vec2(17.2, -6.4);
@@ -122,14 +137,41 @@ float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
 		colour.rgb = mix(colour.rgb, vec3(1.0, 0.27, 0.02), 0.70 * hot);
 		colour.a = max(colour.a, 0.20 * hot);
 	}
-	else if (lives == 8) { if (colour.r > 2.0 * colour.b) colour.a *= 0.55 + (0.35 + 1.5 * load) * band(at.y * 0.09 - TIME * (0.06 + 0.16 * load)); } // the fire in its cracks climbs
+	else if (lives == 7) { // the water of the dam: white runs down through the falls, and lines of foam go out from their foot
+		if (colour.b > 1.15 * colour.r && colour.a > 0.08 && at.y < 11.1 && at.z > -1.3) {
+			if (at.y > 1.75) {
+				float thread = 0.5 + 0.5 * sin(at.x * 7.0 + 2.0 * sin(at.x * 17.0)), runs = band(at.y * 0.22 + TIME * (0.70 + 0.30 * load) + 0.9 * thread);
+				colour.rgb = mix(colour.rgb * (0.80 + 0.20 * thread), vec3(0.86, 0.97, 1.0), 0.70 * runs);
+				colour.a += 0.10 * runs;
+			} else {
+				float swell = 0.5 + 0.5 * sin(at.z * 3.0 - TIME * (1.5 + load) + 1.3 * sin(at.x * 1.1 + TIME * 0.35)), foot = smoothstep(7.2, 4.0, at.z);
+				colour.rgb = mix(colour.rgb, vec3(0.88, 0.97, 1.0), (0.18 + 0.42 * foot) * swell * swell);
+			}
+			return 1.0;
+		}
+	}
+	else if (lives == 8) { // the fire climbs in the cracks of the rock and in the slots of the ribs, and what it has not reached yet is black
+		float far = length(at.xz);
+		if (colour.r > 2.0 * colour.b && colour.a > 0.03 && at.y < 18.0 && !(far > 7.0 && at.y > 14.9) && !(at.y < 3.3 && abs(at.x) < 1.2 && abs(at.z) > 7.4)) {
+			if (at.y > 12.9 && far < 6.0 && up.y > 0.3) { // the mouth: a crust that tears open from its hottest places
+				float closed = 1.15 * (1.0 - load), heat = smoothstep(closed - 0.10, closed + 0.28, 1.5 * colour.g + 0.35 * veins(at.xz * 0.55, 0.30));
+				colour.rgb *= mix(vec3(0.16, 0.10, 0.10), vec3(1.0, 1.0 + 0.5 * load, 1.0), heat);
+				colour.a *= mix(0.03, 0.8 + 0.7 * load, heat);
+			} else {
+				float front = 16.4 * load, edge = at.y + 0.35 * sin(at.x * 2.3 + at.z * 1.9), lit = smoothstep(front + 0.25, front - 0.45, edge), head = exp(-1.4 * abs(edge - front)) * step(0.01, load) * step(load, 0.99);
+				colour.rgb = colour.rgb * mix(vec3(0.05, 0.025, 0.03), vec3(1.0), max(lit, head)) + head * vec3(0.10, 0.22, 0.05);
+				colour.a *= (0.03 + lit * (1.0 + 0.30 * sin(at.y * 0.9 - TIME * (1.2 + 2.0 * load))) + 0.9 * head) / (0.45 + 0.55 * load);
+			}
+		}
+	}
 	else if (lives == 11) { if (colour.b > 1.3 * colour.r) colour.a *= 0.45 + (0.5 + 1.2 * load) * band(at.y * 0.35 - TIME * (0.12 + 0.6 * load) + at.x * 0.05); }
 	else if (lives == 12) { if (colour.b > 1.15 * colour.r) colour.a *= 0.40 + (0.5 + 1.2 * load) * band(length(at.xz) * 0.14 + at.y * 0.08 + TIME * (0.10 + 0.5 * load)); }
 	else if (lives == 13) {
 		if (at.y > 2.4 && colour.r > 2.2 * colour.b && length(at.xz) < 2.6) {
 			float runs = band(at.y * 0.16 - TIME * 0.13 + 0.05 * sin(at.x * 3.0 + at.z * 2.0)), vein = smoothstep(0.86, 1.0, veins(vec2(at.x + at.z, at.y) * 0.9, 0.25));
-			colour.a = max(min(colour.a, 0.30), 0.03 + 0.20 * runs + 0.20 * vein * (0.3 + runs));
-			colour.rgb = mix(colour.rgb, vec3(1.0, 0.36, 0.12), 0.30 * vein + 0.25 * runs);
+			runs *= runs; // a wave of light with dark salt before and behind it, so that one sees it climb from the height of play too
+			colour.a = max(min(colour.a, 0.22), 0.02 + 0.80 * runs + 0.16 * vein * (0.3 + runs));
+			colour.rgb = mix(colour.rgb * (0.30 + 0.80 * runs), vec3(1.0, 0.44, 0.15), 0.22 * vein + 0.50 * runs);
 		}
 	} else if (lives == 14 || lives == 15) {
 		if (up.y > 0.6 && at.y < 1.0 && length(at.xz) < 10.6 && (lives == 14 ? colour.r > 2.0 * colour.b && colour.a > 0.02 : colour.b > 1.15 * colour.r)) {
@@ -152,6 +194,14 @@ float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
 			float tongue = veins(vec2(at.x + at.z, at.y * 0.7 - TIME * 3.0) * 1.5, 1.5);
 			colour.rgb = mix(vec3(0.90, 0.11, 0.005), vec3(1.0, 0.58, 0.10), clamp(0.15 + 0.9 * tongue - 0.25 * burner.y, 0.0, 1.0));
 			colour.a = 0.24 + 0.26 * tongue * (1.0 - 0.18 * burner.y);
+		}
+	}
+	else if (lives == 16) { // the flame of the Oil Rig: yellow tongues run up through it
+		float high = at.y - 14.5;
+		if (high > 0.1 && high < 5.4 && length(at.xz - vec2(4.05, -2.6)) < 1.7 && colour.a > 0.2) {
+			float tongue = veins(vec2(at.x + at.z, at.y * 0.55 - TIME * 2.6) * 1.1, 1.3);
+			colour.rgb = mix(vec3(0.90, 0.11, 0.005), vec3(1.0, 0.58, 0.10), clamp(0.15 + 0.9 * tongue - 0.16 * high, 0.0, 1.0));
+			colour.a = 0.24 + 0.26 * tongue * (1.0 - 0.12 * high);
 		}
 	}
 	return 0.0;
