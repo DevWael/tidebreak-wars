@@ -34,6 +34,7 @@ public partial class Battle
     internal string WorkOfShots => _effects.Count;
     /// <summary>The picture knows whom somebody has just put there.</summary>
     internal void ReadForShow() { SkipTo(Match.World.Tick + 1); Now.Read(Match); }
+    internal int MissilesGone(int unit) => _units.Gone(unit);
     internal int BornOfShots => _effects.Born;
     internal (int Haze, int Glow) LoadOfShots => _effects.Load;
 

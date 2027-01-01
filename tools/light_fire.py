@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Fire, shots and lamps of some pieces, before and now: the game of another state above, this one below. See game/Inspect.Parts.cs and docs/light-and-fire.md.
+"""Fire, shots, lamps and missiles under the wings of some pieces, before and now: the game of another state above, this one below. See game/Inspect.Parts.cs and docs/light-and-fire.md.
 
-  tools/light_fire.py FOLDER fire|shot|lamp NAME,NAME,... [--before=FOLDER] [--jobs=2] [--only=now] [--size=640x360] [--sheets] [more options of the game]
+  tools/light_fire.py FOLDER fire|shot|lamp|stores NAME,NAME,... [--before=FOLDER] [--jobs=2] [--only=now] [--size=640x360] [--sheets] [more options of the game]
 
 --before: the folder "game" of the other state, built and imported. --only: take only the pictures of one of them, and the others stay. --sheets: no new pictures. --game: another folder for now.
 FOLDER gets PART-NAME.jpg. --weather=Rain:60 for rain, --prey=ID for another target.
@@ -16,7 +16,7 @@ options = dict((a[2:].split('=', 1) + [''])[:2] for a in sys.argv[4:])
 before, jobs, size, only = options.pop('before', ''), int(options.pop('jobs', 2)), options.pop('size', '640x360'), options.pop('only', '')
 sheets = options.pop('sheets', None) is not None
 games = {'now': pathlib.Path(options.pop('game', root / 'game')).resolve()} | ({'before': pathlib.Path(before).resolve()} if before else {})
-names = {'fire': ['fire-1', 'fire-1-side', 'fire-2', 'fire-2-side'], 'shot': [f'shot-{n}' for n in range(1, 9)], 'lamp': ['lamp-1', 'lamp-2', 'lamp-3']}[part]
+names = {'fire': ['fire-1', 'fire-1-side', 'fire-2', 'fire-2-side'], 'shot': [f'shot-{n}' for n in range(1, 9)], 'lamp': ['lamp-1', 'lamp-2', 'lamp-3'], 'stores': ['stores-1', 'stores-2', 'stores-3']}[part]
 lean = dict(os.environ, MALLOC_ARENA_MAX='2', DOTNET_GCConserveMemory='8', DOTNET_GCgen0size='0x4000000')
 work = []
 for state, game in games.items():

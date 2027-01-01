@@ -14,6 +14,7 @@ shader_type spatial;
 // whole number over COLOR.r and .g (how far each side has rolled), .b (how an aerial bends), INSTANCE_CUSTOM.y and .a (how the body leans over its
 // wheels), and 32 times one over COLOR.a (how high it stands on its springs, and how the front wheels steer).
 // 110 to 117 what moves by itself on the hull, and from 120 on the same on the turret: hatches, drums, tools. tools/blender/limbs.py writes them.
+// 130 and more what hangs under the wings of a jet and leaves with its shots, the first one first: tools/blender/stores.py. How many are gone lies twice over COLOR.b.
 // Which one of all units it is lies in 16 steps over that and 8 times over INSTANCE_CUSTOM.x: what it remembers is in the picture "tells", docs/alive.md.
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
@@ -81,6 +82,10 @@ void vertex() {
 	vec4 told = INSTANCE_CUSTOM;
 	vec3 over = vec3(whole(COLOR.r), whole(COLOR.g), whole(COLOR.b));
 	float more = floor(COLOR.a / 32.0), leans = whole(told.w), rolls = whole(told.y), belongs = UV2.x;
+	if (belongs > 129.5) {
+		if (belongs - 129.5 < over.z) VERTEX = vec3(0.0); // it was fired
+		belongs = 0.0;
+	}
 	told.y -= 2.0 * rolls;
 	told.w -= 2.0 * leans;
 	float above = floor(more / 32768.0), slot = floor((told.x + 4.0) / 8.0);

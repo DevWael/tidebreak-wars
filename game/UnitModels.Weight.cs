@@ -69,7 +69,7 @@ public partial class UnitModels
     public static bool Weighs { get; set; } = !OS.GetCmdlineUserArgs().Contains("--stiff");
 
     /// <summary>Which moving part a corner belongs to for whoever breaks a model: wheels and belts to the hull, an aerial to what it stands on. The numbers are those of tools/blender/rolls.py and limbs.py.</summary>
-    public static int PartOf(float told) => told < 19.5f ? Mathf.FloorToInt(told + 0.5f) : told < 79.5f || told is > 109.5f and < 119.5f ? 0 : 1;
+    public static int PartOf(float told) => told > 129.5f ? 0 : told < 19.5f ? Mathf.FloorToInt(told + 0.5f) : told < 79.5f || told is > 109.5f and < 119.5f ? 0 : 1;
 
     /// <summary>Who was not drawn for longer than this, in s of the match, begins anew. A picture is longer when the match runs faster.</summary>
     private float Lately => Math.Max(0.3f, _delta * 2.5f);
