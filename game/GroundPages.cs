@@ -375,7 +375,7 @@ public sealed partial class GroundPages : Node
     /// <summary>What ground_paint.glsl must know to paint a page. The two sizes differ in 12 bytes: see Paint.</summary>
     private byte[] Order((Page Page, int Layer) work)
     {
-        var given = new byte[84];
+        var given = new byte[112];
         Span<float> numbers = MemoryMarshal.Cast<byte, float>(given.AsSpan());
         Span<int> whole = MemoryMarshal.Cast<byte, int>(given.AsSpan());
         float side = 2 << work.Page.Level;
@@ -385,6 +385,7 @@ public sealed partial class GroundPages : Node
         (whole[16], whole[17], numbers[18]) = (Whole, Rim, Sharper);
         numbers[19] = _bare ? 1 : 0;
         whole[20] = _home;
+        if (_land.Worked.PlaceNear(numbers[12] + side / 2, numbers[13] + side / 2, side) is { } place) (numbers[24], numbers[25], numbers[26], numbers[27]) = (place.At.X, place.At.Y, place.Turn, place.Wide);
         return given;
     }
 
