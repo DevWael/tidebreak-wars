@@ -217,7 +217,7 @@ design/shots/spies-watched.jpg | units | watched | by hand: a match with a spy a
 design/shots/spies-*.jpg | units | {name} | by hand
 design/shots/mission-pace-arms.jpg | panels units land | arms | <look> "3000,820,790,150,arms" 1600x900 --mission=nine4 --hud --fog --quality=High
 design/shots/mission-pace-mount.jpg | panels units land | mount | <look> "5000,300,280,205,mount" 1600x900 --mission=nine1 --hud --fog --quality=High
-design/shots/mission-pace-parcel.jpg | panels units land | parcel | <look> "60,1173,690,150,parcel" 1600x900 --mission=ten1 --hud --fog --quality=High
+design/shots/mission-pace-parcel.jpg | panels units land | parcel | <look> "60,1212,682,165,parcel" 1600x900 --mission=ten1 --hud --fog --quality=High
 design/shots/mission-pace-shift.jpg | panels units land | shift | <look> "5200,1004,905,205,shift" 1600x900 --mission=nine5 --hud --fog --quality=High
 design/shots/mission-pace-*.jpg | panels units land | {name} | by hand
 design/shots/story-lost.jpg | menus maps | page-0014 | tools/story.sh {to} "--tape=$(tools/tape.sh lost 1v1 Admiral from=11 "map=Amber Estuary" minutes=30 countries=egypt,russia first=Easy)" --story-at=14
