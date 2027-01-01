@@ -76,9 +76,16 @@ What the first judge did not like was repaired or taken out: desert earth in spo
 
 The creek of Wadden Sea is a choice: the second judge finds the old one more real, but says that a tank could hardly drive through it, and through the new one it could. The second was the aim.
 
+## Tests
+
+With the shared branch of this morning joined: wild, weather, loading, land, nature and night pass. Two do not, and both fail with the same words on the shared branch without this work: `sea` (under a grey sky no single cloud throws a shadow) and `budget` (the ground and the sea look more often into pictures than the list allows). The rules were not touched, so their tests were not run.
+
+After the judges came two small things that nobody has judged: one rule for the shine of dry ground instead of two (Ember, Salt Coast and Wadden Sea look the same in the evening), and ice that is a little bluer than snow.
+
 ## Not reached
 
 - The marks are between 5 and 7.5. 8 was the wish.
 - Empty yards show a fine even grid from near, before and now.
 - A beam of light that ends hard, and the milky light of the ships: a matter of the light.
 - Ships and tanks that stick into each other: a matter of the rules.
+- From the list of the storms: dark ground in rain on Ember and Storm Coast, and water on land that stays bright blue in rain.
