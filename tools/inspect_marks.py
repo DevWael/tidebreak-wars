@@ -43,7 +43,7 @@ def together(of): return sum(SHARE[q] * m for q, m in of.items()) / sum(SHARE[q]
 said, rows, was, again, rows_again = read(now), read(now, 'rows-'), read(then), read(now, 'old-'), read(now, 'old-rows-')
 marks, before, old, alive, alive_old = means(said, QUESTIONS), means(was, QUESTIONS), means(again, QUESTIONS), means(rows, ROWS), means(rows_again, ROWS)
 whole, whole_was = ({i: together(of) for i, of in m.items() if of} for m in (marks, before))
-counted, counted_old = ({r['type']: float(r['percent']) for r in csv.DictReader(open(f))} if (f := now / name).exists() else {} for name in ('counted.csv', 'old-counted.csv'))
+counted, counted_old = ({r['type']: float(r['percent']) for r in csv.DictReader(open(f)) if r['points'] != '0'} if (f := now / name).exists() else {} for name in ('counted.csv', 'old-counted.csv'))
 
 
 def lively(i):
