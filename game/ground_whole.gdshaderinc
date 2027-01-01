@@ -209,7 +209,7 @@ void fragment() {
 
 	vec4 around = light_around(place.xz);
 	colour *= mix(1.0, around.a, 0.24); // in truth only the light of the sky is weaker beside a wall. A little less of the sun lets things stand on the ground
-	if (night.y > 0.0) colour /= 1.0 + 2.2 * night.y * clamp(4.0 * (colour.r - colour.b), 0.0, 1.0) * max(dot(colour, vec3(0.3, 0.6, 0.1)) - 0.20, 0.0); // pale sand in the low sun keeps its colour and does not burn white. Snow is blue and stays
+	if (night.y > 0.0) colour /= 1.0 + 2.2 * night.y * clamp(12.0 * (colour.r - colour.b), 0.0, 1.0) * max(dot(colour, vec3(0.3, 0.6, 0.1)) - 0.20, 0.0); // pale sand in the low sun keeps its colour and does not burn white. Snow is blue and stays
 	ALBEDO = colour * (1.0 - covered);
 	EMISSION = (mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) + vec3(0.040, 0.054, 0.068) * (1.0 - 0.80 * night.x) * shine * (1.0 - mist) * fog.y) * (1.0 - covered) + unknown(sheet.rgb, place.xz) * covered;
 	if (film > 0.0) {
