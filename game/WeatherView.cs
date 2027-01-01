@@ -185,7 +185,8 @@ public sealed partial class WeatherView : Node3D
         Set("weather_falls", new Vector4(rain, look.Banks, dark, look.Worn));
         Color mist = look.Mist * Night;
         // At dusk the ground is dark and the mist still pale: as thick as by day it was one grey soup, and nobody saw who shot out of it.
-        float evening = 1 - 0.38f * Mathf.Clamp(1 - Math.Abs(Night.G - 0.68f) / 0.3f, 0, 1);
+        // By day fog alone did the same to a bright coast: sand, grass and tanks were all of one grey.
+        float evening = 1 - Math.Max(0.38f * Mathf.Clamp(1 - Math.Abs(Night.G - 0.68f) / 0.3f, 0, 1), spell.Kind == WeatherKind.Fog ? 0.38f * Smooth(0.68f, 0.95f, Night.G) : 0);
         Set("mist_colour", new Vector4(mist.R, mist.G, mist.B, spell.Kind != WeatherKind.Clear && since > -Comes && gone < Goes ? (Wall != null ? 0.90f : look.Thick * evening) * (calm ? 0.5f : 1) : 0));
         Set("mist_front", new Vector4(way.X, way.Y, front, back));
         RenderingServer.GlobalShaderParameterSet(Telling.Name("weather_drift"), new Vector2((float)_driftX, (float)_driftY));
