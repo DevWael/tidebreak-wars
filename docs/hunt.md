@@ -227,6 +227,8 @@ The part `eleven` died twice in three full tests of December 28, 2026, before `B
 
 Not tried: a Mac, the end after a long match.
 
+**Once more, in 0.34 before it went out.** The pictures of the build menu take the colour of the player, painted by a thread beside the game. It asked the engine for the same pictures that the menus show (`GD.Load`, then `GetImage`) and let go of its own ones itself. Of 112 parts of the full test one ended with signal 11, when a match began right after another. `starts` now begins and ends sixty such rounds, with the clean-up of C# in between, and `--selftest --only=starts --coats=400` goes on for a minute: with the old code 3 of 4 runs ended with "Handle is not initialized" or without a word, now 0 of 12. An exported game passes it too. The repair: the thread reads the file of the picture itself (`CoatPictures.Blue`) and shares nothing. `CacheMode.Ignore` was tried and did not help, the engine hands out the shared one all the same.
+
 ## Every limit in seconds, and what a slow computer loses
 
 Looked for in all of `game/`, `src/Saves`, `src/Record`, `src/Conquest` and `src/Together` on December 28, 2026. By reading, except where numbers stand.
