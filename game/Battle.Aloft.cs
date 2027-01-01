@@ -13,6 +13,8 @@ public partial class Battle
         public Vector3 Left, Right;     // where the lines of its wing tips end
         public float Gone, Power;
         public bool Landed, Burnt;
+        public int Home;                // whose deck or field it last stood on, + 1
+        public float Deck;              // and how high it stood there, seen from the middle of that one
         public double Coned;
     }
 
@@ -48,6 +50,14 @@ public partial class Battle
     private Basis LeanOf(int i, UnitType type, Vector3 place, float heading, float level, float delta, out Vector3 off)
     {
         float above = place.Y - Math.Max(HeightAt(place.X, place.Z), level);
+        // A deck or a field on sea legs is the ground for the one that comes home to it.
+        if (type.Jet && (Match.World.MotherOf(i) is >= 0 and var mother ? mother : Match.World.FieldOf(i)) is >= 0 and var home && home < Now.Count)
+        {
+            ref InAir last = ref _wakes[i];
+            if (last.Id != Now.Id[i] + 1) last = new InAir { Id = Now.Id[i] + 1, Landed = Now.Landed[i], Burnt = Now.Active[i] };
+            if (Now.Landed[i]) (last.Home, last.Deck) = (home + 1, place.Y - Now.Place[home].Y - 1.3f);
+            else if (last.Home == home + 1 && ((place - Now.Place[home]) with { Y = 0 }).LengthSquared() < 70 * 70) above = Math.Min(above, place.Y - Now.Place[home].Y - last.Deck);
+        }
         _soaring.Hurts = Mathf.Clamp((0.55f - Now.Health[i]) / 0.5f, 0, 1);
         bool aims = Now.Aim[i] >= 0 || Now.Slung[i] >= 0;
         Basis turn = _soaring.Lean(i, type, place, heading, Now.Landed[i] ? 1 : Now.Sits[i], Now.Jammed[i], _clock, delta, out off, above, aims);

@@ -15,6 +15,7 @@ public sealed partial class Soaring
         public Vector3 Place;
         public float Heading, Speed, Slow, Turn, Bank, BankPace, Nose, NosePace, Sinks, SinksPace, Sits, Lists, Drifts, DriftsPace, Aside, AsidePace, Yaw, YawPace, Beats, Rises, Flex, FlexPace, Beat, BeatPace, Pulls, Gear, Claws, Looks, Seeks, Wound, Rolls;
         public double Seen, NextLook;
+        public bool Home;
     }
 
     private readonly Wing[] _wings = new Wing[Snapshot.Capacity];

@@ -48,12 +48,15 @@ public sealed partial class Soaring
         bank *= 1 - 0.75f * low;
         bank += it.Wound * 0.10f * Hurts;
         float rises = Mathf.SmoothStep(0.01f, 0.12f, climbs), sinks = Mathf.SmoothStep(-0.02f, -0.15f, climbs);
+        // It was up, and is low now: it comes home. Near the field its way is flat, so how fast it sinks says nothing there.
+        it.Home = sits < 0.9f && !type.Low && (it.Home || above > 12);
+        float comes = it.Home ? 1 - Mathf.SmoothStep(1.5f, 8.5f, above) : 0;
         // It rears up from the field. It comes down with its nose a little low, and pulls it up before it touches.
-        nose = -how.Rears * rises * (0.55f + 0.45f * low) + sinks * Mathf.Lerp(0.10f, -how.Rears * 0.85f, 1 - Mathf.SmoothStep(2.4f, 9f, above));
+        nose = -how.Rears * rises * (0.55f + 0.45f * low) + 0.10f * sinks * (1 - comes) - how.Rears * 0.9f * comes;
         it.Rises = rises;
         // It touches the field short of its place, and rolls there.
-        if (sits > 0.9f || sinks <= 0) it.Rolls = Math.Max(0, it.Rolls - dt * Math.Max(0.5f, it.Rolls * 1.9f));
-        else if (!type.Low) it.Rolls = Mathf.Lerp(it.Rolls, RollOf(type) * sinks * (1 - Mathf.SmoothStep(3, 11, above)), 1 - Mathf.Exp(-dt / 0.3f));
+        if (!it.Home) it.Rolls = Math.Max(0, it.Rolls - dt * Math.Max(0.5f, it.Rolls * 1.9f));
+        else it.Rolls = Mathf.Lerp(it.Rolls, RollOf(type) * comes, 1 - Mathf.Exp(-dt / 0.25f));
         // In a hard curve it pulls.
         nose -= 0.13f * Math.Abs(it.Bank) / Math.Max(0.5f, how.Most) * (1 - low);
         nose = Math.Clamp(nose, -0.5f, 0.5f);
@@ -66,7 +69,7 @@ public sealed partial class Soaring
     }
 
     /// <summary>So far it rolls after it has touched the ground, in m. A pad is not long.</summary>
-    private static float RollOf(UnitType type) => Math.Min(5.5f, 0.5f * UnitModels.LengthOf(type));
+    private static float RollOf(UnitType type) => Math.Min(4.2f, 0.4f * UnitModels.LengthOf(type));
 
     /// <summary>How hurt the one is that is drawn now, 0 to 1. Told before <see cref="Lean"/>.</summary>
     public float Hurts { get; set; }
