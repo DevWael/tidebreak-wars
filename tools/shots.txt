@@ -142,8 +142,8 @@ design/shots/destruction-nuclear.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03
 design/shots/destruction-beam.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --weapon=orbital-hammer "--map=Storm Coast" --ages=0.3,1.5,3,5,8,14
 design/shots/destruction-wave.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --weapon=high-dam "--map=Storm Coast" --ages=1,2.5,4,6,9,14
 design/shots/destruction-bridge.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --bridge=0 "--map=Storm Coast" --ages=0.2,1,2,4,7,12
-design/shots/destruction-houses.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --houses=8 --target=463,400 "--map=Storm Coast" --ages=0.3,1.5,3,5,8,14
-design/shots/destruction-splash.jpg | units fire sea | a:0.5+b:0.5+c:0.5/d:0.5+e:0.5+f:0.5 | <stage> "longlight,1,186,234,1,1,0,40;halberd,0,232,262,4,300,1,200;thunderhead,0,244,270,3,300,1,200;lamplighter,0,214,214,2,300,1,180" "1,188,236,150,a,0.7,24,46;4,188,236,150,b,0.7,24,46;8,188,236,150,c,0.7,24,46;9.5,188,236,150,d,0.7,24,46;11,188,236,150,e,0.7,24,46;15,188,236,150,f,0.7,24,46" 1600x900 --stand --quality=High --aim=14 --level=3 --tide=285 <day>
+design/shots/destruction-houses.jpg | units fire land | 00:0.5+01:0.5+02:0.5/03:0.5+04:0.5+05:0.5 | <film> --houses=8 --target=463,400 --look=463,400,120 "--map=Storm Coast" --ages=0.3,1.5,3,5,8,14
+design/shots/destruction-splash.jpg | units fire sea | a:0.5+b:0.5+c:0.5/d:0.5+e:0.5+f:0.5 | <stage> "longlight,1,186,234,1,1,0,40;halberd,0,232,262,4,300,1,200;thunderhead,0,244,270,3,300,1,200;lamplighter,0,214,214,2,300,1,180" "33,188,236,130,a,0.7,24,46;37,188,236,130,b,0.7,24,46;39,188,236,130,c,0.7,24,46;40,188,236,130,d,0.7,24,46;41,188,236,130,e,0.7,24,46;44,188,236,130,f,0.7,24,46" 1600x900 --stand --quality=High --aim=14 --level=3 --tide=285 <day>
 design/shots/destruction-*.jpg | units fire land | {name} | by hand
 
 [Wild land, ground and sea]
