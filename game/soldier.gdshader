@@ -9,7 +9,7 @@ shader_type spatial;
 // Soldiers. Every point follows two bones, whose turns and places stand in a picture: one row for each moment of each movement
 // (tools/soldiers/moves.py). UV2.x: the first bone + 32 x the second. UV2.y: what the face is made of (0 as painted, 1 the side,
 // 2 the coat of the country, 3 skin) + 8 x which man of a squad has it + 0.9 x how much the second bone counts.
-// INSTANCE_CUSTOM: x how far the body turns to its target, + 4 x who he is (0 to 15); y the row of what he does; z the row of what he
+// INSTANCE_CUSTOM: x how far the body turns to its target, + 4 x who he is (0 to 15), + 64 when his tube is empty; y the row of what he does; z the row of what he
 // did before; w how far he has changed from that to this, + 2 when he is burnt, + 4 x which man of the squad he is.
 // How much deeper than broad he is, in 1/10,000: 0 to 7 how high the water stood at him + 8 x what he is dirty of (1 mud, 2 sand, 3 snow) + 32 x how much
 // of it, 0 to 7. UnitModels.Rest.cs, Build.
@@ -18,6 +18,7 @@ uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               /
 uniform sampler2D moves : filter_linear, repeat_disable;
 uniform vec3 plain : source_color = vec3(0.56, 0.60, 0.65); // his cloth when he stands for no country
 uniform vec4 sign_ = vec4(0.30, 0.42, 0.0, 0.0); // how much larger is seen from afar: his head, what he holds, what stands on his back. The last: 1, what turns belongs to what he holds; 2, all that he carries on his back grows and not only what stands above it
+uniform float leaves = 99.0; // what lies ahead of this in his hands is the rocket itself, in m: what he holds was made around z = 3
 uniform float dark_below; // from the usual height the coat of the Soviet Union is one broad dark block below the belt, and legs of NATO stay pale
 uniform float own_head; // 1: from the usual height his head keeps its own colour, because it tells what he is: a white helmet, a yellow one, a tall black hat. A judge found the others easier to know in the colour of the side
 uniform float sides; // what would look the same on both sides from the usual height: 1, the tube in his hands gets a broad band of his side; 2, his shoulders and his back get its colour though their own is strong, as that of fired clay
@@ -75,6 +76,8 @@ void vertex() {
 	country = country_of(COLOR.a);
 	who = floor(INSTANCE_CUSTOM.x / 4.0 + 0.5);
 	float twist = INSTANCE_CUSTOM.x - 4.0 * who;
+	float empty = step(15.5, who); // what he fired has left his tube, until he has loaded again
+	who -= 16.0 * empty;
 	who += 16.0 * floor(clamp(length(MODEL_MATRIX[2].xyz) / length(MODEL_MATRIX[0].xyz) - 1.0, 0.0, 0.0255) * 1e4 + 0.5);
 	float man = floor(INSTANCE_CUSTOM.w / 4.0), rest = INSTANCE_CUSTOM.w - 4.0 * man;
 	burnt = step(2.0, rest);
@@ -142,6 +145,7 @@ void vertex() {
 	// 8 to 17: the second man, when he is of country 0 to 9; 18: when he is of none of NATO; 19: when he is of none of the four others of the Soviet Union. tools/soldiers/caps.py
 	if (has > 7.5) { if (abs(man - 2.0) > 0.5 || !(has < 17.5 ? abs(country - (has - 8.0)) < 0.5 : has < 18.5 ? country > 4.5 : country < 5.5 || country > 9.5)) at = vec3(0.0, -4.0, 0.0); }
 	else if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : has < 5.5 ? abs(man - 2.0) > 0.5 : has < 6.5 ? man < 1.5 || man > 3.5 : man > 3.5)) at = vec3(0.0, -4.0, 0.0);
+	if (empty > 0.5 && body.z > leaves) at = vec3(0.0, -4.0, 0.0);
 	NORMAL = normalize(normal);
 	VERTEX = at * (1.0 + 0.15 * high + 0.14 * far) + NORMAL * (0.022 * high + 0.045 * far); // from the normal height he is a little taller and stouter, or he would be a thin line
 	if (IN_SHADOW_PASS) VERTEX -= NORMAL * 0.030; // what throws his shade is slimmer than he is, or it would lie in dots on his face
