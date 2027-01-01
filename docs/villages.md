@@ -30,6 +30,12 @@ Everything here is for the eye. No rule knows of it and no map file has changed:
 
 **When the war comes** open doors fall shut, people run in, and the lamps go out one after the other. When it has been quiet for a while, the first who come out have brooms.
 
+## Three coasts, before and now
+
+![Nile Delta, Northern Fjords and Strait of Malacca, before on the left and now on the right](long-run/villages-first.jpg)
+
+From 60 m and from 205 m, in the same second of the same match. The village of Malacca stands beyond the edge of the map, so the camera cannot come closer than this.
+
 ## Decided
 
 - **No house moves and none turns.** What makes a village of them is the ground between: each door has a path to the nearest neighbour who is closer to the well. That is how villages grow, and the map decides it.
