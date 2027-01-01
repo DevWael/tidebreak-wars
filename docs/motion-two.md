@@ -16,8 +16,8 @@ Bodies lean, turrets look around, and wind blows below what hovers: jobs 3, 4 an
 | Iron Zeppelin, Sky Carrier | Nearly level | The nose comes up at the stop, and the hull swings back once |
 | Under every rotor | A puff now and then | A ring of dust, snow or spray runs outwards, with blades of grass in it |
 | Wagon Fort, Cuirassier, Turtle, Coil Crawler, Colossus, Halberd, Drone Truck | The gun stood still | The turret looks slowly from side to side. A man in the hatch, smoke from the chimney, a turtle that turns its head, sparks between the balls, six men on the decks of the Colossus |
-| Workshop Walker, Codebreaker | Nothing moved | The crane arm works and sparks. The Codebreaker types, listens and turns his ring |
-| Exo Ranger, Sky Trooper, Thunder Drummer | Stiff | Bent knees. In a leap head first, then feet first. The drummer bends under his drums |
+| Workshop Walker | Nothing moved | The crane arm works and sparks |
+| Exo Ranger, Sky Trooper | Stiff | The frame of the Exo Ranger waits on bent knees. In a leap both go head first, then feet first |
 
 ## How it works
 
@@ -31,11 +31,13 @@ Bodies lean, turrets look around, and wind blows below what hovers: jobs 3, 4 an
 | `game/Battle.Wind.cs`, `game/Effects.Wind.cs` | Where wind blows, and what it finds there |
 | `game/Alive.cs`, `game/Dressing.Places.cs` | Who looks around, and who stands on a deck |
 | `tools/blender/limbs.py` | Which part of a model is a hatch, an arm or a head |
-| `tools/soldiers/moves.py` | The movements of riders, exo soldiers, drummers and the Codebreaker |
+| `tools/soldiers/moves.py` | The movements of riders and exo soldiers |
 
 **A turret that looks around may never look like one that aims.** It turns with at most 0.45 radians in a second, no farther than 42 degrees from ahead, stops for seconds, and with an enemy it is his at once. What aims is there in half a second.
 
-**A bike is not where its squad is.** It stays within a few metres of it, but it may come around in a curve while the squad has turned already. The ring of a selection stands where the rules have the squad.
+**A bike lies down at most 36 degrees,** its rider sits about 15 degrees more upright, and the second bike turns in a moment after the first. They keep room between them.
+
+**A bike is not where its squad is.** It stays near it, but when the squad turns straight back it comes around in a curve and is up to about 10 m behind for a moment. The ring of a selection stands where the rules have the squad.
 
 **The body goes away from its place by less than 0.75 m** on the ground (the self-test "weight" holds that), and by up to 2.6 m for the largest in the air.
 
@@ -43,7 +45,7 @@ Bodies lean, turrets look around, and wind blows below what hovers: jobs 3, 4 an
 
 ## For whoever joins the threads
 
-- `soldiers-two` changes `tools/soldiers/moves.py` too. After joining run `python3 tools/soldiers/moves.py rider exo drums pad` once: the files in `assets/units/moves` are made from it.
+- `soldiers-two` changes `tools/soldiers/moves.py` too. After joining run `python3 tools/soldiers/moves.py rider exo` once: the files in `assets/units/moves` are made from it.
 - The lean of soldiers in the turn is theirs. Here is only the leap. Riders go their own way (`Drive`), so "off" and "halt" of `soldiers-two` must leave out `model.Rides`.
 - A changed `.glb` has to be imported again.
 
