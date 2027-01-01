@@ -31,6 +31,7 @@ public partial class Battle
         if (slot < 0 || Now.Kind[slot] != Mover.Fixed || !Now.Alive[slot]) return;
         if (way == Vector3.Zero) way = Now.Place[slot] - BlowFrom(slot, Now.Place[slot]);
         if ((way = way.Normalized()) == Vector3.Zero) return;
+        _buildings.HitFrom(slot, way);
         _hitFrom[slot] = (Now.Id[slot], Now.Place[slot] - way with { Y = 0 } * 30);
         UnitType type = Match.World.Types[Now.Type[slot]];
         // The older renderer keeps too few digits for the row.
@@ -51,7 +52,7 @@ public partial class Battle
             if (!Now.Alive[slot] && !Now.Remembered[slot] || Now.Id[slot] != _wounds[slot].Id || Now.Health[slot] > Worse[1] + 0.05f) Heal(slot);
     }
 
-    private Collapse.Scene SceneOf(int i, UnitType type, Transform3D stands, Color pose, int harm, Vector3 hit) => new(Ruin.Wound, stands, pose, (part, at) => BuildingModels.Moved(type, pose, part, at), _terrain.Land.HeightAt, WaterLevel, hit, Now.Id[i], Harm: harm);
+    private Collapse.Scene SceneOf(int i, UnitType type, Transform3D stands, Color pose, int harm, Vector3 hit) => new(Ruin.Wound, stands, pose, (part, at) => BuildingModels.Moved(type, pose, part, at, BuildingModels.LiftIn(stands.Basis)), _terrain.Land.HeightAt, WaterLevel, hit, Now.Id[i], Harm: harm);
 
     /// <summary>A building that is hit stands with holes: three states, and back again when it is repaired.</summary>
     private void Wound(int i, UnitType type, float delta)
