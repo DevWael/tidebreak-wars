@@ -96,7 +96,7 @@ Every country has its own paint, and its flag flies over its base. Marks on hull
 
 ![Dark tanks of Egypt against French ones in camouflage](../design/shots/countries.jpg)
 
-**Big weapons.** With a Radar Uplink you can build a missile silo. Everybody sees where it stands and how long it still needs: five minutes for the first strike, six for each later one. Press O when it is ready and choose a target. Everybody sees the red area and has 15 seconds to leave it. Fallout stays for a minute on high ground, and until the sea comes on low ground. The match set-up can forbid all of it.
+**Big weapons.** With a Radar Uplink you can build a missile silo. Everybody sees where it stands and how long it still needs: five minutes for the first strike, six for each later one. Press Shift+O when it is ready and choose a target. Everybody sees the red area and has 15 seconds to leave it. Fallout stays for a minute on high ground, and until the sea comes on low ground. The match set-up can forbid all of it.
 
 Every country also has a weapon of its own: rods from orbit, three missiles from a submarine, a railgun and a burning beam that you lead with the mouse, a storm of lightning, the largest bomb from a giant bomber, sixty rockets, a wall of water, a storm of volcanic ash, and a swarm of drones. All ten are measured to be about equally strong. [How they work](countries.md#weapons-of-mass-destruction).
 
