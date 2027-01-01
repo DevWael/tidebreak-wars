@@ -57,6 +57,7 @@ public partial class Inspect(Main main, string folder) : Node
     /// <summary>Only these pictures are drawn, and the clock stands still for them.</summary>
     private async Task Take(string name)
     {
+        if (_wanted is { } only && !only.Contains(name.EndsWith("-bare") ? name[..^5] : name)) return;
         GetViewport().Disable3D = false;
         _battle.Paused = true;
         // What is drawn for the first time stays away until the engine has made its shader, beside the game. So this waits until nothing new comes.
@@ -70,6 +71,8 @@ public partial class Inspect(Main main, string folder) : Node
     }
 
     private bool _fresh;
+    /// <summary>--take=FILE: only these pictures, a line for each piece with its name and what is wanted: halberd front shot-2. Of 22 pictures one or two are enough to look at one mistake again.</summary>
+    private readonly HashSet<string>? _wanted = Option("take", "") is { Length: > 0 } list ? [.. File.ReadAllLines(list).Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries)).SelectMany(w => w.Skip(1).Select(k => $"{w[0]}-{k}"))] : null;
     private static long Shaders() => new[] { RenderingServer.RenderingInfo.PipelineCompilationsMesh, RenderingServer.RenderingInfo.PipelineCompilationsSurface, RenderingServer.RenderingInfo.PipelineCompilationsDraw, RenderingServer.RenderingInfo.PipelineCompilationsSpecialization }.Sum(i => (long)RenderingServer.GetRenderingInfo(i));
 
     /// <summary>An open place in the light, far from trees, houses and what glows, as even as possible, and as green, white or yellow as the ground is asked for.</summary>

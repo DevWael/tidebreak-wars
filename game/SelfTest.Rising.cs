@@ -36,7 +36,7 @@ public partial class SelfTest
             _ = parts.Shape;
             slowest = Math.Max(slowest, hand.Elapsed.TotalMilliseconds);
         }
-        GD.Print($"     {all.Length} buildings cut in {clock.Elapsed.TotalMilliseconds / all.Length:F0} ms each beside the drawing, up to {most} triangles; handed over in {slowest:F1} ms at most");
+        GD.Print($"     {all.Length} buildings cut in {clock.Elapsed.TotalMilliseconds / all.Length:F0} ms each beside the drawing, up to {most} triangles; handed over in {slowest:F1} ms at most; {loose} parts would come before what holds them by height alone, {early} do");
         Check("every building can be put together", all.Length > 40 && wrong.Count == 0, string.Join("; ", wrong.Take(8)));
         Check("nothing on a new building hangs in the air before something holds it", early <= loose / 50, $"{early} parts, {loose} by height alone");
         Check("handing one over does not stop the picture", slowest < 10, $"{slowest:F1} ms");

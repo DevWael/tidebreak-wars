@@ -4,6 +4,7 @@
   tools/inspect_rows.py FOLDER [NAME ...] [--jobs=2] [--missing] [--sheets] [--game=FOLDER] [--moves] [--ground=sand|snow]
      names as in data/game/units.csv, all of them without a name. FOLDER gets NAME.jpg for each, the single pictures in FOLDER/pictures, and counted.csv
      --moves: without the pictures at rest, in half the time.
+     --take=FILE: only these rows, a line for each piece: halberd rest-1 rest-2 ... stop-6
      --missing: only what has no pictures yet. --sheets: only the sheets and the count, from pictures that are there. --game: the game of another state
 
 The game has to be built and imported. Needs the same programs as tools/inspect.sh, and Python with Pillow and numpy. See game/Inspect.Rows.cs and docs/long-run/second.md.
@@ -16,6 +17,8 @@ root = pathlib.Path(__file__).resolve().parent.parent
 folder = pathlib.Path(sys.argv[1]).resolve()
 wanted = [w for a in sys.argv[2:] if not a.startswith('--') for w in a.split(',')]
 options = dict((a[2:].split('=', 1) + [''])[:2] for a in sys.argv[2:] if a.startswith('--'))
+take = {w[0]: w[1:] for line in open(options['take']) if (w := line.split())} if 'take' in options else None
+if take: wanted = wanted or list(take)
 units = {u['id']: u for u in csv.DictReader(open(root / 'data/game/units.csv'))}
 ids = wanted or [i for i, u in units.items() if u['role'] != 'isle' and not i.endswith('-grounded')]
 pictures = folder / 'pictures'
@@ -25,7 +28,7 @@ lean = dict(os.environ, MALLOC_ARENA_MAX='2', DOTNET_GCConserveMemory='8', DOTNE
 SEEN = 12 # of 255: a smaller change of a point no eye notices
 still = lambda i: units[i]['mover'] == 'fixed'
 rows = lambda i: [('up', 'is put up, from the first moment to the last'), ('rest', 'does nothing, 4 seconds')] if still(i) else [('rest', 'does nothing, 4 seconds'), ('start', 'starts, 1 second'), ('curve', 'turns, 1 second'), ('stop', 'stops, 1 second')]
-done = lambda i: (pictures / f"{i}-{'rest-6-bare' if still(i) else 'stop-6'}.png").exists()
+done = lambda i: all((pictures / f'{i}-{k}.png').exists() for k in take[i]) if take else (pictures / f"{i}-{'rest-6-bare' if still(i) else 'stop-6'}.png").exists()
 
 
 def run():
@@ -42,7 +45,7 @@ def run():
                 running = [r for r in running if r.poll() is None]
             running.append(subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 960x540x24', 'timeout', '-k', '5', str(300 + 150 * len(who)), os.environ['GODOT'], '--path', options.get('game', str(root / 'game')),
                 '--audio-driver', 'Dummy', '--fixed-fps', '30', '--rendering-method', 'forward_plus', '--windowed', '--resolution', '480x270', '--',
-                f'--inspect={pictures}', '--rows=yes', '--rough', '--plain', '--quality=High', '--page-room=900', f"--ground={options.get('ground', 'grass')}", *(['--moves=yes'] if 'moves' in options else []), '--who=' + ','.join(who)], stdout=open(folder / f'log-rows-{number}.txt', 'w'), stderr=subprocess.STDOUT, env=lean))
+                f'--inspect={pictures}', '--rows=yes', '--rough', '--plain', '--quality=High', '--page-room=900', f"--ground={options.get('ground', 'grass')}", *([f"--take={pathlib.Path(options['take']).resolve()}"] if take else []), *(['--moves=yes'] if 'moves' in options else []), '--who=' + ','.join(who)], stdout=open(folder / f'log-rows-{number}.txt', 'w'), stderr=subprocess.STDOUT, env=lean))
         for one in running: one.wait()
 
 
