@@ -67,8 +67,11 @@ void vertex() {
 	// In a base it stands in loose drifts.
 	float based = crop == 0 && root.x > 0.0 ? told.g : 0.0;
 	if (homely > 0.0) grows = mix(grows, max(grows, homely) * (0.15 + 1.3 * smoothstep(0.44, 0.62, textureLod(paper_map, mat2(vec2(0.6, 0.8), vec2(-0.8, 0.6)) * root / 61.0, 0.0).r)), based * smoothstep(flood, flood + 0.4, high));
-	// Tufts stand together, with open ground between them.
-	if (sown < 0.5) grows *= mix(0.30, 1.45, smoothstep(0.42, 0.60, textureLod(paper_map, mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * root / 13.0, 0.0).r + turf * 0.05)) * (1.0 + 0.5 * turf);
+	// Tufts stand together, with open ground between them: where the ground has long grass, see long_grass in ground_worn.gdshaderinc.
+	if (sown < 0.5) {
+		float long_ = 0.62 * textureLod(paper_map, (root + 17.0) / 27.0, 0.0).r + 0.38 * textureLod(paper_map, (root.yx + 3.0) / 8.0, 0.0).r;
+		grows *= mix(0.16 + 0.24 * turf, 1.60, smoothstep(0.48, 0.55, long_)) * (1.0 + 0.4 * turf);
+	}
 	if (patches > 0.0) grows *= smoothstep(0.62, 0.74, textureLod(paper_map, root / 83.0 + 0.2, 0.0).r);
 	float size = smoothstep(luck, luck + 0.18, grows) * amount * smoothstep(0.5, 0.40, max(abs(root.x - centre.x), abs(root.y - centre.y)) / side) * step(sea_line.x + 0.05, high) * (1.0 - 0.9 * smoothstep(0.1, 0.6, weather.y));
 	vec2 fog = fog_of(vec3(root.x, high, root.y));
@@ -123,7 +126,7 @@ void fragment() {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	colour *= vec3(0.50, 0.54, 0.46); // the sun is stronger there, and the grass would be paler than its ground
 #endif
-	colour = mix(colour, dot(colour, vec3(0.30, 0.59, 0.11)) * vec3(1.28, 1.02, 0.60), straw);
+	colour = mix(colour, dot(colour, vec3(0.30, 0.59, 0.11)) * vec3(1.08, 0.90, 0.56), straw);
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	// What lies between the corners of one that is thinner than a point may be a huge number, and the glow makes a disc of it: see gull.gdshader.
 	ALBEDO = clamp(remembered(colour, sight) * (1.0 - mist), 0.0, 1.0);

@@ -6,12 +6,17 @@ const float MOIST[13]  = float[13](       0.60, 0.40, 0.55, 0.60, 0.65, 0.55, 0.
 const float COMBED[13] = float[13](       0.50, 0.45, 0.85, 0.55, 0.80, 0.45, 0.50, 0.85, 0.80, 0.70, 0.85, 0.40, 0.70); // how much rain or wind has drawn lines down the slopes
 const float STEPS[13]  = float[13](       0.80, 0.00, 0.15, 0.50, 0.75, 0.00, 0.10, 0.00, 0.00, 0.80, 0.00, 0.50, 0.00); // steps that sheep have trodden
 const float TWIGS[13]  = float[13](       0.40, 0.70, 0.12, 0.80, 0.45, 0.55, 0.75, 0.25, 0.25, 0.45, 0.25, 0.30, 0.25);
+const float LONG[13]   = float[13](       1.00, 0.55, 0.00, 0.80, 0.85, 0.35, 0.90, 0.00, 0.00, 1.00, 0.00, 0.90, 0.00); // long grass in patches, with an edge where the sheep and the boots have stopped
+const float BLOOM[13]  = float[13](       1.00, 0.30, 0.00, 0.25, 0.55, 0.20, 0.45, 0.00, 0.00, 0.85, 0.00, 0.80, 0.00); // small flowers in the short grass
 const float WET[13]    = float[13](       0.60, 0.15, 0.10, 0.70, 0.55, 0.80, 0.80, 0.00, 0.00, 0.70, 0.00, 0.90, 0.00); // puddles on bare ground
 // Dead leaves.
 const vec3 LEAF[13] = vec3[13](vec3(0.240, 0.165, 0.080), vec3(0.330, 0.255, 0.150), vec3(0.200, 0.140, 0.060), vec3(0.460, 0.270, 0.045), vec3(0.220, 0.145, 0.075), vec3(0.290, 0.220, 0.110), vec3(0.215, 0.140, 0.065),
 	vec3(0.330, 0.250, 0.140), vec3(0.320, 0.245, 0.150), vec3(0.230, 0.155, 0.080), vec3(0.310, 0.235, 0.135), vec3(0.230, 0.170, 0.090), vec3(0.260, 0.215, 0.165));
 
 float height_at(vec2 at) { return textureLod(form_map, at, 0.0).x; }
+
+// Where long grass stands: undergrowth.gdshader asks the same, so its tufts grow there too.
+float long_grass(vec2 ground, float size) { return 0.62 * paper_at(ground + 17.0, 27.0, size) + 0.38 * paper_at(ground.yx + 3.0, 8.0, size); }
 
 // Small things drawn out long in one direction: the mean of a picture along a short line, about 0 to 1.
 float combed(vec2 ground, vec2 way, float wide, float size) {
@@ -72,6 +77,10 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	float small = paper_at(ground + 40.0, 17.0, size), fine = paper_at(ground.yx + 8.0, 4.3, size), grit = paper_at(ground + 2.0, 1.7, size), broad = paper_at(mat2(0.6, 0.8, -0.8, 0.6) * ground + 11.0, 57.0, size);
 	vec3 green = vec3(0.30, 0.59, 0.11);
 
+	// No dry ground is so dark that a unit is lost on it. Lava is meant to be black.
+	float light = dot(colour, green);
+	if (coast != 2) colour *= mix(1.0, 0.125 / max(light, 0.02), 0.55 * smoothstep(0.120, 0.050, light) * free_);
+
 	// Where water gathers and where it runs off, as the land really lies: two rings of six places each.
 	float near = 0.0, wide = 0.0;
 	for (int k = 0; k < 6; k++) {
@@ -85,6 +94,27 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	float much = MOIST[coast] * (1.0 - 0.6 * bare) * (1.0 - 0.50 * from_high);
 	colour = mix(colour, mix(DEEP[coast], colour * 0.72, 0.5), low * much);
 	colour = mix(colour, mix(HIGH[coast], colour * 1.18, 0.5), high * much * 0.85);
+
+	// Long grass and short turf between it. The edge has a height: light on the side of the sun, and a dark foot on the other.
+	float stands_long = LONG[coast] * free_ * gentle * (1.0 - bare) * (1.0 - 0.60 * from_high);
+	if (stands_long > 0.01) {
+		float here = long_grass(ground, size), tall = smoothstep(0.495, 0.535, here), blade_ = combed(ground, normalize(vec2(0.8, 0.45)), 1.3, size);
+		vec2 to = vec2(long_grass(ground + vec2(0.5, 0.0), size), long_grass(ground + vec2(0.0, 0.5), size)) - here;
+		float rim = smoothstep(0.045, 0.010, abs(here - 0.510)) * smoothstep(0.16, 0.05, size);
+		colour = mix(colour, mix(TUFT[coast], colour, 0.45) * (0.74 + 0.42 * blade_ + 0.25 * (broad - 0.5)), 0.72 * stands_long * tall);
+		colour *= 1.0 + stands_long * (0.09 * (1.0 - tall) - 0.20 * rim * (1.0 - tall));
+		lean += clamp(vec2(-to.x, to.y) * 9.0, -0.5, 0.5) * rim * stands_long;
+		// Flowers come up where the grass is short, in drifts.
+		float bloom = BLOOM[coast] * stands_long * (1.0 - tall) * smoothstep(0.50, 0.66, paper_at(ground + 90.0, 31.0, size) + 0.25 * (small - 0.5));
+		if (bloom > 0.01) for (int k = 0; k < 2; k++) {
+			float cell = k == 0 ? 0.55 : 0.38;
+			vec2 p = ground / cell + 5.0 * float(k);
+			vec4 luck = chance(ivec2(floor(p)), 941 + k);
+			float d = length(fract(p) - 0.25 - 0.5 * luck.xy) * cell, drift = step(0.5, paper_at(ground.yx + 60.0, 47.0, 1.0));
+			vec3 petal = k == 0 ? vec3(0.66, 0.65, 0.58) : mix(vec3(0.62, 0.48, 0.07), vec3(0.42, 0.20, 0.38), drift);
+			colour = mix(colour, petal, bloom * step(luck.z, 0.45) * smoothstep(0.060 + 0.6 * size, 0.030, d) * mix(0.95, 0.35, smoothstep(0.02, 0.07, size)));
+		}
+	}
 
 	// Rain and wind have combed the slopes: lines that run down, stones and soil between them.
 	float falls = smoothstep(0.045, 0.22, slope) * free_ * COMBED[coast] * (1.0 - 0.35 * from_high);
@@ -124,10 +154,10 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		float track = combed(ground, along, 1.9, size), deep = (track - 0.5) * smoothstep(0.08, 0.35, sharp);
 		colour *= 1.0 + 0.36 * road * deep;
 		lean += vec2(-across.x, across.y) * (combed(ground + across * 0.14, along, 1.9, size) - track) * 1.6 * road * smoothstep(0.12, 0.04, size) * smoothstep(0.08, 0.35, sharp);
-		float stands_here = WET[coast] * road * smoothstep(0.60, 0.70, 0.55 * small + 0.25 * fine + 0.30 * (1.0 - track) + 0.22 * max(hollow, 0.0) - 0.04);
+		float stands_here = WET[coast] * road * smoothstep(0.10, 0.28, sharp) * smoothstep(0.63, 0.73, 0.50 * paper_at(ground + 21.0, 9.0, size) + 0.38 * small + 0.10 * fine + 0.14 * (1.0 - track) + 0.14 * max(hollow, 0.0)); // only on a way, where wheels have pressed it down
 		float mud = smoothstep(0.02, 0.45, stands_here), pool = smoothstep(0.42, 0.62, stands_here) * smoothstep(0.16, 0.08, slope);
 		colour *= mix(vec3(1.0), vec3(0.60, 0.56, 0.50), 0.85 * mud);
-		colour = mix(colour, mix(vec3(0.095, 0.145, 0.185), vec3(0.235, 0.315, 0.375), smoothstep(0.35, 0.65, broad + 0.3 * (small - 0.5))), 0.90 * pool);
+		colour = mix(colour, mix(vec3(0.085, 0.110, 0.125), vec3(0.215, 0.265, 0.295), smoothstep(0.35, 0.65, broad + 0.3 * (small - 0.5))), 0.90 * pool);
 		rough = mix(mix(rough, 0.5, 0.7 * mud), 0.10, pool);
 		lean *= 1.0 - pool;
 		water = max(water, pool);
