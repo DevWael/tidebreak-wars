@@ -132,6 +132,7 @@ In Your matches the large key of such a save is **PLAY TOGETHER**, and beside it
     dotnet build -c Release src/TogetherTest
     src/TogetherTest/bin/Release/net10.0/TidebreakWars.TogetherTest village --people=4 --matches=10 --weather=40,30,30,20
     tools/together.sh FOLDER            # two windows of the game play one match, with pictures
+    tools/friends.py build; tools/friends.py start   # the finished game twice, on two computers of their own: docs/two-friends.md
     tools/two.py start                  # two windows for two players who see only pictures: tools/hand.py twice, docs/fourth-stranger.md
 
 `--story="3000:cut=1;3100:mend=1;5000:leave=0"` makes things go wrong at a tick: cut, mend, leave, crash, back, cheat, pause, slow, freeze, thaw, crawl (a tick takes 70 ms), loads (needs 4 s to build the world). The tick -2 is the moment when all build the world.

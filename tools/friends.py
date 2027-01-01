@@ -11,8 +11,8 @@ that a player does not have: whoever wants to think presses pause in the match. 
   tools/friends.py slow a|b PERCENT          so much of one processor (0: as much as there is)
   tools/friends.py prints                    the fingerprints in the newest replay of both, compared
 Steps are those of tools/hand.py (click, right, double, move, drag, key, type, wait ...), and for both at once: cut, mend,
-run:SECONDS
-(both windows are tiny, the first presses pause, and after so long again: without a graphics card nothing else keeps the speed of the match).
+look:FILE and run:SECONDS. That one is for a match in a pause: both windows are tiny, the first presses P, and after so long P
+again. Without a graphics card nothing else keeps the speed of the match.
 Needs root, and . /opt/tidebreak/env.sh first. GAME=/path/to/TidebreakWars.x86_64 takes another build.
 """
 import glob, os, shutil, signal, subprocess, sys, time
