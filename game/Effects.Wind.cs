@@ -9,7 +9,7 @@ public partial class Effects
     private (Color Dust, float Loose) Stirs(Vector3 place)
     {
         Color dust = DustOf(place);
-        if (dust == Mud) return (Mud, 0.25f);
+        if (dust == Mud) return (Mud, 0.45f); // wet earth hardly flies, but clods do
         if (dust.B > 0.8f) return (new Color(0.86f, 0.90f, 0.95f), 1.1f);
         return dust.R < 0.3f ? (dust.Lerp(new Color(0.62f, 0.56f, 0.42f), 0.45f), 0.8f) : (dust.Lerp(new Color(0.70f, 0.61f, 0.47f), 0.45f), 1);
     }
@@ -18,7 +18,8 @@ public partial class Effects
     /// <param name="reach">How far from the middle it begins.</param>
     /// <param name="force">How near the rotor is, 0 to 1.</param>
     /// <param name="power">How large it is: 1 for a helicopter.</param>
-    public void Blown(Vector3 middle, float reach, float force, float power, bool water)
+    /// <param name="wide">How much wider each puff is, because it is seen from high above.</param>
+    public void Blown(Vector3 middle, float reach, float force, float power, float wide, bool water)
     {
         if (!InView(middle) || _random.NextSingle() > Calm) return;
         float round = Any(0, Mathf.Tau);
@@ -27,13 +28,13 @@ public partial class Effects
         at.Y = Bottom(at);
         if (water)
         {
-            Add(Kind.Spray, at + Vector3.Up * 0.15f, way * pace * 1.1f + Vector3.Up * Any(0.6f, 1.8f), 0.28f * power, 1.5f * power, Any(0.5f, 0.85f), Foam with { A = 0.34f * force }, low: at.Y);
+            Add(Kind.Spray, at + Vector3.Up * 0.15f, way * pace * 1.1f + Vector3.Up * Any(0.6f, 1.8f), 0.28f * power * wide, 1.5f * power * wide, Any(0.5f, 0.85f), Foam with { A = 0.34f * force }, low: at.Y);
             if (_random.NextSingle() < 0.16f) Add(Kind.Ring, middle with { Y = at.Y + 0.12f }, Vector3.Zero, reach * 0.35f, 5.5f * (0.6f + 0.4f * power), 1.0f, new Color(0.72f, 0.82f, 0.86f, 0.17f * force), more: 0.35f, brake: 0.9f);
             return;
         }
         (Color dust, float loose) = Stirs(at);
-        if (loose < 0.3f && _random.NextSingle() > 0.4f) return;
-        Add(Kind.Smoke, at + Vector3.Up * 0.12f, way * pace, 0.55f + 0.35f * power, 1.5f + 1.3f * power, Any(0.9f, 1.5f), dust with { A = (0.20f + 0.34f * force) * loose }, low: at.Y, brake: 1.5f, fly: 0.10f);
+        if (loose < 0.5f && _random.NextSingle() > 0.5f) return;
+        Add(Kind.Smoke, at + Vector3.Up * 0.12f, way * pace, (0.55f + 0.35f * power) * wide, (1.5f + 1.3f * power) * wide, Any(0.9f, 1.5f), dust with { A = (0.20f + 0.34f * force) * loose * (1.12f - 0.24f * power) }, low: at.Y, brake: 1.5f, fly: 0.10f);
         // Blades of grass and grains fly with it.
         if (_far < 110 && _random.NextSingle() < 0.35f * force)
             Add(Kind.Chip, at + Vector3.Up * 0.1f, way * pace * Any(0.7f, 1.1f) + Vector3.Up * Any(0.8f, 2.6f), Any(0.035f, 0.08f), 0, Any(0.5f, 0.9f), (loose is > 0.75f and < 0.85f ? new Color(0.085f, 0.115f, 0.030f) : dust * 0.6f) with { A = 1 }, low: at.Y, brake: 1.2f, more: Any(1, 2.4f));
@@ -53,7 +54,7 @@ public partial class Effects
             return;
         }
         (Color dust, float loose) = Stirs(place);
-        if (loose < 0.3f && _random.NextSingle() > 0.45f) return;
+        if (loose < 0.5f && _random.NextSingle() > 0.5f) return;
         Add(Kind.Smoke, place + Vector3.Up * 0.14f, way * pace + going * 0.18f, 0.46f * size, (1.1f + 1.3f * much) * size, Any(0.9f, 1.4f) + 0.7f * much, dust with { A = (0.20f + 0.46f * much) * loose }, low: place.Y, brake: 1.7f, fly: 0.16f);
         if (_far < 90 && _random.NextSingle() < 0.3f * much)
             Add(Kind.Chip, place + Vector3.Up * 0.1f, way * pace * Any(0.6f, 1.1f) + going * 0.3f + Vector3.Up * Any(0.8f, 2.8f), Any(0.03f, 0.08f), 0, Any(0.5f, 0.9f), (loose is > 0.75f and < 0.85f ? new Color(0.085f, 0.115f, 0.030f) : dust * 0.6f) with { A = 1 }, low: place.Y, brake: 1.2f, more: Any(1, 2.4f));
@@ -64,7 +65,7 @@ public partial class Effects
     {
         if (!InView(place)) return;
         (Color dust, float loose) = Stirs(place);
-        for (int n = 0, all = Some(loose < 0.3f ? 2 : 6); n < all; n++)
+        for (int n = 0, all = Some(loose < 0.5f ? 3 : 6); n < all; n++)
         {
             float round = (n + Any(0, 1)) * Mathf.Tau / all;
             Vector3 way = new(Mathf.Sin(round), 0, Mathf.Cos(round));

@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 // The wind below what hovers: dust, snow and spray fly out in a ring, and grass bends (Battle.Nature.cs). For the eye only. docs/motion-two.md
 public partial class Battle
 {
-    private const float WindEnds = 210;      // zoom: from higher up nobody sees it
+    private const float WindEnds = 300;      // zoom: from higher up nobody sees it
     private readonly float[] _blown = new float[Snapshot.Capacity]; // how much of the next puff is due
 
     /// <summary>It glides on its own air, with a skirt around it.</summary>
@@ -28,8 +28,8 @@ public partial class Battle
         if (force <= 0.05f || !_units.Sees(place, size + 6)) return;
         force *= 1 - 0.5f * Math.Clamp(Now.Sits[i], 0, 1);
         float near = Mathf.SmoothStep(WindEnds, 60, _zoom);
-        for (int n = Due(i, (13 + 25 * near) * force * Math.Clamp(power, 0.6f, 1.6f), delta); n > 0; n--)
-            _effects.Blown(place with { Y = under }, size * 0.62f, force, Math.Clamp(power, 0.45f, 1.7f), under <= level + 0.02f && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.1f);
+        for (int n = Due(i, (11 + 27 * near) * force * Math.Clamp(power, 0.6f, 1.6f), delta); n > 0; n--)
+            _effects.Blown(place with { Y = under }, size * 0.62f, force, Math.Clamp(power, 0.45f, 1.7f), Mathf.Lerp(1.7f, 1, near), under <= level + 0.02f && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.1f);
     }
 
     /// <summary>Under the skirt of a hovercraft: a little at rest, all around it on its way, and a wall of it before the bow when it brakes.</summary>
@@ -58,7 +58,7 @@ public partial class Battle
             at = _units.PlaceOn(i, at);
             at.Y = Math.Max(HeightAt(at.X, at.Z), level);
             float much = Math.Clamp(0.16f + 0.30f * skirt + 0.45f * quick + 0.6f * jerks, 0, 1);
-            _effects.Cushion(at, (_units.TurnOf(i) * way).Normalized(), going, much, Mathf.Lerp(1.45f, 1, near), wet);
+            _effects.Cushion(at, (_units.TurnOf(i) * way).Normalized(), going, much, Mathf.Lerp(1.7f, 1, near), wet);
         }
     }
 
@@ -83,6 +83,6 @@ public partial class Battle
         foot.Y = Math.Max(ground, WaterLevel);
         if (ground < WaterLevel - 0.1f) { if (_zoom < WindEnds) _effects.Bubble(foot, 1.4f, 0.5f); return; }
         _terrain.Trails.Stain(foot, 0.95f * size, false, 210);
-        if (_zoom < WindEnds) _effects.FootDown(foot, 0.8f * size);
+        if (_zoom < WindEnds) _effects.FootDown(foot, (_zoom > 120 ? 1.2f : 0.8f) * size);
     }
 }
