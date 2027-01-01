@@ -51,7 +51,8 @@ public sealed partial class World
             if (command.Kind is OrderKind.Move or OrderKind.AttackMove) Spread(units, command.Cell);
             return;
         }
-        foreach (int i in units) { _plan[i].Clear(); StartAfresh(i, command.Cautious); }
+        int again = IsSaidAgain(units, command) ? 1 : 0;
+        foreach (int i in units) { _plan[i].Clear(); StartAfresh(i, command.Cautious); (_dares[i], _banks[i]) = (again, again != 0 ? 0 : _banks[i]); }
         switch (command.Kind)
         {
             case OrderKind.None:
@@ -559,7 +560,7 @@ public sealed partial class World
     /// </summary>
     private void LookAgain(int side, int left)
     {
-        PathFinder finder = _patient[side] ??= new PathFinder(Map) { Margin = Settings.Margin, ReservedUntil = _finder.ReservedUntil, ReservedBy = _reservedBy, Spots = _spot };
+        PathFinder finder = _patient[side] ??= new PathFinder(Map) { Unhurried = true, Margin = Settings.Margin, ReservedUntil = _finder.ReservedUntil, ReservedBy = _reservedBy, Spots = _spot };
         while (left > 0)
         {
             ref var now = ref _secondNow[side];

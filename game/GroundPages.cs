@@ -113,6 +113,7 @@ public sealed partial class GroundPages : Node
     private readonly Terrain _terrain;
     private readonly Landscape _land;
     private readonly ShaderMaterial _paint;
+    private readonly int _home; // the row of this coast in ground_home.gdshaderinc
     private readonly Dictionary<Page, Lies> _there = [];
     private readonly Stack<int> _free = new();
     private readonly List<(float Order, Page Page)> _missing = [];
@@ -143,6 +144,7 @@ public sealed partial class GroundPages : Node
     public GroundPages(Terrain terrain, ShaderMaterial paint)
     {
         (_terrain, _land, _paint) = (terrain, terrain.Land, paint);
+        _home = OS.GetCmdlineUserArgs().Contains("--bare-home") ? -1 : HomeStyle.Of(_land.Id).Number; // development only: without it, to compare
         Prepare();
         Measure();
     }
@@ -370,7 +372,7 @@ public sealed partial class GroundPages : Node
     /// <summary>What ground_paint.glsl must know to paint a page. The two sizes differ in 12 bytes: see Paint.</summary>
     private byte[] Order((Page Page, int Layer) work)
     {
-        var given = new byte[80];
+        var given = new byte[84];
         Span<float> numbers = MemoryMarshal.Cast<byte, float>(given.AsSpan());
         Span<int> whole = MemoryMarshal.Cast<byte, int>(given.AsSpan());
         float side = 2 << work.Page.Level;
@@ -379,6 +381,7 @@ public sealed partial class GroundPages : Node
         (numbers[12], numbers[13], numbers[14], whole[15]) = (work.Page.X * side - Landscape.Beyond, work.Page.Z * side - Landscape.Beyond, side / Side, work.Layer);
         (whole[16], whole[17], numbers[18]) = (Whole, Rim, Sharper);
         numbers[19] = _bare ? 1 : 0;
+        whole[20] = _home;
         return given;
     }
 
@@ -420,7 +423,7 @@ public sealed partial class GroundPages : Node
         (Texture Picture, bool Colours, bool Again)[] from =
         [
             (_land.ColourPicture(), true, false), (_land.SharePictures()[0], false, false), (_land.SharePictures()[1], false, false), (_land.FormPicture(), false, false),
-            (GD.Load<Texture>("res://assets/terrain/ground_colour.webp"), false, true), (GD.Load<Texture>("res://assets/terrain/ground_detail.webp"), false, true), (Fog.Paper, false, true), (_land.FieldPicture(), false, false),
+            (GD.Load<Texture>("res://assets/terrain/ground_colour.webp"), false, true), (GD.Load<Texture>("res://assets/terrain/ground_detail.webp"), false, true), (Fog.Paper, false, true), (_land.FieldPicture(), false, false), (_land.HomePicture(), false, false),
         ];
         for (int n = 0; n < from.Length; n++)
         {

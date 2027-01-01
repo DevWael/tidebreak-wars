@@ -125,6 +125,7 @@ public sealed partial class PathFinder
 
     private void BeginFar(int known)
     {
+        StopMeasuring();
         (Leads, _version) = (false, map.Blocks!.VersionFor(_task.Mover));
         _notes.Clear();
         _best = _late = _limit = int.MaxValue;
@@ -257,22 +258,26 @@ public sealed partial class PathFinder
         int from = PartAt(_task.Start), to = PartAt(_task.Goal);
         int all = 0;
         bool any = to >= 0 && map.Blocks!.Joins(_task.Mover, to, from, out all);
-        if (any && !Hasty) Measure(); else if (to >= 0) Opened += all * Rough;
+        if (any && !Hasty) Measure(all); else if (to >= 0) Opened += all * Rough;
         Open(Look.Field);
         if (any && Hasty) Unsure = true;
         if (!any || Hasty) _heapSize = 0; // nothing joins the two, or it is for somebody with more time
     }
 
-    /// <summary>Works out for every part how far it is to the goal, from the goal outwards.</summary>
-    private void Measure()
+    /// <summary>
+    /// How far it is to the goal from every part, from the goal outwards. Most searches ask for an eighth of the map only, so whoever is Unhurried
+    /// measures no further than somebody asks: see Settle. What he finds is the same. Before the ground or the sea changes, all is measured: Map.EndMeasuring.
+    /// </summary>
+    private void Measure(int all)
     {
         (_, _, _, int speed, _, int goal, int tick, _, _) = _task;
-        int width = map.Width, to = PartAt(goal), looked = 0, span = Math.Min(_best / 3, _cycle / 4);
+        int to = PartAt(goal), span = Math.Min(_best / 3, _cycle / 4);
         if (_field.Length == 0) (_field, _measured) = (new (int, int, int)[map.Blocks!.Count * Blocks.Most], null);
         // The table has room for the most parts that every block can have, so it is some megabytes, and nearly all of it stays as it is.
         if (_measured == null) { Array.Fill(_field, (int.MaxValue, 0, 0)); _measured = []; }
         foreach (int part in _measured) _field[part] = (int.MaxValue, 0, 0);
         _measured.Clear();
+        _farSize = 0;
         // A ship is as quick at every tide, so for the same goal nothing changes until somebody builds.
         bool same = _task.Tread == Tread.Keel;
         if (same && map.Blocks!.Known(goal, speed) is { } known)
@@ -281,43 +286,120 @@ public sealed partial class PathFinder
             Opened += known.Rows.Length * Rough;
             return;
         }
-        var paces = new Map.Paces(map, _task.Tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
-        ReadOnlySpan<int> levels = [map.Clock.Level(tick), map.Clock.Level(tick + span), map.Clock.Level(tick + 2 * span), map.Clock.Level(tick + 3 * span)];
-        ref var field = ref MemoryMarshal.GetArrayDataReference(_field);
-        _heapSize = 0;
+        (_far, _levels, _moments) = (_far ?? new long[1024], _levels ?? new int[4], _moments ?? new int[4]);
+        for (int n = 0; n < _levels.Length; n++) (_moments[n], _levels[n]) = (tick + n * span, map.Clock.Level(tick + n * span));
         _field[to] = (0, goal, 0);
-        Push(0, to, false);
+        _measured.Add(to);
+        _far[_farSize++] = (uint)to;
+        if (Unhurried && !same)
+        {
+            // Somebody may build while it measures, and it goes by what stood there when it began.
+            if (_plan?.Length != _blocks.Length) _plan = new Blocks.Block[_blocks.Length];
+            Array.Copy(_blocks, _plan, _plan.Length);
+            Opened += all * Rough; // as much as all of it, so that everything else happens in the same tick as if it had measured all
+            map.Measuring.Add(this);
+            return;
+        }
+        Settle(-1, _blocks);
+        Opened += _measured.Count * Rough;
+        if (same) map.Blocks!.Keep(goal, speed, [.. _measured.Select(part => (part, _field[part].Left, _field[part].Last, _field[part].Slow))]);
+    }
+
+    /// <summary>It measures the way to the goal only as far as its search asks. Only for searches in the rules, which hear of it when something changes.</summary>
+    internal bool Unhurried { get; init; }
+    // After loading a finder has none of these lists, see LeftOut.cs, so Measure makes them.
+    private long[]? _far;                           // a heap of (distance, part): those that it has reached and whose turn has not come
+    private int _farSize;
+    private int[]? _levels, _moments;               // the sea when it began, and later while it is on its way
+    private Blocks.Block[]? _plan;
+
+    /// <summary>Measures the rest: something is about to change, or somebody wants to save.</summary>
+    public void EndMeasuring()
+    {
+        if (_farSize > 0) Settle(-1, _plan!);
+        map.Measuring.Remove(this);
+    }
+
+    /// <summary>The search is over, and nobody asks for the rest.</summary>
+    private void StopMeasuring()
+    {
+        if (_farSize == 0) return;
+        _farSize = 0;
+        map.Measuring.Remove(this);
+    }
+
+    /// <summary>Goes on from the goal outwards until the distance of a part is known, or of all. The order is always the same, and so is what it finds.</summary>
+    private void Settle(int until, Blocks.Block[] plan)
+    {
+        (_, _, _, int speed, _, _, _, _, _) = _task;
+        Blocks blocks = map.Blocks!;
+        int width = map.Width, lane = Blocks.Lane(_task.Mover);
+        var paces = new Map.Paces(map, _task.Tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
+        ref var field = ref MemoryMarshal.GetArrayDataReference(_field);
+        // The heap of the search itself waits meanwhile.
+        (_heap, _far, int waiting, _heapSize) = (_far!, _heap, _heapSize, _farSize);
         while (_heapSize > 0)
         {
             int cost = (int)(_heap[0] >> 32), part = Pop(false);
             ref var own = ref Unsafe.Add(ref field, part);
             if (cost != own.Left) continue;
-            _measured.Add(part);
             int lastY = own.Last / width, lastX = own.Last - lastY * width, number = part % Blocks.Most;
-            looked++;
-            Blocks.Block here = _blocks[part / Blocks.Most];
+            Blocks.Block here = plan[part / Blocks.Most];
             if (number >= here.Parts.Length) continue;
-            // Asked for once, when its turn comes, and not for each way that leads to it.
-            long slow = own.Slow = Slow(here.Parts[number], paces, levels);
-            foreach (ref readonly Blocks.Link link in here.Links.AsSpan(here.First[number]..here.First[number + 1]))
+            // Asked for once, when its turn comes, and not for each way that leads to it. It also tells that its distance is known.
+            long slow = own.Slow = Slow(here.Parts[number], paces);
+            foreach (ref readonly Blocks.Near link in blocks.NearOf(lane, part / Blocks.Most, here).AsSpan(here.First[number]..here.First[number + 1]))
             {
-                int other = link.Block * Blocks.Most + link.To, far = cost + (int)(Way(link.X - lastX, link.Y - lastY) * slow >> 20);
+                int other = link.Part, far = cost + (int)(Way(link.X - lastX, link.Y - lastY) * slow >> 20);
                 ref var next = ref Unsafe.Add(ref field, other);
                 if (far >= next.Left) continue;
+                if (next.Left == int.MaxValue) _measured!.Add(other);
                 (next.Left, next.Last) = (far, link.Cell);
                 Push(far, other, false);
             }
+            if (part == until) break;
         }
-        Opened += looked * Rough;
-        if (same) map.Blocks!.Keep(goal, speed, [.. _measured.Select(part => (part, _field[part].Left, _field[part].Last, _field[part].Slow))]);
+        (_heap, _far, _heapSize, _farSize) = (_far, _heap, waiting, _heapSize);
 
         // The best pace while it is on its way, or in the whole tide.
-        int Slow(Blocks.Part of, in Map.Paces paces, ReadOnlySpan<int> levels)
+        int Slow(Blocks.Part of, in Map.Paces paces)
         {
             int pace = 1;
-            for (int n = 0; n < levels.Length; n++) pace = Math.Max(pace, Math.Max(paces.Speed(of.One, of.Cell, tick + n * span, levels[n]), paces.Speed(of.Two, of.Longest, tick + n * span, levels[n])));
+            bool two = of.Longest != of.Cell;
+            int most = two ? Math.Max(paces.Most(of.One), paces.Most(of.Two)) : paces.Most(of.One);
+            for (int n = 0; n < _levels!.Length && pace < most; n++) // most ground is dry at once, and then it does not get better
+            {
+                pace = Math.Max(pace, paces.Speed(of.One, of.Cell, _moments![n], _levels[n]));
+                if (two) pace = Math.Max(pace, paces.Speed(of.Two, of.Longest, _moments![n], _levels[n]));
+            }
             return (int)(((long)Sub << 20) / (pace + pace / 16));
         }
+    }
+
+    /// <summary>For the tests and the watch: begins to measure from a goal, as a search does that finds no way over the blocks.</summary>
+    internal void MeasureFrom(Tread tread, int speed, int goal, int tick)
+    {
+        StopMeasuring();
+        Mover mover = tread switch { Tread.Hover => Mover.Hover, Tread.Keel => Mover.Ship, Tread.Foot => Mover.Foot, _ => Mover.Land };
+        _task = (0, tread, mover, speed, goal, goal, tick, 0, false);
+        (_blocks, _best) = (map.Blocks!.For(mover), int.MaxValue);
+        map.Blocks.Joins(mover, PartAt(goal), -1, out int all);
+        Opened = 0;
+        Measure(all);
+    }
+
+    /// <summary>For the same: how far it is to that goal from the part of a cell, asked as the search asks.</summary>
+    internal (int Left, int Last, int Slow) DistanceFrom(int cell) => PartAt(cell) is >= 0 and var part ? Known(part) : (int.MaxValue, 0, 0);
+
+    /// <summary>The distance of a part, measured now if it is not known yet.</summary>
+    private (int Left, int Last, int Slow) Known(int part)
+    {
+        if (_farSize > 0 && _field[part].Slow == 0 && part % Blocks.Most < _plan![part / Blocks.Most].Parts.Length)
+        {
+            Settle(part, _plan!);
+            if (_farSize == 0) map.Measuring.Remove(this);
+        }
+        return _field[part];
     }
 
     private int PartAt(int cell)
@@ -553,7 +635,7 @@ public sealed partial class PathFinder
                     }
                     else if (_look == Look.Field)
                     {
-                        (int after, int last, int slow) = _field[PartOf(nextX, nextY)];
+                        (int after, int last, int slow) = Known(PartOf(nextX, nextY));
                         if (after == int.MaxValue) continue;
                         int lastY = last / width;
                         rest = after + (int)(Way(nextX - last + lastY * width, nextY - lastY) * (long)slow >> 20);

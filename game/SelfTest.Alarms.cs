@@ -60,7 +60,7 @@ public partial class SelfTest
         {
             int flat = Enumerable.Range(0, Map.Cells).Where(c => map.CanPark(Mover.Land, c) && !map.IsClosed(Mover.Land, c, world.Tick) && map.UntilClosed(Mover.Land, c, world.Tick) is > 300 and < 70 * Tide.TicksPerSecond).MinBy(c => map.Between(c, home));
             tank = world.Add(Type("halberd"), 0, flat);
-            world.Stances[tank] = Stance.HoldFire;
+            world.Stances[tank] = Stance.HoldGround; // it stays: others with nothing to do leave as soon as the water is there
             works = [Build("war-hangar", 0, home), Build("war-hangar", 0, home), Build("war-hangar", 0, home)];
         });
         void Attacked() => battle.Alerts.Add(AlertKind.Attacked, battle.GroundOf(home), tank, Type("halberd"));

@@ -399,7 +399,7 @@ public partial class SelfTest
         ulong print = battle.Match.Fingerprint();
         await Tap(Key.Escape);
         await Frames(3);
-        Check("the pause screen has its name, and nowhere the code", Says("Zoe") && !Find<Label>(main).Any(l => l.Text.Contains("Own Coast", StringComparison.OrdinalIgnoreCase)));
+        Check("the pause screen has its name, and nowhere the code", Says("Zoe") && !Find<Label>(main).Any(l => Plain(l).Contains("Own Coast", StringComparison.OrdinalIgnoreCase)));
         await Leave();
         await Replays.Written;
 

@@ -706,7 +706,7 @@ public partial class SelfTest
         Language.Use(english);
         main.Preview("fixed");
         await Seconds(0.2);
-        Check("only the page about the mouse keeps its words", Find<Label>(main).Any(l => l.Text == "Ctrl + click"));
+        Check("only the page about the mouse keeps its words", Find<Label>(main).Any(l => Plain(l) == "Ctrl + click"));
 
         // In Arabic right is still what stands at the right.
         main.Preview("rules");

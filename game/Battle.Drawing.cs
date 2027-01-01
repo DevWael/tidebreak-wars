@@ -465,6 +465,7 @@ public partial class Battle
         DrawStrikes(tick, level, delta);
         DrawWild(tick, level, delta);
         DrawGround(level, delta);
+        DrawHome(delta);
         Spent.To(Spent.Part.Life);
         DrawLife(tick, level);
         DrawUnder(level, tick, delta);
