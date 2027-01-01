@@ -84,6 +84,7 @@ l.teach(frame_cream=timbered((0.84, 0.78, 0.64)), frame_rose=timbered((0.76, 0.6
         nile_front=bands((0.80, 0.70, 0.54), (0.38, 0.54, 0.58), (0.68, 0.36, 0.24)), nile_white=bands((0.85, 0.83, 0.76), (0.66, 0.46, 0.28), (0.34, 0.50, 0.56)),
         logs_brown=l.boards((0.42, 0.32, 0.22), 0.30, False, 0.25), logs_grey=l.boards((0.50, 0.46, 0.39), 0.30, False, 0.5), barn_red=l.boards((0.60, 0.31, 0.23), 0.2, False, 0.2), clap_green=l.boards((0.36, 0.45, 0.36), 0.2, False, 0.25), clap_blue=l.boards((0.42, 0.52, 0.56), 0.2, False, 0.25), clap_yellow=l.boards((0.78, 0.66, 0.38), 0.2, False, 0.2), clap_black=l.boards((0.14, 0.135, 0.13), 0.2, False, 0.15),
         sheet_white=l.iron((0.76, 0.76, 0.72), rusty=0.3), sheet_green=l.iron((0.36, 0.46, 0.38), rusty=0.35), sheet_rust=l.iron((0.48, 0.30, 0.22), rusty=0.6), sheet_ochre=l.iron((0.66, 0.54, 0.32), rusty=0.35), brick_dark=l.rubble((0.48, 0.33, 0.26), (0.30, 0.12), 0.05), coral_stone=l.rubble((0.74, 0.68, 0.56), (0.5, 0.3), 0.0), old_stone=l.rubble((0.70, 0.61, 0.47), (0.8, 0.42), 0.0),
+        falu=l.boards((0.70, 0.30, 0.20), 0.2, False, 0.12), clap_butter=l.boards((0.90, 0.76, 0.42), 0.2, False, 0.12), tile_fjord=l.pantiles((0.72, 0.38, 0.25)), sheet_pale=l.iron((0.74, 0.77, 0.78), rusty=0.18), sod=l.straw((0.50, 0.60, 0.26)),
         wood_teal=l.boards((0.34, 0.50, 0.48)), frond=l.boards((0.60, 0.50, 0.32), 0.09, True, 0.4), straw_roof=l.thatch((0.66, 0.57, 0.38), 0.0), tiles=l.stripes((0.64, 0.42, 0.26), (0.80, 0.76, 0.66), 0.3), reeds_dry=l.straw((0.64, 0.54, 0.34)),
         **{f"say_{name}": words(*how) for name, how in SIGNS.items()})
 
@@ -316,7 +317,7 @@ def fjord1(m):
     for x in (-3.4, 0, 3.4):
         m.tube([x, -1.4, 3.4], [x, 0.8, 3.4], 0.16, "timber", 5)
     with m.moved(0, -0.5, y=0.9):
-        plain(m, 6.6, 4.6, 2.6, 5.2, "barn_red", "sheet_rust", low=0, rim="plank_white")
+        plain(m, 6.6, 4.6, 2.6, 5.2, "falu", "sheet_pale", low=0, rim="plank_white")
         l.door(m, FRONT, 2.3, -1.4, "door_wood", 1.0, 2.0, "plank_white", 0)
         for x in (0.3, 2.1):
             l.window(m, FRONT, 2.3, x, 0.9, 0.95, 1.1, "pane_small", "plank_white")
@@ -331,9 +332,9 @@ def fjord2(m):
     for x in (-1.9, 1.9):
         for z in (-1.7, 1.7):
             m.box([x, 0.2, z], [0.6, 1.8, 0.6], "granite", taper=(0.7, 0.7)), m.box([x, 1.12, z], [1.0, 0.16, 1.0], "slate_dark")
-    m.box([0, 2.35, 0], [4.4, 2.3, 4.2], "logs_brown", bottom=True)
+    m.box([0, 2.35, 0], [4.4, 2.3, 4.2], "logs_grey", bottom=True)
     with m.moved(angle=np.pi / 2, y=3.5):
-        plain(m, 6.0, 5.8, 2.2, 4.3, "logs_brown", "turf", "teak", 0.5, 0.36, None, low=0)
+        plain(m, 6.0, 5.8, 2.2, 4.3, "logs_grey", "sod", "teak", 0.5, 0.36, None, low=0)
     m.box([0, 3.5, 0], [5.9, 0.2, 6.1], "timber", bottom=True)
     l.door(m, FRONT, 2.1, 0, "door_red", 1.1, 1.9, "timber", 0) if False else l.window(m, FRONT, 2.1, 0, 1.25, 1.1, 1.9, "door_red", "timber", sill=False)
     l.window(m, FRONT, 3.0, 0, 4.0, 1.0, 1.7, "door_wood", "timber", sill=False)
@@ -345,9 +346,9 @@ def fjord2(m):
 
 def fjord3(m):
     """The yellow house with its carved gallery, where travellers get coffee."""
-    plain(m, 11.0, 6.0, 5.2, 8.2, "clap_yellow", "slate_dark", over=0.75, rim="plank_white")
+    plain(m, 11.0, 6.0, 5.2, 8.2, "clap_butter", "tile_fjord", over=0.75, rim="plank_white")
     with m.moved(0, 0.3, np.pi / 2):
-        plain(m, 7.4, 4.6, 5.6, 8.6, "clap_yellow", "slate_dark", over=0.6, rim="plank_white")
+        plain(m, 7.4, 4.6, 5.6, 8.6, "clap_butter", "tile_fjord", over=0.6, rim="plank_white")
     m.box([0, 3.05, 4.9], [5.2, 0.16, 1.9], "plank_white", bottom=True), m.box([0, 3.6, 5.75], [5.2, 0.8, 0.08], "lattice", bottom=True)
     for x in (-2.4, -0.85, 0.85, 2.4):
         m.box([x, 1.5, 5.7], [0.16, 3.1, 0.16], "plank_white")
@@ -366,7 +367,7 @@ def fjord3(m):
 
 def fjord4(m):
     """Three sheds for boats wall to wall, each of another family."""
-    for x, wall, top, h in ((-2.75, "barn_red", "iron_grey", 4.6), (0, "clap_white", "turf", 5.2), (2.75, "clap_yellow", "tile_red", 4.7)):
+    for x, wall, top, h in ((-2.75, "falu", "sheet_pale", 4.6), (0, "clap_white", "sod", 5.2), (2.75, "clap_butter", "tile_fjord", 4.7)):
         with m.moved(x, 0, np.pi / 2):
             plain(m, 6.0, 2.6, h - 2.1, h, wall, top, over=0.12, thick=0.16, cap=None, rim="plank_white")
         m.face([[x - 0.95, 0, 3.05], [x + 0.95, 0, 3.05], [x + 0.95, h - 2.3, 3.05], [x - 0.95, h - 2.3, 3.05]], "plank_white" if x < 0 else "soot" if x == 0 else "door_green")
