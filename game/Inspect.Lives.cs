@@ -12,7 +12,7 @@ public partial class Inspect
         async Task Rest(float seconds) { int until = World.Tick + Mathf.RoundToInt(seconds * Tide.TicksPerSecond); while (World.Tick < until) await Frame(); }
         if (GetWindow() is { Size.X: > 700 } window) (window.MinSize, window.Size) = (Vector2I.Zero, new Vector2I(640, 360)); // enough, and quick
         bool busy = OS.GetCmdlineUserArgs().Contains("--busy");
-        while ((World.Tick - World.Born[one]) / (float)Tide.TicksPerSecond < 9) { _battle.WorksForShow = busy ? one : -1; await Frame(); }
+        while ((World.Tick - World.Born[one]) / (float)Tide.TicksPerSecond < 28) { _battle.WorksForShow = busy ? one : -1; await Frame(); }
         see(side, 16, 0.86f);
         for (int n = 0; n < count; n++) { await Take($"{type.Id}-near-{n + 1}"); await Rest(1.5f); }
         above(95);

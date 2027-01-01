@@ -19,7 +19,7 @@ public partial class Effects
             case BuildingLife.Breath.Smoke: Add(Kind.Smoke, place, way + Wind * 0.2f, 0.6f * size, 1.3f * size, Any(2.2f, 3.4f), Haze with { A = 0.34f }); break;
             case BuildingLife.Breath.Foam: Add(Kind.Smoke, place, way, 0.5f * size, 1.2f * size, Any(0.8f, 1.5f), Foam with { A = 0.42f }, fly: 0.2f); break;
             case BuildingLife.Breath.Spark: Add(Kind.Spark, place, way + Around(0.7f), size, 0, Any(0.6f, 1.1f), new Color(0.55f, 0.95f, 1.5f)); break;
-            default: Add(Kind.Spark, place, way + Around(1.5f), size, 0, Any(0.5f, 1.1f), Ember); break;
+            default: Add(Kind.Spark, place, way + Around(1.5f), size, 0, Any(0.9f, 1.9f), Ember * 1.5f, brake: 0.7f); break;
         }
     }
 }
