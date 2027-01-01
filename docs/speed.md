@@ -431,7 +431,7 @@ January 1, 2027, in the cloud, without a graphics card. Version 0.32 and the joi
 | A base | 2.46 ms | 2.21 ms |
 | Battle of 220 | 2.28 ms | 2.42 ms |
 | The same in a storm at night | 2.05 ms | 2.48 ms |
-| Heavy battle (`--speedtest --heavy --headless`), all of the picture | 8.67 ms | 9.19 ms |
+| Heavy battle (`--speedtest --heavy --headless`), all of the picture | 8.79 ms | 9.21 ms |
 
 - **The base did not get quicker.** Its average is the same (2.52 and 2.49 ms), and runs differ by more than that.
 - **Where it goes:** units 0.10 to 0.17 ms (weight, springs, feet that stand), at night 0.22 ms for effects. Of these 0.12 ms are the lamps of machines, and the beams in the air next to nothing.
