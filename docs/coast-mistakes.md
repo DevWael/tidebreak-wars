@@ -34,7 +34,7 @@ January 1, 2027, for 0.33. Judges who do not know the game had named places that
 | Storm Coast | Beam lies on the ground as a cone | night | There, weaker | Light: left to storms |
 | Sunken Harbour | Dark smeared strips on slopes | noon, evening | There | B |
 | Sunken Harbour | Milky light of the ships | evening, night | Weaker | Light: left to storms |
-| Wadden Sea | Mud burnt out | evening | There, on pale sand | C |
+| Wadden Sea | Mud burnt out | evening | There: carpets of weed on it | C |
 | Wadden Sea | Brown glow under water | evening, night | Light of a vent, as it is meant | |
 | Wadden Sea | Moire on the ploughed field | noon | Hardly seen | |
 | Wadden Sea | Creeks look like a barrier | all | There | E |
@@ -46,7 +46,7 @@ January 1, 2027, for 0.33. Judges who do not know the game had named places that
 
 - **A, the edge of the shallows.** Maps are made of cells of 2 m, so a shelf ran straight and had corners. The colour now winds up to 5 m out over the deep and fades over some metres (`SeaField.Shelves`). Below a dry bank the rim stays narrow. It never looks too deep where a tank can go.
 - **B, steep ground.** The picture of the ground lies on it from above, so on a bank it was drawn out like hay. The painter now gives a bank a large shape first: a few layers, gullies between ribs, and a soft foot of fallen earth with a dark line where the sea reaches (`bank_at` in `ground_home.gdshaderinc`). Only then comes a little grain. Each coast has its own: clay and roots on Great Delta, layered sandstone on Nile Delta, rock with moss in the fjords. On gentle slopes the gullies are weak, or a low sun would make them black scratches.
-- **C, burnt white.** Dry grass and sand were as smooth as wet ones. Now only what is wet shines. The light that dances on the floor of shallow water is weak in the evening, and pale sand keeps its colour in the low sun.
+- **C, burnt white.** Dry grass and sand were as smooth as wet ones. Now only what is wet shines. Carpets of wet weed were mirrors in the low sun: these were the white spots on the mud of Wadden Sea. The light that dances on the floor of shallow water is weak in the evening, and pale sand keeps its colour in the low sun.
 - **D, sea ice.** Its rim, some metres wide, is broken into small pieces. Its picture is pulled about, so no tile comes back from high up. Under a lamp it does not burn out.
 - **E, creeks.** They are flatter and have fords: trodden mud across them every few dozen metres.
 - **F, roads in the snow** lose themselves bit by bit near a base. A short road of White Sea that ends on open land still ends blunt: there the map ends it.
