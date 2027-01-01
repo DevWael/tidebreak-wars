@@ -725,7 +725,7 @@ def straw_stack(m, x, y, z, wide, deep, high=0.9):
 
 def nile1(m):
     """Brick of river mud, two floors, straw on the one roof and a tower for doves on the other."""
-    block(m, -1.6, -0.4, 5.6, 7.4, 6.0, "clay", 0.45), block(m, 2.9, 0.2, 3.6, 6.4, 3.3, "nile_front", 0.4)
+    block(m, -1.6, -0.4, 5.6, 7.4, 6.0, "clay", 0.45, "clay_pale"), block(m, 2.9, 0.2, 3.6, 6.4, 3.3, "nile_white", 0.4, "limed")
     straw_stack(m, -2.2, 6.0, -1.4, 3.6, 4.0, 1.1)
     m.lathe([3.2, 3.3, -1.5], [(1.15, 0), (1.05, 1.6), (0.72, 3.4), (0.2, 4.6), (0.02, 4.8)], "clay_pale", 10)
     with m.only(0, 2):
@@ -744,7 +744,7 @@ def nile2(m):
         block(m, x, -1.2, 5.6, 6.0, 3.5, front, 0.35, "clay_pale")
     for x, r in ((-3.6, 1.9), (3.4, 1.9)):
         arc = np.linspace(0, np.pi, 8)
-        m.sheet(np.array([[[x + r * np.cos(a), 3.5 + r * 0.72 * np.sin(a), 0.9] for a in arc], [[x + r * np.cos(a), 3.5 + r * 0.72 * np.sin(a), -3.9] for a in arc]])[:, ::-1], "clay_pale", crease=60)
+        m.sheet(np.array([[[x + r * np.cos(a), 3.5 + r * 0.72 * np.sin(a), 0.9] for a in arc], [[x + r * np.cos(a), 3.5 + r * 0.72 * np.sin(a), -3.9] for a in arc]])[:, ::-1], "limed" if x < 0 else "clay_pale", crease=60)
         for z, s in ((0.9, 1), (-3.9, -1)):
             m.face([[x + r * np.cos(a), 3.5 + r * 0.72 * np.sin(a), z] for a in (arc if s > 0 else arc[::-1])], "limed")
         l.door(m, FRONT, 1.82, x, "door_green" if x < 0 else "door_blue", 1.2, 2.1, "limed", 0), slits(m, FRONT, 1.78, (x - 1.8, x + 1.8), 1.3, "pane_green", 0.7, 0.9)
@@ -757,7 +757,7 @@ def nile2(m):
 
 def nile3(m):
     """A farm around its yard: a gate of palm wood, vines over the table, the oven in the corner."""
-    block(m, -3.2, -3.0, 5.4, 5.0, 5.9, "clay", 0.4), block(m, 2.6, -3.6, 6.0, 3.8, 3.2, "clay_pale", 0.35), block(m, 4.1, 1.0, 3.0, 5.2, 2.7, "clay", 0.3)
+    block(m, -3.2, -3.0, 5.4, 5.0, 5.9, "limed", 0.4, "clay_pale"), block(m, 2.6, -3.6, 6.0, 3.8, 3.2, "nile_front", 0.35, "clay_pale"), block(m, 4.1, 1.0, 3.0, 5.2, 2.7, "clay", 0.3)
     straw_stack(m, 2.6, 3.2, -3.7, 5.0, 2.6, 1.0), straw_stack(m, 4.1, 2.7, 1.0, 2.2, 4.0, 0.8)
     for x, w in ((-4.0, 3.6), (2.8, 5.4)):
         m.box([x, 0.5, 4.7], [w, 3.4, 0.45], "clay")
