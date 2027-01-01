@@ -147,12 +147,12 @@ void fragment() {
 	float rough = mix(detail.b, 0.40, damp);
 
 	// Weather: puddles where it is flat, and snow or sand that lies until it melts or blows away. Tracks go through both, and roads are swept.
-	float above = smoothstep(wet_line - 0.1, wet_line + 0.5, height + 0.3 * uneven), flat_here = smoothstep(0.90, 0.995, up.y);
+	float above = smoothstep(wet_line - 0.1, wet_line + 0.5, height + 0.3 * uneven), flat_here = smoothstep(0.90, 0.995, up.y), level_here = smoothstep(0.965, 0.998, up.y);
 	float shine = 0.0, puddle = 0.0, rings = 0.0, hollow_here = 0.0;
 	if (weather.x > 0.0) {
-		// Water fills the hollows as the rain goes on: the edge of a puddle is sharp, and around it the ground is dark.
-		float dry_land = step(level, height), hollow = 1.45 * (lump - 0.5) + 0.75 * uneven - 0.12 * specks - 10.0 * p.high - 0.44 + 0.20 * weather.x - (p.paved > 0.25 ? 0.03 : 0.0);
-		puddle = weather.x * flat_here * smoothstep(0.0, mix(0.30, 0.03, close), hollow) * dry_land * mix(0.45, 1.0, close);
+		// Water fills the hollows as the rain goes on: the edge of a puddle is soft mud, and around it the ground is dark.
+		float dry_land = step(level, height), hollow = 1.45 * (lump - 0.5) + 0.75 * uneven - 0.12 * specks - 10.0 * p.high - 0.54 + 0.20 * weather.x - (p.paved > 0.25 ? 0.03 : 0.0);
+		puddle = weather.x * level_here * smoothstep(0.0, mix(0.30, 0.13, close), hollow) * dry_land * mix(0.45, 1.0, close);
 		hollow_here = hollow;
 		float soaked = weather.x * dry_land * (1.0 - wet);
 		colour *= mix(1.0, mix(0.62, 0.48, smoothstep(-0.12, 0.0, hollow)), soaked) * mix(1.0, 0.45, puddle);
@@ -229,7 +229,7 @@ void fragment() {
 		// Where the grey sky is brightest, over the far end of the view, all wet ground shines: broad in the puddles, broken by stones and blades elsewhere.
 		vec3 tilted = normalize(vec3(up.x + (detail.r - 0.5) * 0.9, up.y, up.z + (detail.g - 0.5) * 0.9)), half_way = normalize(glitter.xyz - way);
 		float gleam = pow(max(dot(tilted, half_way), 0.0), 40.0), calm_gleam = pow(max(dot(up, half_way), 0.0), 16.0);
-		vec3 above_it = vec3(dot(sky_far, vec3(0.33))) * vec3(0.74, 1.0, 1.26) * mix(0.05, 0.42, smoothstep(0.20, 0.72, cloud)) * (0.10 + 0.8 * (1.0 + way.y) + 0.22 * calm_gleam);
+		vec3 above_it = vec3(dot(sky_far, vec3(0.33))) * vec3(0.74, 1.0, 1.26) * mix(0.05, 0.30, smoothstep(0.15, 0.80, cloud)) * (0.10 + 0.8 * (1.0 + way.y) + 0.22 * calm_gleam);
 		EMISSION += (above_it * puddle * (1.0 + 2.4 * rings) + sky_far * vec3(0.90, 1.0, 1.10) * shine * (1.0 - puddle) * (0.03 + 0.26 * gleam) + vec3(0.030, 0.036, 0.042) * rings) * (1.0 - 0.80 * night.x) * (1.0 - mist) * mix(0.35, 1.0, fog.y) * (1.0 - covered);
 	}
 	if (film > 0.0) {
