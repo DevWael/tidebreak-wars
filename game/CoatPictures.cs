@@ -31,17 +31,20 @@ public static class CoatPictures
             foreach ((string name, Rect2 box) in all)
             {
                 if (Volatile.Read(ref _round) != round) return;
-                using Image image = GD.Load<Texture2D>(FileOf(name)).GetImage();
+                Image image = GD.Load<Texture2D>(FileOf(name)).GetImage();
                 if (image.IsCompressed()) image.Decompress();
                 bool small = image.HasMipmaps(); // some carry smaller ones of themselves behind the picture
                 if (small) image.ClearMipmaps();
                 image.Convert(Image.Format.Rgba8);
                 byte[] points = image.GetData();
                 Over(points, image.GetWidth(), image.GetHeight(), box, coat);
-                using Image made = Image.CreateFromData(image.GetWidth(), image.GetHeight(), false, Image.Format.Rgba8, points);
+                Image made = Image.CreateFromData(image.GetWidth(), image.GetHeight(), false, Image.Format.Rgba8, points);
                 if (small) made.GenerateMipmaps();
                 ImageTexture texture = Handed.Texture(made);
                 lock (_door) if (_round == round) _ready[name] = texture;
+                // Not here beside the drawing, where the engine may hold them still: docs/hunt.md.
+                Handed.Leave(image);
+                Handed.Leave(made);
             }
         });
     }
