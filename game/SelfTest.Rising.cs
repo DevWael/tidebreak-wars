@@ -34,7 +34,7 @@ public partial class SelfTest
             _ = parts.Shape;
             took.Add(hand.Elapsed.TotalMilliseconds);
         }
-        // Now and then the computer itself stops for 20 ms, each time at another building, in about every fifth run. So the slowest one alone says nothing, and the second counts.
+        // Now and then the computer itself stops for about 20 ms, in about every fifth run. So the slowest one alone says nothing, and the second counts.
         took.Sort();
         (double slowest, double second) = (took[^1], took[^2]);
         GD.Print($"     {all.Length} buildings cut in {clock.Elapsed.TotalMilliseconds / all.Length:F0} ms each beside the drawing, up to {most} triangles; handed over in {slowest:F1} ms at most, the next in {second:F1}");
