@@ -61,11 +61,21 @@ Six rounds, 0.33 and 0.34 side by side, `--weigh=... --headless --fixed-fps 60 -
 - **A tick of the rules** takes what it took: 1.35 and 1.33 ms in the late game with eight computers, 4.00 and 3.79 ms in the battle of 800.
 - **The graphics card** is asked for the same in the battle of 300, counted: 32 looks for each point, drawn 3.24 times, 848,000 triangles, 325 drawings, 729 MB.
 
+### What it costs
+
+- **The first screen comes 0.3 s later:** 2.15 s before and 2.42 s now, the middle of six starts each in turns (2.03 to 2.22, and 2.35 to 2.49). Without `Once.cs` it would be 0.75 s.
+- **The work beside the menu takes longer:** 32 s in place of 22 s with two games side by side on four processors. It has the lowest right to work. Whoever pressed START half a second after the first screen had pictures as long as before (single runs: 217 and 231, 104 and 110, 84 and 92 ms).
+
+### Looked at
+
+Same seed, same moment, 1600 x 900: a battle at sea, the same in a storm at night, a battle around a castle, a base, and swimmers off a coast. Old and new differ as much as old and old do, because flames, puffs, pieces and the shake of the camera are thrown by chance: 19 and 16 of 255 in the battle at sea, 9.7 and 9.8 at the castle, 1.4 and 1.5 for the swimmers, 0.4 in the base. Somebody who did not know which was which looked at seven pairs, two of them old beside old: no difference beyond chance in any.
+
 ## What was done
 
 Each line does the same as before, and only the way there is shorter.
 
 - **The program is translated well at once** (`TieredCompilationQuickJit` off in the project). `Rehearsal.cs` goes through our code beside the menu as before, and now it is finished after that and not a first draft. The library of .NET still starts with its finished code and is made better on the way.
+- **What runs a single time is translated quickly all the same:** the starting values of classes, `_Ready`, and the lists with which each class tells the engine what it has. The step of the build that goes through our program and Godot's C# library anyway marks them, 2,512 in the game (`src/Holder/Once.cs`).
 - **The list of a tick is read beside the drawing.** After each tick the thread of the rules writes the list that the drawing looks at (`Snapshot.ReadAhead`). Nobody looks at that list before it is done. What happened in the tick is still taken by the thread that draws. A replay and a match together can go back or change eyes, so there everything is as before.
 - **Looked up once and remembered:** the model of a unit, whose colours lie on it, where the people of a building sleep, the height of the sea of this tick, which panel is which, what can be built until the next tick, and how soldiers stand who do not move.
 - **Who is out of the picture lives in steps of four pictures:** people and boats of the land. They come to the same places in the same time.
@@ -82,3 +92,8 @@ Each line does the same as before, and only the way there is shorter.
 ## A limit for the processor
 
 Time cannot be a limit: by chance it is up to 15 percent longer. What can be counted is how much memory the program asks for in one picture, and that is what brings clean-ups, which are long pictures. `--budget --battle` (with `--headless --fixed-fps 60`, as `tools/parts.py` starts it) plays a battle of 300 for 20 seconds and fails above 160 KB for a picture. Two runs beside two other programs gave 143 and 143. In the measure above, where the rehearsal goes before, it is 109 KB now and 124 in version 0.33.
+
+## Not proven
+
+- **A Mac and a real graphics card.** All of this was measured in the cloud, without a screen. `tools/mac_speed.sh` tells on a Mac.
+- **The storm at night on the graphics card** was not counted: two such counts at once had no room in the memory. No shader and no list of lamps was touched.
