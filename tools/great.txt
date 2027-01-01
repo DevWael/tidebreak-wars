@@ -1,6 +1,6 @@
 # The great moments of tools/great.sh: a name and the options of game/GreatRow.cs.
 sea --moment=sea --ages=-90,-60,-40,-25,-12,-3,2,8,20,40
-nuclear --moment=strike:missile-silo --seed=4 --ages=-6,-1.5,-0.3,0.12,0.5,1.2,3,7,16,40
+nuclear --moment=strike:missile-silo --ages=-6,-1.5,-0.3,0.12,0.5,1.2,3,7,16,40
 tsar --moment=strike:tsar-bomb --ages=-12,-5,-1,0.12,0.5,1.2,3,7,16,40
 hammer --moment=strike:orbital-hammer --ages=-8,-3,-0.4,0.12,0.6,2,4,6,12,24
 submarine --moment=strike:strike-submarine --ages=-4,-1,-0.3,0.12,0.6,1.6,3.1,5,10,25
