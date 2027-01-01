@@ -75,14 +75,15 @@ Counted with `tools/costs.py`, 300 units, before and now.
 | | Looks | Drawn | See-through |
 | --- | --- | --- | --- |
 | High, battle by day | 32, +0 % | 3.16, +0 % | 1.67, -0 % |
-| High, storm at night | 36, +0 % | 3.36, +2 % | 1.86, +4 % |
+| High, storm at night | 35.6, -0 % | 3.31, +2 % | 1.81, +4 % |
 | Low, battle by day | 16.3, +0 % | 2.15, -1 % | 1.15, -2 % |
-| Low, storm at night, with the beams | 19.1, +1 % | 2.24, +3 % | 1.24, +6 % |
+| Low, storm at night | 19.0, +0 % | 2.21, +2 % | 1.21, +3 % |
 
-- **What is new are the beams alone:** 0.07 points for each point of the picture with High. With Low it was 0.06, +5 % of what is see-through, so **Low has none of them now** and only lights the ground. At first they were 0.42, because 30 Lamplighters had two whole beams each.
-- **Waves and shots differ from run to run.** The old state differs from itself by 2 % (drawn) and 4 % (see-through). "High, at night" compares two runs with the same waves.
+- **What is new are the beams alone:** with High 0.05 points for each point of the picture, which is +1.6 % of all that is drawn and +3 % of what is see-through. At first they were 0.42, because 30 Lamplighters had two whole beams each. **Low has none,** and only lights the ground.
+- **The rest is chance:** waves and shots differ from run to run. The old state differs from itself by 2 % (drawn) and 4 % (see-through); "before" is the middle of its two runs with High, and one run with Low.
+- **By day** the last small changes were not counted again. None of them asks for more by day.
 - **Processor,** storm at night, three times each in turns: 3.07 ms for a picture before, 3.15 ms now. That is within the spread of the runs (3.02 to 3.25).
-- **The count was made before the last small changes** (soft pools, narrower beams at sea, smoke from the hole). They ask for no more looks, and the beams are smaller now.
+- **No shader program is made in a battle:** `tools/shaders.sh` passes with Low and with High.
 
 ## What blind judges said
 
