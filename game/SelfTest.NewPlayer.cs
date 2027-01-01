@@ -207,7 +207,7 @@ public partial class SelfTest
         battle.Rest().Wait();
         int tank = world.Add(world.Types.Find("halberd"), 0, Enumerable.Range(0, Map.Cells).Where(c => map.CanPark(Mover.Land, c) && map.NeverCloses(Mover.Land, c)).MinBy(c => map.Between(c, deep)));
         battle.Paused = false;
-        await Until(() => battle.Now.Knows(deep), 200);
+        await Until(() => battle.Now.Knows(deep) && tank < battle.Now.Count && battle.Now.Alive[tank], 200);
         Check("there is deep water that he knows", deep >= 0 && battle.Now.Knows(deep));
         if (deep >= 0)
         {

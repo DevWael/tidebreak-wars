@@ -180,7 +180,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=kit")) { await CheckKit(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=weight")) { await CheckWeight(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=alive")) { await CheckAlive(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=alive")) { await CheckAlive(); await CheckPosts(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=nature")) { await CheckNature(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=rising")) { await CheckRising(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=land")) { await CheckLand(); CheckErrors(); return; }

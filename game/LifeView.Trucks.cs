@@ -145,7 +145,8 @@ public sealed partial class LifeView
             Vector3 from = empty ? door : tail, to = empty ? tail : door, here = from.Lerp(to, at * 2 % 1), way = to - from;
             here.Y = _land.HeightAt(here.X, here.Z);
             if (Inside(here)) continue;
-            _crowd.Put(LifeKind.Worker, new Transform3D(Turned(Mathf.Atan2(way.X, way.Z), Tall), here), _overall[(it.Seed + n) % 4], empty ? 0 : 0.08f, at * round * 1.6f * 3.9f, 0.46f, empty ? 0 : 1.2f, 0);
+            Serves(it.Home, 40 + n);
+            Put(LifeKind.Worker, new Transform3D(Turned(Mathf.Atan2(way.X, way.Z), Tall), here), _overall[(it.Seed + n) % 4], empty ? 0 : 0.08f, at * round * 1.6f * 3.9f, 0.46f, empty ? 0 : 1.2f, 0);
             AtWork++;
             Unloading++;
         }

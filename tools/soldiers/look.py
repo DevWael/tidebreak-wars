@@ -16,6 +16,7 @@ from PIL import Image
 
 import kit
 import moves
+import posts  # noqa: F401  the crews
 from rig import BONES, of_quat
 
 

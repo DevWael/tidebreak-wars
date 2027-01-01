@@ -120,7 +120,7 @@ void vertex() {
 			was = mix(was, at2, weight);
 			normal_was = mix(normal_was, normal2, weight);
 		}
-		at = mix(was, at, changed);
+		at = min(was.y, at.y) < -20.0 ? (changed < 0.5 ? was : at) : mix(was, at, changed); // what is hidden below the sea is in his hand at once, and does not rise through the ground
 		normal = mix(normal_was, normal, changed);
 	}
 	// He is drawn leaning when he starts, stops and turns (UnitModels.Strides.cs). Cloth stays behind: it flies out to the other side.
@@ -168,7 +168,11 @@ void fragment() {
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	vec3 painted = colour.rgb * mix(1.05, 1.55, far); // from near a white plate must not burn out, or nobody sees what is on it
 	float mark = 0.0;
-	if (stuff > 2.5) painted = flesh_of(country, me) * bright * 2.1;
+	if (stuff > 2.5) {
+		// The dark of its folds was painted for cloth: around the eyes and under a cap it made holes. Skin lets light through, so its dark is never black.
+		float soft = 0.50 * pow(min(bright * 2.0, 1.0), 0.50);
+		painted = flesh_of(country, me) * vec3(1.10, 1.0, 0.90) * soft * 1.25; // brighter, and the sun makes chalk of it
+	}
 	else if (stuff > 1.5) {
 		vec3 coat = country < 9.5 ? mix(coat_of(country, body * mix(5.2, 3.1, far), facing, 1.0, 0.4 + 0.6 * far), plain, warm) : plain;
 		// Cloth that is almost white or black is brought nearer to the middle, so that a small man stands out from sand and from mud.
@@ -199,6 +203,7 @@ void fragment() {
 	}
 	// And his colours are stronger there: each is only a few points on the screen.
 	painted = max(mix(vec3(dot(painted, vec3(0.3, 0.6, 0.1))), painted, 1.0 + 0.35 * far), 0.0) * (1.0 + 0.45 * far) + 0.012 * far;
+	if (stuff > -0.5) painted += vec3(0.032, 0.033, 0.037) * (1.0 - far); // black cloth and boots are grey in the light: without it legs in the shade were a hole
 	// What cloth is woven of, and the scratches of leather and steel: the picture that all machines share. What is dull is cloth.
 	if (close > 0.0 && stuff < 2.5) {
 		vec3 across, along;
@@ -228,6 +233,7 @@ void fragment() {
 	SPECULAR = 0.45 - 0.35 * burnt;
 	AO = open_sky;
 	EMISSION = colour.rgb * colour.a * 2.6 * (1.0 - burnt) + mist_colour.rgb * mist;
+	if (stuff > 2.5) EMISSION += painted * vec3(0.16, 0.13, 0.12) * (1.0 - night.x) * (1.0 - burnt) * max(sight, 0.25); // what the ground and his collar throw back into a face in the shade
 	if (night.x > 0.0) {
 		// In the dark a man keeps a little light of his own, and his marks more, so that nobody has to look for him.
 		vec3 lit = lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);

@@ -42,6 +42,9 @@ public sealed partial class LifeCrowd : Node3D
     /// <summary>From far away people, animals and cars are drawn a little larger, or nobody would notice them from the normal height.</summary>
     public float Grown { get; private set; } = 1;
 
+    /// <summary>How many points of the 3D picture 1 m is at a distance of 1 m.</summary>
+    public float Points => _drawn;
+
     public void Begin(Camera3D camera, float zoom)
     {
         Grown = 1 + 0.4f * Mathf.SmoothStep(80, 200, zoom);
