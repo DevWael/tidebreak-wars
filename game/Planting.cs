@@ -58,7 +58,9 @@ public sealed class Planting
         if (OS.GetCmdlineUserArgs().Contains("--nursery")) PlantNursery();
         else
         {
-            foreach (Landscape.Thing thing in land.Things) Grow(thing);
+            // Beyond the edge, where nobody drives, a village has its clearing, or one would never see it in the wood.
+            HashSet<Landscape.Thing> cleared = Cleared(land);
+            foreach (Landscape.Thing thing in land.Things) if (!cleared.Contains(thing)) Grow(thing);
             foreach (Landscape.Thing thing in land.Worked.Trees) Grow(thing);
             WashAshore();
         }
@@ -69,6 +71,14 @@ public sealed class Planting
         _found.Clear();
         _all = null!;
         if (OS.GetCmdlineUserArgs().Contains("--times")) foreach (var kind in Groups.GroupBy(g => (g.Kind, g.Small))) GD.Print($"{kind.Key.Kind}{(kind.Key.Small ? ", small" : "")}: {kind.Sum(g => g.Plants.Length)} in {kind.Count()} drawings");
+    }
+
+/// <summary>The plants that make room for a village beyond the edge of the map. Inside of it none does, because units hide where the map has a wood.</summary>
+    internal static HashSet<Landscape.Thing> Cleared(Landscape land)
+    {
+        bool Outside(Vector2 at) => at.X < 0 || at.Y < 0 || at.X > land.MapWide || at.Y > land.MapHigh;
+        Vector2[] homes = [.. land.Worked.Homes.Select(h => h.Place).Where(Outside)];
+        return homes.Length == 0 ? [] : [.. land.Things.Where(t => Flora.IsPlant(t.Name) && Outside(new Vector2(t.X, t.Z)) && homes.Any(h => (h - new Vector2(t.X, t.Z)).LengthSquared() < 15 * 15))];
     }
 
     private void Add(string kind, int shape, bool small, Transform3D where, float shade, float warm)

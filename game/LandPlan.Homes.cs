@@ -213,7 +213,8 @@ public sealed partial class LandPlan
             if (homes.Length < 4) continue;
             // The well as near to the middle as there is room.
             bool paved = homes.Count(h => Paved(Homes[h].Place, 9)) * 2 > homes.Length;
-            for (int n = 0; n < 40; n++) if (Set("well", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * (2 + n * 0.45f), Any(0, 6), 1.8f, 1.15f, onRoad: paved)) break;
+            for (int n = 0; n < 40; n++) if (Set("well", middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * (2 + n * 0.45f), Any(0, 6), 1.8f, 1.15f, onRoad: paved)) { _wells[homes[0]] = new Vector2(Things[^1].X, Things[^1].Z); break; }
+            if (_wells.TryGetValue(homes[0], out Vector2 well)) Sell(well, homes.Length, paved); // LandPlan.Street.cs
             for (int n = 0, set = 0; n < 60 && set < Math.Min(paved ? 14 : 8, 2 + homes.Length / 3); n++)
             {
                 Vector2 at = middle + new Vector2(Any(-1, 1), Any(-1, 1)) * Math.Min(24, reach);
@@ -446,10 +447,11 @@ public sealed partial class LandPlan
         foreach (Home home in Homes)
         {
             Vector2 door = home.Place + new Vector2(Mathf.Sin(home.Turn), Mathf.Cos(home.Turn)) * 5;
-            Mark(home.Place, home.Name == "farmhouse" ? 15 : 11, 0.72f);
-            Mark(door, 6, 1);
+            Mark(home.Place, home.Name == "farmhouse" ? 13 : 9, 0.34f); // the paths are bare, and between them a little grows
+            Mark(door, 4.5f, 1);
+            TreadLane(home, Mark);
             if (_road[At(door)] < 14) Way(door, Middle(_way[At(door)]));
-            foreach (Home other in Homes) if (other.Thing > home.Thing && (other.Place - home.Place).Length() is < 24) Way(door, other.Place + new Vector2(Mathf.Sin(other.Turn), Mathf.Cos(other.Turn)) * 5);
+            foreach (Home other in Homes) if (other.Thing > home.Thing && (other.Place - home.Place).Length() is < 15) Way(door, other.Place + new Vector2(Mathf.Sin(other.Turn), Mathf.Cos(other.Turn)) * 5);
         }
 
         void Way(Vector2 from, Vector2 to) { for (float s = 0; s <= 1; s += 1.5f / Math.Max(3, (to - from).Length())) Mark(from.Lerp(to, s), 3.4f, 0.85f); }

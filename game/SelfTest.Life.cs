@@ -47,6 +47,7 @@ public partial class SelfTest
 
         // ---- The war comes ----
 
+        int ajar = life.DoorsOpen(village.Number);
         int bells = 0, cell = plan.Homes[village.Homes[0]].Cell;
         life.Alarmed += place => { if (place == village.Middle) bells++; };
         int tank = world.Add(world.Types.Find("bulwark"), 1, cell);
@@ -61,12 +62,15 @@ public partial class SelfTest
         bool Empty() => Enumerable.Range(0, plan.People.Count).All(n => plan.People[n].Village != village.Number || life.IsInside(n));
         await Play(Empty, 45);
         Check("half a minute later the street is empty, and its lamps are out", Empty() && village.Homes.All(h => life.IsDarkAt(plan.Homes[h].Place)));
+        Check("its doors stood open in peace, and now all of them are shut", ajar > 0 && life.DoorsOpen(village.Number) == 0, $"{ajar} {life.DoorsOpen(village.Number)}");
         int home = battle.Map.Home(1, Mover.Land);
         (world.X[tank], world.Y[tank]) = (battle.Map.CentreX(home), battle.Map.CentreY(home)); // it is gone
         await Play(() => !life.IsDark(village.Number), 30);
         Check("they do not come back at once", life.IsDark(village.Number));
         await Play(() => !Empty(), 200);
         Check("when it has been quiet for a while they do", !Empty() && !life.IsDark(village.Number));
+        await Play(() => life.Sweeping(village.Number) > 0, 120);
+        Check("and somebody sweeps before a door", life.Sweeping(village.Number) > 0, $"{plan.People.Count(p => p.Task == LifeTask.Sweep && p.Village == village.Number)}");
 
         // ---- The tide ----
 

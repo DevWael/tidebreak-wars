@@ -36,6 +36,12 @@ class Land(Forge):
         yield self
         self.at, self.way = at, way
 
+    def note(self, what, place, angle=0.0, *more):
+        """Remembers where a door or a flue of the thing is, in its own square: tools/blender/doors.py writes it down for the game."""
+        x, y, z = self.way @ np.asarray(place, float) + self.at
+        ahead = self.way @ np.array([np.sin(angle), 0, np.cos(angle)])
+        self.__dict__.setdefault("noted", []).append((self.names[-1], what, x - self.spot[0], y, z - self.spot[1], np.arctan2(ahead[0], ahead[2]), *more))
+
 
 # ---- Paint: s.a and s.b are m across and up a piece ----
 
@@ -273,6 +279,8 @@ def window(m, side, off, x, y, wide=1.0, high=1.3, paint="pane_white", trim="quo
     """side: where it looks. off: how far the wall is from the middle. y: its lower edge."""
     with m.moved(angle=side):
         z = off + 0.04
+        if paint.startswith("door_") and wide < 1.6 and high > 1.4 and y < 2.6:
+            m.note("door", [x, y, z], 0, wide, high, paint)
         m.face([[x - wide / 2, y, z], [x + wide / 2, y, z], [x + wide / 2, y + high, z], [x - wide / 2, y + high, z]], paint)
         with m.only(0, 1):
             if trim:
@@ -291,6 +299,8 @@ def window(m, side, off, x, y, wide=1.0, high=1.3, paint="pane_white", trim="quo
 def door(m, side, off, x, paint="door_blue", wide=1.05, high=2.2, trim="quoin", steps=1, hood=None):
     with m.moved(angle=side):
         z = off + 0.05
+        if wide < 1.9:
+            m.note("door", [x, 0, z], 0, wide, high, paint)
         m.face([[x - wide / 2, 0, z], [x + wide / 2, 0, z], [x + wide / 2, high, z], [x - wide / 2, high, z]], paint)
         with m.only(0, 1):
             if trim:
@@ -306,6 +316,7 @@ def door(m, side, off, x, paint="door_blue", wide=1.05, high=2.2, trim="quoin", 
 
 
 def chimney(m, x, z, y0, y1, wide=0.9, deep=0.7, paint="granite", pots=2):
+    m.note("flue", [x, y1 + 0.3, z])
     m.box([x, (y0 + y1) / 2, z], [wide, y1 - y0, deep], paint)
     with m.only(0, 2):
         m.box([x, y1 + 0.06, z], [wide + 0.2, 0.16, deep + 0.2], "quoin")
@@ -314,9 +325,9 @@ def chimney(m, x, z, y0, y1, wide=0.9, deep=0.7, paint="granite", pots=2):
             m.lathe([x + (n - (pots - 1) / 2) * 0.42, y1 + 0.1, z], [(0.15, 0), (0.12, 0.5)], "pot", 6, cap="soot")
 
 
-def dormer(m, x, y, z0, deep, eave_z, wide=1.4, high=1.25, wall="lime_white", paint="slate", side=0.0):
-    """A small window in the roof: its front stands at z0, and it runs back until the roof swallows it."""
-    with m.moved(angle=side), m.only(0, 2):
+def dormer(m, x, y, z0, deep, eave_z, wide=1.4, high=1.25, wall="lime_white", paint="slate", side=0.0, last=2):
+    """A small window in the roof: its front stands at z0, and it runs back until the roof swallows it. last: the coarsest level that has it. Without it there is a dark stain."""
+    with m.moved(angle=side), m.only(0, last):
         w = wide / 2
         m.solid([[[x - w, y, z0], [x + w, y, z0], [x + w, y + high, z0], [x, y + high + w * 0.85, z0], [x - w, y + high, z0]], [[x + w, y, z0], [x + w, y, z0 - deep], [x + w, y + high, z0 - deep], [x + w, y + high, z0]], [[x - w, y, z0 - deep], [x - w, y, z0], [x - w, y + high, z0], [x - w, y + high, z0 - deep]]], [wall] * 3)
         o = 0.18
