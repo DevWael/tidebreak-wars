@@ -164,7 +164,7 @@ design/shots/wild-*.jpg | land sea fire | {name} | by hand
 design/shots/nature-usual.jpg | land units | nature-usual | <look> "9000,1390,475,150,nature-usual" 1600x900 "--map=Great Delta" --teams=1v1 --meet --quality=High
 design/shots/nature-small.jpg | land | wood:0.6+rocks:0.6 | <look> "40,1215,475,38,wood" 1600x900 "--map=Great Delta" --quality=High; <look> "40,1100,130,38,rocks" 1600x900 "--map=Storm Coast" --quality=High
 design/shots/nature-weather.jpg | land units | white:0.6+fjord:0.6 | <look> "1500,250,220,150,white" 1600x900 "--map=White Sea" --quality=High; <look> "1500,565,1391,150,fjord" 1600x900 "--map=Northern Fjords" --quality=High
-design/shots/under-sea-attack.jpg | sea units | attack | by hand: tools/under.sh with --units and --wreck, see under-sea.md
+design/shots/under-sea-attack.jpg | sea units | a:0.6+b:0.6/c:0.6+d:0.6 | LIMIT=560 tools/armoury.sh {to} "piece=moray;try;shot=x;wait=1.2;shot=y;wait=1.2;shot=a;wait=1.2;shot=b;wait=1.2;shot=c;wait=1.2;shot=d" 1600x900 --quality=High
 design/shots/under-sea-floor.jpg | sea units | floor | by hand: tools/under.sh, see under-sea.md
 design/shots/under-sea-*.jpg | sea units | {name} | by hand
 design/shots/places-to-capture.jpg | land units | a:0.6+b:0.6/c:0.6+d:0.6/e:0.6+f:0.6 | by hand: tools/look.sh with --places; --home=yes of tools/stage.sh says where they are
