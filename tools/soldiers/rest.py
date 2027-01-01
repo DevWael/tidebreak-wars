@@ -356,7 +356,7 @@ def runs(s, u, t, how):
         p.hold(WEAPON, s.place(p, [-0.085 + 0.020 * twist, 1.135 + 0.014 * beat, 0.250]), facing(c @ unit([0.36, 0.86, 0.36]), c @ unit([-0.3, -0.35, 0.9])))
         s.both(p, (-0.85, -0.55, -0.25), (0.75, -0.75, 0.0))
     bounces(p, s, u)
-    tails(p, 0.34 + 0.15 * np.cos(4 * np.pi * (u + 0.13)), 0.12 * np.sin(2 * np.pi * (u + 0.1)))
+    tails(p, 0.23 + 0.12 * np.cos(4 * np.pi * (u + 0.13)), 0.12 * np.sin(2 * np.pi * (u + 0.1)))
     s.extra(p, u, t)
     return p
 

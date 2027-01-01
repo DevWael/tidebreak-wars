@@ -102,7 +102,7 @@ void vertex() {
 	float hem = 0.0;
 	if ((first > 18.5 && first < 19.5) || first > 23.5) {
 		hem = max(0.62 - VERTEX.y, 0.0);
-		VERTEX.xz *= 1.0 - 0.11 * smoothstep(0.90, 0.35, VERTEX.y); // cut slimmer than it was made, or he runs in a bell
+		VERTEX.xz *= 1.0 - 0.19 * smoothstep(0.90, 0.35, VERTEX.y); // cut slimmer than it was made, or he runs in a bell
 		VERTEX.y += hem;
 	}
 	follow(first, INSTANCE_CUSTOM.y, twist, cell, VERTEX, NORMAL, TANGENT, at, normal, along);
@@ -131,7 +131,7 @@ void vertex() {
 		// The edge swings a little, each man in his own time.
 		float swings = 0.11 * sin(INSTANCE_CUSTOM.y * 0.9 + who + body.x * 5.0 - hem * 4.0);
 		// Where a leg pushes it out it falls in again below the knee, but not over the knees of one who sits.
-		float pushed = at.z - VERTEX.z, back = clamp(pushed * 1.7, -0.40, 0.45) * (1.0 - smoothstep(0.26, 0.40, pushed));
+		float pushed = at.z - VERTEX.z, back = clamp(pushed * 1.7, -0.48, 0.52) * (1.0 - smoothstep(0.26, 0.40, pushed));
 		vec3 falls = normalize(vec3(normal.x * 0.05 - 1.1 * tilt.x, -1.0, swings - back - 1.3 * tilt.y));
 		at += falls * hem;
 		at.y = max(at.y, 0.015 + 0.02 * abs(facing.z));

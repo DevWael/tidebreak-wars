@@ -251,7 +251,7 @@ def goes(s, u, t, kind):
     else:
         s.stroll(p, twist, m["beat"], u) if hasattr(s, "stroll") else s.low(p, t, m["beat"])
     bounces(p, s, u, run)
-    tails(p, (0.34 if run else 0.13) + (0.15 if run else 0.09) * np.cos(2 * TAU * (u + 0.13)), (0.12 if run else 0.09) * np.sin(TAU * (u + 0.1)))
+    tails(p, (0.23 if run else 0.13) + (0.12 if run else 0.09) * np.cos(2 * TAU * (u + 0.13)), (0.12 if run else 0.09) * np.sin(TAU * (u + 0.1)))
     s.extra(p, u, t)
     return p
 
@@ -275,7 +275,7 @@ def sets_off(s, u, t):
         p.leg(side, np.array(foot) * [1, 1.15, 1] + [side * 0.02, 0, -0.16], tilt, out=0.14)
     s.port(p, 1.25 * twist, beat)
     bounces(p, s, u)
-    tails(p, 0.36 + 0.12 * np.cos(2 * TAU * (u + 0.13)), 0.12 * np.sin(TAU * (u + 0.1)))
+    tails(p, 0.27 + 0.10 * np.cos(2 * TAU * (u + 0.13)), 0.12 * np.sin(TAU * (u + 0.1)))
     s.extra(p, u, t)
     return p
 

@@ -98,7 +98,7 @@ public partial class Battle
         if (deep > 0) return (deep, 0);
         if (ground < Tide.FloodLevel / 1000f - 0.1f) return (deep, 1); // what the sea has left is wet
         string kind = GroundKind.All[Map.Kind[CellAt(place)]].Id;
-        return (deep, kind switch { "mud" or "mangrove" or "field" or "farm" or "reeds" => 1, "snow" or "packed" or "ice" => 3, "sand" or "dune" or "desert" or "quicksand" => 2, "grass" or "meadow" or "forest" or "jungle" => 4, _ => 5 });
+        return (deep, kind switch { "mud" or "mangrove" or "field" or "farm" or "reeds" => 1, "snow" or "packed" or "ice" => 3, "sand" or "dune" or "desert" or "quicksand" => 2, _ when _terrain.Land.Air.Snow > 0.2f => 3, "grass" or "meadow" or "forest" or "jungle" => 4, _ => 5 });
     }
 
     private void ShowTrace(Vector3 place, float faces, Trace what, float size)
