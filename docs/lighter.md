@@ -4,7 +4,7 @@ January 1, 2027, for version 0.34. What a battle asks of the processor and of th
 
 ## The dearest things
 
-Shares of all the work of the thread that draws, in version 0.33, looked at 4,000 times a second for ten seconds with the program warm. The engine without our code is another 20 to 45 percent.
+Shares of all the work of the thread that draws, in version 0.33, looked at 4,000 times a second for ten seconds, with the program translated well from the start (see below), so that the table shows the game and not the translator. The engine without our code is another 19 to 22 percent.
 
 | | Battle of 300 | Storm at night | Battle of 800 | Late game of eight |
 | --- | --- | --- | --- | --- |
@@ -16,13 +16,52 @@ Shares of all the work of the thread that draws, in version 0.33, looked at 4,00
 | Machines: put into the lists | 3.3 | 2.0 | 4.2 | 0.5 |
 | Machines: how they stand on the ground | 2.7 | 2.4 | 4.2 | 2.1 |
 | Where the living stand, so that smoke is thin there | 2.0 | 1.6 | 2.5 | |
-| Who was hit shakes, glows, breaks | 3.7 | 3.2 | 5.2 | 2.3 |
-| Panels | 10 | 8 | 9 | 10 |
+| Who was hit shakes, glows, breaks, smokes | 4.2 | 3.8 | 6.2 | 3.8 |
+| Panels | 11.6 | 8.5 | 12.2 | 9.9 |
 
 Of the panels the bars over the units are the dearest (0.18 ms of a picture), then the list of what can be built (0.10 to 0.13), the small map (0.05 to 0.14) and the clock of the tide (0.04).
 
 **The dearest thing of all is in none of these rows.** .NET first translates a program quickly and badly and does it well only after a while. In 0.33 about 40 percent of all work in the first half minute of a battle was done by code that was not translated well yet, and the longest pictures were there.
 
+Of the graphics card (`tools/costs.py FOLDER --scenes=fight --shaders`, High, looks into pictures for each point of the picture), the battle of 300:
+
+| | Looks | Share of the picture |
+| --- | --- | --- |
+| The ground | 12.2 | 0.78 |
+| The sea | 8.8 | 0.42 |
+| Units and buildings | 5.5 | 0.40 |
+| Tones, after the 3D picture | 4.0 | all |
+| Glow | 1.4 | 0.34 |
+| Weed on the ground that falls dry | 1.2 | 0.25 |
+| The engine puts pictures together | 1.0 | all |
+| The wave before a hull | 0.9 | 0.33 |
+| Units, their depth alone | 0.7 | 0.09 |
+| Shots, smoke and fire | 0.7 | 0.45 |
+
+Soldiers are 0.4 and everything else less. Nothing of this was touched.
+
 ## The noise
 
-Two runs of the same program differ by up to 15 percent when they run one after the other in the cloud, because the machine has neighbours. So old and new always run **side by side**, and change places in each round. Two such runs of the same program differ by 2 to 4 percent. What is smaller than that is not claimed here.
+Two runs of the same program differ by up to 15 percent when they run one after the other in the cloud, because the machine has neighbours. So old and new always run **side by side**, started in the same moment, in the same order of scenes.
+
+## What was done
+
+Each line does the same as before, and only the way there is shorter.
+
+- **The program is translated well at once** (`TieredCompilationQuickJit` off in the project). `Rehearsal.cs` goes through our code beside the menu as before, and now it is finished after that and not a first draft. The library of .NET still starts with its finished code and is made better on the way.
+- **The list of a tick is read beside the drawing.** After each tick the thread of the rules writes the list that the drawing looks at (`Snapshot.ReadAhead`). Nobody looks at that list before it is done. What happened in the tick is still taken by the thread that draws. A replay and a match together can go back or change eyes, so there everything is as before.
+- **Looked up once and remembered:** the model of a unit, whose colours lie on it, where the people of a building sleep, the height of the sea of this tick, which panel is which, what can be built until the next tick, and how soldiers stand who do not move.
+- **Who is out of the picture lives in steps of four pictures:** people and boats of the land. They come to the same places in the same time.
+- **The smoke over the living** is cleared in the picture after a tick and not in the same one, which has the most to do.
+- **Tracks go to the graphics card** at most ten times a second, and a list with nothing in it is not sent again and again. Most of that work was copying.
+- **The list of what can be built, the clock of the tide and the points** are painted ten times a second and not 15 or 20. What is under the mouse or pressed is painted at once, as before.
+
+## Tried and thrown away
+
+- **No second translation at all** (`TieredCompilation` off): the first ten seconds are as good, but warm code is about 10 percent slower, because .NET then never learns what really happens in a battle.
+- **No waiting before the second translation** (`TieredCompilation.CallCountingDelay=0`) and **no learning** (`TieredPGO=0`): between the two, so not taken.
+- **Asking the engine whether a list was empty** before it is sent: the question is right only if nobody else asked for something in between. A note of our own does it.
+
+## A limit for the processor
+
+Time cannot be a limit: by chance it is up to 15 percent longer. What can be counted is how much memory the program asks for in one picture, and that is what brings clean-ups, which are long pictures. `--budget --battle` (with `--headless --fixed-fps 60`, as `tools/parts.py` starts it) plays a battle of 300 for 20 seconds and fails above 160 KB for a picture. Two runs beside two other programs gave 143 and 143. In the measure above, where the rehearsal goes before, it is 109 KB now and 124 in version 0.33.
