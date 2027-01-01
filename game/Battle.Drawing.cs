@@ -124,7 +124,7 @@ public partial class Battle
         float ground = Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level), fall = 9 * age * age;
         var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)) * (type.Jet && !World.FallsHard(type) ? 26 : 5) * age;
         Vector3 here = place + way + Vector3.Down * fall;
-        ground = Math.Max(_terrain.Land.HeightAt(here.X, here.Z), level);
+        ground = Math.Max(_terrain.Land.HeightAt(here.X, here.Z) + (Soaring.Flies ? Snapshot.RoofOf(Match.World.Map, CellOf(here)) : 0), level);
         if (here.Y <= ground)
         {
             if (!_crashed.Add((unit, place))) return;
@@ -327,6 +327,7 @@ public partial class Battle
         _seaLife.Begin(delta);
         _under.Begin();
         _vehicles.Begin();
+        BeginAloft(level, delta);
         _upgrades.Begin(Camera);
         BeginCompanies();
         _rings.Begin();
@@ -368,7 +369,7 @@ public partial class Battle
             Basis turn;
             if (kind == Mover.Air)
             {
-                turn = _soaring.Lean(i, type, place, heading, Now.Landed[i] ? 1 : Now.Sits[i], Now.Jammed[i], _clock, delta, out Vector3 off);
+                turn = LeanOf(i, type, place, heading, level, delta, out Vector3 off);
                 (place, _up[i]) = (place + off, Vector3.Up);
             }
             else turn = Stand(i, place, heading, level, delta);
@@ -377,7 +378,7 @@ public partial class Battle
                 if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level), place.Z), _up[i], UnitModels.CircleOf(type), heading, 0.86f);
                 continue;
             }
-            _units.Rests(i, kind == Mover.Air && Now.Sits[i] >= 0.97f);
+            _units.Rests(i, kind == Mover.Air && (Now.Sits[i] >= 0.97f || Soaring.Flies && type.Model == "zeppelin" && !Now.Moving[i]), type.Model == "zeppelin"); // gas carries it: its engines only push
             _units.Fired(i, type, Now.Ammo[i]);
             if (Now.Depths[i] != Depth.None) _units.Shuts(i, _sunk[i] > 0.4f, Now.Silent[i]);
             else if (kind == Mover.Ship) _units.Shuts(i, Now.Health[i] < 0.34f, false); // on a deck that burns nobody stands
@@ -395,8 +396,7 @@ public partial class Battle
                 if (type.Ability.Effect == Effect.Mend && Now.Active[i]) _effects.Weld(place, type.Ability.Radius / 1000f, delta);
             }
             else DrawHurt(i, type, place, level, delta);
-            if (kind == Mover.Air && !Now.Landed[i])
-                foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), (_units.On(i, Vector3.Back) - _units.On(i, Vector3.Zero)).Normalized(), Now.Active[i], _zoom, delta);
+            if (kind == Mover.Air) DrawAloft(i, type, delta); // Battle.Aloft.cs
             if (kind == Mover.Air) DrawFlyer(i, type, place, heading, level, delta);
             DrawAilments(i, type, place, heading, delta);
             if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, again: true); }
@@ -466,6 +466,7 @@ public partial class Battle
         DrawBoons(level, delta);
         DrawVehicleViews(level, delta);
         _vehicles.End();
+        _wheels!.End();
         _upgrades.End();
         _companions.End();
         DrawFlares(level, delta);
