@@ -276,6 +276,7 @@ design/shots/download/* | stays | measurements, before and now
 design/shots/trailer-sheet.jpg | stays | the trailer as it is: a new one gets a new sheet
 design/shots/clear-two-*.jpg | stays | before and now, of the thread that made units stand out from the ground
 docs/lighter/* | stays | version 0.33 and the lighter one beside each other
+docs/open-mistakes/* | stays | before and now, of the thread that repaired them
 docs/long-run/* | stays | before and now, of the thread that changed it, and the sheets of its judge
 docs/ui-review/* | stays | before and after the first review of the screens: the page links the folder
 
