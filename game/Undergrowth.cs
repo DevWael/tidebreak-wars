@@ -38,7 +38,7 @@ public partial class Undergrowth : Node3D
         Layer("fern", 0, Sizes[2], Fern, 0, 0.35f);
         Layer("flowers", hue, Sizes[3], Flower, 1, 0.85f);
         Layer("flowers", hue + 1, Sizes[4], Flower, 1, 0.85f);
-        if (terrain.Land.Worked.Fields.Any(f => f.Crop is Game.Crop.Wheat or Game.Crop.Rape or Game.Crop.Rice or Game.Crop.RiceGold or Game.Crop.Young or Game.Crop.Stubble)) Corn();
+        if (terrain.Land.Worked.Fields.Any(f => f.Crop is Game.Crop.Wheat or Game.Crop.Rape or Game.Crop.Rice or Game.Crop.RiceGold or Game.Crop.Young or Game.Crop.Stubble or Game.Crop.Greens or Game.Crop.Clover or Game.Crop.Cane || LandPlan.IsVines(f))) Corn();
 
         void Layer(string kind, int shape, (int Across, int Along, float Loose) size, float[] likes, float patches, float blend)
         {
