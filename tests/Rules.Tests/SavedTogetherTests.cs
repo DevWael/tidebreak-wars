@@ -131,6 +131,16 @@ public class SavedTogetherTests
     }
 
     [Fact]
+    public void Two_without_a_name_are_told_apart_also_when_the_second_one_opens_it()
+    {
+        var village = new Village();
+        Passport second = Passport.New("Player");
+        Person[] persons = [new(0, "Player", 7, Presence.Led, 0), new(1, "Player 2", second.Print, Presence.Led, 0)];
+        using Session host = Session.GoOn(village.House(), second, MatchSetup.SurviveTogether(5, "Storm Coast", BotLevel.Easy, null, null), 1, persons, 100, new Settings(AtOnce: true), () => 0);
+        Assert.Equal(["Player", "Player 2"], host.Persons.OrderBy(p => p.Player).Select(p => p.Name));
+    }
+
+    [Fact]
     public void After_it_all_sit_at_a_table()
     {
         var house = new House(0, false);

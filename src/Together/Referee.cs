@@ -347,10 +347,12 @@ internal sealed partial class Referee
     }
 
     // Two of the same name could not be told apart, and nobody who has not chosen one yet has another. The second gets a number.
-    private string Apart(string name)
+    private string Apart(string name) => Apart(name, [.. Everybody.Select(m => m.Name)]);
+
+    internal static string Apart(string name, string[] taken)
     {
         string own = name;
-        for (int n = 2; Everybody.Any(m => string.Equals(m.Name, own, StringComparison.OrdinalIgnoreCase)); n++) own = $"{(name.Length > Post.MostName - 2 ? name[..(Post.MostName - 2)].TrimEnd() : name)} {n}";
+        for (int n = 2; taken.Any(t => string.Equals(t, own, StringComparison.OrdinalIgnoreCase)); n++) own = $"{(name.Length > Post.MostName - 2 ? name[..(Post.MostName - 2)].TrimEnd() : name)} {n}";
         return own;
     }
 
