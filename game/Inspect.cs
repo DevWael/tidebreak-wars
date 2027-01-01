@@ -165,6 +165,7 @@ public partial class Inspect(Main main, string folder) : Node
         Vector2 place = wet ? sea : land;
         int cell = map.CellAt((int)(place.X * 1000), (int)(place.Y * 1000));
         if (type.OnVent) cell = map.Vents.MinBy(v => map.Between(v.Cell, cell))!.Cell;
+        if (flies && Option("flights", "") != "" && type.NeedsPad) World.Add(World.Types.Find("airfield"), player, cell);
         int one = Put(type, player, cell);
         while (one >= _battle.Now.Count || !_battle.Now.Alive[one]) await Frame(); // before, it has no place
         Vector3 At() => _battle.PlaceOf(one);
@@ -208,6 +209,7 @@ public partial class Inspect(Main main, string folder) : Node
             await Remove(one);
             return;
         }
+        if (flies && (Option("flights", "") + Option("falls", "")) != "") { await Flights(type, one, player, size, sun); await Remove(one); return; } // Inspect.Flights.cs
         if (Option("rows", "") != "") { await Rows(type, one, player, At, (yaw, steep, wider) => See(yaw, steep, wider), size, front, side, ahead_, aside, BuildingModels.SpanOf(type)); await Remove(one); return; }
         if (Option("parts", "") != "") { await Parts(type, one, player, At, See, Above, () => ahead_, size, front, heads, prey => Put(World.Types.All[World.Types.Find(prey)], (byte)(1 - player), CellBy(ahead_ * Math.Clamp(type.Guns[0].Range / 1000f * 0.9f, 3 + size / 2, 34 + size / 2)))); await Remove(one); return; }
         if (Option("eyes", "") != "") { if (still) await Old(BuildingModels.SpanOf(type) + 2); else await Wait(1.2f); await Eyes(type, one, At); await Remove(one); return; } // Inspect.Crews.cs
