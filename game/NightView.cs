@@ -186,7 +186,7 @@ public sealed partial class NightView : Node3D
     /// and costs no more than a patrol.</summary>
     public void BeamAmong(Vector3 from, Vector3 to, float near, float far, Color colour)
     {
-        if (!Shows(from, from.DistanceTo(to))) return;
+        if (Video.Get(Setting.Effects) == 0 || !Shows(from, from.DistanceTo(to))) return; // with Low only the ground is lit
         _borne++;
         float part = Mathf.Sqrt(Math.Min(1, 4 / Math.Max(_throng, 1)));
         Beam(from, from.Lerp(to, part), near, Mathf.Lerp(near, far, part), colour);

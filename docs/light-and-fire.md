@@ -2,8 +2,6 @@
 
 Fire that stands on what burns, jets that each fire something of their own, and lamps that light what is before them. Only for the eye: no rule, no save and no match is different. Jobs 10, 6 and 7 of [the second inspection](long-run/second.md).
 
-![Fire, a jet and a lamp, before and now](long-run/light-and-fire-first.jpg)
-
 ## Fire stands on what burns
 
 Each model had one height for its smoke, and the flames flew around it at that height. Beside a mast, a turret or the fuselage of a jet they hung in the air.
@@ -11,7 +9,7 @@ Each model had one height for its smoke, and the flames flew around it at that h
 - **One rule for all, and no number for any model.** `Hull.cs` looks at a model from straight above and keeps how high its top is at each place, in cells of 20 cm or more. It uses the pieces into which `CutModel` cuts every model anyway, beside the drawing. What is thinner than a cell, such as an aerial, is not there, and where most of the surroundings are air there is no top either.
 - **Each flame** asks for the height where it is born (`Pyre` in `Hull.cs`). Where there is only air it goes to the nearest place that has a top. It turns with the turret, and leans with the aircraft.
 - **In a building** the fire stands on what is left beside the hole: on a floor, a wall, the edge of the roof. Neither on the roof above it nor at the foot of the tower.
-- **What still stands around a hole** keeps the fire in it: it burns inside and comes out.
+- **What still stands around a hole** keeps the fire in it: it burns inside and comes out. Its smoke leaves through the hole above, so the building can still be seen.
 - **Embers** glow along the torn edges, bright beside the flames and dark further away. Before, they were orange spots of equal size over the whole hull, like paint. The two looks are the same as before.
 - **What moves fast turns away under its flames.** So they are shorter there and come more often, and there are as many at a time as before.
 
@@ -25,6 +23,8 @@ Each model had one height for its smoke, and the flames flew around it at that h
 `PARTS=lightfire tools/selftest.sh` counts it again, for new models too. Reading the heights of a model takes 1.4 ms, beside the drawing.
 
 ## Each jet has a shot of its own
+
+![Five that fire, before and now](long-run/light-and-fire-jets.jpg)
 
 **What was wrong in the measure.** In both inspections the jet circled on while the tool waited, so its target lay behind it, and the missile left the picture backwards. The judges never saw it, nor its hit: the 4.7 for shots of aircraft is in part a mark for the tool. In `game/Inspect.Parts.cs` the target now lies before its nose. With that one sees: the missiles were better than their mark, but all alike, and bombs were all the same bomb.
 
@@ -62,7 +62,53 @@ Each model had one height for its smoke, and the flames flew around it at that h
 | Sun, glass, furnace, fire in a bowl | A pool around it. A fire breathes, and its light is gold |
 | Red warning lamp | A small red spot |
 
-- **Of their own:** the Lamplighter and a Lighthouse that somebody owns have turning beams, the Refractor throws five colours, the Crystal Spire breathes light and no longer has a searchlight beside its tip, and the High Dam's bowls of fire light its yard.
+- **Of their own:** the Lamplighter and a Lighthouse that somebody owns have turning beams (cool light at sea, where warm light is brown), the Crystal Spire breathes light and no longer has a searchlight beside its tip, and the High Dam's bowls of fire light its yard.
 - **No white spot:** light in one place adds up slowly and keeps its colour, as before (`night.gdshaderinc`).
+- **Small lamps close together are one light,** and a large pool ends in a paler one. Otherwise they add up to a flat disc with an edge.
 - **No fog of beams:** the beams of all machines together cover no more than four single ones would (`NightView.BeamAmong`). Up to two Lamplighters have them whole; in an army each is shorter.
 - **Who hides shows no lamp,** as before.
+
+## What it costs
+
+Counted with `tools/costs.py`, 300 units, before and now.
+
+| | Looks | Drawn | See-through |
+| --- | --- | --- | --- |
+| High, battle by day | 32, +0 % | 3.16, +0 % | 1.67, -0 % |
+| High, storm at night | 36, +0 % | 3.36, +2 % | 1.86, +4 % |
+| Low, battle by day | 16.3, +0 % | 2.15, -1 % | 1.15, -2 % |
+| Low, storm at night, with the beams | 19.1, +1 % | 2.24, +3 % | 1.24, +6 % |
+
+- **What is new are the beams alone:** 0.07 points for each point of the picture with High. With Low it was 0.06, +5 % of what is see-through, so **Low has none of them now** and only lights the ground. At first they were 0.42, because 30 Lamplighters had two whole beams each.
+- **Waves and shots differ from run to run.** The old state differs from itself by 2 % (drawn) and 4 % (see-through). "High, at night" compares two runs with the same waves.
+- **Processor,** storm at night, three times each in turns: 3.07 ms for a picture before, 3.15 ms now. That is within the spread of the runs (3.02 to 3.25).
+- **The count was made before the last small changes** (soft pools, narrower beams at sea, smoke from the hole). They ask for no more looks, and the beams are smaller now.
+
+## What blind judges said
+
+Old and new as A and B, drawn by lot for each sheet, without a word about which is which. 49 pairs, marks from 1 to 10.
+
+| | Pairs | Before | Now | Prefers new | Same | Prefers old |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fire | 15 | 4.2 | 6.1 | 13 | | 2 |
+| Shots of aircraft | 14 | 4.8 | 6.9 | 12 | 2 | |
+| Lamps at night | 14 | 5.2 | 6.7 | 11 | 3 | |
+| Lamps in rain | 6 | 5.3 | 6.8 | 6 | | |
+| All | 49 | 4.8 | 6.6 | 42 | 5 | 2 |
+
+- **The first judge** preferred the new one in 41 of 49. What lost was repaired or taken out, and a second judge saw those pairs again, some of them three times. The table has the last word on each pair, so for the repaired ones the second judge was no longer quite fresh.
+- **Found by the judges:** gaps in the smoke of every missile (its last piece was measured from the picture before), smoke that hid burning buildings, a brown beam at sea, and five colours around the Refractor. Those colours are out again.
+- **Still preferred as it was,** by one mark each: Winter Tower and High Dam Sluice. The Winter Tower is hollow, so its fire stands at the foot while the smoke leaves at the top.
+
+## Not proven
+
+- **No real graphics card** has shown this. The costs are counted, and the pictures come from the software renderer.
+- **In motion** nobody but the counts has seen it: judges had pictures in a row, no film.
+- **The two sheets in rain** of the Sun Chariot and the Refractor were judged before their light became softer and plainer.
+
+## For later
+
+- The missiles that are painted under the wings stay there after the shot. One falls from the wing, but none is missing.
+- The Ghost Bomber drops its bomb out of sight below its wing, so the first half of its shot shows nothing. Same mark as before.
+- Stoker, Siege Mortar and Windmill Coil have pale balls at their lamps, as before.
+- Burning giants (`giant.gdshader`) still glow in spots, as vehicles did.
