@@ -76,7 +76,7 @@ January 1, 2027. A fresh judge looked at all weapons as large as a player sees t
 | | Weapon | Before | The fault | Now |
 | --- | --- | --- | --- | --- |
 | 1 | Thrown charge (Wind Rider) | 1 | A hair, no charge to see | A fuse that glows, a band of smoke, and a crown of earth around a short hard blast |
-| 2 | Digging charge (Mole) | 2 | The same hair, a dark hit | It goes off under the target: a spout of soil as high as a house |
+| 2 | Digging charge (Mole) | 2 | The same hair, a dark hit | It goes off under the target: a greater fire than the thrown charge, then a column of brown earth higher than a house, a skirt of it to all sides, and clods that fall last |
 | 3 | Long rifle (Longshot) | 2 | A grey line that stays, no hit | A broad stroke of light that is gone at once, and a hard spark where it strikes |
 | 4 | Machine gun (Gold Crawler) | 2.5 | One thin dash | Three rounds one sees, and a flash for each |
 | 5 | Riot gun (Shield Bearer) | 3 | A dotted line | Seven pellets fan out, and dust is kicked up in a row |
@@ -97,6 +97,8 @@ And these, because they looked like something else: the broken beam of the Refra
 The first three of the list, before and now: [shots-two-first.jpg](long-run/shots-two-first.jpg).
 
 **What a second judge said,** who saw seven pairs of sheets, mixed and without knowing which is which: by day from above and from near, at night, and shots that miss. 28 comparisons: the new one preferred in 23, none in 2, the old one in 3. Marks on average 5.4 before and 7.2 now. The three were the rifle from above (its line was too short), and the autocannon and the lance where they hit the ground (too faint, and soil that glowed orange). They were repaired after that, and nobody has judged them again.
+
+**After the judge:** the least width of a streak was repaired (below), and the twelve were looked at again with it, near, from 205 m and at night: none is too wide. The hit of the Mole was made greater than the thrown charge. A battle of two full armies was looked at from above, by day with the new shots and by day and night with the old ones and the repair: who stands where can be told in each picture. None of this was shown to a judge.
 
 **Still to do:** a rifle over a field of crops is nearly lost from the middle height (2 of 10, before and now). Missiles of soldiers, cars and jets still look much alike. Hits on buildings were not judged.
 
