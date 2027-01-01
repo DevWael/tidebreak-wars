@@ -58,7 +58,11 @@ public sealed partial class Builder
         if (ships == int.MaxValue || !HitsGround(unit)) return false;
         int[] own = [.. _mine.Where(i => IsOfFleet(i) && HitsGround(_world.TypeOf(i)))];
         UnitType[] coming = [.. Me.Queue.Select(j => _world.Types[j.Type]).Where(t => t is { Mover: Mover.Ship, Dives: 0, Seats: 0 } && HitsGround(t))];
-        return own.Length + coming.Length >= ships || own.Sum(i => _world.TypeOf(i).Cost) + coming.Sum(t => t.Cost) + unit.Cost > worth;
+        // What he has ordered in this moment is not in the queue yet: a rich one orders several at once.
+        (int just, int costs) = (0, 0);
+        for (int t = 0; t < _ordered.Length; t++)
+            if (_ordered[t] > 0 && _world.Types[t] is { Mover: Mover.Ship, Dives: 0, Seats: 0 } ship && HitsGround(ship)) (just, costs) = (just + _ordered[t], costs + _ordered[t] * ship.Cost);
+        return own.Length + coming.Length + just >= ships || own.Sum(i => _world.TypeOf(i).Cost) + coming.Sum(t => t.Cost) + costs + unit.Cost > worth;
     }
 
     /// <summary>Whether two or three ships go for a visit: nobody waits for more of them, for more are not allowed.</summary>

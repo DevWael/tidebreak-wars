@@ -40,10 +40,13 @@ public sealed class LastFleetTests
         int Allowed(Match m, int who) => new Builder(m, (byte)who, setup.Players[who].Computer!.Value, 1).FleetAllowed.Ships;
     }
 
-    [Fact]
-    public void Until_the_second_high_water_on_Medium_he_has_three_ships_and_no_more()
+    [Theory]
+    [InlineData(0)] // a rich one, who orders four ships in one moment
+    [InlineData(100)]
+    [InlineData(200)]
+    public void Until_the_second_high_water_on_Medium_he_has_three_ships_and_no_more(ulong from)
     {
-        MatchSetup setup = Last(BotLevel.Medium);
+        MatchSetup setup = Last(BotLevel.Medium, from);
         var match = new Match(setup);
         match.StandIn(0, BotLevel.Medium);
         World world = match.World;
