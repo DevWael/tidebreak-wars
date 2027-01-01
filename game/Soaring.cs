@@ -8,13 +8,13 @@ namespace TidebreakWars.Game;
 /// their legs when they touch down. A small drone does it at once, an airship takes its time. It is also how a ship lies on dry ground.
 /// All of it is for the eye: docs/weight.md.
 /// </summary>
-public sealed class Soaring
+public sealed partial class Soaring
 {
     private struct Wing
     {
         public Vector3 Place;
-        public float Heading, Speed, Slow, Turn, Bank, BankPace, Nose, NosePace, Sinks, SinksPace, Sits, Lists, Drifts, DriftsPace, Aside, AsidePace;
-        public double Seen;
+        public float Heading, Speed, Slow, Turn, Bank, BankPace, Nose, NosePace, Sinks, SinksPace, Sits, Lists, Drifts, DriftsPace, Aside, AsidePace, Yaw, YawPace, Beats, Rises, Flex, FlexPace, Beat, BeatPace, Pulls, Gear, Claws, Looks, Seeks, Wound;
+        public double Seen, NextLook;
     }
 
     private readonly Wing[] _wings = new Wing[Snapshot.Capacity];
@@ -29,7 +29,7 @@ public sealed class Soaring
     /// <param name="sits">How far it is down on its legs, from 0 to 1.</param>
     /// <param name="jammed">Nobody holds the stick.</param>
     /// <param name="off">How far its body is from where it is: down into its legs, and on its way, because nothing holds it in the air. In m.</param>
-    public Basis Lean(int unit, UnitType type, Vector3 place, float heading, float sits, bool jammed, double clock, float delta, out Vector3 off)
+    public Basis Lean(int unit, UnitType type, Vector3 place, float heading, float sits, bool jammed, double clock, float delta, out Vector3 off, float above = 99, bool aims = false)
     {
         ref Wing it = ref _wings[unit];
         if (!UnitModels.Weighs)
@@ -43,7 +43,8 @@ public sealed class Soaring
         Vector3 went = place - it.Place;
         float dt = delta, heavy = HeavyOf(type), rests = Mathf.SmoothStep(0.55f, 0.98f, sits);
         bool jet = type.Jet, airship = Airship(type);
-        if (clock - it.Seen > Math.Max(0.3, delta * 2.5) || went.LengthSquared() > 400) it = new Wing { Heading = heading, Sits = sits };
+        Manner? flies = Flies && jet && !airship ? MannerOf(type) : null;
+        if (clock - it.Seen > Math.Max(0.3, delta * 2.5) || went.LengthSquared() > 400) it = new Wing { Heading = heading, Sits = sits, Gear = sits > 0.5f ? 1 : 0, Yaw = heading, Seeks = it.Seeks };
         else if (dt > 0)
         {
             float full = Math.Max(3, type.Speed * Tide.TicksPerSecond / 1000f), soon = 1 - Mathf.Exp(-dt / 0.09f);
@@ -57,9 +58,12 @@ public sealed class Soaring
             // A drone may lie far over, a large one less, and nobody flies like that with a squad on board.
             float lies = (0.62f - 0.12f * Math.Clamp(heavy - 0.35f, 0, 1.2f)) * (type.Seats > 0 ? 0.72f : 1);
             float bank = airship ? -Math.Clamp(it.Turn * 0.5f, -0.09f, 0.09f) : jet ? Math.Clamp(it.Turn * 0.62f, -1.05f, 1.05f) : Math.Clamp(it.Turn * (0.42f + 0.58f * hurries) * 0.62f, -lies, lies);
-            float nose = airship ? 0.05f * hurries + 0.30f * pushed - 0.30f * climbs : jet ? 0.12f * pushed - 1.1f * climbs : (0.21f * hurries + 0.72f * pushed) * (type.Seats > 0 ? 0.72f : 1); // a helicopter pulls itself ahead with its nose down, and sits back to stop
+            float nose = airship ? 0.05f * hurries + (Flies && pushed > 0 ? 0.14f : 0.30f) * pushed - 0.30f * climbs : jet ? 0.12f * pushed - 1.1f * climbs : (0.21f * hurries + 0.72f * pushed) * (type.Seats > 0 ? 0.72f : 1); // a helicopter pulls itself ahead with its nose down, and sits back to stop
+            if (flies is { } how) Fly(ref it, how, type, heading, sits, above, climbs, full, dt, out bank, out nose);
+            else if (Flies) Hangs(ref it, unit, type, pushed, airship, heading, dt, ref bank, ref nose);
             (bank, nose) = (bank * (1 - rests), nose * (1 - rests));
             float beat = (rests > 0.5f ? 8.5f : jet ? 6.5f : 5) / Mathf.Sqrt(heavy) / (airship ? 1.8f : 1), damp = beat * (rests > 0.5f ? 0.5f : airship ? 0.75f : jet ? 1.15f : 0.72f);
+            if (flies is { } own_ && rests <= 0.5f) (beat, damp) = (own_.Beat, own_.Beat * own_.Damp);
             // It touches the ground: down into its legs, and a wobble.
             if (sits >= 0.97f && it.Sits < 0.97f)
             {
@@ -85,6 +89,7 @@ public sealed class Soaring
                 it.Sinks += it.SinksPace * step;
             }
         }
+        if (Flies) Steer(ref it, unit, type, sits, above, aims, clock, dt, jet && !airship);
         (it.Place, it.Heading, it.Seen, it.Sits) = (place, heading, clock, sits);
         float now = (float)clock, own = unit * 2.1f, air = (1 - rests) * (jet ? 0.012f : airship ? 0.012f : 0.03f / Mathf.Sqrt(heavy)), slow = airship ? 0.5f : 1.3f;
         float sways = jammed ? (1 - rests) * 0.35f * Mathf.Sin(now * 9 + unit) : air * Mathf.Sin(now * slow + own), nods = jammed ? sways : air * 0.8f * Mathf.Sin(now * slow * 0.77f + own * 1.7f);
@@ -94,7 +99,7 @@ public sealed class Soaring
         // And with its nose far down it turns around its bow, or a long one would plough the ground.
         if (!jet && !airship) down += (1 - rests) * Math.Clamp(it.Nose - 0.22f, 0, 0.4f) * 0.42f * UnitModels.LengthOf(type);
         off = new Vector3(Mathf.Sin(heading) * it.Drifts + Mathf.Cos(heading) * it.Aside, down, Mathf.Cos(heading) * it.Drifts - Mathf.Sin(heading) * it.Aside);
-        return new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, Math.Clamp(it.Nose, -0.6f, 0.6f) + nods) * new Basis(Vector3.Back, -Math.Clamp(it.Bank, -1.2f, 1.2f) + sways);
+        return new Basis(Vector3.Up, Flies ? it.Yaw : heading) * new Basis(Vector3.Right, Math.Clamp(it.Nose, -0.6f, 0.6f) + nods) * new Basis(Vector3.Back, -Math.Clamp(it.Bank, -1.35f, 1.35f) + sways);
     }
 
     /// <summary>Something burst at it: it is thrown aside, and catches itself again.</summary>
@@ -107,6 +112,8 @@ public sealed class Soaring
         float to = Mathf.Atan2(way.X, way.Z) - it.Heading;
         it.BankPace = Math.Clamp(it.BankPace + Mathf.Sin(to) * strong * 2.2f, -2.5f, 2.5f);
         it.NosePace = Math.Clamp(it.NosePace + Mathf.Cos(to) * strong * 1.2f, -1.5f, 1.5f);
+        it.BeatPace = Math.Clamp(it.BeatPace + Mathf.Sin(to) * strong * 9, -8, 8);
+        it.Wound = Mathf.Sin(to) > 0 ? 1 : -1; // it was pushed to there, so it was hit on the other side
     }
 
     /// <summary>A ship on dry ground lies down on one side, slowly, and comes up again with the water.</summary>
