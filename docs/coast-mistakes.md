@@ -85,8 +85,6 @@ After the last change to the game all of these pass: sea, budget, wild, weather,
 - The marks are between 5 and 7.5. 8 was the wish.
 - A beam of light that ends hard, and the milky light of the ships: a matter of the light.
 - Ships and tanks that stick into each other: a matter of the rules.
-- In the rain the sea and the rivers stay blue and turquoise: that breaks the mood more than anything on land now.
-- In the rain a few rice fields of Great Delta are half grey and half blue.
 
 ## The second round: rain, yards, ice
 
@@ -107,3 +105,23 @@ After the last change to the game all of these pass: sea, budget, wild, weather,
 In the rain walls, houses and banks are told from the ground faster: 6.9 instead of 5.8 of 10.
 
 **Looks.** This work asks for not one look more: `ground_pages` 27, `ground` 50 and `water` 34 before and after it. What is over the old table came with the storms, and only works in bad weather: one look for the clouds that lie in puddles, and up to two for rain, sand and snow that fly.
+
+## The third round: the sea in bad weather
+
+![Before and now: Coral Isles, Ember Island and Great Delta in the rain, White Sea in a snowstorm](long-run/mistakes-sea-rain.jpg)
+
+- **Rain.** Sea and rivers are grey-green and dark, and the crests have the light of the grey sky. A hint of the coast's own colour stays: Coral Isles are warmer than White Sea.
+- **Deep and shallow.** Where a tank can go, the water stays turquoise and a little brighter. Where it stops, the water is darker. The line between them is the same as before.
+- **Sandstorm.** The water takes a little of the colour of the sand. **Snowstorm.** The sea is dark as steel, and ice is bluer and darker than the snow on land.
+- **It comes and goes** with the front of the weather, within some seconds at one place: about five on Coral Isles, where it was looked at.
+- **Rice fields** of Great Delta are grey up to their edge.
+
+| Judge, who did not know the game | Now is better | Before is better | No difference | Water fits the weather, before and now | Edge of deep and shallow is clear, before and now |
+| --- | --- | --- | --- | --- | --- |
+| First, 23 places on ten coasts | 23 | 0 | 0 | 5.9, 7.6 | 7.3, 7.1 |
+| Second, 9 places, shallows brighter | 8 | 0 | 1 | 6.6, 8.0 | 7.6, 7.6 |
+| Third, 13 places in rain and snow, deep darker | 13 | 0 | 0 | 5.9, 7.4 | 6.9, 8.3 |
+
+Each judge pointed at the same edge in both pictures of every place. The sandstorm was only seen by the first judge, who was unsure there. The third said that the sea of Bay of the Mount is nearly black in the troughs of the waves.
+
+It is worked out from numbers that the water had before: not one more look into a picture.
