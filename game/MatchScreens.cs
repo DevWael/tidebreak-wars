@@ -56,10 +56,11 @@ public sealed partial class PauseScreen(Battle battle) : Control
         }
         Menu.Line(right);
         Fact("attack", T("Your goal"), battle.Mission != null ? now.Duty is { } goal ? T(goal.Text) : "–" : now.Wave != null ? now.Wave.Won ? T("Hold out as long as you can") : P(Survival.Goal, $"Hold out against {Survival.Goal} waves", $"Hold out against {Survival.Goal} waves") : now.Harbour != null ? T("Hold the harbour for 10 minutes") : battle.Match.Setup.Leader is >= 0 and var leads && battle.Match.World.SideOf(leads) != Sides.Own ? T($"Destroy the base of {T(Commanders.Commander.Of(battle.Match.Setup.Players[leads].Country)!.Name)}: then all give up") : battle.Base != null ? Sides.Many ? T("Destroy all other teams") : T("Destroy the enemy base") : P(battle.Match.PointsToWin, $"Hold vents: {battle.Match.PointsToWin:N0} points win", $"Hold vents: {battle.Match.PointsToWin:N0} points win"));
-        int ours = now.Owner.Count(o => o == Sides.Own), free = now.Owner.Count(o => o < 0), theirs = now.Owner.Length - ours - free;
+        int[] known = [.. now.Owner.Where((o, v) => o == Sides.Own || now.Found[v])]; // only what he has seen himself
+        int ours = known.Count(o => o == Sides.Own), free = known.Count(o => o < 0), theirs = known.Length - ours - free;
         // Up to nine are one block each, in the colours of who has them. More are counted.
-        HBoxContainer vents = Fact("vent", T("Vents"), now.Owner.Length <= 9 ? "" : Sides.Many ? T($"{ours} yours, {theirs} of the others, {free} free") : T($"{ours} yours, {theirs} the enemy's, {free} free"));
-        if (now.Owner.Length <= 9) foreach (int owner in now.Owner.OrderBy(o => o == Sides.Own ? 0 : o < 0 ? 1 : 2 + o))
+        HBoxContainer vents = Fact("vent", T("Vents"), known.Length == 0 ? "–" : known.Length <= 9 ? "" : Sides.Many ? T($"{ours} yours, {theirs} of the others, {free} free") : T($"{ours} yours, {theirs} the enemy's, {free} free"));
+        if (known.Length <= 9) foreach (int owner in known.OrderBy(o => o == Sides.Own ? 0 : o < 0 ? 1 : 2 + o))
             vents.AddChild(new ColorRect { Color = owner >= 0 ? Sides.Colour(owner) : new Color(1, 1, 1, 0.25f), CustomMinimumSize = new Vector2(16, 20), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
         int best = Enumerable.Range(0, now.Score.Length).Where(side => side != Sides.Own).MaxBy(side => now.Score[side]), others = now.Out.Where((o, side) => !o && side != Sides.Own).Count();
         if (battle.Base == null) Fact("flag", T("Points"), T($"You {now.Score[Sides.Own]:N0}, {Sides.TheEnemy(best)} {now.Score[best]:N0}"));

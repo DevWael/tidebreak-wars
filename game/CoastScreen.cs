@@ -132,7 +132,7 @@ public sealed partial class CoastScreen(War? war) : Control
             if (_war.Over || _war.Fight != null) return;
             int region = button.ButtonIndex == MouseButton.Left ? _signs.Under(button.Position) is >= 0 and var sign ? sign : _view.RegionUnder(button.Position) : -1;
             if (region >= 0) Main.Click();
-            if (!_war.IsLast) Choose(region < 0 || region == _chosen ? null : region); // there it is about all
+            if (!_war.IsLast && (region < 0 || region != _chosen)) Choose(region < 0 ? null : region); // there it is about all. A second press leaves it chosen: whoever clicks twice had nothing in the hand
             AcceptEvent();
         }
         else if (input is InputEventMouseMotion motion && _news == null && !_war.Over)
@@ -263,7 +263,7 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
             Vector3 place = view.PlaceOf(n) + Above;
             if (view.Camera.IsPositionBehind(place)) continue;
             Vector2 at = _at[n] = view.Camera.UnprojectPosition(place);
-            if (screen.Covers(new Rect2(at - new Vector2(70, 34), 140, 110))) continue; // nothing looks out from behind a panel
+            if (at.Y + 24 < Menu.HeadHigh || screen.Covers(new Rect2(at - new Vector2(70, 34), 140, 110))) continue; // nothing looks out from behind a panel or through the line at the top
             (bool open, bool threatened, bool chosen) = State(n);
             Color colour = Sides.Colour(owner), ring = threatened ? Look.Danger : open || chosen ? Menu.Gold : new Color("0a141b");
             float beat = 0.5f + 0.5f * Mathf.Sin((float)_clock * 4), size = chosen ? 34 : open || threatened ? 31 + 2 * beat : 16, strong = _loud < 0 || _loud == n ? 1 : 0.55f;

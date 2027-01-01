@@ -16,7 +16,10 @@ public partial class SelfTest
             Landscape land = Landscape.Of(title);
             Planting planting = Planting.Of(land);
             Planting.Plant[] grown = [.. planting.Groups.Where(g => g.Kind is not ("drift" or "kelp")).SelectMany(g => g.Plants)];
-            Landscape.Thing[] wanted = [.. land.Things.Where(t => Flora.IsPlant(t.Name)), .. land.Worked.Trees];
+            // Beyond the edge a village has a clearing. Inside of the map no tree may be missing.
+            HashSet<Landscape.Thing> cleared = Planting.Cleared(land);
+            if (cleared.Any(t => t.X >= 0 && t.Z >= 0 && t.X <= land.MapWide && t.Z <= land.MapHigh)) wrong.Add($"{title} has lost a tree inside of the map");
+            Landscape.Thing[] wanted = [.. land.Things.Where(t => Flora.IsPlant(t.Name) && !cleared.Contains(t)), .. land.Worked.Trees];
             plants += grown.Length;
             kinds = Math.Max(kinds, planting.Groups.Select(g => g.Kind).Distinct().Count());
             // The same number, and each of them on its own spot: units see and hide as the map says, so the picture may not differ.

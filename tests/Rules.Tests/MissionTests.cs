@@ -18,6 +18,21 @@ public class MissionTests
         Assert.Equal(MissionPlan.All.Length, MissionPlan.All.Select(m => m.Id).Distinct().Count());
     }
 
+    /// <summary>The ring of the goal followed a giant that nobody saw: it lay around an empty lake.</summary>
+    [Fact]
+    public void A_giant_that_the_goal_marks_is_seen_wherever_it_walks()
+    {
+        var match = new Match(MissionPlan.Find("xi2")!.Setup(BotLevel.Medium));
+        int[] Stove() => match.UnitsOf("stove");
+        for (int t = 0; t < 480 * Tide.TicksPerSecond && !(match.Mission!.Goal == 1 && Stove().Length > 0); t++) match.Step();
+        Assert.Single(Stove());
+        for (int second = 0; second < 30; second++)
+        {
+            for (int t = 0; t < Tide.TicksPerSecond; t++) match.Step();
+            if (second > 1) Assert.True(match.World.Views[0].CanSee(Stove()[0]), $"not seen after {second} s");
+        }
+    }
+
     /// <summary>What is written for a click or a glance: docs/wording.md.</summary>
     [Theory, MemberData(nameof(All))]
     public void Its_texts_are_short(string id)

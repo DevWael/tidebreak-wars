@@ -40,7 +40,7 @@ public sealed partial class LifeView
         if (who.Task == LifeTask.Fire) return !_moment.Wet && _moment.Dark > 0.25f && IsWhole(who.Way);
         if (who.Task == LifeTask.Kite && !IsTime(who.Luck, 640, 0.4f) || who.Task == LifeTask.Paint && (_moment.Dark > 0.3f || !IsTime(who.Luck, 900, 0.5f))) return false;
         if (_moment.Wet || who.Luck < _moment.Dark * 0.8f || _moment.Dark > 0.3f && who.Kind == LifeKind.Child) return false;
-        if (!IsWhole(who.Way)) return false;
+        if (!IsWhole(who.Way) || who.Task == LifeTask.Sweep && !Sweeps(who) || who.Task == LifeTask.Market && !Shops(who)) return false;
         return who.Task != LifeTask.Pick || SandFor(who.Way, 25);
     }
 
@@ -52,7 +52,7 @@ public sealed partial class LifeView
         return _moment.Level * 1000 < dry && _battle.Tides.Level(_tick + later) < dry && _battle.Tides.Level(_tick + later / 2) < dry;
     }
 
-    private float WorkTime(LifeTask task) => task switch { LifeTask.Farm => Any(40, 90), LifeTask.Fish => Any(30, 80), LifeTask.Pick => Any(60, 140), LifeTask.Play => Any(20, 60), LifeTask.Wash => Any(14, 26), LifeTask.Road => Any(3, 9), LifeTask.Kite => Any(80, 150), LifeTask.Paint => Any(150, 280), LifeTask.Fire => Any(120, 260), _ => Any(12, 40) };
+    private float WorkTime(LifeTask task) => task switch { LifeTask.Farm => Any(40, 90), LifeTask.Fish => Any(30, 80), LifeTask.Pick => Any(60, 140), LifeTask.Play => Any(20, 60), LifeTask.Wash => Any(14, 26), LifeTask.Road => Any(3, 9), LifeTask.Kite => Any(80, 150), LifeTask.Paint => Any(150, 280), LifeTask.Fire => Any(120, 260), LifeTask.Sweep => Any(35, 60), _ => Any(12, 40) };
 
     private void ShowPeople(float delta, float share)
     {
@@ -133,6 +133,7 @@ public sealed partial class LifeView
                     break;
                 case LifeTask.Fish: (lift, work, phase) = (0.75f + 0.1f * Mathf.Sin(clock * 0.5f), Mathf.Sin(clock * 0.23f) > 0.75f ? 0.9f : 0.02f, clock * 2.2f); break;
                 case LifeTask.Pick: (bend, lift, work, phase) = (0.95f, 0.35f, 0.35f, clock * 2.6f); place += new Vector3(Mathf.Sin(clock * 0.11f), 0, Mathf.Cos(clock * 0.09f)) * 4; heading = clock * 0.35f; break;
+                case LifeTask.Sweep: Sweep(ref he, ref place, ref heading, ref bend, ref lift, ref work, ref phase, clock); break;
                 case LifeTask.Wash: (lift, work, phase) = (1.7f, 0.5f, clock * 1.4f); break;
                 case LifeTask.Play:
                 {

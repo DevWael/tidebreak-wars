@@ -19,6 +19,7 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
 
     public void Add(string text, Color colour)
     {
+        _messages.RemoveAll(m => m.Text == text); // the same words twice, one below the other, say nothing more
         _messages.Add((text, colour, Clock + 5));
         if (_messages.Count > 3) _messages.RemoveAt(0);
     }

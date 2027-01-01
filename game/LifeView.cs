@@ -36,7 +36,7 @@ public sealed partial class LifeView : Node3D
 
     /// <param name="Afraid">Everybody is at home, and no lamp is lit.</param>
     /// <param name="Ease">1 in peace, and slowly to 0 in fear.</param>
-    private record struct VillageState(bool Afraid, float Ease, bool Dimmed);
+    private record struct VillageState(bool Afraid, float Ease, float Shown, float Calmed = -1000);
     private VillageState[] _villages = [];
 
     public LifePlan? Plan => _plan;
@@ -95,7 +95,7 @@ public sealed partial class LifeView : Node3D
         if (_plan == null)
         {
             _plan = _planning.Result;
-            _villages = [.. _plan.Villages.Select(_ => new VillageState(false, 1, false))];
+            _villages = [.. _plan.Villages.Select(_ => new VillageState(false, 1, 1))];
         }
         switch (_woken++)
         {
@@ -119,6 +119,7 @@ public sealed partial class LifeView : Node3D
         if (!Wake()) return;
         long began = System.Diagnostics.Stopwatch.GetTimestamp();
         _moment = moment;
+        TellHour();
         float delta = moment.Time - _time;
         if (_time < 0 || delta is < -0.5f or > 20) Begin(moment);
         delta = _time < 0 ? 0 : Math.Clamp(moment.Time - _time, 0, 1.5f);
@@ -136,6 +137,7 @@ public sealed partial class LifeView : Node3D
         ShowBirds(delta, share);
         _smoking = delta;
         ShowThings(share);
+        ShowStreets(delta); // LifeView.Village.cs
         ShowRails(delta);
         ShowScenes(delta);
         ShowBases(delta);
@@ -231,15 +233,18 @@ public sealed partial class LifeView : Node3D
             ref VillageState state = ref _villages[v];
             bool afraid = IsAfraid(v);
             if (afraid && !state.Afraid) Alarmed?.Invoke(_plan!.Villages[v].Middle);
+            if (!afraid && state.Afraid) state.Calmed = _time;
             state.Afraid = afraid;
             state.Ease = Mathf.MoveToward(state.Ease, afraid ? 0 : 1, delta * (afraid ? 0.25f : 0.08f));
-            if (state.Dimmed == state.Ease < 0.5f) continue;
-            state.Dimmed = state.Ease < 0.5f;
+            if (state.Shown == state.Ease) continue;
+            state.Shown = state.Ease;
             foreach (int home in _plan!.Villages[v].Homes)
             {
+                // One house after the other puts out its lamps, and later one after the other lights them again.
                 Vector3 place = _plan.Homes[home].Place;
-                if (state.Dimmed) _dark.Add(new Vector2I((int)place.X, (int)place.Z)); else _dark.Remove(new Vector2I((int)place.X, (int)place.Z));
-                Dimmed?.Invoke(place, state.Dimmed);
+                bool dark = state.Ease < 0.1f + 0.8f * (home * 0.618f % 1);
+                if (dark ? !_dark.Add(new Vector2I((int)place.X, (int)place.Z)) : !_dark.Remove(new Vector2I((int)place.X, (int)place.Z))) continue;
+                Dimmed?.Invoke(place, dark);
             }
         }
     }
