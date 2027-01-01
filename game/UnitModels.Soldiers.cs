@@ -46,6 +46,9 @@ public partial class UnitModels
     private readonly (Deed Deed, float Rise, Vector3? Work)[] _deeds = new (Deed, float, Vector3?)[Snapshot.Capacity];
     private readonly List<(Vector3 Place, float Size, double When)> _blasts = [];
     private readonly List<Dead> _dead = [];
+    private const float LiesAmongMany = 5.5f;
+    private float _lies = Lies;
+    private double _liesAt;
     private const int MostDead = 220;
     private const float Lies = 11, Mixes = 0.17f; // how long he lies there, and how long he needs from one movement to the next, in s
 
@@ -413,12 +416,15 @@ public partial class UnitModels
     /// <summary>The fallen lie there for a while and then sink into the sand.</summary>
     private void DrawDead()
     {
-        _dead.RemoveAll(d => _clock - d.Born > (d.Water ? 2.6 : Lies));
+        // Where many fall they make room sooner, or the field is one dark mass in which nobody finds the living. It changes slowly, so that nobody sinks at once.
+        _lies = Mathf.MoveToward(_lies, Mathf.Lerp(Lies, LiesAmongMany, Math.Clamp((_dead.Count - 30) / 60f, 0, 1)), (float)Math.Clamp(_clock - _liesAt, 0, 1) * 0.6f);
+        _liesAt = _clock;
+        _dead.RemoveAll(d => _clock - d.Born > (d.Water ? 2.6 : _lies));
         foreach (Dead dead in _dead)
         {
             SoldierMoves all = SoldierMoves.Of(Models[dead.Model].Style);
             SoldierMoves.Move move = all[all.Has(dead.How, "back")];
-            float age = (float)(_clock - dead.Born), gone = dead.Water ? age * 1.1f : 0.75f * Mathf.SmoothStep(Lies - 2.5f, Lies, age);
+            float age = (float)(_clock - dead.Born), gone = dead.Water ? age * 1.1f : 0.75f * Mathf.SmoothStep(_lies - 2.5f, _lies, age);
             Transform3D lies = dead.Place with { Origin = dead.Place.Origin + Vector3.Down * gone };
             if (dead.Way != default)
             {

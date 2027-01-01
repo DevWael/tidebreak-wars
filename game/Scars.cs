@@ -68,6 +68,9 @@ public sealed partial class Scars : Node3D
             (old.Age, old.Radius, old.Lasts) = (Math.Min(old.Age, 1.2f), Math.Max(old.Radius, radius), Math.Max(old.Lasts - old.Age, seconds));
             return;
         }
+        // Where much has burnt already each new place is smaller and heals sooner, or the whole field is black and hides who stands on it.
+        int near = _burns.Count(b => b.Leaving <= 0 && Flat(b.Place, place) < 26);
+        if (near > 2) (radius, seconds) = (radius * 0.75f, seconds * 3 / (near + 1));
         Add(_burns, new Scar { Burnt = true, Radius = radius, Lasts = Math.Max(4, seconds) }, place, Burns);
     }
 
