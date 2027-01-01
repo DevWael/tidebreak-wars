@@ -38,7 +38,7 @@ public partial class Flock : Node3D
         for (int n = 0; n < colours.Length; n++) colours[n] = (joints[n].X > 1.5f ? tips : body).SrgbToLinear();
         parts[(int)Mesh.ArrayType.Color] = colours;
         var own = new ArrayMesh();
-        own.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, parts);
+        Handed.Surface(own, parts);
         _birds = Throng.Under(this, own, new ShaderMaterial { Shader = Ahead.Load<Shader>("res://gull.gdshader") }, Landscape.Field(land, new Vector3(-400, -50, -400), new Vector3(800, 300, 800)), GeometryInstance3D.ShadowCastingSetting.Off);
         for (int n = 0; n < Most; n++)
         {
