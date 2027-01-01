@@ -6,8 +6,8 @@ namespace TidebreakWars.Game;
 /// <summary>What a squad with nothing to do knows of the world around it. The battle says it, for squads near the camera only.</summary>
 public enum Mood : byte { None, Danger, Aircraft, Friend }
 
-/// <summary>Small things that a man does or leaves behind: a step, a breath, smoke of a cigarette, its glow.</summary>
-public enum Trace : byte { Step, Breath, Smoke, Ember }
+/// <summary>Small things that a man does or leaves behind: a step, one that pushes him ahead or around a corner, the last one, a breath, smoke of a cigarette, its glow.</summary>
+public enum Trace : byte { Step, Push, Skid, Breath, Smoke, Ember }
 
 /// <summary>
 /// Soldiers when nobody tells them anything: they stand easy, smoke, sit down after a while, watch on one knee when an enemy is near, look up at
@@ -25,7 +25,7 @@ public partial class UnitModels
 
     /// <summary>Tells of steps and breaths, when somebody listens: where, which way he looks, what, and how large he is.</summary>
     public Action<Vector3, float, Trace, float>? Traces { get; set; }
-    /// <summary>How deep the water is at a place, below 0 on dry land, and what lies on the ground there: 0 nothing that sticks, 1 mud, 2 sand, 3 snow.</summary>
+    /// <summary>How deep the water is at a place, below 0 on dry land, and what lies on the ground there: 0 nothing that sticks, 1 mud, 2 sand, 3 snow, 4 grass and 5 stone, which do not stick.</summary>
     public Func<Vector3, (float Deep, int Dirt)>? Underfoot { get; set; }
     /// <summary>From nearer than this the small things are done, in m.</summary>
     private const float SeesSmall = 130;
@@ -184,12 +184,21 @@ public partial class UnitModels
                 man.Wet = Math.Max(man.Wet, Math.Min(1, (deep / scale + 0.12f) / 1.4f));
                 man.Dirty *= 0.8f;
             }
-            else if (dirt > 0)
+            else if (dirt is > 0 and < 4)
             {
                 if (dirt != man.Dirt) (man.Dirt, man.Dirty) = ((byte)dirt, man.Dirty * 0.3f);
                 man.Dirty = Math.Min(1, man.Dirty + (dirt == 1 ? 0.14f : 0.09f));
             }
-            Traces?.Invoke(foot, man.Faces, Trace.Step, Runs(man.Does) || man.Does is "dash" or "dash_b" ? 1.3f : 0.8f);
+            bool around = Math.Abs(man.Turns) > 1.3f;
+            // Around a corner his outer boot pushes him in: what it throws up flies out.
+            Traces?.Invoke(foot, man.Faces + (around ? 0.9f * Math.Sign(man.Turns) : 0), man.Does == "off" || around ? Trace.Push : Trace.Step, Runs(man.Does) || man.Does is "dash" or "dash_b" or "off" ? 1.3f : 0.8f);
+        }
+        float now = man.Part;
+        bool Stamps(float at) => now >= at && (was < at || was > now);
+        if (man.Does == "halt" && (Stamps(0.04f) || Stamps(0.74f)))
+        {
+            (float side, float before) = Stamps(0.04f) ? (0.12f, 0.45f) : (-0.13f, 0);
+            Traces?.Invoke(man.At + Turned(new Vector3(side, 0, before) * scale, man.Faces), man.Faces, side > 0 ? Trace.Skid : Trace.Step, 0.8f);
         }
         if (Traces == null) return;
         // He breathes out every 3.4 s, quicker after a run.

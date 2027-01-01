@@ -122,12 +122,15 @@ void vertex() {
 		at = mix(was, at, changed);
 		normal = mix(normal_was, normal, changed);
 	}
+	// He is drawn leaning when he starts, stops and turns (UnitModels.Strides.cs). Cloth stays behind: it flies out to the other side.
+	vec2 tilt = vec2(dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[0].xyz), dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[2].xyz)) / dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz);
+	if (first > 22.5 && first < 23.5) at.xz -= tilt * 1.2 * max(1.40 - body.y, 0.0);
 	if (hem > 0.0) {
 		// The edge swings a little, each man in his own time.
 		float swings = 0.11 * sin(INSTANCE_CUSTOM.y * 0.9 + who + body.x * 5.0 - hem * 4.0);
 		// Where a leg pushes it out it falls in again below the knee, but not over the knees of one who sits.
 		float pushed = at.z - VERTEX.z, back = clamp(pushed * 1.7, -0.40, 0.45) * (1.0 - smoothstep(0.26, 0.40, pushed));
-		vec3 falls = normalize(vec3(normal.x * 0.05, -1.0, swings - back));
+		vec3 falls = normalize(vec3(normal.x * 0.05 - 1.1 * tilt.x, -1.0, swings - back - 1.3 * tilt.y));
 		at += falls * hem;
 		at.y = max(at.y, 0.015 + 0.02 * abs(facing.z));
 		normal = normalize(mix(normal, facing, clamp(hem * 3.0, 0.0, 0.7)));

@@ -24,7 +24,9 @@ public partial class UnitModels
         //                                // Since: when he began to aim, or to do nothing
         public bool There;
         public float Row, Wet, Dirty, Slow; // Row: of the last picture. Wet and dirty from 0 to 1. Slow: how long he needs into what he does now, in s
-        public float Tips; // how far he leans ahead (above 0) or back, because he starts, stops or climbs
+        public Vector2 Tips, Sways; // how far he leans to his left (X) and ahead (Y), and how fast that changes: UnitModels.Strides.cs
+        public double SetOff;       // when he began to go, 0 while he stands
+        public float Comes, Turns;  // how far he still had to go when his last step began, in m; how fast he turns while he goes, in rad/s
         public byte Dirt;
         public bool Gets; // he knows how to get up again
     }
@@ -201,24 +203,10 @@ public partial class UnitModels
             float twist = TwistOf(shown, unit, aim, moves);
             var body = new Basis(Vector3.Up, shown.Faces);
             if (model.Rides) body *= new Basis(Vector3.Back, -_lean[unit]);
-            else if (Tips(ref man, went, ground, at) is var tips && tips != 0) body *= new Basis(Vector3.Right, tips);
+            else if (Tips(ref man, went, ground, at) is var tips && tips != Vector2.Zero) body *= new Basis(Vector3.Right, new Vector3(tips.X, 1, tips.Y), Vector3.Back); // his soles stay flat on the ground
             var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), Poses.Count == 0 ? man.Row : RowOf(shown, all), shown.Before, 4 * (n % 4 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(shown.Changed, 0.995f));
             Put(m, new Transform3D(body * Build(man, unit, n, model.Scale, model.Rides), at), colour, custom);
         }
-    }
-
-    /// <summary>He throws himself ahead when he starts, leans back when he stops, and goes bent uphill. Near the camera only.</summary>
-    private float Tips(ref Man man, float went, Func<float, float, float>? ground, Vector3 at)
-    {
-        if (_delta <= 0) return man.Tips;
-        if (man.Speed < 0.05f && Math.Abs(man.Tips) < 0.004f || (at - _eye).LengthSquared() > SeesSmall * SeesSmall) return man.Tips = 0;
-        float wants = 0;
-        if (man.Speed > 0.05f && (Gait(man.Does) || man.Does == "idle"))
-        {
-            wants = Mathf.Clamp((man.Speed - went) / _delta * 0.075f, -0.20f, 0.24f);
-            if (man.Speed > 0.35f && ground != null) wants += Mathf.Clamp((ground(at.X + 0.9f * Mathf.Sin(man.Faces), at.Z + 0.9f * Mathf.Cos(man.Faces)) - at.Y) * 0.32f, -0.07f, 0.17f);
-        }
-        return man.Tips += (wants - man.Tips) * (1 - Mathf.Exp(-9 * _delta));
     }
 
     private static float RowOf(in Man man, SoldierMoves all) => all[man.Does ?? "idle"].At(man.Part);
@@ -235,16 +223,20 @@ public partial class UnitModels
         // He follows his place in the squad, some closer and some farther behind, and does not make tiny steps.
         var way = new Vector2(post.X - man.At.X, post.Z - man.At.Z);
         float far = way.Length(), step = 0;
-        if (type.Figures < 2) step = far;
+        if (type.Figures < 2) step = model.Rides || deed != Deed.None ? far : Trails(far);
         else if (moves || far > 0.45f || man.Speed > 0.3f && far > 0.08f) step = Math.Min(far, Math.Max(far * (1 - Mathf.Exp(-(2.6f + 1.8f * own) * _delta)), Math.Min(far, 0.9f * scale * _delta)));
         bool down = man.Does is "knocked" && man.Part < 1 && !moves;
         if (down) step = 0;
         // Nobody is at full speed at once, and they do not all set off in the same moment: some look up first.
-        if (type.Figures > 1 && _delta > 0 && step > 0 && (man.At - _eye).LengthSquared() < SeesSmall * SeesSmall) step = Math.Min(step, (man.Speed + (man.Speed < 0.2f ? 0.10f + 0.30f * own : 0.42f)) * scale * _delta);
+        if (type.Figures > 1 && _delta > 0 && step > 0 && (man.At - _eye).LengthSquared() < SeesSmall * SeesSmall) step = Math.Min(step, (man.Speed + (man.Speed < 0.2f ? 0.16f + 0.40f * own : 0.55f)) * scale * _delta);
+        bool halts = Halts(ref man, far, scale, all, moves || aim != null || deed is not (Deed.None or Deed.Works));
+        if (halts && man.Does == "halt") step = Math.Max(0, far - man.Comes * Mathf.Pow(Math.Max(0, 1 - man.Part / Halted), 2));
         if (far > 1e-4f) (man.At.X, man.At.Z) = (man.At.X + way.X / far * step, man.At.Z + way.Y / far * step);
         float speed = _delta > 0 ? step / _delta / scale : 0; // in m of his own size
         man.Speed = Mathf.Lerp(man.Speed, speed, 1 - Mathf.Exp(-12 * _delta));
-        bool goes = man.Speed > 0.35f && deed is not Deed.Flies;
+        bool goes = man.Speed > 0.35f && deed is not Deed.Flies && !halts;
+        if (!goes) man.SetOff = 0;
+        else if (man.SetOff <= 0) man.SetOff = _clock;
 
         // Where he turns: to his way, to his target, or a little aside to keep watch.
         float ahead = goes && far > 1e-3f && step > 1e-4f && type.Figures > 1 ? Mathf.LerpAngle(heading, Mathf.Atan2(way.X, way.Y), moves ? 0.45f : 1) : heading;
@@ -258,8 +250,11 @@ public partial class UnitModels
         else if (!goes && _deeds[unit].Work is { } work) ahead = Mathf.Atan2(work.X - man.At.X, work.Z - man.At.Z);
         else if (!goes && deed == Deed.None && Heeds(man, unit, n) is { } there) ahead = there;
         else if (!goes && deed == Deed.None && type.Figures > 1 && _clock - man.Since > 1 + 2 * own) ahead = heading + (Own(unit, n, 5) - 0.5f) * 2.3f;
-        float turn = Mathf.AngleDifference(man.Faces, ahead), can = (goes ? 9 : aim != null ? 7 : 2.6f) * _delta;
-        man.Faces = Mathf.Wrap(man.Faces + Mathf.Clamp(turn, -can, can), -Mathf.Pi, Mathf.Pi);
+        float turn = Mathf.AngleDifference(man.Faces, ahead), can = (goes ? aim != null ? 9 : 4.8f : aim != null ? 7 : halts ? 0 : 2.6f) * _delta;
+        turn = Mathf.Clamp(turn, -can, can);
+        man.Faces = Mathf.Wrap(man.Faces + turn, -Mathf.Pi, Mathf.Pi);
+        if (_delta > 0) man.Turns += ((goes ? turn / _delta : 0) - man.Turns) * (1 - Mathf.Exp(-14 * _delta));
+        turn = Mathf.AngleDifference(man.Faces, ahead);
         man.Turning = Math.Abs(turn) > 0.22f ? 1 : Mathf.MoveToward(man.Turning, 0, _delta * 5);
 
         double fired = _clock - man.Fired;
@@ -273,6 +268,8 @@ public partial class UnitModels
         else if (deed == Deed.Flies) wants = all.Has("fly", "run");
         else if (deed == Deed.Cheers) wants = "cheer";
         else if (deed == Deed.Salutes && !goes && man.Turning < 0.5f) wants = all.Has("salute");
+        else if (halts) wants = "halt";
+        else if (goes && aim == null && SetsOff(man, all)) wants = "off";
         else if (goes) wants = aim != null && !model.Rides && all.Knows("press") ? "press" : hot && all.Knows("dash") && man.Speed > 1.4f ? (n + unit) % 2 == 0 ? all.Has("dash_b", "dash") : "dash" : man.Speed > (Runs(man.Does) ? 1.75f : 2.05f) && all.Knows("run") ? ((n + unit) % 3) switch { 0 => all.Has("run_b", "run"), 1 => all.Has("run_c", "run"), _ => "run" } : "walk";
         else if (deed == Deed.Works && all.Knows("work")) wants = "work";
         else if (deed == Deed.Special && all.Knows("special")) wants = "special";
@@ -296,7 +293,7 @@ public partial class UnitModels
             bool gait = Gait(wants);
             man.Part = gait && Gait(man.Does) ? man.Part : once ? (float)Math.Clamp(fired / all[wants].Seconds, 0, 1) : own * 7 % 1;
             if (wants == "drop") man.Part = lands ? TouchesDown : 0;
-            if (PlaysOnce(wants)) man.Part = 0;
+            if (PlaysOnce(wants) || halts) man.Part = 0;
             // Down into cover and up from the ground takes longer than from one step to the next.
             man.Slow = once ? 0.07f : man.Does is "sit" or "knocked" or "duck" || wants is "duck" or "watch" or "lie" or "gaze" or "wave" or "easy" or "smoke" or "peer" or "check" or "stamp" ? 0.34f : Mixes;
             man.Does = wants;
@@ -304,7 +301,7 @@ public partial class UnitModels
         man.Changed = Math.Min(1, man.Changed + _delta / Math.Max(once ? 0.07f : 0.05f, once ? 0 : man.Slow));
         SoldierMoves.Move move = all[man.Does];
         if (move.Stride > 0) man.Part += goes ? step / scale / move.Stride * (backwards ? -1 : 1) : _delta * 0.85f; // his feet hold the ground
-        else man.Part += _delta / move.Seconds * (once || PlaysOnce(man.Does) ? 1 : 0.88f + 0.24f * own);
+        else man.Part += _delta / move.Seconds * (once || halts || PlaysOnce(man.Does) ? 1 : 0.88f + 0.24f * own);
         if (move.Loops && man.Part is >= 1 or < 0)
         {
             man.Part = Mathf.PosMod(man.Part, 1);
@@ -446,7 +443,7 @@ public partial class UnitModels
     private static bool FiresLying(in Man man, Deed deed, SoldierMoves all) => (deed == Deed.LiesLow || man.There && man.Does is "lie" or "fire_lie") && all.Knows("lie");
     private static bool OnKnee(in Man man, SoldierMoves all) => man.There && man.Does is "kneel" or "fire_kneel" or "watch" or "duck" && all.Knows("kneel");
     /// <summary>He goes on his feet. There are three ways to run and two under fire, and each man keeps to his.</summary>
-    private static bool Gait(string? does) => does is "walk" or "press" or "dash" or "dash_b" || Runs(does);
+    private static bool Gait(string? does) => does is "walk" or "press" or "dash" or "dash_b" or "off" || Runs(does);
     private static bool Runs(string? does) => does is "run" or "run_b" or "run_c";
     private static bool Aims(in Man man) => man.Does is "aim" or "fire" or "kneel" or "fire_kneel" or "lie" or "fire_lie" or "aim_up" or "fire_up" or "press";
     private static bool Ready(in Man man) => man.There && man.Changed >= 0.6f && Aims(man);
