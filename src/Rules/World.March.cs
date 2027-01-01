@@ -11,6 +11,7 @@ public sealed partial class World
     private const int LastPart = 160;               // stops before the end, some 400 m: here the group closes up, so that it meets the enemy together
     private const int LateOnes = 140;               // stops: so far behind him are those for whom the first ones slow down there
     private const int Slowest = 60;                 // percent of the speed of the slowest one, for whoever is far ahead there. Nobody ever stands
+    private const int LetsPass = 65;                // percent of the speed of the slowest one, for guns and helpers as long as the tanks of their group are not before them
     private const long LongWay = 450_000;            // mm in a straight line: on a shorter way everybody goes at once and as quickly as before, or an order near by would feel like tanks that do not obey
     private const int AtTheGoal = 8;                // stops before the end nobody slows down any more
 
@@ -87,7 +88,8 @@ public sealed partial class World
             if (_marching[first].Left < 0 || end - first < 2) continue; // somebody has met the enemy
             // The units stand in the order of what they have before them. A window over those who are near enough moves along.
             int from = first, to = first, slowest = int.MaxValue;
-            for (int n = first; n < end; n++) slowest = Math.Min(slowest, SpeedOf(_marching[n].Unit));
+            bool led = false;
+            for (int n = first; n < end; n++) { slowest = Math.Min(slowest, SpeedOf(_marching[n].Unit)); led |= RankOf(_marching[n].Unit) > 0; }
             long sum = 0;
             for (int n = first; n < end; n++)
             {
@@ -101,7 +103,9 @@ public sealed partial class World
                 long ahead = (sum - Place(_marching[n])) / others - Place(_marching[n]);
                 int ease = Ease + others / 10;               // a long column cannot be short
                 if (ahead <= ease) continue;
-                _calm[i] = Math.Max(40, slowest * (int)Math.Max(closes && Tick - _lastHit[i] > 5 * Tide.TicksPerSecond ? Slowest : 100, 140 - (ahead - ease) * 5) / 100);
+                // The tanks are often the slowest: if nobody went slower than they do, guns that set out before them would arrive before them.
+                int least = Tick - _lastHit[i] <= 5 * Tide.TicksPerSecond ? 100 : closes ? Slowest : led && RankOf(i) < 0 && Has(i, Wit.Passes) ? LetsPass : 100;
+                _calm[i] = Math.Max(40, slowest * (int)Math.Max(least, 140 - (ahead - ease) * 5) / 100);
             }
         }
 
