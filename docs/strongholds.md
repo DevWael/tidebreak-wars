@@ -2,6 +2,10 @@
 
 Every gun, tower, wall and gate of a base: who serves it, how it aims, what one feels when it fires, and what is left when it was hit. Only for the eye: no rule, save or fingerprint knows of it. The brief: [next/strongholds.md](next/strongholds.md). How buildings burn and fall in general: [hits-buildings.md](hits-buildings.md).
 
+![Six guns before and now](../design/shots/strongholds-first.jpg)
+
+![Walls of both sides before and now](../design/shots/strongholds-walls.jpg)
+
 ## What one sees
 
 | | |

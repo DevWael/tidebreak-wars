@@ -163,7 +163,7 @@ public partial class WallModels : Node3D
                 moves = true;
             }
             // Badly hit pieces smoke a little. Not all of a long line at the same time.
-            if (piece.Up >= 1 && piece.View is { Rises: 0, Health: < 0.5f } && smokes < MostSmoke && now.Sees(piece.Place)) { smokes++; effects.Burn(piece.Place + new Vector3(0, Top - 1.0f, 0), piece.View.Health < 0.25f ? 0.55f : 0.14f, delta * (piece.View.Health < 0.25f ? 0.8f : 0.45f)); }
+            if (piece.Up >= 1 && piece.View is { Rises: 0, Health: < 0.5f } && smokes < MostSmoke && now.Sees(piece.Place)) { smokes++; effects.Burn(piece.Place + new Vector3(Math.Clamp(piece.Hit.X, -1.2f, 1.2f), piece.View.Health < 0.25f ? 1.0f : Top - 1.6f, Math.Clamp(piece.Hit.Z, -0.6f, 0.6f)), piece.View.Health < 0.25f ? 0.26f : 0.12f, delta * (piece.View.Health < 0.25f ? 0.8f : 0.45f)); }
         }
         if (moves || _changed) Write();
         _changed = false;
