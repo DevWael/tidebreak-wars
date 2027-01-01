@@ -388,11 +388,17 @@ public sealed partial class Collapse
         Bang = Math.Max(hit, 0.02f);
         // One wing or a rotor is gone before.
         int first = Enumerable.Range(0, _bodies.Length).MaxBy(n => _model.Pieces[n].Kind == Piece.Spinner ? 100 + n : Math.Abs(_model.Pieces[n].Middle.X) - (_model.Pieces[n].Middle.X * side < 0 ? 3 : 0));
+        bool whirls = own && _scene.Down == FallKind.Whirl;
+        // The blow has gone through its tail: that breaks off while it turns.
+        int tail = whirls && _bodies.Length > 4 ? Enumerable.Range(0, _bodies.Length).Where(n => n != first).MinBy(n => _model.Pieces[n].Middle.Z) : -1;
         Vector3 fast = (Way(Bang) - Way(Bang - 0.05f)) / 0.05f;
         for (int n = 0; n < _bodies.Length; n++)
         {
             Body body = _bodies[n];
             body.Carrier = 0;
+            // A rotor that comes off goes away to the side like the blade of a saw, and lies down flat.
+            if (n == first && whirls) { (body.Release, body.Kick, body.KickSpin) = (Math.Min(0.4f, Bang), new Vector3(-side * Any(4, 7), Any(1.5f, 3), Any(-3, 3)), Vector3.Up * 14 * side + Around(1.2f)); continue; }
+            if (n == tail) { (body.Release, body.Kick, body.KickSpin) = (Math.Min(0.8f, Bang), Vector3.Up * 1.5f + Around(2), Around(3)); continue; }
             if (n == first && _bodies.Length > 2) { (body.Release, body.Kick, body.KickSpin) = (0.04f, Vector3.Up * Any(2, 6) + Around(3), Around(7)); continue; }
             body.Release = Bang + Any(0, 0.05f);
             Vector3 flat = Flat(fast);

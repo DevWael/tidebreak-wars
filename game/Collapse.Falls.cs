@@ -35,10 +35,10 @@ public sealed partial class Collapse
                 t => new Basis(Vector3.Up, side * 0.55f * t * t) * new Basis(nose, -side * (0.75f * Mathf.Sin(t * 2.5f * beat + 0.6f) * Math.Min(1, t * 1.5f) + 0.15f * t)) * new Basis(across, 0.22f * Mathf.Sin(t * 1.9f))),
             FallKind.Dive => (t => speed * (t * 1.02f) + beside * side * 0.9f * t * t + Vector3.Down * (1.0f * t * t + 1.25f * t * t * t),
                 t => new Basis(beside, Math.Min(0.95f, 0.16f * t + 0.24f * t * t)) * new Basis(flat, -side * (0.35f * t + 0.32f * t * t))),
-            FallKind.Flutter => (t => speed * (t * 0.55f) + beside * side * (4.2f * Mathf.Sin(t * 3.1f * beat) * Math.Min(1, t)) + Vector3.Down * (2.6f * t * t + 1.0f * t),
+            FallKind.Flutter => (t => speed * (t * 0.55f) + beside * side * (4.2f * Mathf.Sin(t * 3.1f * beat) * Math.Min(1, t)) + Vector3.Up * (1.8f * t * Mathf.Exp(-1.6f * t)) + Vector3.Down * (1.1f * t * t + 0.75f * t * t * t), // light as it is, it takes its time
                 t => new Basis(Vector3.Up, side * 1.9f * t) * new Basis(nose, -side * 1.05f * Mathf.Sin(t * 3.1f * beat + 0.5f) * Math.Min(1, t * 2)) * new Basis(across, 0.45f * Mathf.Sin(t * 4.1f))),
             FallKind.Whirl => (t => speed * (t * 0.72f) + (beside * Mathf.Sin(t * t * 2.3f) + flat * (1 - Mathf.Cos(t * t * 2.3f))) * side * 1.5f + Vector3.Down * (2.4f * t * t + 0.9f * t * t * t),
-                t => new Basis(Vector3.Up, side * (0.6f * t + 2.3f * t * t)) * new Basis(across, 0.12f + 0.16f * t) * new Basis(nose, -side * (0.12f + 0.24f * t))),
+                t => new Basis(Vector3.Up, side * (0.6f * t + 2.3f * t * t)) * new Basis(across, 0.12f + 0.16f * t + 0.34f * Mathf.Sin(t * 2.7f) * Math.Min(1, t)) * new Basis(nose, -side * (0.12f + 0.24f * t + 0.42f * Mathf.Sin(t * 3.6f + 0.4f) * Math.Min(1, t)))), // and its tail swings
             FallKind.Drop => (t => speed * (t * 0.62f) + Vector3.Up * (2.6f * t * Mathf.Exp(-1.4f * t)) + Vector3.Down * (3.4f * t * t + 0.8f * t * t * t),
                 t => new Basis(beside, -0.35f * Mathf.Sin(Math.Min(1, t * 1.6f) * Mathf.Pi) + 1.25f * Mathf.SmoothStep(0.45f, 1.5f, t)) * new Basis(flat, -side * (0.25f * t + 0.5f * t * t))),
             _ => (t => speed * (t * 0.8f) + beside * side * 1.2f * t * t + Vector3.Down * 4.2f * t * t,

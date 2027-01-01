@@ -95,7 +95,11 @@ public sealed partial class Soaring
             nose += (0.014f + 0.03f * Wind) * Mathf.Sin(t * 0.37f + 2);
         }
         // What pulls itself ahead looks down a little, no more: it is no toy on a string. A bird beats its wings instead.
-        else if (nose > 0) { float most = type.Lifts > 0 ? 0.18f : 0.28f; nose = most * MathF.Tanh(nose / most); }
+        else if (nose > 0)
+        {
+            float most = type.Lifts > 0 ? 0.18f : 0.28f + 0.35f * (1 - Math.Min(1, HeavyOf(type))); // small drones may lunge
+            nose = most * MathF.Tanh(nose / most);
+        }
         if (Hurts > 0.35f) bank += it.Wound * (Hurts - 0.35f) * (0.20f + 0.10f * Mathf.Sin(t * 2.3f) * Mathf.Sin(t * 0.7f));
         it.Pulls = airship ? 0 : Math.Clamp(Math.Abs(it.Bank) * 0.9f + 0.9f * Math.Max(0, pushed) + 1.5f * Math.Max(0, -it.Nose), 0, 1);
     }
