@@ -72,7 +72,7 @@ Rows of six pictures, all pieces: at rest 4.9, starts 6.5, turns 6.6, **stops 5.
 ## What did not help
 
 - **Soldiers in movement and in the world:** 3.9 to 4.0 and 4.3 to 4.0. Their new shapes are seen (from near +1.2), but they walk upright and stiff, do not lean, raise no dust and leave no print that a judge saw.
-- **Shots of aircraft:** 4.7 then and now. See job 6.
+- **Shots of aircraft:** 4.7 then and now. See job 6. **This mark is in part one for the tool:** the jet circled on while the tool waited, so its target lay behind it and the missile left the picture backwards, in the first inspection as in this one. What the judges called "no shot" and "no hit" was often there. `game/Inspect.Parts.cs` puts the target before the nose; see [Light and fire](../light-and-fire.md).
 - **Two pieces are not better:** Longshot (4.9 to 4.4) and Illusionist (4.5 to 4.3). Both are a dark speck from above and stand like posts. Both differences are small.
 - **Nearly the same as before** (less than half a mark): Exo Ranger, Cloudbreaker, Sky Trooper, Comet, Blizzard, Dragon Kite, Mesmer, Oil Rig, Field Turret, Strider, Falcon Loft, Simurgh, Brine Extractor, Crystal Spire, High Dam Sluice, Kestrel, Swallow, Falconer. Most are pieces of the ten countries, which no round had as its own subject.
 - **Great weapons at rest:** of many less than 5 in 100 points change in four seconds. The Field Hospital (0.2 %) and the Tsar Bomb (0.8 %) are as good as a photograph.
