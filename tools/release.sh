@@ -36,7 +36,7 @@ dotnet build -v q game/TidebreakWars.csproj > "$out/code.log" 2>&1 || { grep -E 
 step "code for players"
 tools/publish_check.sh > "$out/publish.log" 2>&1 || { tail -8 "$out/publish.log"; fail "the code for players does not build. All of it: $out/publish.log"; }
 step "models and pictures (some minutes the first time)"
-import() { "$godot" --headless --path game --import > "$out/import.log" 2>&1 || fail "the import did not work: $out/import.log"; }
+import() { tools/fresh_shaders.sh; "$godot" --headless --path game --import > "$out/import.log" 2>&1 || fail "the import did not work: $out/import.log"; }
 import
 # Pictures come out of Godot larger than they need to be: docs/download.md. 3: they were made in another way before, and have to come from Godot once more.
 step "pictures for the download (ten minutes or more the first time)"
