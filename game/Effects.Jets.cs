@@ -191,7 +191,7 @@ public partial class Effects
             float ahead = n < 0 ? -n / 9f : 0;
             Add(Kind.Fire, from + way * (length * ahead * 0.8f + Any(0.4f, 1.4f)), aim * (1 - ahead * 0.75f), 0.75f + 1.6f * ahead, 4.4f, life * Any(0.85f, 1.15f), Colors.White, Math.Max(0, n) * 0.026f, brake: 1.8f);
         }
-        for (int n = 0; n < rounds.Length; n++) Add(Kind.Tracer, from, rounds[n].To - from, 0.22f, 0, rounds[n].Flies + 0.03f, dress.Shot, rounds[n].Wait, fly: rounds[n].Flies, more: 5);
+        for (int n = 0; n < rounds.Length; n++) Add(Kind.Fire, from, (rounds[n].To - from) / Math.Max(0.05f, rounds[n].Flies), 0.9f, 2.4f, rounds[n].Flies + 0.03f, Colors.White, rounds[n].Wait); // no lines: its shots are fire, too
         for (int n = 0, all = Some(4); n < all; n++) Add(Kind.Smoke, from + way * length * (0.4f + 0.18f * n), way * 4 + Vector3.Up * 2, 0.9f, 1.9f, Any(1.1f, 1.8f), Soot with { A = 0.5f }, 0.3f + 0.05f * n, brake: 1.4f);
         Vector3 end = from + way * length;
         for (int n = 0; n < Some(3); n++) Flame(end + Around(1.4f) + Vector3.Down * 0.6f, Any(1.6f, 2.6f), Any(0.7f, 1.2f), flies + n * 0.06f);

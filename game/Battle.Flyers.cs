@@ -87,6 +87,14 @@ public partial class Battle
         }
     }
 
+    /// <summary>Whether a building of the player stands within so many metres of a place.</summary>
+    public bool HasBuildingAt(Vector3 place, float radius)
+    {
+        for (int i = 0; i < Now.Count; i++)
+            if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && Now.Player[i] == Player && new Vector2(Now.Place[i].X - place.X, Now.Place[i].Z - place.Z).LengthSquared() < radius * radius) return true;
+        return false;
+    }
+
     /// <summary>How a lost aircraft turns while it falls: rotors spin it around, large ones go down slowly with the nose first, the rest rolls over.</summary>
     private static Basis Tumble(UnitType type, float heading, float age)
     {

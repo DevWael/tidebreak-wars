@@ -29,12 +29,13 @@ public partial class Battle
         if (Random.Shared.NextSingle() < delta * 14 * pace) _effects.BowSpray(stem, ahead, port * (Random.Shared.NextSingle() < 0.5f ? 1 : -1), Math.Clamp(hull.Long / 22, 0.45f, 1.3f) * pace);
     }
 
+    private const float SnareLies = -0.10f; // m: so the glass balls lie in the water to their middle. They hung above it once
     /// <summary>A net on floats is never under a wave: each crest lifts it. In m over the still sea.</summary>
     private float Buoyed(int i, Vector3 place, float level)
     {
-        if (_terrain.Swell is not { } field) return 0.55f - Pulled(i);
+        if (_terrain.Swell is not { } field) return SnareLies - Pulled(i);
         (float strong, float late) = field.At(place.X, place.Z, level);
-        return 0.55f + 0.30f * strong * Mathf.Cos((float)(_terrain.Flow - late) / SeaField.Surge * Mathf.Tau) - Pulled(i);
+        return SnareLies + 0.30f * strong * Mathf.Cos((float)(_terrain.Flow - late) / SeaField.Surge * Mathf.Tau) - Pulled(i);
     }
 
     /// <summary>What it has caught pulls the net under for a moment. Then it comes up again, too far at first, and rocks. In m.</summary>

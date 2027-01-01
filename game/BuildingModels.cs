@@ -317,9 +317,6 @@ public partial class BuildingModels : Node3D
         return axle + new Basis(Vector3.Right, -told * model.Sags.Angle) * (at - axle);
     }
 
-    /// <summary>How high its searchlight stands, in m: on the turret, just above the gun, or else on a mast. And how far from the middle, as a part of its size.</summary>
-    public (float High, float Out) LampOf(UnitType type) => Has(type) && Models[_models[type.Model]] is { Moves: 0, Ring.Y: > 0 } model ? (model.Ring.Y + model.Muzzle.Y + 0.7f, 0.15f) : (9, 0.6f);
-
     /// <summary>The gun kicks back. Returns the muzzle, where the shot starts.</summary>
     public Vector3 Fire(int slot, UnitType type, Vector3 target, bool other)
     {
