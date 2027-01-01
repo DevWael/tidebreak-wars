@@ -17,7 +17,7 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
     public static HudPart[] For(Hud hud) => hud.Battle.Replay is { } show ? [new ReplayBar(hud, show)] : [];
 
     /// <summary>What a replay still shows. All else gives orders, or helps with them.</summary>
-    public static bool Stays(HudPart part) => part is ReplayBar or IslePanel or UnitBars or VentLabels or PlaceLabels or HouseLabels or TransportLabels or TideClock or WeatherSign or DaySign or WildSign or HarbourPanel or PowerPanel or ScorePanel or WavePanel or GoalPanel or SteelConsole or Minimap or ViewFrame or Messages or Tooltip;
+    public static bool Stays(HudPart part) => part is ReplayBar or GoalMarks or IslePanel or UnitBars or VentLabels or PlaceLabels or HouseLabels or TransportLabels or TideClock or WeatherSign or DaySign or WildSign or HarbourPanel or PowerPanel or ScorePanel or WavePanel or GoalPanel or SteelConsole or Minimap or ViewFrame or Messages or Tooltip;
 
     /// <summary>The line on the screen, for the self-test.</summary>
     public Rect2 Line { get; private set; }

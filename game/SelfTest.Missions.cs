@@ -85,6 +85,12 @@ public partial class SelfTest
         Check("the box of the speaker makes room for the goal", battle.SignAt(goalAt) is { } under && corner.HasPoint(under) && card.Box is { } moved && !moved.HasPoint(under), $"{battle.SignAt(goalAt)} {corner} {card.Box}");
         battle.LookAt(new Vector2(60, 380));
         await Frames(4);
+        bool arrow = !goals.Marked && main.Hud!.Part<GoalMarks>().AtEdge != null;
+        if (arrow) await Click(main.Hud!.Part<GoalMarks>().AtEdge!.Value.GetCenter(), MouseButton.Left);
+        await Until(() => goals.Marked, 200);
+        Check("a press on the arrow at the edge goes to the goal", arrow && goals.Marked);
+        battle.LookAt(new Vector2(60, 380));
+        await Frames(4);
         bool away = !goals.Marked;
         await Click(goals.Panel!.Value.GetCenter(), MouseButton.Left);
         await Until(() => goals.Marked, 200);
