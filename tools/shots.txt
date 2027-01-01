@@ -210,7 +210,7 @@ design/shots/sea-power-*.jpg | units sea land fire | {name} | by hand
 
 [Shots, stories and other pages]
 design/shots/firepower-families.jpg | fire units | families | by hand: tools/range.py, and four of its sheets one below the other
-design/shots/spies-models.jpg | units | a+b | <stage> "understudy,0,250,240,1,100,0,55;rusalka,1,262,262,1,100,0,55" "1,@0,0,10,a,-0.75,7,40;1.2,@1,0,10,b,-0.75,7,40" 960x900 --calm --aim=1.5 --quality=High --level=0 --tide=40 <day>
+design/shots/spies-models.jpg | units | a+b | <stage> "understudy,0,262,262,1,100,0,55" "1,@0,0,9.4,a,-0.75,7,40" 960x900 --calm --aim=1.5 --quality=High --level=0 --tide=40 <day>; <stage> "rusalka,1,262,262,1,100,0,55" "1.2,@0,0,9.4,b,-0.75,7,40" 960x900 --calm --aim=1.5 --quality=High --level=0 --tide=40 <day>
 design/shots/spies-power.jpg | units | power | by hand: a match with a spy at the door of a building
 design/shots/spies-slip.jpg | units | slip | by hand: a match with a spy at the door of a building
 design/shots/spies-watched.jpg | units | watched | by hand: a match with a spy at the door of a building
