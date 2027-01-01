@@ -53,12 +53,13 @@ public partial class Battle
         one.Place = before.Lerp(goal, 1 - Mathf.Exp(-delta * (company == Company.Dogs ? 3.4f : 1.7f)));
         if (one.Size <= 0.01f || !_companions.Sees(place)) return;
         float clock = (float)_clock + i * 1.37f;
+        Color coat = Sides.CoatOf(Now.Team[i], Now.Player[i]); // what flies over an army may not have the colour of another one
         switch (company)
         {
             case Company.Dogs: DrawDog(ref one, before, goal, i, level, clock, delta); break;
-            case Company.Balloons: _companions.Balloon(_units.PlaceOn(i, UnitModels.MountOf(type).RearTop with { X = 0 }), one.Place, clock, one.Size); break;
-            case Company.Dragons: _companions.Dragon(place + Vector3.Up * (ship ? 4 : 1.6f), one.Place, clock, one.Size); break;
-            case Company.Falcons: _companions.Falcon(one.Place, clock, one.Size * FromHigh); break;
+            case Company.Balloons: _companions.Balloon(_units.PlaceOn(i, UnitModels.MountOf(type).RearTop with { X = 0 }), one.Place, coat, clock, one.Size); break;
+            case Company.Dragons: _companions.Dragon(place + Vector3.Up * (ship ? 4 : 1.6f), one.Place, coat, clock, one.Size); break;
+            case Company.Falcons: _companions.Falcon(one.Place, coat, clock, one.Size * FromHigh); break;
             case Company.Snow: DrawSnow(i, type, place, heading, level, delta, one.Size); break;
         }
     }
