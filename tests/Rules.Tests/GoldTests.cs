@@ -109,6 +109,23 @@ public class GoldTests
         Assert.Single(World.Events, e => e.Kind == EventKind.TruckHit);
     }
 
+    /// <summary>One shot, and the truck of a player drove over the whole map to another field, although nobody was at the gold beside the base any more.</summary>
+    [Fact]
+    public void Shot_at_once_the_truck_of_a_person_goes_back_to_the_gold_beside_the_base()
+    {
+        int truck = TruckBeside(World.Add(Own(Role.GoldRefinery), 0, Free(Own(Role.GoldRefinery), _match.Gold[Nearest].Cell, 45_000)));
+        Assert.True(RunUntil(() => _match.TruckOf(truck)!.Value.Job == TruckJob.Digging, 90));
+        int field = _match.TruckOf(truck)!.Value.Field;
+        World.Harm(truck, 100, -1);
+        Run(5);
+        for (int t = 0; t < 50 * Second && _match.TruckOf(truck)!.Value.Job != TruckJob.Digging; t++)
+        {
+            Assert.True(_match.TruckOf(truck)!.Value.Field is -1 || _match.TruckOf(truck)!.Value.Field == field, "it goes to another field");
+            _match.Step();
+        }
+        Assert.Equal((TruckJob.Digging, field), (_match.TruckOf(truck)!.Value.Job, _match.TruckOf(truck)!.Value.Field));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]

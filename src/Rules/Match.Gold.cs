@@ -24,6 +24,7 @@ public sealed partial class Match
     private const int Obeys = 8 * Tide.TicksPerSecond; // how long a truck that has done what the player said stands before it goes on by itself
     private const int AskAgain = 4 * Tide.TicksPerSecond;
     private const int ShyFor = 15 * Tide.TicksPerSecond, FieldShunned = 60 * Tide.TicksPerSecond, HitNews = 45 * Tide.TicksPerSecond;
+    private const int AtHome = 120_000;             // mm from a refinery: a field there is beside the base
     private const int WorthATrip = 60;              // brine-fire: for less no truck drives out
 
     /// <summary>The gold of this match. Empty on maps for two, in a race for vents and with unlimited money.</summary>
@@ -234,24 +235,29 @@ public sealed partial class Match
     {
         int refinery = NearestRefinery(slot), side = World.Team[slot], player = World.Player[slot], speed = World.SpeedOf(slot), room = CapacityOf(World.TypeOf(slot)) - truck.Load, best = -1;
         if (refinery < 0) return -1;
-        long most = 0;
+        // A person looks at his gold: for a field beside his base that is only unsafe for the moment his truck waits at home, instead of crossing the map alone.
+        bool person = Setup.Players[player].Computer == null, waits = false;
+        long most = 0, far = 0;
         for (int f = 0; f < Gold.Length; f++)
         {
             GoldField field = Gold[f];
             int claimed = 0;
             foreach (Truck other in Trucks) if (other.Field == f && other.Unit != truck.Unit && other.Job is TruckJob.ToGold or TruckJob.Digging && World.SlotOf(other.Unit) is >= 0 and var o && World.Team[o] == side) claimed += CapacityOf(World.TypeOf(o)) - other.Load;
             int amount = Math.Min(room, field.Seen[side] - claimed);
-            if (amount < WorthATrip || World.Tick < _shunned[player * Gold.Length + f] && f != truck.Wanted || !World.Views[side].Knows(field.Cell)) continue;
+            if (amount < WorthATrip || !World.Views[side].Knows(field.Cell)) continue;
             if (Map.Region(Mover.Land, field.Cell) != Map.Region(Mover.Land, World.CellOf(slot))) continue;
             long there = Numbers.Sqrt(Square(World.X[slot] - field.X, World.Y[slot] - field.Y)), back = Numbers.Sqrt(Square(World.X[refinery] - field.X, World.Y[refinery] - field.Y));
+            bool home = person && back < AtHome;
+            int shunned = _shunned[player * Gold.Length + f] - (home ? FieldShunned - ShyFor : 0);
+            if (World.Tick < shunned && f != truck.Wanted) { waits |= home; continue; }
             // The real way is about a third longer than the straight line.
             long time = (there + back) * 4 / 3 / speed + amount * Tide.TicksPerSecond / DigRateOf(field) + UnloadTicks;
-            if (IsInDanger(field.X, field.Y) || !IsOpenFor(slot, field, World.Tick + (int)(there * 4 / 3 / speed)) || !IsOpenFor(slot, field, World.Tick) || IsHeldByEnemy(side, field)) continue;
+            if (IsInDanger(field.X, field.Y) || !IsOpenFor(slot, field, World.Tick + (int)(there * 4 / 3 / speed)) || !IsOpenFor(slot, field, World.Tick) || IsHeldByEnemy(side, field)) { waits |= home && World.Tick < _shunned[player * Gold.Length + f]; continue; }
             long worth = amount * 100_000L / time * (f == truck.Wanted ? 20 : 1);
             if (field.Fresh && Setup.Players[player].Computer != null) worth = worth * 3 / 2; // it is for whoever comes first
-            if (worth > most) (most, best) = (worth, f);
+            if (worth > most) (most, best, far) = (worth, f, back);
         }
-        return best;
+        return waits && best != truck.Wanted && far >= AtHome ? -1 : best;
 
         static long Square(long dx, long dy) => dx * dx + dy * dy;
     }
