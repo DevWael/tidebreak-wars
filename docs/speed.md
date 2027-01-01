@@ -316,7 +316,7 @@ The time before is the sum of two runs on the same machine: the first ended afte
 
 ## The budget
 
-`godot --headless --path game -- --budget` counts what the graphics card is asked for and fails when it is too much. It takes 20 seconds, needs no graphics card, and is part of `tools/selftest.sh`. The limits are in `game/Budget.cs`. It also fails when there is a distance at which neither the near nor the far shape of a wall, rock or house is drawn: both need the same `CustomAabb`, because the engine measures to its middle.
+`godot --headless --fixed-fps 60 --path game -- --budget --battle` counts what the graphics card is asked for and fails when it is too much. It takes 20 seconds, needs no graphics card, and is part of `tools/selftest.sh`. The limits are in `game/Budget.cs`. It also fails when there is a distance at which neither the near nor the far shape of a wall, rock or house is drawn: both need the same `CustomAabb`, because the engine measures to its middle.
 
 | What | Limit | Now | If it fails |
 | --- | --- | --- | --- |

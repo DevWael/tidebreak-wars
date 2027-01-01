@@ -10,7 +10,7 @@ namespace TidebreakWars.Game;
 /// It counts drawings, triangles and memory, and times the work of the processor. --pieces hides one thing after the other and says what
 /// each is worth, --textures lists the largest pictures. --headless times only, without the noise of a renderer that works on the same processors; --many=6000 goes on for longer than 20 s. --shot=FOLDER keeps a picture of each. See docs/smooth.md.
 /// </summary>
-public partial class Weigh(Main main, string parts) : Node
+public partial class Weigh(Main main, string parts, Action<double>? told = null) : Node
 {
     /// <summary>The models are chosen as if the picture had so many lines, however small the window is.</summary>
     public static float Lines { get; } = OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--weigh") || a == "--strip=weight") ? 1440 : 0;
@@ -28,11 +28,12 @@ public partial class Weigh(Main main, string parts) : Node
         // Without a screen the engine rests 6.9 ms after each picture, and that would be all that one measures. Give --fixed-fps 60 too, so that each picture has the same work.
         if (DisplayServer.GetName() == "headless") OS.LowProcessorUsageModeSleepUsec = 1; // no text
         // As for somebody who has been in the menu for some seconds.
-        if (!OS.GetCmdlineUserArgs().Contains("--unrehearsed")) { Rehearsal.Begin(); while (Rehearsal.Done.Methods == 0) await Frames(1); GD.Print($"{CleanUps.Started}, rehearsal: {Rehearsal.Done.Methods} methods in {Rehearsal.Done.Seconds:F1} s"); }
+        if (told == null && !OS.GetCmdlineUserArgs().Contains("--unrehearsed")) { Rehearsal.Begin(); while (Rehearsal.Done.Methods == 0) await Frames(1); GD.Print($"{CleanUps.Started}, rehearsal: {Rehearsal.Done.Methods} methods in {Rehearsal.Done.Seconds:F1} s"); }
         try { foreach (string part in parts.Split(',')) await Scene(part); }
         catch (Exception problem) { GD.PrintErr(problem); }
-        Beside.Quit(GetTree());
+        if (told != null) told(_asked); else Beside.Quit(GetTree());
     }
+    private double _asked = 9999; // KB for a picture, and what a scene that broke says
 
     private async Task Frames(int count) { for (int n = 0; n < count; n++) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); _began = Time.GetTicksUsec(); } }
 
@@ -87,6 +88,7 @@ public partial class Weigh(Main main, string parts) : Node
                 GD.Print($"  {(on == 0 ? "WITH" : "WITHOUT")} " + string.Join(", ", Spent.Names.Select((name_, k) => $"{name_} {parts_[k].Where((_, n) => n / 37 % 2 == on && n % 37 > 2).Order().Skip(20).SkipLast(60).Average():F4}"))); // no text
         if (counts) GD.Print("  PARTS " + string.Join(", ", Spent.Names.Select((name_, k) => $"{name_} {parts_[k].Order().ElementAt(parts_[k].Count / 2):F3}")) + " ms in the middle");
         if (counts) GD.Print("  PANELS " + string.Join(", ", Spent.EachPanel!.OrderByDescending(e => e.Value.All).Take(14).Select(e => $"{e.Key} {e.Value.All / pictures:F3} (most {e.Value.Most:F1})")) + " ms for each picture"); // no text
+        _asked = (GC.GetTotalAllocatedBytes() - asked) / 1024.0 / (pictures + 60);
         double[] order = [.. scripts.Order()];
         string name = $"{_map}, {part}"; // no text
         GD.Print($"WEIGH {name}: {Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Kind[i] != Mover.Fixed)} units, {Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Kind[i] == Mover.Fixed)} buildings");

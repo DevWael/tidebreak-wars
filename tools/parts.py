@@ -36,7 +36,7 @@ others = {
     'rules': (['tools/rules_test.sh'], r'^Passed!', {'LINES_SHOWN': '100000'}),
     'sound': ([godot, '--headless', '--path', 'game', '--', '--soundtest'], r'^SOUNDTEST PASS', {}),
     'music': ([godot, '--headless', '--path', 'game', '--', '--soundtest', '--music'], r'^SOUNDTEST PASS', {}),
-    'budget': ([godot, '--headless', '--path', 'game', '--', '--budget'], r'^BUDGET PASS', {}),
+    'budget': ([godot, '--headless', '--fixed-fps', '60', '--path', 'game', '--', '--budget', '--battle'], r'^BUDGET PASS', {}),
 }
 wanted = words[1:] or list(others) + listed + os.environ.get('MORE', '').split()
 
