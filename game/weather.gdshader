@@ -32,6 +32,7 @@ void vertex() {
 	// They come in gusts: here many, there few.
 	float gust = textureLod(cloud_map, (at.xz + weather_drift) / 240.0, 3.0).g;
 	faint = weather_here(at.xz, 0.0) * mix(0.25, 1.35, smoothstep(0.12, 0.62, gust)) * smoothstep(0.0, 0.12, (at.y - middle.y) / box.y) * smoothstep(1.0, 0.8, (at.y - middle.y) / box.y) * smoothstep(12.0, 40.0, length(eye)) * mix(0.2, 1.0, other);
+	if (faint * colour.a < 0.04) broad = 0.0; // nobody would see it, so it is not painted
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + side * VERTEX.x * broad + lie * VERTEX.y * high, 1.0);
 }
 
