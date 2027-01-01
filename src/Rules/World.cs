@@ -571,7 +571,16 @@ public sealed partial class World
             foreach ((int unit, int goal, int arrive) in _second[side]) { hash.Add((long)unit << 32 | (uint)goal); hash.Add(arrive); }
         }
         for (int side = 0; side < (Settings.Combat ? Sides : 1); side++)
-            for (int cell = 0; cell < Map.Cells; cell++) if (_finder.ReservedUntil[side][cell] > Tick) { hash.Add(cell); hash.Add((long)_finder.ReservedUntil[side][cell] << 32 | (uint)_reservedBy[side][cell]); }
+        {
+            // Few cells are taken, and a large map has 920,000 for each side: so eight or more are looked at at once.
+            ReadOnlySpan<int> until = _finder.ReservedUntil[side];
+            for (int cell = 0; until[cell..].IndexOfAnyExceptInRange(int.MinValue, Tick) is >= 0 and var next; cell++)
+            {
+                cell += next;
+                hash.Add(cell);
+                hash.Add((long)until[cell] << 32 | (uint)_reservedBy[side][cell]);
+            }
+        }
         foreach (Shot shot in Shots) { hash.Add(shot.Shooter); hash.Add((long)shot.Target << 32 | (uint)shot.Land); hash.Add((long)shot.ToX << 32 | (uint)shot.ToY); hash.Add(shot.Gun << 8 | shot.Power << 1 | (shot.Hits ? 1 : 0)); }
         foreach (TeamView view in Views) hash.Add((long)view.Fingerprint());
         return hash.Value;

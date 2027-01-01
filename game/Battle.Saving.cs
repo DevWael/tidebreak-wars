@@ -7,7 +7,7 @@ using TidebreakWars.Saves;
 namespace TidebreakWars.Game;
 
 /// <summary>A battle between two ticks, ready to be written: the match, what the screen remembers, and the facts for the list of saves.</summary>
-public sealed record SavedMoment(SaveHead Head, byte[] Match, byte[] Screen);
+public sealed record SavedMoment(SaveHead Head, Packed Match, byte[] Screen);
 
 // Saving and loading. The match is saved by the task that runs the rules, just before a tick, so nobody can step or give an
 // order meanwhile. What belongs to the screen is taken at the same moment by the main thread.
@@ -92,10 +92,10 @@ public partial class Battle
                     long from = Stopwatch.GetTimestamp();
                     MatchState.Held match = State.Hold();
                     Stalls.Saved(Stopwatch.GetTimestamp() - from); // the world stands for as long
-                    // The match goes on, and the bytes are taken away beside it.
+                    // The match goes on, and the bytes are put together and packed beside it.
                     Beside.Run(() =>
                     {
-                        try { using (match) wanted.SetResult(new SavedMoment(head, match.ToArray(), screen)); }
+                        try { using (match) wanted.SetResult(new SavedMoment(head, match.Pack(), screen)); }
                         catch (Exception problem) { wanted.TrySetException(problem); }
                     });
                 }

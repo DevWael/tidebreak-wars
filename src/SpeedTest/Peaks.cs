@@ -3,9 +3,9 @@ using TidebreakWars.Rules;
 using TidebreakWars.Saves;
 
 /// <summary>
-/// The moments of a large war in which everything stood still once, one by one, and whether they are still short: the watch of docs/smooth.md. peaks [coast=NAME] [show]
+/// The moments of a large war in which everything stood still once, one by one, and whether they are still short: the watch of docs/smooth.md. peaks [coast=NAME] [show] [save]
 /// Eight sides with a full base and a full army each stand there from the start, because nobody waits for minute 25. Each moment comes four times from the same save, and the shortest counts:
-/// what this computer does besides is not the fault of the game. show: with the parts of each tick.
+/// what this computer does besides is not the fault of the game. show: with the parts of each tick. save: only the save.
 /// </summary>
 internal static class Peaks
 {
@@ -33,6 +33,19 @@ internal static class Peaks
         }
         Note("the match is saved", save);
         byte[] bytes = state.Save();
+        if (!bytes.AsSpan().SequenceEqual(state.SaveInTurn())) { Console.WriteLine("FAIL  the save that several processors make is another one"); return 1; }
+        // The same while the war goes on: the bytes are put together when some ticks are over.
+        for (int n = 0; n < 6; n++)
+        {
+            byte[] then = state.SaveInTurn();
+            long from = Stopwatch.GetTimestamp();
+            using MatchState.Held held = state.Hold();
+            double took = Stopwatch.GetElapsedTime(from).TotalMilliseconds;
+            for (int t = 0; t < 7; t++) { match.Step(); world.Events.Clear(); }
+            if (!held.ToArray().AsSpan().SequenceEqual(then)) { Console.WriteLine("FAIL  a save changes while the match goes on"); return 1; }
+            if (show || words.Contains("save")) Console.WriteLine($"  a save after some ticks {took,6:F1} ms, {then.Length / 1e6:F1} MB, the same bytes");
+        }
+        if (words.Contains("save")) { Console.WriteLine($"the match is saved: {save:F1} ms"); return 0; }
 
         // Each big weapon by itself: its owner has only this one, and it is loaded.
         foreach (Power power in Power.All)
