@@ -44,7 +44,7 @@ public partial class Inspect
         LifeView life = _battle.Life!;
         for (int n = 0; n < 1500 && life.Hauling == 0; n++) await Frame();
         GD.Print($"town: {life.Hauling} on the way at {World.Tick}");
-        for (int n = 0; n < count; n++) { _fresh = n == 0; await Take($"town-{n + 1}"); await Wait(1.5f); }
+        for (int n = 0; n < count; n++) { _fresh = n == 0; await Take($"town-{n + 1}"); await Wait(1); }
         for (int n = 0; n < count; n++)
         {
             if (n == count / 2) for (int k = 0; k < 1500 && life.Unloading == 0; k++) await Frame();
