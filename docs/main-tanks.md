@@ -112,13 +112,31 @@ Players who had a main tank of their side, of those whose match reached minute 1
 
 **Evenly used types** on Hard (40 matches each): Soviet armies 5.9 to 6.6 on Storm Coast, 6.1 to 6.8 on Great Delta, 8.1 to 8.8 on Nile Delta and 7.9 to 8.4 on Wadden Sea; NATO 8.6 to 8.8, 8.5 to 9.0, 7.8 to 7.8 and 8.8 to 9.4. Nobody has an army of one kind.
 
+## The coasts that players choose
+
+Hard, one against one, the final state, 200 matches each. By chance alone each share can be 4 points off.
+
+| | NATO wins | Without an end | Matches that end before minute 20 |
+| --- | --- | --- | --- |
+| Great Delta | **75 of 179 (42 %)** | 21 | 14 of 40 |
+| Storm Coast | **91 of 171 (53 %)** | 29 | 15 of 36 |
+| Northern Fjords | **71 of 159 (45 %)** | 41 | 10 of 46 |
+| Together | 237 of 509 (47 %) | 91 | 39 of 122 |
+
+- **Great Delta is still uneven.** Before the main tanks NATO won 77 of 187 there (41 %, docs/countries.md), so the tanks neither made this nor cured it. The seats are not it (36 of 89 and 39 of 90). The 45 matches further down that gave 51 % were too few.
+- **On Northern Fjords NATO loses early:** 10 of 46 before minute 20, and 61 of 113 (54 %) after it. On Great Delta it is behind after minute 20 as well (61 of 139, 44 %).
+- **Where to look next:** in the matches that ended before minute 20 the Groundswell destroyed 6.6 times what was lost of it on Great Delta, 12.7 times on Northern Fjords and 4.6 times on Storm Coast, and the Thunderhead about 4 to 6 times. The Soviet Union won most of these matches, so a part of this is only the sign of winning.
+- **Nothing was changed.** A weaker Groundswell helps NATO on every coast, and Storm Coast has only 2 points to the limit of 55. It also cost China too much once (docs/countries.md). A cure must be one of the coast itself, as on Nile Delta. None was tried.
+
+**Pakistan needs nothing.** In these matches it won 47 of 105 (45 %), as often as Germany (44 %), Russia (44 %) and France (45 %); the 36 % above came from 55 to 60 matches. With more pay from the vents (106 instead of 103) it won 49 of 104 (47 %), which is no clear difference, so it stays at 103. North Korea won 63 of 99, the most, and docs/countries.md tells what was tried there.
+
 ## The others that were hardly built
 
 Hard, four coasts, before and after. None of their numbers was changed.
 
 - **Colossus,** 20 and 18 %: stays rare. It is one for a whole army, costs more than four tanks and destroys more than it costs when it comes.
 - **Coil Crawler,** 20 and 20 %: stays. Same price as the Bulwark and weaker in front; its job is the crowd, where its lightning jumps.
-- **Furnace,** 3 and 5 %: **still open.** Cheaper does not help: at 1,200, 1,000 and 900 it came in 15, 20 and 20 % of the same 20 matches of Russia on Wadden Sea.
+- **Furnace,** 3 and 5 %: **stays hardly built for now.** Cheaper does not help: at 1,200, 1,000 and 900 it came in 15, 20 and 20 % of the same 20 matches of Russia on Wadden Sea. With a bigger share in front (50 instead of 20 in `InFront`, for heavy units that only one country has) Russia built it in 5 of 20 matches on Storm Coast, before in 1 of the same 20, and only one or two of them. This is too little to prove anything, so it was not taken. In front it does the job of the Bulwark and does it worse: it needs a job of its own, or it goes. That is for the owner to choose.
 - **Mole** (55 and 47 %), **Turtle** (67 and 77 %), **Falconer** (48 and 45 %), **Clay Guard** (43 % both): only one country has each of them, and that country builds them in about half of its matches. They need nothing.
 
 ## Not reached, not proven
@@ -128,6 +146,8 @@ Hard, four coasts, before and after. None of their numbers was changed.
 - On near coasts there are about two main tanks each. Matches are short there.
 - White Sea and Salt Coast, teams, and Easy were not counted.
 - In a quarter of the attacks the guns are still level with the tanks or ahead of them.
+- **Great Delta** is at 42 % for NATO on Hard. Medium was not counted on the last state of the march.
+- **Nile Delta on Medium** was not counted with the two places of the Field Vents.
 
 ## The Nile Delta
 
