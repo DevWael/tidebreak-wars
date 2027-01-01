@@ -292,7 +292,7 @@ public partial class SelfTest
             battle = Running()!;
             HideWorld(battle);
             await Until(() => battle.Now.Isle != null, 60);
-            Check("the island is where it was in that moment", battle.WhatIf && Math.Abs(battle.Match.World.Tick - wanted) <= 6 && battle.Now.Isle is { } isle && (isle.State != IsleState.Sleeps || wanted < walked), $"{battle.Now.Isle?.State} {wanted} {walked}");
+            Check("the island is where it was in that moment", battle.WhatIf && Math.Abs(battle.Match.World.Tick - wanted) <= 6 && battle.Now.Isle is { } isle && (isle.State != IsleState.Sleeps || wanted < walked), $"{battle.Now.Isle?.State}, wanted {wanted}, is {battle.Match.World.Tick}, walked {walked}, its own match {battle.WhatIf}, a page over it {main.HasScreen}");
             await Below("while he plays on");
 
             main.ShowHome();
