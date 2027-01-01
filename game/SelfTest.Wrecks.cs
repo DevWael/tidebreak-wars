@@ -282,9 +282,13 @@ public partial class SelfTest
             await Done(() => Find<StoryPage>(main).Any(p => !p.IsQueuedForDeletion()));
             await Frames(3);
             StoryPage page = Find<StoryPage>(main).Last(p => !p.IsQueuedForDeletion());
+            page.Hold(0);
+            await Done(() => page.PlayKey is { Disabled: false }); // the first second is proven at once
             page.Hold(StoryClock.Lasts * 0.5);
+            await Frames(2); // the key belongs to the first second until the next picture
+            bool waits = page.PlayKey is { Disabled: true } || page.Comeback!.Proven >= (int)page.Map.Tick;
             await Done(() => page.PlayKey is { Disabled: false });
-            Check("the match against the island has a story, and one can play on from it", page.PlayKey is { Disabled: false } && Fits() && Inside());
+            Check("the match against the island has a story, and one can play on from it as soon as that moment is worked out", waits && page.PlayKey is { Disabled: false } && Fits() && Inside());
             Shoot("wrecks-story");
             int wanted = (int)page.Map.Tick;
             await Tap(Key.Enter);
@@ -292,7 +296,7 @@ public partial class SelfTest
             battle = Running()!;
             HideWorld(battle);
             await Until(() => battle.Now.Isle != null, 60);
-            Check("the island is where it was in that moment", battle.WhatIf && Math.Abs(battle.Match.World.Tick - wanted) <= 6 && battle.Now.Isle is { } isle && (isle.State != IsleState.Sleeps || wanted < walked), $"{battle.Now.Isle?.State} {wanted} {walked}");
+            Check("the island is where it was in that moment", battle.WhatIf && Math.Abs(battle.Match.World.Tick - wanted) <= 6 && battle.Now.Isle is { } isle && (isle.State != IsleState.Sleeps || wanted < walked), $"{battle.Now.Isle?.State}, wanted {wanted}, is {battle.Match.World.Tick}, walked {walked}, its own match {battle.WhatIf}, a page over it {main.HasScreen}");
             await Below("while he plays on");
 
             main.ShowHome();

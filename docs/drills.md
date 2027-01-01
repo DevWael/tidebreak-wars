@@ -320,7 +320,7 @@ With against without, Hard on both sides:
 - **A tick** costs 1.2 % more on average (± 0.5), mostly from three of 24 measurements in which the computers did something else in one of the two copies. The others are at 0 to 1 %.
 - **Missions:** all are won as often as before, within luck, on Easy, Hard and Admiral.
 - **Not reached:** two fleets that pass each other in the mouth of a harbour take longer than before: four of the largest ships each way 51 s and not 41, middle ones 26 and not 23, small ones 14 and not 12. Nobody anchors in the mouth, so that is not the reason. Two cheap repairs were tried, and both made the drills worse as a whole (3,552 points and not 3,494): not to count the ships that still lie there when the order comes, and less water between the berths. Not tried: the smaller fleet waits until the other one is through. On a shoal with 45 vehicles 7 still drown. In a bay without a way out the ships that find no berth lie close together, as before.
-- **How much the harbour depends on chance:** one of eight ships that lies elsewhere when the order comes makes 9 or 15 points of the same drill with the same rules. Over 18 scenes (2 to 12 ships of three sizes) it is 17.5 points now and was 14.3 before the bows were turned one way. Without the first tidying of the ships, both rules give the same number in each scene. So the limit of its test is 20, and no longer 12.
+- **How much the harbour depends on chance:** one of eight ships that lies elsewhere when the order comes makes 9 or 15 points of the same drill with the same rules. So its test plays five starts (`drills drill=harbour start=0` to `4`) and takes the mean: 12.4 points, and it may be 14 at most. Without berths it is 8.4, which is the price named above, and without queues 72.
 
 ### Seen in a match
 
@@ -348,6 +348,8 @@ Somebody played with the new places and saw what no drill had shown ([whole-even
 **An army of the computer as a tight ball** was seen once, beside a vent. In 12 matches 2 % of the idle vehicles stand closer than 1.5 m to another, and the air to the next one is 12 m on average (counted up to 20). The only ones that wait for the ebb hull at hull are pairs of gold runners. Letting them drive apart was tried: it changed nothing there, and in the river scenes one stood badly for 17 s and not 3. So nothing was changed.
 
 `rest` counts how ships lie in whole matches of the computer against itself. 48 matches on Hard, 20 minutes each, before and now: ships closer than 1.5 m to another 5.8 and 2.4 % (Storm Coast), 5.8 and 3.0 % (Amber Estuary). Of those with a neighbour within 12 m, the bow points another way for 29 and 22 % on Storm Coast. On Amber Estuary it did not get better: 49 and 48 %, and 0.6 % and not 0.2 % lie in another hull. Aground are 2.6 and 2.6 % on Storm Coast, 3.4 and 2.6 % on Amber Estuary. What is left are mostly empty ferries that wait for the water.
+
+**Ships in another hull on Amber Estuary** (0.2 and 0.6 %) were looked at one by one. 104 of the 183 looks came from 3 of 24 matches: a few pairs in narrow water, most of them on their way and waiting for the tide. In 48 other matches it was 0.4 % before and 0.4 % now, so the first number was mostly chance; there the bows got better too (34 and 28 %), and ships closer than 1.5 m fell from 6.0 to 3.1 %. Tried and left out: a ship that waits does not turn its bow while another hull touches it. With it 0.7 % lay in another, and 4.2 % were closer than 1.5 m.
 
 ## The drills
 

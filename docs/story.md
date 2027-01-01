@@ -95,4 +95,4 @@ Measured on a computer with four processors and no graphics card.
 
 ![The page, at the moment where it was lost](../design/shots/story-lost.jpg)
 
-![Three sides: the own one fell early, and it turned long after that](../design/shots/story-sides.jpg)
+![Three sides in one match: the own one, in blue, falls behind in the second half](../design/shots/story-sides.jpg)

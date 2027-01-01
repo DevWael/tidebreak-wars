@@ -69,7 +69,9 @@ public sealed partial class Session : IDisposable
     /// <summary>Who has stopped the match, or -1.</summary>
     public int PausedBy { get; private set; } = -1;
     /// <summary>For whom everybody waits, or an empty list.</summary>
-    public IEnumerable<Person> Awaited => Stage == Stage.Playing && (_lost >= 0 || _referee == null && _up != null && _up.Silence(_clock()) > _settings.Hiccup) && HostNumber != Player ? Persons.Where(p => p.Player == HostNumber) : Persons.Where(p => p.Presence is Presence.Away or Presence.Loading || p.Presence == Presence.Slow && Waiting == 0);
+    public IEnumerable<Person> Awaited => Stage == Stage.Playing && (_lost >= 0 || _referee == null && _up != null && _up.Silence(_clock()) > _settings.Hiccup) && HostNumber != Player ? Persons.Where(p => p.Player == HostNumber) : Persons.Where(HoldsUp);
+    /// <summary>Whether the match waits for this person. In a pause nobody waits for a slow computer: he who has paused is the one to look at.</summary>
+    public bool HoldsUp(Person person) => person.Presence is Presence.Away or Presence.Loading || person.Presence == Presence.Slow && Waiting == 0 && PausedBy < 0;
     /// <summary>The number of the person at whose computer the referee sits.</summary>
     public int HostNumber { get; private set; } = -1;
     public int Port => _carrier.Port;

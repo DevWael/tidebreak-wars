@@ -23,6 +23,7 @@ varying float burnt;       // 0 a green tree, 1 charcoal: see Scenery.Trees.cs
 varying flat float sight;
 varying flat float ruin;      // 1: a house that was shot down: see Scenery.Houses.cs
 varying float mist;
+varying float tall;            // m over the foot of the house
 varying flat float lit;       // 0: the people of this house have put out their lamps
 
 float patches(vec2 at) {
@@ -50,6 +51,7 @@ void vertex() {
 	sight = fog.y;
 	mist = mist_colour.a > 0.0 ? mist_over(MODEL_MATRIX[3].xz, MODEL_MATRIX[3].y, 0.42) * mix(0.85, 0.30, smoothstep(0.0, 9.0, VERTEX.y * length(MODEL_MATRIX[1].xyz))) : 0.0;
 	vec3 stands_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	tall = stands_at.y - MODEL_MATRIX[3].y;
 	around = light_at_wall(stands_at, normalize(mat3(MODEL_MATRIX) * NORMAL), stands_at.y - MODEL_MATRIX[3].y);
 }
 
@@ -82,15 +84,17 @@ void fragment() {
 	METALLIC = detail.a * 0.7;
 	AO = around.a;
 	EMISSION = colour.rgb * colour.a * glow * mix(0.3, 1.0, sight) * (1.0 - 0.5 * mist) + mist_colour.rgb * mist * mix(0.62, 1.0, sight) + skin * around.rgb * under_cloud * max(sight, 0.25);
-	if (night.x > 0.0) {
+	float lamp_hour = max(night.x, 0.75 * weather_falls.x); // people light their lamps in the rain too
+	if (lamp_hour > 0.0) {
 		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		EMISSION += skin * lamps(at.xz) * mix(0.12, 0.85, sight);
+		if (night.x > 0.0) EMISSION += skin * lamps(at.xz) * mix(0.12, 0.85, sight);
 		EMISSION += colour.rgb * colour.a * glow * night.x;
 		if (windows > 0.0) {
-			// Glass is what is grey and not warm like plaster, brick and wood on a wall.
-			float side = 1.0 - smoothstep(0.25, 0.5, abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y)), bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1)), glass = smoothstep(0.78, 0.88, colour.b / max(colour.r, 0.004)) * smoothstep(0.26, 0.17, bright) * smoothstep(0.012, 0.022, bright);
-			if (windows > 1.5) glass *= smoothstep(0.60, 0.45, detail.b); // slate, tar and tin are as grey, but rough
-			EMISSION += vec3(1.0, 0.50, 0.16) * 1.5 * (1.0 + 1.7 * over_white) * glass * side * night.x * lit * step(0.38, night_luck(floor(at.xz / 2.6) + floor(at.y / 2.8))) * mix(0.45, 1.0, sight);
+			// Glass is smooth and nothing else on a house is, so stone and slate, which are as grey, stay dark. What is smooth and brown is a shutter or a door:
+			// light comes through its cracks, but not at the foot of the house.
+			float side = 1.0 - smoothstep(0.25, 0.5, abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y)), bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1)), glass = smoothstep(0.46, 0.40, detail.b) * smoothstep(0.26, 0.17, bright);
+			glass *= mix(0.55 * smoothstep(2.6, 3.4, tall), 1.0, smoothstep(0.70, 0.88, colour.b / max(colour.r, 0.004)));
+			EMISSION += vec3(1.0, 0.50, 0.16) * 1.5 * (1.0 + 1.7 * over_white) * glass * side * lamp_hour * lit * step(0.38, night_luck(floor(at.xz / 2.6) + floor(at.y / 2.8))) * mix(0.45, 1.0, sight);
 		}
 	}
 }
