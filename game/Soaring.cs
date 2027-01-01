@@ -55,7 +55,7 @@ public sealed class Soaring
             // A wing turns by leaning, so it leans far. An airship hardly does, and to the outside.
             // What hangs under a rotor leans before it turns.
             float bank = airship ? -Math.Clamp(it.Turn * 0.5f, -0.09f, 0.09f) : jet ? Math.Clamp(it.Turn * 0.62f, -1.05f, 1.05f) : Math.Clamp(it.Turn * (0.42f + 0.58f * hurries) * 0.62f, -0.70f, 0.70f);
-            float nose = airship ? -0.38f * pushed - 0.30f * climbs : jet ? 0.12f * pushed - 1.1f * climbs : 0.21f * hurries + 0.72f * pushed; // a helicopter pulls itself ahead with its nose down, and sits back to stop
+            float nose = airship ? 0.05f * hurries + 0.30f * pushed - 0.30f * climbs : jet ? 0.12f * pushed - 1.1f * climbs : 0.21f * hurries + 0.72f * pushed; // a helicopter pulls itself ahead with its nose down, and sits back to stop
             (bank, nose) = (bank * (1 - rests), nose * (1 - rests));
             float beat = (rests > 0.5f ? 8.5f : jet ? 6.5f : 5) / Mathf.Sqrt(heavy) / (airship ? 1.8f : 1), damp = beat * (rests > 0.5f ? 0.5f : airship ? 0.75f : jet ? 1.15f : 0.72f);
             // It touches the ground: down into its legs, and a wobble.
@@ -66,7 +66,7 @@ public sealed class Soaring
                 it.NosePace += 0.34f / Mathf.Sqrt(heavy);
             }
             // Nothing in the air holds it: it goes on where its rotors want to stop, and hangs back for a moment when they pull. Wings fly on anyhow.
-            float slow_ = 0.55f * beat, far = 0.45f + 0.15f * UnitModels.LengthOf(type);
+            float slow_ = 0.55f * beat, far = Math.Min(2.6f, 0.45f + 0.15f * UnitModels.LengthOf(type));
             if (!jet || airship) (it.DriftsPace, it.AsidePace) = (it.DriftsPace - (it.Speed - before) / full * far * slow_ * 1.8f * (1 - rests), it.AsidePace - it.Turn * hurries * dt * far * slow_ * 0.9f * (1 - rests));
             for (float left = Math.Min(dt, 0.5f); left > 1e-5f; left -= 0.017f)
             {
