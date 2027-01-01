@@ -325,6 +325,7 @@ public partial class Battle
         _domes.Begin(delta);
         _sailing.Begin(delta);
         _seaLife.Begin(delta);
+        _under.Begin();
         _vehicles.Begin();
         _upgrades.Begin(Camera);
         BeginCompanies();
@@ -382,6 +383,7 @@ public partial class Battle
             else if (kind == Mover.Ship) _units.Shuts(i, false, false);
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, turn, heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? _footAt ??= FootAt : _footBeside ??= FootBeside : null, HurtLook(i));
             if (kind is Mover.Tank or Mover.Hover) DrawAlive(i, type, place, turn);
+            if (kind is not Mover.Air) Parts(i, type, place, heading, turn, level); // UnderUnits.cs
             if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawOwnLife(i, type, delta); DrawWork(i, type, delta); DrawSpy(i, place, heading); }
             if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); DrawEnsign(i, type, place); }
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
@@ -431,6 +433,7 @@ public partial class Battle
         Spent.To(Spent.Part.Units);
         _sailing.End();
         EndSea(level);
+        _under.End();
         DrawsMore?.Invoke(level, delta);
         _alive.End();
         _units.End();
@@ -515,6 +518,13 @@ public partial class Battle
 
     /// <summary>The height at which a soldier stands, or swims.</summary>
     private float FootAt(float x, float z) => Math.Max(HeightAt(x, z) + Snapshot.RoofOf(Match.World.Map, Map.CellAt((int)(x * 1000), (int)(z * 1000))) + _walls.TopAt(x, z), WaterLevel - 1.9f);
+
+    /// <summary>Whether a house, a building, a rock or a wall stands there: nobody falls through it.</summary>
+    private bool IsFull(float x, float z)
+    {
+        int cell = Map.CellAt((int)(x * 1000), (int)(z * 1000));
+        return !Map.Has(cell) || Map.IsBlocked(cell) || Snapshot.RoofOf(Map, cell) > 2 || _walls.TopAt(x, z) > 0.5f;
+    }
 
     /// <summary>The same for a squad beside a house: nobody of it stands on the roof.</summary>
     private float FootBeside(float x, float z) => Math.Max(HeightAt(x, z), WaterLevel - 1.9f);
