@@ -135,7 +135,7 @@ The game is made with Godot and C#. The rules are a library of their own without
 
 ## State
 
-A hobby project, made for fun and not for sale. Version 0.32. The game is played and tested every day, and it changes quickly. Saved matches and replays only open in the version that made them.
+A hobby project, made for fun and not for sale. Version 0.33. The game is played and tested every day, and it changes quickly. Saved matches and replays only open in the version that made them.
 
 ## Made by
 

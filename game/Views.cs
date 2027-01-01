@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: saves chosen views of a match between two bots, without panels.
-/// --views=FOLDER --at=TICK,X,Z,ZOOM,NAME[,TURN];... in order of time. --times prints how long each
+/// --views=FOLDER --at=TICK,X,Z,ZOOM,NAME[,TURN[,DARK]];... in order of time. DARK, with --day=Night: 0 is day, 0.5 the evening, 1 the night. --times prints how long each
 /// frame took and how much was drawn. --bases plays a match with bases, --map="White Sea" or --map=practice-eight on another map, --countries=ID,ID between two countries. --teams=2v2v2 plays one of several teams, with --seed=NUMBER another match: see Main.WantedTeams. With --harbour the X can be "harbour" and the Z 0 or 1: the first or the second one. --warm=N first plays N frames of each view without the 3D picture, so that
 /// wakes, smoke and fights are there to see. --war-on=0 breaks bridge 0, and puts soldiers into houses and tanks onto the other bridges. --meet puts units of both sides into the middle of each view. Graphics.ReadOptions has more options.
 /// </summary>
@@ -49,7 +49,16 @@ public partial class Views(Main main, string folder, string wanted) : Node
             if (WeatherView.Shows + 1 < WeatherView.Wanted.Length) { (WeatherView.Shows, _wait) = (WeatherView.Shows + 1, 2); return; }
             WeatherView.Shows = 0;
         }
-        if (++_next == _views.Length) { Beside.Quit(GetTree()); return; }
+        if (++_next == _views.Length)
+        {
+            // --serve: it stays. When FOLDER/again appears, the ground is painted anew with the shaders as they are then, and all views are taken again. All of them need the same moment.
+            if (!OS.GetCmdlineUserArgs().Contains("--serve")) { Beside.Quit(GetTree()); return; }
+            GD.Print("served");
+            while (!System.IO.File.Exists($"{folder}/again")) System.Threading.Thread.Sleep(200);
+            System.IO.File.Delete($"{folder}/again");
+            GroundPages.Again();
+            _next = 0;
+        }
         string[] view = _views[_next];
         if (!OS.GetCmdlineUserArgs().Contains("--hud")) _battle.HideHud();
         _battle.SkipTo(int.Parse(view[0]));
@@ -59,6 +68,7 @@ public partial class Views(Main main, string folder, string wanted) : Node
         // --burn: a fire begins in the middle of each view, if corn or hay is there. Give it time with --warm=.
         if (OS.GetCmdlineUserArgs().Contains("--burn")) _battle.LightField(new Vector3(view[1].ToFloat(), 0, view[2].ToFloat()));
         Vector2 at = view[1] == "harbour" && _battle.Match.Harbour?.Places[view[2].ToInt()] is { } cell ? new Vector2(Map.CentreX(cell), Map.CentreY(cell)) / 1000 : new Vector2(view[1].ToFloat(), view[2].ToFloat()); // no text
+        if (view.Length > 6) NightView.Held = view[6].ToFloat();
         _battle.LookFrom(at, view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
         _warm = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--warm=")) is { } frames ? int.Parse(frames[7..]) : 0;
         if (_warm > 0) GetViewport().Disable3D = true;
