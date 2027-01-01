@@ -3,6 +3,7 @@
   tools/inspect_coasts.py FOLDER [COAST ...] [--jobs=2] [--sheets] [--lacking] [--hours=noon,evening] [--places=middle,shore-from-near]
 COAST is the name of a file in data/maps. Without a name: all that can be played. --sheets makes only the sheets again, --lacking takes only the pictures that are not there.
 --named takes only the places and hours in docs/long-run/mistakes.csv, where judges saw a mistake; each coast gets one sheet of them, NAME-named.jpg.
+With both, --places are taken at noon besides the named ones.
 The places come from the map: the first home and its harbour, the great place in the middle, a shore from near, and the coast from high up;
 the shore and the harbour once more at Flood. It needs the same as tools/look.sh, and Pillow.
 The questions for the judges are in docs/long-run/judge-coasts.md."""
@@ -37,7 +38,8 @@ def places(coast):
 
 
 def wished(name, place, hour):
-    return (ONLY_PLACES is None or place.replace(' ', '-') in ONLY_PLACES) and (not NAMED or (name, place, hour) in NAMED)
+    named, chosen = NAMED and (name, place, hour) in NAMED, ONLY_PLACES and place.replace(' ', '-') in ONLY_PLACES
+    return named or chosen and hour == 'noon' if NAMED and ONLY_PLACES else chosen if ONLY_PLACES else named if NAMED else True
 
 
 def hours(name):
