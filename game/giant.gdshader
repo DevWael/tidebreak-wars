@@ -59,7 +59,7 @@ void fragment() {
 		glows = torn * smoothstep(0.52, 0.72, fine_) * smoothstep(0.3, 0.8, hurt);
 	}
 	if (house == 0) painted *= 1.0 - 0.5 * night.x; // at night its own light is the star, not its white coat
-	if (weather.y + weather.z > 0.0) painted = powdered(painted, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, 0.42 * (1.0 - state.a));
+	if (weather.y + weather.z > 0.0) painted = powdered(painted, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, 0.24 * (1.0 - state.a));
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25));
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.9, state.a) * (1.0 - 0.6 * clamp(wet, 0.0, 1.0)) * (1.0 - 0.45 * weather.x);

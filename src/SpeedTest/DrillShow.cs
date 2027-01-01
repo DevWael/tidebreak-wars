@@ -13,7 +13,7 @@ internal static class DrillShow
         if (Word("track") is { Length: > 0 } file) { Track(file, drills[0], units[0], count, without); return 0; }
         if (Word("maps") is { Length: > 0 } maps) return Marches(maps.Split(','), units.Length > 0 ? units : ["halberd", "gun-truck", "skiff-lancer", "riflemen"], count > 0 ? count : 20, int.TryParse(Word("seeds"), out int seeds) ? seeds : 3, without, int.TryParse(Word("from"), out int first) ? first : 1);
         long start = Stopwatch.GetTimestamp();
-        List<DrillResult> all = Drill.RunAll((d, u, k) => (drills.Length == 0 || drills.Contains(d)) && (units.Length == 0 || units.Contains(u)) && (count == 0 || k == count), without);
+        List<DrillResult> all = Drill.RunAll((d, u, k) => (drills.Length == 0 || drills.Contains(d)) && (units.Length == 0 || units.Contains(u)) && (count == 0 || k == count), without, start: int.Parse(args.FirstOrDefault(a => a.StartsWith("start="))?[6..] ?? "0"));
         Console.WriteLine(DrillResult.Head);
         foreach (DrillResult one in all.Take(most)) Console.WriteLine(one);
         Console.WriteLine($"{all.Count} drills in {Stopwatch.GetElapsedTime(start).TotalSeconds:F0} s, silly points {all.Sum(r => r.Silly):F0}, on average {all.Average(r => r.Silly):F1}; drowned {all.Sum(r => r.Drowned)}, never came {all.Sum(r => r.Missing)}; print {all.OrderBy(r => (r.Drill, r.Unit, r.Count)).Aggregate(0UL, (sum, r) => sum * 1099511628211UL ^ r.Print):X16}");

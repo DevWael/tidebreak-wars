@@ -117,7 +117,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             if (Sides.NationOf(person.Player) is { } nation) Look.Unmirrored(this, nation.Flag, flag, new Color(1, 1, 1, strength));
             DrawRect(flag, Sides.ColourOf(person.Player), false, 2);
             Plain(this, new Vector2(flag.End.X + 10, y + 6), person.Name, Kit.Small, new Color(person.Player == session.Player ? Ink : Sides.Ink(Sides.ColourOf(person.Player)), strength), font: Strong);
-            string sign = person.Presence switch { Presence.Slow when session.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
+            string sign = session.HoldsUp(person) ? "wait" : person.Presence == Presence.Led ? "gear" : "";
             bool returns = sign == "gear" && session.Reunion?.Player == person.Player;
             if (sign != "") Icon(this, returns ? "door" : sign, new Vector2(box.End.X - 15, y), 15, Gold);
             if (returns) { Back(new Rect2(box.Position.X, y - 13, box.Size.X, 27)); y += 27; continue; }
@@ -193,7 +193,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(flag.End.X + 10, y + (friend == null ? 6 : -2)), name, Shrunk(name, Kit.Small, 200, Strong), new Color(p == Battle.Player ? Ink : Sides.Ink(Sides.ColourOf(p)), strength), font: Strong);
             if (friend != null) Plain(this, new Vector2(flag.End.X + 10, y + 17), $"{friend.Money:N0}", Kit.Small, friend.Bare || friend.Down ? Danger : Gold, font: Title);
             bool bare = Battle.Now.FriendOf(p) is { Bare: true };
-            string sign = down || bare ? "base" : (stops >> p & 1) != 0 ? "best" : presence switch { Presence.Slow when Battle.Together!.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
+            string sign = down || bare ? "base" : (stops >> p & 1) != 0 ? "best" : Battle.Together?.PersonOf(p) is not { } person ? "" : Battle.Together.HoldsUp(person) ? "wait" : person.Presence == Presence.Led ? "gear" : "";
             var at = new Vector2(box.End.X - keys - 18, y);
             if (sign != "") Icon(this, sign, at, 18, down || bare ? new Color(Danger, 0.65f + 0.35f * Mathf.Sin((float)Clock * 5)) : Gold);
             if (down) DrawLine(at + new Vector2(-9, 9), at + new Vector2(9, -9), Danger, 2.4f, true);

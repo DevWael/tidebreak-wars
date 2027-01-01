@@ -85,7 +85,7 @@ Each update takes one foundation, one kind of pieces and one place. An update go
 | 0.39 | | D10 night and D11 colour | All pages once more, side by side |
 | 1.0 | | Everything below 8 | A whole evening of play from the first start to the last page |
 
-Marks from the inspection may change the order: what is worst and seen most often comes first.
+Marks from the inspection may change the order: what is worst and seen most often comes first. After 0.32 everything is looked at a second time ([next/inspection-two.md](next/inspection-two.md)): the marks are older than the large rounds of December 30 and 31, and the next jobs follow the new ones.
 
 ## Movement
 

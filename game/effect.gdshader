@@ -32,7 +32,8 @@ void vertex() {
 	if (puff.x > 3.5 && puff.x < 7.5) {
 		vec3 along = (VIEW_MATRIX * vec4(MODEL_MATRIX[2].xyz, 0.0)).xyz;
 		vec2 across = normalize(vec2(-along.y, along.x) + vec2(0.0001, 0.0));
-		float point = -middle.z * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		// abs: the picture is drawn standing on its head, so that number is below 0, and without abs no least width works
+		float point = -middle.z * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
 		middle += along * VERTEX.y + vec3(across * VERTEX.x * max(size, 1.5 * point), 0.0);
 	} else {
 		bool fire = puff.x > 0.5 && puff.x < 1.5;

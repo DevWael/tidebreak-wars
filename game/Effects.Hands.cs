@@ -18,7 +18,7 @@ public partial class Effects
     /// <param name="size">1 is a rifle.</param>
     private void Spit(Vector3 end, Vector3 way, Color hot, float size, float wait)
     {
-        size *= 1 + 0.7f * Height;
+        size *= 1 + 1.1f * Height;
         Add(Kind.Flash, end - way * 0.05f, way * Any(0.8f, 1.35f) * size, Any(0.26f, 0.38f) * size, 0, 0.067f, hot, wait, more: 1);
         if (_far < 130) Glares(Glare.Petals, end + way * 0.06f, Any(0.24f, 0.36f) * size, hot, wait, 0.065f);
     }
@@ -34,9 +34,10 @@ public partial class Effects
         if (gun.Damage >= 100)
         {
             // One man, one shot, a very long way: a hair of light that stays, and the air trembles along it.
-            Add(Kind.Beam, from, way * length, 0.035f, 0, 0.26f, dress.Shot);
-            Add(Kind.Ribbon, from, way * length, 0.05f, 0.28f, 0.9f, new Color(0.9f, 0.93f, 0.97f, 0.38f), 0.02f, brake: _random.NextSingle());
-            Spit(from, way, hot, 1.9f, 0);
+            // From above it is a broad stroke that is gone at once, so nobody takes it for a line of sight.
+            Add(Kind.Beam, from, way * length, 0.05f + 0.24f * Height, 0, 0.17f, dress.Shot);
+            Add(Kind.Ribbon, from, way * length, 0.05f + 0.06f * Height, 0.34f, 0.5f, new Color(0.9f, 0.93f, 0.97f, 0.34f), 0.05f, brake: _random.NextSingle());
+            Spit(from, way, hot, 2.1f + 0.9f * Height, 0);
             foreach (int out_ in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Flash, from, side * out_ * 0.8f, 0.14f, 0, 0.05f, hot, more: 1); // out of the brake
             Add(Kind.Light, from + way * 0.4f, Vector3.Zero, 2.0f, 0, 0.12f, hot * 0.25f);
             for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, from + way * n * 0.25f, way * (2 + 3 * n), 0.12f, 0.6f, Any(0.5f, 0.9f), dress.Smoke, brake: 4);
@@ -47,7 +48,7 @@ public partial class Effects
         if (gun.Puts?.Look == ConditionLook.Mark) Add(Kind.Beam, from, way * length, 0.02f, 0, 0.22f, dress.Shot * 0.8f); // a thin line of light tells what is marked
         ReadOnlySpan<(Vector3 Place, float Wait)> one = [(from, 0)];
         int men = Barrels is { Count: > 0 } ? Barrels.Count : 1, burst = Barrels != null && dress.Brass ? 1 : 3; // the long rifle of the East fires once, and larger
-        float size = burst == 1 ? 1.45f : Barrels == null ? 1.3f : 1;
+        float size = burst == 1 ? 1.45f : Barrels == null ? 2.1f : 1;
         for (int m = 0; m < men; m++)
         {
             (Vector3 end, float wait) = Barrels is { Count: > 0 } ? Barrels[m] : one[0];
@@ -56,9 +57,10 @@ public partial class Effects
             for (int r = 0; r < burst; r++)
             {
                 float when = wait + r * 0.1f; // as he is pushed back by it: moves.py
-                if (r == 0 || Height < 0.5f) Spit(end, ahead, hot, size, when);
+                if (r == 0 || Height < 0.5f || Barrels == null) Spit(end, ahead, hot, size, when);
                 // Not every shot leaves a line, or it would look like a hose.
-                if (m == 0 && r == 0 || (r + m) % 3 == 2 || burst == 1 && m == 2) Add(Kind.Tracer, end, there + (m + r == 0 ? Vector3.Zero : Around(0.8f)), (0.022f + 0.075f * Height) * ((r + m) % 3 == 0 ? 1.4f : 1), 0, flies + 0.03f, dress.Shot, when, fly: flies, more: 5 + 5 * Height);
+                // The gun on a machine is no rifle: each of its rounds is seen.
+                if (m == 0 && r == 0 || (r + m) % 3 == 2 || burst == 1 && m == 2 || Barrels == null) Add(Kind.Tracer, end, there + (m + r == 0 ? Vector3.Zero : Around(0.8f)), (0.030f + 0.095f * Height) * ((r + m) % 3 == 0 ? 1.4f : 1) * (Barrels == null ? 1.4f : 1), 0, flies + 0.03f, dress.Shot, when, fly: flies, more: Barrels == null ? 4.5f : 5.5f + 7 * Height);
             }
             if (_far > 110) continue;
             Shell(end - ahead * 0.75f, side, burst == 1 ? 0.06f : 0.045f, wait + 0.05f);
@@ -90,9 +92,9 @@ public partial class Effects
         if (gun.DamageType == DamageType.Energy)
         {
             // A needle of light, and a small cross where it leaves.
-            Add(Kind.Tracer, from, there, 0.075f, 0, flies + 0.04f, dress.Shot * 0.9f, wait, fly: flies, more: 3.4f);
-            Add(Kind.Tracer, from, there, 0.03f, 0, flies + 0.04f, new Color(1.7f, 1.8f, 2), wait, fly: flies, more: 2.6f);
-            Glares(Glare.Cross, from + way * 0.1f, 0.75f * (1 + 0.5f * Height), dress.Hot, wait, 0.08f);
+            Add(Kind.Tracer, from, there, 0.11f + 0.19f * Height, 0, flies + 0.04f, dress.Shot with { A = Spindle }, wait, fly: flies, more: 3.4f + 1.6f * Height);
+            Add(Kind.Beam, from, there, 0.03f + 0.05f * Height, 0, 0.20f, dress.Shot * 0.55f, wait + flies * 0.5f);
+            Glares(Glare.Cross, from + way * 0.1f, 0.75f * (1 + Height), dress.Hot, wait, 0.08f);
             Add(Kind.Light, from, Vector3.Zero, 1.7f, 0, 0.14f, dress.Shot * 0.3f, wait);
             for (int n = 0; n < Some(2); n++) Add(Kind.Spark, from, way * Any(3, 7) + Around(2), 0.025f, 0, Any(0.1f, 0.2f), dress.Shot, wait);
             return true;
@@ -102,9 +104,15 @@ public partial class Effects
         if (Rattles(gun))
         {
             // A handful of shot: thin lines that spread, a wide short flash and a puff.
-            for (int n = 0; n < 4; n++) Add(Kind.Tracer, from, there + (n == 0 ? Vector3.Zero : Around(1.3f)), 0.02f, 0, flies + 0.03f, dress.Shot, wait + n * 0.008f, fly: flies * (1 + 0.1f * n), more: 2.6f);
-            Spit(from, way, hot, 1.6f, wait);
-            foreach (int out_ in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Flash, from, (way + side * out_ * 0.6f) * 0.9f, 0.16f, 0, 0.05f, hot, wait, more: 1);
+            for (int n = 0; n < 7; n++)
+            {
+            	// They fan out, and each kicks up its own dust where it ends.
+            	Vector3 end = there + side * (n - 3) * 0.75f + way * Any(-1.2f, 0.8f);
+            	Add(Kind.Tracer, from, n == 3 ? there : end, 0.025f + 0.055f * Height, 0, flies + 0.03f, dress.Shot, wait + Any(0, 0.02f), fly: flies, more: 2.0f + Height);
+            	if (n % 2 == 0) { Vector3 dust = from + end; dust.Y = Bottom(dust) + 0.1f; Add(Kind.Smoke, dust, Vector3.Up * Any(2, 4) + way, 0.22f, 1.0f, Any(0.4f, 0.7f), DustOf(dust).Lerp(Colors.White, 0.2f) with { A = 0.7f }, wait + flies, brake: 3.2f, fly: 0.1f); }
+            }
+            Spit(from, way, hot, 2.4f, wait);
+            foreach (int out_ in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Flash, from, (way + side * out_ * 0.6f) * (1.2f + 0.8f * Height), 0.22f + 0.14f * Height, 0, 0.06f, hot, wait, more: 1);
             for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, from + way * 0.2f * n, way * (2 + 2 * n) + Around(0.3f), 0.13f, 0.8f, Any(0.5f, 0.9f), dress.Smoke with { A = 0.42f }, wait + 0.02f, brake: 4);
             Shell(from - way * 0.8f, side, 0.10f, wait + 0.15f);
             return true;
@@ -152,17 +160,25 @@ public partial class Effects
     /// <summary>A thrown charge on its way: a spark, and a thread of smoke behind it.</summary>
     private Vector3 Fuse(Vector3 last, Vector3 here, Vector3 way, float gone, float seed, float blink)
     {
-        Add(Kind.Light, here, Vector3.Zero, 0.42f * (1 + Height), 0, blink, Ember * 0.8f);
+        Add(Kind.Light, here, Vector3.Zero, 0.42f + 1.1f * Height, 0, blink, Ember * 1.1f);
+        Add(Kind.Light, here, Vector3.Zero, 0.16f + 0.30f * Height, 0, blink, new Color(2.3f, 1.9f, 1.2f));
         if (_random.NextSingle() < 0.5f) Add(Kind.Spark, here, Around(2.4f) - way * 2, 0.025f, 0, 0.18f, Ember);
         if (last.DistanceTo(here) < 0.9f * (1 + Height)) return last;
-        Add(Kind.Ribbon, last, here - last, 0.05f, 0.35f, 0.7f, new Color(0.75f, 0.74f, 0.72f, 0.42f), brake: seed, more: gone);
+        Add(Kind.Ribbon, last, here - last, 0.05f + 0.13f * Height, 0.45f, 0.8f, new Color(0.80f, 0.77f, 0.72f, 0.55f), brake: seed, more: gone);
         return here;
     }
 
     /// <summary>Where a bullet ends: a small kick of dust, a spark on steel, a drop of water. Some more go past.</summary>
-    private void Pock(Struck on, Vector3 place, Vector3 way, in Dress dress)
+    private void Pock(Struck on, Vector3 place, Vector3 way, in Dress dress, bool strong = false)
     {
         float large = 1 + 0.5f * Height;
+        if (strong)
+        {
+        	// The one round of a long rifle: one sees where it struck.
+        	Glares(on is Struck.Steel or Struck.Air ? Glare.Splinters : Glare.Petals, place, 1.5f * large, WhiteHot, life: 0.09f);
+        	for (int n = 0; n < Some(6); n++) Add(Kind.Spark, place, -way * Any(2, 9) + Around(5) + Vector3.Up * 3, 0.05f * large, 0, Any(0.2f, 0.45f), Ember);
+        	Add(Kind.Smoke, place, way * 5 + Vector3.Up * 2, 0.35f * large, 1.6f, Any(0.6f, 0.9f), DustOf(place).Lerp(Colors.White, 0.25f) with { A = 0.75f }, 0.02f, brake: 3);
+        }
         for (int n = 0, all = Some(3); n < all; n++)
         {
             float wait = n * Any(0.06f, 0.13f);
@@ -182,7 +198,8 @@ public partial class Effects
                 // People: only dust. No blood in this game.
                 default:
                     Color dust = DustOf(at).Lerp(Colors.White, 0.25f);
-                    Add(Kind.Smoke, at, Vector3.Up * Any(2.2f, 4) - way * 0.8f, 0.13f * large, 0.9f * large, Any(0.45f, 0.8f), dust with { A = 0.8f }, wait, brake: 3.4f, fly: 0.1f);
+                    Add(Kind.Smoke, at, Vector3.Up * Any(2.6f, 4.6f) - way * 0.8f, 0.13f * large + 0.12f * Height, 1.1f * large, Any(0.45f, 0.8f), dust with { A = 0.85f }, wait, brake: 3.4f, fly: 0.1f);
+                    if (n == 0 && Height > 0.1f) Glares(Glare.Petals, at, 0.9f * Height, WhiteHot, wait, 0.06f); // from above nobody would see where it struck
                     if (_far < 130) for (int s = 0; s < 2; s++) Add(Kind.Chip, at, Around(1.4f) + Vector3.Up * Any(2, 4), Any(0.03f, 0.055f), 0, 0.9f, Clod, wait, Bottom(at) + 0.03f, 0.3f, more: 1.2f);
                     break;
             }

@@ -123,10 +123,10 @@ public partial class Battle
     private void Launch(Weapon gun, int unit, int target, Vector3 from, Vector3 to, int team, int heat = 0)
     {
         // Sunlight is gold for both sides, and it stays until the next shot.
-        if (gun.Heats > 0) _effects.Beam(from, to, new Color(1.3f, 0.85f, 0.18f), 0.8f + heat / 120f, 0.62f);
+        if (gun.Heats > 0) _effects.Sunray(from, to, gun.Damage > 40 ? 1.7f : 1.3f, Math.Min(1, heat / 200f), 0.62f);
         else if (LaunchOfGiants(gun, from, to, team == Side)) { }
         else if (LaunchOfVehicles(gun, from, to, team == Side)) { }
-        else if (gun.Flight == Flight.Beam && gun.Arcs > 0) _effects.Beam(from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"), 2, SplitBeamLasts); // it stays a moment, so that one sees where it goes on
+        else if (gun.Flight == Flight.Beam && gun.Arcs > 0) _effects.Split(from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"), SplitBeamLasts, gun.Id == "prism-beam"); // it stays a moment, so that one sees where it goes on
         else ShowVolley(gun, unit, target, from, to);
         _seaLife.Scare(from);
         string sound = _sounds.ShotOf(gun);

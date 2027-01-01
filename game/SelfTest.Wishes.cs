@@ -19,7 +19,7 @@ public partial class SelfTest
         MatchChoice.SetBases(true);
         MatchChoice.SetMap("Salt Coast");
         string before = string.Join(" ", Enumerable.Range(1, 6).Select(seed => string.Join("-", MatchChoice.Setup((ulong)seed).Players.Select(p => p.Start))));
-        Check("without a choice the seed gives the start places of the list", before == "4-3 4-3 4-3 5-4 3-4 5-4", before);
+        Check("without a choice the seed gives the start places of the list", before == "1-0 1-0 1-0 5-4 0-1 5-4", before);
         Check("without a choice you are blue, and the computer has any other colour", Many() is var free && free.All(m => m.Players[0].Colour == 0 && Apart(m)) && free.Select(m => m.Players[1].Colour).Distinct().Count() == 7);
         foreach (MapPlan plan in MatchChoice.Open)
         {

@@ -250,6 +250,7 @@ design/shots/hits-*.jpg | stays | the rounds of the judge
 design/shots/look-*.jpg | stays | the rounds of the judge, and before and after
 design/shots/light-*.jpg | stays | a comparison of ways to draw
 design/shots/firepower-*.jpg | stays | before and after
+design/shots/shots-two-*.jpg | stays | before and after
 design/shots/fleet-before-after.jpg | stays | before and after
 design/shots/interface-*.jpg | stays | before and after
 design/shots/middle-*.jpg | stays | before, and what the repair looked like
