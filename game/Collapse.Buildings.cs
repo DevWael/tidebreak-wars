@@ -186,7 +186,9 @@ public sealed partial class Collapse
             (body.Kick, body.KickSpin) = ((flat + to * 0.7f) * Any(2.2f, 4.8f) + Vector3.Up * Any(1, 5) * Light(body), Vector3.Up.Cross(flat) * Any(1, 3) + Around(1));
             body.Crumbles = Math.Clamp(Math.Min(body.Half.X, Math.Min(body.Half.Y, body.Half.Z)) - 0.35f, 0, 1.6f);
         }
-        Left = _model.Seen.Of(n => _model.Pieces[n] is { Part: 0 } cut && cut.Kind is not (Piece.Tower or Piece.Mast or Piece.Spinner or Piece.Rubble) && Array.IndexOf(order, n, 0, now) < 0, _scene.Stands.Basis.Scale.X);
+        // A chimney carries no fire, but where the tower is the building itself it does.
+        HashSet<int> broad = [.. _model.Pieces.Where(c => c.Kind == Piece.Tower).GroupBy(c => c.Group).Where(g => Math.Min(g.Max(c => c.Middle.X + c.Half.X) - g.Min(c => c.Middle.X - c.Half.X), g.Max(c => c.Middle.Z + c.Half.Z) - g.Min(c => c.Middle.Z - c.Half.Z)) > 0.45f * Math.Min(_model.Box.Size.X, _model.Box.Size.Z)).Select(g => g.Key)];
+        Left = _model.Seen.Of(n => _model.Pieces[n] is { Part: 0 } cut && (cut.Kind != Piece.Tower || broad.Contains(cut.Group)) && cut.Kind is not (Piece.Mast or Piece.Spinner or Piece.Rubble) && Array.IndexOf(order, n, 0, now) < 0, _scene.Stands.Basis.Scale.X);
         // The fire stands on what is left beside the hole, and not in the air where the piece has been.
         Holes = [.. Open];
         if (Left != null) for (int n = 0; n < Open.Count; n++) if (_scene.Stands.AffineInverse() * Open[n] is var at && !Left.Holds(at)) Open[n] = _scene.Stands * Left.Near(at, 0.5f);
