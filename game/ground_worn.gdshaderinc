@@ -110,14 +110,14 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	// On some coasts the map calls all of the land earth, and the home has painted it green: there only a way is bare.
 	float naked = GREEN[coast] > 0.5 ? bare : bare * smoothstep(0.04, 0.20, sharp);
 	// Long grass and short turf between it. The edge has a height: light on the side of the sun, and a dark foot on the other.
-	float stands_long = LONG[coast] * free_ * gentle * (1.0 - naked) * (1.0 - 0.60 * from_high);
+	float stands_long = LONG[coast] * free_ * gentle * (1.0 - naked) * (1.0 - 0.45 * from_high);
 	if (stands_long > 0.01) {
 		float here = long_grass(ground, size), tall = smoothstep(0.495, 0.535, here), blade_ = combed(ground, normalize(vec2(0.8, 0.45)), 1.3, size);
 		vec2 to = vec2(long_grass(ground + vec2(0.5, 0.0), size), long_grass(ground + vec2(0.0, 0.5), size)) - here;
 		float rim = smoothstep(0.045, 0.010, abs(here - 0.510)) * smoothstep(0.16, 0.05, size);
-		colour = mix(colour, mix(TUFT[coast], colour, 0.45) * (0.74 + 0.42 * blade_ + 0.25 * (broad - 0.5)), 0.72 * stands_long * tall);
-		colour *= 1.0 + stands_long * (0.09 * (1.0 - tall) - 0.20 * rim * (1.0 - tall));
-		lean += clamp(vec2(-to.x, to.y) * 9.0, -0.5, 0.5) * rim * stands_long;
+		colour = mix(colour, mix(TUFT[coast] * 1.05, colour, 0.30) * (0.78 + 0.44 * blade_ + 0.25 * (broad - 0.5)), 0.80 * stands_long * tall);
+		colour *= 1.0 + stands_long * (0.13 * (1.0 - tall) - 0.16 * rim * (1.0 - tall));
+		lean += clamp(vec2(-to.x, to.y) * 5.0, -0.16, 0.16) * rim * stands_long;
 		// Flowers come up where the grass is short, in drifts.
 		float bloom = BLOOM[coast] * stands_long * (1.0 - tall) * smoothstep(0.50, 0.66, paper_at(ground + 90.0, 31.0, size) + 0.25 * (small - 0.5));
 		if (bloom > 0.01) for (int k = 0; k < 2; k++) {
