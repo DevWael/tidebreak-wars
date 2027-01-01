@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 // For the eye only: the squad is where the rules say. docs/motion-two.md
 public partial class UnitModels
 {
-    private const float Lies = 0.62f, Room = 3.6f; // how far a bike lies down at most, in radians, and how near another may come, in m
+    private const float BikeLies = 0.62f, BikeRoom = 3.6f; // how far a bike lies down at most, in radians, and how near another may come, in m
     private const float Holds = 16, Speeds = 18, Stops = 30; // m/s2: in a curve, when he starts and when he brakes
 
     /// <summary>One bike rides on for a moment.</summary>
@@ -24,7 +24,7 @@ public partial class UnitModels
         // The other bike keeps its distance.
         Vector2 off = Vector2.Zero;
         for (int k = 0; k < MostFigures; k++)
-            if (k != n && _men[unit * MostFigures + k] is { There: true } friend && new Vector2(at.X - friend.At.X, at.Y - friend.At.Z) is var away && away.Length() is > 0.01f and < Room and var near) off += away / near * (Room - near) * 2.2f;
+            if (k != n && _men[unit * MostFigures + k] is { There: true } friend && new Vector2(at.X - friend.At.X, at.Y - friend.At.Z) is var away && away.Length() is > 0.01f and < BikeRoom and var near) off += away / near * (BikeRoom - near) * 2.2f;
         for (float left = dt; left > 1e-4f; left -= 0.033f)
         {
             float step = Math.Min(left, 0.033f);
@@ -49,7 +49,7 @@ public partial class UnitModels
         man.Speed = pace / scale; // at once: Step would smooth it a second time
         // He lies as far into the curve as it pulls him out of it. The fork goes down when he brakes, and comes up when he leaves.
         float push = (pace - before) / dt;
-        man.Tilts = Mathf.Lerp(man.Tilts, Math.Clamp(Mathf.Atan(man.Steers * pace / 9.8f) * 0.62f, -Lies, Lies), 1 - Mathf.Exp(-9 * dt));
+        man.Tilts = Mathf.Lerp(man.Tilts, Math.Clamp(Mathf.Atan(man.Steers * pace / 9.8f) * 0.62f, -BikeLies, BikeLies), 1 - Mathf.Exp(-9 * dt));
         man.Nods = Mathf.Lerp(man.Nods, push > 0 ? -0.011f * push : 0.006f * -push, 1 - Mathf.Exp(-10 * dt));
         return gone;
     }
