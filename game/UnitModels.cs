@@ -187,16 +187,29 @@ public partial class UnitModels : Node3D
     /// <summary>The same for ships and aircraft: tools/blender/models/fleet_*.py and flight_*.py.</summary>
     private static readonly HashSet<string> _fleet = ["groundswell", "dovecote", "bristler", "oxcart", "drawbridge", "moray", "coxswain", "splinter", "black-ice", "beeline", "sky-carrier", "cloudbreaker", "hammerhead", "haversack", "shrike", "hush", "seawall", "ninelink", "ninelink-part", "noonday", "lenj", "lenj-boat", "saltkeep", "hearthlight", "night-net", "snare", "ricochet", "humpback", "boar", "comet", "storm-glider", "hornets", "simurgh", "solar-ibis", "blizzard", "ghost", "night-owl", "lammergeier", "swallow", "stork", "arrow", "dragon-kite", "dragon-link", "night-crane", "wren", "fledgling"];
     public static bool Fine(string file) => _fine.Contains(file) || _fleet.Contains(file);
+    // Which model a type has, by the number of the type: names were looked up some thousand times in each picture. Another list of types has other objects, and then it is looked up anew.
+    private sealed record Whose(UnitType Type, int Model);
+    private static readonly Whose?[] _whose = new Whose?[1024];
+
+    private static bool Find(UnitType type, out int model)
+    {
+        int at = type.Index & 1023;
+        if (_whose[at] is not { } known || !ReferenceEquals(known.Type, type)) _whose[at] = known = new Whose(type, _models.TryGetValue(type.Model, out int found) ? found : -1);
+        return (model = known.Model) >= 0;
+    }
+
+    private static int ModelOf(UnitType type) => Find(type, out int m) ? m : throw new KeyNotFoundException(type.Model);
+
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");
     /// <summary>The pictures for the build menu are made of these.</summary>
     public static bool Has(string model) => _models.ContainsKey(model);
-    public static float LengthOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Long * (type.Figures > 1 ? 1.6f : 1) : GiantModels.Has(type.Model) ? GiantModels.LongOf(type.Model) : 9;
+    public static float LengthOf(UnitType type) => Find(type, out int m) ? Models[m].Long * (type.Figures > 1 ? 1.6f : 1) : GiantModels.Has(type.Model) ? GiantModels.LongOf(type.Model) : 9;
     /// <summary>How high something is: health bars float above it.</summary>
-    public static float HeightOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].High : GiantModels.Has(type.Model) ? GiantModels.HeightOf(type.Model) : 9;
-    public static float CircleOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Circle : 5;
-    public static Vector3[] JetsOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Jets : [];
-    public static Vector3 SmokeOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Smoke : Vector3.Up * 2;
+    public static float HeightOf(UnitType type) => Find(type, out int m) ? Models[m].High : GiantModels.Has(type.Model) ? GiantModels.HeightOf(type.Model) : 9;
+    public static float CircleOf(UnitType type) => Find(type, out int m) ? Models[m].Circle : 5;
+    public static Vector3[] JetsOf(UnitType type) => Find(type, out int m) ? Models[m].Jets : [];
+    public static Vector3 SmokeOf(UnitType type) => Find(type, out int m) ? Models[m].Smoke : Vector3.Up * 2;
 
     private static readonly float[] Detail = [0.45f, 0.7f, 1, 1.7f]; // the Unit detail setting: pretend a unit is smaller or larger
     private const int Levels = 4, MostFigures = 8;
@@ -352,12 +365,12 @@ public partial class UnitModels : Node3D
     internal int Gone(int unit) => _spent[unit];
 
     /// <summary>How many missiles hang under it, 0 when they are inside or it has none.</summary>
-    internal static int StoresOf(UnitType type) => type.Jet && _models.TryGetValue(type.Model, out int m) && _stores.TryGetValue(Models[m].File, out Vector3[]? all) ? all.Length : 0;
+    internal static int StoresOf(UnitType type) => type.Jet && Find(type, out int m) && _stores.TryGetValue(Models[m].File, out Vector3[]? all) ? all.Length : 0;
 
     /// <summary>Where the missile hung that leaves now, or null when nothing hangs under this one.</summary>
     /// <param name="left">How many shots it has after this one.</param>
     public Vector3? StoreOf(int unit, UnitType type, int left) =>
-        Dressing.Shows && type.Figures == 1 && _models.TryGetValue(type.Model, out int m) && _stores.TryGetValue(Models[m].File, out Vector3[]? all) ? _pose[unit] * (all[Math.Clamp(type.Ammo - left - 1, 0, all.Length - 1)] * Models[m].Scale) : null;
+        Dressing.Shows && type.Figures == 1 && Find(type, out int m) && _stores.TryGetValue(Models[m].File, out Vector3[]? all) ? _pose[unit] * (all[Math.Clamp(type.Ammo - left - 1, 0, all.Length - 1)] * Models[m].Scale) : null;
 
     /// <param name="player">Whose paint it wears.</param>
     /// <param name="aim">Direction the turret should point, in the world. Without a target it points ahead.</param>
@@ -368,7 +381,7 @@ public partial class UnitModels : Node3D
     /// <param name="ground">For a squad: the height under each of its figures.</param>
     public void Draw(int unit, UnitType type, int team, int player, Vector3 place, Basis turn, float heading, float? aim, float speed, float burnt, int figures = 1, Func<float, float, float>? ground = null, float hurt = 0)
     {
-        if (!_models.TryGetValue(type.Model, out int m)) return;
+        if (!Find(type, out int m)) return;
         Model model = Models[m];
         _whom = burnt > 0 ? -1 : unit;
         float since = (float)(_clock - _fired[unit]);
@@ -424,11 +437,13 @@ public partial class UnitModels : Node3D
         return at;
     }
 
+    private static bool[]? _dressed; // whether a model wears anything: see Dressing
+
     private void Put(int m, Transform3D where, Color colour, Color pose)
     {
-        Load(m);
+        if (_paints[m] == null) Load(m);
         Model model = Models[m];
-        Dress(model, where, colour, pose);
+        if ((_dressed ??= [.. Models.Select(one => Dressing.Has(one.File))])[m]) Dress(model, where, colour, pose);
         Beneath(m, where, colour, pose);
         float size = model.Long * _points / (where.Origin - _eye).Length() * (Close ? Closer : Detail[Video.Get(Setting.UnitDetail)]);
         int level = 0;
@@ -470,7 +485,7 @@ public partial class UnitModels : Node3D
     /// <param name="other">Some have two barrels: this picks the other one. In a squad another man fires.</param>
     public Vector3 Fire(int unit, UnitType type, Vector3 place, float heading, Vector3 target, bool other)
     {
-        if (!_models.TryGetValue(type.Model, out int m)) return place + Vector3.Up * 2;
+        if (!Find(type, out int m)) return place + Vector3.Up * 2;
         Model model = Models[m];
         if (_pose[unit].Origin.DistanceTo(place) > 5) _pose[unit] = new Transform3D(new Basis(Vector3.Up, heading), place); // never drawn yet
         Transform3D pose = _pose[unit];
@@ -492,19 +507,19 @@ public partial class UnitModels : Node3D
     /// <summary>The model of a type, for whoever cuts it into pieces.</summary>
     public (Mesh[] Levels, ShaderMaterial Paint) SkinOf(UnitType type)
     {
-        int m = _models[type.Model];
+        int m = ModelOf(type);
         Load(m);
         return (_skins[m], _paints[m]);
     }
 
     /// <summary>Where a unit was when it was drawn last, with its size, and what its moving parts did.</summary>
     public (Transform3D Where, Color Moves) LastOf(int unit, UnitType type) =>
-        (new Transform3D(_pose[unit].Basis * Basis.FromScale(Vector3.One * Models[_models[type.Model]].Scale), _pose[unit].Origin), new Color(_turret[unit], Models[_models[type.Model]].Lifts > 0 ? _opened[unit] : 0, _spin[unit], 0));
+        (new Transform3D(_pose[unit].Basis * Basis.FromScale(Vector3.One * Models[ModelOf(type)].Scale), _pose[unit].Origin), new Color(_turret[unit], Models[ModelOf(type)].Lifts > 0 ? _opened[unit] : 0, _spin[unit], 0));
 
     /// <summary>Where a point of a moving part is, as unit.gdshader puts it. Rotors turn around their middle, so they stay.</summary>
     public static Vector3 Moved(UnitType type, Color moves, int part, Vector3 at)
     {
-        if (part is not (1 or 2) || !_models.TryGetValue(type.Model, out int m)) return at;
+        if (part is not (1 or 2) || !Find(type, out int m)) return at;
         if (part == 2) at.Y += Models[m].Lifts * moves.G;
         return Models[m].Ring + new Basis(Vector3.Up, moves.R) * (at - Models[m].Ring);
     }
@@ -512,7 +527,7 @@ public partial class UnitModels : Node3D
     /// <summary>The way back of a place on the turret.</summary>
     public static Transform3D Unturned(UnitType type, Color moves)
     {
-        Vector3 ring = _models.TryGetValue(type.Model, out int m) ? Models[m].Ring : default;
+        Vector3 ring = Find(type, out int m) ? Models[m].Ring : default;
         var turn = new Basis(Vector3.Up, -moves.R);
         return new Transform3D(turn, ring - turn * ring);
     }
@@ -523,13 +538,13 @@ public partial class UnitModels : Node3D
     public Basis TurnOf(int unit) => _pose[unit].Basis.Orthonormalized();
 
     /// <summary>The middle of the tip of its gun or arm, wherever the turret looks now.</summary>
-    public Vector3 TipOf(int unit, UnitType type) => _models.TryGetValue(type.Model, out int m) && Models[m] is var model
+    public Vector3 TipOf(int unit, UnitType type) => Find(type, out int m) && Models[m] is var model
         ? _pose[unit] * (model.Ring * model.Scale + new Basis(Vector3.Up, _turret[unit]) * (model.Muzzle with { X = 0 })) : _pose[unit].Origin + Vector3.Up * 2;
 
     /// <summary>The backs of a squad: where those who fly for a moment have their packs.</summary>
     public IEnumerable<Vector3> BacksOf(int unit, UnitType type, int figures)
     {
-        if (!_models.TryGetValue(type.Model, out int m)) yield break;
+        if (!Find(type, out int m)) yield break;
         if (Models[m].Style != "") { foreach (Transform3D chest in ChestsOf(unit, type, m, figures)) yield return chest * (new Vector3(0, 1.05f, -0.35f) * Models[m].Scale); yield break; }
     }
 }

@@ -17,6 +17,7 @@ public sealed class Clearings(Landscape land)
     private float _point = 1; // m
     private int _tick = -1;
     private Vector3 _eye;
+    private bool _waits;
 
     // After a jump in a replay the new battle comes before the old one goes.
     private static Clearings? _shown;
@@ -33,7 +34,11 @@ public sealed class Clearings(Landscape land)
     /// <param name="eye">The camera: who flies is marked where one sees him before the ground.</param>
     public void Show(Snapshot now, Catalogue types, Rect2 view, Vector3 eye, float level)
     {
-        if (now.Tick == _tick && _area.Encloses(view) && eye.DistanceSquaredTo(_eye) < 4) return;
+        bool stays = _area.Encloses(view) && eye.DistanceSquaredTo(_eye) < 4;
+        if (now.Tick == _tick && stays) return;
+        // The picture after a tick has the most to do of all: this can wait for the next one.
+        if (stays && !_waits) { _waits = true; return; }
+        _waits = false;
         (_tick, _eye) = (now.Tick, eye);
         // The size goes in steps and the corner by whole points, or the clearings would swim while the camera moves.
         float side = Mathf.Pow(1.25f, Mathf.Ceil(Mathf.Log(Math.Max(view.Size.X, view.Size.Y) * 1.1f) / Mathf.Log(1.25f)));
@@ -59,14 +64,20 @@ public sealed class Clearings(Landscape land)
     private void Mark(float x, float z, float reach)
     {
         int left = Math.Max(0, (int)(x - reach)), right = Math.Min(Wide - 1, (int)(x + reach) + 1), low = Math.Min(Wide - 1, (int)(z + reach) + 1);
+        float part = 1 / (reach * reach);
         for (int row = Math.Max(0, (int)(z - reach)); row <= low; row++)
-            for (int n = left; n <= right; n++)
+        {
+            float down = (row - z) * (row - z) * part;
+            if (down >= 1) continue;
+            Span<byte> line = _points.AsSpan(row * Wide + left, right - left + 1);
+            for (int n = 0; n < line.Length; n++)
             {
-                float far = ((n - x) * (n - x) + (row - z) * (row - z)) / (reach * reach);
+                float across = left + n - x, far = across * across * part + down;
                 if (far >= 1) continue;
                 byte there = (byte)(255 * Math.Min(1, 1.7f * (1 - far)));
-                if (_points[row * Wide + n] < there) _points[row * Wide + n] = there;
+                if (line[n] < there) line[n] = there;
             }
+        }
     }
 
     /// <summary>No battle: nobody looks into the picture.</summary>

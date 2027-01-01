@@ -21,7 +21,17 @@ public partial class Battle
     public WeatherView Weather => _weather;
     private BridgeView? _bridges;
 
-    public float WaterLevel => SeaAt(Tides, Now.Tick) + _lift;
+    public float WaterLevel
+    {
+        get
+        {
+            // Each man asks for it in each picture, and between two ticks the answer is the same.
+            if (_seaOf != (Now, Now.Tick)) (_seaOf, _seaNow) = ((Now, Now.Tick), SeaAt(Tides, Now.Tick));
+            return _seaNow + _lift;
+        }
+    }
+    private (Snapshot? Of, int Tick) _seaOf;
+    private float _seaNow;
 
     private void LeaveTrails()
     {
@@ -49,8 +59,9 @@ public partial class Battle
         Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up;
         if (!floats && !ship)
         {
-            ahead.Y = Lean(place, ahead, 3.4f);
-            side.Y = Lean(place, side, 2.2f);
+            float here = HeightAt(place.X, place.Z);
+            ahead.Y = Lean(place, ahead, 3.4f, here);
+            side.Y = Lean(place, side, 2.2f, here);
             up = ahead.Cross(side).Normalized();
         }
         // A heavy machine tips over an edge, it does not jump.
@@ -71,9 +82,9 @@ public partial class Battle
 
     /// <summary>The slope of the ground under a unit in one direction. Beside a cliff it goes by the side that a unit
     /// can stand on, and it is never more than 18 degrees.</summary>
-    private float Lean(Vector3 place, Vector3 way, float reach)
+    private float Lean(Vector3 place, Vector3 way, float reach) => Lean(place, way, reach, HeightAt(place.X, place.Z));
+    private float Lean(Vector3 place, Vector3 way, float reach, float here)
     {
-        float here = HeightAt(place.X, place.Z);
         float front = (HeightAt(place.X + way.X * reach, place.Z + way.Z * reach) - here) / reach, back = (here - HeightAt(place.X - way.X * reach, place.Z - way.Z * reach)) / reach;
         const float cliff = 0.42f;
         float slope = Math.Max(Math.Abs(front), Math.Abs(back)) < cliff ? (front + back) / 2 : Math.Abs(front) < Math.Abs(back) ? front : back;
@@ -141,6 +152,7 @@ public partial class Battle
         return false;
     }
 
+    private readonly Beds _beds = new(); // of the buildings as they are drawn
     private Func<float, float, float>? _footAt, _footBeside; // made once, not for each soldier in each picture
 
     private void DrawBuilding(int i, Vector3 place, float level, float delta)
@@ -151,7 +163,7 @@ public partial class Battle
         float ground = Snapshot.GroundAt(Match.World.Map, (int)(place.X * 1000), (int)(place.Z * 1000)), age = Now.Born[i] == 0 || Now.Unfolded[i] < 1 ? 100 : (Now.Tick - Now.Born[i]) / (float)Tide.TicksPerSecond;
         if (AgeAtStart(i) is { } coming) age = coming;
         float footing = 0;
-        if (!Now.Legs[i] && !Now.Floats[i]) { (ground, float low) = Snapshot.BedOf(Match.World.Map, type, (int)(place.X * 1000), (int)(place.Z * 1000)); footing = ground - low; }
+        if (!Now.Legs[i] && !Now.Floats[i]) { (ground, float low) = _beds.Of(Match.World.Map, type, i, (int)(place.X * 1000), (int)(place.Z * 1000)); footing = ground - low; }
         place.Y = BuildingModels.HeightOf(ground, level, Now.Legs[i], Now.Floats[i]) + (Now.Floats[i] ? 0.05f * Mathf.Sin((float)_clock * 0.9f + i) : 0);
         int target = Now.Aim[i];
         float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
@@ -306,6 +318,7 @@ public partial class Battle
         BeginAlive(level, delta);
         _buildings.Sun = _terrain.Sun.GlobalBasis.Z;
         _buildings.Begin(Camera, delta);
+        _beds.Look(Match.World.Map);
         _work.Begin(delta);
         _flags.Begin(Camera, delta);
         _ensigns = 0;

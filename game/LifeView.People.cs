@@ -8,7 +8,7 @@ public sealed partial class LifeView
 {
     private enum Doing : byte { Inside, GoesOut, There, GoesHome, RunsHome }
 
-    private record struct PersonState(Doing Doing, float Far, float Timer, float Step, float Pace, float Heading, Vector2 Aside, float Waves, float Rests);
+    private record struct PersonState(Doing Doing, float Far, float Timer, float Step, float Pace, float Heading, Vector2 Aside, float Waves, float Rests, float Owed = 0, bool Seen = false);
     private PersonState[] _people = [];
     /// <summary>How many are outside now, for tests.</summary>
     public int Outside { get; private set; }
@@ -62,15 +62,27 @@ public sealed partial class LifeView
             LifePlan.Person who = _plan!.People[n];
             if (who.Luck * 11.7f % 1 > share) continue;
             ref PersonState he = ref _people[n];
+            he.Owed += delta;
+            if (Waits(n, he.Seen, delta))
+            {
+                if (he.Doing == Doing.Inside) continue;
+                Outside++;
+                if (he.Doing == Doing.RunsHome) Running++;
+                if (who.Task == LifeTask.Fire && he.Doing == Doing.There && FireOf(who.Village) is >= 0 and var burns) _atFire[burns]++;
+                continue;
+            }
+            float passed = he.Owed;
+            (he.Owed, he.Seen) = (0, false);
             bool afraid = IsDark(who.Village) || he.Doing != Doing.Inside && _fear.Quiet(who.Way.At(he.Far, out _), _time) < 3;
-            Live(ref he, who, afraid, delta);
+            Live(ref he, who, afraid, passed);
             if (he.Doing == Doing.Inside) continue;
             Outside++;
             if (he.Doing == Doing.RunsHome) Running++;
             if (who.Task == LifeTask.Fire && he.Doing == Doing.There && FireOf(who.Village) is >= 0 and var fire) _atFire[fire]++;
             Vector3 place = who.Way.At(he.Far, out float heading);
             if (!_crowd.Sees(place, 6)) continue;
-            Draw(ref he, who, n, place, heading, delta);
+            he.Seen = true;
+            Draw(ref he, who, n, place, heading, passed);
         }
     }
 

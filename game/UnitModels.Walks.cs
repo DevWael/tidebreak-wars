@@ -16,7 +16,7 @@ public partial class UnitModels
 
     private readonly Walk[] _walks = new Walk[Snapshot.Capacity];
     private const float Carries = 0.6f; // the part of a step in which a foot stands
-    public static bool Walks(UnitType type) => _models.TryGetValue(type.Model, out int m) && Models[m].Strides;
+    public static bool Walks(UnitType type) => Find(type, out int m) && Models[m].Strides;
     /// <summary>A foot comes down: where, and how large it is.</summary>
     public Action<Vector3, float>? Treads { get; set; }
 

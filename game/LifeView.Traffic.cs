@@ -8,7 +8,7 @@ public sealed partial class LifeView
 {
     // ---- Boats ----
 
-    private record struct BoatState(float Far, float Pace, bool Out, float Wake, float Turned, Vector2 Aside);
+    private record struct BoatState(float Far, float Pace, bool Out, float Wake, float Turned, Vector2 Aside, float Owed = 0, bool Seen = false);
     private BoatState[] _boats = [];
     private readonly Dictionary<int, MeshInstance3D> _hulls = []; // the boats with a model of the map
     /// <summary>How many boats are away from their mooring.</summary>
@@ -70,7 +70,7 @@ public sealed partial class LifeView
         return _battle.Tides.Level(_tick + later) / 1000f > needs && SinceAfloat(boat) > 0;
     }
 
-    private void ShowBoats(float delta, float share)
+    private void ShowBoats(float picture, float share)
     {
         AtSea = BoatsWrong = 0;
         for (int n = 0; n < _boats.Length; n++)
@@ -79,6 +79,10 @@ public sealed partial class LifeView
             bool own = _hulls.TryGetValue(n, out MeshInstance3D? hull);
             if (!own && boat.Luck * 5.3f % 1 > share) continue;
             ref BoatState it = ref _boats[n];
+            it.Owed += picture;
+            if (!own && Waits(n, it.Seen, picture)) { if (it.Far > 1.5f) AtSea++; continue; }
+            float delta = it.Owed;
+            (it.Owed, it.Seen) = (0, false);
             float needs = Needs(boat), length = boat.Way.Length, cruise = Cruise(boat);
             Vector3 place = boat.Way.At(it.Far, out float heading);
             bool scared = IsDark(boat.Village) || _fear.Quiet(place, _time) < 25, carries = _moment.Level > needs - 0.2f;
@@ -113,6 +117,7 @@ public sealed partial class LifeView
             it.Aside = away ? it.Aside.Lerp(ClearOf(place), 1 - Mathf.Exp(-0.8f * delta)) : default;
             place += new Vector3(it.Aside.X, 0, it.Aside.Y);
             if (!own && !_crowd.Sees(place, 9)) continue;
+            it.Seen = true;
             float bed = away ? _land.HeightAt(place.X, place.Z) : boat.Bed, level = _moment.Level;
             float draft = own ? boat.Draft : 0, lies = own ? boat.Draft > 0 ? -0.1f : 0.4f : LifeModels.KeelOf(boat.Empty);
             bool floats = level - draft > bed + (own ? 0 : 0.35f * boat.Draft + 0.1f);

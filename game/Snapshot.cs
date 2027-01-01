@@ -235,7 +235,7 @@ public sealed partial class Snapshot
         Array.Clear(Army);
         float water = Battle.SeaAt(world.Map.Clock, Tick);
         world.ListRigs(_rigs);
-        ForgetBeds(world.Map);
+        _beds.Look(world.Map);
         for (int i = 0; i < Count; i++)
         {
             bool guise = !all && LooksLikeAFriend(world, view, i) && !view.CanSee(i);
@@ -308,7 +308,7 @@ public sealed partial class Snapshot
             Auto[i] = world.Auto[i];
             Cares[i] = world.Cares[i];
             AbilityReady[i] = world.AbilityReady[i];
-            AbilityWasted[i] = world.IsWasted(i);
+            AbilityWasted[i] = mine && world.IsWasted(i); // it looks at everybody on the map, and only his own buttons tell it
             Aim[i] = world.Aim[i];
             Ails[i] = 0;
             Locks[i] = world.LocksLeft(i);
