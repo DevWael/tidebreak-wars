@@ -178,9 +178,9 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		vec4 luck = chance(ivec2(floor(q / tile)), 891);
 		vec2 in_ = abs(fract(q / tile) - 0.5) * tile;
 		float joint = smoothstep(tile * 0.34, tile * 0.5, max(in_.x, in_.y)) * shows(tile * 0.6, size);
-		own = mix(own, mix(ivory, earth, 0.5) * (0.35 + 0.65 * dot(own, vec3(0.30, 0.59, 0.11)) / 0.53), 0.45); // the sun has bleached it
+		own = mix(own, mix(ivory, earth, 0.5) * (0.35 + 0.65 * dot(own, vec3(0.30, 0.59, 0.11)) / 0.53), 0.68); // the sun has bleached it
 		own *= (0.80 + 0.36 * luck.x) * (1.0 - 0.55 * joint) * (0.82 + 0.36 * small);
-		float lies = smoothstep(0.62, 0.52, 0.50 * broad + 0.50 * small + 0.10 * (fine - 0.5) + 0.10 * smoothstep(0.6, 1.0, r / wide)) * smoothstep(0.3, 0.0, max(room.x, room.y) + 2.5 * (small - 0.5)) * step(0.03, luck.y);
+		float lies = smoothstep(0.57, 0.48, 0.50 * broad + 0.50 * small + 0.10 * (fine - 0.5) + 0.10 * smoothstep(0.6, 1.0, r / wide)) * smoothstep(0.3, 0.0, max(room.x, room.y) + 2.5 * (small - 0.5)) * step(0.03, luck.y);
 		colour = mix(colour, mix(own, earth, 0.10), 0.94 * lies);
 		lean = mix(lean, (luck.zw - 0.5) * 0.16, lies);
 		rough = mix(rough, 0.50, lies);
