@@ -286,7 +286,7 @@ def _rig_deck(m):
     """Cabin, crane, boat, pipes and valves. The crew walks along x = 2.4 and x = -3.6: LifeView.Decks.cs."""
     g = 5.35
     # The cabin: two floors with windows, a stair outside, and on its roof what talks to the land.
-    x, z = -3.0, 3.1
+    x, z = -2.85, 2.95
     m.box([x, g + 1.05, z], [2.5, 2.1, 2.2], "cabinwhite", bevel=0.05)
     m.box([x, g + 2.17, z], [2.72, 0.16, 2.42], "buoy", bottom=True, bevel=0.03)
     m.box([x - 0.12, g + 3.20, z], [2.2, 1.9, 2.1], "cabinwhite", bevel=0.05)
