@@ -98,7 +98,9 @@ The first three of the list, before and now: [shots-two-first.jpg](long-run/shot
 
 **What a second judge said,** who saw seven pairs of sheets, mixed and without knowing which is which: by day from above and from near, at night, and shots that miss. 28 comparisons: the new one preferred in 23, none in 2, the old one in 3. Marks on average 5.4 before and 7.2 now. The three were the rifle from above (its line was too short), and the autocannon and the lance where they hit the ground (too faint, and soil that glowed orange). They were repaired after that, and nobody has judged them again.
 
-**After the judge:** the least width of a streak was repaired (below), and the twelve were looked at again with it, near, from 205 m and at night: none is too wide. The hit of the Mole was made greater than the thrown charge. A battle of two full armies was looked at from above, by day with the new shots and by day and night with the old ones and the repair: who stands where can be told in each picture. None of this was shown to a judge.
+**After the judge:** the least width of a streak was repaired (below), and the twelve were looked at again with it, near, from 205 m and at night: none is too wide. The hit of the Mole was made greater than the thrown charge. In a battle of 200 units each unit and its side can be told as before, by day and at night; at night the flashes and rockets are less white than they were. Health was not in these pictures: its bars are painted over the battle, so no shot can cover them. None of this was shown to a judge.
+
+![A battle of 200 units at the same moment, left before, right now: by day and at night](long-run/shots-two-battle.jpg)
 
 **Still to do:** a rifle over a field of crops is nearly lost from the middle height (2 of 10, before and now). Missiles of soldiers, cars and jets still look much alike. Hits on buildings were not judged.
 
