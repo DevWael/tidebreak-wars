@@ -26,6 +26,8 @@ An earlier survival, to 0:50 with Sami slow, was looked at only: its programs we
 ![Against each other](long-run/two-friends-against.jpg)
 ![The war for the coast: both point at the same town](long-run/two-friends-war.jpg)
 ![Four against four after seven and a half minutes](long-run/two-friends-eight.jpg)
+![One of them has given up. He is at the table already, and the other one still reads](long-run/two-friends-table.jpg)
+![Survival: both begin beside each other](long-run/two-friends-survival.jpg)
 
 ## What was found, worst first
 
@@ -60,6 +62,10 @@ Everything between was clear without a word: one card with JOIN, READY, START, "
 - **Friends in survival begin beside each other.** Without a chosen place they could be far apart, with computers between them. Test `Friends_in_survival_begin_as_near_to_each_other_as_the_coast_allows`.
 - **Who comes back to a saved match** read only "Connecting" while his friend loaded it. Now it says who is loading.
 - **The line under QUICK MATCH** was cut in Arabic with the largest letters. Now it leaves the country out, and then the coast, until the rest fits.
+- **Two without a name** were both "Player" when the second one opened their saved match. Test `Two_without_a_name_are_told_apart_also_when_the_second_one_opens_it`.
+
+All of it was played in the finished game again, one of the two in Arabic with the largest letters: giving up, also while the other one had pressed pause; the table with one who still reads, looks at the story of the match, or whose friend goes home meanwhile; survival; and the evening of two who have read nothing, up to the next day, when both found their match at the top of PLAY TOGETHER and went on in the same moment.
+
 - It stays as it is: who comes back pays for what the computer has ordered. He gets an army that lived on, and he can cancel what he does not want.
 
 ## What went well
@@ -92,4 +98,5 @@ Everything between was clear without a word: one card with JOIN, READY, START, "
 - **No real network.** The cable and the wall between the two are made by the program `ip`. No wireless, no Windows, no Mac.
 - **Three matches were played to their end**: a survival that the waves won, and two that were ended by selling the base. No mission and no whole war to the end, and no victory in a fight.
 - After the last two repairs (the level after survival, and the countries of friends who are not there) only survival was played again in the finished game.
+- **Giving up in a team was not played in the finished game**: it needs three persons, and the machine has room for two. The rules tests and the self-test have it. The same is true for a third friend at the table, and for the map of a war that waits for somebody who still reads.
 - Two friends who leave each other in the middle and go on in two halves were not tried.
