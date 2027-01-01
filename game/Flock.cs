@@ -16,8 +16,10 @@ public partial class Flock : Node3D
     private readonly Kind _kind;
     private readonly Random _dice = new(11);
     private readonly Vector3[] _own = new Vector3[Most];
+    /// <summary>For pictures: a flock is always in the middle of the view.</summary>
+    private static readonly bool _always = OS.GetCmdlineUserArgs().Contains("--flock");
     private Vector3 _start, _way;
-    private float _gone = -1, _wait = OS.GetCmdlineUserArgs().Contains("--flock") ? 0 : 14, _bends, _ground;
+    private float _gone = -1, _wait = 14, _bends, _ground;
 
     public Flock(Landscape land, string coast)
     {
@@ -54,12 +56,13 @@ public partial class Flock : Node3D
     public void Show(Vector3 focus, float zoom, bool calm, float delta)
     {
         _birds.Begin();
+        if (_always && calm) (_wait, _gone) = (0, -1);
         if (_gone < 0 && (_wait -= delta) <= 0 && calm && zoom < 420)
         {
             float turn = _dice.NextSingle() * Mathf.Tau;
             _way = new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn));
             _start = focus with { Y = 0 } - _way * From + new Vector3(_way.Z, 0, -_way.X) * (_dice.NextSingle() * 110 - 55);
-            (_gone, _bends, _ground) = (0, _dice.NextSingle() * Mathf.Tau, _land.HeightAt(focus.X, focus.Z));
+            (_gone, _bends, _ground) = (_always ? From : 0, _dice.NextSingle() * Mathf.Tau, _land.HeightAt(focus.X, focus.Z));
         }
         if (_gone >= 0)
         {
