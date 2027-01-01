@@ -99,6 +99,8 @@ public sealed partial class CoastScreen
     {
         Button key = _steel.Begin(name, press);
         key.Name = called;
+        // Nobody is pulled into the next battle while he reads how the last one went.
+        if (_friends is { } friends && called == "Fight") SlabFoot.Says(key, () => { bool away = friends.Away.Length > 0; key.Disabled = away; return away ? T($"At the result: {Menu.Facts(friends.Away)}") : ""; }); // no text
         PadHand.Show(key);
     }
 

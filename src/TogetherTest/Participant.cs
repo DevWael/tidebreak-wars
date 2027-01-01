@@ -66,6 +66,7 @@ internal sealed class Participant : IDisposable
     public void Listen(long now)
     {
         Session.Look();
+        Session.SitsDown();
         if (Session.TakeArrival() is { } arrival) (_builds, _builtAt) = (arrival, now + BuildsFor);
         if (_builds != null && now >= _builtAt) { Build(_builds); _builds = null; }
     }

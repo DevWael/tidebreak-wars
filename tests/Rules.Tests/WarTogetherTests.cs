@@ -337,6 +337,14 @@ public class WarTogetherTests
         host.Again();
         house.Wait(500);
         Assert.All(house.All, s => { Assert.Equal(Stage.Table, s.Stage); Assert.Equal(4, s.War!.War.Round); });
+        // His world is ready only now, and the host waits for him.
+        Assert.Equal((false, true), (host.IsAway, guest.IsAway));
+        Assert.False(host.StartRound(Any(host.War!.War, 0)));
+        Assert.Null(host.War.War.Fight);
+        guest.SitsDown();
+        house.Wait(300);
+        Assert.True(host.StartRound(Any(host.War!.War, 0)));
+        house.Wait(300);
         Assert.Equal(host.War!.Print(), guest.War!.Print());
     }
 }

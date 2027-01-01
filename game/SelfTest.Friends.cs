@@ -241,6 +241,8 @@ public partial class SelfTest
         /// <summary>His computer is slow: he has the match, but his world does not stand yet.</summary>
         public bool Builds { get; set; }
         private bool _built = true;
+        /// <summary>He stays at the result of the last match.</summary>
+        public bool Reads { get; set; }
         public Arrival? CameWith { get; private set; }
         private int _tick;
 
@@ -248,6 +250,7 @@ public partial class SelfTest
         {
             if (Asleep) return;
             session.Look();
+            if (!Reads) session.SitsDown();
             if (session.TakeArrival() is { } arrival) { (_tick, CameWith) = (arrival.Tick, arrival.State == null ? null : arrival); _built = false; }
             if (!_built && !Builds) { _built = true; session.Loaded(); }
             if (session.Stage == Phase.Table && !_sat && !session.Mine.Ready) session.Wish(session.Mine with { Ready = true });

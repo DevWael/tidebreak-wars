@@ -240,7 +240,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         // At the left the way out and what few people need, at the right the next match.
         SlabFoot steel = Steel(root, T("Main menu"), 0.25f);
         if (Film != null && Opened == null) steel.Small(T("Film"), "film", () => Film!()); // else it is on the page of the story
-        if (coast) { steel.Begin(T("To the map"), () => Onward?.Invoke()); return; } // the war goes on, whoever has won
+        if (coast) { ShowAwaited(steel.Begin(T("To the map"), () => Onward?.Invoke())); return; } // the war goes on, whoever has won
         if (daily) { if (!won) steel.Small(T("Calendar"), "clock", () => Calendar?.Invoke()); } // a day is what it is
         else if (RivalMatch.Of(battle.Match.Setup) != null) steel.Small(T("Rivals"), "person", () => Rivals?.Invoke());
         else if (battle.Together == null && !first) steel.Small(T("Change set-up"), "gear", () => Change?.Invoke());
@@ -262,7 +262,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         string anew = battle.Together != null ? T("To the table") : T("Play again");
         // Who has lost can take one level less. That is quiet: the same match again is what counts.
         if (!won && !first && !daily && battle.Together == null && !mixed && battle.Level > BotLevel.Easy) steel.Small(T($"Play on {MatchChoice.NameOf(battle.Level - 1)}"), "play", () => Easier?.Invoke()).Name = "Easier"; // no text
-        if (again) steel.Begin(anew, () => Again?.Invoke()); else steel.Small(anew, battle.Together != null ? "person" : "again", () => Again?.Invoke());
+        if (again) ShowAwaited(steel.Begin(anew, () => Again?.Invoke())); else steel.Small(anew, battle.Together != null ? "person" : "again", () => Again?.Invoke());
         if (first && won) steel.Begin(T("New coast"), () => Elsewhere?.Invoke());
         if (daily && won) steel.Begin(T("Calendar"), () => Calendar?.Invoke());
         if (Follows is { } next && Commanders.Commander.Of(next.Country) is { } who) steel.Begin(T($"Next: {who.Name}"), () => NextRival?.Invoke(next));
@@ -275,6 +275,15 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             Menu.Heading(tip, T("Your record"), 22, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkBegin;
             Menu.Words(tip, Records.Trouble, 20, wrap: 1200);
         }
+    }
+
+    /// <summary>Who waits at the table already: a line in the key that leads there. Empty as long as nobody does.</summary>
+    public Func<string>? Awaited { get; init; }
+
+    private void ShowAwaited(Button key)
+    {
+        key.Name = "ToTable"; // no text
+        if (battle.Together != null && Awaited is { } who) SlabFoot.Says(key, who);
     }
 
     /// <summary>The foot: first the way out, then what few people need, and the next match as the golden key.</summary>

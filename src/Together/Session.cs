@@ -648,8 +648,16 @@ public sealed partial class Session : IDisposable
         (_counted, Watches, Asking, _army, _tourney, _runs) = (false, false, null, -1, null, null);
     }
 
-    /// <summary>One more match with the same people: all go back to the table. Everybody can ask for it, as soon as the match is over for the host.</summary>
-    public void Again() { lock (_door) if (Stage == Stage.Playing) _up?.Send(new Parcel(Word.Again)); }
+    /// <summary>I go to the table for one more match, as soon as the match is over for the host. Everybody else comes when he likes: until then his chair is <see cref="Chair.Away"/>.</summary>
+    public void Again() { lock (_door) if (Stage is Stage.Playing or Stage.Table) _up?.Send(new Parcel(Word.Again)); }
+
+    /// <summary>The table stands, and I am still at the result.</summary>
+    public bool IsAway { get { lock (_door) return Stage == Stage.Table && Table is { } table && Chair >= 0 && Chair < table.Chairs.Length && table.Chairs[Chair].Away; } }
+
+    /// <summary>This computer shows the table. In every picture.</summary>
+    public void SitsDown() { if (IsAway && _clock() - _satAt > 500) { _satAt = _clock(); Again(); } }
+    private long _satAt = -1000;
+
     /// <summary>This computer shows the result.</summary>
     public void IsOver() { lock (_door) { _over = true; _referee?.Over = true; } }
     private bool _over;

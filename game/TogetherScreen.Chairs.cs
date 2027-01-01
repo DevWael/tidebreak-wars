@@ -151,7 +151,7 @@ public sealed partial class TogetherScreen
         string id = $"Country{at}"; // no text
         var says = new List<(string, Color)>();
         if (me) says.Add((T("You"), Kit.Chosen));
-        if (person) says.Add(at == 0 ? (T("Host"), Kit.Quiet) : chair.Ready ? (T("Ready", "person"), Kit.Ally) : (T("Not ready"), Kit.Rest));
+        if (person) says.Add(chair.Away ? (T("At the result"), Kit.Rest) : at == 0 ? (T("Host"), Kit.Quiet) : chair.Ready ? (T("Ready", "person"), Kit.Ally) : (T("Not ready"), Kit.Rest));
         if (person && chair.Extra > 0 && _shown.Story == null && _shown.Race == null && _shown.Running == null && _shown.Frame.Mode == MatchMode.Bases && !_shown.Frame.UnlimitedMoney) says.Add((T($"+{chair.Extra}% money"), Kit.Chosen));
         else if (!person && !open) says.Add((T(MatchChoice.NameOf(chair.Level)), Kit.Rest));
         AddBand(own, new Band

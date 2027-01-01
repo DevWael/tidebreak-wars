@@ -204,6 +204,27 @@ public sealed partial class SlabFoot : Control
         return key;
     }
 
+    /// <summary>A line in the golden key that comes and goes while the page stands.</summary>
+    /// <param name="line">Asked in every picture. Empty: no line.</param>
+    public static void Says(Button key, Func<string> line) => key.AddChild(new Saying(key, line) { Name = "Says" }); // no text
+
+    private sealed partial class Saying(Button key, Func<string> line) : Node
+    {
+        private Label? _words;
+        private string _says = "";
+
+        public override void _Process(double delta)
+        {
+            string says = line();
+            if (says == _says) return;
+            _says = says;
+            _words ??= Slab.Under(key, says, 16, 16, 10, null, Look.Strong);
+            (_words.Text, _words.HorizontalAlignment, _words.Visible) = (Shown(says), HorizontalAlignment.Center, says != "");
+            _words.AddThemeColorOverride("font_color", key.Disabled ? Kit.Rest : new Color(Kit.Ground, 0.9f)); // no text
+            foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) if (key.GetThemeStylebox(state) is var plate) (plate.ContentMarginTop, plate.ContentMarginBottom) = (0, says != "" ? 24 : 0); // no text
+        }
+    }
+
     /// <summary>The golden key goes, and the steel is low again. For a page that asks for something only now and then.</summary>
     public void Rest()
     {

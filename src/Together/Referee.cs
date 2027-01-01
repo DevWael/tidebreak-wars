@@ -68,7 +68,7 @@ internal sealed partial class Referee
     private int _percent = 100, _paused = -1;
     /// <summary>The host sees the result. Before that nobody can end the match for the others.</summary>
     public bool Over { get; set; }
-    private bool _again;
+    private readonly HashSet<Member> _back = [];            // who wants to go to the table. The first one opens it, and the others come when they like
     private bool _paceChanged, _folkChanged = true, _peersChanged = true;
 
     public Table Table { get; private set; }
@@ -256,6 +256,7 @@ internal sealed partial class Referee
         if (Setup != null || Table.Missing != null || !HasBoth) return false;
         if (Table.Race != null) return StartRace(seed, now);
         Setup = Seated(Deal(seed, out int[] players)).ForFriends();
+        _back.Clear();
         SeatWatchers(players);
         foreach (Member member in _members) (member.Player, member.Presence, member.AwaySince) = (players[member.Chair], Presence.Loading, now);
         foreach (Member member in _members) Begin(member, false);
@@ -301,7 +302,7 @@ internal sealed partial class Referee
         else if (!Playing) WaitForLoading(now);
         else Play(now);
         TellNews(now);
-        if (_again) { _again = false; Again(); }
+        if (_back.Count > 0 && Over) Again(); // as soon as nobody is in the middle of the list
         _last = now;
     }
 
@@ -409,7 +410,10 @@ internal sealed partial class Referee
                 for (int count = from.Num(0, Post.MostTurns), n = 0; n < count; n++) { Turn turn = Post.ReadTurn(ref from); if (first + n == _next) Issue(turn with { Keep = false }); }
                 break;
             case Word.Answer when Playing: HearAnswer(member, from.Num(0, World.MostPlayers - 1), from.Yes()); break;
-            case Word.Again when Playing || Setup is { War: not 0 }: if (Over) _again = true; break; // as soon as nobody is in the middle of this list
+            case Word.Again when Playing || Setup is { War: not 0 }: _back.Add(member); break;
+            case Word.Again when Setup == null:
+                if (Table.Chairs[member.Chair] is { Away: true } chair) { Table.Chairs[member.Chair] = chair with { Away = false }; TellTable(); }
+                break;
             case Word.Bye:
                 if (Setup == null) Stand(member);
                 else { member.Left = member.SaidBye = true; Lose(member, now); }
@@ -752,6 +756,7 @@ internal sealed partial class Referee
         ForgetMatch(here);
         SeatThoseWhoWatched();
         Rest();
+        LetThemLook();
         TellTable();
     }
 
