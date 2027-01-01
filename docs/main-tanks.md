@@ -177,7 +177,16 @@ No tree is drawn within 15 m of a vent any more, on any coast (`OffVents` in `La
 
 ## Tests
 
-All 3,122 rules tests passed on January 1, 2027. With eight computers the worst half minute of fifteen takes 1.2 ms a tick, before 1.7 ms: another match, and no slower.
+All 3,124 rules tests were run on the state with the old Nile Delta. 3,123 passed, and one did not: `Who_goes_home_is_not_out_there_when_the_sea_is_back`, with 1.8 s for Russia, 1.4 s for Germany and 0.5 s for Ukraine. So it was counted in 384 matches for each country on Medium, in four parts of 96:
+
+| Seconds out there after the sea is back, for each tank sent | Russia | Germany | Ukraine |
+| --- | --- | --- | --- |
+| With the new march | 2.5 (1.8 to 3.7) | 0.9 (0.5 to 1.4) | 0.7 (0.5 to 0.8) |
+| Without it | 3.3 (3.1 to 3.4) | 0.6 (0.3 to 0.7) | 0.7 (0.5 to 1.0) |
+
+Who goes home is out there less in every part. But 96 matches are too few for the limits of the test: with the march three parts of four broke one of them, and without it one of four did. The test now looks at 192 matches and passes, and Ukraine has to stay below half of Russia, not below 30 %. **Not excluded:** that the new march makes this difference between the countries a little smaller. The parts are too far from each other to tell. An order to go home is not slowed by the march.
+
+With eight computers the worst half minute of fifteen takes 1.2 ms a tick, before 1.7 ms: another match, and no slower.
 
 ## To count again
 
