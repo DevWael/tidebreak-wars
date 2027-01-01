@@ -309,7 +309,7 @@ public partial class Battle
         if (_night != null) { _night.Begin(tick, Camera, level); _weather.Night = _night.Mist; }
         if (_wild != null) _weather.Wall = _wild.WallAt(tick);
         _weather.Show(tick, _focus, _zoom, level, delta);
-        _terrain.Trails.Send(_focus, _zoom * 2.5f + 60);
+        _terrain.Trails.Send(_focus, _zoom * 2.5f + 60, (float)GetProcessDeltaTime());
         Fog?.Fade(delta);
         Spent.To(Spent.Part.Units);
         (_units.Chosen, _units.Pointed) = (Selected, HoverUnit);
