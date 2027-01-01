@@ -234,6 +234,7 @@ void fragment() {
 	AO = open_sky;
 	EMISSION = colour.rgb * colour.a * 2.6 * (1.0 - burnt) + mist_colour.rgb * mist;
 	if (stuff > 2.5) EMISSION += painted * vec3(0.16, 0.13, 0.12) * (1.0 - night.x) * (1.0 - burnt) * max(sight, 0.25); // what the ground and his collar throw back into a face in the shade
+	else EMISSION += painted * vec3(0.085, 0.09, 0.10) * (1.0 - far) * (1.0 - night.x) * (1.0 - burnt) * max(sight, 0.25); // and into cloth: a worker behind his hall was a black form
 	if (night.x > 0.0) {
 		// In the dark a man keeps a little light of his own, and his marks more, so that nobody has to look for him.
 		vec3 lit = lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
