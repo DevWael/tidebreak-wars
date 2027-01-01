@@ -8,6 +8,8 @@ public partial class Battle
 {
     /// <summary>Development only: the slot of a building that works for a picture, or -1.</summary>
     internal int WorksForShow { get; set; } = -1;
+    /// <summary>For tests: how many puffs and sparks the buildings gave until now.</summary>
+    internal int Breaths { get; private set; }
     private const float BreathSeen = 300; // m: from farther away nobody sees it, so it is not worked out
 
     /// <summary>
@@ -53,7 +55,7 @@ public partial class Battle
             float much = Mathf.Lerp(vent.Calm, vent.Busy, load);
             if (vent.Stroke > 0) { float at = vent.Stroke * Mathf.Tau; if (!(before < at && clock >= at)) continue; }
             else much *= delta;
-            for (; much > 0 && (much >= 1 || Random.Shared.NextSingle() < much); much--) _effects.Breathes(vent.Kind, where * vent.At, where.Basis * vent.Way, vent.Size, vent.Wide);
+            for (; much > 0 && (much >= 1 || Random.Shared.NextSingle() < much); much--, Breaths++) _effects.Breathes(vent.Kind, where * vent.At, where.Basis * vent.Way, vent.Size, vent.Wide);
         }
         if (_out.TryGetValue(i, out double until) && !type.OnWater)
         {

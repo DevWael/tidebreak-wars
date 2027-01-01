@@ -30,6 +30,8 @@ public sealed partial class LifeView
     /// <summary>For tests: lorries on their way, and the ones that stand inside of a building.</summary>
     internal int Hauling { get; private set; }
     internal int LorriesWrong { get; private set; }
+    internal Vector3 LorryAt { get; private set; }
+    internal int Unloading { get; private set; } // men with crates
 
     /// <summary>Whether somebody goes in or out there now: then the gate is open.</summary>
     public bool NeedsGate(int building) => _gates.TryGetValue(building, out float until) && _time < until && _time > until - 12;
@@ -50,7 +52,7 @@ public sealed partial class LifeView
 
     private void ShowLorries(float delta)
     {
-        Hauling = LorriesWrong = 0;
+        Hauling = LorriesWrong = Unloading = 0;
         if (!BuildingLife.Rich) return;
         Snapshot now = _moment.Now;
         if (now.Tick % 20 == 0 || _lorries.Count == 0) HireLorries(now);
@@ -112,19 +114,15 @@ public sealed partial class LifeView
                 if (left < 0.25f) (it.Errand, it.Timer, it.Last) = back ? (Errand.Waits, Any(9, 20), it.To) : (Errand.Unloads, Any(8, 12), it.Last);
                 break;
         }
-        Vector3 place, ahead;
-        float heading;
-        if (it.Way == null) { place = Before(it.Home, Gate) + new Basis(Vector3.Up, now.Heading[it.Home]) * new Vector3(0, 0, it.Seed % MostLorries * 3.4f); heading = now.Heading[it.Home] + Mathf.Pi / 2; }
-        else
-        {
-            place = it.Way.At(it.Far, out heading);
-            heading = Smooth(it.Way, it.Far, heading) + it.Turned * Mathf.Pi;
-        }
+        if (it.Way == null) return; // it is still in the yard
+        Vector3 place = it.Way.At(it.Far, out float heading);
+        heading = Smooth(it.Way, it.Far, heading) + it.Turned * Mathf.Pi;
         // Who builds in its way: it is gone from there, and begins again at home.
-        if (it.Way != null && Inside(place)) { LorriesWrong++; (it.Way, it.Errand, it.Timer, it.Shown, it.Turned) = (null, Errand.Waits, 20, 0, 1); return; }
-        it.Shown = Mathf.MoveToward(it.Shown, hides && it.Errand == Errand.Waits || it.Way == null && it.Search == null && it.Timer > 8 ? 0 : 1, delta * 0.8f);
+        if (Inside(place)) { LorriesWrong++; (it.Way, it.Errand, it.Timer, it.Shown, it.Turned) = (null, Errand.Waits, 20, 0, 1); return; }
+        it.Shown = Mathf.MoveToward(it.Shown, hides && it.Errand == Errand.Waits ? 0 : 1, delta * 0.8f);
         if (it.Shown <= 0.02f || !_crowd.Sees(place, 6) || place.Y < _moment.Level + 0.05f || !IsSeen(place)) return;
-        ahead = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
+        var ahead = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
+        if (it.Seed == 0) LorryAt = place;
         it.Roll = (it.Roll + it.Pace * delta / LifeModels.WheelOf(LifeKind.Lorry)) % Mathf.Tau;
         place.Y = _land.HeightAt(place.X, place.Z);
         Basis turn = OnSlope(place, heading, LorryHalf);
@@ -140,9 +138,10 @@ public sealed partial class LifeView
             bool empty = at > 0.5f;
             Vector3 from = empty ? door : tail, to = empty ? tail : door, here = from.Lerp(to, at * 2 % 1), way = to - from;
             here.Y = _land.HeightAt(here.X, here.Z);
-            if (here.DistanceSquaredTo(now.Place[it.To]) < 1) continue;
+            if (Inside(here)) continue;
             _crowd.Put(LifeKind.Worker, new Transform3D(Turned(Mathf.Atan2(way.X, way.Z), Tall), here), _overall[(it.Seed + n) % 4], empty ? 0 : 0.08f, at * round * 1.6f * 3.9f, 0.46f, empty ? 0 : 1.2f, 0);
             AtWork++;
+            Unloading++;
         }
     }
 
@@ -197,7 +196,7 @@ public sealed partial class LifeView
         LifeSearch search = _roads ??= new LifeSearch(_map, apart: true);
         byte[] prices = _prices ??= new byte[_map.Cells];
         Array.Clear(prices);
-        const float metre = Map.CellSize / 1000f, rim = 1.7f, wide = 55;
+        const float metre = Map.CellSize / 1000f, rim = 1.4f, wide = 55;
         int left = Math.Max(1, (int)((Math.Min(from.X, to.X) - wide) / metre)), right = Math.Min(_map.Wide - 2, (int)((Math.Max(from.X, to.X) + wide) / metre)), top = Math.Max(1, (int)((Math.Min(from.Z, to.Z) - wide) / metre)), down = Math.Min(_map.High - 2, (int)((Math.Max(from.Z, to.Z) + wide) / metre));
         for (int z = top; z <= down; z++)
             for (int x = left; x <= right; x++)
@@ -213,13 +212,26 @@ public sealed partial class LifeView
                     int cell = z * _map.Width + x;
                     if (off < rim) prices[cell] = 0; else if (off < 4 && prices[cell] > 0) prices[cell] = LifeSearch.Price(1.8f); // not along the walls
                 }
-        int start = CellAt(from), end = CellAt(to);
-        if (start < 0 || end < 0 || prices[start] == 0 || prices[end] == 0) return null;
+        int start = Nearest(from), end = Nearest(to);
+        if (start < 0 || end < 0) return null;
         search.Spread(start, prices, 700, 260);
         if (search.CostOf(end) >= float.MaxValue) return null;
         List<Vector2> line = [.. search.WayTo(end).Select(c => new Vector2(_map.CentreX(c) / 1000f, _map.CentreY(c) / 1000f))];
         line = LifeWay.Soft(line, 3);
         if (line.Count < 3) return null;
         return new LifeWay([.. line.Select(p => new Vector3(p.X, _land.HeightAt(p.X, p.Y), p.Y))], 0, 0);
+
+        // In a narrow base something may stand right before the door.
+        int Nearest(Vector3 place)
+        {
+            int middle = CellAt(place), best = -1;
+            if (middle < 0) return -1;
+            const int reach = 8;
+            for (int z = -reach; z <= reach; z++)
+                for (int x = -reach; x <= reach; x++)
+                    if (middle + z * _map.Width + x is var cell && cell >= 0 && cell < prices.Length && prices[cell] > 0 && (best < 0 || Off(cell) < Off(best))) best = cell;
+            return best;
+            float Off(int cell) => new Vector2(_map.CentreX(cell) / 1000f - place.X, _map.CentreY(cell) / 1000f - place.Z).LengthSquared();
+        }
     }
 }

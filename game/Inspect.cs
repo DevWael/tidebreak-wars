@@ -133,6 +133,7 @@ public partial class Inspect(Main main, string folder) : Node
 
     private async Task Run()
     {
+        if (Option("town", "") is { Length: > 0 } town) { await Town(town.ToInt()); return; }
         string ground = Option("ground", "grass");
         _battle = main.StartMatch(MatchSetup.Bases(3).With("usa", "russia") with { Map = Coasts[ground] }, open: true);
         _battle.HideHud();

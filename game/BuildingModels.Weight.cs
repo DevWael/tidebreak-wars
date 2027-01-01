@@ -57,7 +57,7 @@ public partial class BuildingModels
             it.Before = it.Turns;
             // A great wheel needs seconds until it turns, and seconds until it stands.
             it.Pace = Mathf.MoveToward(it.Pace, asleep ? 0 : Mathf.Lerp(own.Calm, own.Busy, works ? 1 : it.Load), _delta * (asleep ? 0.28f : 0.45f));
-            spins = it.Turns = Mathf.PosMod(it.Turns + it.Pace * _delta, Mathf.Tau) + 1e-6f;
+            spins = it.Turns = Math.Max(1e-6f, Mathf.PosMod(it.Turns + it.Pace * _delta, Mathf.Tau));
         }
         if (it.Tilt == Vector2.Zero && it.TiltPace == Vector2.Zero) return null;
         for (float left = Math.Min(_delta, 0.1f); left > 1e-5f; left -= 0.017f)
