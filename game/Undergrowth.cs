@@ -3,21 +3,22 @@ using Godot;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// Grass, flowers, ferns and crops from near. From the usual height a blade is smaller than a point of the screen, so there is
+/// Grass, flowers, ferns and corn from near. From the usual height a blade is smaller than a point of the screen, so there is
 /// nothing of it then and it costs nothing. Nothing is worked out for a map: undergrowth.gdshader looks at the ground itself.
 /// </summary>
 public partial class Undergrowth : Node3D
 {
     private const float Square = 124; // m
     private const float Near = 95, Gone = 150; // zoom: all of it, and nothing any more
+    private const float TurfSquare = 52, TurfNear = 34, TurfGone = 52; // the short grass, in m and zoom
+    private int _turf = -1;
     private const int Most = 24, Numbers = 20; // things that press it down, and numbers of one plant: see Planting
     // How thick each of the sixteen materials of the ground carries it: sand, grass, rock, wet sand, mud, ripples, soil, meadow, snow, ice, forest, paving, desert, gravel, salt, jungle.
     private static readonly float[] Grass = [0, 0.95f, 0.04f, 0, 0, 0, 0.12f, 1.0f, 0, 0, 0.50f, 0, 0.03f, 0.05f, 0, 0.75f];
     private static readonly float[] Fern = [0, 0.05f, 0, 0, 0, 0, 0, 0.04f, 0, 0, 0.60f, 0, 0, 0, 0, 0.60f];
     private static readonly float[] Flower = [0, 0.75f, 0, 0, 0, 0, 0, 0.95f, 0, 0, 0.1f, 0, 0, 0, 0, 0.2f];
-    private static readonly float[] Crop = [0, 0, 0, 0, 0, 0, 0.95f, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
-    public static readonly string[] Kinds = ["grass", "fern", "flowers", "crop"];
+    public static readonly string[] Kinds = ["grass", "fern", "flowers"];
 
     private readonly List<(MultiMesh Group, ShaderMaterial Paint)> _layers = [];
     private readonly Vector4[] _things = new Vector4[Most];
@@ -33,10 +34,10 @@ public partial class Undergrowth : Node3D
         int hue = terrain.Land.Id.Sum(c => c) % 3;
         Layer("grass", 0, Sizes[0], Grass, 0, 0.88f);
         Layer("grass", 1, Sizes[1], Grass, 0, 0.82f);
+        Turf();
         Layer("fern", 0, Sizes[2], Fern, 0, 0.35f);
         Layer("flowers", hue, Sizes[3], Flower, 1, 0.85f);
         Layer("flowers", hue + 1, Sizes[4], Flower, 1, 0.85f);
-        Layer("crop", 0, Sizes[5], Crop, 0, 0.25f);
         if (terrain.Land.Worked.Fields.Any(f => f.Crop is Game.Crop.Wheat or Game.Crop.Rape or Game.Crop.Rice or Game.Crop.RiceGold or Game.Crop.Young or Game.Crop.Stubble)) Corn();
 
         void Layer(string kind, int shape, (int Across, int Along, float Loose) size, float[] likes, float patches, float blend)
@@ -50,13 +51,25 @@ public partial class Undergrowth : Node3D
             }
             float homely = likes == Grass ? HomeStyle.Of(terrain.Land.Id).Grass : 0; // in a base also where the ground carries none
             if (here.Max() < 0.02f && homely == 0) return; // nothing on this map carries it
-            Plant(PlantShapes.Of(kind).Mesh(shape, 1), size, patches, blend, here, dunes, kind == "crop").SetShaderParameter("homely", homely);
+            Plant(PlantShapes.Of(kind).Mesh(shape, 1), size, patches, blend, here, dunes).SetShaderParameter("homely", homely);
+        }
+
+        // Short grass that grows thick around the middle of the view when the camera is low: without it the tall tufts stood alone on a lawn.
+        void Turf()
+        {
+            float[] here = [.. terrain.Land.Palette.Select(p => p == 255 ? 0 : Grass[p])];
+            if (here.Max() < 0.02f && HomeStyle.Of(terrain.Land.Id).Grass < 0.1f) return;
+            ShaderMaterial paint = Plant(PlantShapes.Of("grass").Mesh(0, 2), Sizes[6], 0, 0.95f, here, new Vector4[2]);
+            paint.SetShaderParameter("homely", HomeStyle.Of(terrain.Land.Id).Grass);
+            paint.SetShaderParameter("side", TurfSquare);
+            paint.SetShaderParameter("turf", 1f);
+            _turf = _layers.Count - 1;
         }
 
         // Corn stands thick, so a clump of it has few and simple stalks.
-        void Corn() => Plant(Stalks(), Sizes[6], 0, 0, new float[8], new Vector4[2], false).SetShaderParameter("sown", 1f);
+        void Corn() => Plant(Stalks(), Sizes[5], 0, 0, new float[8], new Vector4[2]).SetShaderParameter("sown", 1f);
 
-        ShaderMaterial Plant(Mesh mesh, (int Across, int Along, float Loose) size, float patches, float blend, float[] here, Vector4[] dunes, bool rows)
+        ShaderMaterial Plant(Mesh mesh, (int Across, int Along, float Loose) size, float patches, float blend, float[] here, Vector4[] dunes)
         {
             (int across, int along, float loose) = size;
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://undergrowth.gdshader") };
@@ -71,7 +84,7 @@ public partial class Undergrowth : Node3D
             paint.SetShaderParameter("side", Square);
             paint.SetShaderParameter("patches", patches);
             paint.SetShaderParameter("blend", blend);
-            if (rows) paint.SetShaderParameter("broad", 8f);
+            if (patches == 0) paint.SetShaderParameter("straw", HomeStyle.Of(terrain.Land.Id).Straw);
             var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = across * along };
             group.Buffer = ListOf(across, along, loose);
             _layers.Add((group, paint));
@@ -115,16 +128,17 @@ public partial class Undergrowth : Node3D
     private static readonly Dictionary<(int, int, float), float[]> _lists = [];
     private static float[] ListOf(int across, int along, float loose)
     {
+        bool turf = (across, along, loose) == Sizes[6];
         lock (_lists)
         {
             if (_lists.TryGetValue((across, along, loose), out float[]? known)) return known;
             var dice = new Random(across * 1000 + along);
-            float wide = Square / across, deep = Square / along;
+            float wide = (turf ? TurfSquare : Square) / across, deep = (turf ? TurfSquare : Square) / along;
             var data = new float[across * along * Numbers];
             for (int n = 0; n < across * along; n++)
             {
-                float turn = dice.NextSingle() * Mathf.Tau, size = 0.75f + 0.6f * dice.NextSingle();
-                float x = (n % across + 0.5f + loose * (dice.NextSingle() - 0.5f)) * wide, z = (n / across + 0.5f + Math.Max(loose, 0.4f) * (dice.NextSingle() - 0.5f)) * deep;
+                float turn = dice.NextSingle() * Mathf.Tau, size = (0.75f + 0.6f * dice.NextSingle()) * (turf ? 0.46f : (across, along, loose) == Sizes[0] || (across, along, loose) == Sizes[1] ? 0.95f : (across, along, loose) == Sizes[3] || (across, along, loose) == Sizes[4] ? 0.9f : 1);
+                float x = (n % across + 0.5f + loose * (dice.NextSingle() - 0.5f)) * wide, z = (n / across + 0.5f + loose * (dice.NextSingle() - 0.5f)) * deep;
                 (float sin, float cos) = (Mathf.Sin(turn) * size, Mathf.Cos(turn) * size);
                 ReadOnlySpan<float> row = [cos, 0, sin, x, 0, size, 0, 0, -sin, 0, cos, z, 1, 1, 1, 1, dice.NextSingle() * 0.82f, 0, 0, 0];
                 row.CopyTo(data.AsSpan(n * Numbers));
@@ -139,7 +153,7 @@ public partial class Undergrowth : Node3D
     }
 
     public static void MakeReady() { foreach ((int across, int along, float loose) in Sizes) ListOf(across, along, loose); }
-    private static readonly (int Across, int Along, float Loose)[] Sizes = [(76, 76, 1), (52, 52, 1), (24, 24, 1), (40, 40, 1), (30, 30, 1), (56, 100, 0.12f), (100, 100, 0.8f)];
+    private static readonly (int Across, int Along, float Loose)[] Sizes = [(84, 84, 1), (58, 58, 1), (24, 24, 1), (27, 27, 1), (21, 21, 1), (100, 100, 0.8f), (140, 140, 1)];
 
     /// <summary>Before the things of a picture are named.</summary>
     /// <param name="focus">Where the player looks.</param>
@@ -150,8 +164,16 @@ public partial class Undergrowth : Node3D
         Visible = amount > 0.02f;
         _found.Clear();
         if (!Visible) return;
-        foreach ((MultiMesh group, ShaderMaterial paint) in _layers)
+        for (int n = 0; n < _layers.Count; n++)
         {
+            (MultiMesh group, ShaderMaterial paint) = _layers[n];
+            if (n == _turf && Mathf.SmoothStep(TurfGone, TurfNear, zoom) is var low)
+            {
+                group.VisibleInstanceCount = low > 0.02f ? setting == 1 ? group.InstanceCount / 2 : group.InstanceCount : 0;
+                paint.Tell("centre", new Vector2(focus.X, focus.Z));
+                paint.Tell("amount", low);
+                continue;
+            }
             group.VisibleInstanceCount = setting == 1 ? group.InstanceCount / 2 : group.InstanceCount;
             paint.Tell("centre", new Vector2(focus.X, focus.Z));
             paint.Tell("amount", amount);
