@@ -86,16 +86,26 @@ A judge who knew nothing saw each view twice side by side, 0.33 and now, with th
 | Wadden Sea | 7 → 7 | 6 → 7 | 6 → 7 |
 | White Sea | 7 → 7 | 6.5 → 6.5 | 7 → 7 |
 
-Of 39 pairs 25 are better now, 14 equal, none worse. A part of the gain of Amber Estuary comes from the calmer leaves of the shared state. From 15 m the judge saw them in the first round only: @@NEAR@@
+Of 39 pairs 25 are better now, 14 equal, none worse. A part of the gain of Amber Estuary comes from the calmer leaves of the shared state. From 15 m the judge saw them in the first round only: the mean went from 5 to 6, twelve coasts are better and Nile Delta is equal.
 
-@@UNITS@@
+**Units.** The same judge said for each pair where units stand out better: 23 times now, 15 times equal, once before (Salt Coast from 205 m). `tools/land_contrast.py` on eight coasts: the colour of a unit is as far from the ground as before (36.1 and 36.8), and the ground around it is quieter (7.0 and 6.4). Far through quiet went from 5.67 to 6.45; of 24 views 21 are better. Bay in the evening (6.29 and 6.21) and the base of White Sea by day and in the evening (10.82 and 10.40, 3.54 and 3.35) are a little worse. Ember, Great Delta, Malacca, Sunken Harbour and Wadden Sea were not measured.
 
-@@COSTS@@
+## What it costs
+
+`tools/costs.py`, calm base on Storm Coast, 0.33 and now:
+
+| | Looks | Triangles | Corners | Drawings | MB between card and memory |
+| --- | --- | --- | --- | --- | --- |
+| High | 18.49 → 18.52 | 370 → 393 thousand | 660 → 697 thousand | 415 → 427 | 729 → 729 |
+| Low | 10.91 → 10.90 | 336 → 345 thousand | 602 → 615 thousand | 404 → 416 | 263 → 263 |
+
+The budget has the same number of looks for each shader (`ground_pages` 27, `ground` 50). Bushes at the edges first cost 29 % more triangles, most of it for their shadows. Now each is drawn in its simplest shape without a shadow, its shade is painted, and there are half as many. **6 % more triangles on High and 3 % on Low stay**, so the rule "not above 0.33" is kept for looks and memory and missed for triangles. Battle, storm at night and village were not counted.
 
 ## Not reached, not proven
 
 - **7 on every coast, 8 on three: not reached.** From 205 m eight coasts have 7 or more, and none has 8. Bay, Ember, Fjords, Salt Coast and Sunken Harbour stay below 7.
 - The judge still names: a flaky patch of bare soil in the base of the Bay, moss like camouflage on Ember (as in 0.33), and weakly a mark in the pools of Coral, Salt Coast and Wadden Sea and in the croft of Storm Coast.
 - White Sea, Nile Delta and Ember had a place that the judge took for a mark in the second round too. They were repaired after it and only the author has looked at them since; the floor of Sunken Harbour was bleached after the last picture.
+- The bushes became simpler and half as many after the judge. Only Storm Coast was photographed again, before the halving.
 - Nobody has looked at rain. The views from 15 m and of the open land from 60 m were not taken again after the last repairs.
 - Nothing ran on a real graphics card. How long one page takes to paint was not measured, and the painter does more than in 0.33.
