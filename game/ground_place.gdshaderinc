@@ -157,7 +157,7 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 	} else if (coast == 10) { // Sunken Harbour: the floor of a hall, made of ten thousand little stones
 		float tile = 0.17;
 		// Its round picture reaches out of the corner that is left of the room, so no player sees a whole ring and takes it for a place to capture.
-		vec2 on = (floor(q / tile) + 0.5) * tile + vec2(wide * 0.50, -wide * 0.30), room = abs(q) - vec2(wide * 0.78, wide * 0.50);
+		vec2 on = (floor(q / tile) + 0.5) * tile + vec2(wide * 0.98, -wide * 0.55), room = abs(q) - vec2(wide * 0.78, wide * 0.50);
 		float a = atan(on.y, on.x), f = length(on) / wide;
 		vec3 ivory = vec3(0.60, 0.54, 0.42), blue = vec3(0.055, 0.150, 0.215), teal = vec3(0.100, 0.290, 0.290), red = vec3(0.330, 0.115, 0.060), ochre = vec3(0.50, 0.33, 0.115), own = ivory;
 		float ray = abs(fract(a * 16.0 / 6.28318) - 0.5) * 2.0; // 0 to 1
@@ -174,13 +174,13 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 			float w = a * 18.0 / 6.28318 * 3.14159, h = (f - 0.795) / 0.105, one = abs(h - 0.55 * sin(w)), two = abs(h + 0.55 * sin(w));
 			own = one < 0.17 ? red : two < 0.17 ? ochre : min(one, two) < 0.27 ? ivory : blue * 0.9;
 		} else if (f < 0.93) own = ivory;
-		else own = blue;
+		else own = mod(floor(f * 9.0), 3.0) == 0.0 ? blue : ivory;
 		vec4 luck = chance(ivec2(floor(q / tile)), 891);
 		vec2 in_ = abs(fract(q / tile) - 0.5) * tile;
 		float joint = smoothstep(tile * 0.34, tile * 0.5, max(in_.x, in_.y)) * shows(tile * 0.6, size);
 		own = mix(own, mix(ivory, earth, 0.5) * (0.35 + 0.65 * dot(own, vec3(0.30, 0.59, 0.11)) / 0.53), 0.45); // the sun has bleached it
 		own *= (0.80 + 0.36 * luck.x) * (1.0 - 0.55 * joint) * (0.82 + 0.36 * small);
-		float lies = smoothstep(0.58, 0.49, 0.50 * broad + 0.50 * small + 0.10 * (fine - 0.5) + 0.10 * smoothstep(0.6, 1.0, r / wide)) * smoothstep(0.3, 0.0, max(room.x, room.y) + 2.5 * (small - 0.5)) * step(0.03, luck.y);
+		float lies = smoothstep(0.62, 0.52, 0.50 * broad + 0.50 * small + 0.10 * (fine - 0.5) + 0.10 * smoothstep(0.6, 1.0, r / wide)) * smoothstep(0.3, 0.0, max(room.x, room.y) + 2.5 * (small - 0.5)) * step(0.03, luck.y);
 		colour = mix(colour, mix(own, earth, 0.10), 0.94 * lies);
 		lean = mix(lean, (luck.zw - 0.5) * 0.16, lies);
 		rough = mix(rough, 0.50, lies);
@@ -199,7 +199,8 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		colour = mix(colour, vec3(0.400, 0.440, 0.500) * (0.82 + 0.35 * fine), 0.75 * smoothstep(wide * 1.05, wide * 0.9, r)); // trodden snow
 		colour = mix(colour, vec3(0.255, 0.240, 0.190), 0.50 * smoothstep(0.42, 0.62, small) * smoothstep(wide, wide * 0.8, r));
 		float entry = smoothstep(0.8, 1.1, abs(q.y)) + step(q.x, 0.0); // the way in
-		float snowed = smoothstep(0.44, 0.58, 0.5 * small + 0.3 * broad + 0.2 * fine); // here the snow lies over it
+		float snowed = smoothstep(0.44, 0.58, 0.5 * small + 0.3 * broad + 0.2 * fine + 0.22 * smoothstep(-0.1, 0.35, (q.y + 0.4 * q.x) / wide)); // most of all over one half, so no ring is whole
+		 // here the snow lies over it
 		if (r > gap * 0.9 && r < wide && entry > 0.5 && snowed < 0.6) stone_row(n, lane, around + floor(turns) * 37.0, 0.72, size, out_, vec3(0.300, 0.300, 0.305) * (0.8 + 0.5 * fine) + 0.25 * snowed + 0.10 * smoothstep(0.55, 0.75, small), 911 + int(floor(turns)));
 	}
 	colour = mix(colour, n.own * (0.85 + 0.3 * fine), n.cover) * n.dark;

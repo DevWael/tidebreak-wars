@@ -143,7 +143,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		colour *= 1.0 + 0.62 * falls * both;
 		colour = mix(colour, mix(HIGH[coast], DEEP[coast], 0.35) * (0.8 + 0.5 * grit), 0.40 * falls * smoothstep(0.10, 0.30, both));
 		float beside = combed(ground + over * 0.35, down, 6.1, size) - line;
-		lean += vec2(-over.x, over.y) * beside * 1.9 * falls * smoothstep(0.20, 0.06, size);
+		lean += vec2(-over.x, over.y) * beside * 1.1 * falls * smoothstep(0.20, 0.06, size);
 	}
 	// Flat land has an old edge here and there, a foot high: it winds, breaks off and goes on. Its lip is light, its foot lies in the shade, and the land below is a little moister.
 	float level_ = RIMS[coast] * free_ * smoothstep(0.16, 0.07, slope) * mix(0.62, 1.15, from_high) * (1.0 - 0.85 * bare * (1.0 - step(GREEN[coast], 0.5)));
