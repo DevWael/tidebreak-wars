@@ -117,8 +117,8 @@ public sealed partial class ShipLife : Node3D
     {
         if (_outlets.TryGetValue(type.Model, out Vector3[]? known)) return known;
         if (_measured) return [];
-        float[] sides = SidesOf(type, 2.1f, [.. ways.Drains!.Select(d => d.Z)]);
-        return _outlets[type.Model] = [.. ways.Drains!.Select((d, n) => (d, X: sides[n])).Where(d => d.X > 0.3f).Select(d => new Vector3((d.X + 0.02f) * (d.d.Port ? 1 : -1), 2.1f, d.d.Z))];
+        float[] places = [.. ways.Drains!.Select(d => d.Z)], sides = SidesOf(type, 2.1f, places), low = SidesOf(type, 1.4f, places); // what hangs over the side is no side
+        return _outlets[type.Model] = [.. ways.Drains!.Select((d, n) => (d, X: low[n] > 0.3f ? Math.Min(sides[n], low[n] + 0.4f) : sides[n])).Where(d => d.X > 0.3f).Select(d => new Vector3((d.X + 0.02f) * (d.d.Port ? 1 : -1), 2.1f, d.d.Z))];
     }
 
     /// <summary>How far its side is from the middle at some places and a height, read from the model.</summary>

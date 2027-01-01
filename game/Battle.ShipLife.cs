@@ -9,7 +9,7 @@ public partial class Battle
     private const float NearShips = 170, LowDraught = 0.34f; // m: within this one sees water run; and so much deeper than its keel line a large hull lies
 
     /// <summary>How much deeper a hull lies in the water than its model stands, in m: the dark line of its keel is then half under.</summary>
-    private static float Draught(UnitType type, float over) => Dressing.Shows && !type.IsSnare && !type.Foils ? LowDraught * Math.Clamp(UnitModels.LengthOf(type) / 22, 0.25f, 1) * Mathf.SmoothStep(-0.8f, -1.15f, over) : 0;
+    private static float Draught(UnitType type, float over) => Dressing.Shows && !type.IsSnare && !type.Foils && type.Role != Role.Transport ? LowDraught * Math.Clamp(UnitModels.LengthOf(type) / 22, 0.25f, 1) * Mathf.SmoothStep(-0.8f, -1.15f, over) : 0;
 
     /// <summary>A boat on wheels or rubber sinks into deep water as far as a boat does, and glides over the beach on top of it.</summary>
     private float Settles(UnitType type, Vector3 place, float level) => Dressing.Shows && type.Id == "sea-tigers" ? 0.55f * Mathf.SmoothStep(0.5f, 1.6f, level - _terrain.Land.HeightAt(place.X, place.Z)) : 0; // no text
@@ -132,7 +132,7 @@ public partial class Battle
                 break;
             case "oxcart":
                 if (now % 7.5 < 0.8 && Random.Shared.NextSingle() < delta * 18)
-                    for (int side = -1; side <= 1; side += 2) _effects.Vapour(pose * new Vector3(0.9f * side, 3.6f, 12.1f), ahead * 1.9f + pose.Basis.X * side * 0.8f, 1.0f, 1.3f, 0.5f);
+                    for (int side = -1; side <= 1; side += 2) _effects.Vapour(pose * new Vector3(0.9f * side, 3.6f, 12.1f), ahead * 1.9f + pose.Basis.X * side * 0.8f, 0.6f, 0.8f, 0.5f);
                 break;
             case "noonday":
                 // The sun runs over the mirror.

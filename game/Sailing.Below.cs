@@ -21,6 +21,6 @@ public sealed partial class Sailing
             all = _bodies[type.Model] = Throng.Under(this, UnitModels.LoadLevels($"res://assets/units/{type.Model}.glb")[3], _below, _everywhere, GeometryInstance3D.ShadowCastingSetting.Off);
             all.Begin();
         }
-        all.Put(where, side, new Color(level, unit * 0.618f % 1, 0));
+        all.Put(where, side, new Color(level, unit * 0.618f % 1, HullOf(type).Stem));
     }
 }

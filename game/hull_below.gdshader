@@ -5,7 +5,7 @@ render_mode blend_mix, depth_draw_always, cull_back, specular_disabled, shadows_
 
 // The body of a submarine under the surface, drawn over the sea once more: dark, with the light of the sky on its back, and the deeper the fainter. What stands out of
 // the water is drawn by unit.gdshader. It looks into no picture of its own. See Sailing.Below.cs.
-// COLOR: its side. INSTANCE_CUSTOM: how high the sea stands, in m; a number of its own; the height of its back on the model, in m.
+// COLOR: its side. INSTANCE_CUSTOM: how high the sea stands, in m; a number of its own; where its bow ends, in m.
 varying vec3 body;
 varying float under;
 varying float up;
@@ -40,13 +40,17 @@ void fragment() {
 	// Its back in the colour of its side as the water lets it through: a line from near, from high up the whole back, with a pale edge.
 	vec3 through = side * mix(vec3(0.16), vec3(0.40, 0.46, 0.54), far) + mix(vec3(0.0, 0.01, 0.015), vec3(0.0, 0.03, 0.045), far);
 	hull = mix(hull, through, mix(0.5 * crown, smoothstep(1.9, 1.2, abs(body.x)) * smoothstep(0.1, 0.7, up), far));
-	hull = mix(hull, vec3(0.16, 0.34, 0.38), 0.55 * far * smoothstep(0.55, 0.15, up) * smoothstep(-0.5, 0.0, up));
+	float rim = smoothstep(0.60, 0.15, up) * smoothstep(-0.5, 0.0, up), tip = spine - body.z; // behind the bow
+	hull = mix(hull, vec3(0.16, 0.34, 0.38), mix(0.22, 0.55, far) * rim);
+	// A pale arrow on the bow, so that one sees at once which way it goes.
+	float arrow = smoothstep(0.55, 0.25, abs(tip - 1.9 - 1.5 * abs(body.x))) * step(0.0, up);
+	hull = mix(hull, side * 0.3 + vec3(0.30, 0.36, 0.38), arrow * mix(0.25, 0.75, far));
 	// Close to the surface light runs over it.
 	float runs = sin(body.z * 2.3 + TIME * 1.1) * sin(body.x * 3.1 - TIME * 0.8 + body.z * 0.7);
 	hull *= 1.0 + 0.35 * back * exp(-under * 1.2) * runs;
 	ALBEDO = hull * (1.0 - mist);
-	ALPHA = 0.90 * exp(-0.28 * max(under - 0.2, 0.0)) * smoothstep(-0.02, 0.10, under) * smoothstep(0.35, 0.8, sight) * (1.0 - 0.6 * mist);
+	ALPHA = 0.93 * exp(-0.20 * max(under - 0.2, 0.0)) * smoothstep(-0.02, 0.10, under) * smoothstep(0.35, 0.8, sight) * (1.0 - 0.6 * mist);
 	ROUGHNESS = 0.9;
 	EMISSION = mist_colour.rgb * mist;
-	if (night.x > 0.0) EMISSION += (hull * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) + side * 0.07 * mix(crown, 1.5 * smoothstep(1.9, 1.2, abs(body.x)), far) * night.x);
+	if (night.x > 0.0) EMISSION += hull * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) + (side * mix(0.10 * crown, 0.17 * smoothstep(1.9, 1.2, abs(body.x)), far) + vec3(0.03, 0.09, 0.11) * max(rim * mix(0.22, 1.0, far), mix(0.5, 1.6, far) * arrow)) * night.x;
 }

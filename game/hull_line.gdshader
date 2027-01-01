@@ -45,13 +45,13 @@ void fragment() {
 	float swell = 0.5 + 0.5 * sin(TIME * 1.1 + luck + at.y * 0.22 + 1.5 * pattern.y), late = 0.5 + 0.5 * sin(TIME * 1.1 - 1.5 + luck + at.y * 0.22 + 1.5 * pattern.y);
 	// Never as wide everywhere: it gathers in some places, at the bow and at the stern, and is quite gone in others.
 	float ends = smoothstep(0.55, 1.0, abs(at.y) / half_), gathers = smoothstep(0.30, 0.72, texture(sea_foam, vec2(at.y / 46.0 + luck, sign(at.x) * 0.21 + luck * 0.37 + TIME * 0.006)).b + 0.22 * ends);
-	float strong = mix(0.62, 1.0, smoothstep(0.0, 0.3, told.r)) * mix(0.45, 1.15, weather_side) * mix(1.0, 1.25, hull.w) + 0.4 * told.r;
+	float strong = mix(0.85, 1.0, smoothstep(0.0, 0.3, told.r)) * mix(0.45, 1.15, weather_side) * mix(1.0, 1.25, hull.w) + 0.4 * told.r;
 	// A hull that turns pushes water away with its bow to the one side and with its stern to the other. One that brakes runs into its own wave.
 	strong += 1.3 * abs(told.z) * smoothstep(0.15, 0.85, at.y / half_ * sign(at.x) * sign(told.z)) + 1.5 * told.w * smoothstep(-0.2, 0.9, at.y / half_);
 	gathers = max(gathers, 0.9 * clamp(abs(told.z) * 1.5 * smoothstep(0.1, 0.7, at.y / half_ * sign(at.x) * sign(told.z)) + told.w * 2.0 * smoothstep(0.0, 0.9, at.y / half_), 0.0, 1.0));
 	// The fresh foam: threads around holes, thick only right at the side. The threads get thinner outward and dissolve, they do not end.
 	float reach = mix(0.7, 1.6, swell) * strong * mix(0.25, 1.35, gathers);
-	reach *= mix(1.0, mix(0.35, 1.0, smoothstep(0.0, 0.3, told.r + told.w)), smoothstep(half_ - 0.5, half_ + 0.3, abs(at.y))); // none runs ahead of a hull that lies still
+	reach *= mix(1.0, mix(0.5, 1.0, smoothstep(0.0, 0.3, told.r + told.w)), smoothstep(half_ - 0.5, half_ + 0.3, abs(at.y))); // none runs ahead of a hull that lies still
 	float much = (1.0 - smoothstep(-0.1, reach + 0.05, off)) * smoothstep(-1.5, -0.4, off);
 	// A look is only taken where it is needed: most of the piece has no fresh foam, or lies outside of the veil.
 	vec2 fine = on_map / 1.15 + drift * 3.0, fine_x = dFdx(fine), fine_y = dFdy(fine);
@@ -67,7 +67,7 @@ void fragment() {
 	// Thin rings go out from it.
 	float ring = smoothstep(0.75, 1.0, sin(off * 2.6 - TIME * 1.4 + luck + pattern.y * 2.0)) * smoothstep(3.4, 0.6, off) * smoothstep(0.1, 0.6, off) * 0.12 * smoothstep(0.25, 0.8, gathers) * smoothstep(0.35, 0.65, lace);
 	// Wet and dark beside the hull.
-	float dark = smoothstep(1.3, -0.1, off) * 0.42;
+	float dark = smoothstep(1.3, -0.1, off) * 0.50;
 	float white = foam * 0.86 + old, all = white + ring + dark * (1.0 - foam);
 	if (all < 0.003) discard; // less than the screen can show
 	ALBEDO = mix(mix(vec3(0.004, 0.018, 0.028), vec3(0.34, 0.50, 0.53), ring / all), mix(vec3(0.33, 0.45, 0.47), vec3(0.66, 0.73, 0.74), foam * mix(0.5, 1.0, bubbles)), clamp(white / all, 0.0, 1.0)) * (1.0 - mist);

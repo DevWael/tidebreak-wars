@@ -133,6 +133,8 @@ public sealed partial class Sailing : Node3D
         float roll = 0.030f / Mathf.Sqrt(size) * Mathf.Sin(now * 0.92f / Mathf.Sqrt(size) + own * 1.3f) + curve + tilt.Y;
         Vector2 tossed = Tossed(place, heading, size, sea);
         (pitch, roll) = (pitch + tossed.X, roll + tossed.Y);
+        // The deck of an open hold lies less than a meter over the sea: it must not lean so far that the sea stands in it.
+        if (type.Role == Role.Transport) return Basis.FromEuler(new Vector3(Math.Clamp(pitch * 0.45f, -0.045f, 0.045f), 0, Math.Clamp(roll * 0.45f, -0.075f, 0.075f)));
         return Basis.FromEuler(new Vector3(Math.Clamp(pitch, -0.19f, 0.19f), 0, Math.Clamp(roll, -0.28f, 0.28f)));
     }
 
