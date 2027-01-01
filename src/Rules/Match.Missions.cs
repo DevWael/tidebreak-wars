@@ -204,8 +204,19 @@ public sealed partial class Match
         }
         KeepAlive(mission);
         if (tick % MissionLeads == 0) FollowStorm(mission);
+        if (tick % MissionLeads == 0) ShowGiant(mission);
         if (tick % MissionLeads == 0 && !mission.Peace) foreach (MissionUnit unit in mission.Units) Lead(unit);
     }
+
+    /// <summary>A giant that the goal marks is seen by the player wherever it walks: the ring followed it over empty ground, and nobody knew what was meant.</summary>
+    private void ShowGiant(Mission mission)
+    {
+        if (mission.Goal < 0 || MissionPlan!.Goals[mission.Goal] is not { At: { } at } goal || MissionPlan.Places.ContainsKey(at) || IsHidden(goal)) return;
+        foreach (int i in Those(at))
+            if (World.Team[i] != 0 && World.TypeOf(i).IsGiant) World.Views[0].Light(World.X.Length + 790_000, World.X[i], World.Y[i], TeamView.FromAbove, GiantShows, World.Tick + MissionLeads + 1);
+    }
+
+    private const int GiantShows = 40_000;
 
     /// <summary>After everything else: whether the player has anything left with which he can go on.</summary>
     private void EndOfMission()

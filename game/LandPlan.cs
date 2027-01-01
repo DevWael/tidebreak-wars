@@ -63,6 +63,7 @@ public sealed partial class LandPlan
         Sow();
         Border();
         Settle();
+        Lanes(); // LandPlan.Street.cs
         Bank();
         Known();
         Line();

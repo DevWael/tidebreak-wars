@@ -24,7 +24,6 @@ public partial class UnitModels
 
     /// <summary>How it is steered in this picture. Call it before it is drawn.</summary>
     public void Steers(int unit, in Steering how) => _steering[unit] = how;
-    public static bool HasWings(UnitType type) => _surfaces.ContainsKey(type.Model);
     /// <summary>The tip of its left wing as the file has it, for lines of cloud. Nothing for what has no wings.</summary>
     public static float TipOf(UnitType type) => _surfaces.TryGetValue(type.Model, out Surfaces? has) ? has.Swing.Y * SizeOf(type) : 0;
 

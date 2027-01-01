@@ -71,6 +71,8 @@ public static class Sides
     public static Color Light(int side) => Lights[LookOf(side)];
     public static Sign SignOf(int side) => (Sign)_sign[side];
 
+    /// <summary>Mint: ships of this colour are lost in the surf.</summary>
+    public static bool IsLikeTheSea(int colour) => colour == 4;
     public static bool IsBlue(int player) => Look(player) == 0;
     public static Color ColourOf(int player) => Flat[Look(player)];
     public static Color LightOf(int player) => Lights[Look(player)];

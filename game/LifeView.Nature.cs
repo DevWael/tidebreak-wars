@@ -137,18 +137,10 @@ public sealed partial class LifeView
 
     private byte[] _flat = []; // 1: somebody drove over it, or built there
     private int _asked;
-    private float[] _roofs = []; // how high the smoke of each home rises, or 0
-
     private void BeginThings()
     {
         _flat = new byte[_plan!.Props.Count];
-        var highs = new Dictionary<string, float>();
-        _roofs = [.. _plan.Homes.Select((home, n) =>
-        {
-            if (n % 5 is 1 or 3) return 0;
-            if (!highs.TryGetValue(home.Name, out float high)) high = highs[home.Name] = UnitModels.LoadLevels($"res://assets/scenery/{home.Name}.glb")[^1].GetAabb().End.Y;
-            return high;
-        })];
+        BeginStreets();
     }
 
     private void ShowThings(float share)
@@ -177,16 +169,9 @@ public sealed partial class LifeView
                 size *= hangs;
             }
             if (_flat[n] != 0) size.Y *= 0.10f;
-            bool lamp = thing.Kind == LifeKind.LampPost && _flat[n] == 0 && _moment.Dark > 0.12f && ease > 0.5f;
+            bool lamp = thing.Kind == LifeKind.LampPost && _flat[n] == 0 && _moment.Dark > 0.12f + 0.34f * (n * 0.618f % 1) && ease > 0.5f; // one after the other
             _crowd.Put(thing.Kind, new Transform3D(new Basis(Vector3.Up, thing.Turn) * Basis.FromScale(size), thing.Place), thing.Kind == LifeKind.Hay ? Colors.White : thing.Dye, 0, 0, lamp ? 1 : 0);
             if (lamp) Glow(thing.Place, 11, Lantern * 0.55f);
-        }
-        if (_moment.Zoom > 300) return;
-        for (int h = 0; h < _roofs.Length; h++)
-        {
-            LifePlan.Home home = _plan!.Homes[h];
-            if (_roofs[h] <= 0 || IsDark(home.Village) || HasFallen(home.House) || !_crowd.Sees(home.Place, 7) || _battle.Fog is { } fog && fog.SightAt(home.Place) < 0.5f) continue;
-            _effects.Hearth(home.Place + Vector3.Up * (_roofs[h] - 0.3f), _smoking, 1 + 1.6f * (_crowd.Grown - 1));
         }
     }
 

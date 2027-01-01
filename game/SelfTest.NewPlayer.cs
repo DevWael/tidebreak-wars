@@ -94,6 +94,8 @@ public partial class SelfTest
         Vector2 on = battle.Camera.UnprojectPosition(base_);
         Input.WarpMouse(Window(on));
         await Frames(30);
+        // The answer comes between two ticks of the rules. Beside other programs that can take longer than 30 pictures.
+        await Until(() => battle.PlaceState == Site.Fine && battle.PlaceCell != home, 120);
         long gap = battle.PlaceCell < 0 ? -1 : map.Between(battle.PlaceCell, home);
         Check("on the main building it slips beside it and says yes", battle.PlaceState == Site.Fine && gap > 0, $"{battle.PlaceState} {gap}");
         Shoot("newplayer-slip");
@@ -130,6 +132,7 @@ public partial class SelfTest
         Shoot("newplayer-waits");
         battle.LookAt(new Vector2(far.X, far.Z));
         await Frames(30);
+        await Until(() => battle.PlaceState is Site.TooFar or Site.Unseen, 120);
         Check("far from the base it stays under the mouse and says why", battle.PlaceState is Site.TooFar or Site.Unseen && battle.PlaceCell >= 0, $"{battle.PlaceState}");
         await Tap(Key.Escape);
 
@@ -193,6 +196,7 @@ public partial class SelfTest
             await Frames(8);
             bool none = battle.FreeVent() == null;
             Check("its card says at once whether a vent is free for it", main.Hud!.Part<BuildMenu>().NoVent == (none ? extractor : -1), $"{none} {main.Hud!.Part<BuildMenu>().NoVent}");
+            await Until(() => battle.PlaceState == Site.NeedsVent, 120);
             Check("it is refused there", battle.Placing == extractor && battle.PlaceState == Site.NeedsVent, $"{battle.Placing} {battle.PlaceState}");
             Shoot("newplayer-free-vent");
             await Tap(Key.Escape);

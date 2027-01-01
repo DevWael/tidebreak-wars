@@ -43,15 +43,15 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [battle-flood.jpg](../design/art/battle-flood.jpg) | a tool or a folder |  | stays | a sketch that set the look, no picture of the game |
 | [icon-small.png](../design/icon/icon-small.png) | a tool or a folder |  | stays | the icon |
 | [icon.png](../design/icon/icon.png) | a tool or a folder |  | stays | the icon |
-| [base-ebb.jpg](../design/shots/base-ebb.jpg) | [developers](developers.md) | A base on high ground, ships at the naval yard, an extractor on legs on the dry shore | today | `stage.sh` |
-| [base-flood.jpg](../design/shots/base-flood.jpg) | [developers](developers.md) | The same base when the sea has come in | today | `stage.sh` |
+| [base-ebb.jpg](../design/shots/base-ebb.jpg) | [developers](developers.md) | A base on high ground, ships at the naval yard, an extractor on legs on the dry shore | old | `stage.sh` |
+| [base-flood.jpg](../design/shots/base-flood.jpg) | [developers](developers.md) | The same base when the sea has come in | old | `stage.sh` |
 | [hidden.jpg](../design/shots/hidden.jpg) | [developers](developers.md) | The first seconds of a match: the own shore, a place for the first plant, and clouds over everything else | old | `screens.sh` |
 | [start.jpg](../design/shots/start.jpg) | [developers](developers.md) | The match set-up: ten countries, the shores, the computer and the rules of the match | old | `screens.sh` |
 | [countries.jpg](../design/shots/countries.jpg) | [developers](developers.md) | Dark tanks of Egypt against French ones in camouflage | old | `stage.sh` |
 | [launch.jpg](../design/shots/launch.jpg) | [developers](developers.md) | A missile leaves its silo | old | `xvfb-run` |
 | [nuclear.jpg](../design/shots/nuclear.jpg) | [developers](developers.md) | The fireball and the shock wave over the enemy's base | old | `xvfb-run` |
 | [weapons.jpg](../design/shots/weapons.jpg) | [developers](developers.md) | The ten national weapons at work | old | `cp` |
-| [base.jpg](../design/shots/base.jpg) | [developers](developers.md) | A base with the build menu, and a Foundry making a Mule | today | `screens.sh` |
+| [base.jpg](../design/shots/base.jpg) | [developers](developers.md) | A base with the build menu, and a Foundry making a Mule | old | `screens.sh` |
 | [record-page.jpg](../design/shots/record-page.jpg) | [developers](developers.md) | Your record: totals, a table by country, and the last matches | old | `screens.sh` |
 | [medals-page.jpg](../design/shots/medals-page.jpg) | [developers](developers.md) | The medals: four ranks of six, some won and some with a bar for what is still missing | old | `screens.sh` |
 
@@ -68,7 +68,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
 | [camera-giant.jpg](../design/shots/camera-giant.jpg) | [camera](camera.md) | the giant at sunset | old | `stage.sh` |
-| [camera-army.jpg](../design/shots/camera-army.jpg) | [camera](camera.md) | an army on its way | today | `stage.sh` |
+| [camera-army.jpg](../design/shots/camera-army.jpg) | [camera](camera.md) | an army on its way | old | `stage.sh` |
 | [camera-rain.jpg](../design/shots/camera-rain.jpg) | [camera](camera.md) | a giant in the rain | old | `stage.sh` |
 | [camera-night.jpg](../design/shots/camera-night.jpg) | [camera](camera.md) | a base at night | old | `stage.sh` |
 | [camera-snow.jpg](../design/shots/camera-snow.jpg) | [camera](camera.md) | snow | old | `stage.sh` |
@@ -179,8 +179,8 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [wild-forest-fire.jpg](../design/shots/wild-forest-fire.jpg) | [wild](wild.md) | A wood burns | old | `xvfb-run` |
 | [wild-great-delta.jpg](../design/shots/wild-great-delta.jpg) | [wild](wild.md) | A whirlwind on the river | old | `xvfb-run` |
 | [wild-new-coast.jpg](../design/shots/wild-new-coast.jpg) | [wild](wild.md) | A whirlwind before a new coast | old | `xvfb-run` |
-| [nature-usual.jpg](../design/shots/nature-usual.jpg) | [nature](nature.md) | The usual height, Great Delta | today | `look.sh` |
-| [nature-small.jpg](../design/shots/nature-small.jpg) | [nature](nature.md) | Driftwood, weed and flowers on Great Delta, rocks on Storm Coast | today | `look.sh` |
+| [nature-usual.jpg](../design/shots/nature-usual.jpg) | [nature](nature.md) | The usual height, Great Delta | old | `look.sh` |
+| [nature-small.jpg](../design/shots/nature-small.jpg) | [nature](nature.md) | Driftwood, weed and flowers on Great Delta, rocks on Storm Coast | old | `look.sh` |
 | [nature-weather.jpg](../design/shots/nature-weather.jpg) | [nature](nature.md) | Snow on the White Sea, and the heath of the fjords at the end of winter | old | `look.sh` |
 | [under-sea-attack.jpg](../design/shots/under-sea-attack.jpg) | [under-sea](under-sea.md) | The first attack of a submarine on the range of the armoury | old | `armoury.sh` |
 | [under-sea-floor.jpg](../design/shots/under-sea-floor.jpg) | [under-sea](under-sea.md) | A reef with light from above, and a ship of this battle at its first and at its second Ebb | old | `under.sh` |
@@ -193,21 +193,21 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
-| [bay-of-the-mount.jpg](../design/shots/bay-of-the-mount.jpg) | [maps](maps.md) | Bay of the Mount at Ebb and at Flood | today | `sea.sh` |
-| [big-maps-coral.jpg](../design/shots/big-maps-coral.jpg) | [maps](maps.md) | Coral Isles: three places at Ebb on the left, three at Flood on the right | today | `sea.sh` |
+| [bay-of-the-mount.jpg](../design/shots/bay-of-the-mount.jpg) | [maps](maps.md) | Bay of the Mount at Ebb and at Flood | old | `sea.sh` |
+| [big-maps-coral.jpg](../design/shots/big-maps-coral.jpg) | [maps](maps.md) | Coral Isles: three places at Ebb on the left, three at Flood on the right | old | `sea.sh` |
 | [big-maps-ember.jpg](../design/shots/big-maps-ember.jpg) | [maps](maps.md) | Ember Island: the crater at Ebb and at Flood, a lava ridge over the black beach, Sulphur Battery, and a headland at Ebb and at Flood | old | `sea.sh` |
 | [big-maps-estuary.jpg](../design/shots/big-maps-estuary.jpg) | [maps](maps.md) | Amber Estuary: the shipyard and the mouth at Ebb and at Flood, woods, marsh and the gate of ice | old | `sea.sh` |
 | [big-maps-fjords.jpg](../design/shots/big-maps-fjords.jpg) | [maps](maps.md) | Northern Fjords at Ebb and at Flood, and four of its places | old | `sea.sh` |
 | [big-maps-great-delta.jpg](../design/shots/big-maps-great-delta.jpg) | [maps](maps.md) | Great Delta at Ebb and at Flood, and four of its places | old | `sea.sh` |
 | [big-maps-salt-coast.jpg](../design/shots/big-maps-salt-coast.jpg) | [maps](maps.md) | Salt Coast at Ebb and at Flood, and four of its places | old | `sea.sh` |
 | [big-maps-storm-coast.jpg](../design/shots/big-maps-storm-coast.jpg) | [maps](maps.md) | Storm Coast at Ebb and at Flood, Tempest Fort and three other places | old | `sea.sh` |
-| [big-maps-ember-night.jpg](../design/shots/big-maps-ember-night.jpg) | [maps](maps.md) | At night: Crater Fortress, and Pearl Fortress on Coral Isles | today | `sea.sh` |
+| [big-maps-ember-night.jpg](../design/shots/big-maps-ember-night.jpg) | [maps](maps.md) | At night: Crater Fortress, and Pearl Fortress on Coral Isles | old | `sea.sh` |
 | [big-maps-estuary-night.jpg](../design/shots/big-maps-estuary-night.jpg) | [maps](maps.md) | Amber Estuary at night: the shipyard, and the gate of ice under the moon | old | `sea.sh` |
 | [nile-delta.jpg](../design/shots/nile-delta.jpg) | [maps](maps.md) | Nile Delta at Ebb and at Flood | old | `sea.sh` |
 | [malacca.jpg](../design/shots/malacca.jpg) | [maps](maps.md) | Strait of Malacca | old | `sea.sh` |
 | [white-sea.jpg](../design/shots/white-sea.jpg) | [maps](maps.md) | White Sea at Ebb, when the ice cracks, when it breaks, and at Flood | old | `sea.sh` |
 | [fair-starts-fjords.jpg](../design/shots/fair-starts-fjords.jpg) | [maps](maps.md) | The land around start 2 of Northern Fjords, at low and at high water | old | `sea.sh` |
-| [POINT-32-storm-near.jpg](../design/shots/POINT-32-storm-near.jpg) | [maps](maps.md) | The bay, Gull Island and the fords, at Ebb and at Flood | today | `sea.sh` |
+| [POINT-32-storm-near.jpg](../design/shots/POINT-32-storm-near.jpg) | [maps](maps.md) | The bay, Gull Island and the fords, at Ebb and at Flood | old | `sea.sh` |
 | [new-coast-isles.jpg](../design/shots/new-coast-isles.jpg) | [new-coast](new-coast.md) | A chain of islands at Ebb | old | `sea.sh` |
 | [new-coast-plans.jpg](../design/shots/new-coast-plans.jpg) | [new-coast](new-coast.md) | Six coasts, each at Ebb and at Flood | stays | the coasts as the tool for new land paints them, and that paints them the same today |
 | [own-coast-first.jpg](../design/shots/own-coast-first.jpg) | [own-coast](own-coast.md) | Ten rough strokes, and the coast that the game made of them at low water and at high water | stays | strokes on paper and the plan of the coast: painted the same today |
@@ -219,12 +219,12 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
 | [39-battle.jpg](../design/shots/39-battle.jpg) | a tool or a folder |  | stays | a pull request links it by the name of a branch |
-| [39-aim.jpg](../design/shots/39-aim.jpg) | a tool or a folder |  | today | `strips.sh` |
-| [39-shots.jpg](../design/shots/39-shots.jpg) | a tool or a folder |  | today | `strips.sh` |
-| [39-work.jpg](../design/shots/39-work.jpg) | a tool or a folder |  | today | `strips.sh` |
-| [39-house.jpg](../design/shots/39-house.jpg) | a tool or a folder |  | today | `strips.sh` |
-| [39-leap.jpg](../design/shots/39-leap.jpg) | a tool or a folder |  | today | `strips.sh` |
-| [39-transport.jpg](../design/shots/39-transport.jpg) | a tool or a folder |  | today | `strips.sh` |
+| [39-aim.jpg](../design/shots/39-aim.jpg) | a tool or a folder |  | old | `strips.sh` |
+| [39-shots.jpg](../design/shots/39-shots.jpg) | a tool or a folder |  | old | `strips.sh` |
+| [39-work.jpg](../design/shots/39-work.jpg) | a tool or a folder |  | old | `strips.sh` |
+| [39-house.jpg](../design/shots/39-house.jpg) | a tool or a folder |  | old | `strips.sh` |
+| [39-leap.jpg](../design/shots/39-leap.jpg) | a tool or a folder |  | old | `strips.sh` |
+| [39-transport.jpg](../design/shots/39-transport.jpg) | a tool or a folder |  | old | `strips.sh` |
 
 ### Ships and fleets
 
@@ -234,6 +234,14 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [sea-power-hand.jpg](../design/shots/sea-power-hand.jpg) | [sea-power](sea-power.md) | The second match by hand, 15:09: the fleet meets that of the enemy in the strait at high water | stays | the diary of a match that was played by hand |
 | [sea-power-landing.jpg](../design/shots/sea-power-landing.jpg) | [sea-power](sea-power.md) | At high water a fleet fires over the sea wall into a base | stays | the diary of one match, with its seed |
 | [sea-power-reach.jpg](../design/shots/sea-power-reach.jpg) | [sea-power](sea-power.md) | Five Lamplighters at high water: the line around all of them, and what they hit | stays | the diary of a match that was played by hand |
+| [fourth-evening-dusk.jpg](../design/shots/fourth-evening-dusk.jpg) | [fourth-evening](fourth-evening.md) | A base at dusk on Northern Fjords, before and now | stays | the diary of an evening that was played, with before and now |
+| [fourth-evening-find.jpg](../design/shots/fourth-evening-find.jpg) | [fourth-evening](fourth-evening.md) | Mint ships in mint water, and a fight in the fog | stays | the diary of an evening that was played, with before and now |
+| [fourth-evening-fog.jpg](../design/shots/fourth-evening-fog.jpg) | [fourth-evening](fourth-evening.md) | Fog at dusk, before and now | stays | the diary of an evening that was played, with before and now |
+| [fourth-evening-fogday.jpg](../design/shots/fourth-evening-fogday.jpg) | [fourth-evening](fourth-evening.md) | Fog by day, before and now | stays | the diary of an evening that was played, with before and now |
+| [fourth-evening-goal.jpg](../design/shots/fourth-evening-goal.jpg) | [fourth-evening](fourth-evening.md) | The mark of a goal, before and now | stays | the diary of an evening that was played, with before and now |
+| [fourth-evening-ice.jpg](../design/shots/fourth-evening-ice.jpg) | [fourth-evening](fourth-evening.md) | Ice: drive around | stays | the diary of an evening that was played, with before and now |
+| [fourth-evening-rice.jpg](../design/shots/fourth-evening-rice.jpg) | [fourth-evening](fourth-evening.md) | Flooded rice plots, before and now | stays | the diary of an evening that was played, with before and now |
+| [fourth-evening-truck.jpg](../design/shots/fourth-evening-truck.jpg) | [fourth-evening](fourth-evening.md) | One shot at the truck: the income at 4:56 and at 7:00 | stays | the diary of an evening that was played, with before and now |
 | [sea-power-arrival.jpg](../design/shots/sea-power-arrival.jpg) | [sea-power](sea-power.md) | The small ship on the clock: this fleet will be there in the middle of the high water | old | by hand: choose warships and point at water far away, then cut the clock out |
 | [sea-power-hits.jpg](../design/shots/sea-power-hits.jpg) | [sea-power](sea-power.md) | A building that ships hit: fire out of the wall, pieces that fly, black smoke | old | `stage.sh` |
 
@@ -242,7 +250,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
 | [firepower-families.jpg](../design/shots/firepower-families.jpg) | [firepower](firepower.md) | Four sheets of the shooting range, each from the barrel to the hit | old | by hand: tools/range.py, and four of its sheets one below the other |
-| [spies-models.jpg](../design/shots/spies-models.jpg) | [spies](spies.md) | The two spies | today | `stage.sh` |
+| [spies-models.jpg](../design/shots/spies-models.jpg) | [spies](spies.md) | The two spies | old | `stage.sh` |
 | [spies-power.jpg](../design/shots/spies-power.jpg) | [spies](spies.md) |  | old | by hand: a match with a spy at the door of a building |
 | [spies-slip.jpg](../design/shots/spies-slip.jpg) | [spies](spies.md) |  | old | by hand: a match with a spy at the door of a building |
 | [spies-watched.jpg](../design/shots/spies-watched.jpg) | [spies](spies.md) |  | old | by hand: a match with a spy at the door of a building |
@@ -487,6 +495,10 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [two-friends-survival.jpg](long-run/two-friends-survival.jpg) | [two-friends](two-friends.md) | Survival: both begin beside each other | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [two-friends-table.jpg](long-run/two-friends-table.jpg) | [two-friends](two-friends.md) | One of them has given up. He is at the table already, and the other one still reads | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [two-friends-war.jpg](long-run/two-friends-war.jpg) | [two-friends](two-friends.md) | The war for the coast: both point at the same town | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [villages-all.jpg](long-run/villages-all.jpg) | [villages](villages.md) | All 13 villages on one sheet | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [villages-before-now.jpg](long-run/villages-before-now.jpg) | [villages](villages.md) | Six villages from 60 m, before on the left and now on the right | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [villages-evening.jpg](long-run/villages-evening.jpg) | [villages](villages.md) | Evening on Storm Coast, the same street 15 seconds after a shot, evening on the Nile, and the signs of a bakery and a grocer | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [villages-high.jpg](long-run/villages-high.jpg) | [villages](villages.md) | Six villages from 205 m | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [width-repair.jpg](long-run/width-repair.jpg) | [firepower](firepower.md) | Left before, right now: bullets of the rifle and the machine gun from near, the lance's trail at night from 205 m, the wires from 205 m and from 70 m | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [army-after.jpg](ui-review/army-after.jpg) | a tool or a folder |  | stays | before and after the first review of the screens: the page links the folder |
 | [army-before.jpg](ui-review/army-before.jpg) | a tool or a folder |  | stays | before and after the first review of the screens: the page links the folder |

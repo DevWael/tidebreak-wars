@@ -30,6 +30,11 @@ public static partial class LifeModels
             case LifeKind.Kite: Kite(s); break;
             case LifeKind.KiteLine: s.Paint("e9e2cf").Quad(new(-0.035f, 0, 0), new(0.035f, 0, 0), new(0.035f, 0, 1), new(-0.035f, 0, 1)); break; // 1 m along Z: whoever draws it stretches it
             case LifeKind.Easel: Easel(s); break;
+            // A door that stands open: what is dark behind it, and its leaf. Both 1 m wide and high: whoever draws them stretches them.
+            case LifeKind.Doorway: s.Paint("15110d", 0, 0.5f).Quad(new(-0.5f, 1, 0), new(0.5f, 1, 0), new(0.5f, 0, 0), new(-0.5f, 0, 0)); break;
+            case LifeKind.DoorLeaf: s.Paint("ffffff", 1).Box(new(0.5f, 0.5f, 0), new(1, 1, 0.05f)); break;
+            case LifeKind.Lantern: s.Paint("4f4a40").Up(0, 0, [(0.16f, 0.20f, 0.20f), (0.34f, 0.03f, 0.03f)], 2).Paint("f6e3b0", 0, 2).Up(0, 0, [(-0.16f, 0.10f, 0.10f), (0.16f, 0.14f, 0.14f)], 1); break;
+            case LifeKind.Broom: s.Paint("9a7a50").Bar(new(0, 1.25f, 0.05f), new(0, 0.28f, 0.62f), 0.022f, 0.022f, 1, s.Few).Paint("c9a860").Tube([(new(0, 0.32f, 0.60f), 0.05f, 0.05f), (new(0, 0.02f, 0.82f), 0.20f, 0.07f)], s.Few, 2); break;
             case LifeKind.Campfire: Campfire(s); break;
         }
     }
