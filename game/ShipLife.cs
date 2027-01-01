@@ -181,7 +181,7 @@ public sealed partial class ShipLife : Node3D
         lists.Resize((int)Mesh.ArrayType.Max);
         (lists[(int)Mesh.ArrayType.Vertex], lists[(int)Mesh.ArrayType.Normal], lists[(int)Mesh.ArrayType.TexUV], lists[(int)Mesh.ArrayType.TexUV2]) = (points.ToArray(), points.Select(_ => Vector3.Up).ToArray(), at.ToArray(), part.ToArray());
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, lists);
+        Handed.Surface(mesh, lists);
         return mesh;
     }
 }

@@ -32,6 +32,9 @@ void vertex() {
 	mist = mist_worn(MODEL_MATRIX[3].xyz);
 }
 
+// The level of the picture that the card would take itself. It is worked out before any branch, so a look may be left out; see Budget.cs for why not by textureGrad.
+float level_of(vec2 x, vec2 y) { return 0.5 * log2(max(max(dot(x, x), dot(y, y)), 1e-12)); }
+
 float hump(float x, float wide) { x /= wide; return exp(-x * x); }
 
 void fragment() {
@@ -42,7 +45,7 @@ void fragment() {
 	float x = abs(side), t = s / length_;
 	float out_by = x - wide * 0.45 - 0.33 * s; // outside of the arms the sea is as it was
 	if (out_by > 1.5 + 0.10 * s || s < -1.0) discard;
-	vec2 wide_on = on_map / 15.0, wide_x = dFdx(wide_on), wide_y = dFdy(wide_on), close_on = on_map.yx / 3.3, close_x = dFdx(close_on), close_y = dFdy(close_on);
+	float level = level_of(dFdx(on_map), dFdy(on_map)) + log2(float(textureSize(sea_foam, 0).x));
 	float shape = wide * sqrt(clamp(t / 0.42, 0.0, 1.0));      // half the width of the hull here
 	float own = pace * pace;
 	// The curl at the bow, thick in front, thin beside the hull.
@@ -57,7 +60,7 @@ void fragment() {
 	float rest = max(max(curl * mix(pace, own, 0.5) * 1.05, stands * own * 1.35), boil * pace * 0.9);
 	// Where neither foam nor a wave can be seen no picture is looked into.
 	if (max(rest, arms * own * 0.92) < 0.03 && (body * 0.75 + inside * 0.30) * own < 0.006) discard;
-	vec2 pattern = textureGrad(sea_foam, wide_on, wide_x, wide_y).rb;
+	vec2 pattern = textureLod(sea_foam, on_map / 15.0, level - 3.907).rb;
 	// The arms: rows of short crests that lie across them, each a little later than the one before it. They get wide and low.
 	float apart = 1.8 + 0.075 * length_;
 	float broken = 0.35 + 0.9 * pattern.y; // no row is as strong as its neighbour
@@ -67,7 +70,7 @@ void fragment() {
 	// Long low waves between the arms, bent backwards, and the water that the screws throw up.
 	float long_turn = (s + 0.022 * side * side) * 6.2832 / (0.26 * length_) - TIME * 0.8 + wander;
 	float near = clamp(max(rest, arm * own * 0.92), 0.0, 1.0);
-	float lace = near > 0.03 ? textureGrad(sea_foam, close_on, close_x, close_y).r : 0.0, foam = smoothstep(0.98 - near, 1.55 - near, 0.55 * pattern.x + 0.55 * lace) * smoothstep(0.0, 0.4, near);
+	float lace = near > 0.03 ? textureLod(sea_foam, on_map.yx / 3.3, level - 1.723).r : 0.0, foam = smoothstep(0.98 - near, 1.55 - near, 0.55 * pattern.x + 0.55 * lace) * smoothstep(0.0, 0.4, near);
 	// Waves without foam show by the light: the side towards the sky is bright, the other one dark.
 	float tilt = (cos(turn) * body * 0.75 + cos(long_turn) * inside * 0.30) * own * broken, lit = step(0.0, tilt);
 	float wave_seen = abs(tilt) * mix(0.42, 0.24, lit) * (1.0 - foam);
