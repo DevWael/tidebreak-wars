@@ -3,7 +3,7 @@
 
   tools/light_fire.py FOLDER fire|shot|lamp NAME,NAME,... [--before=FOLDER] [--jobs=2] [--only=now] [--size=640x360] [--sheets] [more options of the game]
 
---before: the folder "game" of the other state, built and imported. --only: take only the pictures of one of them, and the others stay. --sheets: no new pictures.
+--before: the folder "game" of the other state, built and imported. --only: take only the pictures of one of them, and the others stay. --sheets: no new pictures. --game: another folder for now.
 FOLDER gets PART-NAME.jpg. --weather=Rain:60 for rain, --prey=ID for another target.
 """
 import os, pathlib, subprocess, sys, time
@@ -15,7 +15,7 @@ folder, part, ids = pathlib.Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3
 options = dict((a[2:].split('=', 1) + [''])[:2] for a in sys.argv[4:])
 before, jobs, size, only = options.pop('before', ''), int(options.pop('jobs', 2)), options.pop('size', '640x360'), options.pop('only', '')
 sheets = options.pop('sheets', None) is not None
-games = {'now': root / 'game'} | ({'before': pathlib.Path(before).resolve()} if before else {})
+games = {'now': pathlib.Path(options.pop('game', root / 'game')).resolve()} | ({'before': pathlib.Path(before).resolve()} if before else {})
 names = {'fire': ['fire-1', 'fire-1-side', 'fire-2', 'fire-2-side'], 'shot': [f'shot-{n}' for n in range(1, 9)], 'lamp': ['lamp-1', 'lamp-2', 'lamp-3']}[part]
 lean = dict(os.environ, MALLOC_ARENA_MAX='2', DOTNET_GCConserveMemory='8', DOTNET_GCgen0size='0x4000000')
 work = []

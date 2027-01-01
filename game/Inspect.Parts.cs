@@ -31,9 +31,13 @@ public partial class Inspect
         {
             Weapon gun = type.Guns[0];
             string prey = Option("prey", type.Mover == Mover.Ship || type.OnWater ? "pike" : gun.Prefers[(int)Armour.Air] > 0 && gun.Prefers[(int)Armour.Heavy] == 0 ? "boar" : gun.Prefers[(int)Armour.Infantry] > gun.Prefers[(int)Armour.Heavy] + 30 ? "conscripts" : "bulwark");
-            int whom = foe(prey);
-            see(heads - 128, 17, 1.9f, 10, Math.Max(5, size * 0.5f));
+            // A jet flies on while one waits, so its target comes last, before its nose: otherwise the missile leaves the picture backwards.
+            bool flies = type.Mover == Mover.Air;
+            int whom = flies ? -1 : foe(prey);
+            float away = Math.Clamp(gun.Range / 1000f * 0.9f, 3 + size / 2, 34 + size / 2);
+            see(heads - 118, 22, 1.9f, flies ? 16 : 10, flies ? away * 0.30f : Math.Max(5, size * 0.5f));
             await Wait(0.6f);
+            if (flies) { see(heads - 118, 22, type.Mover == Mover.Air ? Math.Max(2.2f, 42 / size) : 2, 16, away * 0.30f); whom = foe(prey); while (whom >= _battle.Now.Count || !_battle.Now.Alive[whom]) await Frame(); }
             World.Health[whom] = World.TypeOf(whom).Health * 100;
             _battle.FireForShow(gun, one, whom);
             float age = 0;
