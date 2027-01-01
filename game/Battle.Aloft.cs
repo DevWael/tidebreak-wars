@@ -133,10 +133,11 @@ public partial class Battle
         Vector3 place = where.Origin;
         if (!night.Shows(place, 60)) return;
         int pads = type.Pads;
+        Basis turn = where.Basis.Orthonormalized(); // the model is larger or smaller than it was made, the pads are not
         for (int pad = 0; pad < pads; pad++)
         {
             (int x, int z) = World.PadAt(pad, pads);
-            Vector3 At(float dx, float dz) => where * new Vector3((x / 1000f) + dx, 1.1f, z / 1000f + dz);
+            Vector3 At(float dx, float dz) => place + turn * new Vector3((x / 1000f) + dx, 1.1f, z / 1000f + dz);
             night.Glow(At(0, 0), 11, Cool * 0.34f);
             if (_zoom > 260) continue;
             for (int n = 0; n < 4; n++) _effects.Burns(At(n % 2 == 0 ? 5.2f : -5.2f, n < 2 ? 5.4f : -5.4f), new Color(0.35f, 0.75f, 2.0f) * 0.9f, 0.62f, delta);
