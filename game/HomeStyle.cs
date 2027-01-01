@@ -12,7 +12,7 @@ public sealed record HomeStyle(int Number, int Ditches, HomeStyle.Lies[] Things)
     public float Grass { get; init; } = 0.5f;
 
     /// <summary>How much of the grass from near is straw and not green, 0 to 1.</summary>
-    public float Straw => Number switch { 7 or 8 or 10 => 0.72f, 2 or 12 => 0.5f, 3 or 5 => 0.45f, 4 => 0.25f, _ => 0.12f };
+    public float Straw => Number switch { 7 or 8 or 10 => 0.72f, 2 or 12 => 0.5f, 3 or 5 => 0.45f, 4 => 0.55f, _ => 0.12f };
 
     /// <param name="Shape">A shape of LandShapes, or a plant of Flora.</param>
     /// <param name="Many">In a base.</param>
