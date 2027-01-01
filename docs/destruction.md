@@ -35,7 +35,7 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 
 **Houses of a village:**
 
-![Houses of a village](../design/shots/destruction-houses.jpg)
+![Houses inside an old fort](../design/shots/destruction-houses.jpg)
 
 **A bridge:**
 
