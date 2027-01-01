@@ -135,8 +135,27 @@ def canopy_b(m):
     canopy(m, "awning_clay", 3.5)
 
 
-STREET = [("oven", oven), ("bakehouse", bakehouse), ("greens", greens), ("fishes", fishes), ("cloths", cloths), ("sacks", sacks), ("tubs", tubs), ("rugs", rugs), ("tea", tea), ("netline", netline), ("repair", repair), ("handcart", handcart), ("chopping", chopping), ("flowerpots", pots_), ("grain", grain), ("canopy", canopy), ("canopy-b", canopy_b)]
-l.teach(awning_clay=l.stripes((0.64, 0.44, 0.32), (0.80, 0.72, 0.58), 0.8), brass_tray=l.even((0.70, 0.60, 0.36), 0.4))
+
+def channel(m):
+    """Four metres of a ditch between banks of mud, as it brings water to the gardens of a village."""
+    for s in (-1, 1):
+        m.box([0, -0.25, s * 0.95], [4.2, 0.62, 0.75], "mud_bank", taper=(1.0, 0.45), bevel=0.05)
+    m.face([[-2.1, 0.17, 0.72], [2.1, 0.17, 0.72], [2.1, 0.17, -0.72], [-2.1, 0.17, -0.72]], "ditch_water")
+    for x, z in ((-1.5, 1.0), (0.4, -1.05), (1.6, 1.05)):
+        for a in (0.3, 1.9):
+            dx, dz = 0.34 * np.cos(a), 0.34 * np.sin(a)
+            m.face([[x - dx, 0.2, z - dz], [x + dx, 0.2, z + dz], [x + dx * 1.5, 0.85, z + dz * 1.5], [x - dx * 1.5, 0.85, z - dz * 1.5]], "clover"), m.face([[x + dx, 0.2, z + dz], [x - dx, 0.2, z - dz], [x - dx * 1.5, 0.85, z - dz * 1.5], [x + dx * 1.5, 0.85, z + dz * 1.5]], "clover")
+
+
+def plot(m):
+    """A bed of clover and one of greens, each with a low rim of mud that holds the water."""
+    m.box([0, -0.2, 0], [7.0, 0.42, 5.2], "mud_bank", taper=(0.97, 0.95))
+    for x, w, p in ((-1.65, 3.1, "clover"), (1.75, 2.9, "clover_young")):
+        m.box([x, 0.15, 0], [w, 0.34, 4.5], p, taper=(0.96, 0.96), bevel=0.05)
+
+
+STREET = [("oven", oven), ("bakehouse", bakehouse), ("greens", greens), ("fishes", fishes), ("cloths", cloths), ("sacks", sacks), ("tubs", tubs), ("rugs", rugs), ("tea", tea), ("netline", netline), ("repair", repair), ("handcart", handcart), ("chopping", chopping), ("flowerpots", pots_), ("grain", grain), ("canopy", canopy), ("canopy-b", canopy_b), ("channel", channel), ("plot", plot)]
+l.teach(mud_bank=l.even((0.40, 0.30, 0.20), 0.9), ditch_water=l.even((0.16, 0.36, 0.34), 0.12), clover=l.heap(((0.20, 0.38, 0.11), (0.34, 0.54, 0.18)), 0.2), clover_young=l.heap(((0.30, 0.44, 0.16), (0.46, 0.58, 0.24)), 0.3), awning_clay=l.stripes((0.64, 0.44, 0.32), (0.80, 0.72, 0.58), 0.8), brass_tray=l.even((0.70, 0.60, 0.36), 0.4))
 
 
 def street():

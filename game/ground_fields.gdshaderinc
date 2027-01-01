@@ -16,10 +16,13 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 	float ragged = smoothstep(0.26, 0.62, smooth_.a + 0.42 * (small - 0.5) + 0.34 * (tufts - 0.5)) * dry;
 	// On bare ground a path is paler than what lies around it, for feet have pressed it smooth, and loose earth lies dark along its sides. There it has a clear edge, or it would be one more stain.
 	float pale = smoothstep(-0.004, 0.026, colour.r - colour.g), much = smooth_.a + 0.14 * (small - 0.5) + 0.12 * (tufts - 0.5);
-	float trod = mix(ragged, smoothstep(0.50, 0.64, much) * dry, pale);
-	vec3 earth = mix(mix(vec3(0.225, 0.172, 0.108), vec3(0.30, 0.245, 0.165), small) * (0.72 + 0.55 * tufts), min(colour * 1.42 + vec3(0.03, 0.026, 0.018), vec3(0.92, 0.80, 0.62)) * (0.92 + 0.16 * tufts), pale);
-	colour *= 1.0 - 0.36 * pale * dry * smoothstep(0.20, 0.50, much) * (1.0 - trod);
-	colour = mix(colour, earth, 0.80 * trod);
+	float trod = smoothstep(0.50, 0.64, much) * dry, light = dot(colour, vec3(0.30, 0.59, 0.11));
+	vec3 earth = mix(vec3(0.225, 0.172, 0.108), vec3(0.30, 0.245, 0.165), small) * (0.72 + 0.55 * tufts);
+	colour = mix(colour, earth, 0.80 * ragged * (1.0 - pale) * mix(1.0, 0.55, smoothstep(0.10, 0.25, light)));
+	colour *= 1.0 - 0.36 * dry * smoothstep(0.20, 0.50, much) * (1.0 - trod) * mix(0.5, 1.0, pale);
+	// Through grass it is bare earth, and a little lighter than the grass, or one would not see it from the height of play.
+	vec3 smoothed = mix(vec3(1.22, 0.96, 0.66) * max(light * 1.35, 0.13), min(colour * 1.42 + vec3(0.03, 0.026, 0.018), vec3(0.92, 0.80, 0.62)), pale);
+	colour = mix(colour, smoothed * (0.92 + 0.16 * tufts), 0.84 * trod);
 
 	vec4 told = texelFetch(field_map, clamp(ivec2((at + bent / (vec2(whole) * 2.0)) * vec2(whole)), ivec2(0), whole - 1), 0);
 	int both = int(told.r * 255.0 + 0.5), crop = both / 16;

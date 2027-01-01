@@ -44,6 +44,7 @@ public sealed partial class LandPlan
                 if (far > 1) _lanes[Homes[h].Thing] = to;
             }
             Beach(square, reach, homes.Length);
+            if (_style.Nile) Water(square, reach);
             int ovens = 0;
             foreach (int h in homes)
             {
@@ -101,6 +102,52 @@ public sealed partial class LandPlan
             {
                 string what = _style.Landing[set % _style.Landing.Length];
                 if (Set(what, best - down * About(0, 9) + along * (dice.Next(2) * 2 - 1) * About(3.4f, 17), Mathf.Atan2(down.X, down.Y) + (what == "repair" ? Mathf.Pi / 2 : 0) + About(-0.2f, 0.2f), what == "netline" ? 2.2f : 1.5f)) set++; // no text
+            }
+        }
+
+        // Along the Nile a ditch brings water between the houses, and beside it lie green beds. It runs where most of it finds room, and leaves every path free.
+        void Water(Vector2 square, float reach)
+        {
+            const float piece = 4;
+            (Vector2 From, Vector2 Way, int Many) best = default;
+            for (int n = 0; n < 240; n++)
+            {
+                Vector2 way = Vector2.FromAngle(n % 24 * Mathf.Pi / 24), from = square + way.Orthogonal() * ((n / 24 - 4.5f) * 6.5f) - way * (reach + 14);
+                int many = 0;
+                for (float s = 0; s < 2 * reach + 28; s += piece) if (Runs(from + way * s) && (Lies(from + way * s + way.Orthogonal() * 4.9f) || Lies(from + way * s - way.Orthogonal() * 4.9f))) many++;
+                if (many > best.Many) best = (from, way, many);
+            }
+            if (best.Many < 5) return;
+            Vector2 side = best.Way.Orthogonal();
+            float turn = Mathf.Atan2(-best.Way.Y, best.Way.X);
+            var ditch = new List<Vector2>();
+            for (float s = 0; s < 2 * reach + 28; s += piece) if (Runs(best.From + best.Way * s)) ditch.Add(best.From + best.Way * s);
+            // No piece lies alone.
+            ditch.RemoveAll(at => !ditch.Any(o => o != at && (o - at).Length() < piece * 1.6f));
+            foreach (Vector2 at in ditch) { Add("channel", at, turn, 1, along: best.Way); Take(at, 1.2f); }
+            float last = -100;
+            for (int hand = -1; hand <= 1; hand += 2, last = -100)
+                foreach (Vector2 at in ditch)
+                {
+                    Vector2 bed = at + side * hand * 4.9f;
+                    float s = (at - best.From).Dot(best.Way);
+                    if (s - last < 7.9f || !Lies(bed)) continue;
+                    Add("plot", bed, turn, 1, along: best.Way);
+                    Take(bed, 2.6f);
+                    last = s;
+                }
+
+            bool Runs(Vector2 at) => Free(at, 1.3f, 1) && !Crosses(at, 2.6f);
+            bool Lies(Vector2 at) => Free(at, 3.0f, 2) && !Crosses(at, 4.4f);
+            bool Free(Vector2 at, float room, int road)
+            {
+                for (float z = -room; z <= room; z += 1.3f)
+                    for (float x = -room; x <= room; x += 1.3f)
+                    {
+                        int c = At(at.X + x, at.Y + z);
+                        if (_taken[c] || _ground[c] < Dry + 0.1f || _road[c] < road || _kind[c] is "house" or "wall" or "block" or "ruin" or "forest" or "grove") return false;
+                    }
+                return true;
             }
         }
 

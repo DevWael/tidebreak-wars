@@ -39,7 +39,7 @@ public static class LandShapes
         new("land-home-nile", 24, 2, ["nile1", "nile2", "nile3", "nile4"]),
         new("land-home-sunken", 24, 2, ["sunken1", "sunken2", "sunken3", "sunken4"]),
         new("land-home-salt", 24, 2, ["salt1", "salt2", "salt3", "salt4"]),
-        new("land-street", 8, 5, ["oven", "bakehouse", "greens", "fishes", "cloths", "sacks", "tubs", "rugs", "tea", "netline", "repair", "handcart", "chopping", "flowerpots", "grain", "canopy", "canopy-b"]),
+        new("land-street", 8, 5, ["oven", "bakehouse", "greens", "fishes", "cloths", "sacks", "tubs", "rugs", "tea", "netline", "repair", "handcart", "chopping", "flowerpots", "grain", "canopy", "canopy-b", "channel", "plot"]),
         new("boulder", 100, 1, ["boulder"]), new("sunk-drums", 100, 1, ["sunk-drums"]), new("sunk-column", 100, 1, ["sunk-column"]), // whole files: see HomeStyle.cs
         new(Small, 9, 7, ["fence", "gate", "wall", "hedge", "bale", "bales", "haycock", "haystack", "stook", "cart", "scarecrow", "trough", "hives", "pole", "signpost", "milestone", "cairn", "bench", "crates", "netrack", "nets", "pots", "boat", "boat-blue",
             "boat-over", "ribs", "stakes", "drift", "trunk", "stump", "logs", "coop", "outhouse", "garden", "beans", "glasshouse", "footbridge", "hedgehog", "pillbox", "oldgun", "chapel", "stones", "ferns", "caps", "stall", "stall-blue", "well", "washing", "hedge-b"]),
