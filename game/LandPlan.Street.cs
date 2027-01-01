@@ -165,7 +165,7 @@ public sealed partial class LandPlan
     /// <summary>The path of one house, a little crooked, and that of its village to the water.</summary>
     private void TreadLane(in Home home, Action<Vector2, float, float> mark)
     {
-        if (_lanes.TryGetValue(home.Thing, out Vector2 to)) Walk(DoorOf(home), to, 2.5f);
+        if (_lanes.TryGetValue(home.Thing, out Vector2 to)) Walk(DoorOf(home), to, 3.1f);
         if (home.Thing == Homes[_villages[home.Village].Homes[0]].Thing) foreach ((Vector2 from, Vector2 end) in _shoreways) if (_villages[home.Village] is var v && (from - v.Middle).Length() < v.Reach + 12) Walk(from, end, 3);
 
         void Walk(Vector2 from, Vector2 end, float wide)

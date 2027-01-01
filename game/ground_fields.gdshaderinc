@@ -13,12 +13,12 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 	float middle = textureLod(paper_map, ground.yx / 71.0 + 0.57, max(fine - 6.1, 0.0)).r, small = textureLod(paper_map, ground / 19.0 + 0.31, max(fine - 4.2, 0.0)).r, tufts = textureLod(paper_map, ground / 5.3 + 0.21, max(fine - 2.4, 0.0)).r;
 	float dry = smoothstep(flood - 0.1, flood + 0.4, form.x);
 	// Trodden: bare earth where the grass has given up, with an edge of tufts.
-	float trod = smoothstep(0.26, 0.62, smooth_.a + 0.42 * (small - 0.5) + 0.34 * (tufts - 0.5)) * dry;
-	float light = dot(colour, vec3(0.30, 0.59, 0.11));
-	// On bare ground a path is paler than what lies around it, for feet have pressed it smooth, and loose earth lies dark along its sides.
-	float pale = smoothstep(-0.004, 0.026, colour.r - colour.g) * smoothstep(0.62, 0.50, light);
-	vec3 earth = mix(mix(vec3(0.225, 0.172, 0.108), vec3(0.30, 0.245, 0.165), small) * (0.72 + 0.55 * tufts), mix(colour * 1.60, vec3(0.44, 0.36, 0.25), 0.30) * (0.90 + 0.20 * tufts), pale);
-	colour *= 1.0 - 0.34 * pale * smoothstep(0.02, 0.30, trod) * smoothstep(0.95, 0.45, trod);
+	float ragged = smoothstep(0.26, 0.62, smooth_.a + 0.42 * (small - 0.5) + 0.34 * (tufts - 0.5)) * dry;
+	// On bare ground a path is paler than what lies around it, for feet have pressed it smooth, and loose earth lies dark along its sides. There it has a clear edge, or it would be one more stain.
+	float pale = smoothstep(-0.004, 0.026, colour.r - colour.g), much = smooth_.a + 0.14 * (small - 0.5) + 0.12 * (tufts - 0.5);
+	float trod = mix(ragged, smoothstep(0.50, 0.64, much) * dry, pale);
+	vec3 earth = mix(mix(vec3(0.225, 0.172, 0.108), vec3(0.30, 0.245, 0.165), small) * (0.72 + 0.55 * tufts), min(colour * 1.42 + vec3(0.03, 0.026, 0.018), vec3(0.92, 0.80, 0.62)) * (0.92 + 0.16 * tufts), pale);
+	colour *= 1.0 - 0.36 * pale * dry * smoothstep(0.20, 0.50, much) * (1.0 - trod);
 	colour = mix(colour, earth, 0.80 * trod);
 
 	vec4 told = texelFetch(field_map, clamp(ivec2((at + bent / (vec2(whole) * 2.0)) * vec2(whole)), ivec2(0), whole - 1), 0);
