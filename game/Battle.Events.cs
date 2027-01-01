@@ -98,7 +98,7 @@ public partial class Battle
     /// <summary>A vent that comes out of the clouds is worth a sound.</summary>
     private void Discover()
     {
-        if (Now.Winner >= 0 || Replay != null) return; // now everything is open
+        if (Now.Winner >= 0 || Replay != null || Watching) return; // now everything is open
         for (int v = 0; v < Now.Found.Length; v++)
         {
             if (!Now.Found[v] || _before.Found[v]) continue;
