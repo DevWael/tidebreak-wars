@@ -368,6 +368,36 @@ public class TogetherTests
     }
 
     [Fact]
+    public void In_a_pause_nobody_waits_for_a_slow_computer()
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        using var host = new Participant("P0", Session.Host(house, Passport.New("P0"), Villages.Table(2, 0, Map.PracticeEight), clock: () => now), BotLevel.Hard);
+        using var slow = new Participant("P1", Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("P1"), clock: () => now), BotLevel.Hard) { TickTakes = 200 };
+        void Lives(int seconds, Func<bool>? until = null)
+        {
+            for (long end = now + seconds * 1000; now < end && until?.Invoke() != true; now += 5)
+            {
+                host.Look(now, 1 << 20);
+                slow.Look(now, 1 << 20);
+                if (slow.Session is { Stage: Stage.Table, Table: { } table } && !table.Chairs[slow.Session.Chair].Ready) slow.Session.Wish(table.Chairs[slow.Session.Chair] with { Ready = true });
+                if (host.Session.Stage == Stage.Table && host.Session.Table!.Chairs.All(c => c.Kind != ChairKind.Open)) host.Session.Start(5);
+            }
+        }
+        bool IsSlow() => host.Session.PersonOf(1)?.Presence == Presence.Slow && slow.Session.PersonOf(1)?.Presence == Presence.Slow;
+        Lives(60, () => IsSlow() && host.Session.Awaited.Any());
+        Assert.Equal([1], host.Session.Awaited.Select(p => p.Player)); // while it goes on he is the one who holds it up
+        host.Session.SetPace(100, true);
+        Lives(3);
+        Assert.True(IsSlow());
+        Assert.All([host.Session, slow.Session], s => { Assert.Equal(0, s.PausedBy); Assert.Empty(s.Awaited); });
+        host.Session.SetPace(100, false);
+        Lives(30, () => host.Session.Awaited.Any());
+        Assert.NotEmpty(host.Session.Awaited);
+    }
+
+    [Fact]
     public void One_slow_computer_makes_the_match_slower_and_loses_nobody()
     {
         string told = Villages.Play(3, 0, 1800, 9, Map.PracticeEight, new Weather(25, 20, 20, 0), 1, "100:crawl=1");
