@@ -100,7 +100,7 @@ The first three of the list, before and now: [shots-two-first.jpg](long-run/shot
 
 **Still to do:** a rifle over a field of crops is nearly lost from the middle height (2 of 10, before and now). Missiles of soldiers, cars and jets still look much alike. Hits on buildings were not judged.
 
-**What it costs:** the battle of 300 units on Storm Coast (`--speedtest --heavy`, 24 seconds, without a picture): a whole picture takes 6.7 ms on average, before 6.8. In the picture there is less over each other: 0.32 layers on average, before 0.38. About as many pieces are alive as before. Not measured: a real graphics card.
+**What it costs:** the battle of 300 units on Storm Coast (`--speedtest --heavy`, 24 seconds, without a picture): three runs of each in turns, a whole picture takes 7.1 ms on average, before and now (single runs differ by 0.7). There is less over each other: 0.33 layers on average, before 0.37. About as many pieces are alive as before. Not measured: a real graphics card.
 
 ## Decisions
 
