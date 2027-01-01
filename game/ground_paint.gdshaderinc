@@ -79,7 +79,8 @@ Paint painted(vec3 spot, vec2 at, vec2 metre, vec3 up, float shade, float size, 
 	part = step(0.5, part);
 #endif
 	// On cliffs the ground is laid on from the side, so it does not stretch.
-	vec2 uv = up.y > 0.8 ? spot.xz : abs(up.x) > abs(up.z) ? vec2(spot.z, -spot.y * 1.3) : vec2(spot.x, -spot.y * 1.3);
+	// The line where one side takes over from the other is torn, or it would be a seam.
+	vec2 uv = up.y > 0.8 + 0.3 * (fibre.r - 0.5) ? spot.xz : abs(up.x) + 0.9 * (fibre.g - 0.5) > abs(up.z) ? vec2(spot.z, -spot.y * 1.3) : vec2(spot.x, -spot.y * 1.3);
 	float lod = fine + log2(LAYER_SIZE);
 
 	// The three materials with the largest shares: no place needs more, and most have one. Three variables instead of a

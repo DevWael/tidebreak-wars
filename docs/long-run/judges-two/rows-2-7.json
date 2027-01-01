@@ -1,0 +1,119 @@
+{
+ "bunker-extractor": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The drill does not go up and down.",
+  "odd": "is put up 4 and 5: pipes and the big wheel hang in the air over the roof."
+ },
+ "dragon-kite": {
+  "rest": 8,
+  "start": 7,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "No fire or smoke comes out of its mouth.",
+  "odd": "starts 4, turns 4 and 5: the head and the body parts hang apart with wide gaps; stops 1 to 6: it does not stop but goes on to circle."
+ },
+ "dry-dock": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "The great crane does not roll or lift a load.",
+  "odd": "is put up 1: two chimneys and four blocks stand alone on the water."
+ },
+ "field-hospital": {
+  "rest": 1,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "No nurse, no flag and no patient moves.",
+  "odd": ""
+ },
+ "longhorn": {
+  "rest": 4,
+  "start": 8,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "The turret never turns and no spark runs along the horns.",
+  "odd": ""
+ },
+ "oil-refinery": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "No steam or smoke comes out of towers and pipes.",
+  "odd": "is put up 1: two orange pipes stand alone in the air before the towers are there."
+ },
+ "pharos": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The fires at the corners do not flicker.",
+  "odd": "is put up 5: the great dish rises through the closed top of the tower."
+ },
+ "radar-uplink": {
+  "rest": 8,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "No builders are seen while it is put up.",
+  "odd": "is put up 5: the dish rises through the closed roof."
+ },
+ "rusalka": {
+  "rest": 6,
+  "start": 6,
+  "curve": 5,
+  "stop": 5,
+  "up": null,
+  "dead": "The arm at her forehead does not swing when she walks.",
+  "odd": "does nothing 1: she sits in the air for a moment; turns 1 to 6: she walks with one hand at her forehead."
+ },
+ "sky-carrier": {
+  "rest": 7,
+  "start": 4,
+  "curve": 6,
+  "stop": 3,
+  "up": null,
+  "dead": "It does not tip or rise when it starts and stops.",
+  "odd": ""
+ },
+ "splinter": {
+  "rest": 7,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The rocket boxes never turn to look around.",
+  "odd": ""
+ },
+ "sun-chariot": {
+  "rest": 4,
+  "start": 8,
+  "curve": 8,
+  "stop": 5,
+  "up": null,
+  "dead": "The driver never moves and the two chimneys give no smoke.",
+  "odd": "starts 6 and turns 3 to 6: the dirt thrown up is hard dark squares."
+ },
+ "winter-tower": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No cold mist or snow blows out of the mouth.",
+  "odd": "is put up 1: blue ice pieces stand on the bare ground before the base is there."
+ }
+}

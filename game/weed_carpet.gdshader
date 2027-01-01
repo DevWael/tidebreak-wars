@@ -42,7 +42,9 @@ void fragment() {
 	if (weather.y > 0.0) skin = mix(skin, SNOW, weather.y * 0.7 * (1.0 - wet) * (1.0 - under));
 	ALBEDO = remembered(skin, fog.y) * sun;
 	ALPHA = cover * 0.66 * uncovered(fog.x);
-	ROUGHNESS = mix(0.9, 0.42, wet * (1.0 - under));
-	SPECULAR = mix(0.15, 0.45, wet * (1.0 - under));
+	// Wet weed shines, but it is no mirror: in the low sun whole carpets of it were white.
+	float shine = wet * (1.0 - under);
+	ROUGHNESS = mix(0.9, mix(0.42, 0.75, night.y), shine);
+	SPECULAR = mix(0.15, 0.45, shine) * (1.0 - 0.9 * night.y);
 	if (night.x > 0.0) EMISSION = skin * lamps(place.xz) * mix(0.12, 0.85, fog.y);
 }

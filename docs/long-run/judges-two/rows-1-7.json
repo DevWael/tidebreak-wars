@@ -1,0 +1,119 @@
+{
+ "arrow": {
+  "rest": 8,
+  "start": 7,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "No white trails come from the wing tips in the turn.",
+  "odd": "start 2 to 5: it rolls from back to belly very suddenly"
+ },
+ "beeline": {
+  "rest": 5,
+  "start": 6,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "No light runs along the long gun and it does not turn.",
+  "odd": ""
+ },
+ "bristler": {
+  "rest": 7,
+  "start": 8,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The domes with the many guns do not turn.",
+  "odd": ""
+ },
+ "domna": {
+  "rest": 8,
+  "start": 6,
+  "curve": 6,
+  "stop": 5,
+  "up": null,
+  "dead": "The body does not sway and the feet lift no dust.",
+  "odd": ""
+ },
+ "drill-hall": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "No soldier walks in or out.",
+  "odd": "up 1 and 2: the chimney tops stand there first; rest 5: workers and boxes appear at once"
+ },
+ "gold-runner": {
+  "rest": 7,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The gold bars do not shake or slide.",
+  "odd": ""
+ },
+ "lenj": {
+  "rest": 7,
+  "start": 6,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The sails do not fill with wind or flap.",
+  "odd": ""
+ },
+ "oil-works": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The chimney gives hardly any smoke.",
+  "odd": "up 5: the flame hangs in the air above its pole; rest 5: workers and boxes appear at once"
+ },
+ "refractor": {
+  "rest": 6,
+  "start": 8,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "No light plays in the big glass or the tubes.",
+  "odd": ""
+ },
+ "sand-conjurer": {
+  "rest": 3,
+  "start": 4,
+  "curve": 4,
+  "stop": 3,
+  "up": null,
+  "dead": "No sand swirls around him.",
+  "odd": ""
+ },
+ "seawall": {
+  "rest": 7,
+  "start": 6,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "The gun turret does not look around and the shields stand still.",
+  "odd": ""
+ },
+ "sunflower": {
+  "rest": 1,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The flower does not turn and its leaves do not move.",
+  "odd": "rest 4: a work stand is suddenly there"
+ },
+ "swallow": {
+  "rest": 8,
+  "start": 6,
+  "curve": 6,
+  "stop": 8,
+  "up": null,
+  "dead": "No white trails come from the wing tips in the turn.",
+  "odd": "start 2 to 4 and curve 4 to 5: it rolls to the other side very suddenly"
+ }
+}

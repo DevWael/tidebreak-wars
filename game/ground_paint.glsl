@@ -1,6 +1,6 @@
 #[compute]
 #version 450
-// Paints one page of the ground, see GroundPages.cs. What it paints is in ground_paint.gdshaderinc, the same as in ground.gdshader.
+// Paints one page of the ground: see GroundPages.cs. What it paints is in ground_paint.gdshaderinc, the same as in ground.gdshader.
 layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
 layout(set = 0, binding = 0) uniform sampler2D land_colour;
 layout(set = 0, binding = 1) uniform sampler2D share_0;
