@@ -20,6 +20,7 @@ public static class LandMapCheck
             GD.Print($"     fingerprint {Print(land)}");
             foreach (var v in plan.Homes.GroupBy(h => h.Village).OrderByDescending(v => v.Count()).Take(5)) GD.Print($"     village of {v.Count()} at {v.Average(h => h.Place.X):F0}, {v.Average(h => h.Place.Y):F0}");
             foreach (var known in LandStyle.Of(one.Id).Known) GD.Print($"     {known.Shape}: {string.Join("; ", plan.Things.Where(t => t.Shape == known.Shape && t.X > -65 && t.Z > -65 && t.X < land.MapWide + 65 && t.Z < land.MapHigh + 65).Take(6).Select(t => $"{t.X:F0}, {t.Z:F0}"))}"); // no text
+            if (only != null) GD.Print($"     each home: {string.Join("; ", plan.Homes.Select(h => $"{h.Shape} {h.Place.X:F0}, {h.Place.Y:F0} turned {Mathf.RadToDeg(h.Turn):F0}"))}"); // no text
             if (only != null) GD.Print($"     ground inside the map: {plan.Grounds()}"); // no text
             using Image picture = Image.CreateEmpty(land.MapWide, land.MapHigh, false, Image.Format.Rgb8);
             for (int y = 0; y < land.MapHigh; y++)
