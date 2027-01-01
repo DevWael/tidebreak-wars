@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 import land as l
 from land import BACK, FRONT, LEFT, RIGHT, Land
 from make_models import lattice, noise, smooth
-from models.land_afar import awning, block, dome, lifted, slits, stilts
+from models.land_afar import _earth, awning, block, dome, lifted, slits, stilts
 
 FONTS = Path(__file__).resolve().parents[3] / "game/fonts"
 SIDES = (FRONT, BACK, LEFT, RIGHT)
@@ -726,7 +726,7 @@ def straw_stack(m, x, y, z, wide, deep, high=0.9):
 def nile1(m):
     """Brick of river mud, two floors, straw on the one roof and a tower for doves on the other."""
     block(m, -1.6, -0.4, 5.6, 7.4, 6.0, "clay", 0.45, "clay_pale"), block(m, 2.9, 0.2, 3.6, 6.4, 3.3, "nile_white", 0.4, "limed")
-    straw_stack(m, -2.2, 6.0, -1.4, 3.6, 4.0, 1.1)
+    straw_stack(m, -2.2, 6.0, -1.4, 3.6, 4.0, 1.1), m.box([-1.8, 6.1, 2.0], [3.6, 0.22, 1.6], "corn")
     m.lathe([3.2, 3.3, -1.5], [(1.15, 0), (1.05, 1.6), (0.72, 3.4), (0.2, 4.6), (0.02, 4.8)], "clay_pale", 10)
     with m.only(0, 2):
         for y, r in ((4.3, 1.1), (5.3, 0.92), (6.2, 0.74)):
@@ -740,7 +740,7 @@ def nile1(m):
 
 def nile2(m):
     """Two houses of one family with a painted wall between them, vaults over the cool rooms."""
-    for x, front in ((-3.6, "nile_white"), (3.4, "nile_front")):
+    for x, front in ((-3.6, "limed_blue"), (3.4, "limed_pink")):
         block(m, x, -1.2, 5.6, 6.0, 3.5, front, 0.35, "clay_pale")
     for x, r in ((-3.6, 1.9), (3.4, 1.9)):
         arc = np.linspace(0, np.pi, 8)
@@ -757,8 +757,8 @@ def nile2(m):
 
 def nile3(m):
     """A farm around its yard: a gate of palm wood, vines over the table, the oven in the corner."""
-    block(m, -3.2, -3.0, 5.4, 5.0, 5.9, "limed", 0.4, "clay_pale"), block(m, 2.6, -3.6, 6.0, 3.8, 3.2, "nile_front", 0.35, "clay_pale"), block(m, 4.1, 1.0, 3.0, 5.2, 2.7, "clay", 0.3)
-    straw_stack(m, 2.6, 3.2, -3.7, 5.0, 2.6, 1.0), straw_stack(m, 4.1, 2.7, 1.0, 2.2, 4.0, 0.8)
+    block(m, -3.2, -3.0, 5.4, 5.0, 5.9, "limed_ochre", 0.4, "clay_pale"), block(m, 2.6, -3.6, 6.0, 3.8, 3.2, "limed", 0.35, "clay_pale"), block(m, 4.1, 1.0, 3.0, 5.2, 2.7, "clay", 0.3)
+    straw_stack(m, 2.6, 3.2, -3.7, 5.0, 2.6, 1.0), m.box([4.1, 2.8, 1.0], [2.1, 0.24, 3.9], "corn")
     for x, w in ((-4.0, 3.6), (2.8, 5.4)):
         m.box([x, 0.5, 4.7], [w, 3.4, 0.45], "clay")
     m.box([-5.6, 0.5, 2.1], [0.45, 3.4, 5.4], "clay"), m.box([-1.0, 2.35, 4.7], [3.0, 0.35, 0.6], "timber"), m.face([[-2.2, -0.1, 4.6], [0.1, -0.1, 4.6], [0.1, 2.2, 4.6], [-2.2, 2.2, 4.6]], "door_blue")
@@ -769,7 +769,7 @@ def nile3(m):
 
 def nile4(m):
     """Bread and groceries: two shops with awnings under the rooms of their families, washing and a dish of doves' grain on the roof."""
-    block(m, 0, -1.0, 11.6, 6.8, 6.4, "limed", 0.6, "clay_pale")
+    block(m, 0, -1.0, 11.6, 6.8, 6.4, "limed", 0.6, "limed"), m.box([-4.6, 6.5, 0.9], [1.8, 0.22, 2.2], "corn")
     for x, sign, cloth in ((-2.9, "khubz", "awning_sand"), (2.9, "baqala", "awning_green")):
         m.face([[x - 2.2, 0, 2.5], [x + 2.2, 0, 2.5], [x + 2.2, 2.5, 2.5], [x - 2.2, 2.5, 2.5]], "soot"), board(m, sign, x, 3.45, 2.42, 3.4, 0.95)
         m.solid([[[x - 2.6, 2.15, 4.7], [x + 2.6, 2.15, 4.7], [x + 2.6, 2.85, 2.5], [x - 2.6, 2.85, 2.5]], [[x + 2.6, 2.1, 4.7], [x - 2.6, 2.1, 4.7], [x - 2.6, 2.8, 2.5], [x + 2.6, 2.8, 2.5]]], cloth)
@@ -781,7 +781,7 @@ def nile4(m):
         l.window(m, s, 5.72, -0.6, 4.0, 0.9, 1.4, "pane_green", None, sill=False)
 
 
-l.teach(awning_sand=l.stripes((0.70, 0.55, 0.36), (0.84, 0.80, 0.70), 0.5), awning_green=l.stripes((0.36, 0.46, 0.36), (0.84, 0.80, 0.70), 0.5), bread=l.heap(((0.66, 0.47, 0.26), (0.80, 0.63, 0.40)), 0.3))
+l.teach(corn=l.heap(((0.86, 0.56, 0.16), (0.94, 0.74, 0.30)), 0.2), limed_ochre=_earth((0.88, 0.70, 0.44)), awning_sand=l.stripes((0.70, 0.55, 0.36), (0.84, 0.80, 0.70), 0.5), awning_green=l.stripes((0.36, 0.46, 0.36), (0.84, 0.80, 0.70), 0.5), bread=l.heap(((0.66, 0.47, 0.26), (0.80, 0.63, 0.40)), 0.3))
 
 
 # ---- Sunken Harbour: red roofs over pale stone, and what was there before ----
