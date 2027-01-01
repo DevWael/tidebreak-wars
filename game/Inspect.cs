@@ -210,6 +210,7 @@ public partial class Inspect(Main main, string folder) : Node
         }
         if (Option("rows", "") != "") { await Rows(type, one, player, At, (yaw, steep, wider) => See(yaw, steep, wider), size, front, side, ahead_, aside, BuildingModels.SpanOf(type)); await Remove(one); return; }
         if (Option("parts", "") != "") { await Parts(type, one, player, At, See, Above, () => ahead_, size, front, heads, prey => Put(World.Types.All[World.Types.Find(prey)], (byte)(1 - player), CellBy(ahead_ * Math.Clamp(type.Guns[0].Range / 1000f * 0.9f, 3 + size / 2, 34 + size / 2)))); await Remove(one); return; }
+        if (Option("eyes", "") != "") { if (still) await Old(BuildingModels.SpanOf(type) + 2); else await Wait(1.2f); await Eyes(type, one, At); await Remove(one); return; } // Inspect.Crews.cs
         if (still && ground == "grass")
         {
             await Old(BuildingModels.SpanOf(type) * 0.36f); await Shot("go-1");

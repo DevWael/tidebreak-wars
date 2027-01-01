@@ -253,7 +253,7 @@ class Man(kit.Forge):
         w, d = b.wrist * f, b.down * f
         inside = np.cross(d, [0, 0, 1.0]) * side    # the palm
         inside = inside if inside[0] * side < 0 else -inside
-        with self.of(self.part):
+        with self.of(self.part % 100):    # which man of the squad it is, is added there again
             at = lambda along, across, z: w + d * along * size + inside * across * size + np.array([0, 0, z * size])
             palm = [at(-0.058, 0.002, 0), at(-0.024, 0, 0), at(0.016, -0.004, 0.0), at(0.058, -0.012, 0.002), at(0.094, -0.010, 0.002)]
             wide = [(0.033, 0.031), (0.034, 0.030), (0.037, 0.035), (0.028, 0.050), (0.024, 0.047)]

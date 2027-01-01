@@ -55,6 +55,7 @@ public sealed partial class LifeView : Node3D
     {
         (_battle, _map, _land, _effects, _near) = (battle, battle.Map, land, effects, new LifeNear(land.MapWide, land.MapHigh));
         AddChild(_crowd = new LifeCrowd(land));
+        _posts = PostsFor(battle, land); // LifeView.Posts.cs
         (_fear, _fights) = (new LifeFear(land.MapWide, land.MapHigh), new LifeFear(land.MapWide, land.MapHigh));
         Map map = battle.Map;
         _planning = Beside.Run(() => WorkOut(map, land));
@@ -125,6 +126,7 @@ public sealed partial class LifeView : Node3D
         if (moment.Now.Tick != _tick) { bool look = moment.Now.Tick / 10 != _tick / 10; _tick = moment.Now.Tick; Listen(moment.Now, look); }
         ShowVillages(delta);
         _crowd.Begin(_battle.Camera, moment.Zoom);
+        BeginPosts(); // LifeView.Posts.cs
         float share = Easing.Scenery(Share);
         _pictures++;
         ShowPeople(delta, share);
@@ -139,6 +141,7 @@ public sealed partial class LifeView : Node3D
         ShowBases(delta);
         ShowLorries(delta); // LifeView.Trucks.cs
         _crowd.End();
+        _posts.End();
         double took = System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
         Cost = Cost == 0 ? took : Cost + (took - Cost) * 0.05;
     }

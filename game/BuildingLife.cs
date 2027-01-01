@@ -28,7 +28,7 @@ public static class BuildingLife
     {
         ["concord-extractor"] = new(1), ["ironward-extractor"] = new(2), ["ironward-bastion"] = new(3, 0.20f, 0.30f), ["ironward-mast"] = new(4, 0.32f, 0.5f),
         ["concord-halo"] = new(5, 0.16f, 0.5f), ["dragon-battery"] = new(6, 0.55f, 1.05f), ["high-dam"] = new(7, 0.18f, 0.7f), ["ash-mast"] = new(8, 0.35f, 1.9f), ["bomber-base"] = new(9, 1.1f, 2.4f),
-        ["thunder-gun"] = new(11, 0.5f, 1.4f), ["orbital-uplink"] = new(12, 0.35f, 1.3f), ["crystal-spire"] = new(13), ["casting-pit"] = new(14), ["deep-cradle"] = new(15), ["missile-silo"] = new(18), ["oil-rig"] = new(16, 0.55f, 0.8f), ["concord-airfield"] = new(17, 0.13f, 0.2f),
+        ["thunder-gun"] = new(11, 0.5f, 1.4f), ["orbital-uplink"] = new(12, 0.35f, 1.3f), ["crystal-spire"] = new(13), ["casting-pit"] = new(14), ["deep-cradle"] = new(15), ["missile-silo"] = new(18), ["oil-rig"] = new(16, 0.55f, 0.8f), ["concord-airfield"] = new(17, 0.13f, 0.2f), ["concord-oilworks"] = new(20), ["ironward-oilworks"] = new(21),
     };
 
     public static Pace PaceOf(string model) => Shows && Paces.TryGetValue(model, out Pace pace) ? pace : Usual;
@@ -38,7 +38,7 @@ public static class BuildingLife
 
     // ---- Steam, foam and sparks ----
 
-    public enum Breath { Steam, Smoke, Foam, Spark, Ember }
+    public enum Breath { Steam, Smoke, Foam, Spark, Ember, Ash }
 
     /// <param name="At">On the model, in m.</param>
     /// <param name="Way">How it flies, in m/s.</param>
@@ -58,15 +58,16 @@ public static class BuildingLife
         ["concord-barracks"] = [new(Breath.Steam, new(2.2f, 5.9f, -3.9f), Up * 1.2f, 0.4f, 0.5f, 1)],
         ["ironward-foundry"] = [new(Breath.Ember, new(-4.6f, 3.2f, 7.6f), Up * 3.2f, 0.13f, 1.5f, 7, Wide: 0.8f), new(Breath.Steam, new(12.75f, 7.9f, -8.2f), Up * 2.2f, 0.9f, 0.9f, 1.8f, Wide: 0.7f)],
         ["ironward-mast"] = [new(Breath.Steam, new(6.2f, 2.0f, 0), Up * 1.4f, 0.5f, 0.6f, 1.2f)],
-        ["oil-rig"] = [new(Breath.Steam, new(-3, 6.9f, 3), Up * 1.4f, 0.4f, 0.8f, 1)],
+        ["oil-rig"] = [new(Breath.Steam, new(-3.4f, 10.5f, 2.05f), Up * 1.4f, 0.4f, 0.8f, 1), new(Breath.Smoke, new(4.3f, 19.2f, -2.5f), Up * 2.6f, 0.9f, 2.2f, 2.2f, Wide: 0.3f), new(Breath.Ember, new(4.05f, 16.5f, -2.6f), Up * 3, 0.13f, 1.5f, 1.5f, Wide: 0.6f)],
         // The great weapons.
         ["missile-silo"] = [new(Breath.Steam, new(0, 2.4f, 6.4f), new(0, 1.0f, 1.0f), 0.8f, 0.35f, 3.2f, Wide: 1.5f), new(Breath.Steam, new(0, 2.4f, -6.4f), new(0, 1.0f, -1.0f), 0.8f, 0.35f, 3.2f, Wide: 1.5f)],
         ["concord-halo"] = [new(Breath.Spark, new(0, 15.2f, 0), Up * 2.2f, 0.10f, 0, 7, Wide: 2.6f)],
-        ["high-dam"] = [new(Breath.Foam, new(0, 1.6f, 4.6f), new(0, 1.2f, 1.1f), 0.5f, 2, 6, Wide: 4.2f), new(Breath.Foam, new(7.4f, 1.6f, 4.9f), new(0, 1.5f, 0.8f), 0.6f, 2, 4, Wide: 0.5f), new(Breath.Foam, new(-7.4f, 1.6f, 4.9f), new(0, 1.5f, 0.8f), 0.6f, 2, 4, Wide: 0.5f)],
-        ["ash-mast"] = [new(Breath.Ember, new(0, 16.4f, 0), Up * 6, 0.34f, 2, 16, Wide: 5)],
+        ["high-dam"] = [new(Breath.Foam, new(0, 1.7f, 4.7f), new(0, 1.5f, 1.2f), 0.8f, 5, 11, Wide: 4.0f), new(Breath.Foam, new(7.7f, 1.7f, 4.8f), new(0, 1.9f, 0.9f), 0.9f, 5, 8, Wide: 0.7f), new(Breath.Foam, new(-7.7f, 1.7f, 4.8f), new(0, 1.9f, 0.9f), 0.9f, 5, 8, Wide: 0.7f),
+            new(Breath.Steam, new(7.7f, 2.4f, 5.0f), new(0, 0.9f, 0.5f), 1.6f, 0.8f, 1.4f, Wide: 0.8f), new(Breath.Steam, new(-7.7f, 2.4f, 5.0f), new(0, 0.9f, 0.5f), 1.6f, 0.8f, 1.4f, Wide: 0.8f), new(Breath.Steam, new(0, 2.6f, 5.0f), new(0, 1.0f, 0.5f), 1.8f, 0.7f, 2.4f, Wide: 3.6f)],
+        ["ash-mast"] = [new(Breath.Ember, new(0, 16.4f, 0), Up * 6, 0.34f, 1, 16, Wide: 5), new(Breath.Ash, new(0, 16.9f, 0), Up * 4.4f, 2.4f, 0.5f, 7, Wide: 3.4f)],
         ["bomber-base"] = [new(Breath.Steam, new(-8.7f, 3.8f, 5.2f), new(0.4f, 0.9f, 0), 0.5f, 0.3f, 2.4f, Wide: 0.5f)],
         ["thunder-gun"] = [new(Breath.Spark, new(7.75f, 4.9f, -5.9f), Up * 2, 0.09f, 0.3f, 4, Wide: 0.7f), new(Breath.Spark, new(-7.75f, 4.9f, -8.9f), Up * 2, 0.09f, 0.3f, 4, Wide: 0.7f)],
-        ["crystal-spire"] = [new(Breath.Ember, new(0, 2.1f, 0), Up * 2.6f, 0.10f, 3, 3, Wide: 1.9f)],
+        ["crystal-spire"] = [new(Breath.Ember, new(0, 2.1f, 0), Up * 2.6f, 0.12f, 5, 5, Wide: 1.9f), new(Breath.Ember, new(0.9f, 9.3f, 0.2f), Up * 1.6f, 0.16f, 2.5f, 2.5f, Wide: 0.5f)],
         ["casting-pit"] = [new(Breath.Ember, new(0, 0.8f, 0), Up * 4.5f, 0.15f, 3, 10, Wide: 7), new(Breath.Smoke, new(-9.4f, 6.3f, -4.2f), Up * 2, 0.7f, 0.7f, 1.6f), new(Breath.Smoke, new(9.4f, 6.3f, -4.2f), Up * 2, 0.7f, 0.7f, 1.6f)],
         ["deep-cradle"] = [new(Breath.Foam, new(0, 0.7f, 0), Up * 0.8f, 0.45f, 1.2f, 5, Wide: 7), new(Breath.Steam, new(-13.2f, 2.6f, 7), Up * 1.4f, 0.5f, 0.3f, 1)],
     };

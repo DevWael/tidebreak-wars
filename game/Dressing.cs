@@ -15,6 +15,10 @@ public enum Duty
     Serves,
     /// <summary>He goes to and fro between two places.</summary>
     Walks,
+    /// <summary>He takes a round from below and pushes it into the gun.</summary>
+    Loads,
+    /// <summary>He sits on a bench.</summary>
+    Sits,
 }
 
 /// <summary>One of a crew: where he stands on the model, in m of its file, and where he looks (0 ahead, in radians). Part 1 turns with the turret. To: the other end of his way.</summary>
@@ -39,7 +43,7 @@ public sealed record Outfit(Hand[]? Crew = null, Blur[]? Blurs = null, Lamp[]? L
 /// </summary>
 public sealed partial class Dressing : Node3D
 {
-    private readonly Throng[] _crews;               // two for each kind: near and far
+    private readonly Posts _crews;
     private readonly Throng _blurs, _lamps;
     private readonly Dictionary<string, Throng> _gems = [];
     private readonly Landscape? _land;
@@ -54,33 +58,34 @@ public sealed partial class Dressing : Node3D
     public Dressing(Landscape? land, bool wide)
     {
         (_land, _wide) = (land, wide);
-        var living = new ShaderMaterial { Shader = GD.Load<Shader>("res://life.gdshader") };
-        living.SetShaderParameter("skins", new Vector2(0.15f, 0.7f));
-        _crews = [.. Enum.GetValues<CrewKind>().SelectMany(kind => (Throng[])[Add(LifeModels.CrewOf(kind, true), living, true), Add(LifeModels.CrewOf(kind, false), living, false)])];
+        _crews = new Posts(this, Field, CrewKind.Sailor, CrewKind.Gunner, CrewKind.Worker, CrewKind.Matros, CrewKind.Kanonier, CrewKind.Smith);
         _blurs = Add(new PlaneMesh { Size = Vector2.One * 2 }, new ShaderMaterial { Shader = GD.Load<Shader>("res://rotor.gdshader") }, false);
         _lamps = Add(new QuadMesh { Size = Vector2.One * 2 }, new ShaderMaterial { Shader = GD.Load<Shader>("res://night_dot.gdshader") }, false);
         foreach (string shape in Cuts.Keys) _gems[shape] = Add(ShapeOf(Cuts[shape]), Glass(Cuts[shape]), false);
         foreach ((string model, (_, Cut glass)) in Canopies) _gems[model] = Add(ShapeOf(glass), Glass(glass), false);
     }
 
-    private Throng Add(Mesh mesh, Material paint, bool shadow) => Throng.Under(this, mesh, paint, Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600)), shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
+    private Aabb Field => Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600));
 
-    private IEnumerable<Throng> All => [.. _crews, _blurs, _lamps, .. _gems.Values];
+    private Throng Add(Mesh mesh, Material paint, bool shadow) => Throng.Under(this, mesh, paint, Field, shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
+
+    private IEnumerable<Throng> All => [_blurs, _lamps, .. _gems.Values];
 
     public void Begin(Vector3 eye, float points, double clock)
     {
         foreach (Throng one in All) one.Begin();
         (_eye, _points, _clock) = (eye, points, clock);
+        _crews.Begin(eye, points, clock);
     }
 
     /// <summary>The lamp of a searchlight.</summary>
     public void Shine(Vector3 at, float size) => _lamps.Put(new Transform3D(Basis.FromScale(Vector3.One * size), at), new Color(1.5f, 1.45f, 1.3f), new Color(0, 0, 0));
     public void Shine(Vector3 at, float size, Color light) => _lamps.Put(new Transform3D(Basis.FromScale(Vector3.One * size), at), light, new Color(0, 0, 0));
 
-    public void End() { foreach (Throng one in All) one.End(); }
+    public void End() { foreach (Throng one in All) one.End(); _crews.End(); }
 
     /// <summary>How many hands stand on decks now: for the self-test.</summary>
-    internal int Hands => _crews.Sum(c => c.Count);
+    internal int Hands => _crews.Count;
 
     public static bool Has(string model) => Outfits.ContainsKey(model);
     public static bool HasLamps(string model) => Outfits.TryGetValue(model, out Outfit? one) && one.Lamps != null;
@@ -121,54 +126,46 @@ public sealed partial class Dressing : Node3D
             foreach (Lamp lamp in outfit.Lamps)
                 _lamps.Put(new Transform3D(Basis.FromScale(Vector3.One * lamp.Size * larger), (lamp.Part > 0 ? turned : where) * new Vector3(lamp.X, lamp.Y, lamp.Z)), LightOf(lamp.Glow, colour), new Color(lamp.Beat, (who * 0.618f + (lamp.Beat == 1 ? 0.5f * (lamp.X > 0 ? 1 : 0) : 0)) % 1, 0));
         if (outfit.Crew == null || !manned || seen * larger * Tall * Large < 7) return;
-        float grows = larger * Large * (1 + 0.22f * Mathf.SmoothStep(24, 9, seen)); // from the height of play a little more
-        int list = (int)outfit.Kind * 2 + (seen * Tall > 60 ? 0 : 1);
-        Color dye = (colour with { A = 1 }).LinearToSrgb();
-        dye = dye.Lerp(Colors.White, 0.24f);
+        float grows = larger * Large * (1 + 0.08f * Mathf.SmoothStep(24, 9, seen)); // from the height of play a little more
+        CrewKind kind = Posts.Under(outfit.Kind, colour);
         Basis stand = where.Basis.Orthonormalized(), swung = turret != 0 ? turned.Basis.Orthonormalized() : stand;
-        for (int n = 0; n < outfit.Crew.Length; n++) Post(_crews[list], outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, outfit.Crew[n].Part > 0 ? swung : stand, dye, grows, since);
+        for (int n = 0; n < outfit.Crew.Length; n++) Post(kind, outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, outfit.Crew[n].Part > 0 ? swung : stand, colour, grows, since);
     }
 
     private static float Luck(int seed) { float s = Mathf.Sin(seed * 12.9898f) * 43758.547f; return s - MathF.Floor(s); }
 
-    private void Post(Throng crew, in Hand hand, int n, int who, in Transform3D on, in Basis upright, Color dye, float grows, float since)
+    private void Post(CrewKind kind, in Hand hand, int n, int who, in Transform3D on, in Basis upright, Color coat, float grows, float since)
     {
-        int own = who * 13 + n * 7;
+        int own = who * 13 + n * 7, key = who * 16 + n;
         double now = _clock + Luck(own) * 40;
-        // He looks somewhere for a while, then somewhere else.
-        int glance = (int)(now / 3.4);
-        float part = Mathf.SmoothStep(0, 0.22f, (float)(now / 3.4 - glance)), looks = Mathf.Lerp(Luck(own + glance), Luck(own + glance + 1), part) * 2 - 1;
         var at = new Vector3(hand.X, hand.Y, hand.Z);
-        (float turn, float phase, float stride, float lift, float work, float bend) = (hand.Turn, (float)(now * 1.3 % Mathf.Tau), 0f, 0.06f, 0f, 0.015f + 0.015f * Mathf.Sin((float)now * 1.4f));
+        float turn = hand.Turn, part = -1;
+        string move = "stand"; // no text
         switch (hand.Duty)
         {
-            case Duty.Stands: turn += looks * 0.9f; break;
-            case Duty.Looks:
-                turn += looks * 0.8f;
-                lift = Mathf.Lerp(0.08f, 2.0f, Luck(own + glance + 1) > 0.4f ? Mathf.SmoothStep(0.22f, 0.36f, (float)(now / 3.4 - glance)) * Mathf.SmoothStep(1, 0.9f, (float)(now / 3.4 - glance)) : 0);
-                break;
-            case Duty.Scrubs: (turn, lift, work, bend, phase) = (turn + looks * 0.3f, 0.75f, 0.35f, 0.38f, (float)(now * 4.2 % Mathf.Tau)); break;
-            case Duty.Serves: (turn, lift, bend) = (turn + looks * 0.08f, 1.18f, 0.14f); break;
+            case Duty.Scrubs: move = "scrub"; break; // no text
+            case Duty.Serves: move = "serve"; break; // no text
+            case Duty.Loads: move = "load"; break; // no text
+            case Duty.Sits: move = "sits"; break; // no text
+            case Duty.Looks: move = Luck(own + (int)(now / 16)) < 0.7f ? "watch" : "stand"; break; // no text
+            case Duty.Stands: move = Luck(own + (int)(now / 18)) switch { < 0.25f => "rubs", < 0.37f => "points", < 0.62f => "watch", _ => "stand" }; break; // no text
             case Duty.Walks:
                 var to = new Vector3(hand.ToX, hand.Y, hand.ToZ);
-                float far = at.DistanceTo(to), goes = far / 1.05f, waits = 3.5f;
+                float far = at.DistanceTo(to), goes = far / 1.05f, waits = 4.5f, turns = 0.9f;
                 float cycle = (float)(now % (2 * (goes + waits)));
                 bool back = cycle > goes + waits;
-                float into = back ? cycle - goes - waits : cycle, share = Math.Min(1, into / goes);
+                float into = back ? cycle - goes - waits : cycle, share = Math.Min(1, into / goes), round = Mathf.Clamp((into - goes - waits + turns) / turns, 0, 1);
                 Vector3 way = (to - at) * (back ? -1 : 1);
-                turn = Mathf.Atan2(way.X, way.Z);
-                if (share < 1) (stride, phase) = (0.52f, into * 6.6f % Mathf.Tau);
-                else turn += Mathf.SmoothStep(0, 1, Math.Min(1, (into - goes) / waits)) * Mathf.Pi + looks * 0.5f; // he looks over the side, and turns back
+                turn = Mathf.Atan2(way.X, way.Z) + Mathf.SmoothStep(0, 1, round) * Mathf.Pi; // he looks over the side, and turns back with small steps
+                if (share < 1 || round > 0) (move, part) = ("walk", (share * far + round * 1.1f) / (Posts.Of(kind, "walk").Stride * grows)); // no text
+                else if (Luck(own + (int)(now / 11)) < 0.5f) move = "watch"; // no text
                 at = back ? to.Lerp(at, share) : at.Lerp(to, share);
                 break;
         }
-        if (hand.Duty is Duty.Stands or Duty.Looks && since < 1.6f)
-        {
-            // The gun beside him goes off: he ducks away from it, and straightens up again.
-            float ducks = Mathf.SmoothStep(0, 0.12f, since) * Mathf.SmoothStep(1.6f, 0.7f, since) * (0.75f + 0.25f * Luck(own));
-            (bend, lift, turn) = (Mathf.Lerp(bend, 0.55f, ducks), Mathf.Lerp(lift, 1.7f, ducks), turn + 0.35f * ducks * (n % 2 == 0 ? 1 : -1));
-        }
-        crew.Put(new Transform3D(upright * new Basis(Vector3.Up, turn) * Basis.FromScale(Vector3.One * grows), on * at), dye with { A = bend }, new Color(phase, stride, lift, work));
+        float ducks = since - n * 0.07f;
+        if (ducks is > 0 and < 1.5f && hand.Duty is not (Duty.Serves or Duty.Loads or Duty.Walks or Duty.Sits)) (move, part) = ("duck", ducks / 1.5f); // the gun beside him goes off // no text
+        if (part < 0) part = (float)(now / Posts.Of(kind, move).Seconds % 1);
+        _crews.Put(kind, key, new Transform3D(upright * new Basis(Vector3.Up, turn) * Basis.FromScale(Vector3.One * grows), on * at), move, part, coat);
     }
 
     private static Color LightOf(Glow glow, Color side) => glow switch
