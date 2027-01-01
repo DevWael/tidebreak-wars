@@ -114,7 +114,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	float small = 0.5 + 0.72 * (paper_at(ground + 5.0, 19.0, size) + paper_at(turned_ + 9.0, 31.0, size) - 1.0), fine = 0.5 + 0.72 * (paper_at(ground.yx + 2.0, 6.7, size) + paper_at(turned_ + 4.0, 10.3, size) - 1.0);
 	float grit = 0.5 + 0.72 * (paper_at(ground + 3.0, 2.3, size) + paper_at(turned_, 3.7, size) - 1.0) * smoothstep(0.11, 0.04, size);
 	// Soft rises: no triangle moves, but the light lies on them.
-	float gone_way = GREEN[coast] * smoothstep(0.02, 0.40, bare) * smoothstep(0.55, 0.90, is_home); // an old way that a base has swallowed
+	float gone_way = GREEN[coast] * smoothstep(0.02, 0.40, bare) * smoothstep(0.80, 1.0, is_home + 0.5 * (small - 0.5) + 0.3 * (fine - 0.5)); // an old way that a base has swallowed: bit by bit, or it would end blunt
 	lean *= 1.0 - gone_way * much;
 	float roll = rolling(ground), step_ = 2.5;
 	vec2 rise = vec2(rolling(ground + vec2(step_, 0.0)), rolling(ground + vec2(0.0, step_))) - roll;
