@@ -85,7 +85,8 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         VBoxContainer low = Menu.Panel(all, 10, sides: 26, above: 16);
         if (Newcomer.IsEased(setup) || setup.Mission == Newcomer.First && Campaign.Won(MissionPlan.Find(Newcomer.First)!) == null) { low.AddChild(_bar); return; } // nothing to read before one has seen anything
         HBoxContainer tip = Menu.Row(low, 14);
-        _tip = _tip < 0 ? 0 : (_tip + 1) % Tips.Length;
+        // Whoever plays one match in an evening read the first one every time.
+        _tip = _tip < 0 ? SelfTest.Started ? 0 : Random.Shared.Next(Tips.Length) : (_tip + 1) % Tips.Length;
         while (setup.Sea >= SeaSpeed.LowWater && AboutTheTide.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
         Menu.Heading(tip, T("Tip"), Kit.Text);
         if (_board != null && !Pad.InUse && _tip % 4 == 0) { Menu.Words(tip, T("Draw your plan on the map. In the match, hold:"), Kit.Text, font: Look.Letters); tip.AddChild(new ChalkKey()); low.AddChild(_bar); return; }
