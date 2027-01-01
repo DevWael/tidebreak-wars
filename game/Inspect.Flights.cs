@@ -49,7 +49,9 @@ public partial class Inspect
             Vector3 last = At(), way = (last - home) with { Y = 0 };
             way = way.LengthSquared() > 1 ? way.Normalized() : Vector3.Zero;
             float began = World.Tick, goes = type.Jet && !World.FallsHard(type) ? 24 : 5;
-            _eye = (() => last + way * goes * 0.6f * Math.Min(2.2f, (World.Tick - began) / Tide.TicksPerSecond) + Vector3.Down * Math.Min(last.Y - 6, 7 * Mathf.Pow((World.Tick - began) / Tide.TicksPerSecond, 1.6f)), _eye!.Value.Far, _eye.Value.Yaw, _eye.Value.Steep, _eye.Value.Fov);
+            // The camera goes with its largest piece, or with where it would be when it does not break.
+            float Age() => (World.Tick - began) / Tide.TicksPerSecond;
+            _eye = (() => _battle.Breaking.All.LastOrDefault(b => !b.Lives && b.Way != null) is { Way: { } falls } ? falls.PlaceOf(falls.Heart, Age()) : last + way * goes * Age() + Vector3.Down * Math.Min(last.Y - 6, 7 * Mathf.Pow(Age(), 1.6f)), _eye!.Value.Far * 1.5f, _eye.Value.Yaw, _eye.Value.Steep, _eye.Value.Fov);
             _battle.Wreck(one);
             for (int n = 2; n <= 6; n++) { await Ticks(n < 5 ? 0.35f : 0.5f); await Take($"{type.Id}-fall-{n}"); }
             return;

@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public sealed partial class Soaring
 {
     /// <summary>Off for pictures of how it was before.</summary>
-    public static bool Flies { get; } = UnitModels.Weighs && !OS.GetCmdlineUserArgs().Contains("--old-air");
+    public static bool Flies { get; internal set; } = UnitModels.Weighs && !OS.GetCmdlineUserArgs().Contains("--old-air");
 
     /// <param name="Most">How far it lies in its hardest curve, in radians.</param>
     /// <param name="Beat">How fast it rolls there: 9 snaps, 2 takes its time.</param>
@@ -23,11 +23,11 @@ public sealed partial class Soaring
         "kestrel" => new(1.22f, 9.5f, 1.25f, 0.10f, 0.34f, 0.5f),            // an interceptor: it snaps over, and is round
         "swallow" => new(1.34f, 10.5f, 0.95f, 0.07f, 0.30f, 0.9f),           // a bird: farthest of all, and it swings back
         "comet" => new(0.98f, 5.2f, 0.85f, 0.24f, 0.40f, 0.4f, 0.006f),      // an engine with wings: it throws itself over, and wallows
-        "arrow" => new(0.72f, 3.6f, 1.6f, 0.30f, 0.30f, 0.3f),               // too fast to turn
-        "nightjar" => new(0.66f, 3.4f, 1.5f, 0.30f, 0.24f, 1.0f),            // calm and wide
-        "ghost" => new(0.56f, 2.9f, 1.7f, 0.34f, 0.18f, 0.9f),               // flat as a tray: nobody is meant to see it lean
-        "blizzard" => new(0.50f, 2.3f, 1.4f, 0.42f, 0.26f, 1.0f),            // heavy: it takes its time over, and back
-        "night-owl" => new(0.62f, 3.2f, 1.1f, 0.26f, 0.22f, 1.0f),           // soft
+        "arrow" => new(0.80f, 4.4f, 1.5f, 0.30f, 0.30f, 0.3f),               // too fast to turn
+        "nightjar" => new(0.84f, 4.4f, 1.4f, 0.28f, 0.24f, 1.0f),            // calm and wide
+        "ghost" => new(0.70f, 3.8f, 1.6f, 0.30f, 0.18f, 0.9f),               // flat as a tray: nobody is meant to see it lean
+        "blizzard" => new(0.64f, 3.2f, 1.25f, 0.38f, 0.26f, 1.0f),            // heavy: it takes its time over, and back
+        "night-owl" => new(0.68f, 4.0f, 1.1f, 0.26f, 0.22f, 1.0f),           // soft
         "cloudbreaker" => new(0.36f, 1.7f, 1.5f, 0.45f, 0.16f, 1.0f),        // a ship of the air
         "solar-ibis" => new(0.24f, 1.5f, 1.2f, 0.5f, 0.12f, 1.0f),           // all wing
         "night-crane" => new(0.80f, 4.4f, 0.75f, 0.16f, 0.24f, 0.6f, 0.02f), // wood, wire and cloth
@@ -49,7 +49,7 @@ public sealed partial class Soaring
         bank += it.Wound * 0.10f * Hurts;
         float rises = Mathf.SmoothStep(0.01f, 0.12f, climbs), sinks = Mathf.SmoothStep(-0.02f, -0.15f, climbs);
         // It rears up from the field. It comes down with its nose a little low, and pulls it up before it touches.
-        nose = -how.Rears * rises * (0.55f + 0.45f * low) + sinks * Mathf.Lerp(0.10f, -how.Rears * 0.85f, 1 - Mathf.SmoothStep(1.8f, 7.5f, above));
+        nose = -how.Rears * rises * (0.55f + 0.45f * low) + sinks * Mathf.Lerp(0.10f, -how.Rears * 0.85f, 1 - Mathf.SmoothStep(2.4f, 9f, above));
         it.Rises = rises;
         // In a hard curve it pulls.
         nose -= 0.13f * Math.Abs(it.Bank) / Math.Max(0.5f, how.Most) * (1 - low);
