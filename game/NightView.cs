@@ -188,7 +188,7 @@ public sealed partial class NightView : Node3D
     {
         if (!Shows(from, from.DistanceTo(to))) return;
         _borne++;
-        float part = Mathf.Sqrt(Math.Min(1, 8 / Math.Max(_throng, 1)));
+        float part = Mathf.Sqrt(Math.Min(1, 4 / Math.Max(_throng, 1)));
         Beam(from, from.Lerp(to, part), near, Mathf.Lerp(near, far, part), colour);
     }
 
