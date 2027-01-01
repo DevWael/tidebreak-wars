@@ -72,7 +72,7 @@ Everything that came into 0.34 is played together, by eye, with [`tools/hand.py`
 ## Not proven
 
 - Nobody played a whole match by hand from the first building to a victory: the one that was won had a computer as its leader until 10:00, and survival until 14:00 and 24:00. Missions were not finished.
-- `newplayer` failed once out of six times ("it is refused there"), while two other parts ran beside it. Alone it passes. Why is not known: nothing of this evening touches that check.
+- `newplayer` failed once out of seven times ("it is refused there"), while two other parts ran beside it. Why is not known: nothing of this evening touches that check.
 - A machine without a graphics card shows one picture a second: nothing here says how smooth it is.
 - Before and after was judged by the same eyes that made the change.
 
