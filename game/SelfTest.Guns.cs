@@ -22,7 +22,7 @@ public partial class SelfTest
         camera.LookAtFromPosition(at + new Vector3(0, 7, 12), at);
         void Pass(UnitType type, float seconds, BuildingModels.Sight? sees)
         {
-            for (float t = 0; t < seconds; t += dt) { guns.Begin(camera, dt); guns.Look(5, sees); guns.Draw(5, type, 0, 0, at, 0, at.Y, false, false); guns.End(); }
+            for (float t = 0; t < seconds; t += dt) { guns.Begin(camera, dt, seen: 30); guns.Look(5, sees); guns.Draw(5, type, 0, 0, at, 0, at.Y, false, false); guns.End(); }
         }
         List<string> early = [], low = [], stays = [], crooked = [], alone = [];
         int count = 0;
