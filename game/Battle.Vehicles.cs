@@ -150,7 +150,7 @@ public partial class Battle
         }
         if (gun.Around) { _effects.FlameRing(new Vector3(from.X, Math.Max(from.Y - 0.6f, WaterLevel + 0.6f), from.Z), gun.Range / 1000f); return true; }
         if (gun.Pulls) { _effects.Beam(from, to, new Color("9c92ff"), 1.4f, 0.5f); _effects.Drags(to, from); return true; }
-        if (gun.Embers > 0) { _effects.Beam(from, to, new Color(1.3f, 0.85f, 0.18f), 0.9f, 0.45f); return true; }
+        if (gun.Embers > 0) { _effects.Sunray(from, to, 0.9f, 0.4f, 0.62f); return true; }
         return false;
     }
 

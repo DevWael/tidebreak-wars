@@ -36,7 +36,7 @@ public partial class Effects
         {
             // A pulse has no shell: rings of light run along the way to where it lands.
             float flies = rounds.Length > 0 ? rounds[0].Flies : 0.3f;
-            for (int n = 0; n < 3; n++) Add(Kind.Tracer, from + Vector3.Up * n * 0.5f, way * length, 1.3f - n * 0.3f, 0, flies + 0.05f, Azure * (0.7f + 0.3f * n), n * 0.03f, fly: flies, more: 5);
+            for (int n = 1; n < 6; n++) Add(Kind.Ring, from + way * length * n / 6, Vector3.Zero, 0.6f, 13 + n, 0.34f, (Azure * 1.5f) with { A = 0.25f }, flies * n / 6, more: 0.35f, brake: 2.4f);
             Glares(Glare.Cross, from, 5, Azure);
             Add(Kind.Light, from, Vector3.Zero, 9, 0, 0.22f, Azure * 0.5f);
             Add(Kind.Ring, @from with { Y = Bottom(from) + 0.6f }, Vector3.Zero, 1, 24, 0.5f, (Azure * 0.7f) with { A = 0.05f }, more: 0.18f, brake: 2.2f);
@@ -62,15 +62,7 @@ public partial class Effects
                 for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, from, way * Any(1, 4) + Around(1.4f), 0.35f, 1, 0.6f, new Color(0.62f, 0.36f, 0.22f, 0.5f), brake: 3);
                 return true;
             case "bristle-guns":
-                // Many barrels at once, from all over the dome, and they meet at the target.
-                for (int n = 0; n < 12; n++)
-                {
-                    Vector3 start = from + side * Any(-2.6f, 2.6f) + Vector3.Up * Any(-1.4f, 0.8f), end = from + way * length + Around(2.6f);
-                    float wait = Any(0, 0.7f), flies = Math.Max(0.05f, length / 300);
-                    Add(Kind.Tracer, start, end - start, 0.08f, 0, flies + 0.12f, dress.Shot, wait, fly: flies + 0.08f, more: 7);
-                    Add(Kind.Flash, start, (end - start).Normalized() * 2, 0.4f, 0, 0.06f, dress.Hot, wait);
-                }
-                Add(Kind.Light, from, Vector3.Zero, 5.5f, 0, 0.75f, dress.Hot * 0.3f);
+                Bristle(dress, from, way, side, length);
                 return true;
             case "swell-guns" or "keep-guns" or "chain-guns" or "link-gun":
                 Broadside(gun, dress, from, way, side, rounds);
@@ -237,8 +229,7 @@ public partial class Effects
     private void IceShot(Vector3 from, Vector3 way, float length, ReadOnlySpan<Round> rounds, float might)
     {
         float flies = rounds.Length > 0 ? rounds[0].Flies : 0.2f;
-        Add(Kind.Tracer, from, way * length, 0.40f * might, 0, flies + 0.05f, Frosty, fly: flies, more: 7);
-        Add(Kind.Tracer, from, way * length, 0.16f * might, 0, flies + 0.05f, new Color(1.9f, 2.1f, 2.2f), fly: flies, more: 5);
+        Add(Kind.Tracer, from, way * length, 0.62f * might, 0, flies + 0.05f, Frosty with { A = Splinter }, fly: flies, more: 5.5f * might);
         Glares(Glare.Crystal, from, 3 * might, Frosty);
         Add(Kind.Light, from, Vector3.Zero, 5 * might, 0, 0.2f, Frosty * 0.4f);
         Add(Kind.Ribbon, from, way * length, 0.2f * might, 0.9f, 1.1f, Ice with { A = 0.5f }, flies * 0.5f, brake: _random.NextSingle());
@@ -332,7 +323,7 @@ public partial class Effects
         float low = Bottom(place);
         Glares(Glare.Crystal, place, 3.8f * might, Frosty);
         Add(Kind.Light, place, Vector3.Zero, 5.5f * might, 0, 0.35f, Frosty * 0.4f);
-        for (int n = 0, all = Some((int)(8 * might)); n < all; n++) Add(Kind.Chip, place, Around(8) - way * 3 + Vector3.Up * Any(4, 10), Any(0.18f, 0.34f) * might, 0, 1.7f, Shard, 0, low + 0.08f, 0.3f, more: 2.4f);
+        for (int n = 0, all = Some((int)(9 * might)); n < all; n++) Add(Kind.Chip, place, Around(8) - way * 3 + Vector3.Up * Any(4, 10), Any(0.09f, 0.20f) * might, 0, 1.3f, Shard * Any(0.5f, 1), 0, low + 0.08f, 0.3f, more: 3.2f);
         for (int n = 0, all = Some((int)(6 * might)); n < all; n++) Add(Kind.Spark, place, Around(15) + Vector3.Up * 4, 0.15f, 0, Any(0.3f, 0.6f), new Color(1.1f, 1.7f, 2.1f));
         for (int n = 0, all = Some((int)(6 * might)); n < all; n++) Add(Kind.Smoke, place, new Vector3(Any(-9, 9), Any(0, 4), Any(-9, 9)), 0.8f * might, 2.2f * might, Any(1, 1.9f), Ice, 0, low, 2.6f, 0.08f);
         if (wet) Jet(place, might, 3);

@@ -18,6 +18,6 @@ void vertex() {
 }
 
 void fragment() {
-	float middle = 1.0 - across * across;
-	ALBEDO = light.rgb * middle * middle * (1.0 - along) * (1.0 - 0.6 * along) * smoothstep(0.0, 0.02, along);
+	float middle = max(0.0, 1.0 - across * across), left = clamp(1.0 - along, 0.0, 1.0); // with smooth edges a point can lie a little outside
+	ALBEDO = light.rgb * middle * middle * left * left * smoothstep(0.0, 0.02, along);
 }

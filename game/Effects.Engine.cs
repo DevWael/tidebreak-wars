@@ -10,7 +10,9 @@ public partial class Effects
     /// <summary>The numbers are those of shots.gdshader.</summary>
     private enum Kind { Light, Fire, Smoke, Spray, Flash, Spark, Tracer, Bolt, Beam, Ring, Star, Ribbon, Chip, Slash, Blast, Flame, Glow }
     /// <summary>The form of the light in the first moment. The numbers are those of shots.gdshader.</summary>
-    private enum Glare { Ball, Splinters, Cross, Crooked, Crystal, Petals }
+    private enum Glare { Ball, Splinters, Cross, Crooked, Crystal, Petals, Burn }
+    /// <summary>The form of what flies in a straight line, told by the transparency of its colour: a bullet is a thin dash, a shell a slug with a tail, light a spindle with beads in it, ice a splinter. The numbers are those of shots.gdshader.</summary>
+    private const float Slug = 0.75f, Spindle = 0.5f, Splinter = 0.25f;
     public const int MostHaze = 2400, MostGlow = 2400;
     private const float Nowhere = -900;
 

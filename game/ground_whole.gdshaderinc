@@ -54,7 +54,8 @@ void fragment() {
 	} else {
 	// Nobody has been here yet: it lies under clouds, and nothing else of it is worked out.
 	vec2 fog = fog_at(place.xz);
-	vec4 sheet = (fog.x < 0.97 || mist_colour.a > 0.0) && !wet_lens ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
+	bool blows = weather_falls.y > 1.5;
+	vec4 sheet = (fog.x < 0.97 || mist_colour.a > 0.0 && !blows) && !wet_lens ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
 	float covered = fog.x < 0.97 && !wet_lens ? cloud_cover(fog.x, sheet.a) : 0.0;
 	if (covered >= 1.0) {
 		ALBEDO = vec3(0.0);
@@ -146,15 +147,18 @@ void fragment() {
 	float rough = mix(detail.b, 0.40, damp);
 
 	// Weather: puddles where it is flat, and snow or sand that lies until it melts or blows away. Tracks go through both, and roads are swept.
-	float above = smoothstep(wet_line - 0.1, wet_line + 0.5, height + 0.3 * uneven), flat_here = smoothstep(0.90, 0.995, up.y);
-	float shine = 0.0;
+	float above = smoothstep(wet_line - 0.1, wet_line + 0.5, height + 0.3 * uneven), flat_here = smoothstep(0.90, 0.995, up.y), level_here = smoothstep(0.965, 0.998, up.y);
+	float shine = 0.0, puddle = 0.0, rings = 0.0, hollow_here = 0.0;
 	if (weather.x > 0.0) {
-		float puddle = weather.x * flat_here * smoothstep(0.11, 0.27, uneven - 0.8 * specks - 10.0 * p.high + 0.06 * weather.x) * step(level, height);
-		colour *= mix(1.0, 0.58, weather.x * step(level, height) * (1.0 - wet)) * mix(1.0, 0.50, puddle);
-		rough = mix(rough, 0.42, weather.x);
-		rough = mix(rough, 0.30, puddle);
-		shine = puddle;
-		if (weather_falls.x > 0.0 && close > 0.2) shine += 1.5 * drop_rings(place.xz) * (0.10 + puddle) * weather_falls.x * close * step(level, height);
+		// Water fills the hollows as the rain goes on: the edge of a puddle is soft mud, and around it the ground is dark.
+		float dry_land = step(level, height), hollow = 1.45 * (lump - 0.5) + 0.75 * uneven - 0.12 * specks - 10.0 * p.high - 0.54 + 0.20 * weather.x - (p.paved > 0.25 ? 0.03 : 0.0);
+		puddle = weather.x * level_here * smoothstep(0.0, mix(0.30, 0.13, close), hollow) * dry_land * mix(0.45, 1.0, close);
+		hollow_here = hollow;
+		float soaked = weather.x * dry_land * (1.0 - wet);
+		colour *= mix(1.0, mix(0.62, 0.48, smoothstep(-0.12, 0.0, hollow)), soaked) * mix(1.0, 0.45, puddle);
+		rough = mix(mix(rough, 0.58, weather.x), 0.34, puddle);
+		shine = soaked * 0.16 * flat_here * smoothstep(-0.25, 0.35, specks); // wet stones and blades catch the sky
+		if (weather_falls.x > 0.0 && close > 0.2) rings = drop_rings(place.xz) * weather_falls.x * close * dry_land;
 	}
 	float lies = max(weather.y, weather.z);
 	if (lies > 0.0) {
@@ -199,11 +203,19 @@ void fragment() {
 	// Outside the map it is a little darker, so the border is clear.
 	float outside = max(max(-place.x, place.x - map_size.x), max(-place.z, place.z - map_size.y));
 	colour *= mix(1.0, 0.72, smoothstep(0.0, 6.0, outside));
-	float sun = cloud_shadow(place.xz);
+	float sun = cloud_shadow(place.xz), dusk = max(0.6 * night.x, weather_falls.z);
 	colour *= sun;
+	if (dusk > 0.0) colour *= 1.0 + 0.9 * dusk * smoothstep(0.15, 0.03, dot(colour, vec3(0.3, 0.5, 0.2))); // black earth keeps its shape in the dark
 	if (dawn > 0.0) colour = mix(colour, sky_far * 0.75, 0.7 * dawn * smoothstep(2.6, 0.4, height) * smoothstep(-0.25, 0.35, uneven + specks));
 	float mist = 0.0;
-	if (mist_colour.a > 0.0) mist = mist_over(place.xz, max(height, level), sheet.a);
+	vec4 air = sheet;
+	if (mist_colour.a > 0.0) {
+		if (blows) {
+			air = driven(place.xz);
+			air.a *= mix(0.45, 1.0, smoothstep(45.0, 150.0, -VERTEX.z)) * smoothstep(0.55, 0.88, up.y); // from near one sees the flakes themselves, and no ribbon folds down a cliff
+		}
+		mist = mist_over(place.xz, max(height, level), air.a) * (blows ? mix(0.34, 1.0, smoothstep(0.0, 0.8, height - level)) : 1.0); // as thin at the shore as over the sea
+	}
 	colour = under_clouds(colour, fog.x);
 	colour = remembered(colour, fog.y) * (1.0 - mist);
 
@@ -211,7 +223,17 @@ void fragment() {
 	colour *= mix(1.0, around.a, 0.24); // in truth only the light of the sky is weaker beside a wall. A little less of the sun lets things stand on the ground
 	if (night.y > 0.0) colour /= 1.0 + 2.2 * night.y * clamp(12.0 * (colour.r - colour.b), 0.0, 1.0) * max(dot(colour, vec3(0.3, 0.6, 0.1)) - 0.20, 0.0); // pale sand in the low sun keeps its colour and does not burn white. Snow is blue and stays
 	ALBEDO = colour * (1.0 - covered);
-	EMISSION = (mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) + vec3(0.040, 0.054, 0.068) * (1.0 - 0.80 * night.x) * shine * (1.0 - mist) * fog.y) * (1.0 - covered) + unknown(sheet.rgb, place.xz) * covered;
+	EMISSION = (mist_light(air.rgb) * mist * mix(0.62, 1.0, fog.y)) * (1.0 - covered) + unknown(sheet.rgb, place.xz) * covered;
+	if (puddle + rings + shine > 0.0) {
+		// The sky lies in the puddles, with its clouds, and each drop breaks it.
+		vec3 way = normalize(place - CAMERA_POSITION_WORLD);
+		float cloud = textureLod(cloud_map, (place.xz + cloud_shade.xy + (place.xz - CAMERA_POSITION_WORLD.xz) * 0.8) / 74.0, 2.0).g;
+		// Where the grey sky is brightest, over the far end of the view, all wet ground shines: broad in the puddles, broken by stones and blades elsewhere.
+		vec3 tilted = normalize(vec3(up.x + (detail.r - 0.5) * 0.9, up.y, up.z + (detail.g - 0.5) * 0.9)), half_way = normalize(glitter.xyz - way);
+		float gleam = pow(max(dot(tilted, half_way), 0.0), 40.0), calm_gleam = pow(max(dot(up, half_way), 0.0), 16.0);
+		vec3 above_it = vec3(dot(sky_far, vec3(0.33))) * vec3(0.74, 1.0, 1.26) * mix(0.05, 0.30, smoothstep(0.15, 0.80, cloud)) * (0.10 + 0.8 * (1.0 + way.y) + 0.22 * calm_gleam);
+		EMISSION += (above_it * puddle * (1.0 + 2.4 * rings) + sky_far * vec3(0.90, 1.0, 1.10) * shine * (1.0 - puddle) * (0.03 + 0.26 * gleam) + vec3(0.030, 0.036, 0.042) * rings) * (1.0 - 0.80 * night.x) * (1.0 - mist) * mix(0.35, 1.0, fog.y) * (1.0 - covered);
+	}
 	if (film > 0.0) {
 		vec3 way = normalize(place - CAMERA_POSITION_WORLD), lean = normalize(vec3(up.x + (detail.r - 0.5) * 0.10, up.y, up.z + (detail.g - 0.5) * 0.10));
 		float flat_look = 1.0 - clamp(dot(lean, -way), 0.0, 1.0), path = max(dot(lean, normalize(glitter.xyz - way)), 0.0);
@@ -223,13 +245,13 @@ void fragment() {
 	if (night.x > 0.0) {
 		// Lamps and fires light the ground, and the lines about the sea keep their light in the dark.
 		vec3 lit = lamps(place.xz);
-		EMISSION += (colour * lit + lit * (0.05 * shine + 0.16 * mist + 0.07 * damp)) * mix(0.12, 1.0, fog.y) * (1.0 - covered);
+		EMISSION += (colour * lit + lit * (0.05 * shine + 0.35 * puddle + 0.16 * mist + 0.07 * damp)) * mix(0.12, 1.0, fog.y) * (1.0 - covered);
 		EMISSION += colour * night.x * (0.30 * floods * preview + 0.45 * (1.0 - smoothstep(1.0, 2.4, reaches)) * inside * warning) * (1.0 - covered);
 	}
 	NORMAL_MAP = vec3(mix(detail.rg, vec2(0.5), max(0.5 * damp, film)), 1.0);
 	NORMAL_MAP_DEPTH = 1.1 * bumps;
 	ROUGHNESS = clamp(rough, 0.3, 1.0);
-	SPECULAR = mix(0.2, 0.4, wet) * (1.0 - covered);
+	SPECULAR = mix(0.2 * (1.0 - 0.85 * night.y), 0.4 * (1.0 - 0.6 * night.y), wet) * (1.0 - covered); // a low sun would burn white spots into dry ground
 	AO = mix(1.0, min(shade, 1.0), 0.6) * around.a;
 	EMISSION += colour * around.rgb * sun * (1.0 - covered);
 	// Only what is wet shines. Dry grass and sand burnt white where the sun stood opposite, at every hour.

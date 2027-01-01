@@ -65,7 +65,8 @@ void fragment() {
 	// Only for the colour: the edge of a shelf winds a little and is soft. Land that rose in the match is not in that picture.
 	vec2 shelf = textureLod(shelf_map, at, 0.0).rg;
 	float drawn = shelf_there > 0.5 && shape.r < shelf.g + 0.5 ? level - shelf.r : low, deep_look = drawn + tongue.x;
-	vec4 sheet = fog.x < 0.97 || mist_colour.a > 0.0 ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
+	bool blows = weather_falls.y > 1.5; // sand, snow and rain have no clouds that lie on the sea
+	vec4 sheet = fog.x < 0.97 || mist_colour.a > 0.0 && !blows ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
 	float covered = fog.x < 0.97 ? cloud_cover(fog.x, sheet.a) : 0.0;
 	if (covered >= 1.0) {
 		ALBEDO = vec3(0.0);
@@ -274,12 +275,19 @@ void fragment() {
 	if (weather_falls.x > 0.0) colour += vec3(0.10, 0.12, 0.13) * drop_rings(uv) * weather_falls.x * (1.0 - iced) * smoothstep(330.0, 60.0, -VERTEX.z);
 	if (iced > 0.0) colour = mix(colour, SNOW * 1.15 * dim, iced * weather.y * 0.7);
 	float mist = 0.0;
-	if (mist_colour.a > 0.0) mist = mist_over(place.xz, level, sheet.a) * mix(1.0, 0.45, weather_falls.x); // rain leaves the sea its depth
+	vec4 air = sheet;
+	if (mist_colour.a > 0.0) {
+		if (blows) {
+			air = driven(place.xz);
+			air.a *= mix(0.45, 1.0, smoothstep(45.0, 150.0, -VERTEX.z));
+		}
+		mist = mist_over(place.xz, level, air.a) * (blows ? 0.34 : 0.80); // over the sea only a thin veil: one must see water, foam and shore
+	}
 	if (dawn > 0.0) colour = mix(colour, vec3(dot(sky_far, vec3(0.33))) * vec3(0.92, 0.95, 1.0), 0.62 * dawn * dawn_mist(above, uneven) * smoothstep(0.2, 2.0, low));
 	colour = under_clouds(colour, fog.x);
 	ALBEDO = remembered(colour, fog.y) * (1.0 - covered) * (1.0 - mist);
 	ALPHA = mix(clamp(mix(cover, 0.95, foam) * smoothstep(0.0, 0.05, depth), 0.75 * stripe, 1.0), 1.0, max(max(covered, iced), mist * smoothstep(0.0, 0.05, depth)));
-	EMISSION = (sky * mirror * mix(0.45, 1.0, fog.y) * (1.0 - night.x * 0.6) + vec3(1.0, 0.93, 0.78) * spark * smoothstep(0.0, 0.5, depth) * fog.y * (1.0 - weather_falls.z) * (1.0 - night.x)) * (1.0 - foam) * (1.0 - iced) * (1.0 - mist) * dim * (1.0 - covered) + mist_light(sheet.rgb) * mist * mix(0.62, 1.0, fog.y) * (1.0 - covered) + unknown(sheet.rgb, place.xz) * covered;
+	EMISSION = (sky * mirror * mix(0.45, 1.0, fog.y) * (1.0 - night.x * 0.6) + vec3(1.0, 0.93, 0.78) * spark * smoothstep(0.0, 0.5, depth) * fog.y * (1.0 - weather_falls.z) * (1.0 - night.x)) * (1.0 - foam) * (1.0 - iced) * (1.0 - mist) * dim * (1.0 - covered) + mist_light(air.rgb) * mist * mix(0.62, 1.0, fog.y) * (1.0 - covered) + unknown(sheet.rgb, place.xz) * covered;
 	if (night.x > 0.0) {
 		vec2 away = way.xz / max(length(way.xz), 0.1);
 		vec3 lit = lamps(place.xz + lean * 9.0) + 2.4 * lamps(place.xz + away * (5.0 + 9.0 * lean.y) + lean * vec2(5.0, 16.0)); // and what stands there, drawn out on the water
