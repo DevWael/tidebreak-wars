@@ -41,7 +41,8 @@ for n in range(jobs): homes.put(folder / f'home-{n}')
 
 def take(name):
     x, z, *turned = PLACES[name] # and how far the view is turned
-    at = ';'.join(f'{VIEWS[v][0] * TICKS},{x},{z},{VIEWS[v][1]},{v},{turned[0] if turned else 0},{VIEWS[v][2]}' for v in sorted(chosen, key=lambda v: VIEWS[v][0]))
+    back = 1.7 if turned else 1 # the camera stays over the map, so what is beyond the edge is seen from a little further away
+    at = ';'.join(f'{VIEWS[v][0] * TICKS},{x},{z},{VIEWS[v][1] * (back if VIEWS[v][1] < 100 else 1):.0f},{v},{turned[0] if turned else 0},{VIEWS[v][2]}' for v in sorted(chosen, key=lambda v: VIEWS[v][0]))
     (folder / name).mkdir(parents=True, exist_ok=True)
     files, home = [folder / name / f'{v}.png' for v in chosen], homes.get()
     home.mkdir(exist_ok=True)
