@@ -1,0 +1,65 @@
+{
+ "skyguard": {
+  "rest": 8,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No builders are seen while it is put up.",
+  "odd": ""
+ },
+ "foundry": {
+  "rest": 2,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The belt carries nothing up to the furnace.",
+  "odd": "is put up 4: slices of roof and tower hang in the air."
+ },
+ "lamplighter": {
+  "rest": 8,
+  "start": 8,
+  "curve": 6,
+  "stop": 8,
+  "up": null,
+  "dead": "The front gun never turns to look around.",
+  "odd": ""
+ },
+ "harbour-command": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "No builders or crane are seen while it is put up.",
+  "odd": "is put up 5: a loose piece with a round hole stands on top of the dome."
+ },
+ "gull": {
+  "rest": 6,
+  "start": 8,
+  "curve": 8,
+  "stop": 2,
+  "up": null,
+  "dead": "It does not tip back or swing when it stops.",
+  "odd": "stops 1 to 6: all six pictures look the same."
+ },
+ "wind-rider": {
+  "rest": 3,
+  "start": 3,
+  "curve": 5,
+  "stop": 3,
+  "up": null,
+  "dead": "No rider puts a foot down or looks around.",
+  "odd": "starts 1 and 2: the bikes swing round on the spot; does nothing 1 to 6: they stand upright with both feet up."
+ },
+ "skiff-lancer": {
+  "rest": 6,
+  "start": 7,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "The skirt does not fill or sink, and blows no dust at rest.",
+  "odd": "starts 4 to 6, turns 1 to 5: the dirt thrown up is hard dark squares."
+ }
+}

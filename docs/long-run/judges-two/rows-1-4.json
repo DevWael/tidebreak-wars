@@ -1,0 +1,128 @@
+{
+ "base-carrier": {
+  "rest": 5,
+  "start": 6,
+  "curve": 6,
+  "stop": 5,
+  "up": null,
+  "dead": "The crane and the big dish at the back stand still.",
+  "odd": ""
+ },
+ "brine-extractor": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "The pump in the middle does not go up and down.",
+  "odd": "up 2 to 5: parts come by themselves, no builder is seen"
+ },
+ "conscripts": {
+  "rest": 6,
+  "start": 6,
+  "curve": 6,
+  "stop": 5,
+  "up": null,
+  "dead": "No dust comes from the boots when they run.",
+  "odd": ""
+ },
+ "crossing-rig": {
+  "rest": 5,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The men in the cabin do not move.",
+  "odd": ""
+ },
+ "dragon-rain": {
+  "rest": 1,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The dragon's head, eyes and mouth do not move.",
+  "odd": "rest 5: a work stand and boxes are suddenly there"
+ },
+ "groundswell": {
+  "rest": 7,
+  "start": 7,
+  "curve": 6,
+  "stop": 7,
+  "up": null,
+  "dead": "No smoke comes from the two funnels.",
+  "odd": ""
+ },
+ "hush": {
+  "rest": 6,
+  "start": 8,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "The fans blow no dust and do not bend the grass.",
+  "odd": ""
+ },
+ "lenj-boat": {
+  "rest": 7,
+  "start": 7,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "The crew stand stiff and do not hold on or bend.",
+  "odd": "rest 1 to 6: the heads of the crew are cut off by the picture"
+ },
+ "longlight": {
+  "rest": 8,
+  "start": 6,
+  "curve": 6,
+  "stop": 6,
+  "up": null,
+  "dead": "The heavy feet throw up no dust when they step.",
+  "odd": "start 1 to 4: the light beams end in white blobs in the air"
+ },
+ "markhor": {
+  "rest": 7,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The rocket launcher does not turn at rest.",
+  "odd": ""
+ },
+ "ninelink-part": {
+  "rest": 6,
+  "start": 7,
+  "curve": 7,
+  "stop": 4,
+  "up": null,
+  "dead": "The dragon arms and claws do not move.",
+  "odd": "stop 1 to 6: it does not stop, it sails on through the picture"
+ },
+ "static": {
+  "rest": 8,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "No sparks jump from the glowing ball.",
+  "odd": ""
+ },
+ "thunderhead": {
+  "rest": 4,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The launcher stands still at rest; only the man moves.",
+  "odd": ""
+ },
+ "wagon-fort": {
+  "rest": 1,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "No crew, no smoke from the pipe, and the gun stands still.",
+  "odd": ""
+ }
+}
