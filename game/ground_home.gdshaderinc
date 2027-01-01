@@ -13,6 +13,9 @@ const float POOLS[13]   = float[13](      0.10, 0.00, 0.00, 0.25, 0.10, 0.45, 0.
 const float LITTER[13]  = float[13](      0.00, 0.35, 0.00, 1.00, 0.00, 0.80, 0.15, 0.00, 0.00, 0.00, 0.10, 0.00, 0.00); // leaves, straw, shells
 const float TINT[13]    = float[13](      0.45, 0.74, 0.72, 0.58, 0.74, 0.60, 0.45, 0.82, 0.72, 0.42, 0.72, 0.42, 0.35); // how much of the colours below
 const float EARTH[13]   = float[13](      0.70, 0.90, 0.00, 0.70, 0.00, 0.80, 1.00, 1.00, 0.90, 0.00, 1.00, 0.70, 0.00); // steep banks are earth and no rock
+const float BEDS[13]    = float[13](      0.45, 0.35, 0.60, 0.45, 0.55, 0.22, 0.50, 1.00, 0.90, 0.60, 0.90, 0.25, 0.50); // how plainly one sees the layers of a bank: sandstone much, clay hardly
+const float GULLIES[13] = float[13](      0.70, 0.50, 0.55, 0.80, 0.50, 1.00, 0.80, 0.55, 0.60, 0.55, 0.50, 0.55, 0.40); // and where rain has run down it
+const float ROOTS[13]   = float[13](      0.60, 0.40, 0.00, 0.50, 0.00, 1.00, 0.80, 0.00, 0.00, 0.30, 0.00, 0.50, 0.00); // what hangs out of its upper edge
 const float GREEN[13]   = float[13](      1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 1.00, 0.00, 0.00, 1.00, 0.00, 1.00, 1.00); // the ground is green or white, and what is bare in it goes back to that
 // What grows in broad drifts: long grass and flowers, sea grass, heather, dry grass.
 const vec4 SPREAD[13] = vec4[13](vec4(0.230, 0.230, 0.070, 0.45), vec4(0.110, 0.165, 0.045, 0.60), vec4(0.0), vec4(0.0), vec4(0.165, 0.088, 0.105, 0.50), vec4(0.0), vec4(0.060, 0.115, 0.030, 0.50),
@@ -39,11 +42,15 @@ float side_at(vec3 spot, float east, float wide, float size) {
 	vec2 high = vec2(0.0, spot.y * 1.3);
 	return mix(paper_at(vec2(spot.x, 3.0) + high, wide, size), paper_at(vec2(spot.z, 41.0) + high, wide, size), east);
 }
-// How far a bank stands out, 0 to 1: beds of different thickness that bend a little, the hard ones as ledges, and crumbs on them. y: the bed alone.
-vec2 bank_at(vec3 spot, float east, float size) {
-	float bed = textureLod(paper_map, vec2(0.37, (spot.y + 5.0 * side_at(spot, east, 31.0, size)) / 9.0), max(log2(size * 28.0), 0.0)).r;
-	bed = smoothstep(0.38, 0.60, bed);
-	return vec2(0.30 * bed + 0.9 * side_at(spot, east, 5.3, size) + 0.5 * side_at(spot, east, 1.7, size), bed);
+// The large shape of a bank. x: how far it stands out, in m; y: the layer, 0 to 1; z: 1 on a rib and 0 in a gully that runs down between two; w: the joint between two layers.
+vec4 bank_at(vec3 spot, float east, float size, int coast) {
+	float high = spot.y + 2.6 * (paper_at(spot.xz, 83.0, 1.5) - 0.5) + 0.9 * (paper_at(spot.zx, 17.0, 0.4) - 0.5); // layers bend a little
+	float bed = textureLod(paper_map, vec2(0.37, high / 11.0), max(log2(size * 23.0), 1.6)).r, layer = smoothstep(0.47, 0.53, bed);
+	vec2 down = vec2(0.0, 0.22 * spot.y); // drawn out long from the top to the foot, as water runs, and never straight
+	spot.xz += 3.4 * (textureLod(paper_map, spot.xz / 29.0, 2.5).rg - 0.5);
+	float fine = max(log2(size * 20.0), 2.8), rib = mix(textureLod(paper_map, (vec2(spot.x, 3.0) + down) / 13.0, fine).r, textureLod(paper_map, (vec2(spot.z, 41.0) + down) / 13.0, fine).r, east);
+	rib = smoothstep(0.34, 0.62, rib);
+	return vec4(0.60 * GULLIES[coast] * rib + 0.34 * BEDS[coast] * layer + 0.05 * side_at(spot, east, 2.9, max(size, 0.03)), layer, rib, smoothstep(0.022, 0.006, abs(bed - 0.5)));
 }
 
 // Clumps of grass or scrub, or low bushes: round, ragged, dark at the foot and light on top. wide: of the field that holds one, in m.
@@ -92,26 +99,39 @@ vec4 line_at(vec2 at, vec2 ground) {
 vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout float stands, vec2 ground, vec2 at, vec4 form, vec3 up, float size, int coast, float flood) {
 	float is_home = textureLod(home_map, at, 0.0).r;
 	float much = is_home * smoothstep(flood - 0.15, flood + 0.35, form.x) * smoothstep(0.80, 0.93, up.y);
-	// A steep bank is earth in beds, with ledges and crumbs, and its upper edge is torn.
+	// A steep bank: first its large shape, a few layers and the gullies between its ribs, then the soft foot of what has fallen down, and only a little grain.
 	float torn_edge = up.y > 0.97 ? 0.0 : 0.30 * (paper_at(ground + 17.0, 2.7, size) - 0.5) + 0.25 * (paper_at(ground.yx, 9.0, size) - 0.5);
-	float steep = smoothstep(0.95, 0.87, up.y + torn_edge) * smoothstep(-2.5, -1.0, form.x) * EARTH[coast], washed = smoothstep(flood + 0.3, flood - 0.8, form.x); // the sea washes the lower part pale
+	float steep = smoothstep(0.95, 0.87, up.y + torn_edge) * smoothstep(-2.5, -1.0, form.x);
 	if (steep > 0.0) {
 		vec3 spot = vec3(ground.x, form.x, ground.y);
-		vec2 falls = -up.xz / up.y; // how the ground rises to the east and to the south
-		float east = smoothstep(0.30, 0.70, up.x * up.x / max(up.x * up.x + up.z * up.z, 0.0001)), step_ = max(0.10, 1.5 * size);
-		vec2 here = bank_at(spot, east, size);
+		vec2 falls = -up.xz / up.y, metre = 1.0 / vec2(textureSize(form_map, 0)); // how the ground rises to the east and to the south; the picture of its form has one point for each m
+		float east = smoothstep(0.30, 0.70, up.x * up.x / max(up.x * up.x + up.z * up.z, 0.0001)), step_ = max(0.25, 1.5 * size), lean_of = max(length(falls), 0.05);
+		vec2 below = up.xz / max(length(up.xz), 0.001) * 3.0 * metre;
+		float foot = smoothstep(0.25, 0.80, 1.0 - (form.x - textureLod(form_map, at + below, 0.0).x) / (3.0 * lean_of)), edge = smoothstep(0.25, 0.80, 1.0 - (textureLod(form_map, at - below, 0.0).x - form.x) / (3.0 * lean_of));
+		vec4 here = bank_at(spot, east, size, coast);
 		// Each step goes as far along the bank as it would on level ground, or nearly upright rock would be all folds.
-		vec2 rise = vec2(bank_at(spot + normalize(vec3(1.0, falls.x, 0.0)) * step_, east, size).x, bank_at(spot + normalize(vec3(0.0, falls.y, 1.0)) * step_, east, size).x) - here.x;
-		float lump = side_at(spot, east, 7.0, size), crumb = side_at(spot + 7.0, east, 2.1, size), broad = paper_at(ground, 47.0, size);
-		// Often it lies in the shade, where only the blue of the sky gets: so its own colour is warm.
-		vec3 earth = mix(DEEP[coast], HIGH[coast], clamp(0.16 + 0.50 * here.y + 1.6 * (lump - 0.5) + 1.0 * (broad - 0.5), 0.0, 1.0)) * clamp(0.95 + 1.5 * (crumb - 0.5) + 1.1 * (lump - 0.5), 0.45, 1.4) * vec3(1.50, 1.24, 0.93);
+		vec2 rise = vec2(bank_at(spot + normalize(vec3(1.0, falls.x, 0.0)) * step_, east, size, coast).x, bank_at(spot + normalize(vec3(0.0, falls.y, 1.0)) * step_, east, size, coast).x) - here.x;
+		float lump = side_at(spot, east, 9.0, size), crumb = side_at(spot + 7.0, east, 2.1, size), hard = 1.0 - 0.75 * foot, from_high = smoothstep(0.045, 0.13, size);
+		float tone = 0.62 + 0.80 * BEDS[coast] * (here.y - 0.5) * hard + 0.30 * GULLIES[coast] * (here.z - 0.5) * hard + 0.9 * (lump - 0.5);
+		vec3 earth = mix(DEEP[coast], HIGH[coast], clamp(tone, 0.0, 1.0)) * (1.0 + 0.6 * (crumb - 0.5) + 0.5 * (lump - 0.5)) * vec3(1.34, 1.14, 0.93);
+		earth *= mix(vec3(1.0), mix(vec3(0.96, 1.02, 1.08), vec3(1.10, 0.97, 0.84), here.y), 0.8 * BEDS[coast] * hard);
+		earth *= (1.0 + 0.40 * BEDS[coast]) * (1.0 - 0.38 * BEDS[coast] * here.w * hard);
+		// Roots hang out below the turf, and there its shadow lies.
+		float thread = mix(textureLod(paper_map, vec2(spot.x, 0.10 * spot.y) / 2.9, max(log2(size * 88.0), 1.0)).r, textureLod(paper_map, vec2(spot.z, 0.10 * spot.y) / 2.9, max(log2(size * 88.0), 1.0)).r, east);
+		earth *= 1.0 - edge * (0.18 + 0.42 * ROOTS[coast] * smoothstep(0.52, 0.60, thread) * (1.0 - from_high));
 		// What is nearly upright is rock: grey, and on green coasts with moss on its ledges.
 		float rocky = smoothstep(0.66, 0.44, up.y), pale = dot(earth, vec3(0.30, 0.59, 0.11));
-		earth = mix(earth, pale * vec3(1.14, 1.05, 0.93), mix(0.30, 0.80, GREEN[coast]) * rocky);
-		earth = mix(earth, MEAN[coast] * (0.55 + 0.9 * crumb), 0.60 * GREEN[coast] * rocky * smoothstep(0.50, 0.60, 0.6 * lump + 0.4 * broad));
-		colour = mix(colour, mix(earth, dot(earth, vec3(0.30, 0.59, 0.11)) * vec3(1.16, 1.02, 0.80), 0.5 * washed), mix(0.94, 0.72, washed) * steep);
-		lean = mix(lean, vec2(-rise.x, rise.y) * 0.33 / step_, steep);
-		rough = mix(rough, 0.95, steep);
+		earth = mix(earth, pale * vec3(1.14, 1.05, 0.93), mix(0.20, 0.80, GREEN[coast]) * rocky);
+		earth = mix(earth, MEAN[coast] * (0.70 + 0.6 * crumb), 0.60 * GREEN[coast] * rocky * smoothstep(0.50, 0.60, 0.6 * lump + 0.4 * here.y));
+		earth *= 1.0 - 0.16 * smoothstep(0.35, 0.0, abs(form.x - flood + 0.15 + 0.5 * (lump - 0.5))) - 0.07 * smoothstep(flood, flood - 0.5, form.x); // the sea reaches so far: a dark line
+		float own_earth = EARTH[coast] * steep * mix(0.94, 0.80, foot);
+		// Where a bank is rock in the map it keeps that, with the same large shape.
+		colour *= mix(1.0, 1.0 + (0.34 * BEDS[coast] * (here.y - 0.5) + 0.40 * GULLIES[coast] * (here.z - 0.5)) * hard, steep * (1.0 - EARTH[coast]));
+		colour = mix(colour, earth, own_earth);
+		vec2 shape = vec2(-rise.x, rise.y) * 0.85 / step_ * hard * mix(1.0, 0.6, from_high);
+		shape /= 1.0 + 0.7 * length(shape); // no gully is a black crack
+		lean = mix(lean + shape * steep * 0.7, shape + 0.25 * lean, own_earth);
+		rough = mix(rough, 0.95, own_earth);
 	}
 	if (much <= 0.004) return colour;
 	// Each is two pictures of different size, turned against each other: one alone comes back every few m, and from above that is a weave or a grid of dots.
