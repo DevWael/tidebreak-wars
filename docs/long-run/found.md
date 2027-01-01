@@ -223,7 +223,7 @@ Said by judges who do not know the game, so some of it may be meant. What comes 
 - **War Hangar (NATO):** falls, 0.9 s and 1.8 s: plain pink blocks without surface fly about; behind, 15 m: thin black lines hang in the air over the gate
 - **Naval Yard (NATO):** half broken: fire and smoke hang in the air where the crane beam was
 - **Radar Uplink (NATO):** at night: the light beam starts at the edge of the roof, not at a lamp
-- **Sentinel Turret (NATO):** front, 15 m: one worker is half see-through; front and night: a ball of light floats behind the guns
+- **Sentinel Turret (NATO):** front, 15 m: one worker is half see-through; ~~front and night: a ball of light floats behind the guns~~
 - **Engineers (NATO):** at night: the head lamps throw no light
 - **Gull Drone (NATO):** starts: a small flame burns at the tail of an unhurt drone
 - **Kestrel (NATO):** does nothing and shot: the number on one wing is written mirrored
@@ -253,33 +253,33 @@ Said by judges who do not know the game, so some of it may be meant. What comes 
 - **Dry Dock (Soviet Union):** front, 15 m: the right arm seems to hang above the water; is put up, 1 s later: beams hang in the air
 - **Tech Works (Soviet Union):** half broken: the big ball on the roof hangs in the air
 - **Airship Mast (Soviet Union):** front and behind, 15 m: one or two dark plates hang in the air over the roof; at night, from 205 m: a light beam starts beside the tower, not at the lamp
-- **Pillbox (Soviet Union):** front and behind, 15 m: balls of light lie on the roof without a lamp
+- **Pillbox (Soviet Union):** ~~front and behind, 15 m: balls of light lie on the roof without a lamp~~
 - **Grenadiers (Soviet Union):** shot, 0.05 s: the rocket is still in the tube while its smoke is far away
 - **Sappers (Soviet Union):** falls, 0.4 s: the front man sinks to his knees into the ground
 - **Mule (Soviet Union):** starts: a flame floats in the air beside the chimney
 - **Thunderhead (Soviet Union):** shot, 0.05 s, 0.13 s and 1 s: the flame lies on the side wall, not at the tubes
 - **Static (Soviet Union):** half broken: one flame burns in the air behind the cabin
 - **Pike (Soviet Union):** front, 15 m: the bow is under water and loose rails stick out of the sea
-- **Hornets (Soviet Union):** front and behind, 15 m: wings and bodies of two hornets go through each other
+- **Hornets (Soviet Union):** ~~front and behind, 15 m: wings and bodies of two hornets go through each other~~
 - **Hacker (NATO):** from 205 m, by day and night: the round dish becomes a cut white square with a line; in the menu: the legs are cut off
 - **Codebreaker (Soviet Union):** in the menu: the feet are cut off
 - **Comet (Soviet Union):** shot, 0.05 s and 0.13 s: white bars stand across the wing, not at a weapon
 - **Moray (NATO):** behind, 15 m: the tail is cut into loose parts by the water; in the menu: the hull floats much higher than on the field
-- **Lens Tower (NATO):** front and behind: small balls of light float in the air beside the collar; shot: the beam starts at the rim, not in the glass
-- **Shield Dome (NATO):** front and behind, 15 m: the men stand in the base up to the belly
+- **Lens Tower (NATO):** ~~front and behind: small balls of light float in the air beside the collar~~; shot: the beam starts at the rim, not in the glass
+- **Shield Dome (NATO):** ~~front and behind, 15 m: the men stand in the base up to the belly~~
 - **Harpoon Pier (NATO):** shot, 0.05 s to 0.27 s: the rope ends in a white cloud, not at the bow
 - **Storm Coil (Soviet Union):** half broken: the heavy ball hangs in the air beside the broken top
-- **Siege Mortar (Soviet Union):** all near pictures and at night: a white ball of light sits on the rim of the barrel
-- **Fire Gate (Soviet Union):** front and behind, 15 m: a crewman stands in the middle of the fire
-- **Pulse Array (United States):** behind, 15 m: two balls of light float in the air beside the dish
-- **Vanishing Gun (France):** front and behind: balls of light float in the air without lamps; shot, 0.05 s: it fires before the tower has come up
-- **Iron Watch (Germany):** front, 15 m: the gun barrel runs through the chest of the crewman
+- **Siege Mortar (Soviet Union):** ~~all near pictures and at night: a white ball of light sits on the rim of the barrel~~
+- **Fire Gate (Soviet Union):** ~~front and behind, 15 m: a crewman stands in the middle of the fire~~
+- **Pulse Array (United States):** ~~behind, 15 m: two balls of light float in the air beside the dish~~
+- **Vanishing Gun (France):** ~~front and behind: balls of light float in the air without lamps~~; shot, 0.05 s: it fires before the tower has come up
+- **Iron Watch (Germany):** ~~front, 15 m: the gun barrel runs through the chest of the crewman~~
 - **Crystal Spire (Pakistan):** at night: a light beam begins in the empty air; half broken: a fire floats on top of a thin pole; in the menu: the crystal is pale pink, on the field it is orange
-- **Winter Tower (Russia):** front, 15 m: a man stands on the rim before the mouth of the gun; half broken: a flame hangs free before the tower
-- **Firework Battery (China):** front, behind, does nothing and at night: a white ball of light floats in the air over the fan
+- **Winter Tower (Russia):** ~~front, 15 m: a man stands on the rim before the mouth of the gun~~; half broken: a flame hangs free before the tower
+- **Firework Battery (China):** ~~front, behind, does nothing and at night: a white ball of light floats in the air over the fan~~
 - **Pharos (Egypt):** half broken: the great dish hangs high on one thin pole; at night, from 205 m: two beams go out to both sides; the small fires are solid yellow cones
-- **Falcon Loft (Iran):** half broken: a flame hangs in the air beside the top; front, 15 m: the guard stands on the rim, half over the edge
-- **Oil Rig (nobody):** front, behind and does nothing: the flame is a hard body with edges
+- **Falcon Loft (Iran):** half broken: a flame hangs in the air beside the top; ~~front, 15 m: the guard stands on the rim, half over the edge~~
+- **Oil Rig (nobody):** ~~front, behind and does nothing: the flame is a hard body with edges~~
 - **Lighthouse (nobody):** half broken: the lamp hangs in the air without its frame
 - **Field Hospital (nobody):** falls, 0.9 s and 1.8 s: plain pink blocks without surface fly about
 - **Fort Gun (nobody):** half broken: the platform with the heavy gun floats on one piece of wall
@@ -308,11 +308,11 @@ Said by judges who do not know the game, so some of it may be meant. What comes 
 - **Turtle (North Korea):** shot, 0.5 s: the black smoke is cut off along straight lines
 - **Crawling Bastion (Soviet Union):** half broken: a row of flames hangs in the air over the wall
 - **Gold Smelter (Soviet Union):** is put up: loose wall pieces hang in the air
-- **Oil Refinery (NATO):** front, behind and at night: the flame is a solid body with edges
+- **Oil Refinery (NATO):** ~~front, behind and at night: the flame is a solid body with edges~~
 - **Oil Works (Soviet Union):** is put up, 1 s later: the flame hangs high in the air without its pole
-- **Splinter (Soviet Union):** half broken: a sailor stands calm inside the fire; all pictures: green lamp left and right seem changed between front and behind
+- **Splinter (Soviet Union):** ~~half broken: a sailor stands calm inside the fire~~; all pictures: green lamp left and right seem changed between front and behind
 - **Groundswell (Soviet Union):** behind, 15 m: the flag hangs through the crane at the stern
-- **Coxswain (NATO):** half broken: a man stands calm in the black smoke on the burning roof
+- **Coxswain (NATO):** ~~half broken: a man stands calm in the black smoke on the burning roof~~
 - **Dovecote (NATO):** shot, 0.05 s: the drone appears above the roof and not out of a hole
 - **Cloudbreaker (NATO):** shot, 0.05 s to 0.27 s: the white streak hangs below the guns and touches no barrel; front, 15 m: a white glare covers the cockpit
 - **Boar (Soviet Union):** front, 15 m: the picture shows it from behind, not from the front
@@ -326,14 +326,14 @@ Said by judges who do not know the game, so some of it may be meant. What comes 
 - **Blizzard (Russia):** from 205 m: it stands on its wing tip and looks like a thin strip; shot: a bomb is seen only at 0.27 s and no hit follows
 - **Dragon Kite (China):** shot, 0.05 s to 0.27 s: the shots come from the neck and the body parts and go straight down, no hit is seen; front, 15 m: the body parts hang apart without a joint; in the menu: it lies in a ring, not in a line as on the field
 - **Solar Ibis (Egypt):** front and behind, 15 m: the beams start in the air below the plane, not at the mirror
-- **Night Crane (North Korea):** does nothing: the planes fly into each other; shot, 0.27 s: the bomb points backwards
+- **Night Crane (North Korea):** ~~does nothing: the planes fly into each other~~; shot, 0.27 s: the bomb points backwards
 - **Simurgh (Iran):** front and behind, 15 m: a small bird flies through the big wing
 - **Wren (nobody):** shot, 0.05 s: white bars appear behind and below the plane, not at a weapon; half broken: wheels hang loose below
 - **Fledgling (nobody):** on snow: it flies through a tree; half broken: a flame hangs free under the beak; shot, 0.13 s: the bolts come from below the tail
 - **Beeline (United States):** shot, 0.05 s to 0.5 s: the beam goes through the target and no hit is seen
 - **Ricochet (France):** all pictures: the sheet says france, but the boat flies the flag of the USA
 - **Seawall (Germany):** all pictures: the sheet says germany, but the ship flies the flag of the USA
-- **Saltkeep (Pakistan):** front, 15 m: a sailor walks on top of the wall teeth, half in the stone
+- **Saltkeep (Pakistan):** ~~front, 15 m: a sailor walks on top of the wall teeth, half in the stone~~
 - **Hearthlight (Ukraine):** half broken: a row of flames hangs in the air beside the chimney
 - **Black Ice (Russia):** front, 15 m and at night: the ice cubes at the bow hang beside the hull; half broken: flames hang in the air over the bridge
 - **Ninelink (China):** shot, 0.5 s: the second tower fires straight into the back of the head
