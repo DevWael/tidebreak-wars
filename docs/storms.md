@@ -11,6 +11,10 @@ The brief: [next/storms.md](next/storms.md). Only for the eye: what weather does
 - **Evenings** are golden: a strong low sun, long shadows, cool shade.
 - **Nights** have a moon that stands lower and shines more, so slopes throw shadows. Forts have torches on their walls, at their gates and on their towers.
 
+![Sand, snow and rain now](long-run/storms-weather.jpg)
+
+![Evening and night of the same places](long-run/storms-hours.jpg)
+
 ## How
 
 | What | Where |
@@ -29,3 +33,21 @@ The brief: [next/storms.md](next/storms.md). Only for the eye: what weather does
 - **Black dashes in the rain.** With smooth edges a streak thinner than a point was asked for places outside of itself, where its strength was below 0.
 - **White spots on dry land at low sun.** Dry ground hardly mirrors the evening sun now.
 - **Hard ends of the beams of lighthouses.** They fade out before their end and lie higher over the ground.
+- **Wet grass that burned white.** It mirrored the whole sky where it faced it.
+
+## What it costs
+
+`tools/costs.py` at High, against version 0.32 without these changes. Looks are looks into pictures per point of the screen.
+
+| | Looks | Besides |
+| --- | --- | --- |
+| Calm day | 18.5, the same | the same |
+| Rain by day | 21, the same | clear paint 0.27, was 0.25 |
+| Sand | 20, 4 % fewer | clear paint 18 % less |
+| Snow | 20, 4 % fewer | clear paint 3 % more |
+| Storm at night | 37, 2 % fewer | 308 drawings, 3 % more |
+
+## What is not as wished
+
+- **Edges of shallow water** (Bay, Nile Delta, Wadden Sea) are soft, but still rather straight. They show where tanks can drive, so they stay.
+- **Creeks of the Wadden Sea** look a little more like a barrier in the evening, because the low sun puts their bank in shade. At night and in rain one hardly sees them.
