@@ -14,7 +14,7 @@ Jobs 1 and 2 of [the second inspection](long-run/second.md). Everything here is 
 | The last 0.95 s | One heel digs in, he sits back against his weight, what he carries pulls him over, and the other foot comes up (`halt`) | `halts`, `Halts` |
 
 - **Each in his own moment.** By his number a man waits up to a quarter of a second, pushes longer or shorter and leans more or less, and begins with the left or the right foot. So it is the same in every match and on every computer.
-- **Only a long way makes him duck.** Up to about 8 m he simply walks two steps, without a push and without the deep last step. It grows up to 40 m. Under fire everybody pushes as hard as he can. How far the units of others go is not told to a player, so they push as for a long way (`Leaves`, `WayAhead`).
+- **Only a long way makes him duck.** Up to about 8 m he simply walks two steps, without a push and without the deep last step. It grows up to 40 m. Under fire everybody pushes as hard as he can (not looked at by itself). How far the units of others go is not told to a player, so they push as for a long way (`Leaves`, `WayAhead`).
 - **The lean is a spring,** so it goes too far and comes back. He is drawn slanted and not turned, so his soles stay flat on the ground.
 - **Cloth stays behind.** `soldier.gdshader` sees from the slant how he leans, and lets coats and capes fly to the other side. The graphics card gets no new number.
 - **In the last step the game and the movement count the same way:** the man comes 0.42 m of his own size, and the foot that stands goes back as fast. `HALTS` and `HALTED` in `moves.py` and `HaltsIn` and `Halted` in `UnitModels.Strides.cs` have to be the same.
@@ -81,8 +81,8 @@ Two judges who knew nothing of the game or of each other. Each got 28 sheets, ol
 
 ## What it costs
 
-- **Processor:** the heavy battle without a picture (342 squads, `--speedtest --heavy --headless`), old and new in turns, eight times each: 2.4 % more per pair (error 1.2), the middle goes from 7.11 to 7.38 ms (+3.7 %). Allowed are 5 %. The new state has the newest shared branch in it, the old one not. The first version cost 4.8 %: each man had asked for his sign by name in each picture.
-- **Graphics card, counted:** the battle of 300 before the last repairs: looks and drawings the same, triangles +0.1 %, on High and on Low. The count of the final state is still running.
+- **Processor:** the heavy battle without a picture (342 squads, `--speedtest --heavy --headless`), old and new in turns, eight times each: 2.9 % more per pair (error 1.0), the middle goes from 7.12 to 7.42 ms (+4.2 %). Allowed are 5 %. The new state has the newest shared branch in it, the old one not. The first version cost 4.8 %: each man had asked for his sign by name in each picture.
+- **Graphics card, counted:** the battle of 300, the state before this work against the final one: looks +0.1 %, triangles +0.2 %, the same number of drawings, on High and on Low. The dog and the dragon are not in that battle; near the camera a dog has 2,600 triangles, one for about four squads.
 - **No new shader in a battle:** `above` stands in the list that is made beside the menu. That no program is made in the middle of a battle was not measured by itself.
 - **Low:** the same movements and signs, dust as the Effects setting allows.
 
