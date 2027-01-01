@@ -10,14 +10,14 @@ Every gun, tower, wall and gate of a base: who serves it, how it aims, what one 
 
 | | |
 | --- | --- |
-| **It rests** | The gun looks slowly over the land with its barrel down. Its crew stands at the back of the deck. Beside it lie its rounds, boxes, sacks of sand, a drum of cable or barrels of fuel, whatever it shoots with |
-| **Somebody comes, too far away** | The gun turns to him and follows him, and **the barrel stays down**. The man at the sacks points at him. So one sees at once which guns cannot reach him yet |
+| **It rests** | The gun looks slowly over the land with its barrel down. Its crew stands at the back of the deck. At its foot lie its rounds, boxes, sacks of sand, a drum of cable or barrels of fuel, whatever it shoots with, and where there is room two men stand beside them |
+| **Somebody comes, too far away** | The gun turns to him and follows him, and **the barrel stays down**. The men on the ground go inside. So one sees at once which guns cannot reach him yet |
 | **He is near enough** | The crew walks to its places, the gun lies on him, and last of all the barrel comes up |
 | **It fires** | The barrel jumps back and comes forward slowly, one after the other where there are two. Dust jumps out of the ground around the house and out of the joints of the walls beside it. Cases fly and make a heap that grows. After many shots the end of the barrel glows, and it smokes when the fight is over |
 | **After it** | It looks around for some seconds, lets the barrel down, and turns back |
 | **Nearly gone** | It leans away from where the shots came from, and it falls to that side |
 
-**Each in its own way.** The Skyguard Battery jerks from one aircraft to the next. The Sentinel Turret turns quickly and stops without a swing. Pillbox and Fort Gun need a while to start and to stop. The Siege Mortar is the slowest, and the nearer its target, the steeper it stands. Lens Tower and Pharos turn like something of glass. The numbers: `Manners` in `game/BuildingModels.Gunnery.cs`.
+**Each in its own way.** The Skyguard Battery jerks from one aircraft to the next. The Sentinel Turret turns quickly and stops without a swing. Pillbox and Fort Gun need a while to start and to stop. The Siege Mortar is the slowest, and the nearer its target, the steeper it stands; at rest it lies almost flat. Lens Tower and Pharos turn like something of glass. The numbers: `Manners` in `game/BuildingModels.Gunnery.cs`.
 
 ## Walls
 
@@ -36,7 +36,7 @@ Every gun, tower, wall and gate of a base: who serves it, how it aims, what one 
 1. **`BuildingModels.Gunnery.cs`** decides what each gun does in a picture. `Battle.Gunnery.cs` tells it whom it looks at: the target that the rules have chosen, or else the nearest enemy up to 1.55 times its range, which it only follows. Each gun looks around every 11 ticks, not all in the same one.
 2. **How far the barrel is up, how hot it is and which of two kicks** travels in the length of the three directions of the model, a thousandth of each: nobody sees that, and the list for the graphics card stays as it is.
 3. **`tools/blender/heads.py`** makes what hangs in a fork a part of its own, for six guns. **Run it after such a model was baked anew.**
-4. **`GunStores.cs`**: what lies beside a gun, and the two men there. Nothing lies where a wall or another building stands, on sea legs or on a steep slope.
+4. **`GunStores.cs`**: what lies beside a gun, and the two men there. **All of it lies in the four corners that a tower leaves free on its own ground,** so no tank drives through it and no neighbour stands in it. A test measures that. Pharos fills its ground, so nothing lies there.
 5. **`Mason.cs`** builds out of blocks, `WallShapes.cs` are the walls, `wall.gdshader` paints them and throws single blocks down.
 6. **`WallModels.Strikes`** remembers where a shot hit a piece, so the gap is there and nowhere else.
 
@@ -46,4 +46,5 @@ Every gun, tower, wall and gate of a base: who serves it, how it aims, what one 
 
 - **A gun that turns too slowly for a shot jumps to its target in that moment,** because the rules say when a shot leaves. It happens rarely, because it follows its enemy long before.
 - **Gates still go down into the ground.** Leaves that swing or fall would go through tanks.
-- **What lies beside guns blocks nothing.** Tanks may drive over its edge.
+- **A shell falls on its way, so a gun looks higher the farther it shoots.** That also makes the difference between "follows" and "can hit" larger.
+- **A gun of the enemy does not look at somebody it has not found.** Otherwise it would tell the player something that the rules keep secret, and the other way round.
