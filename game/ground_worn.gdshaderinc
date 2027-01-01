@@ -60,7 +60,7 @@ void sunken_stones(inout Near n, vec2 at, float wide, float much, float size, ve
 		vec3 is = stone * (0.95 + 0.50 * more.w) * (1.0 + 1.1 * torn_too + 0.5 * torn);
 		is = mix(is, moss, 0.75 * smoothstep(-0.1, -0.7, side + 1.2 * torn) * smoothstep(0.25, 0.8, d));
 		is = mix(is, land, smoothstep(0.55, 1.0, d + 0.45 * side)); // dust and earth on its foot
-		vec2 rise = -off / round_it * 0.50 * smoothstep(0.2, 1.0, d) * (1.0 - 0.6 * max(side, 0.0)) + (more.xy - 0.5) * 0.25;
+		vec2 rise = -off / round_it * 0.30 * smoothstep(0.2, 1.0, d) * (1.0 - 0.6 * max(side, 0.0)) + (more.xy - 0.5) * 0.25;
 		lay(n, round_it * 0.20, rise, is, clamp((1.0 - d) * round_it * 0.8 / size + 0.5, 0.0, 1.0) * see);
 	}
 }
@@ -80,12 +80,14 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		wide += height_at(at + to.yx * 24.0 * metre) / 6.0;
 	}
 	float hollow = clamp((near - form.x) * 1.5, -1.0, 1.0) * 0.6 + clamp((wide - form.x) * 0.42, -1.0, 1.0) * 0.7 + 0.30 * (small - 0.5) + 0.16 * (fine - 0.5);
-	float low = smoothstep(0.10, 0.62, hollow) * free_, high = smoothstep(-0.10, -0.62, hollow) * free_, much = MOIST[coast] * (1.0 - 0.6 * bare);
+	float low = smoothstep(0.10, 0.62, hollow) * free_, high = smoothstep(-0.10, -0.62, hollow) * free_, from_high = smoothstep(0.045, 0.13, size);
+	// Armies stand on large calm ground: from the height of play the large differences are only a breath, and what is small comes when one is near.
+	float much = MOIST[coast] * (1.0 - 0.6 * bare) * (1.0 - 0.50 * from_high);
 	colour = mix(colour, mix(DEEP[coast], colour * 0.72, 0.5), low * much);
 	colour = mix(colour, mix(HIGH[coast], colour * 1.18, 0.5), high * much * 0.85);
 
 	// Rain and wind have combed the slopes: lines that run down, stones and soil between them.
-	float falls = smoothstep(0.045, 0.22, slope) * free_ * COMBED[coast];
+	float falls = smoothstep(0.045, 0.22, slope) * free_ * COMBED[coast] * (1.0 - 0.35 * from_high);
 	if (falls > 0.01) {
 		vec2 down = normalize(up.xz + vec2(0.0001)), over = vec2(-down.y, down.x);
 		float line = combed(ground, down, 6.1, size), less = combed(ground.yx, down.yx, 2.3, size);
@@ -122,7 +124,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		float track = combed(ground, along, 1.9, size), deep = (track - 0.5) * smoothstep(0.08, 0.35, sharp);
 		colour *= 1.0 + 0.36 * road * deep;
 		lean += vec2(-across.x, across.y) * (combed(ground + across * 0.14, along, 1.9, size) - track) * 1.6 * road * smoothstep(0.12, 0.04, size) * smoothstep(0.08, 0.35, sharp);
-		float stands_here = WET[coast] * road * smoothstep(0.60, 0.70, 0.55 * small + 0.25 * fine + 0.30 * (1.0 - track) + 0.22 * max(hollow, 0.0) - 0.02);
+		float stands_here = WET[coast] * road * smoothstep(0.60, 0.70, 0.55 * small + 0.25 * fine + 0.30 * (1.0 - track) + 0.22 * max(hollow, 0.0) - 0.04);
 		float mud = smoothstep(0.02, 0.45, stands_here), pool = smoothstep(0.42, 0.62, stands_here) * smoothstep(0.16, 0.08, slope);
 		colour *= mix(vec3(1.0), vec3(0.60, 0.56, 0.50), 0.85 * mud);
 		colour = mix(colour, mix(vec3(0.095, 0.145, 0.185), vec3(0.235, 0.315, 0.375), smoothstep(0.35, 0.65, broad + 0.3 * (small - 0.5))), 0.90 * pool);
@@ -155,7 +157,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	clumps(n, ground + 2.3, 0.85, 0.80 * edge * (1.0 - water) * smoothstep(0.38, 0.55, small + 0.15) * (coast == 12 ? 0.35 : 1.0), size, blade, colour, 961);
 	clumps(n, ground + 4.1, 1.60, 0.45 * edge * (1.0 - water) * smoothstep(0.45, 0.60, small), size, blade * 0.92, colour, 965);
 	float heap = smoothstep(0.50, 0.68, paper_at(ground + 70.0, 37.0, size) + 0.35 * (fine - 0.5) + 0.20 * high + 0.14 * falls);
-	vec3 stone = coast == 2 ? vec3(0.060, 0.056, 0.055) : mix(vec3(dot(HIGH[coast], green)) * vec3(1.04, 1.0, 0.93), HIGH[coast], 0.45);
+	vec3 stone = coast == 2 ? vec3(0.060, 0.056, 0.055) : mix(vec3(dot(HIGH[coast], green)) * vec3(1.40, 1.35, 1.27), HIGH[coast] * 1.3, 0.45);
 	vec3 moss = coast == 2 || GREEN[coast] > 0.5 && coast != 12 || coast == 4 ? vec3(0.105, 0.130, 0.038) : DEEP[coast];
 	float stony = (0.10 + 0.9 * ROCKS[coast]) * open_ * heap;
 	sunken_stones(n, ground + 1.1, 1.9, 0.60 * stony, size, stone, colour, moss, 971);

@@ -125,7 +125,7 @@ public sealed partial class LandPlan
         switch (coast)
         {
             case 0: // nine old stones, one of them fallen, and an oak that is younger than they are
-                for (int n = 0; n < 9; n++) Stone(n * Mathf.Tau / 9, 0.80f, Some(0.30f, 0.40f));
+                for (int n = 0; n < 9; n++) Stone(n * Mathf.Tau / 9, 0.80f, Some(0.52f, 0.72f));
                 Tree("lone", 0.4f, 0.10f, 0.85f);
                 break;
             case 1:
@@ -141,8 +141,8 @@ public sealed partial class LandPlan
                 Put_("bench", 0.9f, 0.34f, 1.15f, 0);
                 break;
             case 4: // the two ends of the ship are its highest stones
-                Stone(0, 1.0f, 0.34f);
-                Stone(Mathf.Pi, 1.0f, 0.30f);
+                Stone(0, 1.0f, 0.55f);
+                Stone(Mathf.Pi, 1.0f, 0.48f);
                 Tree("lone", 1.3f, 0.95f, 0.8f);
                 break;
             case 5:
