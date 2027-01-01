@@ -133,7 +133,7 @@ void fragment() {
 	if (height > level && height < level + 0.5) {
 		// The last waves left lines of foam behind them, which break up and dry.
 		float away = (height - level + 0.10 * uneven) / max(0.035, sqrt(1.0 - up.y * up.y)) + 1.6 * specks, line = fract(away / 1.7 + 2.0 * uneven);
-		float froth = smoothstep(0.16, 0.05, abs(line - 0.5)) * smoothstep(-0.02, 0.13, specks + 0.35 * uneven) * smoothstep(0.42, 0.06, height - level) * smoothstep(0.86, 0.97, up.y);
+		float froth = smoothstep(0.16, 0.05, abs(line - 0.5)) * smoothstep(-0.02, 0.13, specks + 0.35 * uneven) * smoothstep(0.42, 0.06, height - level) * smoothstep(0.86, 0.97, up.y) * smoothstep(0.0008, 0.005, 1.0 - up.y * up.y); // not on a flat: there they looked like the lines of height on a map
 		colour = mix(colour, vec3(0.50, 0.55, 0.54), 0.55 * froth * (1.0 - smoothstep(0.004, 0.014, p.high)));
 	}
 	if (run_up > 0.01 && height > level) {
