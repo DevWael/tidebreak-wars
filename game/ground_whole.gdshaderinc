@@ -222,6 +222,12 @@ void fragment() {
 	vec4 around = light_around(place.xz);
 	colour *= mix(1.0, around.a, 0.24); // in truth only the light of the sky is weaker beside a wall. A little less of the sun lets things stand on the ground
 	if (night.y > 0.0) colour /= 1.0 + 2.2 * night.y * clamp(12.0 * (colour.r - colour.b), 0.0, 1.0) * max(dot(colour, vec3(0.3, 0.6, 0.1)) - 0.20, 0.0); // pale sand in the low sun keeps its colour and does not burn white. Snow is blue and stays
+	// Ditches, pools and rice fields are painted with the blue of a clear sky. Nothing else on the ground is blue where it rains: snow is no matter there.
+	float painted_blue = 0.0;
+	if (weather_falls.x > 0.0) {
+		painted_blue = weather_falls.x * smoothstep(0.03, 0.14, (colour.b - max(colour.r, colour.g * 0.93)) / max(colour.b, 0.01));
+		colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.98, 0.86, 0.62), 0.95 * painted_blue); // the light of the rain is blue itself: what shall look grey in it is brown
+	}
 	ALBEDO = colour * (1.0 - covered);
 	EMISSION = (mist_light(air.rgb) * mist * mix(0.62, 1.0, fog.y)) * (1.0 - covered) + unknown(sheet.rgb, place.xz) * covered;
 	if (puddle + rings + shine > 0.0) {
@@ -239,13 +245,13 @@ void fragment() {
 		// Only a little of it where the ground is pale: more looked like a line drawn with chalk.
 		float black = smoothstep(0.08, 0.02, dot(colour, vec3(0.3, 0.6, 0.1)));
 		vec2 far_end = normalize((place - CAMERA_POSITION_WORLD).xz + 0.001);
-		float slope_ = smoothstep(0.985, 0.90, up.y) * smoothstep(0.58, 0.80, up.y), turned = smoothstep(-0.15, 0.40, dot(up.xz, far_end) + 0.25 * (detail.g - 0.5));
+		float slope_ = smoothstep(0.985, 0.90, up.y) * smoothstep(0.77, 0.88, up.y) /* on a rampart the steps of the map would be stripes */, turned = smoothstep(-0.15, 0.40, dot(up.xz, far_end) + 0.25 * (detail.g - 0.5));
 		EMISSION += vec3(dot(sky_far, vec3(0.33))) * vec3(0.92, 1.0, 1.08) * weather.x * (0.055 + 0.055 * black) * slope_ * turned * around.a * (1.0 - 0.85 * night.x) * (1.0 - mist) * mix(0.35, 1.0, fog.y) * (1.0 - covered);
 	}
 	if (film > 0.0) {
 		vec3 way = normalize(place - CAMERA_POSITION_WORLD), lean = normalize(vec3(up.x + (detail.r - 0.5) * 0.10, up.y, up.z + (detail.g - 0.5) * 0.10));
 		float flat_look = 1.0 - clamp(dot(lean, -way), 0.0, 1.0), path = max(dot(lean, normalize(glitter.xyz - way)), 0.0);
-		vec3 light = mix(sky_in(way, lean) * vec3(0.78, 0.98, 1.20), vec3(dot(sky_in(way, lean), vec3(0.33))) * vec3(0.90, 0.99, 1.07) * 0.8, smoothstep(0.0, 0.4, weather_falls.z)) * (0.20 + 1.60 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * night.x) + vec3(1.0, 0.93, 0.78) * 0.16 * pow(path, 70.0) * glitter.w * sun * (1.0 - night.x);
+		vec3 light = mix(sky_in(way, lean) * vec3(0.78, 0.98, 1.20), vec3(dot(sky_in(way, lean), vec3(0.33))) * vec3(0.80, 0.98, 1.13) * 1.15, smoothstep(0.0, 0.4, weather_falls.z)) * (0.20 + 1.60 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * night.x) + vec3(1.0, 0.93, 0.78) * 0.16 * pow(path, 70.0) * glitter.w * sun * (1.0 - night.x);
 		light *= 1.0 + 0.38 * ripple * abs(ripple) + 0.10 * ripple; // short bright crests, long calm valleys
 		if (night.x > 0.0) light += 0.75 * lamps(place.xz + way.xz / max(length(way.xz), 0.1) * 6.0) + mix(MOON, EVENING, night.y) * night.z * 0.07 * pow(max(dot(lean, normalize(night_moon.xyz - way)), 0.0), 60.0);
 		EMISSION += light * film * mix(0.35, 1.0, fog.y) * (1.0 - mist) * (1.0 - covered);
@@ -265,7 +271,8 @@ void fragment() {
 	// Only what is wet shines. Dry grass and sand burnt white where the sun stood opposite, at every hour. In the evening the line above is stronger, and then it alone counts.
 	float gloss = max(damp, weather.x);
 	ROUGHNESS = max(ROUGHNESS, mix(0.82, 0.3, gloss));
-	SPECULAR = min(SPECULAR, mix(0.2, 0.4, wet) * mix(0.35, 1.0, gloss));
+	SPECULAR = min(SPECULAR, mix(0.2, 0.4, wet) * mix(0.35, 1.0, gloss)) * (1.0 - 0.8 * painted_blue); // drops break the mirror, which would still show the clear sky
+	ROUGHNESS = mix(ROUGHNESS, 0.8, painted_blue);
 	}
 	}
 }
