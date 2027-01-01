@@ -58,7 +58,7 @@ public sealed partial class Alliance
         foreach (Force power in other.War.Powers.Skip(1).Where(p => friends.Contains(p.Country)))
         {
             Union union = Country.Find(power.Country)!.Union;
-            Country[] free = [.. Country.All.Where(c => c.Union == union && !friends.Contains(c.Id) && other.War.Powers.All(p => p.Country != c.Id))];
+            Country[] free = [.. Country.All.Where(c => c.Union == union && !friends.Contains(c.Id) && Friends.All(f => f.Country != c.Id) && other.War.Powers.All(p => p.Country != c.Id))];
             if (free.Length > 0) power.Country = free[(int)(War.Seed % (ulong)free.Length)].Id;
         }
         return other;
