@@ -140,7 +140,7 @@ public partial class Inspect(Main main, string folder) : Node
         foreach (string id in Option("who", "").Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
             ulong began = Time.GetTicksMsec();
-            try { await One(World.Types.All[World.Types.Find(id)], ground, land, sea); }
+            try { await (Option("sail", "") != "" ? Sail(World.Types.All[World.Types.Find(id)], sea) : One(World.Types.All[World.Types.Find(id)], ground, land, sea)); }
             catch (Exception problem) { GD.PrintErr($"inspect: {id}: {problem}"); }
             GD.Print($"inspect: {id} on {ground} in {(Time.GetTicksMsec() - began) / 1000f:F1} s");
         }
