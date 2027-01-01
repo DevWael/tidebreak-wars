@@ -55,6 +55,9 @@ public partial class BuildingLamps : Node3D
     public void Begin() => _halos.Begin();
     public void End() => _halos.End();
 
+    /// <summary>The soft light around one flame. Its colour also says how strong it is.</summary>
+    public void Halo(Vector3 at, float size, Color colour) => _halos.Put(new Transform3D(Basis.FromScale(Vector3.One * size), at), colour);
+
     /// <summary>All lamps of one building.</summary>
     /// <param name="where">Where its model stands.</param>
     /// <param name="busy">It makes something: its fires burn higher.</param>
