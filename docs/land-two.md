@@ -62,3 +62,10 @@ None of them has a closed thin ring or a bright colour of a team, so nobody take
 - **Painted once.** All of it is in the [pages of the ground](ground.md), so a picture needs not one look more: `ground_pages` 27 and `ground` 50, as before.
 - **Plants in rows are gone** where nobody has sown. They stood on all dark soil outside of fields. Their triangles pay for a part of the short grass.
 - **Nothing large in the middle.** From the height of play all large differences are weaker than in 0.33. The repair of the thread third-evening is in it.
+
+## State on January 1, 13:40 UTC: not finished
+
+- No judge has seen it yet, so there are no marks.
+- The state before the last two repairs was photographed on ten coasts. Sunken Harbour, Wadden Sea and Salt Coast are missing in it, and rain on all of them.
+- The labyrinth of White Sea and the spring of Ember Island still look a little like a target from 205 m. The home of the Bay is still plain from 60 m, and in the fjords the long edges are too dark from 60 m.
+- `land`, `nature` and `budget` passed on an earlier state of this day, before the groups of bushes and the tracks. `tools/costs.py`, `tools/land_contrast.py` and the time to paint a page are not measured yet.
