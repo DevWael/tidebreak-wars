@@ -72,7 +72,7 @@ public sealed partial class Twelve(Main main, string folder) : Node
         foreach (Node part in main.Hud!.GetChildren()) if (part is Control panel and not (UnitBars or VentLabels or PlaceLabels or HouseLabels or TransportLabels or SideMarks or GunEdges)) (panel.Visible, panel.ProcessMode) = (false, ProcessModeEnum.Disabled);
         Tell("the world stands");
         battle.LookFrom(middle, Number("zoom", 205), Mathf.DegToRad(Number("turn", 0)));
-        battle.RunTo(show == null ? tick + (int)Number("clash", 160) : tick, 400);
+        battle.RunTo(show == null ? tick + (int)Number("clash", 160) : tick, Math.Max(400, 2 * (int)Number("clash", 0)));
         battle.LookFrom(middle, Number("zoom", 205), Mathf.DegToRad(Number("turn", 0)));
         battle.PlayALittle(1);
         Tell("the moment is there");

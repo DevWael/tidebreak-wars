@@ -27,4 +27,4 @@ too-snow army=White_Sea countries=russia,usa colours=6,0 tick=900 at=232,190 fac
 too-mud army=Wadden_Sea countries=ukraine,north-korea colours=3,6 tick=900 at=320,300 face=0 clash=6 each=42
 too-rice army=Great_Delta countries=iran,pakistan colours=3,0 tick=900 at=209,547 face=0 clash=6 each=42
 # The field after a long fight.
-field army=Great_Delta countries=china,ukraine colours=5,6 tick=900 at=300,560 face=0 clash=900 each=250
+field army=Great_Delta countries=china,ukraine colours=5,6 tick=900 at=300,560 face=0 clash=700 each=250
