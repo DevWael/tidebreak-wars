@@ -64,7 +64,7 @@ def flies(unit):
 
 
 TALL = {"clay-guard": 1.45, "sand-conjurer": 1.25}  # larger than other people, or with something long in the hand
-BUILT, ALONE, SMALL = 7, 30, 9  # seconds until every building has put itself together, and until its builders have gone: they would hide one of less than 9 m
+BUILT, ALONE, SMALL = 7, 30, 10.5  # seconds until every building has put itself together, and until its builders have gone: they would hide one of less than 10.5 m
 GIANTS = {"longlight": (30, 60), "domna": (34, 50)}
 
 
