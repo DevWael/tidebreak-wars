@@ -61,14 +61,14 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		pool_at(colour, lean, rough, n, d, vec3(0.200, 0.470, 0.420), vec3(0.016, 0.190, 0.250), vec3(0.66, 0.61, 0.50), 4.2);
 		if (d > -0.3) stones(n, ground, 0.9, 0.5 * smoothstep(1.8, 0.2, abs(d - 0.5)), size, vec3(0.5), 821);
 	} else if (coast == 2) { // Ember: a warm spring. What the water leaves behind makes its rings
-		float d = length(q * vec2(0.84, 1.16)) - wide * 0.52 + 5.0 * (small - 0.5) + 0.5 * (fine - 0.5), far = d / (wide * 0.5);
+		float d = length(q * vec2(0.74, 1.30)) - wide * 0.46 + 7.5 * (small - 0.5) + 3.0 * (broad - 0.5) + 0.5 * (fine - 0.5), far = d / (wide * 0.5);
 		float steps = far * 9.0, step_ = fract(steps), lip = smoothstep(0.80, 0.95, step_);
-		vec3 crust = mix(vec3(0.50, 0.40, 0.235), vec3(0.34, 0.215, 0.105), smoothstep(0.05, 0.45, far));
+		vec3 crust = mix(vec3(0.335, 0.285, 0.195), vec3(0.225, 0.155, 0.090), smoothstep(0.05, 0.45, far));
 		crust = mix(crust, vec3(0.155, 0.110, 0.080), smoothstep(0.45, 1.0, far)) * (0.82 + 0.35 * fine) * (1.0 + 0.22 * lip);
 		float lies = smoothstep(1.0, 0.72, far + 0.5 * (small - 0.5));
 		colour = mix(colour, crust, 0.93 * lies);
 		lean += out_ * vec2(1.0, -1.0) * (lip * 0.5 - 0.12) * lies * step(0.0, d) * shows(0.5, size);
-		pool_at(colour, lean, rough, n, d, vec3(0.36, 0.52, 0.42), vec3(0.008, 0.150, 0.260), vec3(0.64, 0.55, 0.36), wide * 0.36);
+		pool_at(colour, lean, rough, n, d, vec3(0.175, 0.300, 0.265), vec3(0.012, 0.105, 0.150), vec3(0.380, 0.330, 0.230), wide * 0.36);
 	} else if (coast == 3) { // Amber Estuary: all leaves of one old tree, in a ring on the grass
 		float lies = smoothstep(wide * 1.05, wide * 0.25, length(q * vec2(0.85, 1.15)) + 9.0 * (small - 0.5) + 2.0 * (fine - 0.5));
 		vec3 gold = mix(vec3(0.56, 0.37, 0.045), vec3(0.50, 0.225, 0.030), smoothstep(0.42, 0.62, 0.5 * small + 0.5 * broad));

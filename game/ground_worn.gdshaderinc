@@ -152,7 +152,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 			float d = (here - (k == 0 ? 0.475 : 0.560)) / steep_; // m above the edge, or below it
 			if (abs(d) > 16.0) continue;
 			float riser = smoothstep(1.5, 0.3, abs(d)), lip = smoothstep(2.0, 0.5, abs(d - 2.2)), foot = smoothstep(2.2, 0.4, abs(d + 1.9)), below = smoothstep(-15.0, -2.0, d) * step(d, 0.0);
-			colour *= 1.0 + level_ * broken * (0.15 * lip - 0.25 * max(foot, 0.7 * riser) - 0.07 * below);
+			colour *= 1.0 + level_ * broken * (0.15 * lip - 0.25 * max(foot, 0.7 * riser) * (0.55 + 0.9 * grit) - 0.07 * below);
 			colour = mix(colour, mix(HIGH[coast], colour, 0.4) * (0.85 + 0.4 * grit), 0.40 * level_ * broken * riser);
 			vec2 way = rises / max(length(rises), 0.0001);
 			lean += vec2(-way.x, way.y) * 0.38 * riser * level_ * broken;
@@ -213,7 +213,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	clumps(n, ground + 6.7, 3.1, 0.62 * edge * (1.0 - water) * smoothstep(0.42, 0.56, 0.6 * small + 0.4 * broad) * (coast == 12 ? 0.25 : 1.0), size, mix(blade, DEEP[coast], 0.45), colour, 968);
 	colour *= 1.0 - 0.16 * edge * (1.0 - bare) * (1.0 - water) * smoothstep(0.35, 0.60, small + 0.3 * (fine - 0.5));
 	float heap = smoothstep(0.50, 0.68, paper_at(ground + 70.0, 37.0, size) + 0.35 * (fine - 0.5) + 0.20 * high + 0.14 * falls);
-	vec3 stone = coast == 2 ? vec3(0.060, 0.056, 0.055) : mix(vec3(dot(HIGH[coast], green)) * vec3(1.40, 1.35, 1.27), HIGH[coast] * 1.3, 0.45);
+	vec3 stone = coast == 2 ? vec3(0.060, 0.056, 0.055) : mix(vec3(dot(HIGH[coast], green)) * vec3(1.12, 1.08, 1.01) * (GREEN[coast] > 0.5 ? 1.2 : 0.85), HIGH[coast] * 0.95, 0.45);
 	vec3 moss = coast == 2 || GREEN[coast] > 0.5 && coast != 12 || coast == 4 ? vec3(0.105, 0.130, 0.038) : DEEP[coast];
 	float stony = (0.10 + 0.9 * ROCKS[coast]) * open_ * heap;
 	sunken_stones(n, ground + 1.1, 1.9, 0.60 * stony, size, stone, colour, moss, 971);
