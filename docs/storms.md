@@ -79,10 +79,9 @@ Storm has its 7 on 8 of 13 coasts and light its 7.5 on 9. In storms, clear has i
 
 ## For later
 
+Dark ground and blue water in rain, and ice as white as snow, are done: [coast-mistakes.md](coast-mistakes.md).
+
 - **Lightning begins in the empty air**, low over the ground, and its fire burns on open water too (Bay).
-- **Dark ground in rain** is murky: Ember, Storm Coast. Lit edges of walls and cliffs would help.
-- **Ice, snow and land share one white**: Fjords, White Sea. The ice could be bluer.
-- **Water on land stays bright blue in rain**, as if the storm did not touch it.
 - **Near views of the Salt Coast** are nearly calm in a sandstorm.
 - On the Estuary a grey shade on the snow ends in a rather straight edge beside the units (home). Most likely the shadow of a cloud; not followed up.
 - The straight bright edge on the ice of the White Sea is the border of the map. It is meant to be seen.

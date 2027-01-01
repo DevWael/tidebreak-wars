@@ -40,7 +40,7 @@ public sealed partial class Match
     /// <summary>The person is back and leads his army himself. Or somebody who has only watched takes the army of a computer over: docs/evening.md.</summary>
     public void StandAside(byte player)
     {
-        if (player >= Players.Length || IsNobodys(player)) return;
+        if (player >= Players.Length || IsNobodys(player) || Players[player].GaveUp) return;
         _builders.RemoveAll(b => b.Who == player);
         _minds.RemoveAll(m => m.Who == player);
         _boonMinds.RemoveAll(m => m.Who == player);

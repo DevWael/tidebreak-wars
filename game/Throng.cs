@@ -101,6 +101,8 @@ public sealed class Edges
     private Vector3 _eye;
     private float _points;
 
+    public Vector3 Eye => _eye;
+
     public void Look(Camera3D camera)
     {
         _count = 0;

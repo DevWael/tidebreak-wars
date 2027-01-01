@@ -111,6 +111,8 @@ public sealed partial class Snapshot
     public int LeaderLeft;
     /// <summary>The same for each player: one can fall while his team fights on.</summary>
     public readonly bool[] Fallen = new bool[World.MostPlayers];
+    /// <summary>Who sits here has given up, and his team plays on.</summary>
+    public bool GaveUp { get; private set; }
     private int _own; // the side of the player, or in a replay the one whose sight is shown
     /// <summary>The side whose sight this is.</summary>
     public int Eyes => _own;
@@ -367,6 +369,7 @@ public sealed partial class Snapshot
         }
         for (int p = 0; p < match.Players.Length; p++) Fallen[p] = match.Players[p].Out;
         PlayerOut = Fallen[Battle.Player];
+        GaveUp = match.Players[Battle.Player].GaveUp;
         ReadFriends(match);
         // Where whoever leads the enemies has his main building now, or what else keeps him alive: he may have put up another one far away.
         (LeaderCell, LeaderLeft) = (-1, 0);

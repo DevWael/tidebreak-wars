@@ -16,6 +16,8 @@ internal sealed class CoastFriends(Session session, Alliance war)
 
     /// <summary>The chairs of the persons, in the order in which they play.</summary>
     public int[] Here => session.Table is not { } table ? [] : [.. Enumerable.Range(0, table.Chairs.Length).Where(n => table.Chairs[n].Kind == ChairKind.Person)];
+    /// <summary>The names of those who are still at the result of the last battle.</summary>
+    public string[] Away => session.Table is not { } table ? [] : [.. table.Chairs.Where(c => c is { Kind: ChairKind.Person, Away: true }).Select(c => c.Name)];
     public Chair ChairOf(int chair) => session.Table!.Chairs[chair];
     public Color ColourOf(int chair) => Sides.Shade(ChairOf(chair).Colour);
 

@@ -29,6 +29,7 @@ public partial class Battle
         {
             if (!Now.Alive[i] || Now.Kind[i] is Mover.Fixed or Mover.Foot or Mover.Air) continue;
             UnitType type = Match.World.Types[Now.Type[i]];
+            if (UnitModels.Walks(type) && Now.Place[i].Y > WaterLevel - 0.3f) continue; // feet leave prints and no tracks: Treads
             (float wide, float broad, bool rolls) = UnitModels.TracksOf(type);
             _terrain.Trails.Follow(i, Now.Kind[i], type.Speed, Now.Place[i], Now.Heading[i], WaterLevel, type.Reach / 1000f, Now.Depths[i] == Depth.Under, Now.Kind[i] == Mover.Ship ? _sailing.HullOf(type) : default, wide, broad, rolls);
         }
@@ -44,7 +45,7 @@ public partial class Battle
     private Basis Stand(int i, Vector3 place, float heading, float level, float delta)
     {
         if (Now.Kind[i] == Mover.Foot) { _up[i] = Vector3.Up; return new Basis(Vector3.Up, heading); }
-        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y - (Match.World.Types[Now.Type[i]].Foils ? _wings[i] : 0) < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f || Now.Carried[i] && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.2f; // a stranded ship lies still, one that rose on its wings does not
+        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y - Rides(i, Match.World.Types[Now.Type[i]]) < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f || Now.Carried[i] && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.2f; // a stranded ship lies still, one that rose on its wings does not
         Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up;
         if (!floats && !ship)
         {
@@ -162,6 +163,8 @@ public partial class Battle
         long wounded = System.Diagnostics.Stopwatch.GetTimestamp();
         Wound(i, type, delta);
         _costs += System.Diagnostics.Stopwatch.GetElapsedTime(wounded).TotalMilliseconds;
+        if (WorksForShow == i) Now.Works[i] = true;
+        _buildings.Load(i, LoadOf(i, type, Now.Works[i])); // Battle.BaseLife.cs
         _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i] || Now.Robbed[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: HasStrike(i), unpowered: Now.Unpowered[i], marks: _buildings.Marks.CodeOf(i, Now.Id[i]));
         if (Flags.FliesOn(type) && !_buildings.IsRising(i))
         {
@@ -175,12 +178,16 @@ public partial class Battle
         {
             // The worse it is, the more places burn.
             float wide = type.Wide * 0.55f, deep = type.Deep * 0.55f;
+            Pyre? seat = LookOf(type) is { Cut.Hull: { } hull } ? new Pyre(hull, _buildings.LastOf(i).Where) : null;
             for (int n = 0; n < (Now.Health[i] < 0.25f ? 3 : 1); n++)
-                _effects.Burn(place + new Vector3(wide * Mathf.Sin(i + n * 2.4f), 3.5f, deep * Mathf.Cos(i * 1.7f + n * 2.1f)), 0.75f - Now.Health[i], delta);
+                _effects.Burn(place + new Vector3(wide * Mathf.Sin(i + n * 2.4f), 3.5f, deep * Mathf.Cos(i * 1.7f + n * 2.1f)), 0.75f - Now.Health[i], delta, seat: seat);
         }
         Raises(i, type, place, age, delta); // Battle.Rising.cs
         if (_zoom < 520 && Now.Alive[i] && !Now.Remembered[i] && Now.Health[i] > 0.5f && !_buildings.IsRising(i) && _buildings.Sees(place, type.Reach / 1000f + 6))
-            _work.Draw(i, type.Model, _buildings.LastOf(i).Where, Paint.Of(Now.Team[i], Now.Player[i]), busy, Now.Asleep[i], delta);
+        {
+            _work.Draw(i, type.Model, _buildings.LastOf(i).Where, Paint.Of(Now.Team[i], Now.Player[i]), busy, Now.Asleep[i], delta, _buildings.LoadOf(i), _zoom, _buildings.ClockOf(i).Now);
+            BreatheBase(i, type, busy, delta);
+        }
         if (Now.Alive[i]) { DrawAilments(i, type, place, Now.Heading[i], delta); DrawReach(i, type, place, level); }
         if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.6f, place.Z), Vector3.Up, type.Reach / 1000f, 0.2f, new Color(0.62f, 1f, 0.60f, 0.8f));
     }
@@ -210,7 +217,7 @@ public partial class Battle
 
     // ---- Under water ----
 
-    private const float HiddenDepth = 2.0f, SilentDepth = 5.6f;     // m: the back just breaks the water, or only the tip of the tower looks out
+    private const float HiddenDepth = 2.6f, SilentDepth = 5.6f;    // m: the sea washes over the back and only the tower stands out, or only its tip
     private readonly float[] _sunk = new float[Snapshot.Capacity];
     private readonly int[] _sunkId = new int[Snapshot.Capacity];
     private readonly double[] _swept = new double[Snapshot.Capacity];
@@ -297,8 +304,9 @@ public partial class Battle
         _units.Begin(Camera, delta);
         DrawRest(delta);
         BeginAlive(level, delta);
+        _buildings.Sun = _terrain.Sun.GlobalBasis.Z;
         _buildings.Begin(Camera, delta);
-        _work.Begin();
+        _work.Begin(delta);
         _flags.Begin(Camera, delta);
         _ensigns = 0;
         _domes.Begin(delta);
@@ -327,7 +335,7 @@ public partial class Battle
             if (Dressing.Shows && Match.World.Types[Now.Type[i]].IsSnare) place.Y += Buoyed(i, place, level);
             // What swims and drives stands still on the ground.
             bool stands = kind == Mover.Hover && (Match.World.Types[Now.Type[i]] is { Stilts: true } || !Now.Afloat[i] && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Paves: true } && place.Y > level - 0.5f);
-            if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i);
+            if (kind is not (Mover.Tank or Mover.Foot or Mover.Air) && !stands) place.Y += kind == Mover.Ship ? place.Y > level - 0.8f ? 0 : 0.16f * Mathf.Sin((float)_clock * 1.6f + i) - Draught(Match.World.Types[Now.Type[i]], place.Y - level) + _sailing.HeaveOf(i) : 0.1f + 0.1f * Mathf.Sin((float)_clock * 2.3f + i) - Settles(Match.World.Types[Now.Type[i]], place, level);
             if ((Filmed || Photo != null) && kind == Mover.Hover && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Id: "mule" } && Now.Crosses[i] == Crossing.None) place.Y = Math.Min(place.Y, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level - Snapshot.SwimsIn - 0.35f)); // its wheels are not on the water: from low above it one sees that
             int target = Now.Aim[i];
             DrawWading(i, Match.World.Types[Now.Type[i]], place, heading, level, delta);
@@ -346,8 +354,8 @@ public partial class Battle
             Basis turn;
             if (kind == Mover.Air)
             {
-                turn = _soaring.Lean(i, type, place, heading, Now.Landed[i] ? 1 : Now.Sits[i], Now.Jammed[i], _clock, delta, out float down);
-                (place.Y, _up[i]) = (place.Y + down, Vector3.Up);
+                turn = _soaring.Lean(i, type, place, heading, Now.Landed[i] ? 1 : Now.Sits[i], Now.Jammed[i], _clock, delta, out Vector3 off);
+                (place, _up[i]) = (place + off, Vector3.Up);
             }
             else turn = Stand(i, place, heading, level, delta);
             if (DrawDressed(i, place, turn, delta))
@@ -356,6 +364,9 @@ public partial class Battle
                 continue;
             }
             _units.Rests(i, kind == Mover.Air && Now.Sits[i] >= 0.97f);
+            _units.Fired(i, type, Now.Ammo[i]);
+            if (Now.Depths[i] != Depth.None) _units.Shuts(i, _sunk[i] > 0.4f, Now.Silent[i]);
+            else if (kind == Mover.Ship) _units.Shuts(i, false, false);
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, turn, heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? _footAt ??= FootAt : _footBeside ??= FootBeside : null, HurtLook(i));
             if (kind is Mover.Tank or Mover.Hover) DrawAlive(i, type, place, turn);
             if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawOwnLife(i, type, delta); DrawWork(i, type, delta); DrawSpy(i, place, heading); }
@@ -374,7 +385,8 @@ public partial class Battle
             if (kind == Mover.Air) DrawFlyer(i, type, place, heading, level, delta);
             DrawAilments(i, type, place, heading, delta);
             if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, again: true); }
-            if (kind is Mover.Tank or Mover.Hover) DrawWheelDust(i, type, place, level, delta);
+            if (Hovers(type)) DrawCushion(i, type, place, heading, level, delta);
+            else if (kind is Mover.Tank or Mover.Hover) DrawWheelDust(i, type, place, level, delta);
             if (Now.Active[i] && type.Ability.Effect == Effect.Sweep) Sweep(i, place, level, type.Ability.Radius / 1000f);
             if (Now.Depths[i] == Depth.Under) Outline(i, place, level, heading, type);
             // How far it hears submarines. Only for one alone, whose card says so too: around a fleet it is noise.

@@ -69,7 +69,8 @@ public sealed partial class TogetherScreen
         return Enumerable.Range(0, teams).Where(t => !shares || sizes[t] > 0).MinBy(t => sizes[t]);
     }
 
-    private static BotLevel LevelNow(Chair[] chairs) => chairs.FirstOrDefault(c => c.Kind == ChairKind.Computer)?.Level ?? MatchChoice.Level;
+    // That of the enemies of the host, before that of a computer on his side.
+    private static BotLevel LevelNow(Chair[] chairs) => chairs.Where(c => c.Kind == ChairKind.Computer).OrderBy(c => c.Team == chairs[0].Team ? 1 : 0).FirstOrDefault()?.Level ?? MatchChoice.Level;
 
     /// <summary>The usual teams with one press: against each other, or side by side against as many computers.</summary>
     private void AddTeams(Chair[] chairs)
@@ -108,7 +109,7 @@ public sealed partial class TogetherScreen
     {
         Chair[] chairs = _shown!.Chairs;
         int[] people = Seats(chairs);
-        BotLevel level = LevelNow(chairs);
+        BotLevel level = _shown.Waves?.Level ?? LevelNow(chairs);
         bool story = _shown.Story != null;
         if (_shown.Waves != null || story)
         {
@@ -150,7 +151,7 @@ public sealed partial class TogetherScreen
         string id = $"Country{at}"; // no text
         var says = new List<(string, Color)>();
         if (me) says.Add((T("You"), Kit.Chosen));
-        if (person) says.Add(at == 0 ? (T("Host"), Kit.Quiet) : chair.Ready ? (T("Ready", "person"), Kit.Ally) : (T("Not ready"), Kit.Rest));
+        if (person) says.Add(chair.Away ? (T("At the result"), Kit.Rest) : at == 0 ? (T("Host"), Kit.Quiet) : chair.Ready ? (T("Ready", "person"), Kit.Ally) : (T("Not ready"), Kit.Rest));
         if (person && chair.Extra > 0 && _shown.Story == null && _shown.Race == null && _shown.Running == null && _shown.Frame.Mode == MatchMode.Bases && !_shown.Frame.UnlimitedMoney) says.Add((T($"+{chair.Extra}% money"), Kit.Chosen));
         else if (!person && !open) says.Add((T(MatchChoice.NameOf(chair.Level)), Kit.Rest));
         AddBand(own, new Band

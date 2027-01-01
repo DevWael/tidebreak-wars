@@ -97,7 +97,7 @@ internal sealed partial class Referee
                     TellAsking();
                 }
                 break;
-            case Word.Again: if (Over) _again = true; break;
+            case Word.Again: _back.Add(member); break;
             case Word.Bye: return false;
             default: return true; // he has nothing else to say, and a word of before may still be on its way
         }

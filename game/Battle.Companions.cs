@@ -18,7 +18,7 @@ public partial class Battle
     private const double Quiet = 5; // s
 
     /// <summary>Where the one beside a unit is: it comes after it a little late.</summary>
-    private struct Fellow { public int Id; public Vector3 Place; public float Heading, Phase, Size; }
+    private struct Fellow { public int Id; public Vector3 Place; public float Heading, Phase, Size, Speed; public Vector2 Tips; }
 
     /// <summary>So far from each other are those of one army (m).</summary>
     private static float ApartOf(Company company) => company switch { Company.Balloons => 22, Company.Dragons => 18, _ => 9 };
@@ -104,12 +104,20 @@ public partial class Battle
     {
         var way = new Vector2(dog.Place.X - before.X, dog.Place.Z - before.Z);
         float speed = delta > 0 ? way.Length() / delta : 0;
-        if (speed > 0.5f) dog.Heading = Mathf.LerpAngle(dog.Heading, Mathf.Atan2(way.X, way.Y), 1 - Mathf.Exp(-9 * delta));
-        dog.Phase += speed * delta * 2.1f;
+        float was = dog.Heading, slower = dog.Speed;
+        if (speed > 0.5f) dog.Heading = Mathf.LerpAngle(dog.Heading, Mathf.Atan2(way.X, way.Y), 1 - Mathf.Exp(-7 * delta));
+        dog.Phase = (dog.Phase + speed * delta * 1.9f) % (40 * Mathf.Tau);
+        if (delta > 0)
+        {
+            // It leans into the start and the turn, and sits back when it stops.
+            dog.Speed += (speed - dog.Speed) * (1 - Mathf.Exp(-9 * delta));
+            var wants = new Vector2(Mathf.Clamp(Mathf.AngleDifference(was, dog.Heading) / delta * speed * 0.022f, -0.24f, 0.24f), Mathf.Clamp((dog.Speed - slower) / delta * 0.030f, -0.22f, 0.22f));
+            dog.Tips += (wants - dog.Tips) * (1 - Mathf.Exp(-8 * delta));
+        }
         // It swims where the squad swims, and stands on what the squad stands on.
         float ground = FootAt(dog.Place.X, dog.Place.Z);
         dog.Place.Y = Math.Abs(ground - goal.Y) > 3 ? goal.Y : Math.Max(ground, level - 1.35f);
-        _companions.Dog(dog.Place, dog.Heading, Sides.CoatOf(Now.Team[i], Now.Player[i]), dog.Phase, Math.Clamp(speed / 4, 0, 1), clock, dog.Size * FromHigh);
+        _companions.Dog(dog.Place, dog.Heading, Sides.CoatOf(Now.Team[i], Now.Player[i]), dog.Phase, Math.Clamp(dog.Speed / 4, 0, 1), clock, dog.Size * FromHigh, dog.Tips);
     }
 
     private void DrawSnow(int i, UnitType type, Vector3 place, float heading, float level, float delta, float size)

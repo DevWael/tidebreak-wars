@@ -17,6 +17,7 @@ public partial class Flags : Node3D
     private readonly StandardMaterial3D _steel = new() { AlbedoColor = new Color("c8ced2"), Metallic = 0.5f, Roughness = 0.45f };
     private readonly CylinderMesh _pole = new() { TopRadius = 0.09f, BottomRadius = 0.16f, Height = Pole, RadialSegments = 8, Rings = 0 };
     private readonly PlaneMesh _sheet = new() { Size = Vector2.One, SubdivideWidth = 16, SubdivideDepth = 4, Orientation = PlaneMesh.OrientationEnum.Z };
+    private static readonly StringName Pace = "pace";
     private int _next;
     private float _turn;
 
@@ -37,7 +38,8 @@ public partial class Flags : Node3D
     /// <param name="place">The foot of the pole.</param>
     /// <param name="size">1 for a command building.</param>
     /// <param name="hoist">How far the flag is up, from 0 at the foot of the pole to 1.</param>
-    public void Draw(Nation? nation, Vector3 place, float size, float hoist = 1)
+    /// <param name="pace">Of a ship: -1 at rest, where it hangs, to 1 at full speed, where it stands stiff.</param>
+    public void Draw(Nation? nation, Vector3 place, float size, float hoist = 1, float pace = 0)
     {
         if (nation == null) return;
         if (_next == _poles.Count)
@@ -62,6 +64,7 @@ public partial class Flags : Node3D
         flag.Transform = new Transform3D(Basis.FromScale(new Vector3(wide, High, 1)), new Vector3(wide / 2 + 0.1f, Mathf.Lerp(High / 2 + 0.3f, Pole - High / 2 - 0.2f, hoist), 0));
         flag.Visible = hoist > 0;
         flag.MaterialOverride = paint;
+        flag.SetInstanceShaderParameter(Pace, pace);
         _next++;
     }
 

@@ -31,19 +31,28 @@ public partial class Battle
         if (what != After.None && until > _clock && _units.TurnOf(i) is var turn)
         {
             Vector3 on = place + turn * new Vector3((Random.Shared.NextSingle() - 0.5f) * reach * 0.7f, 1 + 0.6f * wide, (Random.Shared.NextSingle() - 0.5f) * reach * 1.1f);
-            _effects.Lingers((int)what, on, wide, delta);
+            _effects.Lingers((int)what, SeatOf(i, type)?.On(on) + Vector3.Up * 0.5f ?? on, wide, delta);
         }
         if (health >= 0.72f || Now.Depths[i] == Depth.Under) return;
         float amount = health >= 0.46f ? 0.12f + 0.5f * (0.72f - health) : health >= 0.24f ? 0.30f + 0.7f * (0.46f - health) : 0.62f + 0.9f * (0.24f - health);
         Vector3 spot = UnitModels.SmokeOf(type), going = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] ? (Now.Place[i] - _before.Place[i]) * Tide.TicksPerSecond : default;
         if (going.Length() > 60) going = default;
         wide *= 1 + 0.45f * Mathf.SmoothStep(110, 230, _zoom); // from the usual height one has to see it too
-        _effects.Burn(_units.PlaceOn(i, spot), amount, delta, wide, going, i + 1);
+        Pyre? seat = SeatOf(i, type);
+        _effects.Burn(_units.PlaceOn(i, spot), amount, delta, wide, going, i + 1, seat);
         // A long hull burns in more places the less is left of it.
         int more = (health < 0.46f ? 1 : 0) + (health < 0.24f ? 1 : 0);
         if (reach < 5.5f && health >= 0.24f) return;
         for (int n = 0; n < (reach < 5.5f ? 1 : more); n++)
-            _effects.Burn(_units.PlaceOn(i, spot + new Vector3((n == 0 ? 0.25f : -0.2f) * wide, -0.3f, (n == 0 ? 1 : -1) * reach * 0.42f * (spot.Z > 0 ? -1 : 1))), amount * (reach < 5.5f ? 0.6f : 0.85f), delta, wide * 0.85f, going, 700 * (n + 1) + i);
+            _effects.Burn(_units.PlaceOn(i, spot + new Vector3((n == 0 ? 0.25f : -0.2f) * wide, -0.3f, (n == 0 ? 1 : -1) * reach * 0.42f * (spot.Z > 0 ? -1 : 1))), amount * (reach < 5.5f ? 0.6f : 0.85f), delta, wide * 0.85f, going, 700 * (n + 1) + i, seat);
+    }
+
+    /// <summary>Where the fire on a unit stands. Nothing as long as its model is not cut, and for a swarm.</summary>
+    private Pyre? SeatOf(int i, UnitType type)
+    {
+        if (LookOf(type) is not { Cut: { Hull: { } hull } cut }) return null;
+        (Transform3D where, Color moves) = _units.LastOf(i, type);
+        return new Pyre(hull, where, cut.Turret, UnitModels.Unturned(type, moves));
     }
 
     /// <summary>How large the blast is with which a vehicle goes. Small things stay small.</summary>

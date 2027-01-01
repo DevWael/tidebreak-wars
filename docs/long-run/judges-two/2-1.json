@@ -1,0 +1,86 @@
+{
+ "skyguard": {
+  "near": 5,
+  "above": 6,
+  "idle": 7,
+  "move": 5,
+  "world": 5,
+  "shot": 7,
+  "card": 7,
+  "worst": "The big launcher boxes are blank white slabs without seams or dirt.",
+  "change": "Put panels, bolts, soot and rain streaks on the launcher boxes.",
+  "broken": "front and behind, 15 m: the edge of the shade is jagged like a saw."
+ },
+ "foundry": {
+  "near": 7,
+  "above": 8,
+  "idle": 5,
+  "move": 7,
+  "world": 7,
+  "shot": null,
+  "card": 7,
+  "worst": "Almost nothing moves in four seconds except thin smoke.",
+  "change": "Run ore up the belt and pour glowing metal with sparks.",
+  "broken": "is put up, 1 s later: slices of tower and roof hang in the air."
+ },
+ "lamplighter": {
+  "near": 8,
+  "above": 7,
+  "idle": 7,
+  "move": 7,
+  "world": 6,
+  "shot": 6,
+  "card": 7,
+  "worst": "The lighthouse lamp throws no clear beam at night.",
+  "change": "Give the lighthouse lamp a strong turning beam over the water.",
+  "broken": "starts: fire burns on the roof of a clean, unhurt ship."
+ },
+ "harbour-command": {
+  "near": 8,
+  "above": 9,
+  "idle": 7,
+  "move": 7,
+  "world": 7,
+  "shot": null,
+  "card": 7,
+  "worst": "At night the lamps and windows throw little light on the ground.",
+  "change": "Let windows and path lamps throw warm light on the ground at night.",
+  "broken": ""
+ },
+ "gull": {
+  "near": 8,
+  "above": 7,
+  "idle": 5,
+  "move": 6,
+  "world": 5,
+  "shot": null,
+  "card": 8,
+  "worst": "It hangs low over the ground but moves no grass or dust.",
+  "change": "Blow dust, sand and snow away under the four fans.",
+  "broken": "starts: a small flame burns at the tail of an unhurt drone."
+ },
+ "wind-rider": {
+  "near": 7,
+  "above": 5,
+  "idle": 3,
+  "move": 3,
+  "world": 4,
+  "shot": 6,
+  "card": 8,
+  "worst": "Riders sit stiff and upright, without lean or dust in the curve.",
+  "change": "Lean bikes and riders into the curve and spray dirt behind them.",
+  "broken": "does nothing: the bikes stand upright with no foot on the ground; on snow: the two bikes run into each other; starts: a rider stands inside the fallen bike."
+ },
+ "skiff-lancer": {
+  "near": 8,
+  "above": 7,
+  "idle": 6,
+  "move": 5,
+  "world": 6,
+  "shot": 8,
+  "card": 8,
+  "worst": "The air cushion throws up almost no dust when it drives.",
+  "change": "Blow a wide ring of dust, snow or spray from under the skirt.",
+  "broken": "starts: a flame burns behind the fan of an unhurt craft."
+ }
+}

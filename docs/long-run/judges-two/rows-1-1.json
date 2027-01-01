@@ -1,0 +1,74 @@
+{
+ "flak-tower": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The gun does not look around the sky.",
+  "odd": "up 3 and 4: wall parts fly in by themselves, no builder is seen"
+ },
+ "bastion": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "No guards walk and the gun turrets do not turn.",
+  "odd": "up 6: the front tower still has no gun turret and the flag is missing"
+ },
+ "mule": {
+  "rest": 6,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The nose does not dip clearly when it stops.",
+  "odd": ""
+ },
+ "pike": {
+  "rest": 6,
+  "start": 7,
+  "curve": 6,
+  "stop": 6,
+  "up": null,
+  "dead": "The deck gun and the periscope do not turn at rest.",
+  "odd": ""
+ },
+ "halberd": {
+  "rest": 4,
+  "start": 7,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "At rest the turret does not look around; only the man moves.",
+  "odd": ""
+ },
+ "riflemen": {
+  "rest": 7,
+  "start": 5,
+  "curve": 5,
+  "stop": 5,
+  "up": null,
+  "dead": "The men do not lean into the first step or the turn.",
+  "odd": "start 1 to 2: the sitting man is on his feet at once"
+ },
+ "hammerhead": {
+  "rest": 6,
+  "start": 8,
+  "curve": 8,
+  "stop": 8,
+  "up": null,
+  "dead": "The rotor wind blows too little dust at rest and start.",
+  "odd": ""
+ },
+ "fort-gun": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The crew do no work on the gun, they only look.",
+  "odd": "up 2 to 5: stones and gun come by themselves, no builder is seen"
+ }
+}

@@ -38,12 +38,16 @@ public partial class UnitModels
     /// <summary>Between which points of a machine small lightning jumps while it waits: horns, coils, a crown.</summary>
     private static readonly Dictionary<string, (Vector3 From, Vector3 To)[]> Arcs = new()
     {
+        ["coil-crawler"] = [(new(0.9f, 3.45f, -0.9f), new(0, 4.9f, -0.4f)), (new(-0.9f, 3.45f, 0.2f), new(0.1f, 4.9f, -0.4f)), (new(0.4f, 4.7f, -0.4f), new(-0.8f, 3.9f, 0)), (new(-0.3f, 4.8f, -0.5f), new(0.5f, 3.5f, 0.6f)), (new(0.2f, 3.9f, 0.5f), new(0, 2.9f, 2.6f))],
         ["storm-glider"] = [(new(0.72f, 0.2f, 4.7f), new(-0.72f, 0.2f, 4.7f)), (new(0.45f, 1.6f, -0.35f), new(0, 2.3f, -0.7f)), (new(-0.5f, 1.2f, -0.9f), new(0.05f, 2.3f, -0.7f)), (new(0.5f, 0.9f, -0.2f), new(-0.45f, 1.9f, -0.6f))],
     };
 
     /// <summary>The next small lightning of a machine, or null when it has none.</summary>
     public (Vector3 From, Vector3 To)? ArcOf(int unit, UnitType type, int n) =>
-        Dressing.Shows && Arcs.TryGetValue(type.Model, out var arcs) && arcs[n % arcs.Length] is var (from, to) ? (_pose[unit] * from, _pose[unit] * to) : null;
+        Dressing.Shows && Arcs.TryGetValue(type.Model, out var arcs) && arcs[n % arcs.Length] is var (from, to) ? (_pose[unit] * Turned(unit, type, from), _pose[unit] * Turned(unit, type, to)) : null;
+
+    /// <summary>A point of a turret, after it has turned. What has none stays as it is.</summary>
+    private Vector3 Turned(int unit, UnitType type, Vector3 of) => _models.TryGetValue(type.Model, out int m) && Models[m] is { Turns: true } model && model.Ring != default ? model.Ring + new Basis(Vector3.Up, _turret[unit]) * (of - model.Ring) : of;
 
     /// <summary>A point of a machine, where it is in the picture now.</summary>
     public Vector3 On(int unit, Vector3 of) => _pose[unit] * of;

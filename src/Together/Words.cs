@@ -25,7 +25,11 @@ public sealed record Turn(Command[] Orders, Change[] Changes, bool Keep = false)
     {
         foreach (Change change in Changes)
             if (change.Kind == ChangeKind.ComputerTakes) match.StandIn(change.Player, change.Level); else match.StandAside(change.Player);
-        foreach (Command order in Orders) match.Give(order);
+        foreach (Command order in Orders)
+        {
+            if (order.Kind == OrderKind.GiveUp && match.CanGiveUp(order.Player)) match.StandIn(order.Player, BotLevel.Hard); // a replay has the orders of this computer, so it is not part of the order
+            match.Give(order);
+        }
     }
 }
 
@@ -39,8 +43,9 @@ public enum LandState : byte { Same, Waits, Other }
 /// <param name="Country">Its id, or <see cref="Table.Any"/>.</param>
 /// <param name="Colour">From 0 on, or -1 for chance.</param>
 /// <param name="Start">The start place from 0 on, or -1 for chance.</param>
+/// <param name="Away">Of a person: he is still at the result of the last match. Nothing begins before he is at the table: docs/evening.md.</param>
 /// <param name="Extra">Of a person: as in <see cref="PlayerSetup"/>. Only the host gives it.</param>
-public sealed record Chair(ChairKind Kind, int Team, string Country = Table.Any, int Colour = -1, int Start = -1, BotLevel Level = BotLevel.Medium, string Name = "", bool Ready = false, LandState Land = LandState.Same, int Extra = 0)
+public sealed record Chair(ChairKind Kind, int Team, string Country = Table.Any, int Colour = -1, int Start = -1, BotLevel Level = BotLevel.Medium, string Name = "", bool Ready = false, LandState Land = LandState.Same, int Extra = 0, bool Away = false)
 {
     public bool Plays => Kind is ChairKind.Person or ChairKind.Computer;
 }
@@ -84,7 +89,7 @@ public sealed partial record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? W
     public const int Colours = 8;
 
     /// <summary>Why the match cannot begin, or null.</summary>
-    public string? Missing => Race != null ? MissingInRace : Running != null ? MissingInTourney : War != null ? Chairs.Any(c => c.Plays) ? null : "enemy" : (Waves != null || Story != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
+    public string? Missing => Chairs.Any(c => c is { Kind: ChairKind.Person, Away: true }) ? "away" : Race != null ? MissingInRace : Running != null ? MissingInTourney : War != null ? Chairs.Any(c => c.Plays) ? null : "enemy" : (Waves != null || Story != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
 
     /// <summary>The match as the rules want it. Chance decides now what was left to it.</summary>
     /// <param name="players">The number in the match of each chair, or -1.</param>
@@ -280,10 +285,10 @@ public static partial class Post
     private static string CountryOf(string id) => id == Table.Any || Country.Find(id) != null ? id : throw new BadParcelException("There is no such country");
 
     public static Parcel Put(this Parcel to, Chair chair) =>
-        to.Byte((byte)chair.Kind).Num(chair.Team).Text(chair.Country).Num(chair.Colour).Num(chair.Start).Byte((byte)chair.Level).Text(chair.Name).Yes(chair.Ready).Byte((byte)chair.Land).Num(chair.Extra);
+        to.Byte((byte)chair.Kind).Num(chair.Team).Text(chair.Country).Num(chair.Colour).Num(chair.Start).Byte((byte)chair.Level).Text(chair.Name).Yes(chair.Ready).Byte((byte)chair.Land).Num(chair.Extra).Yes(chair.Away);
 
     public static Chair ReadChair(ref Unpacking from) =>
-        new(from.One<ChairKind>(), from.Num(0, World.MostPlayers - 1), CountryOf(from.Text(20)), from.Num(-1, Table.Colours - 1), from.Num(-1, World.MostPlayers - 1), from.One<BotLevel>(), from.Text(MostName), from.Yes(), from.One<LandState>(), from.Num(0, PlayerSetup.MostExtra));
+        new(from.One<ChairKind>(), from.Num(0, World.MostPlayers - 1), CountryOf(from.Text(20)), from.Num(-1, Table.Colours - 1), from.Num(-1, World.MostPlayers - 1), from.One<BotLevel>(), from.Text(MostName), from.Yes(), from.One<LandState>(), from.Num(0, PlayerSetup.MostExtra), from.Yes());
 
     public static Parcel Put(this Parcel to, Table table)
     {

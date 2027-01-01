@@ -19,6 +19,8 @@ if missing := [w for w in wanted if w not in units]: sys.exit('unknown: ' + ' '.
 ids = wanted or [i for i, u in units.items() if u['role'] != 'isle' and not i.endswith('-grounded')]
 pictures = folder / 'pictures'
 pictures.mkdir(parents=True, exist_ok=True)
+# The libraries give memory back sooner. At its peak a program still takes up to 5 GB, so two of them, and a third only for sand or snow.
+lean = dict(os.environ, MALLOC_ARENA_MAX='2', DOTNET_GCConserveMemory='8', DOTNET_GCgen0size='0x4000000')
 
 
 KINDS = ['front', 'behind', 'high', 'close-1', 'close-2', 'rest-1', 'rest-2', 'go-1', 'go-2', 'broken', 'night', 'night-high'] + [f'{k}-{n}' for k in ('shot', 'fall') for n in range(1, 6)]
@@ -37,7 +39,7 @@ def run():
             for ground in only:
                 for old in KINDS if ground == 'grass' else [ground]: (pictures / f'{name}-{old}.png').unlink(missing_ok=True)
     # The computer may stop one of them when its memory is full. What is missing then is taken once more.
-    for _ in range(3):
+    for _ in range(5):
         work = []
         for ground in only:
             left = [i for i in ids if not done(ground, i) and units[i]['role'] != 'giant']
@@ -53,7 +55,7 @@ def run():
                 running = [r for r in running if r.poll() is None]
             running.append(subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 960x540x24', 'timeout', '-k', '5', os.environ.get('LIMIT', str(200 + 150 * len(who))), os.environ['GODOT'], '--path', str(root / 'game'),
                 '--audio-driver', 'Dummy', '--fixed-fps', '30', '--rendering-method', 'forward_plus', '--windowed', '--resolution', '960x540', '--',
-                f'--inspect={pictures}', '--rough', '--plain', '--quality=High', f'--ground={ground}', '--who=' + ','.join(who), *(['--still=yes'] if 'still' in options else [])], stdout=open(folder / f'log-{ground}-{number}.txt', 'w'), stderr=subprocess.STDOUT))
+                f'--inspect={pictures}', '--rough', '--plain', '--quality=High', '--page-room=900', f'--ground={ground}', '--who=' + ','.join(who), *(['--still=yes'] if 'still' in options else [])], stdout=open(folder / f'log-{ground}-{number}.txt', 'w'), stderr=subprocess.STDOUT, env=lean))
         for one in running: one.wait()
 
 

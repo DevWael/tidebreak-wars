@@ -7,6 +7,7 @@ render_mode cull_disabled, shadows_disabled;
 // emblem is ever mirrored. Flags.cs turns it.
 uniform sampler2D flag_map : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float phase;
+instance uniform float pace = 0.0; // of a ship: -1 hangs down, 0 as on a building, 1 stands stiff in the wind of its speed
 varying float fold;
 varying flat float sight;
 
@@ -19,6 +20,8 @@ void vertex() {
 	// A storm pulls it straight, and its end beats.
 	VERTEX.y += weather.w * 0.30 * along * along;
 	VERTEX.z += weather.w * 0.22 * along * sin(TIME * 17.0 - along * 11.0 + UV.y * 2.0);
+	VERTEX.y += pace * mix(0.45, 0.28, step(0.0, pace)) * along * along;
+	VERTEX.z = VERTEX.z * (1.0 - 0.45 * abs(pace)) + max(pace, 0.0) * 0.15 * along * sin(TIME * 15.0 - along * 10.0 + UV.y * 2.0);
 	fold = cos(wave) * along;
 }
 

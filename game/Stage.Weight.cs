@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 // Development only: --strip=weight --who=TYPE,TYPE lets each one start, turn, brake, shoot, be hit and die, and takes a picture at chosen moments.
-// tools/weight.sh puts them side by side. --moments="PART:SECONDS,..." says which: PART is go, bend, brake, shot, hit, fall.
+// tools/weight.sh puts them side by side. --moments="PART:SECONDS,..." says which: PART is rest, go, bend, brake, shot, hit, fall.
 public partial class Stage
 {
     private async Task Weigh_(Battle battle, string type, int field, float far, float turn, float steep)
@@ -56,6 +56,7 @@ public partial class Stage
         bool Seen(EventKind a, int unit) => battle.Now.Events.Any(e => (e.Kind == a || a == EventKind.Shot && e.Kind == EventKind.Miss) && e.Unit == unit);
         GetViewport().Disable3D = true;
         for (int n = 0; n < fps; n++) { battle.LookFrom(new Vector2(where.X, where.Z), Math.Max(40, far), 0); await Frame(); }
+        await Play("rest", () => true, 20);
         Give(one, OrderKind.Move, field + 9);
         await Play("wait", () => battle.Now.Moving[one], 4);
         await Play("go", () => world.X[one] > map.CentreX(field + 6), 6);

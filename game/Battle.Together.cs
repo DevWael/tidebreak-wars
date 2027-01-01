@@ -35,6 +35,7 @@ public partial class Battle
         if (Together == null) return;
         // A tick is told as soon as it is over. It must not wait for the turn behind it, for the referee may wait for this word.
         if (_turn != null && _step.IsCompleted) { CheckStep(); EndTurn(); }
+        if (Now.GaveUp && !Watching && !Now.Out[Side] && Now.Winner < 0) LookOn(); // also when he has been away since then
         _led = Watching || Together.Watches || Together.PersonOf(Player)?.Presence == Presence.Led;
         if (_led)
         {

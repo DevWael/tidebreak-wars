@@ -20,18 +20,37 @@ public static class Seating
         for (int n = count - 1; n > 0; n--) { int other = dice.Next(n + 1); (order[n], order[other]) = (order[other], order[n]); }
         order = [.. order.GroupBy(p => setup.Players[p].Side).SelectMany(side => side)];
         var seat = new int[count];
-        if (setup.Players.All(p => p.Start == null))
+        // In survival friends begin beside each other, so that one can help the other.
+        bool friends = setup.Survival && setup.Players.Count(p => p.Computer == null) > 1;
+        if (!friends && setup.Players.All(p => p.Start == null))
         {
             for (int n = 0; n < count; n++) seat[order[n]] = (first + n * places / count) % places;
             return seat;
         }
-        // Some have chosen. The others go beside an ally, or as far from everybody as possible.
+        // Some have chosen. Friends go as near to each other as the coast allows. The others go beside an ally, or as far from everybody as possible.
         Array.Fill(seat, -1);
         for (int p = 0; p < count; p++)
         {
             if (setup.Players[p].Start is not { } wanted) continue;
             if ((uint)wanted >= places || seat.Contains(wanted)) throw new ArgumentException($"{plan.Title} has no free start place {wanted}", nameof(setup));
             seat[p] = wanted;
+        }
+        if (friends)
+        {
+            int[] persons = [.. order.Where(p => setup.Players[p].Computer == null)];
+            if (persons.All(p => seat[p] < 0)) seat[persons[0]] = first;
+            foreach (int p in persons)
+            {
+                if (seat[p] >= 0) continue;
+                long near = long.MaxValue;
+                int best = -1;
+                for (int place = 0; place < places; place++)
+                {
+                    if (seat.Contains(place)) continue;
+                    foreach (int friend in persons) if (seat[friend] >= 0 && Apart(plan, seat[friend], place) is var apart && apart < near) (near, best) = (apart, place);
+                }
+                seat[p] = best;
+            }
         }
         foreach (int p in order)
         {
@@ -53,5 +72,12 @@ public static class Seating
             seat[p] = best;
         }
         return seat;
+    }
+
+    private static long Apart(MapPlan plan, int one, int two)
+    {
+        int[] a = plan.Starts[one].Land, b = plan.Starts[two].Land;
+        long x = a[0] - b[0], y = a[1] - b[1];
+        return x * x + y * y;
     }
 }

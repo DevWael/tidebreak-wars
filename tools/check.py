@@ -194,7 +194,19 @@ def wiki_check():
     check(said.returncode == 0 or len(lines) < 10, f"{len(lines) - 9} more in the wiki: python3 tools/wiki.py --check")
 
 
+def joined_checks():
+    """Nothing is left of a clash between two branches, and every script can be read."""
+    found = subprocess.run(["git", "grep", "-nIE", "^(<{7}|[|]{7}|>{7})( |$)"], cwd=ROOT, capture_output=True, text=True).stdout
+    for line in found.splitlines()[:9]:
+        check(False, f"the mark of a clash is left: {line[:120]}")
+    for script in sorted((ROOT / "tools").rglob("*.sh")):
+        shell = "bash" if "bash" in script.open(encoding="utf8").readline() else "sh"
+        read = subprocess.run([shell, "-n", script], capture_output=True, text=True)
+        check(read.returncode == 0, f"{script.relative_to(ROOT)} cannot be read: {read.stderr.strip()[:200]}")
+
+
 if __name__ == "__main__":
+    joined_checks()
     units, structures = data_checks()
     game_checks()
     wreck_checks(units)

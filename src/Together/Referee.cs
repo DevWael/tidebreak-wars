@@ -14,6 +14,7 @@ internal sealed partial class Referee
     internal const int TickLength = 1000 / Tide.TicksPerSecond;
     internal const int PrintEvery = 5 * Tide.TicksPerSecond;
     private const int Remembers = 6000;                     // turns
+    private const int FirstTry = 2000;                      // milliseconds
     private const int MostAtOnce = 40;                      // turns in one look, when the clock has jumped
 
     /// <summary>One person, as the referee sees him.</summary>
@@ -38,6 +39,11 @@ internal sealed partial class Referee
         public bool Loaded, NeedsState, Differs, Left, SaidBye;      // NeedsState: he waits for a state and gets no turns meanwhile
         public readonly Queue<(Command Order, int From)> Orders = new();   // From: not before this tick
         public double Pace = 1;                             // the part of the chosen speed that his computer can keep up with
+        public bool Behind;                                 // he plays older turns than he should, so his computer does what it can
+        public (long At, int Did) Now, Before;              // how far he was a second ago or less, and a second before that
+        public long KeepsUpSince = -1;                      // -1: he is behind
+        public double TriedFrom;                            // his pace before he was let go quickly, or 0
+        public int Waits = FirstTry;                        // so long he has to keep up before that is tried. Each time in vain doubles it, so a slow computer does not swing
         public double Lag;                                  // ticks from what he sees when he gives an order to the tick in which it would be done
         public readonly Dictionary<int, ulong> Prints = [];
         public (string Map, ulong Print) Land = ("", 0);    // the last coast that his computer has drawn, and its print
@@ -62,7 +68,7 @@ internal sealed partial class Referee
     private int _percent = 100, _paused = -1;
     /// <summary>The host sees the result. Before that nobody can end the match for the others.</summary>
     public bool Over { get; set; }
-    private bool _again;
+    private readonly HashSet<Member> _back = [];            // who wants to go to the table. The first one opens it, and the others come when they like
     private bool _paceChanged, _folkChanged = true, _peersChanged = true;
 
     public Table Table { get; private set; }
@@ -250,6 +256,7 @@ internal sealed partial class Referee
         if (Setup != null || Table.Missing != null || !HasBoth) return false;
         if (Table.Race != null) return StartRace(seed, now);
         Setup = Seated(Deal(seed, out int[] players)).ForFriends();
+        _back.Clear();
         SeatWatchers(players);
         foreach (Member member in _members) (member.Player, member.Presence, member.AwaySince) = (players[member.Chair], Presence.Loading, now);
         foreach (Member member in _members) Begin(member, false);
@@ -295,7 +302,7 @@ internal sealed partial class Referee
         else if (!Playing) WaitForLoading(now);
         else Play(now);
         TellNews(now);
-        if (_again) { _again = false; Again(); }
+        if (_back.Count > 0 && Over) Again(); // as soon as nobody is in the middle of the list
         _last = now;
     }
 
@@ -328,7 +335,11 @@ internal sealed partial class Referee
         Table.Chairs[chair] = new Chair(ChairKind.Person, Table.Chairs[chair].Team, chair == 0 ? Table.Chairs[0].Country : Country.Find(country)?.Id ?? Together.Table.Any, chair == 0 ? Table.Chairs[0].Colour : -1, chair == 0 ? Table.Chairs[0].Start : -1, Name: name, Ready: chair == 0);
         if (_before != null && chair < _before.Length) _before[chair] = Table.Chairs[chair]; // his own country comes back when the host leaves the mission
         if (Table.Story is { } story) Table.Chairs[chair] = story.Dress(chair, Table.Chairs[chair]);
-        if (Table.War is { } war) Table.Chairs[chair] = Dress(war, Table.Chairs[chair], null, print);
+        if (Table.War is { } war)
+        {
+            if (war.WithoutThese([.. Table.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Country)]) is var other && other != war) Table = Table with { War = WarNow = war = other };
+            Table.Chairs[chair] = Dress(war, Table.Chairs[chair], null, print);
+        }
         TakePlace(_members[^1]);
         TellTable();
 
@@ -336,10 +347,12 @@ internal sealed partial class Referee
     }
 
     // Two of the same name could not be told apart, and nobody who has not chosen one yet has another. The second gets a number.
-    private string Apart(string name)
+    private string Apart(string name) => Apart(name, [.. Everybody.Select(m => m.Name)]);
+
+    internal static string Apart(string name, string[] taken)
     {
         string own = name;
-        for (int n = 2; Everybody.Any(m => string.Equals(m.Name, own, StringComparison.OrdinalIgnoreCase)); n++) own = $"{(name.Length > Post.MostName - 2 ? name[..(Post.MostName - 2)].TrimEnd() : name)} {n}";
+        for (int n = 2; taken.Any(t => string.Equals(t, own, StringComparison.OrdinalIgnoreCase)); n++) own = $"{(name.Length > Post.MostName - 2 ? name[..(Post.MostName - 2)].TrimEnd() : name)} {n}";
         return own;
     }
 
@@ -399,7 +412,10 @@ internal sealed partial class Referee
                 for (int count = from.Num(0, Post.MostTurns), n = 0; n < count; n++) { Turn turn = Post.ReadTurn(ref from); if (first + n == _next) Issue(turn with { Keep = false }); }
                 break;
             case Word.Answer when Playing: HearAnswer(member, from.Num(0, World.MostPlayers - 1), from.Yes()); break;
-            case Word.Again when Playing || Setup is { War: not 0 }: if (Over) _again = true; break; // as soon as nobody is in the middle of this list
+            case Word.Again when Playing || Setup is { War: not 0 }: _back.Add(member); break;
+            case Word.Again when Setup == null:
+                if (Table.Chairs[member.Chair] is { Away: true } chair) { Table.Chairs[member.Chair] = chair with { Away = false }; TellTable(); }
+                break;
             case Word.Bye:
                 if (Setup == null) Stand(member);
                 else { member.Left = member.SaidBye = true; Lose(member, now); }
@@ -513,9 +529,26 @@ internal sealed partial class Referee
                         now - _issuedAt[Math.Max(0, member.Did - _firstTurn)] - member.Pipe!.Trip - 500;
                     // So the speed is found that his computer can do, and he sees the match as it is and not as it was long ago.
                     double passed = Math.Min(now - _last, 500) / 1000.0;
+                    if (now - member.Now.At >= 1000) (member.Before, member.Now) = (member.Now, (now, member.Did));
+                    // His picture hung for a moment, and now he has played all that he missed: that is how quick his computer is.
+                    if (member.Behind && behind <= 0 && member.Before.At > 0) member.Pace = Math.Clamp((member.Did - member.Before.Did) * (double)TickLength / (now - member.Before.At) / (_percent / 100.0), member.Pace, 1);
+                    member.Behind = behind > 0;
                     // Who was away, or stands still, is not slow.
-                    if (behind <= 0) (member.CatchesUp, member.Pace) = (false, Math.Min(1, member.Pace + 0.05 * passed));
+                    if (behind <= 0)
+                    {
+                        if (member.KeepsUpSince < 0) member.KeepsUpSince = now;
+                        long keepsUp = now - member.KeepsUpSince;
+                        bool quickly = member.Pace < 1 && keepsUp >= member.Waits;
+                        if (quickly && member.TriedFrom == 0) member.TriedFrom = member.Pace;
+                        if (member.Pace >= 1 && keepsUp >= member.Waits + 10_000) (member.Waits, member.TriedFrom) = (FirstTry, 0);
+                        (member.CatchesUp, member.Pace) = (false, Math.Min(1, member.Pace + (quickly ? 0.35 : 0.05) * passed));
+                    }
                     else if (behind < 3000 && !member.CatchesUp) member.Pace = Math.Max(0.1, member.Pace * (1 - 0.5 * passed * Math.Min(1, behind / 500)));
+                    if (behind > 0)
+                    {
+                        if (member.TriedFrom > 0) (member.Pace, member.Waits, member.TriedFrom) = (Math.Min(member.Pace, member.TriedFrom), Math.Min(2 * member.Waits, 64_000), 0);
+                        member.KeepsUpSince = -1;
+                    }
                     bool slow = member.Pace < (member.Presence == Presence.Slow ? 0.95 : 0.8);
                     if (slow != (member.Presence == Presence.Slow)) (member.Presence, _folkChanged) = (slow ? Presence.Slow : Presence.Here, true);
                     if (behind < 2800) member.StuckSince = -1;
@@ -725,6 +758,7 @@ internal sealed partial class Referee
         ForgetMatch(here);
         SeatThoseWhoWatched();
         Rest();
+        LetThemLook();
         TellTable();
     }
 
@@ -737,7 +771,7 @@ internal sealed partial class Referee
             member.Begins(0);
             member.Orders.Clear();
             member.Prints.Clear();
-            (member.Pace, member.Lag) = (1, 0);
+            (member.Pace, member.Lag, member.Behind, member.Now, member.Before, member.KeepsUpSince, member.TriedFrom, member.Waits) = (1, 0, false, default, default, -1, 0, FirstTry);
         }
         _turns.Clear();
         _issuedAt.Clear();

@@ -43,6 +43,8 @@ public sealed class PlayerState(int money, Bonus? bonus = null)
     public int Spent { get; internal set; }
     /// <summary>Nothing is left that makes buildings or units. What he had belongs to an ally now.</summary>
     public bool Out { get; internal set; }
+    /// <summary>The person has given up, and nobody gives him his army back: Match.GiveUp.cs.</summary>
+    public bool GaveUp { get; internal set; }
     /// <summary>Ticks of work in the next strike, for all his weapons of mass destruction together, and how many he has launched.</summary>
     public int Charge { get; internal set; }
     public int Strikes { get; internal set; }

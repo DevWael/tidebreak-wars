@@ -31,6 +31,7 @@ public partial class Battle
                 continue;
             }
             if (Now.Kind[i] is Mover.Ship || Now.Within[i] >= 0) continue;
+            if (Hovers(type)) { Vector3 place = PlaceOf(i); float air = 0.30f + 0.45f * _units.SkirtOf(i); _rotors.Add((eye.DistanceSquaredTo(place) / (air * air), new Vector4(place.X, place.Z, air, 4 + 1.3f * UnitModels.CircleOf(type)))); }
             if (near) grass!.Press(PlaceOf(i), Now.Kind[i] == Mover.Foot ? 1.8f : UnitModels.CircleOf(type) * 0.8f, false);
             if (Now.Moving[i] && Now.Kind[i] != Mover.Foot && Now.Crosses[i] != Crossing.Leap) _terrain.Scenery?.DriveOver(PlaceOf(i), UnitModels.CircleOf(type) * 0.45f);
         }

@@ -48,6 +48,22 @@ public sealed partial class Alliance
     /// <summary>A power that is still there has this country. No friend has it too, or nobody could tell their flags apart.</summary>
     public bool IsEnemy(string country) => War.Powers.Skip(1).Any(p => p.Fell == 0 && p.Country == country);
 
+    /// <summary>A war in which nothing has happened yet: a power that has the country of a friend takes another one of its union. Later it keeps what it has.</summary>
+    /// <param name="friends">The countries of all who stand around the map.</param>
+    /// <returns>This war, or another one in its place.</returns>
+    public Alliance WithoutThese(IReadOnlyCollection<string> friends)
+    {
+        if (Rounds.Count > 0 || War.Round > 1 || War.Fight != null || !friends.Any(IsEnemy)) return this;
+        Alliance other = Read(Write())!;
+        foreach (Force power in other.War.Powers.Skip(1).Where(p => friends.Contains(p.Country)))
+        {
+            Union union = Country.Find(power.Country)!.Union;
+            Country[] free = [.. Country.All.Where(c => c.Union == union && !friends.Contains(c.Id) && Friends.All(f => f.Country != c.Id) && other.War.Powers.All(p => p.Country != c.Id))];
+            if (free.Length > 0) power.Country = free[(int)(War.Seed % (ulong)free.Length)].Id;
+        }
+        return other;
+    }
+
     public Friend? Known(ulong key) => Friends.Find(f => f.Key == key);
 
     /// <summary>These play the next round. Whoever is new becomes a friend of the war, and the others are as they are now.</summary>

@@ -136,11 +136,20 @@ void fragment() {
 	colour *= mix(vec3(1.0), vec3(0.20, 0.30, 0.34), weather_falls.z); // without the sun nothing glows in it
 	if (night.x > 0.0) colour = mix(colour, vec3(dot(colour, vec3(0.2, 0.5, 0.3))) * vec3(0.50, 0.78, 1.02), 0.72 * night.x);
 	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.70, 1.12, 1.12) + 0.004, 0.30 * weather_falls.z); // the sea has the colour of the sky
+	// In bad weather it takes the colour of that weather, and comes and goes with it. The deep is dull and the shallows stay a little brighter, so the edge where tanks stop and ships run aground is as clear as before.
+	// The light of the rain is blue itself: what shall look grey and green in it is nearly brown here.
+	float rains = weather_falls.x, flies = weather_falls.y > 1.5 && mist_colour.a > 0.0 ? smoothstep(0.0, 0.25, weather_falls.z) : 0.0, sands = weather_falls.y < 3.5 && rains <= 0.0 ? flies : 0.0, snows = weather_falls.y > 3.5 ? flies : 0.0;
+	if (rains + sands + snows > 0.0) {
+		float bright = dot(colour, vec3(0.3, 0.5, 0.2)), wades = smoothstep(1.40, 0.95, drawn); // wades: where a tank can go
+		colour = mix(colour, bright * mix(vec3(0.62, 0.86, 0.60), vec3(0.90, 1.84, 1.44), wades), 0.72 * rains);
+		colour = mix(colour, bright * vec3(1.45, 1.02, 0.58), 0.40 * sands * (1.0 - 0.4 * wades));
+		colour = mix(colour, bright * mix(vec3(0.72, 0.86, 0.84), vec3(1.05, 1.90, 1.86), wades), 0.66 * snows); // dark as steel
+	}
 	// Light shines through a crest, most where it leans towards the eye, and the valley behind it is dark: so one sees the waves from far above, also under a grey sky.
 	float crest = 0.5 + 0.5 * cos(6.2832 * tongue.y), row_here = strong * (0.35 + 0.65 * smoothstep(0.10, 0.75, patches + 0.35 * uneven)) * smoothstep(0.3, 1.2, depth);
 	float lit_up = clamp(0.52 * pow(crest, 4.0) * row_here + 0.30 * large * smoothstep(0.2, 2.6, top), 0.0, 1.0);
 	colour *= 1.0 - 0.34 * row_here * (1.0 - crest) - 0.22 * large * smoothstep(0.2, -1.8, top);
-	colour += vec3(0.004, 0.075, 0.072) * tint * lit_up * (0.55 + 1.6 * clamp(dot(lean, -way.xz) + 0.12, 0.0, 0.6)) * (1.0 - 0.6 * weather_falls.z);
+	colour += mix(vec3(0.004, 0.075, 0.072) * tint, vec3(0.062, 0.066, 0.052), 0.8 * rains) * lit_up * (0.55 + 1.6 * clamp(dot(lean, -way.xz) + 0.12, 0.0, 0.6)) * (1.0 - 0.6 * weather_falls.z);
 	colour *= clamp(1.0 + 1.5 * (lean.x + lean.y) * calm, 0.45, 1.8);
 	float cover = mix(0.10, 0.60, smoothstep(0.0, 0.92, min(depth, max(deep_look, 0.0))));
 	cover = max(mix(cover, 0.96, smoothstep(0.95, 1.55, deep_look)), 0.96 * smoothstep(1.3, 2.4, depth)) + 0.04 * smoothstep(1.7, 3.1, depth) /* deeper than 3.3 m the ground is not worked out: see ground.gdshader */;
@@ -200,7 +209,7 @@ void fragment() {
 		float streak = texture(sea_foam, drawn.yx / 47.0 - vec2(flow * 0.05, 0.0), SHARP).g, wild = smoothstep(0.3, 0.55, weather.w) * smoothstep(0.08, 0.45, swell.y);
 		float row = smoothstep(0.34, 0.60, tongue.w + 0.22 * uneven + 0.45 * (patches - 0.5)), behind = tongue.y - 0.05 + 0.13 * (0.5 - patches) + 0.08 * (0.5 - bubbles);
 		float lip = smoothstep(-0.02, 0.012, behind) * smoothstep(0.15, 0.05, behind), back = smoothstep(0.03, 0.10, behind) * exp(-3.0 * tongue.y);
-		horses = max(horses, wild * row * max(1.1 * lip, 0.75 * back));
+		horses = max(horses, wild * row * max(0.90 * lip, 0.75 * back)); // never so much that no hole is left: from near that is a white blot
 		foam += wild * 0.40 * froth(0.12 + 0.26 * smoothstep(0.7, 0.1, tongue.y), streak);
 	}
 	foam += froth(horses, grain) * smoothstep(0.0, 0.2, horses);
@@ -230,16 +239,19 @@ void fragment() {
 		float field = texture(ice_map, (place.xz - world.xy) / world.zw).r;
 		if (field > 0.02) {
 			vec2 drift = loose * 5.0 * vec2(sin(flow * 0.045 + uneven * 2.0), cos(flow * 0.037 + uneven * 3.0));
-			vec4 floe = texture(floes, (uv + drift) / 118.0), chip = texture(floes, (uv.yx - drift * 1.3) / 43.0 + 0.21);
+			// The pictures are pulled about over some hundred metres, each in its own way, so that from high up no tile comes back.
+			vec2 pulled = uv + 34.0 * sin(uv.yx * vec2(0.0125, 0.0107) + 1.0) + 9.0 * sin(uv.yx * vec2(0.031, 0.027)), other = uv.yx + 27.0 * sin(uv * vec2(0.0113, 0.0139) + 4.0) + 7.0 * sin(uv * vec2(0.037, 0.029) + 2.0); // by waves and not by a picture: its steps would cut each crack to a comb
+			vec4 floe = texture(floes, (pulled + drift) / 118.0), chip = texture(floes, (other - drift * 1.3) / 43.0 + 0.21);
 			// Large floes break into smaller ones, and more and more of them are gone.
-			float shattered = smoothstep(0.2, 0.7, loose), away = mix(floe.r, min(floe.r, chip.r * 0.45), shattered);
-			float gap = mix(0.004, 0.115, smoothstep(0.1, 0.6, loose)) + 0.035 * smoothstep(0.0, 0.12, loose) * smoothstep(0.35, 0.65, 0.5 + 0.5 * uneven + 0.8 * floe.g - 0.4), point = fwidth(away) + 0.002;
+			// Its outer rim, some metres wide, is always broken into small pieces, or the field would end like a sheet of paper.
+			float rim = smoothstep(0.92, 0.35, field), shattered = max(smoothstep(0.2, 0.7, loose), rim), away = mix(floe.r, min(floe.r, chip.r * 0.45), shattered);
+			float gap = mix(0.004, 0.115, smoothstep(0.1, 0.6, loose)) + 0.035 * smoothstep(0.0, 0.12, loose) * smoothstep(0.35, 0.65, 0.5 + 0.5 * uneven + 0.8 * floe.g - 0.4) + 0.075 * rim, point = fwidth(away) + 0.002;
 			float left = 1.0 - smoothstep(floe.g * 0.62 + chip.g * 0.38 - 0.03, floe.g * 0.62 + chip.g * 0.38 + 0.03, loose * 0.80);
-			iced = smoothstep(gap - point, gap + point, away) * mix(1.0, left, step(0.3, loose)) * smoothstep(0.35, 0.60, field + 0.22 * (chip.g - 0.5));
+			iced = smoothstep(gap - point, gap + point, away) * mix(1.0, left, step(0.3, loose)) * smoothstep(0.14, 0.42, field + 0.50 * (chip.g - 0.5));
 			float dust = texture(paper_map, uv / 71.0).r, snow = smoothstep(0.26, 0.74, dust * 0.62 + floe.b * 0.16 + 0.10 + 0.10 * (floe.g - 0.5) + 0.34 * uneven); // in large drifts, with a little of the wind and of the floe
-			ice = mix(vec3(0.34, 0.48, 0.55), vec3(0.52, 0.65, 0.72), snow) * (0.90 + 0.16 * chip.b);
+			ice = mix(vec3(0.28, 0.45, 0.56), vec3(0.46, 0.63, 0.75), snow) * (0.90 + 0.16 * chip.b);
 			ice = mix(ice, vec3(0.86, 0.91, 0.94), smoothstep(gap + 0.05, gap + 0.01, away) * smoothstep(0.1, 0.3, loose)); // wet broken edges
-			ice *= mix(mix(vec3(0.42, 0.54, 0.61), vec3(0.88, 0.92, 0.94), smoothstep(0.35, 0.62, dust) * (1.0 - smoothstep(0.0, 0.1, loose))), vec3(1.0), smoothstep(0.0, 0.022 + point, away)); // the cracks between floes that still hold
+			ice *= mix(mix(vec3(0.42, 0.54, 0.61), vec3(0.88, 0.92, 0.94), smoothstep(0.35, 0.62, dust) * (1.0 - smoothstep(0.0, 0.1, loose))), vec3(1.0), mix(1.0, smoothstep(0.0, 0.022 + point, away), mix(0.45, 1.0, smoothstep(-330.0, -120.0, VERTEX.z)))); // the cracks between floes that still hold
 			float marks = trail_here.r;
 			ice *= 1.0 - 0.40 * marks;
 			foam *= 1.0 - smoothstep(0.1, 0.6, field) * mix(1.0, 0.5, loose);
@@ -261,6 +273,7 @@ void fragment() {
 		above = mix(0.42, above, smoothstep(0.03, 0.22, -way.y));
 		sky = mix(sky, vec3(dot(sky_far, vec3(0.4))) * vec3(0.96, 1.0, 1.06), 0.6 * smoothstep(0.15, 0.95, above) * step(0.001, cloud_shade.z));
 	}
+	sky = mix(sky, vec3(dot(sky, vec3(0.33))) * vec3(0.76, 0.80, 0.77), 0.8 * rains);
 	vec3 half_way = normalize(glitter.xyz - way);
 	float path = max(dot(normalize(vec3(lean.x * 0.75, 1.0, lean.y * 0.75)), half_way), 0.0);
 	float point_of = pow(path, 700.0); // with HDR the heart of a spark is as bright as the screen can be, and no spark gets larger
@@ -270,7 +283,7 @@ void fragment() {
 	foam = max(foam, iced);
 	NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), iced * 0.85);
 	if (weather_falls.x > 0.0) colour += vec3(0.10, 0.12, 0.13) * drop_rings(uv) * weather_falls.x * (1.0 - iced) * smoothstep(330.0, 60.0, -VERTEX.z);
-	if (iced > 0.0) colour = mix(colour, SNOW * 1.15 * dim, iced * weather.y * 0.7);
+	if (iced > 0.0) colour = mix(colour, SNOW * vec3(0.66, 0.86, 1.02) * dim, iced * weather.y * 0.7); // the wind sweeps the ice: it is darker and bluer than snow on land
 	float mist = 0.0;
 	vec4 air = sheet;
 	if (mist_colour.a > 0.0) {
@@ -288,7 +301,7 @@ void fragment() {
 	if (night.x > 0.0) {
 		vec2 away = way.xz / max(length(way.xz), 0.1);
 		vec3 lit = lamps(place.xz + lean * 9.0) + 2.4 * lamps(place.xz + away * (5.0 + 9.0 * lean.y) + lean * vec2(5.0, 16.0)); // and what stands there, drawn out on the water
-		EMISSION += lit * (colour + vec3(0.045)) * mix(0.10, 1.0, fog.y) * (1.0 - covered);
+		EMISSION += lit * (colour + vec3(0.045)) * (1.0 - 0.6 * iced) /* white ice under a lamp burnt out */ * mix(0.10, 1.0, fog.y) * (1.0 - covered);
 		// The moon, or the evening sun, lies on the waves as a road of light.
 		// Narrow across the view and long along it, and broken where a wave leans away.
 		vec3 half_moon = normalize(night_moon.xyz - way), right = vec3(-away.y, 0.0, away.x);

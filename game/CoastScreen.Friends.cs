@@ -409,6 +409,7 @@ internal sealed partial class FriendPlates : HBoxContainer
         {
             Chair chair = _shown[n];
             var plate = new FriendPlate(chair, n == _friends.Me, n == 0) { Name = $"Plate{n}", CustomMinimumSize = new Vector2(chair.Kind == ChairKind.Person ? wide : 66, Menu.Tight ? 58 : 66) }; // no text
+            if (chair.Away) plate.Modulate = new Color(1, 1, 1, 0.5f); // still at the result
             AddChild(plate);
             if (n != _friends.Me) continue;
             plate.Country += () => Country?.Invoke(plate);

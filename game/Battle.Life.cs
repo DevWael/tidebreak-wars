@@ -18,6 +18,7 @@ public partial class Battle
     {
         if (!LifeView.Lives(Map)) return;
         AddChild(_life = new LifeView(this, _terrain.Land, _effects));
+        _buildings.Gates = _life.NeedsGate;
         _life.Dimmed += (place, dark) => _terrain.Scenery?.Dim(place, dark);
         // A bell, once and softly, and only for who looks at the village: it is no message.
         _life.Alarmed += place => { if (!Filmed && new Vector2(place.X - _focus.X, place.Z - _focus.Z).Length() < _zoom) _sounds.PlayAt("bell", place, rest: 40); };

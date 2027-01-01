@@ -22,6 +22,7 @@ public static partial class LifeModels
             case LifeKind.Moped: Moped(s); break;
             case LifeKind.Forklift: Forklift(s); break;
             case LifeKind.Tug: Tug(s); break;
+            case LifeKind.Lorry: Lorry(s); break;
             case LifeKind.FuelCart: FuelCart(s); break;
         }
     }
@@ -428,6 +429,34 @@ public static partial class LifeModels
         for (int n = 0; n < 4; n++) s.Quad(new(-0.26f, 0.70f - n * 0.06f, 1.305f), new(0.26f, 0.70f - n * 0.06f, 1.305f), new(0.26f, 0.67f - n * 0.06f, 1.305f), new(-0.26f, 0.67f - n * 0.06f, 1.305f));
         s.Paint("6b665d").Bar(new(-0.5f, 0.7f, -0.9f), new(-0.5f, 1.62f, -0.9f), 0.02f, 0.02f, 1, 5).Paint("dba95a", 0, 1).Bar(new(-0.5f, 1.62f, -0.9f), new(-0.5f, 1.74f, -0.9f), 0.05f, 0.04f, 1, 7);
         s.Paint("8d8778").Box(new(0.18f, 0.80f, -0.86f), new(0.62f, 0.16f, 0.36f), 0.96f, 0.94f);
+    }
+
+    private static void Lorry(LifeShape s)
+    {
+        // The lorry of a base, 5.4 m: a cab with a short nose, and an open bed with crates and drums, by which one knows it from above.
+        s.Paint("3f3d3a").Box(new(0, 0.66f, -0.35f), new(0.96f, 0.20f, 4.7f));
+        s.Paint(Dyed, 1);
+        Shell(s, (2.62f, 0.72f, 0.52f, 1.00f, 1.12f), (2.48f, 0.84f, 0.46f, 1.16f, 1.28f), (1.66f, 0.94f, 0.46f, 1.26f, 1.38f), (0.72f, 0.98f, 0.52f, 1.30f, 1.40f));
+        Cabin(s, 1.62f, 1.36f, 0.80f, 0.74f, 1.36f, 2.10f, 0.90f, 0.80f, "f4f4f4", 1);
+        // The bed: a floor of boards, and low sides.
+        s.Paint("86684a").Box(new(0, 0.98f, -1.10f), new(2.06f, 0.14f, 3.3f));
+        s.Paint("e0e0e0", 1);
+        for (int side = -1; side <= 1; side += 2) s.Box(new(side * 1.03f, 1.24f, -1.10f), new(0.07f, 0.44f, 3.3f));
+        s.Box(new(0, 1.24f, -2.74f), new(2.06f, 0.44f, 0.07f)).Box(new(0, 1.40f, 0.52f), new(2.06f, 0.76f, 0.08f));
+        // Its load.
+        if (s.Fine) { Crate(s, new(-0.48f, 1.44f, -0.10f), new(0.88f, 0.78f, 0.92f)); Crate(s, new(0.48f, 1.36f, -0.16f), new(0.82f, 0.62f, 0.84f), "b08e62"); Crate(s, new(-0.46f, 1.34f, -1.20f), new(0.92f, 0.58f, 0.96f), "98a078"); }
+        else s.Paint("a5835a").Box(new(-0.48f, 1.44f, -0.10f), new(0.88f, 0.78f, 0.92f)).Paint("b08e62").Box(new(0.48f, 1.36f, -0.16f), new(0.82f, 0.62f, 0.84f)).Paint("98a078").Box(new(-0.46f, 1.34f, -1.20f), new(0.92f, 0.58f, 0.96f));
+        foreach ((float x, float z, string colour) in (ReadOnlySpan<(float, float, string)>)[(0.34f, -1.06f, "b4552f"), (0.74f, -1.62f, "46708a"), (0.20f, -1.72f, "b4552f")]) s.Paint(colour).Bar(new(x, 1.05f, z), new(x, 1.76f, z), 0.27f, 0.27f, 1, s.Fine ? 10 : 6, 2);
+        s.Paint("cdbd99").Ball(new(-0.44f, 1.20f, -2.22f), new(0.44f, 0.20f, 0.34f), 4, s.Few);
+        Arches(s, 0.985f, 1.72f, 1.72f, 0.46f);
+        Wheels(s, 0.90f, 1.72f, -1.80f, 0.46f, 0.26f);
+        if (s.Fine) Wheels(s, 0.90f, -0.72f, -0.72f, 0.46f, 0.26f);
+        Lamps(s, 0.60f, 0.90f, 2.62f, 0.12f);
+        Lamps(s, 0.80f, 0.78f, -2.80f, 0.08f, true);
+        if (!s.Fine) return;
+        s.Paint(Chrome).Bar(new(-0.90f, 0.52f, 2.68f), new(0.90f, 0.52f, 2.68f), 0.07f, 0.07f, 1, 6);
+        for (int n = 0; n < 4; n++) s.Paint("4c4a45").Box(new(0, 0.74f + n * 0.09f, 2.64f), new(0.66f, 0.04f, 0.04f));
+        for (int side = -1; side <= 1; side += 2) s.Paint(Chrome).Box(new(side * 1.06f, 1.62f, 1.44f), new(0.16f, 0.24f, 0.04f));
     }
 
     private static void FuelCart(LifeShape s)

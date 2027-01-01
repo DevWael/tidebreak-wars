@@ -4,7 +4,7 @@
   tools/costs.py FOLDER                          counts the game, writes FOLDER/costs.json and says what changed since docs/long-run/costs.json
   tools/costs.py FOLDER --game=/path/to/another  counts another checkout (built and imported) that has this Weigh.cs
   tools/costs.py --compare OLD.json NEW.json     two that were counted before
-  Also: --against=OLD.json  --levels=High,Medium,Low (High without a word)  --scenes=base,fight  --shaders (which shader asks for how much)  --map="Storm Coast"  --at-once=2 (needs 14 GB)
+  Also: --against=OLD.json  --levels=High,Medium,Low (High without a word)  --scenes=base,fight,fleet  --shaders (which shader asks for how much)  --map="Storm Coast"  --at-once=2 (needs 14 GB)
   --more="--hdr --set=Smoothing:2 --enlarge=Fsr2"  words for the game   --screen  which part of a picture moves how many MB on a screen of 3840 x 2160 with 1440 lines   --method=mobile  the other renderer of the engine
 
 The game puts up each scene (game/Weigh.cs), and a layer below the software renderer counts (tools/looks/looks.c). What the numbers mean:
@@ -22,7 +22,7 @@ import json, os, re, shutil, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AT = 2560 * 1440 # points of the picture that everything is told for
 LEVELS, SCENES = ['High', 'Medium', 'Low'], ['base', 'fight', 'stormnight', 'village']
-WORDS = {'base': 'calm base', 'fight': 'battle of 300', 'stormnight': 'storm at night', 'village': 'village'}
+WORDS = {'base': 'calm base', 'fight': 'battle of 300', 'stormnight': 'storm at night', 'village': 'village', 'fleet': 'twenty ships'}
 COLUMNS = ['looks', 'drawn', 'clear', 'thrown', 'shade', 'corners', 'triangles', 'drawings', 'panels', 'bytes', 'after', 'memory']
 option = dict((a[2:].split('=', 1) + [''])[:2] for a in sys.argv[1:] if a.startswith('--'))
 rest = [a for a in sys.argv[1:] if not a.startswith('--')]

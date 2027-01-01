@@ -66,8 +66,8 @@ public partial class Effects
         if (rounds.Length > 0) (LastFlight, LastVolley) = (rounds[0].Flies, (rounds.Length, rounds[0].Wait));
         if (length < 0.1f || !InView(from) && !InView(to)) return;
         way /= length;
-        if (ShotOfItsOwn(gun, dress, from, way, length, rounds)) return;
         Vector3 side = new Vector3(way.Z, 0, -way.X).Normalized();
+        if (Flier != Wing.None && LeavesWing(gun, dress, from, way, side, rounds) || ShotOfItsOwn(gun, dress, from, way, length, rounds)) return;
         bool low = from.Y - Bottom(from) < 5.5f;
         switch (gun.Flight)
         {
@@ -225,11 +225,12 @@ public partial class Effects
     /// <param name="gone">How far it has flown.</param>
     /// <param name="seed">Its own number, so that the pieces of its smoke fit together.</param>
     /// <returns>Where the smoke ends now.</returns>
-    public Vector3 Fly(Weapon gun, in Dress dress, Vector3 last, Vector3 here, Vector3 way, float gone, float seed, float delta)
+    public Vector3 Fly(Weapon gun, in Dress dress, Vector3 last, Vector3 here, Vector3 way, float gone, float seed, float delta, Wing wing = Wing.None, bool between = false)
     {
         if (!InView(here)) return here;
         if (delta <= 0) return last; // the match stands still, and so does what was lit in the last picture
         float might = Math.Clamp(Mathf.Sqrt(gun.Damage / 90f), 0.6f, 2.2f), blink = Math.Max(0.05f, delta * 1.6f);
+        if (wing != Wing.None) return Soars(wing, dress, last, here, way, gone, seed, blink, between);
         if (Thrown(gun)) return Fuse(last, here, way, gone, seed, blink);
         switch (gun.Flight)
         {

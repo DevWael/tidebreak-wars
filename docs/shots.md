@@ -411,6 +411,10 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [land-first.jpg](long-run/land-first.jpg) | [rich-land](rich-land.md) | Storm Coast before and after, from 205 m and from 60 m | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [land-now.jpg](long-run/land-now.jpg) | [rich-land](rich-land.md) | Four coasts before and now | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [land-tanks.jpg](long-run/land-tanks.jpg) | [rich-land](rich-land.md) | Tanks and a barracks in the fields, and the village at night | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [light-and-fire-jets.jpg](long-run/light-and-fire-jets.jpg) | [light-and-fire](light-and-fire.md) | Five aircraft that fire, before and now | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [light-and-fire-hulls.jpg](long-run/light-and-fire-hulls.jpg) | [light-and-fire](light-and-fire.md) | Four that burn, before and now | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [light-and-fire-lamps.jpg](long-run/light-and-fire-lamps.jpg) | [light-and-fire](light-and-fire.md) | Lamps at night and in rain, before and now | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [light-and-fire-stores.jpg](long-run/light-and-fire-stores.jpg) | [light-and-fire](light-and-fire.md) | Missiles under the wings, full, half and empty | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [light-around.jpg](long-run/light-around.jpg) | [ground-light](ground-light.md) | Storm Coast without and with it: noon, dusk and night | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [men-and-shots.jpg](long-run/men-and-shots.jpg) | [soldiers](soldiers.md) | Before and now | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [men-at-rest.jpg](long-run/men-at-rest.jpg) | [soldiers](soldiers.md) | At rest now: Volt Trooper, Frost Walker, Riflemen, Stoker | stays | before and now, of the thread that changed it, and the sheets of its judge |
@@ -428,7 +432,12 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [sea-low.jpg](long-run/sea-low.jpg) | [living-sea](living-sea.md) | Before and after from a low camera: morning, day, storm, evening; spray and the pools of Great Delta | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [sea-pairs.jpg](long-run/sea-pairs.jpg) | [living-sea](living-sea.md) | Before and after: day, shore, storm, ships, low water, lagoon, night, dusk, the turned tide, the simple renderer, the rising sea | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [sea-rising.jpg](long-run/sea-rising.jpg) | [living-sea](living-sea.md) | The sea rises over a lagoon of Coral Isles | stays | before and now, of the thread that changed it, and the sheets of its judge |
+<<<<<<< HEAD
 | [shots-two-first.jpg](long-run/shots-two-first.jpg) | [firepower](firepower.md) | shots-two-first.jpg | stays | before and now, of the thread that changed it, and the sheets of its judge |
+=======
+| [shots-two-battle.jpg](long-run/shots-two-battle.jpg) | [firepower](firepower.md) | A battle of 200 units at the same moment, left before, right now: by day and at night | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [shots-two-first.jpg](long-run/shots-two-first.jpg) | [firepower](firepower.md) | The first three weakest shots, before and now | stays | before and now, of the thread that changed it, and the sheets of its judge |
+>>>>>>> c80f99690
 | [skins-first.jpg](long-run/skins-first.jpg) | [vehicle-skins](vehicle-skins.md) | Mule, Wagon Fort and Gold Runner, before and now | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [skins-ground.jpg](long-run/skins-ground.jpg) | [vehicle-skins](vehicle-skins.md) | Sand and snow: Colossus, Mule, Halberd, Panther, Wagon Fort, Gun Truck, Base Carrier | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [skins-shapes.jpg](long-run/skins-shapes.jpg) | [vehicle-skins](vehicle-skins.md) | Before and now: Longhorn, Sea Tigers, Icebreaker, Indus | stays | before and now, of the thread that changed it, and the sheets of its judge |

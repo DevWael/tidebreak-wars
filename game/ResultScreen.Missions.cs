@@ -22,7 +22,9 @@ public sealed partial class ResultScreen
         if (battle.Together != null)
         {
             // All go back to the table. After a victory the next mission lies there.
-            steel.Begin(onward ? T("Next mission") : T("Play again"), () => Again?.Invoke()).Name = "Again"; // no text
+            Button table = steel.Begin(onward ? T("Next mission") : T("Play again"), () => Again?.Invoke());
+            ShowAwaited(table);
+            table.Name = "Again"; // no text
             return;
         }
         if (!onward) { steel.Begin(T("Play again"), () => Again?.Invoke()).Name = "Again"; return; } // no text

@@ -96,6 +96,7 @@ public partial class Battle
     {
         if (_buildings.IsRising(i) || Now.Asleep[i]) return;
         float reach = type.Reach / 1000f;
+        if (type.Id == "lighthouse") Turn(night, place + Vector3.Up * 18, now * 0.55f + place.X, 90, level);
         if (type.Id == "pharos") { Turn(night, place + Vector3.Up * 17, now * 0.55f, World.TowerReach / 1000f, level); night.Glow(place, 24, Warm * 0.5f); return; }
         // A little light over the whole yard, and pools below its windows, lamps and fires.
         (Transform3D where, _) = _buildings.LastOf(i);
@@ -103,7 +104,9 @@ public partial class Battle
         (Color mix, float much) = BuildingLamps.MixOf(type.Model);
         night.Glow(place, reach * 1.5f + 10, !lit ? Warm * 0.40f : BuildingModels.IsBrick(type) ? mix.Lerp(Steam, 0.45f) * (0.40f + 0.65f * much) : mix.Lerp(Warm, 0.2f) * (0.30f + 0.42f * much));
         if (lit && night.Shows(place, reach + 14)) _lamps!.Light(night, type.Model, where, Now.Works[i], now, (int)((_zoom > 330 ? 4 : _zoom > 150 ? 7 : 12) * Math.Clamp(Now.Health[i] * 1.5f, 0.2f, 1)), _zoom < 180);
+        if (night.Shows(place, reach + 14)) LightTurning(night, i, type, now, _zoom > 260 ? 2 : 6);
         if (type.Role is not (Role.Command or Role.Turret or Role.AntiAir or Role.Defence or Role.Tech or Role.Airfield)) return;
+        if (type.Model == "crystal-spire") { night.Glow(place, 26, new Color(1, 0.42f, 0.16f) * (0.55f + 0.22f * Mathf.Sin(now * 1.1f + i))); return; } // it is a lamp itself, and breathes
         // Its searchlight follows what it aims at, and looks around when there is nothing.
         int target = Now.Aim[i];
         (float high, float outward) = _buildings.LampOf(type);
@@ -123,14 +126,15 @@ public partial class Battle
     }
 
     /// <summary>The two arms of a lighthouse.</summary>
-    private static void Turn(NightView night, Vector3 lamp, float heading, float far, float level)
+    private static void Turn(NightView night, Vector3 lamp, float heading, float far, float level, bool sails = false)
     {
         for (int n = 0; n < 2; n++)
         {
             float at = heading + n * Mathf.Pi;
             var way = new Vector3(Mathf.Sin(at), 0, Mathf.Cos(at));
-            night.Cone(lamp + way * 4, at, far, far * 0.30f, White * 0.80f);
-            night.Beam(lamp, lamp + way * far * 0.8f + Vector3.Down * (lamp.Y - level) * 0.35f, 0.7f, far * 0.10f, White * 0.42f);
+            night.Cone(lamp + way * 4, at, far, far * 0.30f, sails ? Cool * 0.34f : White * 0.80f); // on the sea warm light would be brown
+            Vector3 end = lamp + way * far * 0.8f + Vector3.Down * (lamp.Y - level) * 0.35f;
+            if (sails) night.BeamAmong(lamp, end, 0.6f, far * 0.055f, Cool * 0.34f); else night.Beam(lamp, end, 0.7f, far * 0.10f, White * 0.42f);
         }
     }
 
@@ -145,22 +149,25 @@ public partial class Battle
         switch (Now.Kind[i])
         {
             case Mover.Foot:
-                night.Glow(place, 6.5f, Warm * 0.34f);
+                LightSoldier(night, i, type, place, way, heading, now);
                 break;
             case Mover.Ship:
                 night.Glow(place, half * 1.25f + 5, Warm * 0.42f);
                 if (night.HasRoom) LightShip(night, type, place, way, half);
+                if (night.HasRoom) LightLamps(night, i, type, now);
+                if (type.Model == "lamplighter") Turn(night, place + Vector3.Up * 9, now * 0.55f + i, 70, _terrain.Land.HeightAt(place.X, place.Z) > WaterLevel ? place.Y : WaterLevel, true); // it is a lighthouse that sails
                 night.Cone(place + way * half * 0.8f, heading + 0.25f * Mathf.Sin(now * 0.5f + i), 34, 17, Cool * 0.75f);
                 break;
             case Mover.Air:
                 if (Now.Landed[i]) break;
                 bool jet = type.Jet;
-                if (!jet) night.Cone(place + way * 2, heading + 0.3f * Mathf.Sin(now * 0.7f + i), 20, 13, Cool * 0.62f);
+                if (!(night.HasRoom && LightLamps(night, i, type, now)) && !jet) night.Cone(place + way * 2, heading + 0.3f * Mathf.Sin(now * 0.7f + i), 20, 13, Cool * 0.62f);
                 // The lamps at the wings blink, red on the left and green on the right. Most models have their own, which lean with them (Dressing.Places.cs).
                 float beat = now * 0.9f + i * 0.37f;
                 if (_zoom < 260 && !(Dressing.Shows && Dressing.HasLamps(type.Model)) && (int)beat != _blinked[i]) { _blinked[i] = (int)beat;  var side = new Vector3(way.Z, 0, -way.X) * half * 0.7f; _effects.Blink(place + side + Vector3.Up, new Color(1.6f, 0.12f, 0.08f)); _effects.Blink(place - side + Vector3.Up, new Color(0.10f, 1.4f, 0.35f)); }
                 break;
             default:
+                if (night.HasRoom && LightLamps(night, i, type, now)) break;
                 // Dimmed while it stands.
                 float bright = Now.Moving[i] ? 1 : 0.5f;
                 night.Cone(place + way * half * 0.75f, heading, Now.Moving[i] ? 27 : 19, 14, White * (1.05f * bright));

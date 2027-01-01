@@ -75,6 +75,7 @@ public sealed partial class Dressing : Node3D
 
     /// <summary>The lamp of a searchlight.</summary>
     public void Shine(Vector3 at, float size) => _lamps.Put(new Transform3D(Basis.FromScale(Vector3.One * size), at), new Color(1.5f, 1.45f, 1.3f), new Color(0, 0, 0));
+    public void Shine(Vector3 at, float size, Color light) => _lamps.Put(new Transform3D(Basis.FromScale(Vector3.One * size), at), light, new Color(0, 0, 0));
 
     public void End() { foreach (Throng one in All) one.End(); }
 
@@ -94,7 +95,7 @@ public sealed partial class Dressing : Node3D
     /// <param name="lit">Whether its lamps burn.</param>
     /// <param name="since">How long ago it fired, in s: men duck.</param>
     /// <param name="larger">How much larger than life it is drawn, as on the coast of the conquest.</param>
-    public void Wear(string model, int who, in Transform3D where, Color colour, Vector3 ring, float turret, float spins, float burnt, bool lit = true, float larger = 1, float since = 10)
+    public void Wear(string model, int who, in Transform3D where, Color colour, Vector3 ring, float turret, float spins, float burnt, bool lit = true, float larger = 1, float since = 10, bool manned = true)
     {
         if (!Shows || !Outfits.TryGetValue(model, out Outfit? outfit)) return;
         float seen = _points / Math.Max(1, (where.Origin - _eye).Length()); // points of the picture for a metre
@@ -119,7 +120,7 @@ public sealed partial class Dressing : Node3D
         if (outfit.Lamps != null && lit && seen > 3)
             foreach (Lamp lamp in outfit.Lamps)
                 _lamps.Put(new Transform3D(Basis.FromScale(Vector3.One * lamp.Size * larger), (lamp.Part > 0 ? turned : where) * new Vector3(lamp.X, lamp.Y, lamp.Z)), LightOf(lamp.Glow, colour), new Color(lamp.Beat, (who * 0.618f + (lamp.Beat == 1 ? 0.5f * (lamp.X > 0 ? 1 : 0) : 0)) % 1, 0));
-        if (outfit.Crew == null || seen * larger * Tall * Large < 7) return;
+        if (outfit.Crew == null || !manned || seen * larger * Tall * Large < 7) return;
         float grows = larger * Large * (1 + 0.22f * Mathf.SmoothStep(24, 9, seen)); // from the height of play a little more
         int list = (int)outfit.Kind * 2 + (seen * Tall > 60 ? 0 : 1);
         Color dye = (colour with { A = 1 }).LinearToSrgb();

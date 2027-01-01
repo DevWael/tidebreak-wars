@@ -1,0 +1,128 @@
+{
+ "beeline": {
+  "rest": 6,
+  "start": 6,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "The long gun does not turn or rise to look around.",
+  "odd": ""
+ },
+ "bulwark": {
+  "rest": 5,
+  "start": 8,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The turret never turns and the hot chimneys give no smoke at rest.",
+  "odd": ""
+ },
+ "cloudbreaker": {
+  "rest": 6,
+  "start": 5,
+  "curve": 5,
+  "stop": 4,
+  "up": null,
+  "dead": "It hardly leans into the turn and the guns never move.",
+  "odd": "stops 1 to 6: it does not stop but goes on to circle."
+ },
+ "exo-ranger": {
+  "rest": 3,
+  "start": 5,
+  "curve": 7,
+  "stop": 3,
+  "up": null,
+  "dead": "The knees do not bend when they stop.",
+  "odd": "starts 1: the gun of one man reaches into the other man's head."
+ },
+ "fledgling": {
+  "rest": 8,
+  "start": 7,
+  "curve": 8,
+  "stop": 5,
+  "up": null,
+  "dead": "The head never turns to look around.",
+  "odd": "stops 1 to 6: it does not stop but goes on to circle."
+ },
+ "frost-walker": {
+  "rest": 5,
+  "start": 6,
+  "curve": 5,
+  "stop": 4,
+  "up": null,
+  "dead": "The heavy tank does not swing or push him when he stops.",
+  "odd": "does nothing 1 to 6: the glowing hose is a stiff ring under his back."
+ },
+ "humpback": {
+  "rest": 5,
+  "start": 5,
+  "curve": 8,
+  "stop": 8,
+  "up": null,
+  "dead": "No dust or grass is blown away under the rotor.",
+  "odd": ""
+ },
+ "kestrel": {
+  "rest": 7,
+  "start": 7,
+  "curve": 8,
+  "stop": 5,
+  "up": null,
+  "dead": "No white trails come off the wing tips in the hard turn.",
+  "odd": "stops 1 to 6: it does not stop but goes on to circle; starts 2 to 4: it rolls onto its side in one picture."
+ },
+ "lens-tower": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No builders are seen while it is put up.",
+  "odd": "is put up 5: the great lens rises through the closed top of the tower."
+ },
+ "lighthouse": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "No keeper walks on the balcony.",
+  "odd": "is put up 5: the lamp comes up through the floor of the balcony."
+ },
+ "oxcart": {
+  "rest": 7,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The two big chimneys give no smoke when it starts.",
+  "odd": ""
+ },
+ "strike-submarine": {
+  "rest": 0,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "No crew, no lamp and no radar move at all.",
+  "odd": "is put up 2 to 3: the water is empty, and then half of the base is there."
+ },
+ "summit-guard": {
+  "rest": 4,
+  "start": 6,
+  "curve": 5,
+  "stop": 4,
+  "up": null,
+  "dead": "The heavy packs do not swing and nobody looks around.",
+  "odd": "does nothing 1 to 6: the standing man holds his rifle at the other man's head."
+ },
+ "vanishing-gun": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "The gun never comes up to look around.",
+  "odd": "does nothing 1 to 6: balls of light float in the air without lamps."
+ }
+}

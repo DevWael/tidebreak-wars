@@ -217,6 +217,19 @@ public partial class SelfTest
         await Soon(() => Find<HomeScreen>(main).Any(h => !h.IsQueuedForDeletion()), 60);
         friend.Session.Dispose();
 
+        // The next day he looks for it where he found his friend.
+        kept = Saves.Shelf.List().First(s => s.Head?.IsForFriends == true && !s.Ended).Head!;
+        await Press("PLAY TOGETHER");
+        await Frames(6);
+        Check("the match that was left stands on the page for playing together", Seen("HouseLeft") is { Disabled: false } && Seen("OpenMatch") != null && Fits() && Inside());
+        Shoot("friends-left");
+        await Hit("HouseLeft");
+        Check("and one press brings it back to the same moment", await Soon(() => main.BattleTogether is { Frozen: true } there && there.Now.Tick >= kept.Tick && !main.HasScreen, 90) && main.BattleTogether!.Now.Tick <= kept.Tick + 2, $"{main.BattleTogether?.Now.Tick} {kept.Tick}");
+        await Tap(Key.Escape);
+        await Frames(4);
+        await Hit("Leave");
+        await Soon(() => Find<HomeScreen>(main).Any(h => !h.IsQueuedForDeletion()), 60);
+
         bool Says_(string words) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l).Contains(words)); // no text
     }
 
@@ -228,6 +241,8 @@ public partial class SelfTest
         /// <summary>His computer is slow: he has the match, but his world does not stand yet.</summary>
         public bool Builds { get; set; }
         private bool _built = true;
+        /// <summary>He stays at the result of the last match.</summary>
+        public bool Reads { get; set; }
         public Arrival? CameWith { get; private set; }
         private int _tick;
 
@@ -235,6 +250,7 @@ public partial class SelfTest
         {
             if (Asleep) return;
             session.Look();
+            if (!Reads) session.SitsDown();
             if (session.TakeArrival() is { } arrival) { (_tick, CameWith) = (arrival.Tick, arrival.State == null ? null : arrival); _built = false; }
             if (!_built && !Builds) { _built = true; session.Loaded(); }
             if (session.Stage == Phase.Table && !_sat && !session.Mine.Ready) session.Wish(session.Mine with { Ready = true });

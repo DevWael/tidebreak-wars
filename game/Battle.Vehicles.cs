@@ -19,6 +19,7 @@ public partial class Battle
         if (type.Stilts && Now.Moving[i] && place.Y < level && _zoom < 200) _effects.Bubble(new Vector3(place.X, level, place.Z), 2.6f, delta);
         if (Now.Afloat[i] && Now.Moving[i] && _zoom < 220) _effects.Bubble(new Vector3(place.X, level, place.Z), 3.4f, delta * 1.5f);
         if (type.Paves && Now.Moving[i] && _zoom < 220) _effects.Freeze(place + Vector3.Up * 1.5f, 1.4f, delta);
+        if (_zoom < 190 && Random.Shared.NextSingle() < delta * 5 && _units.ArcOf(i, type, Random.Shared.Next(8)) is var (from, to)) _effects.Arc(from, to);
         if (type.Tends > 0) DrawTending(i, type, place, delta);
         if (Now.Joined[i] > 0) DrawRing(i, type, place, level);
         // His own player sees that nobody knows it: a quiet ring, like that of a submarine.
