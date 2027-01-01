@@ -28,11 +28,11 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | --- | --- | --- | --- | --- |
 | [cover.jpg](../design/shots/cover.jpg) | [README](../README.md) | Tidebreak Wars: a warship and hovercraft run into a bay, and a walking giant waits on the beach | stays | the cover: the coordinating thread takes it with tools/cover.sh |
 | [trailer-still.jpg](../design/shots/trailer-still.jpg) | a tool or a folder |  | stays | the title picture of the trailer, for whoever shows it somewhere |
-| [ebb.jpg](../design/shots/ebb.jpg) | [README](../README.md) and 1 more | Tanks on the dry sand before an old sea fort | old | `stage.sh` |
-| [flood.jpg](../design/shots/flood.jpg) | [README](../README.md) and 1 more | Warships at the same place | old | `stage.sh` |
-| [fleet-day.jpg](../design/shots/fleet-day.jpg) | [README](../README.md) and 1 more | A fleet runs into a bay | old | `stage.sh` |
-| [camera-airship.jpg](../design/shots/camera-airship.jpg) | [README](../README.md) and 1 more | An airship over an old fortress | old | `stage.sh` |
-| [isle-rises.jpg](../design/shots/isle-rises.jpg) | [README](../README.md) and 1 more | The walking island stands up out of the sea | old | `stage.sh` |
+| [ebb.jpg](../design/shots/ebb.jpg) | [README](../README.md) and 1 more | Tanks on the dry sand before an old sea fort | today | `stage.sh` |
+| [flood.jpg](../design/shots/flood.jpg) | [README](../README.md) and 1 more | Warships at the same place | today | `stage.sh` |
+| [fleet-day.jpg](../design/shots/fleet-day.jpg) | [README](../README.md) and 1 more | A fleet runs into a bay | today | `stage.sh` |
+| [camera-airship.jpg](../design/shots/camera-airship.jpg) | [README](../README.md) and 1 more | An airship over an old fortress | today | `stage.sh` |
+| [isle-rises.jpg](../design/shots/isle-rises.jpg) | [README](../README.md) and 1 more | The walking island stands up out of the sea | today | `stage.sh` |
 | [rivals-page.jpg](../design/shots/rivals-page.jpg) | [README](../README.md) and 1 more | The ten commanders | old | `screens.sh` |
 
 ### For those who build the game
@@ -103,7 +103,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [evenings-rivals.jpg](../design/shots/evenings-rivals.jpg) | [evenings](evenings.md) | Ten rivals and the cup | old | `screens.sh` |
 | [ten-countries-rivals.jpg](../design/shots/ten-countries-rivals.jpg) | [ten-countries](ten-countries.md) | Rivals | old | `screens.sh` |
 | [ten-countries-now.jpg](../design/shots/ten-countries-now.jpg) | [ten-countries](ten-countries.md) | Now | old | `screens.sh` |
-| [ten-countries-armies.jpg](../design/shots/ten-countries-armies.jpg) | [ten-countries](ten-countries.md) | The ten armies | old | `cp` |
+| [ten-countries-armies.jpg](../design/shots/ten-countries-armies.jpg) | [ten-countries](ten-countries.md) | The ten armies | today | `cp` |
 | [evenings-war.jpg](../design/shots/evenings-war.jpg) | [evenings](evenings.md) | The map says what is attacked meanwhile | old | `screens.sh` |
 | [whole-war-last.jpg](../design/shots/whole-war-last.jpg) | [whole-war](whole-war.md) | The last battle | old | `screens.sh` |
 | [whole-war-won.jpg](../design/shots/whole-war-won.jpg) | [whole-war](whole-war.md) | The coast is yours | old | `screens.sh` |
@@ -116,7 +116,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [arabic.jpg](controls/arabic.jpg) | [controls](controls.md) | The controller in Arabic | old | `screens.sh` |
 | [settings.jpg](controls/settings.jpg) | [controller](controller.md) and 1 more | The settings with both layouts | old | `screens.sh` |
 | [commanders.jpg](faces/commanders.jpg) | [faces](faces.md) | All ten | today | `cp` |
-| [station-twelve-covers.jpg](../design/shots/station-twelve-covers.jpg) | [station-twelve](station-twelve.md) | The five missions and the campaign | today | `cp` |
+| [station-twelve-covers.jpg](../design/shots/station-twelve-covers.jpg) | [station-twelve](station-twelve.md) | The five missions and the campaign | old | `cp` |
 | [station-twelve-faces.jpg](../design/shots/station-twelve-faces.jpg) | [station-twelve](station-twelve.md) | Teta Anisa, Rayes Awadein, Sesame and Karima | stays | the faces of the story have not changed since |
 
 ### Survival and the walking island
@@ -388,6 +388,10 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [sound-speech.jpg](../design/shots/download/sound-speech.jpg) | [download-sound](download-sound.md) | Spectra of the worst speech | stays | measurements, before and now |
 | [sound-spread.jpg](../design/shots/download/sound-spread.jpg) | [download-sound](download-sound.md) | How the files are spread | stays | measurements, before and now |
 | [trailer-sheet.jpg](../design/shots/trailer-sheet.jpg) | [trailer](trailer.md) | The long one, two pictures of each shot | stays | the trailer as it is: a new one gets a new sheet |
+| [clear-two-grounds.jpg](../design/shots/clear-two-grounds.jpg) | [clear-two](clear-two.md) | Armies on five grounds, before and now | stays | before and now, of the thread that made units stand out from the ground |
+| [clear-two-river.jpg](../design/shots/clear-two-river.jpg) | [clear-two](clear-two.md) | High water, a fight of 500 and the night, before and now | stays | before and now, of the thread that made units stand out from the ground |
+| [castle.jpg](lighter/castle.jpg) | [lighter](lighter.md) | A battle around a castle, version 0.33 above and the lighter one below | stays | version 0.33 and the lighter one beside each other |
+| [storm.jpg](lighter/storm.jpg) | [lighter](lighter.md) | A battle at sea in a storm at night, version 0.33 above and the lighter one below | stays | version 0.33 and the lighter one beside each other |
 | [alive-first.jpg](long-run/alive-first.jpg) | a tool or a folder |  | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [apart-airship.jpg](long-run/apart-airship.jpg) | [apart](apart.md) | Nothing chosen, and the Markhor below it chosen | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [apart-flames.jpg](long-run/apart-flames.jpg) | [apart](apart.md) | Left as it is, right what was tried | stays | before and now, of the thread that changed it, and the sheets of its judge |
@@ -1095,28 +1099,28 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [near-workshop-walker.webp](../wiki/images/near-workshop-walker.webp) | [Workshop-Walker](../wiki/Workshop-Walker.md) | Workshop Walker up close | old | `python3` |
 | [near-zeppelin.webp](../wiki/images/near-zeppelin.webp) | [Iron-Zeppelin](../wiki/Iron-Zeppelin.md) | Iron Zeppelin up close | old | `python3` |
 | [battle-arrow.webp](../wiki/images/battle-arrow.webp) | [Arrow](../wiki/Arrow.md) | Arrow in battle | old | `python3` |
-| [battle-base-carrier.webp](../wiki/images/battle-base-carrier.webp) | [Base-Carrier](../wiki/Base-Carrier.md) | Base Carrier in battle | old | `python3` |
-| [battle-bastion.webp](../wiki/images/battle-bastion.webp) | [Command-Bastion](../wiki/Command-Bastion.md) | Command Bastion in battle | old | `python3` |
-| [battle-beeline.webp](../wiki/images/battle-beeline.webp) | [Beeline](../wiki/Beeline.md) | Beeline in battle | old | `python3` |
-| [battle-black-ice.webp](../wiki/images/battle-black-ice.webp) | [Black-Ice](../wiki/Black-Ice.md) | Black Ice in battle | old | `python3` |
-| [battle-blade-dancer.webp](../wiki/images/battle-blade-dancer.webp) | [Blade-Dancer](../wiki/Blade-Dancer.md) | Blade Dancer in battle | old | `python3` |
-| [battle-blizzard.webp](../wiki/images/battle-blizzard.webp) | [Blizzard](../wiki/Blizzard.md) | Blizzard in battle | old | `python3` |
-| [battle-boar.webp](../wiki/images/battle-boar.webp) | [Boar](../wiki/Boar.md) | Boar in battle | old | `python3` |
-| [battle-bristler.webp](../wiki/images/battle-bristler.webp) | [Bristler](../wiki/Bristler.md) | Bristler in battle | old | `python3` |
-| [battle-bulwark.webp](../wiki/images/battle-bulwark.webp) | [Bulwark](../wiki/Bulwark.md) | Bulwark in battle | old | `python3` |
-| [battle-carrier-hunter.webp](../wiki/images/battle-carrier-hunter.webp) | [Carrier-Hunter](../wiki/Carrier-Hunter.md) | Carrier Hunter in battle | old | `python3` |
-| [battle-chameleon.webp](../wiki/images/battle-chameleon.webp) | [Chameleon](../wiki/Chameleon.md) | Chameleon in battle | old | `python3` |
-| [battle-clay-guard.webp](../wiki/images/battle-clay-guard.webp) | [Clay-Guard](../wiki/Clay-Guard.md) | Clay Guard in battle | old | `python3` |
-| [battle-cloudbreaker.webp](../wiki/images/battle-cloudbreaker.webp) | [Cloudbreaker](../wiki/Cloudbreaker.md) | Cloudbreaker in battle | old | `python3` |
-| [battle-codebreaker.webp](../wiki/images/battle-codebreaker.webp) | [Codebreaker](../wiki/Codebreaker.md) | Codebreaker in battle | old | `python3` |
-| [battle-coil-crawler.webp](../wiki/images/battle-coil-crawler.webp) | [Coil-Crawler](../wiki/Coil-Crawler.md) | Coil Crawler in battle | old | `python3` |
-| [battle-colossus.webp](../wiki/images/battle-colossus.webp) | [Colossus](../wiki/Colossus.md) | Colossus in battle | old | `python3` |
-| [battle-comet.webp](../wiki/images/battle-comet.webp) | [Comet](../wiki/Comet.md) | Comet in battle | old | `python3` |
-| [battle-conscripts.webp](../wiki/images/battle-conscripts.webp) | [Conscripts](../wiki/Conscripts.md) | Conscripts in battle | old | `python3` |
-| [battle-coxswain.webp](../wiki/images/battle-coxswain.webp) | [Coxswain](../wiki/Coxswain.md) | Coxswain in battle | old | `python3` |
-| [battle-crawling-bastion.webp](../wiki/images/battle-crawling-bastion.webp) | [Crawling-Bastion](../wiki/Crawling-Bastion.md) | Crawling Bastion in battle | old | `python3` |
-| [battle-crossing-rig.webp](../wiki/images/battle-crossing-rig.webp) | [Crossing-Rig](../wiki/Crossing-Rig.md) | Crossing Rig in battle | old | `python3` |
-| [battle-cuirassier.webp](../wiki/images/battle-cuirassier.webp) | [Cuirassier](../wiki/Cuirassier.md) | Cuirassier in battle | old | `python3` |
+| [battle-base-carrier.webp](../wiki/images/battle-base-carrier.webp) | [Base-Carrier](../wiki/Base-Carrier.md) | Base Carrier in battle | today | `python3` |
+| [battle-bastion.webp](../wiki/images/battle-bastion.webp) | [Command-Bastion](../wiki/Command-Bastion.md) | Command Bastion in battle | today | `python3` |
+| [battle-beeline.webp](../wiki/images/battle-beeline.webp) | [Beeline](../wiki/Beeline.md) | Beeline in battle | today | `python3` |
+| [battle-black-ice.webp](../wiki/images/battle-black-ice.webp) | [Black-Ice](../wiki/Black-Ice.md) | Black Ice in battle | today | `python3` |
+| [battle-blade-dancer.webp](../wiki/images/battle-blade-dancer.webp) | [Blade-Dancer](../wiki/Blade-Dancer.md) | Blade Dancer in battle | today | `python3` |
+| [battle-blizzard.webp](../wiki/images/battle-blizzard.webp) | [Blizzard](../wiki/Blizzard.md) | Blizzard in battle | today | `python3` |
+| [battle-boar.webp](../wiki/images/battle-boar.webp) | [Boar](../wiki/Boar.md) | Boar in battle | today | `python3` |
+| [battle-bristler.webp](../wiki/images/battle-bristler.webp) | [Bristler](../wiki/Bristler.md) | Bristler in battle | today | `python3` |
+| [battle-bulwark.webp](../wiki/images/battle-bulwark.webp) | [Bulwark](../wiki/Bulwark.md) | Bulwark in battle | today | `python3` |
+| [battle-carrier-hunter.webp](../wiki/images/battle-carrier-hunter.webp) | [Carrier-Hunter](../wiki/Carrier-Hunter.md) | Carrier Hunter in battle | today | `python3` |
+| [battle-chameleon.webp](../wiki/images/battle-chameleon.webp) | [Chameleon](../wiki/Chameleon.md) | Chameleon in battle | today | `python3` |
+| [battle-clay-guard.webp](../wiki/images/battle-clay-guard.webp) | [Clay-Guard](../wiki/Clay-Guard.md) | Clay Guard in battle | today | `python3` |
+| [battle-cloudbreaker.webp](../wiki/images/battle-cloudbreaker.webp) | [Cloudbreaker](../wiki/Cloudbreaker.md) | Cloudbreaker in battle | today | `python3` |
+| [battle-codebreaker.webp](../wiki/images/battle-codebreaker.webp) | [Codebreaker](../wiki/Codebreaker.md) | Codebreaker in battle | today | `python3` |
+| [battle-coil-crawler.webp](../wiki/images/battle-coil-crawler.webp) | [Coil-Crawler](../wiki/Coil-Crawler.md) | Coil Crawler in battle | today | `python3` |
+| [battle-colossus.webp](../wiki/images/battle-colossus.webp) | [Colossus](../wiki/Colossus.md) | Colossus in battle | today | `python3` |
+| [battle-comet.webp](../wiki/images/battle-comet.webp) | [Comet](../wiki/Comet.md) | Comet in battle | today | `python3` |
+| [battle-conscripts.webp](../wiki/images/battle-conscripts.webp) | [Conscripts](../wiki/Conscripts.md) | Conscripts in battle | today | `python3` |
+| [battle-coxswain.webp](../wiki/images/battle-coxswain.webp) | [Coxswain](../wiki/Coxswain.md) | Coxswain in battle | today | `python3` |
+| [battle-crawling-bastion.webp](../wiki/images/battle-crawling-bastion.webp) | [Crawling-Bastion](../wiki/Crawling-Bastion.md) | Crawling Bastion in battle | today | `python3` |
+| [battle-crossing-rig.webp](../wiki/images/battle-crossing-rig.webp) | [Crossing-Rig](../wiki/Crossing-Rig.md) | Crossing Rig in battle | today | `python3` |
+| [battle-cuirassier.webp](../wiki/images/battle-cuirassier.webp) | [Cuirassier](../wiki/Cuirassier.md) | Cuirassier in battle | today | `python3` |
 | [battle-domna.webp](../wiki/images/battle-domna.webp) | [Domna](../wiki/Domna.md) | Domna in battle | old | `python3` |
 | [battle-dovecote.webp](../wiki/images/battle-dovecote.webp) | [Dovecote](../wiki/Dovecote.md) | Dovecote in battle | old | `python3` |
 | [battle-dragon-kite.webp](../wiki/images/battle-dragon-kite.webp) | [Dragon-Kite](../wiki/Dragon-Kite.md) | Dragon Kite in battle | old | `python3` |
@@ -1257,7 +1261,3 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [giant-domna.webp](../wiki/images/giant-domna.webp) | [Giants](../wiki/Giants.md) | Domna wakes up | old | `python3` |
 | [giant-longlight.webp](../wiki/images/giant-longlight.webp) | [Giants](../wiki/Giants.md) | Longlight gets up out of its dock | old | `python3` |
 | [scene-powers.webp](../wiki/images/scene-powers.webp) | [Powers](../wiki/Powers.md) | Smoke in front of the turrets, and a repair drop behind it | old | `python3` |
-| [clear-two-grounds.jpg](../design/shots/clear-two-grounds.jpg) | [clear-two](clear-two.md) | Armies on five grounds, before and now | today | no row |
-| [clear-two-river.jpg](../design/shots/clear-two-river.jpg) | [clear-two](clear-two.md) | High water, a fight of 500 and the night, before and now | today | no row |
-| [castle.jpg](lighter/castle.jpg) | [lighter](lighter.md) | A battle around a castle, version 0.33 above and the lighter one below | today | no row |
-| [storm.jpg](lighter/storm.jpg) | [lighter](lighter.md) | A battle at sea in a storm at night, version 0.33 above and the lighter one below | today | no row |
