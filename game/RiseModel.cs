@@ -171,7 +171,7 @@ public sealed partial class RiseModel
             // It hangs at its outer edge and closes towards the middle. What lies in the middle comes last.
             Vector3 way = away.Length() < 0.3f ? Vector3.Back : away.Normalized();
             float half = Math.Abs(way.X) * size.X / 2 + Math.Abs(way.Z) * size.Z / 2, inner = 1 - Math.Clamp(away.Length() / (wide * 0.5f), 0, 1);
-            Set(plate, Rises.Fold, 0.18f + 0.40f * up + 0.16f * inner + 0.03f * luck, 0.18f, new Vector3(at.X + way.X * half, at.Y, at.Z + way.Z * half), Mathf.Atan2(way.X, way.Z), 1.9f);
+            Set(plate, Rises.Fold, 0.18f + 0.40f * up + 0.16f * inner + 0.03f * luck, 0.18f, new Vector3(at.X + way.X * half, at.Y, at.Z + way.Z * half), Mathf.Atan2(way.X, way.Z), 0.85f); // not wider, or a roof that is half done is a cloud of plates above the house
             return;
         }
         // One wall after another around the house.
