@@ -65,8 +65,8 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Halberd** | 1,100 | 16 s | 1,200 heavy | 6.5 m/s | 85 m | War Hangar | Radar Uplink |
 | **Skiff Lancer** | 750 | 10 s | 420 light | 13 m/s | 100 m | War Hangar or Naval Yard | — |
 | **Lightkeeper** | 750 | 13 s | 600 light | 9 m/s | 90 m | War Hangar | Radar Uplink |
-| **Chameleon** | 1,150 | 16 s | 1,000 heavy | 6.6 m/s | 95 m | War Hangar | Radar Uplink |
-| **Refractor** | 1,300 | 18 s | 620 light | 7 m/s | 90 m | War Hangar | Radar Uplink |
+| **Chameleon** | 1,000 | 16 s | 1,000 heavy | 6.6 m/s | 95 m | War Hangar | Radar Uplink |
+| **Refractor** | 1,100 | 18 s | 620 light | 7 m/s | 90 m | War Hangar | Radar Uplink |
 | **Strider** | 1,050 | 17 s | 900 light | 7 m/s | 105 m | War Hangar | Radar Uplink |
 | **Base Carrier** | 3,500 | 60 s | 3,000 heavy | 4.6 m/s | 60 m | War Hangar | — |
 | **Gold Runner** | 600 | 12 s | 700 light | 10.5 m/s | 55 m | War Hangar | Gold Refinery |

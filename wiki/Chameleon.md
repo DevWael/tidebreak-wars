@@ -4,7 +4,7 @@
 <tr><th colspan="2">Chameleon</th></tr>
 <tr><td colspan="2"><img src="images/card-chameleon.webp" width="310" alt="Chameleon"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Cost</b></td><td>1,150</td></tr>
+<tr><td><b>Cost</b></td><td>1,000</td></tr>
 <tr><td><b>Build time</b></td><td>16 s</td></tr>
 <tr><td><b>Health</b></td><td>1,000, heavy</td></tr>
 <tr><td><b>Speed</b></td><td>6.6 m/s, on land</td></tr>
@@ -16,7 +16,7 @@
 
 Stop this tank for four seconds and the enemy sees a tree, a rock or an old wreck instead, unless one of his units comes within 24 m. The first shot out of hiding does 80% more damage.
 
-Only build it if you're going to use that. In an open fight it's worse than a [Halberd](Halberd): less health, less damage against tanks, and 1,150 instead of 1,100.
+Only build it if you're going to use that. In an open fight it's worse than a [Halberd](Halberd): less health, less damage against tanks, and 1,000 instead of 1,100.
 
 ## Setting an ambush
 

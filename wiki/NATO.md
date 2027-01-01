@@ -54,8 +54,8 @@ In test matches between computers on the big coasts, NATO won about half of its 
 <td align="center" width="20%"><a href="Halberd"><img src="images/card-halberd.webp" width="150" alt="Halberd"></a><br><a href="Halberd">Halberd</a><br><sub>1,100</sub></td>
 <td align="center" width="20%"><a href="Skiff-Lancer"><img src="images/card-skiff-lancer.webp" width="150" alt="Skiff Lancer"></a><br><a href="Skiff-Lancer">Skiff Lancer</a><br><sub>750</sub></td>
 <td align="center" width="20%"><a href="Lightkeeper"><img src="images/card-lightkeeper.webp" width="150" alt="Lightkeeper"></a><br><a href="Lightkeeper">Lightkeeper</a><br><sub>750</sub></td>
-<td align="center" width="20%"><a href="Chameleon"><img src="images/card-chameleon.webp" width="150" alt="Chameleon"></a><br><a href="Chameleon">Chameleon</a><br><sub>1,150</sub></td>
-<td align="center" width="20%"><a href="Refractor"><img src="images/card-refractor.webp" width="150" alt="Refractor"></a><br><a href="Refractor">Refractor</a><br><sub>1,300</sub></td>
+<td align="center" width="20%"><a href="Chameleon"><img src="images/card-chameleon.webp" width="150" alt="Chameleon"></a><br><a href="Chameleon">Chameleon</a><br><sub>1,000</sub></td>
+<td align="center" width="20%"><a href="Refractor"><img src="images/card-refractor.webp" width="150" alt="Refractor"></a><br><a href="Refractor">Refractor</a><br><sub>1,100</sub></td>
 </tr>
 <tr>
 <td align="center" width="20%"><a href="Strider"><img src="images/card-strider.webp" width="150" alt="Strider"></a><br><a href="Strider">Strider</a><br><sub>1,050</sub></td>
