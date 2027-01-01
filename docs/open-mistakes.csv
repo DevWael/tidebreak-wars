@@ -1,0 +1,245 @@
+line,piece,id,written in,what the judge said,verdict
+1,Halberd,halberd,found.md,starts: a flame stands in the air behind the turret of a whole tank,gone before
+2,Skiff Lancer,skiff-lancer,found.md,starts: a flame burns behind the fan of an unhurt craft,gone before
+3,Lamplighter,lamplighter,found.md,"starts: fire burns on the roof of a clean, unhurt ship",gone before
+4,Brine Extractor,brine-extractor,found.md,on sand: it stands on a bare grey box that sticks out of the slope,not seen again
+5,War Hangar,war-hangar,found.md,"falls, 0.9 s and 1.8 s: plain pink blocks without surface fly about",repaired now
+6,War Hangar,war-hangar,found.md,"behind, 15 m: thin black lines hang in the air over the gate",gone before
+7,Radar Uplink,radar-uplink,found.md,"at night: the light beam starts at the edge of the roof, not at a lamp",repaired now
+8,Sentinel Turret,sentinel-turret,found.md,"front, 15 m: one worker is half see-through",gone before
+9,Engineers,engineers,found.md,at night: the head lamps throw no light,gone before
+10,Gull Drone,gull,found.md,starts: a small flame burns at the tail of an unhurt drone,gone before
+11,Kestrel,kestrel,found.md,does nothing and shot: the number on one wing is written mirrored,gone before
+12,Kestrel,kestrel,found.md,"shot, 0.05 s and 0.13 s: the white trail has a sharp corner and points backwards",gone before
+13,Airfield,airfield,found.md,"on snow: thick snow on the pads, but almost none on the hangar roof",not seen again
+14,Skyguard Battery,skyguard,found.md,"front and behind, 15 m: the edge of the shade is jagged like a saw",gone before
+15,Submarine Pen,strike-submarine,found.md,"front, 15 m: the submarine hangs above the water instead of lying in it",still so
+16,Thunder Gun,thunder-gun,found.md,half broken: a piece of the barrel hangs in the air far from the gun,repaired now
+17,Sunflower Array,sunflower,found.md,on sand: a flat grey plate sticks out of the slope beside the base,not seen again
+18,Monsoon Tower,monsoon,found.md,"falls, 1.8 s and 3.5 s: the lightning arms fall as solid white sticks",still so
+19,Monsoon Tower,monsoon,found.md,on snow and sand: the water takes the colour of the ground,not seen again
+20,Bomber Base,tsar-bomb,found.md,in the menu: the plane stands on a high block that is not there on the field,not seen again
+21,Dragon Battery,dragon-rain,found.md,"in the menu: tall rockets hide the head, on the field they are not there",not seen again
+22,High Dam Sluice,high-dam,found.md,"is put up: one flower top hangs in front of its column, and water lies as tilted plates",repaired now
+23,High Dam Sluice,high-dam,found.md,at night: the fires in the flowers give no light,gone before
+24,Drone Hive,thousand-wings,found.md,"front, behind: the fires in the corners are solid yellow lumps",gone before
+25,Drone Hive,thousand-wings,found.md,"in the menu: drones fly over it, on the field there are none",gone before
+26,Steppe Raider,steppe-raider,found.md,at night: a white block of light covers the windscreen,still so
+27,Steppe Raider,steppe-raider,found.md,"shot, 0.05 s and 0.13 s: the back flame starts at the rocket's nose",gone before
+28,Steppe Raider,steppe-raider,found.md,"shot, 1 s: both rockets are still there",repaired now
+29,Ghost Bomber,ghost,found.md,"shot, 0.13 s: the bomb comes out on the top side",gone before
+30,Gun Truck,gun-truck,found.md,all shots: the spade at the back hangs above the ground and does not hold the truck,gone before
+31,Sea Tigers,sea-tigers,found.md,on snow and at night: the hull hangs over the ground without touching it,not seen again
+32,Furnace,furnace,found.md,"shot, 0.05 s, 0.13 s and 1 s: the rocket flame burns through its own hull",gone before
+33,Carrier Hunter,carrier-hunter,found.md,"shot, 0.05 s and 0.13 s: the flame lies over the side of the truck, not behind the tube",gone before
+34,Crossing Rig,crossing-rig,found.md,"front, 15 m: the bird seems to stand in the air beside the crane",gone before
+35,Hush,hush,found.md,"at night, from 205 m: the light cone starts away from the machine",gone before
+36,Extractor Bunker,bunker-extractor,found.md,"is put up, 1 s later: many loose parts hang high in the air",repaired now
+37,Drill Hall,drill-hall,found.md,"behind, 15 m: the ladder runs across the window",gone before
+38,Foundry,foundry,found.md,"is put up, 1 s later: slices of tower and roof hang in the air",repaired now
+39,Dry Dock,dry-dock,found.md,"front, 15 m: the right arm seems to hang above the water",never true
+40,Dry Dock,dry-dock,found.md,"is put up, 1 s later: beams hang in the air",repaired now
+41,Tech Works,tech-works,found.md,half broken: the big ball on the roof hangs in the air,repaired now
+42,Airship Mast,mast,found.md,"front and behind, 15 m: one or two dark plates hang in the air over the roof",gone before
+43,Airship Mast,mast,found.md,"at night, from 205 m: a light beam starts beside the tower, not at the lamp",repaired now
+44,Grenadiers,grenadiers,found.md,"shot, 0.05 s: the rocket is still in the tube while its smoke is far away",repaired now
+45,Sappers,sappers,found.md,"falls, 0.4 s: the front man sinks to his knees into the ground",gone before
+46,Mule,mule,found.md,starts: a flame floats in the air beside the chimney,gone before
+47,Thunderhead,thunderhead,found.md,"shot, 0.05 s, 0.13 s and 1 s: the flame lies on the side wall, not at the tubes",gone before
+48,Pike,pike,found.md,"front, 15 m: the bow is under water and loose rails stick out of the sea",never true
+49,Hacker,hacker,found.md,"from 205 m, by day and night: the round dish becomes a cut white square with a line",still so
+50,Hacker,hacker,found.md,in the menu: the legs are cut off,never true
+51,Codebreaker,codebreaker,found.md,in the menu: the feet are cut off,never true
+52,Comet,comet,found.md,"shot, 0.05 s and 0.13 s: white bars stand across the wing, not at a weapon",gone before
+53,Moray,moray,found.md,"behind, 15 m: the tail is cut into loose parts by the water",gone before
+54,Moray,moray,found.md,in the menu: the hull floats much higher than on the field,never true
+55,Lens Tower,lens-tower,found.md,"shot: the beam starts at the rim, not in the glass",gone before
+56,Harpoon Pier,harpoon-pier,found.md,"shot, 0.05 s to 0.27 s: the rope ends in a white cloud, not at the bow",gone before
+57,Storm Coil,storm-coil,found.md,half broken: the heavy ball hangs in the air beside the broken top,repaired now
+58,Vanishing Gun,vanishing-gun,found.md,"shot, 0.05 s: it fires before the tower has come up",never true
+59,Crystal Spire,crystal-spire,found.md,at night: a light beam begins in the empty air,gone before
+60,Crystal Spire,crystal-spire,found.md,"in the menu: the crystal is pale pink, on the field it is orange",still so
+61,Pharos,pharos,found.md,half broken: the great dish hangs high on one thin pole,repaired now
+62,Pharos,pharos,found.md,"at night, from 205 m: two beams go out to both sides",repaired now
+63,Pharos,pharos,found.md,the small fires are solid yellow cones,gone before
+64,Falcon Loft,falcon-loft,found.md,half broken: a flame hangs in the air beside the top,gone before
+65,Lighthouse,lighthouse,found.md,half broken: the lamp hangs in the air without its frame,repaired now
+66,Field Hospital,field-hospital,found.md,"falls, 0.9 s and 1.8 s: plain pink blocks without surface fly about",gone before
+67,Fort Gun,fort-gun,found.md,half broken: the platform with the heavy gun floats on one piece of wall,repaired now
+68,Longshot,longshot,found.md,"front, behind and on snow: the rifle is as thin as a wire",still so
+69,Longshot,longshot,found.md,"shot, 0.05 s: the flash stands away from the barrel",gone before
+70,Longshot,longshot,found.md,in the menu: the feet are cut off,never true
+71,Sky Trooper,sky-trooper,found.md,"starts: the smoke is a row of equal, separate puffs like beads",repaired now
+72,Illusionist,illusionist,found.md,half broken: he shows no damage at all,never true
+73,Volt Trooper,volt-trooper,found.md,4 s later: a bright stick hangs in the air before his hand,gone before
+74,Mesmer,mesmer,found.md,"front, 15 m: the disc hides most of the face",gone before
+75,Exo Ranger,exo-ranger,found.md,"front, 15 m: the gun barrel passes through the helmet",gone before
+76,Exo Ranger,exo-ranger,found.md,starts: the smoke is a row of separate puffs like beads,repaired now
+77,Blade Dancer,blade-dancer,found.md,"shot, 0.05 s to 1 s: he stands in the front of the tank, below its guns",still so
+78,Wind Rider,wind-rider,found.md,does nothing: the bikes stand upright with no foot on the ground,still so
+79,Wind Rider,wind-rider,found.md,on snow: the two bikes run into each other,not seen again
+80,Wind Rider,wind-rider,found.md,starts: a rider stands inside the fallen bike,gone before
+81,Frost Walker,frost-walker,found.md,"behind, 15 m: the glowing hose is a stiff ring around the waist",still so
+82,Frost Walker,frost-walker,found.md,in the menu: the feet are cut off,never true
+83,Sand Conjurer,sand-conjurer,found.md,half broken: he shows no damage at all,never true
+84,Mole,mole,found.md,"shot, 0.05 s: a lump flies out of a drill, which is no gun",gone before
+85,Falconer,falconer,found.md,"shot, 0.05 s: her falcon stays on the hand while another red bird flies",gone before
+86,Chameleon,chameleon,found.md,"shot, 0.05 s: the flash stands in the air beside the rock, no gun is seen",never true
+87,Chameleon,chameleon,found.md,half broken: the rock shows no damage and no smoke,never true
+88,Coil Crawler,coil-crawler,found.md,at night: the hull and the ground glow red although the lamps are blue,gone before
+89,Magnet Crane,magnet-crane,found.md,"shot, 0.05 s: the flash sits beside the cabin, not under the magnet",gone before
+90,Longhorn,longhorn,found.md,"shot, 0.05 s to 0.5 s: the beam goes through the target and out behind it",never true
+91,Workshop Walker,workshop-walker,found.md,"falls, 0.9 s and 1.8 s: plain red and blue blocks without surface fly about",still so
+92,Field Turret,field-turret,found.md,on sand and on snow: it stands on top of a wreck,never true
+93,Field Turret,field-turret,found.md,"at night, from 205 m: the light starts away from it",repaired now
+94,Clay Guard,clay-guard,found.md,"shot, 0.27 s: a small crossbow arrow makes a big ball of fire",gone before
+95,Sun Chariot,sun-chariot,found.md,at night: the ground glows red although the lamps are yellow,gone before
+96,Turtle,turtle,found.md,"shot, 0.5 s: the black smoke is cut off along straight lines",gone before
+97,Gold Smelter,gold-smelter,found.md,is put up: loose wall pieces hang in the air,repaired now
+98,Oil Works,oil-works,found.md,"is put up, 1 s later: the flame hangs high in the air without its pole",gone before
+99,Splinter,splinter,found.md,all pictures: green lamp left and right seem changed between front and behind,never true
+100,Groundswell,groundswell,found.md,"behind, 15 m: the flag hangs through the crane at the stern",still so
+101,Dovecote,dovecote,found.md,"shot, 0.05 s: the drone appears above the roof and not out of a hole",still so
+102,Cloudbreaker,cloudbreaker,found.md,"shot, 0.05 s to 0.27 s: the white streak hangs below the guns and touches no barrel",gone before
+103,Cloudbreaker,cloudbreaker,found.md,"front, 15 m: a white glare covers the cockpit",gone before
+104,Boar,boar,found.md,"front, 15 m: the picture shows it from behind, not from the front",gone before
+105,Storm Glider,storm-glider,found.md,on sand: dark round smoke balls stand on the ground without a cause,"still so, aircraft in the air"
+106,Sky Carrier,sky-carrier,found.md,"shot, 0.05 s to 1 s: no flash and no line from the ship, only blue sparks at the target",still so
+107,Arrow,arrow,found.md,"behind, 15 m and 4 s later: the middle flame flies loose, away from the body","still so, aircraft in the air"
+108,Swallow,swallow,found.md,"shot, 0.05 s and 0.13 s: white smears lie across the plane and not at the missiles",gone before
+109,Night Owl,night-owl,found.md,"front, behind and does nothing: it is tilted by ninety degrees","still so, aircraft in the air"
+110,Night Owl,night-owl,found.md,shot: a bomb is seen only at 0.27 s and no hit,"still so, aircraft in the air"
+111,Lammergeier,lammergeier,found.md,"front, behind, from 205 m and does nothing: black smoke and flames stand around it although nothing burns",gone before
+112,Stork,stork,found.md,on sand and on snow: it hovers right inside a wreck,never true
+113,Blizzard,blizzard,found.md,from 205 m: it stands on its wing tip and looks like a thin strip,"still so, aircraft in the air"
+114,Blizzard,blizzard,found.md,shot: a bomb is seen only at 0.27 s and no hit follows,"still so, aircraft in the air"
+115,Dragon Kite,dragon-kite,found.md,"shot, 0.05 s to 0.27 s: the shots come from the neck and the body parts and go straight down, no hit is seen","still so, aircraft in the air"
+116,Dragon Kite,dragon-kite,found.md,"front, 15 m: the body parts hang apart without a joint","still so, aircraft in the air"
+117,Dragon Kite,dragon-kite,found.md,"in the menu: it lies in a ring, not in a line as on the field",never true
+118,Solar Ibis,solar-ibis,found.md,"front and behind, 15 m: the beams start in the air below the plane, not at the mirror",gone before
+119,Night Crane,night-crane,found.md,"shot, 0.27 s: the bomb points backwards",gone before
+120,Simurgh,simurgh,found.md,"front and behind, 15 m: a small bird flies through the big wing","still so, aircraft in the air"
+121,Wren,wren,found.md,"shot, 0.05 s: white bars appear behind and below the plane, not at a weapon",never true
+122,Wren,wren,found.md,half broken: wheels hang loose below,"still so, aircraft in the air"
+123,Fledgling,fledgling,found.md,on snow: it flies through a tree,"still so, aircraft in the air"
+124,Fledgling,fledgling,found.md,"shot, 0.13 s: the bolts come from below the tail","still so, aircraft in the air"
+125,Beeline,beeline,found.md,"shot, 0.05 s to 0.5 s: the beam goes through the target and no hit is seen",never true
+126,Black Ice,black-ice,found.md,"front, 15 m and at night: the ice cubes at the bow hang beside the hull",gone before
+127,Ninelink,ninelink,found.md,"shot, 0.5 s: the second tower fires straight into the back of the head",still so
+128,Link,ninelink-part,found.md,"front and behind, 15 m: open white gaps in the hull at bow and stern corner",gone before
+129,Snare,snare,found.md,"front, does nothing, half broken and on snow: the whole net floats above the waves",repaired now
+130,Snare,snare,found.md,half broken: a flame burns on the water below it,repaired now
+131,Snare,snare,found.md,shot: a great blue submarine stands almost on it,never true
+132,Lenj boat,lenj-boat,found.md,"front and behind, 15 m: heads are cut off",never true
+133,Lenj boat,lenj-boat,found.md,"shot, 0.27 s: the fired rocket is still there",repaired now
+134,Drawbridge,drawbridge,found.md,"falls, 0.9 s and 1.8 s: the yellow windows of the tower hang in the air without the wall",gone before
+135,Haversack,haversack,found.md,"falls, 0.1 s to 0.9 s: the hull turns into huge flat orange scraps",repaired now
+136,Haversack,haversack,found.md,"front, 15 m: the nose of the cockpit glass has a hole",still so
+137,Humpback,humpback,found.md,"falls, 0.4 s and 0.9 s: the hull bursts into flat orange scraps without surface",repaired now
+138,Deep Cradle,deep-cradle,found.md,"falls, 1.8 s: huge plain blocks without surface fly about",repaired now
+139,Deep Cradle,deep-cradle,found.md,on sand: the water is covered with sand colour,not seen again
+140,Casting Pit,casting-pit,found.md,"is put up, 1 s later: crane parts hang in the air with nothing to hold them",repaired now
+141,Longlight,longlight,found.md,from 205 m: the top of the tower is cut off by the picture,never true
+142,Understudy,understudy,found.md,starts and curve: he walks with one hand fixed at the hat,gone before
+143,Understudy,understudy,found.md,in the menu: the feet are cut off,never true
+144,Rusalka,rusalka,found.md,starts and curve: one hand stays at the forehead while she walks,gone before
+145,Rusalka,rusalka,found.md,"falls, 0.4 s: her legs sink into the ground",never true
+146,Rusalka,rusalka,found.md,in the menu: the feet are cut off,still so
+147,Harbour Command,harbour-command,life.md,is put up 5: a loose piece with a round hole stands on top of the dome,repaired now
+148,Fusion Plant,fusion-plant,life.md,"up 2 to 5: parts come by themselves, no builder is seen",gone before
+149,Fusion Plant,fusion-plant,life.md,is put up 4: roof pieces hang in the air over the towers,repaired now
+150,Brine Extractor,brine-extractor,life.md,"up 2 to 5: parts come by themselves, no builder is seen",gone before
+151,War Hangar,war-hangar,life.md,is put up 4: big roof plates hang in the air,repaired now
+152,Radar Uplink,radar-uplink,life.md,is put up 5: the dish rises through the closed roof,repaired now
+153,Sentinel Turret,sentinel-turret,life.md,up 5: the gun turret comes up through the closed roof,repaired now
+154,Sentinel Turret,sentinel-turret,life.md,is put up 5: the guns stick out through the closed base,repaired now
+155,Barracks,barracks,life.md,is put up 4: roof plates hang in the air,repaired now
+156,Riflemen,riflemen,life.md,start 1 to 2: the sitting man is on his feet at once,still so
+157,Engineers,engineers,life.md,rest 1 to 6: the sitting man's arms reach into empty air,gone before
+158,Engineers,engineers,life.md,does nothing 1 to 6: the tool box of the standing man hangs behind him in the air,gone before
+159,Gull Drone,gull,life.md,stops 1 to 6: all six pictures look the same,"still so, aircraft in the air"
+160,Kestrel,kestrel,life.md,start 2 to 4: it rolls from one side to the other very suddenly,"still so, aircraft in the air"
+161,Kestrel,kestrel,life.md,stops 1 to 6: it does not stop but goes on to circle,never true
+162,Kestrel,kestrel,life.md,starts 2 to 4: it rolls onto its side in one picture,"still so, aircraft in the air"
+163,Airfield,airfield,life.md,rest 1 to 6: a work frame stands on the finished landing pad,not seen again
+164,Missile Silo,missile-silo,life.md,up 1 to 3: the black lamp post stands there before the house,never true
+165,Orbital Uplink,orbital-hammer,life.md,"up 2 to 5: parts come by themselves, no builder is seen",gone before
+166,Submarine Pen,strike-submarine,life.md,"is put up 2 to 3: the water is empty, and then half of the base is there",never true
+167,Thunder Gun,thunder-gun,life.md,up 4 to 5: the whole giant gun is there at once,never true
+168,Monsoon Tower,monsoon,life.md,is put up 4 to 5: the basin is full of water from one picture to the next,never true
+169,Bomber Base,tsar-bomb,life.md,is put up 4 to 5: the whole plane is there from one picture to the next,never true
+170,High Dam Sluice,high-dam,life.md,is put up 1 and 2: the two red flowers stand in the air before their columns are there,repaired now
+171,Panther,panther,life.md,start 3 to 6: the dust rises on one side only,still so
+172,Command Bastion,bastion,life.md,up 6: the front tower still has no gun turret and the flag is missing,never true
+173,Heat Plant,heat-plant,life.md,"up 1 and 2: the chimney tops stand there first, before the house",never true
+174,Extractor Bunker,bunker-extractor,life.md,is put up 4 and 5: pipes and the big wheel hang in the air over the roof,repaired now
+175,Drill Hall,drill-hall,life.md,up 1 and 2: the chimney tops stand there first,never true
+176,Foundry,foundry,life.md,is put up 4: slices of roof and tower hang in the air,repaired now
+177,Dry Dock,dry-dock,life.md,is put up 1: two chimneys and four blocks stand alone on the water,never true
+178,Airship Mast,mast,life.md,is put up 5: the lamp hangs in the air far from the tower,repaired now
+179,Airship Mast,mast,life.md,does nothing 1 to 6: dark plates fly round the roof without a holder,still so
+180,Flak Tower,flak-tower,life.md,"up 3 and 4: wall parts fly in by themselves, no builder is seen",gone before
+181,Sparrow Drone,sparrow,life.md,stops 1 to 6: the hull hangs still in all six pictures,"still so, aircraft in the air"
+182,Iron Zeppelin,zeppelin,life.md,"starts, turns and stops: the railing on top breaks into loose black dots","still so, aircraft in the air"
+183,Comet,comet,life.md,start 3 to 4 and curve 3 to 6: it rolls from back to belly and back too suddenly,"still so, aircraft in the air"
+184,Lens Tower,lens-tower,life.md,is put up 5: the great lens rises through the closed top of the tower,repaired now
+185,Harpoon Pier,harpoon-pier,life.md,"up 3 to 5: parts come by themselves, no builder or ship is seen",gone before
+186,Siege Mortar,siege-mortar,life.md,is put up 3: whole shells and wall pieces hang in the air,repaired now
+187,Pulse Array,pulse-array,life.md,is put up 4 to 5: the great dish comes out of the closed base all at once,never true
+188,Crystal Spire,crystal-spire,life.md,is put up 3: dark loose plates hang in the air,repaired now
+189,Winter Tower,winter-tower,life.md,is put up 1: blue ice pieces stand on the bare ground before the base is there,never true
+190,Firework Battery,firework-battery,life.md,is put up 4 to 5: the whole fan is there from one picture to the next,never true
+191,Pharos,pharos,life.md,is put up 5: the great dish rises through the closed top of the tower,repaired now
+192,Falcon Loft,falcon-loft,life.md,is put up 4: the falcon hangs in pieces in the air over the tower,repaired now
+193,Oil Rig,oil-rig,life.md,is put up 4 and 5: the flame is there as a dark solid lump before it burns,not seen again
+194,Lighthouse,lighthouse,life.md,is put up 5: the lamp comes up through the floor of the balcony,repaired now
+195,Fort Gun,fort-gun,life.md,"up 2 to 5: stones and gun come by themselves, no builder is seen",gone before
+196,Longshot,longshot,life.md,"starts 1 to 2: he lies, and in the next picture he already walks",gone before
+197,Longshot,longshot,life.md,stops 3 to 6: the rifle points straight up,never true
+198,Sky Trooper,sky-trooper,life.md,starts 1 and 2: a fire ball and black smoke burst between the men,never true
+199,Sky Trooper,sky-trooper,life.md,starts 4 to 6: nobody is in the picture,never true
+200,Volt Trooper,volt-trooper,life.md,rest 1: a white stick hangs in the air before his hand,not seen again
+201,Stoker,stoker,life.md,start 2: loose balls of light hang in the air beside the men,gone before
+202,Exo Ranger,exo-ranger,life.md,starts 1: the gun of one man reaches into the other man's head,gone before
+203,Shield Bearer,shield-bearer,life.md,start 1 to 2: both swing round a quarter turn at once,still so
+204,Summit Guard,summit-guard,life.md,does nothing 1 to 6: the standing man holds his rifle at the other man's head,not seen again
+205,Wind Rider,wind-rider,life.md,starts 1 and 2: the bikes swing round on the spot,still so
+206,Wind Rider,wind-rider,life.md,does nothing 1 to 6: they stand upright with both feet up,still so
+207,Frost Walker,frost-walker,life.md,does nothing 1 to 6: the glowing hose is a stiff ring under his back,still so
+208,Mole,mole,life.md,"start 1: both men are gone at once, one does not see them dig",gone before
+209,Chameleon,chameleon,life.md,does nothing 6 to starts 1: one never sees the rock turn into the tank,never true
+210,Workshop Walker,workshop-walker,life.md,turns 1 to 6: it walks on legs but leaves two long tracks like a tank,gone before
+211,Field Turret,field-turret,life.md,"up 4 to 5: the whole gun is there at once, no builder is seen",never true
+212,Clay Guard,clay-guard,life.md,rest 2: a brown lump is suddenly beside the head of the man behind,not seen again
+213,Gold Smelter,gold-smelter,life.md,is put up 3: many loose pieces hang in the air at once,repaired now
+214,Oil Refinery,oil-refinery,life.md,is put up 1: two orange pipes stand alone in the air before the towers are there,never true
+215,Oil Works,oil-works,life.md,up 5: the flame hangs in the air above its pole,gone before
+216,Cloudbreaker,cloudbreaker,life.md,stops 1 to 6: it does not stop but goes on to circle,never true
+217,Boar,boar,life.md,"start 1 to 6: it swings round flat, as if on a turning plate","still so, aircraft in the air"
+218,Arrow,arrow,life.md,start 2 to 5: it rolls from back to belly very suddenly,"still so, aircraft in the air"
+219,Swallow,swallow,life.md,start 2 to 4 and curve 4 to 5: it rolls to the other side very suddenly,"still so, aircraft in the air"
+220,Night Owl,night-owl,life.md,"stops 1 to 6: it does not stop but goes on to circle, steep on one wing",never true
+221,Lammergeier,lammergeier,life.md,does nothing 1 to 4: thick black smoke hides it although nothing burns,gone before
+222,Lammergeier,lammergeier,life.md,stops 1 to 6: all pictures look the same,"still so, aircraft in the air"
+223,Blizzard,blizzard,life.md,stops 1 to 6: it does not stop but goes on to circle,never true
+224,Blizzard,blizzard,life.md,starts 2 to 4: it rolls from one side to the other in two pictures,"still so, aircraft in the air"
+225,Dragon Kite,dragon-kite,life.md,"starts 4, turns 4 and 5: the head and the body parts hang apart with wide gaps","still so, aircraft in the air"
+226,Dragon Kite,dragon-kite,life.md,stops 1 to 6: it does not stop but goes on to circle,never true
+227,Solar Ibis,solar-ibis,life.md,all rows: the light beams jump to new places from picture to picture,"still so, aircraft in the air"
+228,Solar Ibis,solar-ibis,life.md,curve 1 to 3: it flips over suddenly,"still so, aircraft in the air"
+229,Simurgh,simurgh,life.md,rest 2 and curve 4: small birds fly through the big wing,"still so, aircraft in the air"
+230,Wren,wren,life.md,curve 2 to 5: it rolls wildly from side to side,"still so, aircraft in the air"
+231,Wren,wren,life.md,rest 1 to 4: wheels hang below without legs,"still so, aircraft in the air"
+232,Fledgling,fledgling,life.md,stops 1 to 6: it does not stop but goes on to circle,never true
+233,Link,ninelink-part,life.md,"stop 1 to 6: it does not stop, it sails on through the picture",not seen again
+234,Snare,snare,life.md,"starts, turns and stops: it stays on the same spot",never true
+235,Snare,snare,life.md,does nothing 3 to 6: the whole net hangs above the waves,repaired now
+236,Snare,snare,life.md,turns 4 to 6: parts of it vanish under the water,never true
+237,Lenj boat,lenj-boat,life.md,rest 1 to 6: the heads of the crew are cut off by the picture,never true
+238,Haversack,haversack,life.md,"stops 1 to 6: the hull hangs still at once, only the rotors turn","still so, aircraft in the air"
+239,Deep Cradle,deep-cradle,life.md,is put up 1: the pool is full of water before anything else stands,still so
+240,Casting Pit,casting-pit,life.md,rest 1 to 6: thin dark bars hang in the air above the crane tops,still so
+241,Longlight,longlight,life.md,start 1 to 4: the light beams end in white blobs in the air,still so
+242,Understudy,understudy,life.md,starts 3 to 6 and turns 1 to 6: he walks all the time with one hand at his hat,gone before
+243,Rusalka,rusalka,life.md,does nothing 1: she sits in the air for a moment,gone before
+244,Rusalka,rusalka,life.md,turns 1 to 6: she walks with one hand at her forehead,gone before
