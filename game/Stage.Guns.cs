@@ -20,11 +20,12 @@ public partial class Stage
             int at = field + 4, gun = world.Add(kind.Index, own, at);
             foreach (string plant in (string[])["fusion-plant", "heat-plant"]) for (int n = 0; n < 2; n++) world.Add(world.Types.Find(plant), (byte)(plant == "heat-plant" ? 1 : 0), map.CellAt(60_000 + 24_000 * n, 320_000 + (plant == "heat-plant" ? 30_000 : 0))); // no text
             Vector3 middle = battle.GroundOf(at);
+            float tall = type switch { "lens-tower" => 12, "pharos" => 19, "winter-tower" => 11.5f, "flak-tower" => 10, "storm-coil" => 12.5f, "windmill-coil" => 14, "falcon-loft" => 12.5f, "crystal-spire" => 9.5f, "pulse-array" or "iron-watch" or "shield-dome" => 8, _ => 5.5f }; // no text
             bool flak = kind.Guns.Length > 0 && kind.Guns[0].Prefers[(int)Armour.Heavy] == 0;
             int reach = kind.Guns.Length > 0 ? kind.Guns[0].Range / 2000 : 20; // in cells
             async Task Shot(string name, bool first = false)
             {
-                _follow = (battle, () => middle + Vector3.Up * (far > 60 ? 0 : kind.Reach / 2600f), far, turn, steep);
+                _follow = (battle, () => middle + Vector3.Up * (far > 60 ? 0 : tall * 0.42f - 1), far > 60 ? far : Math.Max(far, tall * 1.9f + 6), turn, steep);
                 battle.LookFrom(new Vector2(middle.X, middle.Z), 40, 0);
                 GetViewport().Disable3D = false;
                 await Frames(first ? 3 : 2);
@@ -34,7 +35,7 @@ public partial class Stage
             GetViewport().Disable3D = true;
             _follow = (battle, () => middle, far, turn, steep);
             battle.LookFrom(new Vector2(middle.X, middle.Z), 40, 0);
-            await Frames(15 * 9);
+            await Frames(15 * 6);
             await Shot("00", true);
             // Somebody comes, but he is still too far away.
             int enemy = world.Add(world.Types.Find(flak ? soviet ? "wren" : "boar" : soviet ? "halberd" : "bulwark"), other, map.CellAt(map.CentreX(at) + reach * 2450, map.CentreY(at) + reach * 900)); // no text

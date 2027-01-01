@@ -263,7 +263,7 @@ public partial class BuildingModels : Node3D
             _groups[b * Levels + level]!.Put(where, colour, pose);
             if (!_close || level > 1) _shadows[b]!.Put(where, colour, pose);
         }
-        if (risen >= 1 && burnt < 0.55f && !legs && !floats && !type.OnWater && footing < 1.2f && _land != null && Dressing.Shows && type.Role is Role.Turret or Role.AntiAir or Role.Defence && level < 3)
+        if (risen >= 1 && burnt < 0.55f && !legs && !floats && !type.OnWater && footing < 1.2f && _land != null && Dressing.Shows && (type.Guns.Length > 0 || type.Role is Role.Turret or Role.AntiAir or Role.Defence) && level < 3)
             Stores.Draw(slot, type, place, heading, colour, asleep || unpowered ? 0 : _gunners[slot].Mans, heading + (model.Moves is 0 or 4 ? _turret[slot] : 0), _gunners[slot].Shots, since, _clock, _points / (place - _eye).Length(), _dress, _gunners[slot].Calls);
         if (!(legs || floats || footing > 0) || type.OnWater) return;
         float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;

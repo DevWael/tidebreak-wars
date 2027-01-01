@@ -29,10 +29,10 @@ public partial class BuildingModels
         ["iron-watch"] = new(3.7f, 1.6f, 2, 0, 0.30f, -0.15f, 0.55f, 2.2f, 6, 0.8f, 0.45f, Pairs: true),
         ["harpoon-pier"] = new(3.5f, 0.5f, 2, 0, 0.22f, -0.16f, 0.25f, 1.6f, 3, 0.5f),
         ["field-turret"] = new(1.68f, 0.7f, 2, 0, -0.10f, -0.15f, 0.35f, 3.6f, 14, 1.4f, 0.35f),
-        ["fort-gun"] = new(2.5f, 0, 2, 0, 0.16f, -0.10f, 0.35f, 1.3f, 2.4f, 0.42f, 1.4f),
+        ["fort-gun"] = new(2.5f, 0, 2, 0, -0.09f, -0.10f, 0.35f, 1.3f, 2.4f, 0.42f, 1.4f),
         // The Soviet Union: wheels and men. They need a while, and swing once at the end.
         ["ironward-pillbox"] = new(3.4f, 1.7f, 2, 0, -0.10f, -0.14f, 0.30f, 1.5f, 3.0f, 0.5f, 1.3f),
-        ["ironward-flak"] = new(9.1f, 0.9f, 2, 0, 0.16f, -0.05f, 1.25f, 2.6f, 7, 1.1f, 0.32f, Pairs: true),
+        ["ironward-flak"] = new(9.1f, 0.9f, 2, 0, -0.04f, -0.05f, 1.25f, 2.6f, 7, 1.1f, 0.32f, Pairs: true),
         ["siege-mortar"] = new(1.7f, -0.3f, 2, 1.25f, 0.72f, 0.85f, 1.38f, 0.8f, 1.1f, 0.35f, 2.2f, Lobs: true),
         ["fire-gate"] = new(4.2f, 0, 2, 0, -0.06f, -0.20f, 0.20f, 2.8f, 10, 1.2f),
         ["winter-tower"] = new(9.2f, 0, 2, 0, 0.35f, -0.28f, 0.40f, 1.4f, 2.6f, 0.5f),
@@ -71,6 +71,12 @@ public partial class BuildingModels
     public float MannedOf(int slot) => _gunners[slot].Mans;
     /// <summary>How far up it looks now, in radians.</summary>
     public float LiftOf(int slot) => _gunners[slot].Lift;
+    /// <summary>Whether it has a gun that comes up.</summary>
+    public bool Aims(UnitType type) => Manners.ContainsKey(type.Model);
+    /// <summary>Where its gun looks now, seen from the building.</summary>
+    public float TurnOf(int slot) => _turret[slot];
+    /// <summary>For the self-test: another building stands there now.</summary>
+    internal void Forget(int slot) { _gunners[slot] = default; _gunners[slot].Looked = -99; _fired[slot] = -10; _turret[slot] = 0; }
     /// <summary>How high the joint of its barrel is, in m.</summary>
     public float JointOf(UnitType type) => Manners.TryGetValue(type.Model, out Manner? manner) ? manner.Y : 3;
     /// <summary>The end of its barrel, where it is now.</summary>
