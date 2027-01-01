@@ -1,0 +1,22 @@
+# Can one find the units? Armies of one colour on ground of the same colour, boats in a river, and fights of 50, 200 and 500: docs/clear-two.md.
+#   LIST=tools/clear.txt tools/twelve.sh FOLDER [NAME,NAME] [--bare]     with --bare tools/clear.py measures it. Night: --day=Night
+meadow army=Storm_Coast countries=france,egypt colours=5,2 tick=900 at=1211,345 face=90 clash=60 each=30
+sand army=Salt_Coast countries=egypt,france colours=2,5 tick=900 at=480,475 face=90 clash=60 each=30
+snow army=White_Sea countries=russia,china colours=4,7 tick=900 at=232,190 face=45 clash=60 each=30
+mud army=Wadden_Sea countries=pakistan,germany colours=7,5 tick=900 at=320,300 face=0 clash=60 each=30
+rice army=Great_Delta countries=china,north-korea colours=5,1 tick=900 at=209,547 face=0 clash=60 each=30
+deep army=Wadden_Sea countries=pakistan,germany colours=7,5 tick=5200 at=320,300 face=0 clash=60 each=30
+boats army=Coral_Isles countries=usa,china colours=0,3 tick=5200 at=560,1000 face=0 clash=120 each=40 rows=skiff-lancer,lamplighter,splinter,skiff-lancer,bristler
+# For tools/clear.py: nobody has fired yet, and old and new show the same moment.
+at-meadow army=Storm_Coast countries=france,egypt colours=5,2 tick=900 at=1211,345 face=90 clash=6 each=42
+at-sand army=Salt_Coast countries=egypt,france colours=2,5 tick=900 at=480,475 face=90 clash=6 each=42
+at-snow army=White_Sea countries=russia,china colours=4,7 tick=900 at=232,190 face=45 clash=6 each=42
+at-mud army=Wadden_Sea countries=pakistan,germany colours=7,5 tick=900 at=320,300 face=0 clash=6 each=42
+at-rice army=Great_Delta countries=china,north-korea colours=5,1 tick=900 at=209,547 face=0 clash=6 each=42
+# For the judge.
+fight-50 army=Storm_Coast countries=france,egypt colours=5,2 tick=900 at=1211,345 face=90 clash=90 each=25
+fight-200 army=Great_Delta countries=france,north-korea colours=5,1 tick=900 at=300,560 face=0 clash=140 each=100
+fight-500 army=Great_Delta countries=china,ukraine colours=5,6 tick=900 at=300,560 face=0 clash=320 each=250
+river army=Great_Delta countries=egypt,iran colours=5,1 tick=5200 at=300,560 face=0 clash=200 each=150 rows=halberd,skiff-lancer,bulwark,mule,halberd,skiff-lancer,thunderhead,gun-truck
+woods army=Storm_Coast countries=germany,france colours=0,5 tick=900 at=1100,420 face=0 clash=60 each=60
+winter army=White_Sea countries=russia,germany colours=4,7 tick=900 at=300,240 face=45 clash=90 each=100

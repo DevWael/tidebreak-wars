@@ -83,6 +83,7 @@ public sealed partial class Twelve(Main main, string folder) : Node
         Image image = GetViewport().GetTexture().GetImage();
         if (Hdr.HasLight(image)) File.WriteAllBytes($"{folder}/{shot[0]}.half", image.GetData()); // the light itself, for tools/light.py
         using (image = Hdr.Plain(image)) image.SavePng($"{folder}/{shot[0]}.png");
+        if (OS.GetCmdlineUserArgs().Contains("--bare")) await Bare(battle, $"{folder}/{shot[0]}");
         if (OS.GetCmdlineUserArgs().Contains("--stamp")) // the small picture of a save at this moment
         {
             var stamp = new SavePicture();
@@ -102,6 +103,19 @@ public sealed partial class Twelve(Main main, string folder) : Node
         RenderingServer.RenderLoopEnabled = false;
         main.EndForPhotos();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    /// <summary>--bare: the same moment without the bars, and then the units alone, which tells where they are: tools/clear.py measures how well they stand out.</summary>
+    private async Task Bare(Battle battle, string name)
+    {
+        foreach (Node part in main.Hud!.GetChildren()) if (part is Control panel) panel.Visible = false;
+        for (int n = 0; n < 2; n++)
+        {
+            if (n == 1) foreach (Node part in battle.GetChildren()) if (part is Node3D seen and not (UnitModels or Camera3D)) seen.Visible = false;
+            for (int k = 0; k < 2; k++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using Image image = Hdr.Plain(GetViewport().GetTexture().GetImage());
+            image.SavePng($"{name}-{(n == 0 ? "bare" : "alone")}.png");
+        }
     }
 
     /// <summary>--frames=40 lets the match go on for so many pictures at 60 in a second, --pan=150 moves the camera by so many metres in a second, --vectors shows how the engine believes that each point moved. The last four pictures are kept: docs/light.md</summary>
