@@ -23,7 +23,11 @@ public partial class SelfTest
         float bow = 0, dips = 0;
         go(ship, OrderKind.Move, sea + 34, -1);
         await Until(() => { bow = Math.Max(bow, sailing.BowOf(ship)); return bow > 0.012f; }, 200);
-        await Until(() => sailing.PaceOf(ship) > 0.8f, 400);
+        int dry = 0; // pictures without a bow wave while it is under way
+        await Until(() => { if (sailing.PaceOf(ship) > 0.3f && sailing.Waves == 0) dry++; return sailing.PaceOf(ship) > 0.8f; }, 400);
+        bool quick = sailing.PaceOf(ship) > 0.8f;
+        await Until(() => { if (sailing.Waves == 0) dry++; return !battle.Now.Moving[ship]; }, 60);
+        Check("it never loses its bow wave under way", quick && dry == 0, $"{quick} {dry}");
         go(ship, OrderKind.None, -1, -1);
         await Until(() => { dips = Math.Min(dips, sailing.BowOf(ship)); return dips < -0.008f; }, 300);
         Check("its bow comes up when it starts and goes down when it stops", bow > 0.012f && dips < -0.008f, $"{bow} {dips}");

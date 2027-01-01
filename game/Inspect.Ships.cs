@@ -39,7 +39,7 @@ public partial class Inspect
             Near_(turn); await Frame(); _fresh = true; Say(name); await Take($"{type.Id}-{hour}-{name}"); Say("taken");
             Above(); await Frame(); await Frame(); await Take($"{type.Id}-{hour}-{name}-high");
         }
-        void Say(string what) => GD.Print($"inspect: {type.Id} {what} at {Time.GetTicksMsec() / 1000f:F1} s");
+        void Say(string what) => GD.Print($"inspect: {type.Id} {what} at {Time.GetTicksMsec() / 1000f:F1} s, tick {World.Tick}, moves {_battle.Now.Moving[one]}, {At()}");
         void Go(Vector3 to) => World.Give(new Command(player, OrderKind.Move, CellAt(to), -1, [World.IdOf(one)]));
         if (hour == "night") _battle.ForceNight(true); // no text
         if (hour == "storm") WeatherView.Forced = (WeatherKind.Rain, 90, false); // no text

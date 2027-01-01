@@ -44,7 +44,7 @@ public partial class Battle
     private Basis Stand(int i, Vector3 place, float heading, float level, float delta)
     {
         if (Now.Kind[i] == Mover.Foot) { _up[i] = Vector3.Up; return new Basis(Vector3.Up, heading); }
-        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y - (Match.World.Types[Now.Type[i]].Foils ? _wings[i] : 0) < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f || Now.Carried[i] && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.2f; // a stranded ship lies still, one that rose on its wings does not
+        bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y - Rides(i, Match.World.Types[Now.Type[i]]) < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f || Now.Carried[i] && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.2f; // a stranded ship lies still, one that rose on its wings does not
         Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up;
         if (!floats && !ship)
         {

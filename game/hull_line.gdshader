@@ -36,11 +36,11 @@ float outside(vec2 p, float wide, float half_) {
 void fragment() {
 	float half_ = 0.5 * (hull.y - hull.z), luck = told.g * 40.0;
 	float off = outside(at, hull.x, half_);
-	if (off > 3.4) discard; // neither foam nor rings reach farther
+	if (off > 3.1) discard; // neither foam nor rings reach farther
 	// The wind blows as the smoke does (shots.gdshader): on the weather side the water breaks against the hull, in the lee it is calm.
 	float weather_side = clamp(0.5 - 0.62 * dot(leeward, vec2(sign(at.x), 0.0)) * smoothstep(0.0, 0.6, abs(at.x)), 0.0, 1.0);
 	vec2 drift = vec2(0.03, 0.02) * sin(TIME * 0.5 + luck), pattern = texture(sea_foam, on_map / 9.0 + drift).rb;
-	float lace = texture(sea_foam, on_map.yx / 3.1 - drift * 2.0).r, bubbles = texture(sea_foam, on_map / 1.15 + drift * 3.0).r;
+	float lace = texture(sea_foam, on_map.yx / 3.1 - drift * 2.0).r;
 	// The sea breathes along the side: it is higher at the bow, then at the stern.
 	float swell = 0.5 + 0.5 * sin(TIME * 1.1 + luck + at.y * 0.22 + 1.5 * pattern.y), late = 0.5 + 0.5 * sin(TIME * 1.1 - 1.5 + luck + at.y * 0.22 + 1.5 * pattern.y);
 	// Never as wide everywhere: it gathers in some places, at the bow and at the stern, and is quite gone in others.
@@ -53,11 +53,16 @@ void fragment() {
 	float reach = mix(0.7, 1.6, swell) * strong * mix(0.25, 1.35, gathers);
 	reach *= mix(1.0, mix(0.35, 1.0, smoothstep(0.0, 0.3, told.r + told.w)), smoothstep(half_ - 0.5, half_ + 0.3, abs(at.y))); // none runs ahead of a hull that lies still
 	float much = (1.0 - smoothstep(-0.1, reach + 0.05, off)) * smoothstep(-1.5, -0.4, off);
+	// A look is only taken where it is needed: most of the piece has no fresh foam, or lies outside of the veil.
+	vec2 fine = on_map / 1.15 + drift * 3.0, fine_x = dFdx(fine), fine_y = dFdy(fine);
+	float bubbles = much > 0.004 ? textureGrad(sea_foam, fine, fine_x, fine_y).r : 0.5;
 	float web = 0.62 * lace + 0.38 * pattern.x;
 	float foam = smoothstep(0.98 - 0.62 * much, 1.24 - 0.40 * much, web + 0.14 * bubbles) * smoothstep(0.0, 0.55, much) * mix(0.55, 1.0, bubbles);
 	// The old foam: a thin veil that lags behind the swell, wider, and pulled out by the wind.
 	vec2 pulled = vec2(dot(on_map, vec2(0.94, 0.34)) / 13.0, dot(on_map, vec2(-0.34, 0.94)) / 4.2);
-	float veil = texture(sea_foam, pulled - drift * 1.5 + 0.37).r, wide_ = mix(1.6, 3.1, late) * mix(0.6, 1.0, weather_side) * mix(0.35, 1.0, gathers);
+	float wide_ = mix(1.6, 3.1, late) * mix(0.6, 1.0, weather_side) * mix(0.35, 1.0, gathers);
+	vec2 far_x = dFdx(pulled), far_y = dFdy(pulled);
+	float veil = off > -1.0 && off < wide_ ? textureGrad(sea_foam, pulled - drift * 1.5 + 0.37, far_x, far_y).r : 0.0;
 	float old = smoothstep(0.52, 1.05, veil + 0.18 * lace) * (1.0 - smoothstep(0.2, wide_, off)) * smoothstep(-1.0, 0.0, off) * 0.34 * (1.0 - foam);
 	// Thin rings go out from it.
 	float ring = smoothstep(0.75, 1.0, sin(off * 2.6 - TIME * 1.4 + luck + pattern.y * 2.0)) * smoothstep(3.4, 0.6, off) * smoothstep(0.1, 0.6, off) * 0.12 * smoothstep(0.25, 0.8, gathers) * smoothstep(0.35, 0.65, lace);
