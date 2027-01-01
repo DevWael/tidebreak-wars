@@ -366,7 +366,7 @@ public partial class Battle
             _units.Rests(i, kind == Mover.Air && Now.Sits[i] >= 0.97f);
             _units.Fired(i, type, Now.Ammo[i]);
             if (Now.Depths[i] != Depth.None) _units.Shuts(i, _sunk[i] > 0.4f, Now.Silent[i]);
-            else if (kind == Mover.Ship) _units.Shuts(i, false, false);
+            else if (kind == Mover.Ship) _units.Shuts(i, Now.Health[i] < 0.34f, false); // on a deck that burns nobody stands
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, turn, heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? _footAt ??= FootAt : _footBeside ??= FootBeside : null, HurtLook(i));
             if (kind is Mover.Tank or Mover.Hover) DrawAlive(i, type, place, turn);
             if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawOwnLife(i, type, delta); DrawWork(i, type, delta); DrawSpy(i, place, heading); }

@@ -138,7 +138,7 @@ public static partial class Ahead
         {
             (_players, _shapes) = (PlayersNow(), null);
             HashSet<string> expected = Cast.Expected(Catalogue.Standard);
-            _next = new Queue<string>(UnitModels.Shared.Append(BuildingModels.WallsFile).Concat(UnitModels.AllFiles.Concat(BuildingModels.AllFiles).Distinct().Where(f => expected.Contains(Cast.ModelIn(f)!))).Concat(Sounds.ShortOnes));
+            _next = new Queue<string>(UnitModels.Shared.Append(BuildingModels.WallsFile).Concat(Posts.AllFiles).Concat(UnitModels.AllFiles.Concat(BuildingModels.AllFiles).Distinct().Where(f => expected.Contains(Cast.ModelIn(f)!))).Concat(Sounds.ShortOnes));
         }
         while (count > 0 && _next.TryDequeue(out string? file))
         {

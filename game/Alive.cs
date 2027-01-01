@@ -98,7 +98,7 @@ public sealed partial class Alive : Node3D
         (_eye, _clock, _level, _delta, _wets, _snows) = (eye, clock, level, delta, rains, snows);
         _picture++;
         _under.Begin();
-        _crew.Begin();
+        _crew.Begin(eye, _units.Points, clock);
     }
 
     public void End()
@@ -294,7 +294,7 @@ public sealed partial class Alive : Node3D
         if (it.Man <= 0) return;
         if (_clock > it.NextTurn) (it.Turns, it.NextTurn) = (Any(-1.25f, 1.25f), _clock + Any(1.6f, 4.5f));
         it.Sees = Mathf.Lerp(it.Sees, it.Turns, 1 - Mathf.Exp(-2.6f * _delta));
-        _crew.Stand(_units.RimOf(unit, type), now.Soviet, it.Glasses, Mathf.SmoothStep(0, 1, it.Man), it.Sees, now.Coat);
+        _crew.Stand(unit, _units.RimOf(unit, type), now.Soviet, it.Glasses, Mathf.SmoothStep(0, 1, it.Man), it.Sees, now.Coat);
     }
 
     /// <summary>For the self-test: how dirty it is, and how far somebody looks out.</summary>

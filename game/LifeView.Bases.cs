@@ -47,6 +47,7 @@ public sealed partial class LifeView
             if (!_crowd.Sees(place, 16)) continue;
             bool empty = _ease[i] <= 0.02f; // everybody hides, but what they work with stays where it is
             _site = (i, place, new Basis(Vector3.Up, now.Heading[i]), _ease[i], delta);
+            Serves(i);
             float wide = type.Wide * Map.CellSize / 2000f, deep = type.Deep * Map.CellSize / 2000f, age = now.Born[i] == 0 ? 1000 : (now.Tick - now.Born[i]) / (float)Tide.TicksPerSecond; // half of its ground, in m
 
             bool works = now.Works[i] && !now.Asleep[i];
@@ -96,7 +97,7 @@ public sealed partial class LifeView
             turn = Mathf.Atan2(way.X, way.Z) + (_hides[_site.Slot] || _fights.Quiet(at, _time) < 14 ? 0 : Mathf.Pi);
             (bend, phase, stride, lift, work) = (0.15f, _time * 11 + x, 0.9f, 0, 0);
         }
-        _crowd.Put(kind, new Transform3D(Turned(turn, kind <= LifeKind.Pilot ? Tall : 1.1f), at), dye, bend, phase, stride, lift, work);
+        Put(kind, new Transform3D(Turned(turn, kind <= LifeKind.Pilot ? Tall : 1.1f), at), dye, bend, phase, stride, lift, work); // LifeView.Posts.cs
         if (!LifeModels.Stays(kind))
         {
             AtWork++;
@@ -278,7 +279,8 @@ public sealed partial class LifeView
                     continue;
                 }
                 bool waves = !now.Landed[i] && crew.Left > 2;
-                _crowd.Put(n == 0 ? LifeKind.Worker : LifeKind.Worker, new Transform3D(Turned(waves ? heading + Mathf.Pi : heading, Tall), at), _overall[(i + n) % 4], runs ? 0.12f : 0.1f, runs ? _time * 11 + n : _time * 3 + n, runs ? 0.9f : 0, runs ? 0 : waves ? 2.3f : 1.1f, runs ? 0 : 0.5f);
+                Serves(i, n);
+                Put(LifeKind.Worker, new Transform3D(Turned(waves ? heading + Mathf.Pi : heading, Tall), at), _overall[(i + n) % 4], runs ? 0.12f : 0.1f, runs ? _time * 11 + n : _time * 3 + n, runs ? 0.9f : 0, runs ? 0 : waves ? 2.3f : 1.1f, runs ? 0 : 0.5f);
                 AtWork++;
             }
         }
