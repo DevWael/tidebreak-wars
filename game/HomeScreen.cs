@@ -81,7 +81,7 @@ public sealed partial class HomeScreen : Control
             _foot.Small(T("SETTINGS"), "gear", () => Options?.Invoke());
             _foot.Small(T("PLAY TOGETHER"), "person", () => Together?.Invoke()); // two who came to play together found nothing about it here
             _foot.Small(T("MORE"), "plus", () => { _more = true; Changed?.Invoke(); });
-            Quick("");
+            Quick();
             // What comes, before it is pressed: two strangers did not expect a mission, left it, and one of them then kept away from PLAY.
             MissionPlan begins = MissionPlan.Find(Newcomer.First)!;
             _foot.Begin(T("PLAY"), () => First?.Invoke(), Menu.Facts(T("Mission"), T(begins.Title), About(begins.Minutes)));
@@ -93,7 +93,7 @@ public sealed partial class HomeScreen : Control
         _foot.Small(T("Your matches"), "film", () => Kept?.Invoke()); // where MORE was: a second press opens at once and leads back
         _foot.Small(T("ARMOURY"), "tank", () => Armoury?.Invoke());
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
-        Quick(Menu.Facts(Nation.Find(MatchChoice.Country)!.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : T($"{MatchChoice.NameOf(MatchChoice.Level)}", "level")));
+        Quick(Nation.Find(MatchChoice.Country)!.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : T($"{MatchChoice.NameOf(MatchChoice.Level)}", "level"));
 
         // ---- The ways into a match ----
         VBoxContainer left = Menu.Column(all, tight ? 0 : 4);
@@ -154,15 +154,21 @@ public sealed partial class HomeScreen : Control
     }
 
     /// <summary>The match of last time again. It begins at once: the sign says so, and below its name stands what begins. No frame: only the golden key is a box.</summary>
-    private void Quick(string about)
+    /// <param name="facts">With what it begins, the most important one last: a small screen or large letters have no room for all of them.</param>
+    private void Quick(params string[] facts)
     {
         Menu.Gap(_foot.Keys);
-        if (about == "") { _foot.Small(T("QUICK MATCH"), "play", () => Again?.Invoke()); return; }
+        if (facts.Length == 0) { _foot.Small(T("QUICK MATCH"), "play", () => Again?.Invoke()); return; }
         const float side = 16, sign = 40, from = side + sign + 12;
         Button key = Menu.Key(_foot.Keys, T("QUICK MATCH"), () => Again?.Invoke(), 0, SlabFoot.Low - 24, size: Kit.Title);
-        Label second = Slab.Under(key, about, from, side, 10);
-        float needs = second.GetThemeFont("font").GetStringSize(second.Text, HorizontalAlignment.Left, -1, Kit.Small).X; // no text. Its own letters: Japanese and Korean ones are wider than ours
-        float wide = Math.Min(Size.X >= 1700 ? 420 : 330, from + Math.Max(Look.Wide(key.Text, Kit.Title, Look.Title), needs + 4) + side);
+        Label second = Slab.Under(key, Menu.Facts(facts), from, side, 10);
+        float most = Size.X >= 1700 ? 420 : 330, needs;
+        for (int first = 0; ; second.Text = Menu.Facts(facts[++first..]))
+        {
+            needs = second.GetThemeFont("font").GetStringSize(second.Text, HorizontalAlignment.Left, -1, second.GetThemeFontSize("font_size")).X; // no text. Its own letters: Japanese and Korean ones are wider than ours
+            if (first == facts.Length - 1 || needs + 4 <= most - from - side) break;
+        }
+        float wide = Math.Min(most, from + Math.Max(Look.Wide(key.Text, Kit.Title, Look.Title), needs + 4) + side);
         (key.CustomMinimumSize, key.Alignment) = (new Vector2(wide, key.CustomMinimumSize.Y), HorizontalAlignment.Left);
         key.AddThemeFontSizeOverride("font_size", Menu.Letters(key.Text, Kit.Title, wide - from - side, Look.Title, true));
         Slab.Bare(key);
