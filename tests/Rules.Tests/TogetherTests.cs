@@ -390,7 +390,7 @@ public class TogetherTests
     }
 
     [Fact]
-    public void In_a_pause_nobody_waits_for_a_slow_computer()
+    public void In_a_pause_and_without_the_host_nobody_waits_for_a_slow_computer()
     {
         long now = 0;
         var village = new Village();
@@ -417,6 +417,12 @@ public class TogetherTests
         host.Session.SetPace(100, false);
         Lives(30, () => host.Session.Awaited.Any());
         Assert.NotEmpty(host.Session.Awaited);
+        // The program of the host dies: the slow one waits for him, and is not told that he himself is to blame.
+        Lives(30, () => IsSlow() && slow.Session.Waiting > 0);
+        for (long end = now + 4000; now < end; now += 5) slow.Look(now, 1 << 20);
+        Assert.Equal([0], slow.Session.Awaited.Select(p => p.Player));
+        Assert.Equal((0, Presence.Slow), (slow.Session.Waiting, slow.Session.PersonOf(1)!.Presence));
+        Assert.False(slow.Session.HoldsUp(slow.Session.PersonOf(1)!));
     }
 
     [Theory]
