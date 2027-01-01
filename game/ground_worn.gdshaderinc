@@ -111,13 +111,13 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	// On some coasts the map calls all of the land earth, and the home has painted it green: there only a way is bare.
 	float naked = GREEN[coast] > 0.5 ? bare : bare * smoothstep(0.04, 0.20, sharp);
 	// Long grass and short turf between it. The edge has a height: light on the side of the sun, and a dark foot on the other.
-	float stands_long = LONG[coast] * free_ * gentle * (1.0 - naked) * (1.0 - 0.45 * from_high);
+	float stands_long = LONG[coast] * free_ * gentle * (1.0 - naked) * (1.0 - 0.38 * from_high);
 	if (stands_long > 0.01) {
 		float here = long_grass(ground, size), tall = smoothstep(0.495, 0.535, here), blade_ = combed(ground, normalize(vec2(0.8, 0.45)), 1.3, size);
 		vec2 to = vec2(long_grass(ground + vec2(0.5, 0.0), size), long_grass(ground + vec2(0.0, 0.5), size)) - here;
-		float rim = smoothstep(0.045, 0.010, abs(here - 0.510)) * smoothstep(0.16, 0.05, size);
-		colour = mix(colour, mix(TUFT[coast] * 1.05, colour, 0.30) * (0.78 + 0.44 * blade_ + 0.25 * (broad - 0.5)), 0.80 * stands_long * tall);
-		colour *= 1.0 + stands_long * (0.13 * (1.0 - tall) - 0.16 * rim * (1.0 - tall));
+		float rim = smoothstep(0.045, 0.010, abs(here - 0.500)) * smoothstep(0.24, 0.09, size);
+		colour = mix(colour, mix(TUFT[coast] * (coast == 3 ? 1.1 : 0.92), colour, 0.22) * (0.70 + 0.50 * blade_ + 0.25 * (broad - 0.5)), 0.86 * stands_long * tall);
+		colour *= 1.0 + stands_long * (0.14 * (1.0 - tall) - 0.26 * rim * (1.0 - tall));
 		lean += clamp(vec2(-to.x, to.y) * 5.0, -0.16, 0.16) * rim * stands_long;
 		// Flowers come up where the grass is short, in drifts.
 		float bloom = BLOOM[coast] * stands_long * (1.0 - tall) * smoothstep(0.50, 0.66, paper_at(ground + 90.0, 31.0, size) + 0.25 * (small - 0.5));
@@ -127,7 +127,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 			vec4 luck = chance(ivec2(floor(p)), 941 + k);
 			float d = length(fract(p) - 0.25 - 0.5 * luck.xy) * cell, drift = step(0.5, paper_at(ground.yx + 60.0, 47.0, 1.0));
 			vec3 petal = k == 0 ? vec3(0.66, 0.65, 0.58) : mix(vec3(0.62, 0.48, 0.07), vec3(0.42, 0.20, 0.38), drift);
-			colour = mix(colour, petal, bloom * step(luck.z, 0.45) * smoothstep(0.060 + 0.6 * size, 0.030, d) * mix(0.95, 0.35, smoothstep(0.02, 0.07, size)));
+			colour = mix(colour, petal, bloom * step(luck.z, 0.45) * smoothstep(0.060 + 0.6 * size, 0.030, d) * mix(0.95, 0.58, smoothstep(0.02, 0.07, size)));
 		}
 	}
 

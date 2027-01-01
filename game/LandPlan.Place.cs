@@ -67,6 +67,32 @@ public sealed partial class LandPlan
         }
     }
 
+    /// <summary>Bushes stand in groups where water gathers: at the foot of a slope and in hollows, never on a way, and lower than a tank. The Strait of Malacca is full already.</summary>
+    private void Groups(int coast)
+    {
+        if (_bareHome || coast is 6 or 12) return;
+        var set = new List<Vector2>();
+        int want = (int)(_land.MapWide * _land.MapHigh / (coast is 7 or 8 or 10 ? 16_000f : 9_000f));
+        for (int n = 0; n < want * 60 && set.Count < want; n++)
+        {
+            Vector2 at = new(Some(12, _land.MapWide - 12), Some(12, _land.MapHigh - 12));
+            int c = At(at);
+            if (_taken[c] || _kept[c] || _plot[c] > 0 || _road[c] < 4 || _ground[c] < Dry + 0.3f || !IsGreen(_kind[c]) || ToBase(at) < 8) continue;
+            float around = 0;
+            for (int k = 0; k < 6; k++) around += _ground[At(at + Vector2.FromAngle(k * Mathf.Tau / 6) * 13)] / 6;
+            if (around - _ground[c] < 0.22f || set.Any(s => (s - at).LengthSquared() < 34 * 34)) continue;
+            set.Add(at);
+            int many = _luck.Next(3, 8);
+            for (int k = 0; k < many; k++)
+            {
+                Vector2 one = at + Vector2.FromAngle(Some(0, Mathf.Tau)) * Some(0.5f, 6.5f);
+                int there = At(one);
+                if (_taken[there] || _plot[there] > 0 || _road[there] < 2 || _ground[there] < Dry + 0.2f || !IsGreen(_kind[there])) continue;
+                Trees.Add(new Landscape.Thing("shrub", one.X, one.Y, Some(0.45f, 0.95f), Some(0, 6), 0.1f));
+            }
+        }
+    }
+
     /// <summary>Under single trees and at the edge of a wood the grass is thin, and leaves and roots lie there: ground_worn.gdshaderinc and Undergrowth read it in the third number of Paint.</summary>
     private void Shade()
     {

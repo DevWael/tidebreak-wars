@@ -67,9 +67,9 @@ void clumps(inout Near n, vec2 at, float wide, float much, float size, vec3 own,
 		vec2 off = (p - vec2(here + ivec2(x, z)) - 0.15 - 0.7 * more.xy) * wide;
 		float d = length(off * vec2(1.0, 0.8 + 0.5 * luck.z)) / round_it + 1.1 * (torn - 0.5) + 1.5 * (torn_too - 0.5);
 		if (d > 2.0) continue;
-		n.dark *= 1.0 - 0.17 * see * smoothstep(1.7, 0.9, d);
+		n.dark *= 1.0 - 0.26 * see * smoothstep(1.7, 0.9, d);
 		float turn = atan(off.y, off.x), leaves_ = sin(turn * 11.0 + 9.0 * luck.w + 5.0 * torn_too) * sin(turn * 7.0 + 5.0 * more.x), spread = shows(round_it * 0.35, size) * smoothstep(0.12, 0.6, d); // from near one sees single leaves that go out from the root
-		vec3 is = mix(own, dot(own, vec3(0.30, 0.59, 0.11)) * vec3(1.32, 1.05, 0.50), 0.7 * more.z * more.z) * max(0.80, 0.84 + 0.30 * smoothstep(1.0, 0.1, d) + 0.5 * (torn_too - 0.5) + 0.34 * leaves_ * spread) * (0.88 + 0.28 * more.w);
+		vec3 is = mix(own, dot(own, vec3(0.30, 0.59, 0.11)) * vec3(1.32, 1.05, 0.50), 0.7 * more.z * more.z) * max(0.66, 0.74 + 0.30 * smoothstep(1.0, 0.1, d) + 0.5 * (torn_too - 0.5) + 0.34 * leaves_ * spread) * (0.88 + 0.28 * more.w);
 		d += 0.30 * leaves_ * spread;
 		lay(n, 0.05 * smoothstep(1.0, 0.3, d), -off / round_it * 0.20 * smoothstep(0.0, 0.7, d), mix(is, land, 0.12), smoothstep(1.0, 1.0 - 0.16 - 1.2 * size / round_it, d) * see * 0.94);
 	}

@@ -137,7 +137,7 @@ public partial class Undergrowth : Node3D
             var data = new float[across * along * Numbers];
             for (int n = 0; n < across * along; n++)
             {
-                float turn = dice.NextSingle() * Mathf.Tau, size = (0.75f + 0.6f * dice.NextSingle()) * (turf ? 0.42f : (across, along, loose) == Sizes[0] || (across, along, loose) == Sizes[1] ? 0.62f : (across, along, loose) == Sizes[3] || (across, along, loose) == Sizes[4] ? 0.56f : 1);
+                float turn = dice.NextSingle() * Mathf.Tau, size = (0.75f + 0.6f * dice.NextSingle()) * (turf ? 0.42f : (across, along, loose) == Sizes[0] || (across, along, loose) == Sizes[1] ? 0.76f : (across, along, loose) == Sizes[3] || (across, along, loose) == Sizes[4] ? 0.56f : 1);
                 float x = (n % across + 0.5f + loose * (dice.NextSingle() - 0.5f)) * wide, z = (n / across + 0.5f + loose * (dice.NextSingle() - 0.5f)) * deep;
                 (float sin, float cos) = (Mathf.Sin(turn) * size, Mathf.Cos(turn) * size);
                 ReadOnlySpan<float> row = [cos, 0, sin, x, 0, size, 0, 0, -sin, 0, cos, z, 1, 1, 1, 1, dice.NextSingle() * 0.82f, 0, 0, 0];

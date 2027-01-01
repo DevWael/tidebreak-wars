@@ -29,10 +29,10 @@ public sealed record HomeStyle(int Number, int Ditches, HomeStyle.Lies[] Things)
 
     private static readonly Dictionary<string, HomeStyle> _all = new()
     {
-        ["bay"] = new(0, 0, [new("shrub", 26, 0.42f, 0.75f, 1.2f, 3, 0.4f, 0), _stones, _boulder with { Many = 6 }, new("ferns", 20, 0.8f, 1.2f, 0.8f, 2, 0.4f)]),
+        ["bay"] = new(0, 0, [new("shrub", 44, 0.42f, 0.8f, 1.2f, 4, 0.4f, 0), _stones, _boulder with { Many = 10 }, new("ferns", 40, 0.8f, 1.2f, 0.8f, 2, 0.4f)]),
         ["coral"] = new(1, 0, [new("palm", 22, 0.62f, 0.95f, 1.6f, 3, 0.55f), new("shrub", 52, 0.4f, 0.75f, 1.1f, 3, 0.4f, 0), new("drift", 8, 0.7f, 1.1f, 1.6f, 0, 0.5f), _stones with { Many = 10 }]),
         ["ember"] = new(2, 0, [_boulder with { Many = 60, Large = 0.46f, Shade = 0.42f, Loose = 0.05f, Together = 4 }, _stones with { Many = 26, Shade = 0.55f }, new("shrub", 18, 0.4f, 0.7f, 1.1f, 2, 0.45f, 0)]) { Grass = 0.16f, Fire = true },
-        ["estuary"] = new(3, 0, [new("shrub", 24, 0.42f, 0.78f, 1.2f, 3, 0.4f, 0), new("larch", 7, 0.5f, 0.8f, 2, 1, 0.8f), new("stump", 8, 0.8f, 1.1f, 1.2f, 1, 0.5f), _stones, _boulder with { Many = 8 }]) { Grass = 0.6f },
+        ["estuary"] = new(3, 0, [new("shrub", 44, 0.42f, 0.8f, 1.2f, 4, 0.4f, 0), new("ferns", 24, 0.8f, 1.2f, 0.8f, 2, 0.4f), new("larch", 7, 0.5f, 0.8f, 2, 1, 0.8f), new("stump", 8, 0.8f, 1.1f, 1.2f, 1, 0.5f), _stones, _boulder with { Many = 8 }]) { Grass = 0.6f },
         ["fjords"] = new(4, 0, [_boulder with { Many = 44, Large = 0.5f, Together = 4 }, _stones with { Many = 26 }, new("shrub", 60, 0.4f, 0.75f, 1.1f, 4, 0.35f, 0)]),
         ["great-delta"] = new(5, 0, [new("palm", 6, 0.62f, 0.9f, 1.6f, 1, 0.8f), new("shrub", 14, 0.4f, 0.7f, 1.1f, 2, 0.5f, 0), new("stook", 16, 0.8f, 1.1f, 1.4f, 3, 0.5f, 0.05f), new("jars", 3, 0.9f, 1.1f, 1.6f, 0, 0.6f)]) { Grass = 0.45f },
         ["malacca"] = new(6, 0, [new("palm", 7, 0.62f, 0.92f, 1.6f, 1, 0.78f), new("shrub", 40, 0.4f, 0.8f, 1.1f, 4, 0.38f, 0), new("ferns", 26, 0.9f, 1.3f, 0.8f, 3, 0.4f), _stones with { Many = 8 }]),
