@@ -72,7 +72,7 @@ public partial class Weigh(Main main, string parts) : Node
         double[] took = new double[Spent.Names.Length];
         bool counts = !drawn && OS.GetCmdlineUserArgs().Contains("--parts"); // no text
         bool blink = OS.GetCmdlineUserArgs().Contains("--blink"); // no text: the life of the bases goes on and off every half second, so that both are measured in one run
-        if (counts) Spent.Switch(true);
+        if (counts) { Spent.Switch(true); Spent.EachPanel = []; }
         for (int n = 0; n < pictures; n++)
         {
             if (blink) BuildingLife.Shows = n / 37 % 2 == 0;
@@ -86,6 +86,7 @@ public partial class Weigh(Main main, string parts) : Node
             for (int on = 0; on < 2; on++)
                 GD.Print($"  {(on == 0 ? "WITH" : "WITHOUT")} " + string.Join(", ", Spent.Names.Select((name_, k) => $"{name_} {parts_[k].Where((_, n) => n / 37 % 2 == on && n % 37 > 2).Order().Skip(20).SkipLast(60).Average():F4}"))); // no text
         if (counts) GD.Print("  PARTS " + string.Join(", ", Spent.Names.Select((name_, k) => $"{name_} {parts_[k].Order().ElementAt(parts_[k].Count / 2):F3}")) + " ms in the middle");
+        if (counts) GD.Print("  PANELS " + string.Join(", ", Spent.EachPanel!.OrderByDescending(e => e.Value.All).Take(14).Select(e => $"{e.Key} {e.Value.All / pictures:F3} (most {e.Value.Most:F1})")) + " ms for each picture"); // no text
         double[] order = [.. scripts.Order()];
         string name = $"{_map}, {part}"; // no text
         GD.Print($"WEIGH {name}: {Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Kind[i] != Mover.Fixed)} units, {Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Kind[i] == Mover.Fixed)} buildings");

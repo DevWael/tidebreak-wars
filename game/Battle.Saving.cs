@@ -63,12 +63,21 @@ public partial class Battle
     /// <summary>What a save has cost the thread that draws, in ms: its work, and the time by the clock.</summary>
     public (double Work, double Took) PictureCost { get; private set; }
 
+    /// <summary>One tick, and the picture of it for the drawing. Only the list that nobody looks at now is written. A replay and a match together can go back or change eyes, so there the drawing reads it itself.</summary>
+    private Action PlayAhead()
+    {
+        if (Replay != null || Together != null || _projector != null) return Play;
+        (Snapshot next, Snapshot now) = (_spare, Now);
+        return () => { Play(); next.ReadAhead(Match, now); };
+    }
+
     // Only when the last tick is over. First comes the save, when somebody wants one, and then the tick.
     private void StartStep(bool tick)
     {
         TaskCompletionSource<SavedMoment?>? wanted = _wanted;
-        if (wanted == null) { if (tick) _step = Beside.Run(Play); return; }
+        if (wanted == null) { if (tick) _step = Beside.Run(PlayAhead()); return; }
         _wanted = null;
+        Action play = PlayAhead();
         WorkClock clock = WorkClock.Start();
         SaveHead? head = null;
         byte[] screen = [];
@@ -91,7 +100,7 @@ public partial class Battle
                     });
                 }
                 catch (Exception problem) { wanted.SetException(problem); }
-            if (tick) Play();
+            if (tick) play();
         });
         SaveCost = (clock.Work, clock.Took);
     }
