@@ -38,11 +38,13 @@ public partial class SelfTest
         Shoot("ship-below");
         Leave(own);
         await Frames(4);
+        int bodies = sailing.Bodies;
         int hidden = world.Add(world.Types.Find("pike"), (byte)enemy, sea); // not with put: the player never gets to see it
         world.Stances[hidden] = Stance.HoldFire;
         bool gone = await goes(() => world.IsUnder(hidden) && !(battle.Now.Count > hidden && battle.Now.Alive[hidden]), 12);
         await Frames(10);
-        Check("nothing shows where a hidden submarine lies", gone && sailing.Bodies <= (battle.Now.Alive[own] ? 1 : 0) && sailing.Waves == 0, $"{gone} {sailing.Bodies} {sailing.Waves}");
+        int known = Enumerable.Range(0, battle.Now.Count).Count(i => battle.Now.Alive[i] && battle.Now.Kind[i] is Mover.Ship or Mover.Hover); // a line for each that the player knows, and none more
+        Check("nothing shows where a hidden submarine lies", gone && sailing.Bodies == bodies && sailing.Lines <= known, $"{gone} {sailing.Bodies} of {bodies} {sailing.Lines} of {known}");
         Leave(hidden);
     }
 }

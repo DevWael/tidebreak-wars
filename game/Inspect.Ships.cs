@@ -95,7 +95,7 @@ public partial class Inspect
                 {
                     Vector2 way = Vector2.FromAngle(n * Mathf.Pi / 4);
                     float deep = level - Ground(at - way * 30), high = Ground(at + way * 30) - level;
-                    if (deep < 2.6f || high is < 0.3f or > 4 || !Goes(at - way * 30) || !ship && !Enumerable.Range(-6, 13).All(k => Goes(at + way * k * 5))) continue;
+                    if (deep < 2.6f || high is < 0.3f or > 4 || !Goes(at - way * 30) || Enumerable.Range(0, 12).Any(k => Ground(at - way * 12 + Vector2.FromAngle(k * Mathf.Pi / 6) * 30) > level + 3) || !ship && !Enumerable.Range(-6, 13).All(k => Goes(at + way * k * 5))) continue;
                     float bad = Enumerable.Range(1, 5).Sum(k => Math.Max(0, Ground(at - way * k * 6) - Ground(at - way * (k - 1) * 6)) + Math.Max(0, Ground(at + way * (k - 1) * 6) - Ground(at + way * k * 6))) + 0.2f * Math.Abs(high - 1.5f) + 0.3f * Math.Abs(way.AngleTo(Vector2.FromAngle(Mathf.DegToRad(90 - sun - 75)))) + 4f / (1 + _battle.Ground.Land.Things.Min(t => new Vector2(t.X, t.Z).DistanceTo(at)));
                     if (bad < best) (best, line, inland) = (bad, at, way);
                 }

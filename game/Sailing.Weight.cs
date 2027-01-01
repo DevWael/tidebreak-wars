@@ -15,6 +15,7 @@ public sealed partial class Sailing
     private readonly int[] _wetId = new int[Snapshot.Capacity];
     private readonly float[] _calm = new float[Snapshot.Capacity];
 
+    private static float HalfOf(float size) => 11 * size;
     private void Forget(int unit) => (_surge[unit], _heave[unit]) = (Vector2.Zero, 0);
 
     /// <summary>A spring that is slow in a large hull: it swings once over and comes to rest.</summary>
@@ -30,7 +31,7 @@ public sealed partial class Sailing
         }
         _surge[unit] = new Vector2(at, way);
         // At speed it digs itself a hollow and lies deeper in it. A light boat rises instead.
-        _heave[unit] = UnitModels.Weighs ? _pace[unit] * (size < 0.75f ? 0.16f : -0.14f) : 0;
+        _heave[unit] = UnitModels.Weighs ? _pace[unit] * (size < 0.75f ? 0.16f : -0.14f) + Math.Abs(at) * HalfOf(size) * 0.6f : 0; // the end that goes down stays over the water
         return at;
     }
 
@@ -47,7 +48,7 @@ public sealed partial class Sailing
     public float Soaks(int unit, UnitType type, int id, float deep, float delta)
     {
         ref Vector4 wet = ref _wet[unit];
-        if (_wetId[unit] != id + 1) (_wetId[unit], wet, _calm[unit]) = (id + 1, new Vector4(0, 0, 0, deep), 1);
+        if (_wetId[unit] != id + 1) (_wetId[unit], wet, _calm[unit]) = (id + 1, new Vector4(0, deep > 0.8f ? deep + 0.22f : 0, 0, deep), 1);
         bool swims = deep > 0.8f;
         float reaches = Math.Max(deep, 0) + (swims ? 0.22f + 0.45f * _pace[unit] : 0);
         if (reaches >= wet.Y) wet.Y = Mathf.Lerp(wet.Y, reaches, 1 - Mathf.Exp(-3 * delta));

@@ -12,9 +12,13 @@ public partial class Effects
     public void Funnel(Vector3 place, float size, float dark, float pulls, Vector3 moves, float delta)
     {
         // Many small puffs and no large ones: from above a large one is a round blot.
-        if (_haze.Alive > MostHaze / 3 || !InView(place) || _random.NextSingle() > delta * (9 + 14 * pulls) * Calm) return;
-        Color smoke = Haze.Lerp(Steam with { A = 0.45f }, 1 - dark).Lerp(Soot, dark * (0.45f + 0.5f * pulls)) with { A = (0.26f + 0.26f * pulls) * Any(0.5f, 1) };
-        Add(Kind.Smoke, place + Around(0.18f * size), Vector3.Up * Any(0.5f, 1.3f) * (1 + 0.8f * pulls) + moves * 0.12f + Wind * Any(0.1f, 0.7f) + Around(0.35f), Any(0.34f, 0.55f) * size, Any(0.6f, 1.25f) * (1 + 0.5f * pulls) * size, Any(1.8f, 3.8f), smoke, brake: 0.8f, fly: 0.55f);
+        float near = _far < 150 ? 1 : 0.5f;
+        if (_haze.Alive > MostHaze / 4 || !InView(place) || _random.NextSingle() > delta * (10 + 13 * pulls) * near * Calm) return;
+        Color smoke = Haze.Lerp(Steam with { A = 0.5f }, 1 - dark).Lerp(Soot, dark * (0.45f + 0.5f * pulls)) with { A = (0.34f + 0.24f * pulls) * Any(0.6f, 1) };
+        size *= 1 + 0.25f * (1 - near);
+        // Half of it only lives in the mouth of the funnel, so that the plume begins there and not over it.
+        bool mouth = _random.Next(2) == 0;
+        Add(Kind.Smoke, place + Around(0.18f * size) + Vector3.Down * 0.4f, Vector3.Up * Any(0.5f, 1.3f) * (1 + 0.8f * pulls) + moves * 0.12f + Around(0.3f), Any(0.34f, 0.5f) * size, (mouth ? 0.7f : Any(0.6f, 1.1f)) * (1 + 0.4f * pulls) * size, mouth ? Any(0.6f, 1.1f) : Any(1.6f, 3.4f), smoke, brake: 0.8f, fly: 0.45f);
     }
 
     /// <summary>The fine spray that a foil at speed tears out of the water: low, and drawn out behind it.</summary>
