@@ -41,7 +41,7 @@ def run():
                 running = [r for r in running if r.poll() is None]
             running.append(subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 960x540x24', 'timeout', '-k', '5', str(300 + 150 * len(who)), os.environ['GODOT'], '--path', options.get('game', str(root / 'game')),
                 '--audio-driver', 'Dummy', '--fixed-fps', '30', '--rendering-method', 'forward_plus', '--windowed', '--resolution', '480x270', '--',
-                f'--inspect={pictures}', '--rows=yes', '--rough', '--plain', '--quality=High', '--ground=grass', '--who=' + ','.join(who)], stdout=open(folder / f'log-rows-{number}.txt', 'w'), stderr=subprocess.STDOUT, env=lean))
+                f'--inspect={pictures}', '--rows=yes', '--rough', '--plain', '--quality=High', '--page-room=900', '--ground=grass', '--who=' + ','.join(who)], stdout=open(folder / f'log-rows-{number}.txt', 'w'), stderr=subprocess.STDOUT, env=lean))
         for one in running: one.wait()
 
 
