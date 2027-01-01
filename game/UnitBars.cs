@@ -138,6 +138,11 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 
     /// <summary>From so many bars on the picture is a great fight.</summary>
     private const int Crowd = 20;
+    /// <summary>In a great fight only who is hurt this badly keeps the bar that tells of a hit: seventy red bars were louder than the front, and the units are seen without them.</summary>
+    private const float Badly = 0.4f;
+    private float _great; // how much of a great fight it is, 0 to 1. It changes slowly, so that no bar blinks
+    private int _hit;     // so many in view have a bar only because they were hit
+    private double _painted;
 
     /// <summary>Whether a sign stands close to this place already. If not, it is noted: the next one there is not drawn.</summary>
     private bool HasSign(Vector2 at)
@@ -164,6 +169,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         _signs.Clear();
         ShotsShown = 0;
         _squads.Clear();
+        _great = Mathf.MoveToward(_great, _hit > Crowd ? 1 : _hit < Crowd * 3 / 4 ? 0 : _great, (float)Math.Clamp(Clock - _painted, 0, 1));
+        (_hit, _painted) = (0, Clock);
         foreach (HackView hack in now.Hacks) PaintHack(now, hack);
         PaintUnpowered(now);
         foreach (CharmView charm in now.Charms) PaintCharm(now, charm);
@@ -200,7 +207,13 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge
             // army nobody could read them anyway, and comparing each with all others would hold up the picture.
             // And in a great fight the stairs became a wall that hid the units: there a bar that only tells of a hit goes up one step, or is not there.
-            bool must = giant || chosen || pointed || risks || spy || Settings.Has(Habit.HealthBars) || now.Caught[i] || now.Exposed[i] || now.Melts[i] is > 0 and < MeltsSoon;
+            bool must = giant || chosen || pointed || risks || spy || Settings.Has(Habit.HealthBars) || now.Caught[i] && now.Team[i] == Sides.Own || now.Exposed[i] || now.Melts[i] is > 0 and < MeltsSoon;
+            if (!must)
+            {
+                _hit++;
+                if (health > Badly) shown *= 1 - _great;
+                if (shown <= 0.01f) continue;
+            }
             int steps = must ? 6 : _taken.Count < Crowd ? 3 : 1;
             for (int step = 0; step < steps && _taken.Count < 250 && IsTaken(bar.Grow(3)); step++) bar.Position -= new Vector2(0, high + 9);
             if (!must && IsTaken(bar.Grow(1))) continue;
