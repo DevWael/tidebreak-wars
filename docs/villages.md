@@ -20,11 +20,11 @@ Everything here is for the eye. No rule knows of it and no map file has changed:
 | Great Delta | Three narrow town houses, house of three bays with a lotus pond, hut over the ditch, rice merchant |
 | Strait of Malacca | House with a stair of tiles, house with horns, shop with a covered walk, fisher's house over the water |
 | Coral Isles | Rice barn like a horseshoe, house with a high hat, shop with a veranda, boat builder's roof |
-| Nile Delta | Mud brick with straw on the roof and a tower for doves, two vaults with painted fronts, farm around a yard, baker and grocer |
+| Nile Delta | Mud brick with straw and corn on the roof and a tower for doves, two vaults in pale blue and pink, ochre farm around a yard, white baker and grocer. Between the houses a ditch with green beds |
 | Sunken Harbour | Stone house with three arches and a red roof, fish market under vaults, rooms between old columns, white steps with a blue dome |
 | Salt Coast | House with a wind tower, merchant's house with bays of wood, huts of palm fronds, coffee house with a round tower |
 
-**In the streets:** paths from door to door down to the well and the water, a market around the well, ovens, nets on lines, boats under repair, tables with fruit, fish and cloth, rugs, tea tables, sacks, firewood, flower pots, yards with walls, hens, and a dog that sleeps before its door. Shops have their signs in the writing of the coast.
+**In the streets:** paths from door to door down to the well and the water, a market around the well, under large cloths in the south, ovens, nets on lines, boats under repair, tables with fruit, fish and cloth, rugs, tea tables, sacks, firewood, flower pots, yards with walls, hens, and a dog that sleeps before its door. Shops have their signs in the writing of the coast.
 
 **A day.** In the morning every hearth smokes and some people sweep. At noon they are at the market. In the evening one house after the other lights its lamps, then the street lamps, and the lamp on the tower. A match whose light stays the same has hours too: eight minutes for a day.
 
@@ -42,6 +42,8 @@ From 60 m and from 205 m, in the same second of the same match. The village of M
 - **Only four houses for each coast, in a file of their own.** A match loads those of its coast and no others.
 - **Doors and flues are measured, not guessed:** `tools/blender/doors.py` writes `game/LandDoors.cs` from the same words that make the houses. So smoke comes out of chimneys and doors open where doors are.
 - **Strait of Malacca, Wadden Sea and White Sea have no houses inside of the map,** and the rules stay as they are. Their villages stand beyond the edge, where one sees them and nobody drives. Now they have doors, smoke, lamps and people too. At Malacca they stand on posts in the water, and there nobody walks.
+- **Paths come before things,** for from the height of play they are what makes a village of houses. Through grass a path is bare earth and a little lighter than the grass. On the almost white sand of the Salt Coast and Sunken Harbour it is the firm darker ground below, as on the roads, because lighter feet on light sand did not show.
+- **Beyond the edge of the map a village has a clearing in the wood.** Inside the map no tree has moved.
 - **No sign of a faith** on any house ([countries.md](countries.md), Respect). The hall of each village, with its dome or its tower, stays as it was and has a lamp in the evening.
 - **Small things end at 225 m from the camera.** From the height of play a village is roofs, paths and trees.
 - **Things in the street are 1.2 times as large as life,** as people are 1.3 times.

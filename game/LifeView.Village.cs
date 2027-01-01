@@ -14,7 +14,7 @@ public sealed partial class LifeView
 
     private void TellHour()
     {
-        if (_time >= _scare && _time < _scare + 3) foreach (LifePlan.Village v in _plan!.Villages) _fear.Stir(v.Middle, v.Reach + 25, _time);
+        if (_time >= _scare && _time < _scare + Calm) foreach (LifePlan.Village v in _plan!.Villages) _fear.Stir(v.Middle, v.Reach + 25, _scare); // again and again: before a picture the time goes in large steps
         DayClock day = _battle.Match.World.Day;
         float now;
         if (day.Choice == DayChoice.Changing)

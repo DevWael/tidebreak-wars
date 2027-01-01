@@ -15,7 +15,7 @@ PLACES = {'bay': (330, 278), 'coral': (735, 228), 'ember': (599, 516), 'estuary'
 TITLES = {f.stem: json.load(open(f))['title'] for f in sorted((root / 'data/maps').glob('*.json'))}
 TICKS = int(re.search(r'const int TicksPerSecond = (\d+)', ''.join(f.read_text() for f in (root / 'src/Rules').glob('*.cs'))).group(1))
 # second of the match, zoom, how dark
-VIEWS = {'near': (140, 60, 0), 'far': (140, 205, 0), 'evening': (145, 60, 0.45), 'lamps': (147, 60, 0.72), 'morning': (20, 60, 0.12), 'night': (150, 60, 1), 'close': (140, 30, 0), 'dusk-far': (145, 205, 0.45), 'war': (150, 60, 0.45), 'after': (170, 60, 0)}
+VIEWS = {'near': (140, 60, 0), 'far': (140, 205, 0), 'evening': (145, 60, 0.45), 'lamps': (147, 60, 0.72), 'morning': (20, 60, 0.12), 'night': (150, 60, 1), 'close': (140, 30, 0), 'dusk-far': (145, 205, 0.45), 'war': (158, 60, 0.72), 'after': (170, 34, 0)}
 chosen = [v for v in VIEWS if v in option['only'].split(',')] if option.get('only') else ['near', 'far', 'evening'] if 'all' not in option else list(VIEWS)
 
 if 'sheet' in option:
