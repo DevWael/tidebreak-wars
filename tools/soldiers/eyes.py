@@ -64,7 +64,8 @@ def paint(name):
     image = Image.open(picture)
     if image.info.get("xmp", b"").find(DONE) >= 0:
         return 0
-    colour = np.asarray(image.convert("RGB")).astype(float) / 255
+    whole = np.asarray(image.convert("RGBA")).astype(float) / 255    # the fourth value is how much it glows
+    colour = whole[..., :3].copy()
     high, wide = colour.shape[:2]
     places, uv, extra, triangles = read(name.with_suffix(".glb"))
     bone, who = extra[:, 0].astype(int), (extra[:, 1] // 8).astype(int)
@@ -111,9 +112,16 @@ def paint(name):
             share = np.where((dy > 0.0105) & (light < 0.35), 0, share)
             colour[y, x] = old = old + (new - old) * share[:, None]
             done += 1
+    if name.name == "crew-sailor":
+        # The tape on the vests was painted as a lamp and shone by day. It is cloth that throws light back: pale, and at night a little brighter than the rest.
+        tape = step(0.10, 0.45, whole[..., 3]) * (np.ptp(colour, axis=2) < 0.20) * (colour.max(2) > 0.3)
+        colour *= 1 - 0.38 * tape[..., None]
+        whole[..., 3] *= 1 - 0.93 * tape
+        done += int(tape.sum() > 100)
     if done:
+        whole[..., :3] = colour
         note = b"<x:xmpmeta xmlns:x='adobe:ns:meta/'>" + DONE + b"</x:xmpmeta>"
-        Image.fromarray((np.clip(colour, 0, 1) * 255 + 0.5).astype("u1")).save(picture, quality=92, method=6, xmp=note)
+        Image.fromarray((np.clip(whole, 0, 1) * 255 + 0.5).astype("u1")).save(picture, quality=92, method=6, exact=True, xmp=note)
     return done
 
 
@@ -146,7 +154,7 @@ def main():
         if words and one.name not in words or not one.with_name(one.name + "_colour.webp").exists():
             continue
         if count := paint(one):
-            print(f"{one.name}: {count} eyes")
+            print(f"{one.name}: {count} places")
 
 
 if __name__ == "__main__":
