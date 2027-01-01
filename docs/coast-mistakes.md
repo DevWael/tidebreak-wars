@@ -49,7 +49,7 @@ January 1, 2027, for 0.33. Judges who do not know the game had named places that
 - **C, burnt white.** Dry grass and sand were as smooth as wet ones. Now only what is wet shines. Carpets of wet weed were mirrors in the low sun: these were the white spots on the mud of Wadden Sea. The light that dances on the floor of shallow water is weak in the evening, and pale sand keeps its colour in the low sun.
 - **D, sea ice.** Its rim, some metres wide, is broken into small pieces. Its picture is pulled about, so no tile comes back from high up. Under a lamp it does not burn out.
 - **E, creeks.** They are flatter and have fords: trodden mud across them, where the water is only a shine. The water goes on through them, or the creek would be in pieces.
-- **F, roads in the snow** lose themselves bit by bit near a base. A short road of White Sea that ends on open land still ends blunt: there the map ends it.
+- **F, roads in the snow** lose themselves bit by bit near a base. Where a road of White Sea ends on open land, snow has blown over it.
 - **The middle of each coast** had 0.42 of the ground of the home, now about 0.74, more here and less there. So one no longer sees where a base ends.
 - **Lines of foam on flat mud** looked like lines of height on a map. They are only on beaches now.
 
@@ -72,20 +72,38 @@ Two judges who did not know the game saw each place twice, the sides mixed by ch
 | First judge, 56 places | 42 | 11 | 3 | 5.6 | 6.3 |
 | Second judge, 24 places after the repairs | 14 | 5 | 5 | 5.7 | 6.4 |
 
-What the first judge did not like was repaired or taken out: desert earth in spots on the green banks of the Nile, a rim of the sea that was a painted stripe, a creek in pieces, cracks in the ice cut to a comb. The bank of Coral Isles, which both liked better before, has its foot of clean sand again; nobody has judged that again.
+What the first judge did not like was repaired or taken out: desert earth in spots on the green banks of the Nile, a rim of the sea that was a painted stripe, a creek in pieces, cracks in the ice cut to a comb. The bank of Coral Isles, which both liked better before, has its foot of clean sand again. A later judge likes the new one better.
 
 The creek of Wadden Sea is a choice: the second judge finds the old one more real, but says that a tank could hardly drive through it, and through the new one it could. The second was the aim.
 
 ## Tests
 
-With the shared branch of this morning joined: wild, weather, loading, land, nature and night pass. Two do not, and both fail with the same words on the shared branch without this work: `sea` (under a grey sky no single cloud throws a shadow) and `budget` (the ground and the sea look more often into pictures than the list allows). The rules were not touched, so their tests were not run.
-
-After the judges came two small things that nobody has judged: one rule for the shine of dry ground instead of two (Ember, Salt Coast and Wadden Sea look the same in the evening), and ice that is a little bluer than snow.
+After the last change to the game all of these pass: sea, budget, wild, weather, loading, land, nature and night. The rules were not touched, so their tests were not run. Costs were counted once more at the end, on Storm Coast: calm base and storm at night, both 0 % more.
 
 ## Not reached
 
 - The marks are between 5 and 7.5. 8 was the wish.
-- Empty yards show a fine even grid from near, before and now.
 - A beam of light that ends hard, and the milky light of the ships: a matter of the light.
 - Ships and tanks that stick into each other: a matter of the rules.
-- From the list of the storms: dark ground in rain on Ember and Storm Coast, and water on land that stays bright blue in rain.
+- In the rain the sea and the rivers stay blue and turquoise: that breaks the mood more than anything on land now.
+- In the rain a few rice fields of Great Delta are half grey and half blue.
+
+## The second round: rain, yards, ice
+
+![Before and now in the rain: Ember Island, Bay of the Mount, Great Delta](long-run/mistakes-rain.jpg)
+
+- **Dark ground in the rain.** What is nearly black sank into the ground. Now the flat tops of walls and towers mirror the grey sky, and the edges of banks a little. Slate and pale stone stay dark and wet: in a first try they were lit too, and a judge called them chalk.
+- **Water on land in the rain.** Creeks, puddles, ditches and rice fields had the blue of a clear sky painted into them. In the rain they are grey.
+- **The grid in empty yards** was small paving stones, each as clean as the next. Dust lies on them now, and they only show in patches (`painted` in `ground_paint.gdshaderinc`).
+- **Ice** is bluer than snow.
+
+| Judge, who did not know the game | Now is better | Before is better | No difference |
+| --- | --- | --- | --- |
+| Rain, 15 places | 14 | 1 | 0 |
+| Yards, 4 places | 3 | 0 | 1 |
+| Ice and road, 4 places | 2 | 1 | 1 |
+| Coral Isles, 2 places | 2 | 0 | 0 |
+
+In the rain walls, houses and banks are told from the ground faster: 6.9 instead of 5.8 of 10.
+
+**Looks.** This work asks for not one look more: `ground_pages` 27, `ground` 50 and `water` 34 before and after it. What is over the old table came with the storms, and only works in bad weather: one look for the clouds that lie in puddles, and up to two for rain, sand and snow that fly.

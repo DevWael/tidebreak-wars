@@ -9,7 +9,7 @@ public sealed partial class GroundPages
     public static void Again()
     {
         static string Whole(string name) => Regex.Replace(System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://" + name)), "^#include \"(?:res://)?(.+?)\".*$", m => Whole(m.Groups[1].Value), RegexOptions.Multiline);
-        foreach (string name in (ReadOnlySpan<string>)["sea.gdshaderinc", "clouds.gdshaderinc", "ground_whole.gdshaderinc", "water.gdshader", "ground_pages.gdshader"])
+        foreach (string name in (ReadOnlySpan<string>)["sea.gdshaderinc", "clouds.gdshaderinc", "ground_whole.gdshaderinc", "water.gdshader", "ground_pages.gdshader", "building.gdshader", "wall.gdshader", "scenery.gdshader", "land.gdshader"])
         {
             string code = System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://" + name));
             if (name.EndsWith("inc")) GD.Load<ShaderInclude>("res://" + name).Code = code; else GD.Load<Shader>("res://" + name).Code = code;
