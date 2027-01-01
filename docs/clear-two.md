@@ -35,16 +35,37 @@ January 1, 2027, for version 0.34. The task: [next/clear-two.md](next/clear-two.
 
 | | All, old → now | The worst quarter |
 | --- | --- | --- |
-| Meadow: green and yellow | 20.7 → 28.1 | 9.0 → 14.4 |
-| Mud: brown and green | 13.2 → 16.6 | 5.1 → 7.4 |
-| Sand: yellow and green | 20.4 → 24.3 | 11.4 → 13.9 |
-| Snow: mint and brown | 17.0 → 17.2 | 11.0 → 11.5 |
-| Rice: green and red | 19.2 → 20.5 | 11.9 → 15.0 |
-| Meadow: blue and purple | 20.6 → 25.8 | 9.6 → 16.3 |
-| Mud: purple and pink | 19.7 → 24.7 | 9.7 → 16.7 |
+| Meadow: green and yellow | 20.7 → 27.7 | 9.0 → 13.4 |
+| Mud: brown and green | 13.2 → 16.5 | 5.1 → 7.0 |
+| Sand: yellow and green | 20.4 → 24.2 | 11.4 → 13.8 |
+| Snow: mint and brown | 17.0 → 16.4 | 11.0 → 11.2 |
+| Rice: green and red | 19.2 → 21.7 | 11.9 → 14.5 |
+| Meadow: blue and purple | 20.6 → 24.5 | 9.6 → 15.0 |
+| Mud: purple and pink | 19.7 → 21.7 | 9.7 → 14.8 |
 | Sand: pink and blue | 19.6 → 23.5 | 12.2 → 14.6 |
 | Snow: pink and blue | 21.3 → 20.6 | 13.7 → 14.1 |
-| Rice: purple and blue | 28.0 → 30.8 | 20.5 → 23.4 |
+| Rice: purple and blue | 28.0 → 26.6 | 20.5 → 16.0 |
 
-**On snow nothing was won** that one could call more than chance. Purple was made a little deeper after its rows were measured.
+**On snow nothing was won** that one could call more than chance. **Purple and blue on rice fields lost a little,** because purple stays deep; they are still easier to find than most others. The rows of sand and snow with pink and blue are from a version a little before the last one.
 
+![High water, a fight of 500 and the night, before and now](../design/shots/clear-two-river.jpg)
+
+**The time of a picture.** `--weigh`, four times each, old and new side by side, in the middle: a battle of about 180 units 5.12 → 5.00 ms, one of about 440 4.07 → 4.10 ms. Both within chance. The names of these battles in the tool are fight and war; the brief called them 300 and 800. The units alone took 0.07 ms more in the larger one. `--budget` passes.
+
+## The blind judge
+
+A judge who knew nothing of the work saw pairs at the size of a player, twice.
+
+- **First round, nine pairs:** units found sooner now in seven, the same in two (snow, winter). Clearly on the meadow, in the mud and at night; by a hair in the river, in the field of 500 and in the fight of 50. Whose a unit is was told sooner in the same pictures. The colours look slightly flat and chalky, lilac most. Red stains over drowned tanks were the worst fault: replaced by their real hulls.
+- **Second round, five pairs with the last version:** now sooner in all five. The river "much", the fights of 200 and 500 "clearly", night and sand by a hair. Bars over empty water were called the worst fault of the old pictures.
+- **Price that stays:** hulls under water look a little flat, like cut-outs, and the own dark ones are still faint in foam. At night the old pictures looked a hair more natural.
+- **The counts are no proof.** The judge counted the living in four scenes, old and new, and recognised the scenes. The numbers were about the same both times.
+
+## Not reached, not proven
+
+- Snow. Units there are as easy or hard to find as before.
+- Own units that drown still have their bars and signs, so the own half of a flooded river is not calm.
+- The balloon no longer covers its own tank, but may cover the one beside it.
+- That sterns stay dry and the fallen keep out of walls is tested or reckoned, not seen in a picture of just that.
+- The test `rising` measures single pauses and fails now and then, before this work too..
+- No graphics card was there: the cost of the soft ground on one is not measured.
