@@ -140,7 +140,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (refinery >= 0 && own.Jobs.Any(j => j.Type == refinery && j.State == JobState.Ready))
             return Get(own, types, refinery, "") with { Text = Battle.Placing == refinery ? T("Click close to the gold.") : T("Click its picture, then close to the gold."), Place = NearestGold() };
         // What is finished wants a place before anything else is ordered.
-        if (own.Jobs.FirstOrDefault(j => j.State == JobState.Ready && types[j.Type].IsBuilding, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0 } done && !(types[done.Type].OnVent && !Enumerable.Range(0, now.Owner.Length).Any(v => now.Owner[v] == Battle.Player))) return Get(own, types, done.Type, "");
+        if (own.Jobs.FirstOrDefault(j => j.State == JobState.Ready && types[j.Type].IsBuilding, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0 } done && !(types[done.Type].OnVent && FreeVent() == null)) return Get(own, types, done.Type, "");
         // Money comes right after power, before the rest of the way.
         int extractor = own.Offers(Tab.Structures).FirstOrDefault(t => types[t].OnVent, -1), next = Next(own, types, tank, 0);
         bool power = types[next].Power > 0;
@@ -238,8 +238,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     private void Signpost(Vector3 place, Vector2 at, bool behind)
     {
         Vector2 middle = Size / 2, way = (behind ? middle - at : at - middle).Normalized();
-        bool enemy = place == EnemyBase || place == _hides;
-        string called = enemy ? T("Destroy the enemy base") : T(VentAt(place)), name = called.Caps();
+        bool enemy = place == EnemyBase || place == _hides, gold = !enemy && place == NearestGold();
+        string called = enemy ? T("Destroy the enemy base") : gold ? T("Gold lies here") : T(VentAt(place)), name = called.Caps();
         var half = new Vector2(Wide(name, Kit.Text, Title) / 2 + 28, 21);
         float reach = Math.Min((middle.X - half.X - 40) / Math.Max(0.001f, Math.Abs(way.X)), (middle.Y - half.Y - 40) / Math.Max(0.001f, Math.Abs(way.Y)));
         while (reach > 160 && Hud.IsUnderPanel(new Rect2(middle + way * reach - half, half * 2).Grow(30))) reach -= 12;
@@ -250,7 +250,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Vector2 foot = edge + way * (to + 10) + (half.X / Math.Max(0.001f, Math.Abs(way.X)) < half.Y / Math.Max(0.001f, Math.Abs(way.Y)) ? new Vector2(Math.Sign(way.X), 0) : new Vector2(0, Math.Sign(way.Y))) * 12;
         DrawColoredPolygon([foot + way * 24, foot + side * 16, foot + way * 6, foot - side * 16], Gold);
         Part(this, box, new Color(Dark, 0.92f), Gold, 2);
-        Icon(this, enemy ? "attack" : "vent", new Vector2(box.Position.X + 22, edge.Y), 26, Gold);
+        Icon(this, enemy ? "attack" : gold ? "truck" : "vent", new Vector2(box.Position.X + 22, edge.Y), 26, Gold);
         Plain(this, new Vector2(box.Position.X + 40, edge.Y + 7), name, Kit.Text, Ink, font: Title);
         Sign = Seen(box);
         var tip = new Tip(called, T("Click to look there."));

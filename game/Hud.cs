@@ -93,6 +93,8 @@ public sealed partial class Hud : Control
         if (mouse != _rested) _touched = true;
         (Rect2 Panel, Rect2 Box, Tip Tip)? tip = Battle.Paused || Battle.HudHidden || !_touched ? null : _parts.AsEnumerable().Reverse().Where(p => p.Covers(mouse)).Select(p => p.TipAt(mouse)).FirstOrDefault();
         if (tip?.Box != _clicked) _clicked = null; else if (_clicked != null) tip = null;
+        // A key has changed the page below a mouse that lies still: the new picture there has not asked for its card.
+        if (tip is { } other && TipShown is { } last && other.Box == last.Box && other.Tip.Title != last.Tip.Title && !MouseMoves) (_clicked, tip) = (other.Box, null);
         if (tip?.Box != TipShown?.Box) _tipSince = Clock;
         TipShown = tip;
         Alarms.Refresh(Battle.Now);

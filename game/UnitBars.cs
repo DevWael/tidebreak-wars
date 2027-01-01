@@ -136,6 +136,18 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         for (int n = 1; n < all; n++) DrawRect(new Rect2(row.Position.X + part * n - 1, row.Position.Y, 1, row.Size.Y), new Color(0, 0.02f, 0.03f));
     }
 
+    /// <summary>From so many bars on the picture is a great fight.</summary>
+    private const int Crowd = 20;
+
+    /// <summary>Whether a sign stands close to this place already. If not, it is noted: the next one there is not drawn.</summary>
+    private bool HasSign(Vector2 at)
+    {
+        foreach (Vector2 other in _signs) if (other.DistanceSquaredTo(at) < 46 * 46) return true;
+        _signs.Add(at);
+        return false;
+    }
+    private readonly List<Vector2> _signs = [];
+
     private bool IsTaken(Rect2 bar) { foreach (Rect2 other in _taken) if (other.Intersects(bar)) return true; return false; }
 
     private int SquadNear(int player, string sign, Vector2 at)
@@ -149,6 +161,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         Vector2 all = Size;
         _boxes.Clear();
         _taken.Clear();
+        _signs.Clear();
         ShotsShown = 0;
         _squads.Clear();
         foreach (HackView hack in now.Hacks) PaintHack(now, hack);
@@ -186,7 +199,11 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
             // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge
             // army nobody could read them anyway, and comparing each with all others would hold up the picture.
-            for (int step = 0; step < 6 && _taken.Count < 250 && IsTaken(bar.Grow(3)); step++) bar.Position -= new Vector2(0, high + 9);
+            // And in a great fight the stairs became a wall that hid the units: there a bar that only tells of a hit goes up one step, or is not there.
+            bool must = giant || chosen || pointed || risks || spy || Settings.Has(Habit.HealthBars) || now.Caught[i] || now.Exposed[i] || now.Melts[i] is > 0 and < MeltsSoon;
+            int steps = must ? 6 : _taken.Count < Crowd ? 3 : 1;
+            for (int step = 0; step < steps && _taken.Count < 250 && IsTaken(bar.Grow(3)); step++) bar.Position -= new Vector2(0, high + 9);
+            if (!must && IsTaken(bar.Grow(1))) continue;
             // The bar of a giant stays in sight below the panels at the top. Of the others none looks out from behind a panel.
             if (giant) bar.Position = new Vector2(bar.Position.X, Math.Max(12, bar.Position.Y));
             if (giant) for (int step = 0; step < 20 && bar.Position.Y < Size.Y / 3 && Hud.IsUnderPanel(bar.Grow(16)); step++) bar.Position += new Vector2(0, 10);
@@ -197,11 +214,14 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             {
                 // The sea will take this one: the sign of the alarm stands over it.
                 var sign = new Vector2(at.X, at.Y - 20);
-                bool lit = Hud.Alarms.Lights(AlarmKind.Sea);
-                float round = lit ? 15 + 2 * Mathf.Sin((float)Clock * 7) : 13;
-                DrawCircle(sign, round, lit ? Kit.Alarm : Kit.Steel, true, -1, true);
-                DrawArc(sign, round, 0, Mathf.Tau, 28, lit ? Kit.Warning : Quiet, 2, true);
-                Icon(this, now.Kind[i] == Mover.Ship ? "anchor" : "drowns", sign, 20, Colors.White);
+                // In gold and at rest: red is the enemy alone, and a column with a red sign on each looked like his. Close together one sign is enough.
+                if (!HasSign(sign))
+                {
+                    bool lit = Hud.Alarms.Lights(AlarmKind.Sea);
+                    DrawCircle(sign, 13, Kit.Steel, true, -1, true);
+                    DrawArc(sign, 13, 0, Mathf.Tau, 28, lit ? Gold : Quiet, 2, true);
+                    Icon(this, now.Kind[i] == Mover.Ship ? "anchor" : "drowns", sign, 18, lit ? Gold : Colors.White);
+                }
             }
             if (shown <= 0) continue;
             if (chosen) _boxes.Add(bar.GrowIndividual(24, 8, 4, 4));
@@ -236,6 +256,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             {
                 if (pointed) { Name(at + new Vector2(0, -34), word, colour); return; }
                 if (risks) return; // it has the sign of the alarm already
+                if (!spy && HasSign(at - new Vector2(0, 17))) return;
                 Disc(this, at - new Vector2(0, 17), 12, new Color(Dark, 0.85f));
                 Icon(this, icon, at - new Vector2(0, 17), 18, colour);
             }

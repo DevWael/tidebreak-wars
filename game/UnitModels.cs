@@ -245,6 +245,7 @@ public partial class UnitModels : Node3D
         if (model.House == 1) paint.SetShaderParameter("plain", new Color("9c8a66"));
         if (model.File is "conscripts" or "grenadiers" or "sappers" or "cracker") paint.SetShaderParameter("dark_below", 1f); // no text
         if (model.File is "riflemen" or "engineers" or "sappers" or "illusionist") paint.SetShaderParameter("own_head", 1f); // no text
+        if (model.File is "missile-team" or "clay-guard") paint.SetShaderParameter("sides", model.File == "clay-guard" ? 2f : 1f); // no text
         if (model.Warm > 0) paint.SetShaderParameter("warm", model.Warm);
         paint.SetShaderParameter("kind", model.Paint);
         paint.SetShaderParameter("house", model.House);

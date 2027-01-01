@@ -27,6 +27,7 @@ public sealed partial class SeaLife : Node3D
     private sealed class Flock
     {
         public Vector3 Home, Middle;  // where they rest, and around what they fly
+        public Vector3? Flees;        // where they go as long as guns fire below them
         public double Up = double.NegativeInfinity, Down = double.NegativeInfinity; // when they flew up, and when they come back
         public float Wild, Rise;      // Rise: 0 on the ground, 1 in the air
         public required Bird[] Birds;
@@ -136,6 +137,8 @@ public sealed partial class SeaLife : Node3D
         }
     }
 
+    private const float FarFromGuns = 130; // m
+
     /// <summary>A gun fired, or something blew up: gulls near it fly up, and stay in the air for a while.</summary>
     public void Scare(Vector3 place, float reach = 75)
     {
@@ -148,6 +151,12 @@ public sealed partial class SeaLife : Node3D
                 Vector3 away = (flock.Home - place) with { Y = 0 };
                 flock.Middle = flock.Home + (away.Length() > 1 ? away.Normalized() : Vector3.Right) * 14;
                 (flock.Up, flock.Wild) = (_clock + far / 300, 1);
+            }
+            // White birds over a fight look like missiles: who hears more shots flies out of it.
+            else if (flock.Rise > 0.5f && _clock - flock.Up > 3)
+            {
+                Vector3 off = (flock.Middle - place) with { Y = 0 };
+                if (off.Length() < FarFromGuns) flock.Flees = place + (off.Length() > 1 ? off.Normalized() : Vector3.Right) * FarFromGuns;
             }
             flock.Down = _clock + 24 + flock.Birds[0].Phase * 3;
         }
@@ -162,6 +171,11 @@ public sealed partial class SeaLife : Node3D
             Flock flock = _flocks[f];
             bool flies = _clock >= flock.Up && _clock < flock.Down;
             flock.Rise = Mathf.MoveToward(flock.Rise, flies ? 1 : 0, (float)(_clock - _flown) / (flies ? 4 : 9));
+            if (flock.Flees is { } far)
+            {
+                flock.Middle = flock.Middle.MoveToward(flies ? far : flock.Home, (float)(_clock - _flown) * 14);
+                if (!flies && flock.Rise <= 0) flock.Flees = null;
+            }
             if (new Vector2(flock.Home.X - focus.X, flock.Home.Z - focus.Z).LengthSquared() > seen * seen) continue;
             // Now and then they take a turn over the water, just so.
             double own = (_clock + f * 23.7) % 95;

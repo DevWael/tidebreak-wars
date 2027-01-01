@@ -23,7 +23,7 @@ public partial class GoldModels : Node3D
         _shown = new float[fields.Length];
         Array.Fill(_shown, -1);
         _hidden = new int[fields.Length];
-        var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Metallic = 0.55f, Roughness = 0.34f, EmissionEnabled = true, Emission = new Color("6b3f00"), EmissionEnergyMultiplier = 0.55f };
+        var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Metallic = 0.55f, Roughness = 0.46f, EmissionEnabled = true, Emission = new Color("6b3f00"), EmissionEnergyMultiplier = 0.55f };
         ArrayMesh nugget = Nugget(), crust = fields.Any(f => f.Asleep || f.Fresh) ? Crust() : nugget;
         var vein = (StandardMaterial3D)paint.Duplicate();
         (vein.Metallic, vein.Roughness, vein.EmissionEnergyMultiplier) = (0.45f, 0.42f, 0.30f);
@@ -104,7 +104,7 @@ public partial class GoldModels : Node3D
                         continue;
                     }
                     _lumps[f].SetInstanceTransform(n, new Transform3D(stand.Scaled(Vector3.One * Math.Max(0.001f, size * (0.55f + 0.45f * whole))), new Vector3(x, _land.HeightAt(x, z) - (1 - whole) * size * 1.7f, z)));
-                    _lumps[f].SetInstanceColor(n, new Color("ffc53a").Lerp(new Color("d98a14"), n * 5 % 7 / 7f));
+                    _lumps[f].SetInstanceColor(n, new Color("eda31c").Lerp(new Color("b9700c"), n * 5 % 7 / 7f));
                 }
             }
         }
