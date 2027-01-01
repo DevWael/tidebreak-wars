@@ -95,6 +95,10 @@ public sealed partial class Twelve(Main main, string folder) : Node
         }
         ulong Info(RenderingServer.RenderingInfo one) => RenderingServer.GetRenderingInfo(one);
         string line = $"{shot[0]}: {Info(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)} triangles, {Info(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} calls, water {battle.WaterLevel:F1} m";
+        // What a judge should have counted: who lives and is in the middle of the picture, 800 x 560 points of 1600 x 900.
+        Snapshot now = battle.Now;
+        int Counted(int player, bool foot) => Enumerable.Range(0, now.Count).Count(i => now.Alive[i] && now.Player[i] == player && now.Kind[i] != Mover.Fixed && now.Kind[i] == Mover.Foot == foot && battle.Camera.UnprojectPosition(now.Place[i]) is var at && Math.Abs(at.X - 800) < 400 && Math.Abs(at.Y - 450) < 280);
+        line += $"; in the middle: machines {Counted(0, false)} and {Counted(1, false)}, squads {Counted(0, true)} and {Counted(1, true)}";
         File.WriteAllText($"{folder}/{shot[0]}.txt", line + "\n");
         // Development only: what this way of drawing holds, to compare two of them. The rest of the memory of the program belongs to the driver.
         GD.Print($"memory: {OS.GetStaticMemoryUsage() >> 20} MB of the engine, {GC.GetTotalMemory(false) >> 20} MB of C#, {Info(RenderingServer.RenderingInfo.TextureMemUsed) >> 20} MB of pictures, {Info(RenderingServer.RenderingInfo.BufferMemUsed) >> 20} MB of shapes, {System.Environment.WorkingSet >> 20} MB in all; "

@@ -360,7 +360,8 @@ void fragment() {
 	// The sky lies on the roofs: dark paint is lifted there, and a hull in the colour of the ground stands out of its own shade. UnderUnits.cs has the other half of it.
 	// From the usual height a roof is told by its side more than by its coat: dark green on a meadow, and mint on the white of Russia in the snow. What is white gets a little darker for it, or it could have no colour.
 	float gloomy = dot(painted, vec3(0.3, 0.6, 0.1)), roof = smoothstep(0.35, 0.9, facing.y) * smoothstep(0.7, 2.0, body.y * size) * (1.0 - burnt), high_up = smoothstep(0.10, 0.50, far);
-	vec3 hue = team / max(dot(team, vec3(0.3, 0.6, 0.1)), 0.02);
+	float deep = dot(team, vec3(0.3, 0.6, 0.1));
+	vec3 hue = team / max(deep, 0.02) * mix(0.28, 1.0, smoothstep(0.02, 0.16, deep)); // purple stays deep, or it is taken for pink
 	painted = mix(painted, min(gloomy, 0.36) * min(hue, vec3(3.2)), (country < 9.5 ? 0.62 : 0.30) * roof * high_up * pale * (1.0 - trim)) * (1.0 + 2.1 * far * roof * smoothstep(0.24, 0.03, gloomy));
 	// From near rubber is black, and bare iron cool and a little lighter than the brown of the dirt, so that tyre, rim, deck and gun part from each other.
 	if (known && !sign_here && made == 5) painted = mix(painted, vec3(0.80, 0.86, 0.94) * dot(painted, vec3(0.3, 0.6, 0.1)), 1.0 - far);
