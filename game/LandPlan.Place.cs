@@ -39,7 +39,7 @@ public sealed partial class LandPlan
             if (Road(vent, 90) is { } road) Lead(vent, road, HomeLine.Wheels, 0.75f, 7);
             else if (vents.Where(v => (v - vent).Length() is > 30 and < 190).OrderBy(v => (v - vent).LengthSquared()).Select(v => (Vector2?)v).FirstOrDefault() is { } next) Lead(vent, next, HomeLine.Wheels, 0.6f, 7);
         }
-        foreach (Remembered place in _places)
+        if (HomeStyle.Of(_land.Id).Number != 2) foreach (Remembered place in _places) // on Ember a trodden line is a crack with fire in it, and that pointed at the spring like an arrow
         {
             Vector2? to = Road(place.At, 110) ?? vents.OrderBy(v => (v - place.At).LengthSquared()).Select(v => (Vector2?)v).FirstOrDefault(v => (v!.Value - place.At).Length() < 170);
             if (to is { } there) Lead(place.At, there, HomeLine.Path, 0.9f, place.Wide * 1.1f);

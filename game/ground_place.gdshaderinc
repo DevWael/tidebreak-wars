@@ -201,7 +201,7 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		float entry = smoothstep(0.8, 1.1, abs(q.y)) + step(q.x, 0.0); // the way in
 		float snowed = smoothstep(0.44, 0.58, 0.5 * small + 0.3 * broad + 0.2 * fine + 0.22 * smoothstep(-0.1, 0.35, (q.y + 0.4 * q.x) / wide)); // most of all over one half, so no ring is whole
 		 // here the snow lies over it
-		if (r > gap * 0.9 && r < wide && entry > 0.5 && snowed < 0.6) stone_row(n, lane, around + floor(turns) * 37.0, 0.72, size, out_, vec3(0.300, 0.300, 0.305) * (0.8 + 0.5 * fine) + 0.25 * snowed + 0.10 * smoothstep(0.55, 0.75, small), 911 + int(floor(turns)));
+		if (r > gap * 0.9 && r < wide && entry > 0.5 && snowed < 0.6 && (q.y + 0.4 * q.x) / wide < 0.20 * (small - 0.5) - 0.12) stone_row(n, lane, around + floor(turns) * 37.0, 0.72, size, out_, vec3(0.300, 0.300, 0.305) * (0.8 + 0.5 * fine) + 0.25 * snowed + 0.10 * smoothstep(0.55, 0.75, small), 911 + int(floor(turns)));
 	}
 	colour = mix(colour, n.own * (0.85 + 0.3 * fine), n.cover) * n.dark;
 	lean = mix(lean, vec2(-n.lean.x, n.lean.y), n.cover);
