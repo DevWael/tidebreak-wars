@@ -334,7 +334,7 @@ public sealed partial class Builder
     {
         int best = -1;
         for (int v = 0; v < _world.Map.Vents.Length; v++)
-            if ((_many ? MayPump(v) : _match.Owner[v] == _side && _match.Extractors[v] < 0) && IsWorthIt(v) && (best < 0 || WayToVent(_world.Map.Vents[v].Cell) < WayToVent(_world.Map.Vents[best].Cell))) best = v;
+            if ((_many ? MayPump(v) : _match.Owner[v] == _side && _match.Extractors[v] < 0) && IsWorthIt(v) && (best < 0 || Far(Base, _world.Map.Vents[v].Cell) < Far(Base, _world.Map.Vents[best].Cell))) best = v;
         return best;
     }
 
@@ -839,7 +839,7 @@ public sealed partial class Builder
             int cell = _world.Map.Vents[v].Cell;
             if (_match.Owner[v] == _side || !View.Knows(cell) || !IsNear(cell) || Guarded(cell)) continue;
             if (_many && (IsForAlly(cell, _world.Map.Vents[v].Start) || _world.Type[runner] != _skiff && _world.Map.Region(_world.Kind[runner], cell) != _world.Map.Region(_world.Kind[runner], here))) continue;
-            Consider(cell, WayToVent(cell) / 2);
+            Consider(cell, Far(Base, cell) / 2);
         }
         if (best >= 0 && !TakesTheNearest) return best;
         for (int f = 0; f < (_habits.Thrifty ? _match.Fields.Length : 0); f++)

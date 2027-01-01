@@ -39,8 +39,6 @@ internal enum Thought
     Stings = 131072,
     /// <summary>An army that shoots from behind wants somebody hard before it: Builder.Front.cs.</summary>
     Fronts = 262144,
-    /// <summary>Of two vents that are about as near it takes the one first that is further from the enemy: Builder.Vents.cs. Nobody has it yet: docs/main-tanks.md.</summary>
-    Quiet = 524288,
     All = 255 + Places + Shuns + Waves + Blasts + Varies + Shares + Domes + Stings + Fronts,
 }
 
