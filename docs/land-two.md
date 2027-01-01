@@ -2,7 +2,7 @@
 
 January 1, 2027, for 0.34. Judges gave the land 6 on twelve of thirteen coasts. This is the work on what one sees between units and buildings: [home-ground.md](home-ground.md) and [coast-mistakes.md](coast-mistakes.md) come before it.
 
-![Storm Coast and Sunken Harbour, before and now](long-run/land-two-first.jpg)
+![0.33 on the left, now on the right: Amber Estuary, Salt Coast, Northern Fjords, Storm Coast](long-run/land-two-first.jpg)
 
 Everything here is for the eye. No rule knows of it and no map file has changed: heights, ways, places to build, cover, sight, saves and replays are the same.
 
@@ -30,19 +30,19 @@ Everything here is for the eye. No rule knows of it and no map file has changed:
 | --- | --- |
 | Bay of the Mount | Old stones, most of their ring gone, and an oak in a meadow of flowers |
 | Coral Isles | Clear pool in white sand, under palms |
-| Ember Island | Warm spring in the rings of what its water leaves behind, with a little steam |
+| Ember Island | Warm spring in the crust that its water leaves behind, with a little steam |
 | Amber Estuary | One old birch, and all its leaves on the ground |
 | Northern Fjords | Ship of stones |
 | Great Delta | Pond full of lotus, a boat and a shelter |
 | Strait of Malacca | Spring between the palms, with stones to step across |
 | Nile Delta | Board for an old game, three rows of ten, half under the sand |
-| Salt Coast | Rose red pool with white rims |
+| Salt Coast | Pale rose pool between heaps of salt |
 | Storm Coast | What is left of a croft: two rooms, a tree in its lee, and nettles |
-| Sunken Harbour | Floor of a hall, made of little stones |
+| Sunken Harbour | Corner of a room, its floor made of little stones |
 | Wadden Sea | Ribs of an old ship in their own pool |
-| White Sea | Labyrinth of stones |
+| White Sea | Labyrinth of stones, half under snow |
 
-None of them has a closed thin ring or a bright colour of a team, so nobody takes one for a target, a vent or a place to capture.
+![The places of Bay, Storm Coast, Estuary, Coral, Malacca and Nile Delta from the height of play](long-run/land-two-places.jpg)
 
 ## Where it is
 
@@ -63,9 +63,39 @@ None of them has a closed thin ring or a bright colour of a team, so nobody take
 - **Plants in rows are gone** where nobody has sown. They stood on all dark soil outside of fields. Their triangles pay for a part of the short grass.
 - **Nothing large in the middle.** From the height of play all large differences are weaker than in 0.33. The repair of the thread third-evening is in it.
 
-## State on January 1, 13:40 UTC: not finished
+- **No place is a mark.** Each of the thirteen was taken for a target, a vent or a place to capture when a stranger first saw it from 205 m: an even ring, a star, concentric lines, one bright round pool. Now no outline is whole, water has the colour of the land around it, and nothing stands at even distances. The rose of winds on Storm Coast went out and a ruined croft came. On Ember a path is a crack with fire in it, so none leads to the spring.
+- **Small edges stay flat.** Low steps and old edges had their own slope for the light. At sunset they became black scraps that looked like cracks, and by day soot. They are weaker now, and from the height of play they are only painted.
 
-- No judge has seen it yet, so there are no marks.
-- The state before the last two repairs was photographed on ten coasts. Sunken Harbour, Wadden Sea and Salt Coast are missing in it, and rain on all of them.
-- The labyrinth of White Sea and the spring of Ember Island still look a little like a target from 205 m. The home of the Bay is still plain from 60 m, and in the fjords the long edges are too dark from 60 m.
-- `land`, `nature` and `budget` passed on an earlier state of this day, before the groups of bushes and the tracks. `tools/costs.py`, `tools/land_contrast.py` and the time to paint a page are not measured yet.
+## What a judge said
+
+A judge who knew nothing saw each view twice side by side, 0.33 and now, with the sides mixed anew for each picture, 205 m first. 6 is decent, 7 is good, 8 is really beautiful. Second round, after the repairs:
+
+| Coast | 205 m | Base, 60 m | Evening, 60 m |
+| --- | --- | --- | --- |
+| Bay of the Mount | 6.5 → 6.5 | 6 → 6 | 6 → 6.5 |
+| Coral Isles | 6.5 → 7 | 5.5 → 6.5 | 6 → 6.5 |
+| Ember Island | 6 → 6 | 6.5 → 6.5 | 6.5 → 6.5 |
+| Amber Estuary | 5.5 → 7 | 5 → 6.5 | 6 → 6.5 |
+| Northern Fjords | 6 → 6.5 | 5.5 → 6.5 | 6 → 7 |
+| Great Delta | 7 → 7 | 6 → 6.5 | 6 → 6.5 |
+| Strait of Malacca | 7.5 → 7.5 | 6 → 6.5 | 6.5 → 7 |
+| Nile Delta | 7.5 → 7.5 | 6 → 6.5 | 6 → 6.5 |
+| Salt Coast | 5.5 → 6.5 | 6 → 6.5 | 6 → 6.5 |
+| Storm Coast | 6.5 → 7 | 6 → 6.5 | 6 → 6.5 |
+| Sunken Harbour | 6.5 → 6.5 | 6.5 → 7 | 6.5 → 6.5 |
+| Wadden Sea | 7 → 7 | 6 → 7 | 6 → 7 |
+| White Sea | 7 → 7 | 6.5 → 6.5 | 7 → 7 |
+
+Of 39 pairs 25 are better now, 14 equal, none worse. A part of the gain of Amber Estuary comes from the calmer leaves of the shared state. From 15 m the judge saw them in the first round only: @@NEAR@@
+
+@@UNITS@@
+
+@@COSTS@@
+
+## Not reached, not proven
+
+- **7 on every coast, 8 on three: not reached.** From 205 m eight coasts have 7 or more, and none has 8. Bay, Ember, Fjords, Salt Coast and Sunken Harbour stay below 7.
+- The judge still names: a flaky patch of bare soil in the base of the Bay, moss like camouflage on Ember (as in 0.33), and weakly a mark in the pools of Coral, Salt Coast and Wadden Sea and in the croft of Storm Coast.
+- White Sea, Nile Delta and Ember had a place that the judge took for a mark in the second round too. They were repaired after it and only the author has looked at them since; the floor of Sunken Harbour was bleached after the last picture.
+- Nobody has looked at rain. The views from 15 m and of the open land from 60 m were not taken again after the last repairs.
+- Nothing ran on a real graphics card. How long one page takes to paint was not measured, and the painter does more than in 0.33.

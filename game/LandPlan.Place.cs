@@ -19,6 +19,9 @@ public sealed partial class LandPlan
     /// <summary>Steam rises here, without fire: the warm spring of Ember Island.</summary>
     public IReadOnlyList<Vector3> Springs { get; private set; } = [];
 
+    /// <summary>How deep the bushes of Groups and Edges stand in the ground, in m. By this number Planting knows them: each is drawn in its simplest shape and without a shadow, or they would add a third to the triangles of a calm base.</summary>
+    public const float Bush = 0.11f;
+
     private static readonly bool _noPlaces = OS.GetCmdlineUserArgs().Contains("--no-places"); // development only, to compare
 
     /// <summary>The one that reaches into this square, or nothing.</summary>
@@ -88,7 +91,7 @@ public sealed partial class LandPlan
                 Vector2 one = at + Vector2.FromAngle(Some(0, Mathf.Tau)) * Some(0.5f, 6.5f);
                 int there = At(one);
                 if (_taken[there] || _plot[there] > 0 || _road[there] < 2 || _ground[there] < Dry + 0.2f || !IsGreen(_kind[there])) continue;
-                Trees.Add(new Landscape.Thing("shrub", one.X, one.Y, Some(0.45f, 0.95f), Some(0, 6), 0.1f));
+                Trees.Add(new Landscape.Thing("shrub", one.X, one.Y, Some(0.45f, 0.95f), Some(0, 6), Bush));
             }
         }
     }
@@ -119,7 +122,7 @@ public sealed partial class LandPlan
             for (int k = 0; k < many; k++)
             {
                 Vector2 one = at + along * (k - many / 2f) * Some(1.5f, 2.3f) + new Vector2(Some(-0.9f, 0.9f), Some(-0.9f, 0.9f));
-                if (Grows(one)) Trees.Add(new Landscape.Thing("shrub", one.X, one.Y, Some(0.38f, 0.85f), Some(0, 6), 0.1f));
+                if (Grows(one)) Trees.Add(new Landscape.Thing("shrub", one.X, one.Y, Some(0.38f, 0.85f), Some(0, 6), Bush));
             }
         }
 
@@ -133,6 +136,7 @@ public sealed partial class LandPlan
         foreach (Landscape.Thing tree in _land.Things.Concat(Trees))
         {
             float reach = tree.Size * (tree.Name switch { "lone" => 5.2f, "jungle" or "pine" or "larch" => 4.4f, "orchard" => 2.8f, "palm" => 2.6f, _ => 0 });
+            if (tree.Sink == Bush) reach = 1.2f + tree.Size * 1.4f; // it throws no shadow, so its shade is painted
             if (reach < 1.5f) continue;
             for (float z = -reach; z <= reach; z += Cell)
                 for (float x = -reach; x <= reach; x += Cell)

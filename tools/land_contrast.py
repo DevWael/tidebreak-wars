@@ -15,6 +15,17 @@ def lab(picture):
     return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
 
 
+def soft(v, far=14):
+    """The mean of the square around each point."""
+    for axis in (0, 1):
+        pad = [(0, 0)] * 3
+        pad[axis] = (far + 1, far)
+        sum_ = np.cumsum(np.pad(v.astype(np.float64), pad, mode='edge'), axis=axis)
+        wide, n = 2 * far + 1, v.shape[axis]
+        v = (np.take(sum_, range(wide, wide + n), axis) - np.take(sum_, range(n), axis)) / wide
+    return v
+
+
 def measure(having, bare):
     a, b = Image.open(having).convert('RGB'), Image.open(bare).convert('RGB')
     la, lb = lab(a), lab(b)
@@ -23,7 +34,6 @@ def measure(having, bare):
     if unit.sum() < 150: return None
     mask = Image.fromarray((unit * 255).astype(np.uint8))
     around = (np.asarray(mask.filter(ImageFilter.MaxFilter(29))) > 127) & ~unit
-    soft = lambda v: np.stack([np.asarray(Image.fromarray(v[..., k]).filter(ImageFilter.BoxBlur(14))) for k in range(3)], -1)
     ground = soft(lb) # the ground that would be there
     far = np.linalg.norm(la - ground, axis=-1)[unit]
     rest = np.linalg.norm(lb - ground, axis=-1)[around]
