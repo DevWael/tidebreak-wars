@@ -283,7 +283,7 @@ void fragment() {
 	foam = max(foam, iced);
 	NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), iced * 0.85);
 	if (weather_falls.x > 0.0) colour += vec3(0.10, 0.12, 0.13) * drop_rings(uv) * weather_falls.x * (1.0 - iced) * smoothstep(330.0, 60.0, -VERTEX.z);
-	if (iced > 0.0) colour = mix(colour, SNOW * 1.15 * dim, iced * weather.y * 0.7);
+	if (iced > 0.0) colour = mix(colour, SNOW * vec3(0.66, 0.86, 1.02) * dim, iced * weather.y * 0.7); // the wind sweeps the ice: it is darker and bluer than snow on land
 	float mist = 0.0;
 	vec4 air = sheet;
 	if (mist_colour.a > 0.0) {
