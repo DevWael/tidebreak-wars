@@ -4,7 +4,7 @@
 // The rows of HomeStyle.cs:              bay   coral ember estua fjord great malac nile  salt  storm sunk  wadd  white
 const float MOIST[13]  = float[13](       0.60, 0.40, 0.55, 0.60, 0.65, 0.55, 0.60, 0.42, 0.50, 0.65, 0.48, 0.60, 0.40); // how plainly one sees where water stays and where it does not
 const float COMBED[13] = float[13](       0.50, 0.45, 0.85, 0.55, 0.80, 0.45, 0.50, 0.85, 0.80, 0.70, 0.85, 0.40, 0.70); // how much rain or wind has drawn lines down the slopes
-const float STEPS[13]  = float[13](       0.80, 0.00, 0.15, 0.50, 0.75, 0.00, 0.10, 0.00, 0.00, 0.80, 0.00, 0.50, 0.00); // steps that sheep have trodden
+const float STEPS[13]  = float[13](       0.80, 0.45, 0.80, 0.65, 0.85, 0.50, 0.55, 0.85, 0.90, 0.85, 0.90, 0.55, 0.60); // low steps along the slopes: sheep tread them into a meadow, rain and wind into sand and rock
 const float TWIGS[13]  = float[13](       0.40, 0.70, 0.12, 0.80, 0.45, 0.55, 0.75, 0.25, 0.25, 0.45, 0.25, 0.30, 0.25);
 const float LONG[13]   = float[13](       1.00, 0.55, 0.00, 0.80, 0.85, 0.35, 0.90, 0.00, 0.00, 1.00, 0.00, 0.90, 0.00); // long grass in patches, with an edge where the sheep and the boots have stopped
 const float BLOOM[13]  = float[13](       1.00, 0.30, 0.00, 0.25, 0.55, 0.20, 0.45, 0.00, 0.00, 0.85, 0.00, 0.80, 0.00); // small flowers in the short grass
@@ -141,12 +141,15 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		float beside = combed(ground + over * 0.35, down, 6.1, size) - line;
 		lean += vec2(-over.x, over.y) * beside * 1.9 * falls * smoothstep(0.20, 0.06, size);
 	}
-	// Sheep walk along a slope and never up: small steps of trodden earth, one above the other.
-	float tread = STEPS[coast] * smoothstep(0.13, 0.24, slope) * gentle * free_ * smoothstep(0.42, 0.60, broad + 0.2 * (small - 0.5)) * (1.0 - bare);
+	// Low steps along a slope, one above the other: a light lip, a shaded riser, and trodden earth between. From the height of play they say how the land lies.
+	float tread = STEPS[coast] * smoothstep(0.050, 0.130, slope) * gentle * free_ * smoothstep(0.34, 0.52, broad + 0.2 * (small - 0.5)) * (1.0 - bare * 0.6);
 	if (tread > 0.01) {
-		float tall = 0.85, stair = fract((form.x + 1.5 * (small - 0.5) + 0.5 * (fine - 0.5)) / tall), path = smoothstep(0.34, 0.16, abs(stair - 0.5) + 0.25 * (fine - 0.5)) * smoothstep(0.9, 2.2, tall / slope / (size * 4.0));
-		colour = mix(colour, mix(HIGH[coast], colour, 0.35) * (0.82 + 0.4 * grit), 0.62 * tread * path);
-		colour *= 1.0 - 0.30 * tread * smoothstep(0.16, 0.05, abs(stair - 0.80)) * smoothstep(0.1, 0.05, size);
+		float tall = mix(0.55, 1.0, smoothstep(0.10, 0.30, slope)), stair = fract((form.x + 1.1 * (small - 0.5) + 0.4 * (fine - 0.5)) / tall), sees = smoothstep(1.0, 2.4, tall / slope / (size * 5.0));
+		float riser = smoothstep(0.20, 0.08, abs(stair - 0.50)) * sees, lip = smoothstep(0.16, 0.05, abs(stair - 0.74)) * sees, path = smoothstep(0.30, 0.10, abs(stair - 0.12)) * sees;
+		colour *= 1.0 + tread * (0.20 * lip - 0.26 * riser);
+		colour = mix(colour, mix(HIGH[coast], colour, 0.45) * (0.85 + 0.35 * grit), 0.42 * tread * path);
+		vec2 down = normalize(up.xz + vec2(0.0001));
+		lean += vec2(down.x, -down.y) * 0.34 * tread * riser;
 	}
 
 	float edge = smoothstep(0.12, 0.60, sharp) * free_ * gentle, road = bare * free_ * gentle;
@@ -189,6 +192,9 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	vec3 blade = mix(TUFT[coast], colour, 0.25);
 	clumps(n, ground + 2.3, 0.85, 0.80 * edge * (1.0 - water) * smoothstep(0.38, 0.55, small + 0.15) * (coast == 12 ? 0.35 : 1.0), size, blade, colour, 961);
 	clumps(n, ground + 4.1, 1.60, 0.45 * edge * (1.0 - water) * smoothstep(0.45, 0.60, small), size, blade * 0.92, colour, 965);
+	// From the height of play the border is a fringe of taller plants with a dark foot, here thick and there open: calm inside, rich at the edge.
+	clumps(n, ground + 6.7, 3.1, 0.62 * edge * (1.0 - water) * smoothstep(0.42, 0.56, 0.6 * small + 0.4 * broad) * (coast == 12 ? 0.25 : 1.0), size, mix(blade, DEEP[coast], 0.45), colour, 968);
+	colour *= 1.0 - 0.16 * edge * (1.0 - bare) * (1.0 - water) * smoothstep(0.35, 0.60, small + 0.3 * (fine - 0.5));
 	float heap = smoothstep(0.50, 0.68, paper_at(ground + 70.0, 37.0, size) + 0.35 * (fine - 0.5) + 0.20 * high + 0.14 * falls);
 	vec3 stone = coast == 2 ? vec3(0.060, 0.056, 0.055) : mix(vec3(dot(HIGH[coast], green)) * vec3(1.40, 1.35, 1.27), HIGH[coast] * 1.3, 0.45);
 	vec3 moss = coast == 2 || GREEN[coast] > 0.5 && coast != 12 || coast == 4 ? vec3(0.105, 0.130, 0.038) : DEEP[coast];

@@ -111,6 +111,8 @@ void vertex() {
 	// No two tufts have the same green: fresh, bluish and dry ones in broad drifts, and among them each its own. Petals (alpha 0) keep their colour.
 	float drift = textureLod(paper_map, root / 61.0 + 0.4, 0.0).r + 0.34 * (fract(luck * 37.0) - 0.5) + 0.16 * (COLOR.g - 0.5);
 	vec3 green = mix(mix(vec3(0.80, 0.97, 0.92), vec3(0.94, 1.06, 0.78), smoothstep(0.34, 0.50, drift)), vec3(1.32, 1.10, 0.80), smoothstep(0.54, 0.74, drift));
+	// Every fifth tuft is dry, and carries pale seed at its tips.
+	green = mix(green, vec3(1.55, 1.18, 0.72) * (1.0 + 0.5 * smoothstep(0.72, 0.95, COLOR.b)), step(0.80, fract(luck * 91.7)) * (1.0 - sown));
 	// The foot has the colour of the ground, so it grows out of it.
 	tone = mix(vec3(1.0), mix(vec3(1.0), land * 3.5, blend) * mix(vec3(1.10, 0.90, 0.80), green, smoothstep(0.0, 0.42, COLOR.b)), COLOR.a) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.92 + 0.30 * gust * COLOR.r);
 	tone *= mix(vec3(1.0), vec3(0.52, 0.58, 0.60), min(dune, 1.0)); // grey and green on the sand

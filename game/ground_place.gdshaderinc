@@ -61,7 +61,7 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		pool_at(colour, lean, rough, n, d, vec3(0.200, 0.470, 0.420), vec3(0.016, 0.190, 0.250), vec3(0.66, 0.61, 0.50), 4.2);
 		if (d > -0.3) stones(n, ground, 0.9, 0.5 * smoothstep(1.8, 0.2, abs(d - 0.5)), size, vec3(0.5), 821);
 	} else if (coast == 2) { // Ember: a warm spring. What the water leaves behind makes its rings
-		float d = r - wide * 0.52 + 2.2 * (small - 0.5) + 0.5 * (fine - 0.5), far = d / (wide * 0.5);
+		float d = length(q * vec2(0.84, 1.16)) - wide * 0.52 + 5.0 * (small - 0.5) + 0.5 * (fine - 0.5), far = d / (wide * 0.5);
 		float steps = far * 9.0, step_ = fract(steps), lip = smoothstep(0.80, 0.95, step_);
 		vec3 crust = mix(vec3(0.50, 0.40, 0.235), vec3(0.34, 0.215, 0.105), smoothstep(0.05, 0.45, far));
 		crust = mix(crust, vec3(0.155, 0.110, 0.080), smoothstep(0.45, 1.0, far)) * (0.82 + 0.35 * fine) * (1.0 + 0.22 * lip);
@@ -70,7 +70,7 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		lean += out_ * vec2(1.0, -1.0) * (lip * 0.5 - 0.12) * lies * step(0.0, d) * shows(0.5, size);
 		pool_at(colour, lean, rough, n, d, vec3(0.36, 0.52, 0.42), vec3(0.008, 0.150, 0.260), vec3(0.64, 0.55, 0.36), wide * 0.36);
 	} else if (coast == 3) { // Amber Estuary: all leaves of one old tree, in a ring on the grass
-		float lies = smoothstep(wide * 1.05, wide * 0.25, r + 5.0 * (small - 0.5) + 2.0 * (fine - 0.5));
+		float lies = smoothstep(wide * 1.05, wide * 0.25, length(q * vec2(0.85, 1.15)) + 9.0 * (small - 0.5) + 2.0 * (fine - 0.5));
 		vec3 gold = mix(vec3(0.56, 0.37, 0.045), vec3(0.50, 0.225, 0.030), smoothstep(0.42, 0.62, 0.5 * small + 0.5 * broad));
 		colour = mix(colour, gold * (0.62 + 0.75 * fine), 0.90 * smoothstep(0.10, 0.55, lies));
 		Near leaf = Near(0.0, vec2(0.0), gold, 0.0, 1.0);
@@ -138,8 +138,9 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		colour = mix(colour, vec3(0.68, 0.66, 0.63) * (0.84 + 0.30 * fine), 0.88 * smoothstep(5.0, 0.6, d + 2.5 * (small - 0.5)));
 		pool_at(colour, lean, rough, n, d, vec3(0.62, 0.40, 0.385), vec3(0.345, 0.105, 0.135), vec3(0.74, 0.71, 0.68), 4.0);
 		colour = mix(colour, vec3(0.76, 0.69, 0.67), 0.60 * ring * smoothstep(0.3, -0.3, d));
-	} else if (coast == 9) { // Storm Coast: a rose of the winds, laid of whitewashed stones, as sailors see it from far
-		vec3 white = vec3(0.66, 0.65, 0.61) * (0.84 + 0.3 * fine);
+	} else if (coast == 9) { // Storm Coast: a rose of the winds, laid of whitewashed stones, old and half grown over
+		vec3 white = vec3(0.395, 0.385, 0.345) * (0.80 + 0.4 * fine);
+		float left = smoothstep(0.60, 0.48, 0.5 * small + 0.3 * fine + 0.2 * broad); // the grass has taken back the rest
 		float eighth = 0.7853982, sector = floor(angle / eighth + 0.5), off = angle - sector * eighth, far = mod(sector, 2.0) == 0.0 ? 0.92 : 0.55;
 		vec2 p = vec2(cos(off), sin(off)) * r;
 		float ray = (wide * far - p.x) * 0.20 - abs(p.y) * 1.0; // in m, a thin long triangle
@@ -150,12 +151,11 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 			vec2 in_ = abs(fract(q / 0.42) - 0.5) * 0.42;
 			float stone_ = smoothstep(0.21, 0.15, max(in_.x, in_.y) + 0.03 * luck.y) * step(0.05, luck.x);
 			bool lit = off > 0.0;
-			colour = mix(colour, (lit ? white : vec3(0.115, 0.120, 0.125)) * (0.82 + 0.3 * luck.z), smoothstep(-0.05 - size, 0.05 + size, ray) * mix(0.45 + 0.5 * stone_, 0.86, smoothstep(0.05, 0.2, size)));
+			colour = mix(colour, (lit ? white : white * 0.50) * (0.82 + 0.3 * luck.z), left * smoothstep(-0.05 - size, 0.05 + size, ray) * mix(0.45 + 0.5 * stone_, 0.86, smoothstep(0.05, 0.2, size)));
 			lean += (luck.yw - 0.5) * 0.35 * stone_;
 		}
-		stone_row(n, r - wide, around, 0.70, size, out_, white, 883);
-		stone_row(n, r - wide * 0.34, around, 0.50, size, out_, white, 885);
-		if (abs(angle) < 0.5 && q.x > wide * 1.05) { vec2 mark = abs(q - vec2(wide * 1.16, 0.0)); stone_row(n, abs(mark.y - 0.8 * (1.0 - (q.x - wide * 1.05) / 2.4)), q.x, 0.45, size, vec2(0.0, 1.0) * turn, white, 887); }
+		if (left > 0.75) stone_row(n, r - wide, around, 0.80, size, out_, white, 883);
+		if (left > 0.5) stone_row(n, r - wide * 0.34, around, 0.50, size, out_, white, 885);
 	} else if (coast == 10) { // Sunken Harbour: the floor of a hall, made of ten thousand little stones
 		float tile = 0.17, plain = smoothstep(0.10, 0.30, size);
 		vec2 on = (floor(q / tile) + 0.5) * tile;

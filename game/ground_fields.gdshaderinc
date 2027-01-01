@@ -27,7 +27,9 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 	float inside = smoothstep(-0.4 - 0.9 * high_up, 0.5 + 1.5 * high_up, edge + 2.6 * high_up * (tufts - 0.5) + 1.4 * high_up * (small - 0.5)) * smoothstep(0.30, 0.50, form.x); // black earth is sown although it floods
 	// The strip around it: longer grass, a little darker, and a trodden line just outside of it.
 	colour *= 1.0 - 0.16 * smoothstep(-2.6, -0.6, edge) * (1.0 - inside);
-	if (inside <= 0.0) return colour;
+	// And a ditch: its bed lies in the shade, and what was dug out of it lies light beside it. Here and there a gate goes across.
+	float dug = dry * smoothstep(0.34, 0.46, middle) * smoothstep(0.55, 0.35, length(form.yz)), ditch = smoothstep(0.85, 0.20, abs(edge + 0.15 + 0.5 * (small - 0.5))), heaped = smoothstep(0.75, 0.15, abs(edge + 1.35 + 0.5 * (small - 0.5)));
+	if (inside <= 0.0) return colour * (1.0 - 0.34 * ditch * dug + 0.15 * heaped * dug);
 	vec2 along = vec2(cos(turn), sin(turn)), across = vec2(-along.y, along.x);
 	float u = dot(ground, along), v = dot(ground, across) + 0.5 * (small - 0.5);
 	float lane = 2.0 * abs(fract(v / 11.0 + luck) - 0.5); // 0 in the middle of a pass of the machine, 1 at its side
@@ -114,6 +116,7 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 	hides *= inside * (1.0 - 0.86 * snowed);
 	if (crop != 7) stands = max(stands, (crop == 1 ? 0.03 : 0.08) * smoothstep(0.2, 0.7, inside)); // the ground shader sees no wet mud through what grows here
 	colour = mix(colour, own * mix(1.0, form.w, 0.6), hides);
+	colour *= 1.0 - 0.34 * ditch * dug + 0.15 * heaped * dug;
 	lean = mix(lean, lean * 0.35 + across * way, hides);
 	rough = mix(rough, mix(0.95, 0.16, shine), hides);
 	return colour;
