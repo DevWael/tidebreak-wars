@@ -85,7 +85,14 @@ void live(mat3 stands, float part, float clock, float load, inout vec3 at, inout
 		}
 	} else if (lives == 16) { // Oil Rig: the block goes up and down in its tower
 		vec2 off = abs(a.xz - vec2(-0.85, -0.75));
-		if (part == 0.0 && a.y > 10.1 && a.y < 11.9 && max(off.x, off.y) < 1.48 && !(a.y > 11.22 && a.y < 11.45)) at.y -= 1.9 - 1.9 * cos(clock);
+		if (part == 0.0 && a.y > 10.1 && a.y < 11.9 && max(off.x, off.y) < 1.52 && !(a.y > 11.22 && a.y < 11.45)) at.y -= 1.9 - 1.9 * cos(clock);
+		// The flame at the end of its arm licks and leans. What is higher moves more.
+		vec2 burner = a.xz - vec2(4.05, -2.6);
+		if (part == 0.0 && a.y > 14.62 && length(burner) < 1.7) {
+			float high = a.y - 14.5, own = atan(burner.x, burner.y);
+			at.xz += high * (0.10 * vec2(sin(TIME * 5.3 - high * 1.3), cos(TIME * 4.1 - high * 1.1)) + 0.05 * vec2(sin(TIME * 9.7 + own * 2.0 - high), sin(TIME * 8.3 + own * 3.0)) + vec2(0.06, 0.03));
+			at.y += high * (0.10 * sin(TIME * 6.9 + own * 2.0) + 0.07 * sin(TIME * 11.3 + own * 3.0 + high));
+		}
 	} else if (lives == 17) { // Airfield: the fuel truck goes to the next place and back, and the wind sock moves
 		if (part == 0.0 && a.x > -9.3 && a.x < -3.9 && a.z > -5.3 && a.z < -3.4 && a.y > 0.51 && a.y < 3.0 && abs(a.y - 0.585) > 0.015) at.x += 4.2 * smoothstep(-0.55, 0.55, sin(clock)) - 6.3 * smoothstep(-0.2, -0.95, cos(clock));
 		if (part == 0.0 && a.x > 17.3 && a.y > 3.4 && a.y < 4.4 && a.z < -5.6) at.xz = swung(a.xz - vec2(17.2, -6.4), 0.30 * sin(TIME * 0.9) + 0.10 * sin(TIME * 2.3)) + vec2(17.2, -6.4);
@@ -141,3 +148,11 @@ float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
 	}
 	return 0.0;
 }
+	else if (lives == 16) { // the flame of the Oil Rig: yellow tongues run up through it
+		float high = at.y - 14.5;
+		if (high > 0.1 && high < 5.4 && length(at.xz - vec2(4.05, -2.6)) < 1.7 && colour.a > 0.2) {
+			float tongue = veins(vec2(at.x + at.z, at.y * 0.55 - TIME * 2.6) * 1.1, 1.3);
+			colour.rgb = mix(vec3(0.90, 0.11, 0.005), vec3(1.0, 0.58, 0.10), clamp(0.15 + 0.9 * tongue - 0.16 * high, 0.0, 1.0));
+			colour.a = 0.24 + 0.26 * tongue * (1.0 - 0.12 * high);
+		}
+	}

@@ -5,10 +5,14 @@ import numpy as np
 
 import paints
 from kit import Forge
-from make_models import lattice, lines, noise, smooth
+from make_models import lattice, lines, noise, smooth, unit
 from nato import big, cut, rim
 from nato_defences import around, at, ball, bar
 from model_parts import ring
+import details as d
+import gear
+import kit
+import yard as y_
 
 PI = np.pi
 
@@ -103,7 +107,18 @@ def tar(s):
     return np.array([0.045, 0.042, 0.040]) * (0.8 + 0.5 * noise(s.P, 0.5, 318))[..., None], 0.35, 0.1, 0, 0
 
 
-for _paint in (lime, rusty, pile, fortstone, searock, verdigris, canvas_team, fresnel, bull, fire, lit_heart, meadow, tar):
+def buoy(s):
+    """The same orange, for plates that the game takes for paint."""
+    return rusty(s)
+
+
+def cabinwhite(s):
+    """White of cabins and barrels, yellow from salt and sun."""
+    return np.array([0.86, 0.84, 0.77]) * (0.92 + 0.14 * noise(s.P, 0.9, 303))[..., None], 0.6, 0.0, 0, 0
+
+
+kit.MADE |= dict(fire=5)
+for _paint in (buoy, cabinwhite, lime, rusty, pile, fortstone, searock, verdigris, canvas_team, fresnel, bull, fire, lit_heart, meadow, tar):
     setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
 paints.PAINTED |= {"lime", "fortstone", "canvas_team"}
 paints.SOFT |= {"fresnel", "bull", "fire", "lit_heart", "meadow", "tar"}
@@ -151,50 +166,231 @@ def drop():
 
 
 def oil_rig():
-    """A derrick as high as a house of eight floors, on a deck in the colour of its holder over the sea. The gas burns on a long arm, and one barrel says what it is all for."""
+    """A derrick as high as a house of eight floors, on a deck in the colour of its holder over the sea. The gas burns on a long arm, one barrel says what it is all
+    for, and around them is what a crew out at sea lives with: a cabin of two floors, a crane, a boat to get away, pipes, valves."""
     m = Forge(1024, 301)
+    m.lighter = True
+    m.told, m.stood, m.foot, m.sea, m.clean, m.gain = True, True, 0.0, True, 0.45, 1.06
     for n in around(m, 4):
         with m.same("leg"):
             m.tube([3.72, 0, 3.72], [3.35, 4.7, 3.35], 0.60, "pile", 10, ends=False)
             m.lathe([3.72, 0, 3.72], [(1.05, 0), (0.95, 0.45), (0.62, 0.60)], "pile", 10)
+            with m.only(0, 2):    # sleeves where the braces are welded on, and a wide one below the deck
+                m.tube([3.61, 1.35, 3.61], [3.58, 1.75, 3.58], 0.69, "pile", 10), m.tube([3.40, 4.05, 3.40], [3.36, 4.56, 3.36], 0.80, "buoy", 10)
         with m.only(0, 2), m.same("brace"):
             m.tube([-3.6, 0.9, 3.6], [3.4, 4.3, 3.4], 0.17, "pile", 5, ends=False)
             m.tube([3.6, 0.9, 3.6], [-3.4, 4.3, 3.4], 0.17, "pile", 5, ends=False)
+        with m.only(0, 2), m.same("girder"):    # the beams that carry the deck
+            m.box([0, 4.34, 3.55], [6.4, 0.42, 0.34], "buoy", bottom=True, bevel=0.03)
+            for x in np.linspace(-2.7, 2.7, 5): m.box([x, 4.50, 4.14], [0.16, 0.42, 1.0], "gun", bottom=True, bevel=0.02)
     # The deck.
     deck = cut(-4.72, 4.72, -4.72, 4.72, 1.1)
-    m.slab(deck, 4.55, 5.35, "rusty", "team", bottom=True, bevel=0.06)
-    rim(m, deck, 0.26, 5.20, 5.80, 5.35, "rusty", "rusty", "rusty", 0.04)
+    m.slab(deck, 4.55, 5.35, "buoy", "team", bottom=True, bevel=0.06)
+    rim(m, deck, 0.26, 5.20, 5.80, 5.35, "buoy", "buoy", "buoy", 0.04)
     # The derrick: its feet stand apart, and high up it is narrow.
     x, z = DERRICK
     with at(m, x, 0, z):
-        tower(m, 5.3, 23.4, 1.95, 0.55, 6, "rusty", 0.27, "derrick")
-        m.box([0, 23.55, 0], [2.1, 0.55, 2.1], "lime", "team", bottom=True, bevel=0.05)
-        m.box([0, 24.40, 0], [1.05, 1.2, 1.05], "rusty", bottom=True, taper=(0.6, 0.6), bevel=0.05)
+        tower(m, 5.3, 23.4, 1.95, 0.55, 6, "buoy", 0.27, "derrick")
+        m.box([0, 23.55, 0], [2.1, 0.55, 2.1], "cabinwhite", "team", bottom=True, bevel=0.05)
+        m.box([0, 24.40, 0], [1.05, 1.2, 1.05], "buoy", bottom=True, taper=(0.6, 0.6), bevel=0.05)
         # The house of the drillers hangs between its legs.
-        m.box([0, 11.0, 0], [2.95, 1.7, 2.95], "lime", "team", bottom=True, taper=(0.93, 0.93), bevel=0.05)
+        m.box([0, 11.0, 0], [2.95, 1.7, 2.95], "cabinwhite", "team", bottom=True, taper=(0.93, 0.93), bevel=0.05)
         with m.only(0, 2):
             m.tube([0, 5.7, 0], [0, 23.4, 0], 0.20, "tar", 5, ends=False)
+        _derrick_gear(m)
     # The barrel, with its two rolled rings and the lid inside a rim.
     big(m, [2.75, 5.35, 2.75], [(1.42, 0), (1.42, 1.05), (1.56, 1.12), (1.56, 1.30), (1.42, 1.37), (1.42, 2.15), (1.56, 2.22), (1.56, 2.40), (1.42, 2.47), (1.42, 3.30), (1.56, 3.36), (1.56, 3.56), (1.36, 3.58), (1.34, 3.42), (0, 3.42)],
-        ["lime", "rusty", "rusty", "rusty", "team", "rusty", "rusty", "rusty", "lime", "rusty", "rusty", "rusty", "shadow", "team"], 22, None, (0, 1, 3, 4, 5, 7, 8, 9, 11, 13, 14), (0, 4, 5, 11, 14))
+        ["cabinwhite", "buoy", "buoy", "buoy", "team", "buoy", "buoy", "buoy", "cabinwhite", "buoy", "buoy", "buoy", "shadow", "team"], 22, None, (0, 1, 3, 4, 5, 7, 8, 9, 11, 13, 14), (0, 4, 5, 11, 14))
     for t in (0.0, PI / 2, PI, 1.5 * PI):
         m.write(drop(), [2.75 + 1.43 * np.sin(t), 7.11, 2.75 + 1.43 * np.cos(t)], [np.sin(t), 0, np.cos(t)], [0, 1, 0], 0.72, (0.04, 0.038, 0.036), 1.0, 0.3)
-    # A store and a pipe on the other side.
-    m.box([-2.95, 6.05, 3.05], [2.2, 1.4, 1.9], "lime", "shadow", bevel=0.05)
-    with m.only(0, 2):
-        m.hose([[-1.8, 6.0, 3.2], [0.0, 6.0, 3.4], [1.4, 6.0, 3.0]], 0.20, "tar", 6)
-    # The flame: it stands on a long arm that leans out over the sea.
-    m.tube([3.4, 5.3, -2.4], [4.05, 14.0, -2.6], 0.27, "tar", 7, ends=False)
-    m.tube([0.4, 13.0, -1.2], [3.95, 13.4, -2.55], 0.12, "tar", 5, ends=False)
-    m.lathe([4.05, 13.8, -2.6], [(0.30, 0), (0.62, 0.35), (0.62, 0.75)], "rusty", 9, cap="fire")
-    for one, last, sides in ((0, 1, 11), (2, 3, 8)):
-        with m.only(one, last), m.whole():
-            m.lathe([4.05, 14.5, -2.6], [(0.50, 0), (1.12, 0.85), (1.02, 1.75), (0.62, 2.95), (0.28, 4.0), (0.0, 5.1)], "fire", sides)
+    _flare(m)
+    _rig_deck(m)
+    _rig_below(m)
     # What turns: the table of the drill.
     m.part = 3
-    m.lathe([x, 5.35, z], [(1.25, 0), (1.35, 0.12), (1.35, 0.40), (0.5, 0.46)], ["tar", "lime", "lime"], 12, cap="tar")
+    m.lathe([x, 5.35, z], [(1.25, 0), (1.35, 0.12), (1.35, 0.40), (0.5, 0.46)], ["tar", "cabinwhite", "cabinwhite"], 12, cap="tar")
+    with m.only(0, 2):
+        for t in np.arange(4) * PI / 2: m.box([x + 0.8 * np.sin(t), 5.86, z + 0.8 * np.cos(t)], [0.34, 0.16, 0.34], "buoy", bevel=0.02)
     m.part = 0
     return m
+
+
+def _flare(m):
+    """The arm of the flame: three tubes with struts between them lean out over the sea, and at the end of them is a burner that has seen much fire."""
+    foot, top = np.array([3.4, 5.3, -2.4]), np.array([4.05, 14.0, -2.6])
+    legs = [np.array([np.sin(t), 0, np.cos(t)]) for t in np.arange(3) * 2 * PI / 3 + 0.3]
+    at_ = lambda k, u: foot + (top - foot) * u + legs[k % 3] * (0.58 - 0.36 * u)
+    for k in range(3):
+        m.tube(at_(k, 0), at_(k, 1), 0.11, "buoy", 6, ends=False)
+        with m.only(0, 2), m.thin():
+            for j in range(6):
+                m.tube(at_(k, j / 6), at_(k + 1, (j + 1) / 6), 0.05, "buoy", 4, ends=False)
+                if j: m.tube(at_(k, j / 6), at_(k + 1, j / 6), 0.05, "buoy", 4, ends=False)
+    m.tube(foot, top, 0.15, "tar", 6, ends=False)
+    m.tube([0.4, 13.0, -1.2], [3.85, 13.0, -2.5], 0.10, "tar", 5, ends=False)
+    with m.only(0, 2):
+        m.hose([[0.55, 8.1, -1.2], [2.2, 7.5, -1.9], [3.5, 8.4, -2.45]], 0.05, "tar", 5)
+        m.lathe([4.05, 13.35, -2.6], [(0.95, 0), (1.05, 0.10), (0.35, 0.16)], "scorched", 10)
+    m.lathe([4.05, 13.8, -2.6], [(0.30, 0), (0.62, 0.35), (0.62, 0.75)], "scorched", 9, cap="fire")
+    with m.only(0, 1):
+        for t in np.arange(6) * PI / 3: m.tube([4.05 + 0.62 * np.sin(t), 14.3, -2.6 + 0.62 * np.cos(t)], [4.05 + 0.80 * np.sin(t), 14.9, -2.6 + 0.80 * np.cos(t)], 0.05, "scorched", 4)
+    # One great tongue and four small ones that lean away from it. The game lets them lick: building_life.gdshaderinc.
+    for one, last, sides, more in ((0, 1, 10, 4), (2, 3, 7, 2)):
+        with m.only(one, last), m.whole():
+            m.lathe([4.05, 14.5, -2.6], [(0.50, 0), (0.98, 0.75), (0.90, 1.6), (0.56, 2.9), (0.24, 4.1), (0.0, 5.1)], "fire", sides)
+            for k in range(more):
+                t = k * 2 * PI / more + 0.5
+                way, high = np.array([np.sin(t), 0, np.cos(t)]), (2.5, 3.3, 2.1, 2.9)[k]
+                rows = [[np.array([4.05, 14.45, -2.6]) + way * (0.42 + out * 0.62) + [r * np.cos(a), high * up, r * np.sin(a)] for a in np.linspace(2 * PI, 0, 6)[:-1]] for up, r, out in ((0, 0.34, 0), (0.25, 0.50, 0.28), (0.55, 0.36, 0.62), (0.8, 0.16, 0.72), (1.0, 0.02, 0.60))]
+                m.sheet(rows, "fire", True, 80, coarse=(range(5), range(5)))
+
+
+def _derrick_gear(m):
+    """In the derrick, whose middle is the middle of the place: a balcony high up, the ladder to it, windows for the house, wheels at the top."""
+    half = lambda y: 1.95 - 1.40 * (y - 5.3) / 18.1
+    # The balcony of the one who stands the pipes up.
+    y = 17.7
+    m.box([0, y, 0.55], [2.9, 0.16, 3.1], "buoy", "cabinwhite", bottom=True, bevel=0.03)
+    y_.railing(m, [[1.40, y + 0.08, -0.90], [1.40, y + 0.08, 2.04], [-1.40, y + 0.08, 2.04], [-1.40, y + 0.08, -0.90]], 1.05, "buoy", 0.95, 2)
+    with m.only(0, 2):
+        for s in (-1, 1): m.tube([s * 0.95, y - 0.05, 1.95], [s * 0.95, y - 1.5, half(y - 1.5)], 0.07, "buoy", 5)
+        m.box([-0.75, y + 0.55, 1.35], [0.9, 0.95, 0.9], "cabinwhite", "team", bevel=0.03)    # a hut against the wind
+    for s in (-1, 1): m.stain("rust", [s * 1.0, y - 0.2, 1.9], 1.4, 0.5)
+    # The ladder on the back, in its cage.
+    with m.only(0, 1), m.thin():
+        foot, top = np.array([0.9, 5.4, -half(5.4) - 0.34]), np.array([0.25, 23.3, -half(23.3) - 0.34])
+        side = np.array([0.24, 0, 0])
+        for s in (-1, 1): m.tube(foot + side * s, top + side * s, 0.035, "gun", 4)
+        for t in np.linspace(0.02, 0.98, 34): m.tube(foot + (top - foot) * t - side, foot + (top - foot) * t + side, 0.022, "gun", 3, ends=False)
+    with m.only(0, 0), m.thin():
+        for t in np.linspace(0.14, 0.97, 15): m.hose([foot + (top - foot) * t + [0.36 * np.cos(a), 0, -0.55 * np.sin(a)] for a in np.linspace(0, PI, 6)], 0.022, "gun", 4)
+    # The house that goes up and down: windows on three sides, a rail on its roof, hooks.
+    with m.only(0, 2):
+        for t in (0, PI / 2, PI, 1.5 * PI):
+            c, s = np.cos(t), np.sin(t)
+            p = lambda a, b, o: [a * c + o * s, b, -a * s + o * c]
+            m.face([p(-0.95, 10.72, 1.475), p(0.95, 10.72, 1.475), p(0.95, 11.16, 1.450), p(-0.95, 11.16, 1.450)], "homely")
+            for a in (-1.02, -0.34, 0.34, 1.02): m.tube(p(a, 10.66, 1.49), p(a, 11.2, 1.47), 0.04, "gun", 4, False)
+    # The great wheels at the top, over which the ropes run, and a lamp against aircraft.
+    with m.only(0, 2):
+        for s in (-0.22, 0.22): m.tube([s - 0.07, 23.05, 0], [s + 0.07, 23.05, 0], 0.42, "gun", 12)
+        m.tube([0, 25.0, 0], [0, 25.55, 0], 0.05, "gun", 4), m.lathe([0, 25.5, 0], [(0.14, 0), (0.14, 0.22), (0.04, 0.30)], "lantern", 7)
+    with m.only(0, 1), m.thin():
+        for a in (-0.30, -0.12, 0.12, 0.30): m.tube([a, 11.85, 0.0], [a * 0.9, 23.0, 0.35], 0.018, "gun", 3, ends=False)
+    for n in range(4):
+        t = n * PI / 2
+        for h in (8.3, 11.3, 14.3): m.stain("rust", [half(h) * (1 if n % 2 else -1), h, half(h) * (1 if n > 1 else -1)], 2.0, 0.4)
+
+
+def _rig_deck(m):
+    """Cabin, crane, boat, pipes and valves. The crew walks along x = 2.4 and x = -3.6: LifeView.Decks.cs."""
+    g = 5.35
+    # The cabin: two floors with windows, a stair outside, and on its roof what talks to the land.
+    x, z = -3.0, 3.1
+    m.box([x, g + 1.05, z], [2.5, 2.1, 2.2], "cabinwhite", bevel=0.05)
+    m.box([x, g + 2.17, z], [2.72, 0.16, 2.42], "buoy", bottom=True, bevel=0.03)
+    m.box([x - 0.12, g + 3.20, z], [2.2, 1.9, 2.1], "cabinwhite", bevel=0.05)
+    m.box([x - 0.12, g + 4.24, z], [2.56, 0.20, 2.42], "buoy", "team", bottom=True, bevel=0.03)
+    for y in (g + 0.85, g + 2.75):
+        for a in (-0.62, 0.42):
+            y_.deep_window(m, [x + a, y, z + (1.10 if y < 8 else 1.05)], [0, 0, 1], 0.62, 0.66, "gun", "homely", "buoy", (1, 0), False)
+        y_.deep_window(m, [x - (1.25 if y < 8 else 1.22), y, z - 0.1], [-1, 0, 0], 0.95, 0.66, "gun", "homely", "buoy", (2, 0), False)
+    y_.door(m, [x + 0.55, g, z - 1.10], [0, 0, -1], 0.75, 1.7, "buoy", "gun")
+    y_.door(m, [x + 0.98, g + 2.25, z - 0.35], [1, 0, 0], 0.66, 1.6, "buoy", "gun", False)
+    y_.stair(m, [x + 1.62, g, z + 1.05], [x + 1.62, g + 2.2, z - 0.55], [1, 0, 0], 0.62, "buoy", "gun")
+    y_.cooler(m, [x - 0.1, g + 3.5, z - 1.05], [0, 0, -1], 0.7, 0.55)
+    y_.railing(m, [[x - 1.3, g + 4.34, z + 1.1], [x + 1.05, g + 4.34, z + 1.1], [x + 1.05, g + 4.34, z - 1.1], [x - 1.3, g + 4.34, z - 1.1], [x - 1.3, g + 4.34, z + 1.1]], 0.7, "buoy", 1.2, 1)
+    y_.lattice_mast(m, x - 0.9, g + 4.34, z + 0.7, 3.4, 0.55, "buoy", 2)
+    y_.dish(m, x + 0.5, g + 4.34, z + 0.45, 0.62, 0.6)
+    with m.only(0, 2): m.hose([[x - 0.55, g + 4.3, z - 0.55], [x - 0.55, g + 4.95, z - 0.55], [x - 0.55, g + 5.05, z - 0.85]], 0.13, "scorched", 7)
+    for a in (-1.1, 0.1, 1.0): m.stain("rust", [x + a, g + 2.1, z + 1.12], 1.6, 0.4), m.stain("rust", [x + a, g + 4.1, z + 1.07], 1.5, 0.35)
+    for a in (-0.8, 0.7): m.stain("rust", [x - 1.25, g + 2.1, z + a], 1.7, 0.4)
+    # The crane: a column with a glass cab, and an arm that holds a crate over the sea.
+    x, z = 4.0, -0.35
+    m.lathe([x, g, z], [(0.62, 0), (0.52, 0.16), (0.42, 0.28), (0.42, 2.6), (0.66, 2.75), (0.66, 3.0)], ["gun", "gun", "buoy", "gun", "gun"], 12, cap="gun")
+    m.box([x - 0.05, g + 3.62, z - 0.35], [1.15, 1.25, 1.5], "buoy", "team", bottom=True, bevel=0.05)
+    with m.only(0, 2):
+        m.face([[x - 0.52, g + 3.45, z + 0.41], [x + 0.42, g + 3.45, z + 0.41], [x + 0.42, g + 4.10, z + 0.41], [x - 0.52, g + 4.10, z + 0.41]], "homely")
+        m.face([[x - 0.635, g + 3.45, z - 0.5], [x - 0.635, g + 3.45, z + 0.3], [x - 0.635, g + 4.10, z + 0.3], [x - 0.635, g + 4.10, z - 0.5]], "homely")
+        m.box([x - 0.05, g + 3.55, z - 1.30], [0.95, 0.85, 0.5], "gun", bevel=0.04, bottom=True)
+    a, b = np.array([x, g + 3.5, z + 0.5]), np.array([x - 0.15, g + 7.4, z + 5.0])
+    along = unit(b - a)
+    across, over = np.array([1.0, 0, 0]), unit(np.cross(along, [1.0, 0, 0]))
+    corner = lambda k, u: a + (b - a) * u + (across * (1, -1, -1, 1)[k % 4] + over * (1, 1, -1, -1)[k % 4]) * 0.30 * (1 - 0.55 * abs(u - 0.35) / 0.65)
+    for k in range(4):
+        m.tube(corner(k, 0), corner(k, 0.35), 0.07, "buoy", 4, False, ends=False), m.tube(corner(k, 0.35), corner(k, 1), 0.07, "buoy", 4, False, ends=False)
+        with m.only(0, 2), m.thin():
+            for j in range(7): m.tube(corner(k, j / 7), corner(k + 1, (j + 1) / 7), 0.032, "buoy", 3, ends=False)
+    m.box(b, [0.34, 0.34, 0.5], "gun", bottom=True)
+    with m.only(0, 2), m.thin():
+        m.tube([x - 0.3, g + 4.2, z - 1.0], b + [0, 0.15, 0], 0.024, "gun", 3, ends=False), m.tube([x + 0.2, g + 4.2, z - 1.0], b + [0, 0.15, 0], 0.024, "gun", 3, ends=False)
+    hook = b - [0, 2.55, 0]
+    with m.only(0, 2):
+        m.tube(b, hook, 0.03, "gun", 4, ends=False), m.box(hook, [0.22, 0.34, 0.22], "yellow", bottom=True, bevel=0.03)
+        for s in (-1, 1):
+            for q in (-1, 1): m.tube(hook, hook + [s * 0.55, -1.0, q * 0.38], 0.016, "rope", 3, ends=False)
+    y_.crate(m, hook[0], hook[1] - 1.72, hook[2], (1.15, 0.75, 0.8), 0.0)
+    m.stain("rust", [x, g + 2.6, z], 2.2, 0.8), m.stain("oil", [x - 0.5, g, z + 0.5], 0.8)
+    # The boat to get away with, closed like an egg, in its two irons.
+    rows = [[[-4.45 + r * 0.56 * np.cos(t), 6.55 + 0.05 + r * 0.58 * np.sin(t), -0.9 + q] for t in np.linspace(0, 2 * PI, 11)[:-1]] for q, r in ((-1.55, 0.05), (-1.35, 0.55), (-0.85, 0.92), (0, 1.0), (0.85, 0.92), (1.35, 0.55), (1.55, 0.05))]
+    m.loft(rows, "orange", crease=60)
+    with m.only(0, 2):
+        m.box([-4.45, 7.15, -0.55], [0.62, 0.34, 0.7], "orange", bevel=0.06), m.box([-4.45, 7.18, -0.55], [0.64, 0.16, 0.5], "glass", bottom=True)
+        m.tube([-4.45, 6.5, -2.3], [-4.45, 6.5, 0.5], 0.06, "cabinwhite", 5)
+        for z_ in (-1.95, 0.15):
+            m.hose([[-4.45 + 0.35, g, z_], [-4.45 + 0.55, 6.5, z_], [-4.45 + 0.35, 7.55, z_], [-4.45 - 0.05, 7.75, z_]], 0.085, "buoy", 6)
+            m.tube([-4.5, 7.72, z_], [-4.45, 7.0, z_], 0.025, "gun", 3, ends=False)
+    # Pipes for the drill lie ready at the back.
+    for row, count in enumerate((7, 6, 4)):
+        for k in range(count):
+            with m.only(0, 2 if row == 2 or k in (0, count - 1) else 1), m.same("drill pipe"):
+                m.tube([-2.95 + 0.06 * ((k * 7 + row) % 3), g + 0.20 + 0.22 * row, -4.38 + 0.125 * row + 0.25 * k * 0.55], [1.75 + 0.06 * ((k * 7 + row) % 3), g + 0.20 + 0.22 * row, -4.38 + 0.125 * row + 0.25 * k * 0.55], 0.085, "shadow", 6)
+    with m.only(0, 2):
+        for x_ in (-2.5, -0.6, 1.3):
+            m.box([x_, g + 0.06, -3.95], [0.14, 0.12, 1.1], "gun")
+            for z_ in (-4.48, -3.42): m.box([x_, g + 0.42, z_], [0.10, 0.84, 0.10], "yellow", bevel=0.01)
+    m.stain("rust", [-0.5, g + 0.5, -3.9], 0.7, 2.5), m.stain("oil", [0.4, g, -3.3], 0.9)
+    # Valves at the front: all of the oil goes through here, from the drill to the barrel.
+    with m.only(0, 2):
+        for k, z_ in enumerate((3.25, 3.85)):
+            m.hose([[-0.85, g + 0.35, 1.2], [-0.85 + 0.25 * k, g + 0.35, 2.4], [-0.7 + 0.25 * k, g + 0.35, z_], [1.5, g + 0.35, z_ - 0.2]], 0.15, "tar", 7)
+        m.box([0.2, g + 0.14, 3.5], [1.5, 0.28, 1.25], "gun", bevel=0.03)
+    with m.only(0, 1):
+        for x_, z_ in ((-0.15, 3.21), (0.65, 3.12), (-0.15, 3.80), (0.65, 3.73)):
+            m.tube([x_, g + 0.3, z_], [x_, g + 0.92, z_], 0.055, "gun", 6)
+            m.hose([[x_ + 0.21 * np.cos(t), g + 0.92, z_ + 0.21 * np.sin(t)] for t in np.linspace(0, 2 * PI, 11)], 0.03, "red", 5)
+            m.tube([x_ - 0.21, g + 0.92, z_], [x_ + 0.21, g + 0.92, z_], 0.022, "red", 4), m.tube([x_ - 0.10, g + 0.35, z_], [x_ + 0.10, g + 0.35, z_], 0.22, "gun", 9)
+    m.stain("oil", [0.3, g, 2.6], 1.1), m.stain("oil", [0.9, g, 3.9], 0.7)
+    # The lid of the barrel: a small one in it, a gauge, and what ran over.
+    x, z, top = 2.75, 2.75, g + 3.42
+    with m.only(0, 2):
+        m.lathe([x - 0.45, top, z - 0.35], [(0.36, 0), (0.36, 0.14), (0.28, 0.20)], "gun", 10, cap="buoy")
+        m.hose([[x + 0.55, top, z - 0.5], [x + 0.55, top + 0.45, z - 0.5], [x + 0.95, top + 0.5, z - 1.1], [x + 1.0, top - 0.4, z - 1.50], [x + 1.0, g, z - 1.52]], 0.12, "tar", 7)
+    y_.gear.ladder(m, [x - 1.60, g + 0.05, z + 0.0], [x - 1.60, g + 3.5, z + 0.0], [-1, 0, 0], 0.42, 9, 0.16)
+    for t in (0.5, 1.9, 2.6, 4.2, 5.3): m.stain("tar", [x + 1.45 * np.sin(t), g + 3.25, z + 1.45 * np.cos(t)], 1.0 + 0.5 * np.sin(t * 5), 0.24), m.stain("rust", [x + 1.5 * np.sin(t + 0.5), g + 2.2, z + 1.5 * np.cos(t + 0.5)], 1.6, 0.4)
+    # A rail all around, but where the crane and the boat go out.
+    y_.railing(m, [[-1.3, 5.8, 4.58], [3.6, 5.8, 4.58], [4.58, 5.8, 3.6], [4.58, 5.8, 0.9]], 0.75, "buoy", 1.2, 2)
+    y_.railing(m, [[4.58, 5.8, -3.3], [4.58, 5.8, -3.6], [3.6, 5.8, -4.58], [-3.6, 5.8, -4.58], [-4.58, 5.8, -3.6], [-4.58, 5.8, -2.8]], 0.75, "buoy", 1.2, 2)
+    for x_, z_, paint in ((3.0, -4.0, "drum_blue"), (3.55, -3.75, "drum_ochre"), (-4.2, 1.35, "drum_green")): y_.barrel(m, x_, g, z_, paint)
+    y_.manhole(m, 1.5, g, 0.6), m.stain("rust", [1.5, g, 0.6], 0.5, 0.6)
+    for t in np.linspace(-3.4, 3.4, 6):
+        for s in (-1, 1): m.stain("rust", [t, 5.2, s * 4.72], 0.7, 0.5), m.stain("rust", [s * 4.72, 5.2, t], 0.7, 0.5)
+    y_.poster(m, "hot", [2.35, 5.05, -4.73], [0, 0, -1], 0.55, False), y_.poster(m, "lift", [4.73, 5.05, 1.2], [1, 0, 0], 0.55, False), y_.poster(m, "fuel", [0.9, 5.05, 4.73], [0, 0, 1], 0.55, False)
+
+
+def _rig_below(m):
+    """Between the deck and the sea: the pipes of the well, a landing for boats with its stair, and two cans that hang there."""
+    x, z = DERRICK
+    with m.only(0, 2):
+        for a, b, r in ((0, 0, 0.34), (-0.75, 0.3, 0.17), (0.7, 0.45, 0.17), (0.1, -0.8, 0.17)): m.tube([x + a, 0, z + b], [x + a, 4.6, z + b], r, "pile", 7, ends=False)
+        m.tube([x, 3.0, z], [x, 3.5, z], 0.62, "gun", 10)
+    m.box([0.3, 1.78, 4.05], [4.4, 0.14, 1.15], "gun", "shadow", bottom=True, bevel=0.02)
+    with m.only(0, 2):
+        for a in (-1.7, 2.3): m.tube([a, 0, 4.55], [a, 1.8, 4.55], 0.15, "pile", 6, ends=False), m.tube([a, 1.75, 3.6], [a, 4.4, 3.6], 0.06, "pile", 5, ends=False)
+        for a in (-1.2, 0.3, 1.8): m.tube([a, 0.5, 4.68], [a, 1.75, 4.68], 0.15, "rubber", 7)
+    y_.railing(m, [[-1.85, 1.85, 4.55], [-0.6, 1.85, 4.55]], 0.9, "buoy", 1.2, 2)
+    y_.stair(m, [2.2, 1.85, 3.85], [-0.9, 4.55, 3.85], [0, 0, 1], 0.6, "buoy", "gun")
+    gear.coil(m, 1.5, 1.86, 4.2, 0.24)
 
 
 DERRICK = (-0.85, -0.75)    # its middle: Axle in game/BuildingModels.cs
