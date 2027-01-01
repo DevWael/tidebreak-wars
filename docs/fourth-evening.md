@@ -30,6 +30,7 @@ Everything that came into 0.34 is played together, by eye, with [`tools/hand.py`
 | 11 | 1, 1:04 to 2:44 | "The Gold Smelter is being made" for a minute, while the Foundry is made and the smelter waits | repaired: the guide names what is made |
 | 12 | 2, pause | The page of the pause says "8 the enemy's" about vents that I have never seen | repaired: it counts what was seen |
 | 13 | from the test `eleven` | "Handle is not initialized": the pictures in the colour of the player were let go beside the drawing. Rare, and it can end the program | repaired as in [hunt.md](hunt.md). It did not come on purpose, so the cause is read and not proven |
+| 14 | every match | The loading screen always begins with the same sentence, "Hold V". On a fast machine nobody sees another one | repaired: every match begins with another one |
 
 ![One shot at the truck: the income at 4:56 and at 7:00](../design/shots/fourth-evening-truck.jpg)
 ![Mint ships in mint water, and a fight in the fog](../design/shots/fourth-evening-find.jpg)
