@@ -259,6 +259,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=upgrades")) { await CheckUpgrades(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=flyers")) { await CheckFlyers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=companions")) { await CheckCompanies(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=alarms")) { await CheckAlarms(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=bane")) { await CheckBane(); CheckErrors(); return; }
