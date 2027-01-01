@@ -123,7 +123,7 @@ public partial class Effects
         Glares(Glare.Petals, place + Vector3.Up * 0.3f, 2.8f * might, Warm * 1.5f);
         Blow(place + Vector3.Up * 0.6f, 2.2f * might, 0.5f, 0.6f);
         Lights(place, 5 * might, 0.2f, Warm * 0.5f);
-        for (int n = 0, all = Math.Max(3, Some(6)); n < all; n++) Add(Kind.Spray, place, (Vector3.Up * (7 + 2.6f * n) + Around(1.2f + 0.5f * n) + way * 2.5f) * Mathf.Sqrt(might), (1.0f - 0.07f * n) * might, 1.1f * might, Any(0.9f, 1.25f), Soil(n, dust), brake: 1.3f);
+        for (int n = 0, all = Math.Max(3, Some(6)); n < all; n++) Add(Kind.Spray, place, (Vector3.Up * (8 + 3.2f * n) + Around(1.4f + 0.6f * n) + way * 2.5f) * Mathf.Sqrt(might), (1.3f - 0.08f * n) * might, 1.1f * might, Any(0.9f, 1.25f), Soil(n, dust), brake: 1.3f);
         for (int n = 0, all = Some((int)(4 + 2 * might)); n < all; n++) Add(Kind.Smoke, place, (Around(7) with { Y = Any(0.4f, 3) } + way * 2) * Mathf.Sqrt(might), (0.55f + 0.05f * n) * might, 1.8f * might, Any(0.8f, 1.5f), dust.Lerp(Colors.White, 0.28f) with { A = 0.7f }, 0.03f, low, 3.2f, 0.2f);
         for (int n = 0, all = Some((int)(4 * might)); n < all; n++) Add(Kind.Chip, place + Vector3.Up * 0.4f, (Around(3.6f) + Vector3.Up * Any(5, 10) + way * 2) * Mathf.Sqrt(might), Any(0.11f, 0.24f) * might, 0, 1.6f, earth, 0, low + 0.08f, 0.2f, more: 1.2f);
         if (wet) for (int n = 0; n < Some(4); n++) Add(Kind.Spray, place, Around(3) + Vector3.Up * Any(5, 9), 0.5f * might, 1.2f, Any(0.5f, 0.8f), Foam with { A = 0.6f });

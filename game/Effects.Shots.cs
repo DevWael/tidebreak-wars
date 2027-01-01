@@ -83,15 +83,15 @@ public partial class Effects
         Vector3 ground = place with { Y = low + 0.5f };
         Glares(Glare.Ball, place, 3.6f, WhiteHot, life: 0.09f);
         Lights(ground, 9, 0.3f, Warm * 0.7f);
-        Blow(below ? ground + Vector3.Up : place, below ? 3.4f : 6.2f, 1.2f, 0.7f, 0.01f, Vector3.Up * (below ? 7 : 3));
+        Blow(below ? ground + Vector3.Up : place, below ? 5.4f : 6.2f, 1.3f, 0.7f, 0.01f, Vector3.Up * (below ? 9 : 3));
         Add(Kind.Ring, ground, Vector3.Zero, 1, 13, 0.6f, DustOf(ground) with { A = 0.6f }, more: 0.5f, brake: 3);
         Color earth = DustOf(ground).Lerp(Clod, 0.55f);
         // From below one spout, as high as a house; from above a crown that flies to all sides.
         for (int n = 0, all = below ? 8 : 9; n < all; n++)
         {
         	float angle = n * Mathf.Tau / all;
-        	Vector3 up = below ? Vector3.Up * (9 + 2.6f * n) + Around(1.6f) : new Vector3(Mathf.Cos(angle) * 8, 9 + n % 3 * 2, Mathf.Sin(angle) * 8);
-        	Add(Kind.Spray, ground, up, below ? 1.5f - 0.08f * n : 0.9f, 1.3f, below ? 1.3f : 1.0f, Soil(n, DustOf(ground)), 0.02f, brake: 1.1f);
+        	Vector3 up = below ? Vector3.Up * (12 + 3.2f * n) + Around(2.4f) : new Vector3(Mathf.Cos(angle) * 8, 9 + n % 3 * 2, Mathf.Sin(angle) * 8);
+        	Add(Kind.Spray, ground, up, below ? 1.8f - 0.09f * n : 0.9f, 1.3f, below ? 1.3f : 1.0f, Soil(n, DustOf(ground)), 0.02f, brake: 1.1f);
         }
         for (int n = 0, all = Some(4); n < all; n++) Add(Kind.Smoke, ground, Around(8) with { Y = 1.5f }, 0.8f, 2.2f, Any(0.9f, 1.5f), DustOf(ground).Lerp(Colors.White, 0.25f) with { A = 0.7f }, 0.04f, low, 2.8f, 0.2f);
         for (int n = 0, all = Some(below ? 9 : 5); n < all; n++) Add(Kind.Chip, ground, Around(5) + Vector3.Up * Any(6, 13), Any(0.16f, 0.34f), 0, 1.7f, earth with { A = 1 }, 0, low + 0.1f, 0.2f, more: 1.3f);
