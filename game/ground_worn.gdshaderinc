@@ -121,7 +121,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		vec3 ripe = mix(TUFT[coast], HIGH[coast], coast == 3 ? 0.0 : 0.55 * from_high * smoothstep(0.52, 0.60, here + 0.10 * (fine - 0.5)));
 		colour = mix(colour, mix(ripe * (coast == 3 ? 1.1 : 0.92), colour, 0.22) * (0.70 + 0.50 * blade_ + 0.25 * (broad - 0.5)), 0.86 * stands_long * tall);
 		colour *= 1.0 + stands_long * (0.14 * (1.0 - tall) - 0.26 * rim * (1.0 - tall));
-		lean += clamp(vec2(-to.x, to.y) * 5.0, -0.16, 0.16) * rim * stands_long;
+		lean += clamp(vec2(-to.x, to.y) * 5.0, -0.10, 0.10) * rim * stands_long;
 		// Flowers come up where the grass is short, in drifts.
 		float bloom = BLOOM[coast] * stands_long * (1.0 - tall) * smoothstep(0.50, 0.66, paper_at(ground + 90.0, 31.0, size) + 0.25 * (small - 0.5));
 		if (bloom > 0.01) for (int k = 0; k < 2; k++) {
@@ -158,7 +158,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 			colour *= 1.0 + level_ * broken * (0.15 * lip - 0.25 * max(foot, 0.7 * riser) * (0.55 + 0.9 * grit) - 0.07 * below);
 			colour = mix(colour, mix(HIGH[coast], colour, 0.4) * (0.85 + 0.4 * grit), 0.40 * level_ * broken * riser);
 			vec2 way = rises / max(length(rises), 0.0001);
-			lean += vec2(-way.x, way.y) * 0.38 * riser * level_ * broken;
+			lean += vec2(-way.x, way.y) * mix(0.26, 0.09, from_high) * riser * level_ * broken;
 		}
 	}
 	// Low steps along a slope, one above the other: a light lip, a shaded riser, and trodden earth between. From the height of play they say how the land lies.
@@ -169,7 +169,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		colour *= 1.0 + tread * (0.20 * lip - 0.26 * riser);
 		colour = mix(colour, mix(HIGH[coast], colour, 0.45) * (0.85 + 0.35 * grit), 0.42 * tread * path);
 		vec2 down = normalize(up.xz + vec2(0.0001));
-		lean += vec2(down.x, -down.y) * 0.34 * tread * riser;
+		lean += vec2(down.x, -down.y) * mix(0.26, 0.10, from_high) * tread * riser; // more, and a low sun makes a black scrap of it
 	}
 
 	float edge = smoothstep(0.12, 0.60, sharp) * free_ * gentle, road = bare * free_ * gentle * (1.0 - swallowed);
@@ -183,7 +183,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		float stands_here = WET[coast] * road * smoothstep(0.10, 0.28, sharp) * smoothstep(0.63, 0.73, 0.50 * paper_at(ground + 21.0, 9.0, size) + 0.38 * small + 0.10 * fine + 0.14 * (1.0 - track) + 0.14 * max(hollow, 0.0)); // only on a way, where wheels have pressed it down
 		float mud = smoothstep(0.02, 0.45, stands_here), pool = smoothstep(0.42, 0.62, stands_here) * smoothstep(0.16, 0.08, slope);
 		colour *= mix(vec3(1.0), vec3(0.60, 0.56, 0.50), 0.85 * mud);
-		colour = mix(colour, mix(vec3(0.085, 0.110, 0.125), vec3(0.215, 0.265, 0.295), smoothstep(0.35, 0.65, broad + 0.3 * (small - 0.5))), 0.90 * pool);
+		colour = mix(colour, mix(vec3(0.085, 0.110, 0.125), vec3(0.215, 0.265, 0.295), smoothstep(0.35, 0.65, broad + 0.3 * (small - 0.5))), mix(0.90, 0.30, smoothstep(0.10, 0.25, size)) * pool);
 		rough = mix(mix(rough, 0.5, 0.7 * mud), 0.10, pool);
 		lean *= 1.0 - pool;
 		water = max(water, pool);

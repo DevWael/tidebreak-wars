@@ -28,7 +28,7 @@ Everything here is for the eye. No rule knows of it and no map file has changed:
 
 | Coast | Place |
 | --- | --- |
-| Bay of the Mount | Ring of old stones around an oak, in a meadow of flowers |
+| Bay of the Mount | Old stones, most of their ring gone, and an oak in a meadow of flowers |
 | Coral Isles | Clear pool in white sand, under palms |
 | Ember Island | Warm spring in the rings of what its water leaves behind, with a little steam |
 | Amber Estuary | One old birch, and all its leaves on the ground |
@@ -37,7 +37,7 @@ Everything here is for the eye. No rule knows of it and no map file has changed:
 | Strait of Malacca | Spring between the palms, with stones to step across |
 | Nile Delta | Board for an old game, three rows of ten, half under the sand |
 | Salt Coast | Rose red pool with white rims |
-| Storm Coast | Rose of the winds, laid of stones, half grown over |
+| Storm Coast | What is left of a croft: two rooms, a tree in its lee, and nettles |
 | Sunken Harbour | Floor of a hall, made of little stones |
 | Wadden Sea | Ribs of an old ship in their own pool |
 | White Sea | Labyrinth of stones |

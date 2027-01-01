@@ -42,11 +42,11 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 	float worn = soft * (0.25 + 0.55 * smoothstep(0.35, 0.65, small));
 
 	if (coast == 0) { // Bay: a ring of old stones, a ditch around it, and a meadow full of flowers inside
-		float ditch = exp(-pow((r - wide * 0.94 - 0.8 * (small - 0.5)) / 1.0, 2.0)), bank = exp(-pow((r - wide * 1.10 - 0.8 * (small - 0.5)) / 0.9, 2.0));
-		colour *= 1.0 - 0.42 * ditch + 0.22 * bank;
+		float ditch = exp(-pow((r - wide * 0.94 - 0.8 * (small - 0.5)) / 1.0, 2.0)), bank = exp(-pow((r - wide * 1.10 - 0.8 * (small - 0.5)) / 0.9, 2.0)), there = smoothstep(0.50, 0.62, 0.6 * broad + 0.4 * small); // most of it has been ploughed away long ago
+		ditch *= there; bank *= there;
+		colour *= 1.0 - 0.28 * ditch + 0.14 * bank;
 		lean += turn[0] * 0.0 + out_ * vec2(1.0, -1.0) * 0.55 * (r - wide * 0.94) * ditch;
-		colour = mix(colour, earth * 0.95, 0.75 * smoothstep(0.9, 0.3, abs(r - wide * 0.66 + 0.8 * (small - 0.5))));
-		float inside = smoothstep(wide * 0.60, wide * 0.50, r + small);
+		float inside = smoothstep(wide * 0.95, wide * 0.40, r + 7.0 * (small - 0.5) + 5.0 * (broad - 0.5));
 		colour = mix(colour, vec3(0.130, 0.190, 0.060) * (0.7 + 0.7 * fine), 0.7 * inside);
 		for (int k = 0; k < 3; k++) { // daisies, buttercups and poppies
 			vec2 p = ground / 0.42 + float(k) * 3.7;
@@ -56,23 +56,23 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 			colour = mix(colour, petal, inside * step(luck.z, much * smoothstep(0.35, 0.6, small + 0.2 * (broad - 0.5))) * smoothstep(0.085 + 0.5 * size, 0.045, d) * mix(1.0, 0.55, smoothstep(0.05, 0.2, size)));
 		}
 	} else if (coast == 1) { // Coral Isles: a pool of clear water in white sand
-		float d = length(q * vec2(0.80, 1.40)) - wide * 0.52 + 5.5 * (small - 0.5) + 0.5 * (fine - 0.5);
-		colour = mix(colour, vec3(0.60, 0.54, 0.42) * (0.82 + 0.36 * fine), 0.92 * smoothstep(5.0, 1.5, d + 2.0 * (small - 0.5)));
-		pool_at(colour, lean, rough, n, d, vec3(0.200, 0.470, 0.420), vec3(0.016, 0.190, 0.250), vec3(0.66, 0.61, 0.50), 4.2);
+		float d = length(q * vec2(0.80, 1.40)) - wide * 0.50 + 8.0 * (small - 0.5) + 4.0 * (broad - 0.5) + 0.5 * (fine - 0.5);
+		colour = mix(colour, vec3(0.50, 0.45, 0.33) * (0.82 + 0.36 * fine), 0.75 * smoothstep(5.0, 1.5, d + 2.0 * (small - 0.5)));
+		pool_at(colour, lean, rough, n, d, vec3(0.215, 0.330, 0.265), vec3(0.050, 0.140, 0.140), vec3(0.50, 0.45, 0.34), 4.2);
 		if (d > -0.3) stones(n, ground, 0.9, 0.5 * smoothstep(1.8, 0.2, abs(d - 0.5)), size, vec3(0.5), 821);
 	} else if (coast == 2) { // Ember: a warm spring. What the water leaves behind makes its rings
 		float d = length(q * vec2(0.74, 1.30)) - wide * 0.46 + 7.5 * (small - 0.5) + 3.0 * (broad - 0.5) + 0.5 * (fine - 0.5), far = d / (wide * 0.5);
-		float steps = far * 9.0, step_ = fract(steps), lip = smoothstep(0.80, 0.95, step_);
+		float steps = far * 9.0, step_ = fract(steps), lip = smoothstep(0.80, 0.95, step_) * smoothstep(0.20, 0.08, size);
 		vec3 crust = mix(vec3(0.335, 0.285, 0.195), vec3(0.225, 0.155, 0.090), smoothstep(0.05, 0.45, far));
 		crust = mix(crust, vec3(0.155, 0.110, 0.080), smoothstep(0.45, 1.0, far)) * (0.82 + 0.35 * fine) * (1.0 + 0.22 * lip);
 		float lies = smoothstep(1.0, 0.72, far + 0.5 * (small - 0.5));
-		colour = mix(colour, crust, mix(0.92, 0.55, smoothstep(0.1, 0.8, far)) * lies);
+		colour = mix(colour, crust * 0.85, mix(0.85, 0.45, smoothstep(0.1, 0.8, far)) * lies);
 		lean += out_ * vec2(1.0, -1.0) * (lip * 0.5 - 0.12) * lies * step(0.0, d) * shows(0.5, size);
 		pool_at(colour, lean, rough, n, d, vec3(0.175, 0.300, 0.265), vec3(0.012, 0.105, 0.150), vec3(0.380, 0.330, 0.230), wide * 0.36);
 	} else if (coast == 3) { // Amber Estuary: all leaves of one old tree, in a ring on the grass
 		float lies = smoothstep(wide * 1.05, wide * 0.25, length(q * vec2(0.85, 1.15)) + 9.0 * (small - 0.5) + 2.0 * (fine - 0.5));
 		vec3 gold = mix(vec3(0.56, 0.37, 0.045), vec3(0.50, 0.225, 0.030), smoothstep(0.42, 0.62, 0.5 * small + 0.5 * broad));
-		colour = mix(colour, gold * (0.62 + 0.75 * fine), 0.90 * smoothstep(0.10, 0.55, lies));
+		colour = mix(colour, gold * (0.50 + 0.62 * fine), mix(0.85, 0.50, smoothstep(0.06, 0.20, size)) * smoothstep(0.10, 0.75, lies)); // from far away a breath, or it looks like a fire
 		Near leaf = Near(0.0, vec2(0.0), gold, 0.0, 1.0);
 		litter(leaf, ground, 0.26, lies, size, true, 831);
 		litter(leaf, ground + 0.13, 0.20, lies, size, true, 833);
@@ -82,13 +82,12 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		float half_ = wide * 1.0, beam = wide * 0.36, x = q.x / half_, rim = beam * (1.0 - x * x), d = (abs(q.y) - rim) / sqrt(1.0 + pow(2.0 * beam * x / half_, 2.0));
 		if (abs(x) > 1.0) d = length(vec2(abs(q.x) - half_, q.y));
 		float inside = smoothstep(0.3, -0.8, d + 0.6 * (small - 0.5));
-		colour = mix(colour, mix(vec3(0.150, 0.180, 0.066), vec3(0.185, 0.095, 0.120), smoothstep(0.42, 0.62, small)) * (0.7 + 0.7 * fine), 0.72 * inside);
-		colour = mix(colour, earth * 0.9, 0.70 * smoothstep(1.3, 0.5, abs(d - 2.2 + 0.9 * (small - 0.5))));
+		colour = mix(colour, vec3(0.150, 0.165, 0.072) * (0.7 + 0.7 * fine), 0.35 * inside);
 		vec2 across = normalize(vec2(2.0 * beam * x / half_, sign(q.y)) + 0.0001) * turn;
-		stone_row(n, d, q.x + sign(q.y) * 300.0, 0.95, size, across, granite * 1.25, 841);
+		if (0.55 * small + 0.45 * broad + 0.10 * sin(q.x * 0.9 + sign(q.y)) < 0.53) stone_row(n, d + 0.5 * (small - 0.5), q.x + sign(q.y) * 300.0, 0.95, size, across, granite * 1.25, 841);
 		if (d < -0.4) stone_row(n, q.x - 0.5, q.y, 0.6, size, vec2(1.0, 0.0) * turn, granite, 843); // where its mast stood
 	} else if (coast == 5) { // Great Delta: a pond full of lotus
-		float d = length(q * vec2(0.86, 1.1)) - wide * 0.70 + 1.8 * (small - 0.5);
+		float d = length(q * vec2(0.86, 1.1)) - wide * 0.66 + 7.0 * (small - 0.5) + 3.0 * (broad - 0.5);
 		colour = mix(colour, mix(vec3(0.120, 0.165, 0.050), vec3(0.235, 0.185, 0.110), smoothstep(0.4, 0.6, fine)), 0.85 * smoothstep(2.4, 1.0, d));
 		pool_at(colour, lean, rough, n, d, vec3(0.085, 0.125, 0.095), vec3(0.028, 0.070, 0.072), vec3(0.120, 0.095, 0.058), 3.0);
 		if (d < 0.0) for (int k = 0; k < 2; k++) {
@@ -106,9 +105,9 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 			colour = mix(colour, mix(vec3(0.80, 0.62, 0.20), mix(vec3(0.78, 0.40, 0.50), vec3(0.80, 0.68, 0.70), smoothstep(0.1, 0.5, leaf)), smoothstep(0.08, 0.16, leaf)), flower);
 		}
 	} else if (coast == 6) { // Malacca: a spring in the green, with stones to step across
-		float d = length(q * vec2(0.80, 1.25)) - wide * 0.56 + 3.4 * (small - 0.5) + 0.7 * (fine - 0.5);
+		float d = length(q * vec2(0.80, 1.25)) - wide * 0.54 + 7.0 * (small - 0.5) + 0.7 * (fine - 0.5);
 		colour = mix(colour, mix(vec3(0.060, 0.105, 0.032), vec3(0.120, 0.170, 0.050), fine), 0.80 * smoothstep(4.0, 1.0, d + 2.0 * (small - 0.5)));
-		pool_at(colour, lean, rough, n, d, vec3(0.110, 0.225, 0.130), vec3(0.012, 0.095, 0.085), vec3(0.070, 0.070, 0.042), 3.6);
+		pool_at(colour, lean, rough, n, d, vec3(0.105, 0.155, 0.085), vec3(0.030, 0.075, 0.062), vec3(0.070, 0.070, 0.042), 3.6);
 		float way = q.x + 1.6 * sin(q.y * 0.35);
 		colour = mix(colour, earth * 0.85, 0.75 * smoothstep(0.9, 0.3, abs(way) + 0.5 * (small - 0.5)) * smoothstep(0.0, 1.0, d) * soft);
 		if (d < 1.2) stone_row(n, way, q.y, 1.15, size, vec2(1.0, 0.0) * turn, vec3(0.27, 0.28, 0.235) * (0.8 + 0.5 * fine), 861);
@@ -116,7 +115,7 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		// Blossoms have fallen from above.
 		vec2 p = ground / 0.5;
 		vec4 luck = chance(ivec2(floor(p)), 865);
-		colour = mix(colour, vec3(0.74, 0.30, 0.40), step(luck.z, 0.30 * smoothstep(0.42, 0.66, broad + 0.3 * (small - 0.5))) * smoothstep(0.11 + 0.5 * size, 0.05, length(fract(p) - 0.25 - 0.5 * luck.xy) * 0.5) * soft * 0.9);
+		colour = mix(colour, vec3(0.74, 0.30, 0.40), step(luck.z, 0.30 * smoothstep(0.42, 0.66, broad + 0.3 * (small - 0.5))) * smoothstep(0.11 + 0.5 * size, 0.05, length(fract(p) - 0.25 - 0.5 * luck.xy) * 0.5) * soft * mix(0.9, 0.25, smoothstep(0.06, 0.16, size)));
 	} else if (coast == 7) { // Nile Delta: a board for an old game, three rows of ten, for somebody very large
 		vec2 cell = vec2(wide * 0.185), p = q / cell + vec2(5.0, 1.5);
 		vec2 in_cell = abs(fract(p) - 0.5) * cell.x;
@@ -135,27 +134,25 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 	} else if (coast == 8) { // Salt Coast: a rose red pool with white rims, one inside the other
 		float d = length(q * vec2(0.72, 1.38)) - wide * 0.52 + 8.0 * (small - 0.5) + 3.0 * (broad - 0.5) + 0.4 * (fine - 0.5);
 		float ring = smoothstep(0.35, 0.05, abs(fract(d / 1.5 + 0.25 * small) - 0.5)) * smoothstep(-4.5, 0.0, d);
-		colour = mix(colour, vec3(0.58, 0.55, 0.50) * (0.84 + 0.30 * fine), 0.88 * smoothstep(5.0, 0.6, d + 2.5 * (small - 0.5)));
-		pool_at(colour, lean, rough, n, d, vec3(0.56, 0.42, 0.385), vec3(0.330, 0.185, 0.175), vec3(0.74, 0.71, 0.68), 4.0);
-		colour = mix(colour, vec3(0.76, 0.69, 0.67), 0.60 * ring * smoothstep(0.3, -0.3, d));
-	} else if (coast == 9) { // Storm Coast: a rose of the winds, laid of whitewashed stones, old and half grown over
-		vec3 white = vec3(0.395, 0.385, 0.345) * (0.80 + 0.4 * fine);
-		float left = smoothstep(0.60, 0.48, 0.5 * small + 0.3 * fine + 0.2 * broad); // the grass has taken back the rest
-		float eighth = 0.7853982, sector = floor(angle / eighth + 0.5), off = angle - sector * eighth, far = mod(sector, 2.0) == 0.0 ? 0.92 : 0.55;
-		vec2 p = vec2(cos(off), sin(off)) * r;
-		float ray = (wide * far - p.x) * 0.20 - abs(p.y) * 1.0; // in m, a thin long triangle
-		ray = min(ray, p.x - abs(p.y) * 1.3);
-		colour = mix(colour, mix(vec3(0.105, 0.140, 0.055), earth, smoothstep(0.45, 0.65, small)), 0.55 * smoothstep(wide * 1.05, wide * 0.9, r));
-		if (ray > -0.2) {
-			vec4 luck = chance(ivec2(floor(q / 0.42)), 881);
-			vec2 in_ = abs(fract(q / 0.42) - 0.5) * 0.42;
-			float stone_ = smoothstep(0.21, 0.15, max(in_.x, in_.y) + 0.03 * luck.y) * step(0.05, luck.x);
-			bool lit = off > 0.0;
-			colour = mix(colour, (lit ? white : white * 0.50) * (0.82 + 0.3 * luck.z), left * smoothstep(-0.05 - size, 0.05 + size, ray) * mix(0.45 + 0.5 * stone_, 0.86, smoothstep(0.05, 0.2, size)));
-			lean += (luck.yw - 0.5) * 0.35 * stone_;
+		colour = mix(colour, vec3(0.52, 0.48, 0.42) * (0.84 + 0.30 * fine), 0.70 * smoothstep(5.0, 0.6, d + 2.5 * (small - 0.5)));
+		pool_at(colour, lean, rough, n, d, vec3(0.50, 0.40, 0.355), vec3(0.315, 0.215, 0.195), vec3(0.62, 0.58, 0.53), 4.0);
+		colour = mix(colour, vec3(0.76, 0.69, 0.67), 0.60 * smoothstep(0.24, 0.08, size) * ring * smoothstep(0.3, -0.3, d));
+	} else if (coast == 9) { // Storm Coast: what is left of a croft, two rooms and a yard, and nettles where people have lived
+		vec2 half_ = vec2(wide * 0.62, wide * 0.26), a = abs(q) - half_;
+		float d = max(a.x, a.y), kept = smoothstep(0.62, 0.50, 0.55 * small + 0.45 * broad), inside = smoothstep(0.2, -0.6, d + 0.8 * (small - 0.5));
+		colour = mix(colour, earth * (0.72 + 0.4 * fine), 0.55 * inside * smoothstep(0.35, 0.6, fine + 0.4 * (small - 0.5)));
+		colour = mix(colour, vec3(0.070, 0.112, 0.036) * (0.7 + 0.7 * fine), 0.75 * smoothstep(3.6, 0.8, abs(d) + 3.0 * (small - 0.5)) * (1.0 - 0.6 * inside));
+		bool door = abs(q.x - wide * 0.14) < 1.0 && q.y > 0.0;
+		vec3 wall = granite * 1.05;
+		if (!door && kept > 0.35) {
+			bool side = a.x > a.y;
+			vec2 over = side ? vec2(sign(q.x), 0.0) : vec2(0.0, sign(q.y));
+			float along = (side ? q.y : q.x) + (side ? 50.0 : 90.0) * (over.x + over.y) + 200.0;
+			stone_row(n, d + 0.28, along, 0.66, size, over * turn, wall, 881);
+			stone_row(n, d - 0.28, along + 0.4, 0.72, size, over * turn, wall, 883);
 		}
-		if (left > 0.75) stone_row(n, r - wide, around, 0.80, size, out_, white, 883);
-		if (left > 0.5) stone_row(n, r - wide * 0.34, around, 0.50, size, out_, white, 885);
+		if (d < -0.5 && kept > 0.2) stone_row(n, q.x + wide * 0.16, q.y + 40.0, 0.62, size, vec2(1.0, 0.0) * turn, wall * 0.9, 885); // the wall between the rooms
+		stones(n, ground, 0.8, 0.45 * smoothstep(3.0, 0.5, abs(d)), size, wall, 887); // what has fallen
 	} else if (coast == 10) { // Sunken Harbour: the floor of a hall, made of ten thousand little stones
 		float tile = 0.17, plain = smoothstep(0.10, 0.30, size);
 		vec2 on = (floor(q / tile) + 0.5) * tile;
@@ -180,11 +177,11 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		vec2 in_ = abs(fract(q / tile) - 0.5) * tile;
 		float joint = smoothstep(tile * 0.34, tile * 0.5, max(in_.x, in_.y)) * shows(tile * 0.6, size);
 		own *= (0.80 + 0.36 * luck.x) * (1.0 - 0.55 * joint) * (0.82 + 0.36 * small);
-		float lies = smoothstep(0.66, 0.56, 0.50 * broad + 0.50 * small + 0.10 * (fine - 0.5) + 0.10 * smoothstep(0.6, 1.0, r / wide)) * smoothstep(wide, wide - 0.3, r + 0.5 * (fine - 0.5)) * step(0.03, luck.y);
+		float lies = smoothstep(0.58, 0.49, 0.50 * broad + 0.50 * small + 0.10 * (fine - 0.5) + 0.10 * smoothstep(0.6, 1.0, r / wide)) * smoothstep(wide, wide - 0.3, r + 0.5 * (fine - 0.5)) * step(0.03, luck.y);
 		colour = mix(colour, mix(own, earth, 0.10), 0.94 * lies);
 		lean = mix(lean, (luck.zw - 0.5) * 0.16, lies);
 		rough = mix(rough, 0.50, lies);
-		stone_row(n, r - wide - 0.35, around, 0.9, size, out_, vec3(0.52, 0.47, 0.37), 893);
+		if (broad < 0.48) stone_row(n, r - wide - 0.35, around, 0.9, size, out_, vec3(0.52, 0.47, 0.37), 893);
 	} else if (coast == 11) { // Wadden Sea: where an old ship has come to rest, its pool and its weed
 		float d = length(q * vec2(0.62, 1.5)) - wide * 0.46 + 2.0 * (small - 0.5) + 0.6 * (fine - 0.5);
 		colour = mix(colour, mix(vec3(0.200, 0.165, 0.110), vec3(0.300, 0.255, 0.175), fine), 0.88 * smoothstep(4.2, 1.2, d + 1.6 * (small - 0.5)));
@@ -196,7 +193,7 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		colour = mix(colour, vec3(0.400, 0.440, 0.500) * (0.82 + 0.35 * fine), 0.75 * smoothstep(wide * 1.05, wide * 0.9, r)); // trodden snow
 		colour = mix(colour, vec3(0.255, 0.240, 0.190), 0.50 * smoothstep(0.42, 0.62, small) * smoothstep(wide, wide * 0.8, r));
 		float entry = smoothstep(0.8, 1.1, abs(q.y)) + step(q.x, 0.0); // the way in
-		float snowed = smoothstep(0.52, 0.64, 0.5 * small + 0.3 * broad + 0.2 * fine); // here the snow lies over it
+		float snowed = smoothstep(0.44, 0.58, 0.5 * small + 0.3 * broad + 0.2 * fine); // here the snow lies over it
 		if (r > gap * 0.9 && r < wide && entry > 0.5 && snowed < 0.6) stone_row(n, lane, around + floor(turns) * 37.0, 0.72, size, out_, vec3(0.300, 0.300, 0.305) * (0.8 + 0.5 * fine) + 0.25 * snowed + 0.10 * smoothstep(0.55, 0.75, small), 911 + int(floor(turns)));
 		if (r < gap * 0.9) stones(n, ground, 1.1, 1.0, size, vec3(0.26), 931);
 	}

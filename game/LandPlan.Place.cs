@@ -222,9 +222,9 @@ public sealed partial class LandPlan
         Trees.RemoveAll(t => (new Vector2(t.X, t.Z) - at).LengthSquared() < wide * wide * 1.3f);
         switch (coast)
         {
-            case 0: // nine old stones, one of them fallen, and an oak that is younger than they are
-                for (int n = 0; n < 9; n++) Stone(n * Mathf.Tau / 9, 0.80f, Some(0.52f, 0.72f));
-                Tree("lone", 0.4f, 0.10f, 0.85f);
+            case 0: // old stones, no two alike and most of a side gone, and an oak that is younger than they are. An even ring looked like a place to capture
+                for (int n = 0; n < 9; n++) if (n is not (2 or 5 or 6)) Stone(n * Mathf.Tau / 9 + Some(-0.25f, 0.25f), Some(0.52f, 0.95f), Some(0.30f, 0.75f));
+                Tree("lone", 0.4f, 0.38f, 0.95f);
                 break;
             case 1:
                 for (int n = 0; n < 5; n++) Tree("palm", n * 0.62f + Some(-0.15f, 0.15f), Some(0.78f, 1.0f), Some(0.75f, 1.05f));
@@ -264,11 +264,12 @@ public sealed partial class LandPlan
                 Put_("cart", 3.6f, 0.9f, 1.05f, 0.4f);
                 break;
             case 9:
-                Put_("bench", 1.2f, 1.18f, 1.1f, Mathf.Pi);
-                Put_("signpost", -2.4f, 1.12f, 1.35f, 0);
+                Tree("lone", -0.5f, 0.86f, 0.9f); // a croft has one tree in its lee
+                Put_("bench", 1.2f, 0.45f, 1.1f, Mathf.Pi);
+                for (int n = 0; n < 4; n++) Tree("shrub", 2.3f + n * 0.5f, Some(0.55f, 0.95f), Some(0.5f, 0.8f));
                 break;
             case 10:
-                for (int n = 0; n < 6; n++) if (n != 2) Column(n * Mathf.Tau / 6, 1.10f, n % 2 == 0 ? 0.36f : 0.22f);
+                for (int n = 0; n < 6; n++) if (n != 2) Column(n * Mathf.Tau / 6 + Some(-0.2f, 0.2f), Some(0.95f, 1.15f), n % 2 == 0 ? 0.36f : 0.22f);
                 break;
             case 11:
                 Put_("ribs", 0, 0, 1.55f, Mathf.Pi / 2 - turn);
