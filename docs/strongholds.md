@@ -1,0 +1,45 @@
+# Walls and guns that hold a coast
+
+Every gun, tower, wall and gate of a base: who serves it, how it aims, what one feels when it fires, and what is left when it was hit. Only for the eye: no rule, save or fingerprint knows of it. The brief: [next/strongholds.md](next/strongholds.md). How buildings burn and fall in general: [hits-buildings.md](hits-buildings.md).
+
+## What one sees
+
+| | |
+| --- | --- |
+| **It rests** | The gun looks slowly over the land with its barrel down. Its crew stands at the back of the deck. Beside it lie its rounds, boxes, sacks of sand, a drum of cable or barrels of fuel, whatever it shoots with |
+| **Somebody comes, too far away** | The gun turns to him and follows him, and **the barrel stays down**. The man at the sacks points at him. So one sees at once which guns cannot reach him yet |
+| **He is near enough** | The crew walks to its places, the gun lies on him, and last of all the barrel comes up |
+| **It fires** | The barrel jumps back and comes forward slowly, one after the other where there are two. Dust jumps out of the ground around the house and out of the joints of the walls beside it. Cases fly and make a heap that grows. After many shots the end of the barrel glows, and it smokes when the fight is over |
+| **After it** | It looks around for some seconds, lets the barrel down, and turns back |
+| **Nearly gone** | It leans away from where the shots came from, and it falls to that side |
+
+**Each in its own way.** The Skyguard Battery jerks from one aircraft to the next. The Sentinel Turret turns quickly and stops without a swing. Pillbox and Fort Gun need a while to start and to stop. The Siege Mortar is the slowest, and the nearer its target, the steeper it stands. Lens Tower and Pharos turn like something of glass. The numbers: `Manners` in `game/BuildingModels.Gunnery.cs`.
+
+## Walls
+
+| | NATO | Soviet Union |
+| --- | --- | --- |
+| **Most coasts** | Panels of cast concrete on a broad foot, a rail of steel | Rough stones below, bricks above, a red beam with stakes |
+| **Sand** | Baskets of wire and cloth, filled with earth | Bricks of mud, with beams of palm wood |
+| **Snow** | Blocks sawn out of the ice, between posts of steel | A crib of logs, filled with ice |
+
+- **Each piece is made of blocks, and they fall where it was hit:** first the top, below 50 % half of its height, below 25 % only a stump with bent bars is left. They lie at its foot, most of them on the far side.
+- **On a slope each piece stands level,** so the line goes down in steps.
+- **A gate has two towers with a guard on each.** When somebody comes, one waves him in and the other is at the lever. The three leaves go down one after the other: those of NATO are pressed by oil, those of the Soviet Union go tooth by tooth on their chain.
+
+## How it works
+
+1. **`BuildingModels.Gunnery.cs`** decides what each gun does in a picture. `Battle.Gunnery.cs` tells it whom it looks at: the target that the rules have chosen, or else the nearest enemy up to 1.55 times its range, which it only follows. Each gun looks around every 11 ticks, not all in the same one.
+2. **How far the barrel is up, how hot it is and which of two kicks** travels in the length of the three directions of the model, a thousandth of each: nobody sees that, and the list for the graphics card stays as it is.
+3. **`tools/blender/heads.py`** makes what hangs in a fork a part of its own, for six guns. **Run it after such a model was baked anew.**
+4. **`GunStores.cs`**: what lies beside a gun, and the two men there. Nothing lies where a wall or another building stands, on sea legs or on a steep slope.
+5. **`Mason.cs`** builds out of blocks, `WallShapes.cs` are the walls, `wall.gdshader` paints them and throws single blocks down.
+6. **`WallModels.Strikes`** remembers where a shot hit a piece, so the gap is there and nowhere else.
+
+**To look at it:** `tools/guns.py FOLDER pillbox,skyguard` takes ten moments of each gun, from rest to ruin; `wall0` and `wall1` are the walls of both sides. `tools/guns.py sheet` puts them in rows.
+
+## Decided
+
+- **A gun that turns too slowly for a shot jumps to its target in that moment,** because the rules say when a shot leaves. It happens rarely, because it follows its enemy long before.
+- **Gates still go down into the ground.** Leaves that swing or fall would go through tanks.
+- **What lies beside guns blocks nothing.** Tanks may drive over its edge.

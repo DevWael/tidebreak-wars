@@ -150,7 +150,7 @@ void vertex() {
 				TANGENT.zy = turned(TANGENT.zy, -told.y);
 				BINORMAL.zy = turned(BINORMAL.zy, -told.y);
 			}
-			if (part == 2.0 && told.x > 0.05) facing *= 1.0 + 0.3 * clamp(told.x, 0.0, 1.0) * smoothstep(lifts.y + 0.6, lifts.y + 3.0, body.z); // a hot barrel: fragment() reads it out of this
+			if (part == 2.0 && told.x > 0.05) facing *= 1.0 + 0.3 * clamp(told.x * 1.3 - 0.45, 0.0, 0.8) * smoothstep(lifts.y + 0.6, lifts.y + 3.0, body.z); // a hot barrel: fragment() reads it out of this
 			VERTEX -= ring;
 			VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.x);
 			VERTEX += ring;

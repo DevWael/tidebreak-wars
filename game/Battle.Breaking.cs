@@ -125,7 +125,7 @@ public partial class Battle
         if (look.Cut is not { } cut) return Ruin.Fold;
         Vector3 size = cut.Box.Size;
         if (type.Model.Contains("dome") || type.Model.Contains("uplink") || type.Model.Contains("halo")) return Ruin.Burst;
-        return size.Y > 1.15f * Math.Min(size.X, size.Z) && size.Y > 7 ? Ruin.Topple : Ruin.Fold;
+        return size.Y > (type.Tab == Tab.Defences && type.Guns.Length > 0 ? 0.9f : 1.15f) * Math.Min(size.X, size.Z) && size.Y > (type.Guns.Length > 0 ? 5.8f : 7) ? Ruin.Topple : Ruin.Fold;
     }
 
     /// <summary>Where the last blow came from: the nearest shot that was on its way, or somebody who aimed at it.</summary>
