@@ -93,6 +93,9 @@ public sealed partial class Breakage : Node3D
     /// <summary>Asks the graphics card for what will be cut, if that is not known yet.</summary>
     public static void Read(string name, Mesh[] levels, int most) { if (!Cuts.ContainsKey(name) && !Raws.ContainsKey(name)) Raws[name] = CutModel.Read(levels, most); }
 
+    /// <summary>What is ready, or as far as it is wanted. Units ask it for each picture, so nothing is made for it.</summary>
+    public Look? Known(string name, bool read) => _looks.TryGetValue(name, out Look? look) && (read || look.Cutting != null || look.Failed) ? look : null;
+
     /// <summary>Makes a model ready to break. The cutting goes on beside the game.</summary>
     /// <param name="read">Only what has to be asked of the graphics card: the cutting begins when it is asked for again.</param>
     public Look Prepare(string name, Func<(Mesh[] Levels, ShaderMaterial Paint)> skin, CutModel.Manner manner, int most, bool read = false)
@@ -359,7 +362,7 @@ public sealed partial class Breakage : Node3D
         _taken[slot] = true;
         var broken = new Broken { Look = look, Where = scene.Stands, Colour = colour, Born = _clock, Stays = stays, Weight = weight, Lives = lives, Slot = slot, Tag = tag, Old = old, Keeps = keeps, Cools = cools };
         broken.Work = Workers.StartNew(() => { if (broken.Gone) return default; // somebody else has its place already
-            var way = new Collapse(cut, scene); return (way, way.ToPicture()); });
+            var way = new Collapse(cut, scene); byte[] picture = way.ToPicture(); return (way.KeepOnlyTheHeart(), picture); });
         _all.Add(broken);
         return broken;
     }
@@ -412,6 +415,7 @@ public sealed partial class Breakage : Node3D
                 (broken.Way, byte[] picture) = work.Result;
                 if (broken.Lives) System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(picture.AsSpan())[((Collapse.Rows - 1) * Collapse.Keys + 1) * 4 + 1] = (Half)1;
                 using Image image = Image.CreateFromData(Collapse.Keys, Collapse.Rows, false, Image.Format.Rgbah, picture);
+                Collapse.GiveBack(picture);
                 _poses.UpdateLayer(image, broken.Slot);
                 broken.Work = null;
                 broken.Born = clock; // it begins now

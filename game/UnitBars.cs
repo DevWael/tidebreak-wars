@@ -309,7 +309,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             }
         }
 
-        bool Covered(Vector2 at) => _giants.Exists(g => g.HasPoint(at));
+        bool Covered(Vector2 at) { foreach (Rect2 giant in _giants) if (giant.HasPoint(at)) return true; return false; }
 
         // Squads of one kind that stand close together share a badge. An enemy always has one, or nobody would see him. The own ones only near the mouse: else they have a bar when they are hurt, as all others.
         bool NoteSquad(int i, int player)

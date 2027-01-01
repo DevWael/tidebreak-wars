@@ -97,15 +97,19 @@ public static class Spent
         return longest;
     }
 
+    /// <summary>With Weighs: how many bytes each panel has asked for.</summary>
+    internal static Dictionary<string, long> AskedOfPanel { get; } = [];
+
     public readonly ref struct Panel(object? panel)
     {
-        private readonly long _from = panel == null ? 0 : Stopwatch.GetTimestamp();
+        private readonly long _from = panel == null ? 0 : Stopwatch.GetTimestamp(), _had = panel == null ? 0 : GC.GetAllocatedBytesForCurrentThread();
         public void Dispose()
         {
             if (panel == null) return;
             long took = Stopwatch.GetTimestamp() - _from;
             if (took > _panelTook) (_panel, _panelTook) = (panel.GetType().Name, took);
             if (EachPanel is not { } each) return;
+            if (Weighs) AskedOfPanel[panel.GetType().Name] = AskedOfPanel.GetValueOrDefault(panel.GetType().Name) + GC.GetAllocatedBytesForCurrentThread() - _had;
             (double all, double most) = each.GetValueOrDefault(panel.GetType().Name);
             double ms = took * 1000.0 / Stopwatch.Frequency;
             each[panel.GetType().Name] = (all + ms, Math.Max(most, ms));

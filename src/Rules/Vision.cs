@@ -246,7 +246,7 @@ public sealed class Vision(Sightlines land)
         while (_eyes.Count <= eye) _eyes.Add(new Eye());
         if (_calm.Length <= eye) Array.Resize(ref _calm, eye * 2 + 16);
         Eye e = _eyes[eye];
-        if (lamp && !_lamps.Exists(l => l.Number == eye)) _lamps.Add((eye, e));
+        if (lamp && !HasLamp(eye)) _lamps.Add((eye, e));
         int cell = land.CellAt(x, y), limit = Sightlines.HalfMetres(Math.Min(height, 1_000_000) + Sightlines.SeesUp);
         if (e.Cell == cell && e.Reach == reach && e.Version != land.Version && land.IsAsBefore(e.Version, cell, Math.Min(reach / Sightlines.CellSize, Sightlines.Border))) e.Version = land.Version;
         if (e.Open && e.Cell == cell && e.Limit == limit && e.Reach == reach && e.Version == land.Version) return;
@@ -258,6 +258,8 @@ public sealed class Vision(Sightlines land)
         Wake(eye);
         LookAgain(e);
     }
+
+    private bool HasLamp(int eye) { foreach ((int number, _) in _lamps) if (number == eye) return true; return false; }
 
     public void Close(int eye)
     {

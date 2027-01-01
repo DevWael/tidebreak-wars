@@ -14,6 +14,10 @@ public partial class Battle
     /// <summary>A boat on wheels or rubber sinks into deep water as far as a boat does, and glides over the beach on top of it.</summary>
     private float Settles(UnitType type, Vector3 place, float level) => Dressing.Shows && type.Id == "sea-tigers" ? 0.55f * Mathf.SmoothStep(0.5f, 1.6f, level - _terrain.Land.HeightAt(place.X, place.Z)) : 0; // no text
 
+    // By themselves, so that they are only made for a ship that needs them, and not for each unit in each picture.
+    private Func<Vector3, float> SeaOrLand(float level) => at => Math.Max(level, _terrain.Land.HeightAt(at.X, at.Z));
+    private static Func<Vector3, float> Everywhere(float level) => _ => level;
+
     private void DrawShipLife(int i, UnitType type, Vector3 place, float heading, float level, float delta)
     {
         if (!Dressing.Shows) return; // in a pause too: what stands in the picture stays there
@@ -29,7 +33,7 @@ public partial class Battle
         if (away < NearShips)
         {
             float sheds = _sailing.ShedsOf(i);
-            if (sheds > 0.02f) life.Sheds(i, pose, life.RimOf(type), sheds, at => Math.Max(level, _terrain.Land.HeightAt(at.X, at.Z)));
+            if (sheds > 0.02f) life.Sheds(i, pose, life.RimOf(type), sheds, SeaOrLand(level));
         }
         if (type.Settles > 0) Beaches(i, type, pose, level, delta);
         if (!ShipLife.Ways.TryGetValue(type.Model, out ShipWays? ways)) return;
@@ -39,7 +43,7 @@ public partial class Battle
                 _effects.Funnel(pose * new Vector3(funnel.X, funnel.Y, funnel.Z), funnel.W * (away > 190 ? 1.25f : 1), ways.Coal, Math.Max(pulls, 0.35f * pace), new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)) * pace * type.Speed * Tide.TicksPerSecond / 1000f, delta);
         if (away > NearShips) return;
         life.Drains(i, type, ways, pose, level);
-        if (ways.Sheds != null) life.Sheds(i, pose, ways.Sheds, 0.55f, _ => level);
+        if (ways.Sheds != null) life.Sheds(i, pose, ways.Sheds, 0.55f, Everywhere(level));
         if (ways.Birds > 0) life.Circle(i, ways.Birds, pose.Origin + Vector3.Up * UnitModels.HeightOf(type) * 0.8f, type.Model == "dovecote" ? 0.62f : 0.95f, _sailing.CalmOf(i), type.Model == "dovecote" ? new Color(1.1f, 1.1f, 1.1f) : Colors.White);
         if (ways.Talks is { } lamp && !fights && !Now.Jammed[i]) Talk(i, pose * lamp);
         if (BuildingWork.Has(type.Model)) _work.Draw(i, type.Model, pose, Paint.Of(Now.Team[i], Now.Player[i]), false, false, delta);
@@ -74,7 +78,7 @@ public partial class Battle
         if (sheds <= 0.02f && !crosses || _zoom > 260 || Camera.GlobalPosition.DistanceTo(place) > 260 || !_units.Sees(place, 12)) return;
         Transform3D pose = _units.PoseOf(i);
         if (crosses) PressOut(pose, type, level, ground < level ? 1 : 0.8f * sheds, ground, delta);
-        if (ground >= level - 0.25f && Camera.GlobalPosition.DistanceTo(place) < NearShips) _sailing.Life.Sheds(i, pose, _sailing.Life.RimOf(type), sheds, at => Math.Max(level, _terrain.Land.HeightAt(at.X, at.Z)));
+        if (ground >= level - 0.25f && Camera.GlobalPosition.DistanceTo(place) < NearShips) _sailing.Life.Sheds(i, pose, _sailing.Life.RimOf(type), sheds, SeaOrLand(level));
     }
 
     /// <summary>Water, and on the beach wet sand, that a hull throws up in front of it and to both sides.</summary>
