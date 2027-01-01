@@ -27,7 +27,7 @@ void vertex() {
 	vec3 eye = CAMERA_POSITION_WORLD - at;
 	float other = fract(own * 13.7);
 	vec3 lie = normalize(way + uneven * (vec3(own, other, fract(own * 5.3)) - 0.5)), side = normalize(cross(lie, eye)); // no two lie quite the same
-	float point = -(VIEW_MATRIX * vec4(at, 1.0)).z * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+	float point = -(VIEW_MATRIX * vec4(at, 1.0)).z * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y); // the picture stands on its head here, so that number is below 0
 	float broad = max(wide * (0.6 + 0.8 * own), points * point), high = max(tall * mix(0.5 + other, 0.15 + 2.4 * other * other * other, apart), points * point);
 	// They come in gusts: here many, there few.
 	float gust = textureLod(cloud_map, (at.xz + weather_drift) / 240.0, 3.0).g;

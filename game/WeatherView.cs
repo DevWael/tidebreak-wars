@@ -230,11 +230,12 @@ public sealed partial class WeatherView : Node3D
         _pieces.Visible = strength > 0.02f && kind != WeatherKind.Fog;
         if (!_pieces.Visible) return;
         var wind = new Vector3(way.X, 0, way.Y);
+        float high = Mathf.Clamp(zoom / 110, 1, 2); // from high up a drop is too small to see: there the streaks are longer
         (Vector3 speed, float wide, float tall, float points, float flutter, Color colour, float part) = kind switch
         {
-            WeatherKind.Rain => (wind * 38 + Vector3.Down * 72, 0.05f, 6.5f, 2.1f, 0f, new Color(0.80f, 0.88f, 0.96f, 0.46f), 1f),
-            WeatherKind.Snow => (wind * 30 + Vector3.Down * 9, 0.26f, 2.6f, 2.3f, 1.2f, new Color(0.96f, 0.98f, 1, 0.85f), 0.5f),
-            _ => (wind * 48 + Vector3.Down * 1.5f, 0.08f, 6f, 2.0f, 0.8f, new Color(1, 0.86f, 0.62f, 0.16f), 0.33f),
+            WeatherKind.Rain => (wind * 38 + Vector3.Down * 72, 0.05f, 6.5f * high, 1.7f, 0f, new Color(0.80f, 0.88f, 0.96f, 0.34f), 1f),
+            WeatherKind.Snow => (wind * 30 + Vector3.Down * 9, 0.26f, 2.6f, 1.9f, 1.2f, new Color(0.96f, 0.98f, 1, 0.85f), 0.5f),
+            _ => (wind * 48 + Vector3.Down * 1.5f, 0.08f, 6f, 1.7f, 0.8f, new Color(1, 0.86f, 0.62f, 0.16f), 0.33f),
         };
         // The box grows in steps with the distance of the camera, so that the pieces do not swim while it moves.
         float wanted = zoom * 1.9f;
