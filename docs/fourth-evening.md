@@ -29,7 +29,7 @@ Everything that came into 0.34 is played together, by eye, with [`tools/hand.py`
 | 10 | 6 | Two clicks on a region of the war, and nothing is chosen any more: the second press took it back | repaired: it stays chosen |
 | 11 | 1, 1:04 to 2:44 | "The Gold Smelter is being made" for a minute, while the Foundry is made and the smelter waits | repaired: the guide names what is made |
 | 12 | 2, pause | The page of the pause says "8 the enemy's" about vents that I have never seen | repaired: it counts what was seen |
-| 13 | from the test `eleven` | "Handle is not initialized": the pictures in the colour of the player were let go beside the drawing. Rare, and it can end the program | repaired as in [hunt.md](hunt.md). It did not come on purpose, so the cause is read and not proven |
+| 13 | from the test `eleven` | "Handle is not initialized": the pictures in the colour of the player were let go beside the drawing. Rare, and it can end the program | repaired at the same time in the shared state, deeper and with a proof. That repair is taken, mine is gone |
 | 14 | every match | The loading screen always begins with the same sentence, "Hold V". On a fast machine nobody sees another one | repaired: every match begins with another one |
 
 ![One shot at the truck: the income at 4:56 and at 7:00](../design/shots/fourth-evening-truck.jpg)
