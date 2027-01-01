@@ -57,6 +57,7 @@ public partial class Inspect(Main main, string folder) : Node
     /// <summary>Only these pictures are drawn, and the clock stands still for them.</summary>
     private async Task Take(string name)
     {
+        if (_wanted is { } only && !only.Contains(name.EndsWith("-bare") ? name[..^5] : name)) return;
         GetViewport().Disable3D = false;
         _battle.Paused = true;
         // What is drawn for the first time stays away until the engine has made its shader, beside the game. So this waits until nothing new comes.
@@ -70,6 +71,8 @@ public partial class Inspect(Main main, string folder) : Node
     }
 
     private bool _fresh;
+    /// <summary>--take=FILE: only these pictures, a line for each piece with its name and what is wanted: halberd front shot-2. Of 22 pictures one or two are enough to look at one mistake again.</summary>
+    private readonly HashSet<string>? _wanted = Option("take", "") is { Length: > 0 } list ? [.. File.ReadAllLines(list).Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries)).SelectMany(w => w.Skip(1).Select(k => $"{w[0]}-{k}"))] : null;
     private static long Shaders() => new[] { RenderingServer.RenderingInfo.PipelineCompilationsMesh, RenderingServer.RenderingInfo.PipelineCompilationsSurface, RenderingServer.RenderingInfo.PipelineCompilationsDraw, RenderingServer.RenderingInfo.PipelineCompilationsSpecialization }.Sum(i => (long)RenderingServer.GetRenderingInfo(i));
 
     /// <summary>An open place in the light, far from trees, houses and what glows, as even as possible, and as green, white or yellow as the ground is asked for.</summary>
@@ -165,6 +168,7 @@ public partial class Inspect(Main main, string folder) : Node
         Vector2 place = wet ? sea : land;
         int cell = map.CellAt((int)(place.X * 1000), (int)(place.Y * 1000));
         if (type.OnVent) cell = map.Vents.MinBy(v => map.Between(v.Cell, cell))!.Cell;
+        if (flies && Option("flights", "") != "" && type.NeedsPad) World.Add(World.Types.Find("airfield"), player, cell);
         int one = Put(type, player, cell);
         while (one >= _battle.Now.Count || !_battle.Now.Alive[one]) await Frame(); // before, it has no place
         Vector3 At() => _battle.PlaceOf(one);
@@ -208,6 +212,7 @@ public partial class Inspect(Main main, string folder) : Node
             await Remove(one);
             return;
         }
+        if (flies && (Option("flights", "") + Option("falls", "")) != "") { await Flights(type, one, player, size, sun); await Remove(one); return; } // Inspect.Flights.cs
         if (Option("rows", "") != "") { await Rows(type, one, player, At, (yaw, steep, wider) => See(yaw, steep, wider), size, front, side, ahead_, aside, BuildingModels.SpanOf(type)); await Remove(one); return; }
         if (Option("parts", "") != "") { await Parts(type, one, player, At, See, Above, () => ahead_, size, front, heads, prey => Put(World.Types.All[World.Types.Find(prey)], (byte)(1 - player), CellBy(ahead_ * Math.Clamp(type.Guns[0].Range / 1000f * 0.9f, 3 + size / 2, 34 + size / 2)))); await Remove(one); return; }
         if (Option("eyes", "") != "") { if (still) await Old(BuildingModels.SpanOf(type) + 2); else await Wait(1.2f); await Eyes(type, one, At); await Remove(one); return; } // Inspect.Crews.cs

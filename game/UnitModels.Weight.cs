@@ -25,7 +25,7 @@ public partial class UnitModels
         public Vector2 Whip, WhipPace, Shove, ShovePace;
         public float Left, Right, Steer;    // how far each side has rolled, in m, and how the front wheels stand
         public float Asleep;                // of what has rotors: 1 when they stand still
-        public bool Rests, Calm;
+        public bool Rests, Long, Calm;
         public (float Pitch, float Roll, float Heave, float Side, float Ahead) Drawn;
         public float Skirt;                 // of what glides: 0 it lies on its skirt, 1 it is full of air
         public float Bend;                  // how much higher the ground is at both ends than in the middle, in m
@@ -70,7 +70,7 @@ public partial class UnitModels
     public static bool Weighs { get; set; } = !OS.GetCmdlineUserArgs().Contains("--stiff");
 
     /// <summary>Which moving part a corner belongs to for whoever breaks a model: wheels and belts to the hull, an aerial to what it stands on. The numbers are those of tools/blender/rolls.py and limbs.py.</summary>
-    public static int PartOf(float told) => told > 129.5f ? 0 : told < 19.5f ? Mathf.FloorToInt(told + 0.5f) : told < 79.5f || told is > 109.5f and < 119.5f ? 0 : 1;
+    public static int PartOf(float told) => told > 129.5f ? told is > 139.5f and < 149.5f ? 1 : 0 : told < 19.5f ? Mathf.FloorToInt(told + 0.5f) : told < 79.5f || told is > 109.5f and < 119.5f ? 0 : 1;
 
     /// <summary>Who was not drawn for longer than this, in s of the match, begins anew. A picture is longer when the match runs faster.</summary>
     private float Lately => Math.Max(0.3f, _delta * 2.5f);
@@ -194,13 +194,14 @@ public partial class UnitModels
     }
 
     /// <summary>It stands on its legs with its engine off: the rotors run down, and up again before it leaves.</summary>
-    public void Rests(int unit, bool rests) => _heft[unit].Rests = rests;
+    /// <param name="long_">It has many engines, and they start one after the other.</param>
+    public void Rests(int unit, bool rests, bool long_ = false) => (_heft[unit].Rests, _heft[unit].Long) = (rests, long_);
 
     private float Awake(int unit)
     {
         ref Heft it = ref _heft[unit];
         if (!Weighs || !it.Rests && it.Asleep <= 0) return 1;
-        it.Asleep = Mathf.MoveToward(it.Asleep, it.Rests ? 1 : 0, _delta / (it.Rests ? 3.2f : 1.1f));
+        it.Asleep = Mathf.MoveToward(it.Asleep, it.Rests ? 1 : 0, _delta / (it.Rests ? 3.2f : it.Long ? 3.6f : 1.1f));
         return (1 - it.Asleep) * (1 - it.Asleep);
     }
 

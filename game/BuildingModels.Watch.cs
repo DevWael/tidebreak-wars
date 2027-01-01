@@ -29,9 +29,28 @@ public partial class BuildingModels
         Model model = Models[_models[type.Model]];
         float way = _pose[slot].Basis.GetEuler().Y + _turret[slot];
         if (model.Moves == 4) return (_pose[slot] * Searchlights[model.File], _pose[slot].Basis.GetEuler().Y);
-        if (model.Moves != 0 || model.Ring.Y <= 0 || model.Muzzle == default) return null;
-        return (_pose[slot] * (model.Ring + new Basis(Vector3.Up, _turret[slot]) * Searchlights.GetValueOrDefault(model.File, new Vector3(model.Muzzle.X + 0.55f, model.Muzzle.Y + 0.35f, model.Muzzle.Z * 0.3f))), way);
+        if (model.Moves != 0 || model.Ring.Y <= 0 || model.Muzzle == default || !Searchlights.TryGetValue(model.File, out Vector3 screwed)) return null;
+        return (_pose[slot] * (model.Ring + new Basis(Vector3.Up, _turret[slot]) * screwed), way);
     }
+
+    /// <summary>Where the beam of a building without a searchlight of its own begins: at the highest of its lamps, the second beam at the next one away from it. Null when nothing shines up there, and then there is no beam.</summary>
+    /// <returns>And where it looks, for the great lamp that turns on the Airship Mast.</returns>
+    public (Vector3 At, float? Way)? LampFor(int slot, UnitType type, int which)
+    {
+        if (!Has(type)) return null;
+        string model = type.Model;
+        if (!_highest.TryGetValue(model, out Vector3[]? lamps))
+        {
+            BuildingLamps.Lamp[] all = [.. BuildingLamps.Of(model).Where(l => !l.Fire).OrderByDescending(l => l.Place.Y)];
+            lamps = all.Length == 0 || all[0].Place.Y < 2.5f ? [] : [all[0].Place, all.Where(l => l.Place.Y > all[0].Place.Y * 0.8f).MaxBy(l => l.Place.DistanceSquaredTo(all[0].Place)).Place];
+            _highest[model] = lamps;
+        }
+        if (lamps.Length == 0) return null;
+        if (model != "ironward-mast") return (_pose[slot] * lamps[which % 2], null); // no text
+        var turned = new Basis(Vector3.Up, 0.42f * Mathf.Sin(_moves[slot].B)); // as in building_life.gdshaderinc
+        return (_pose[slot] * (turned * lamps[0]), _pose[slot].Basis.GetEuler().Y + turned.GetEuler().Y);
+    }
+    private readonly Dictionary<string, Vector3[]> _highest = [];
 
     private void Dress(int slot, UnitType type, Model model, in Transform3D where, Color colour, Color pose, float burnt, bool lit)
     {

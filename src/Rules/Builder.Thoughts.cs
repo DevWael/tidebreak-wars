@@ -37,7 +37,9 @@ internal enum Thought
     Domes = 65536,
     /// <summary>What flies only once has a leader of its own: Builder.Stings.cs.</summary>
     Stings = 131072,
-    All = 255 + Places + Shuns + Waves + Blasts + Varies + Shares + Domes + Stings,
+    /// <summary>An army that shoots from behind wants somebody hard before it: Builder.Front.cs.</summary>
+    Fronts = 262144,
+    All = 255 + Places + Shuns + Waves + Blasts + Varies + Shares + Domes + Stings + Fronts,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
@@ -46,10 +48,13 @@ public sealed partial class Builder
     /// <summary>For the match tool: the thoughts that a player has. In the game nobody sets it.</summary>
     internal static Func<Match, byte, Thought?>? ThinksOf;
 
+    /// <summary>For the match tool: what a factory that is free thinks of a unit: its worth, how well it gets there, how many of the kind it has, the sum of it all, and how much its commander likes it.</summary>
+    internal static Action<Match, byte, UnitType, int, int, int, int, int>? Weighed;
+
     private readonly Thought _thoughts;
 
     // Missions were weighed without them.
-    private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch { >= BotLevel.Hard => Thought.All, BotLevel.Medium => Thought.Ends | Thought.Shares, _ => Thought.Shares });
+    private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch { >= BotLevel.Hard => Thought.All, BotLevel.Medium => Thought.Ends | Thought.Shares | Thought.Fronts, _ => Thought.Shares });
 
     /// <summary>For tests.</summary>
     internal Thought Thoughts => _thoughts;

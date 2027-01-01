@@ -114,22 +114,35 @@ public sealed partial class Dressing : Node3D
             }
         if (Canopies.TryGetValue(model, out var canopy) && seen > 4) _gems[model].Put(where * new Transform3D(Basis.Identity, canopy.Place), Inside(colour), new Color(lit ? 1 : 0.2f, who * 0.71f % 6, burnt, 0));
         if (burnt > 0) return;
-        if (outfit.Blurs != null && spins > 0.05f && seen > 2)
+        if (outfit.Blurs != null && spins > 0.004f && seen > 2)
             for (int n = 0; n < outfit.Blurs.Length; n++)
             {
                 Blur blur = outfit.Blurs[n];
+                // Where there are many, each starts a moment after the one before.
+                float runs = outfit.Blurs.Length < 4 || spins >= 1 ? spins : Math.Clamp(Mathf.Sqrt(spins) * (1 + 0.55f * (outfit.Blurs.Length - 1)) - 0.55f * n, 0, 1);
+                if (runs <= 0.05f) continue;
                 Basis lies = blur.Ahead ? new Basis(Vector3.Right, Mathf.Pi / 2) : Basis.Identity;
                 float round = (float)(_clock * (n % 2 == 0 ? 7.3 : -6.1) + who) % Mathf.Tau;
-                _blurs.Put(where * new Transform3D(lies * Basis.FromScale(Vector3.One * blur.Wide), new Vector3(blur.X, blur.Y, blur.Z)), new Color(0.95f, 0.62f, 0.16f, Mathf.SmoothStep(0.15f, 0.7f, spins)), new Color(round, blur.Blades, blur.Ahead ? 1 : 0, who * 0.37f % 1));
+                _blurs.Put(where * new Transform3D(lies * Basis.FromScale(Vector3.One * blur.Wide), new Vector3(blur.X, blur.Y + Bent(blur.X), blur.Z)), new Color(0.95f, 0.62f, 0.16f, Mathf.SmoothStep(0.15f, 0.7f, runs)), new Color(round, blur.Blades, blur.Ahead ? 1 : 0, who * 0.37f % 1));
             }
         if (outfit.Lamps != null && lit && seen > 3)
             foreach (Lamp lamp in outfit.Lamps)
-                _lamps.Put(new Transform3D(Basis.FromScale(Vector3.One * lamp.Size * larger), (lamp.Part > 0 ? turned : where) * new Vector3(lamp.X, lamp.Y, lamp.Z)), LightOf(lamp.Glow, colour), new Color(lamp.Beat, (who * 0.618f + (lamp.Beat == 1 ? 0.5f * (lamp.X > 0 ? 1 : 0) : 0)) % 1, 0));
+                _lamps.Put(new Transform3D(Basis.FromScale(Vector3.One * lamp.Size * larger), (lamp.Part > 0 ? turned : where) * new Vector3(lamp.X, lamp.Y + Bent(lamp.X), lamp.Z)), LightOf(lamp.Glow, colour), new Color(lamp.Beat, (who * 0.618f + (lamp.Beat == 1 ? 0.5f * (lamp.X > 0 ? 1 : 0) : 0)) % 1, 0));
         if (outfit.Crew == null || !manned || seen * larger * Tall * Large < 7) return;
         float grows = larger * Large * (1 + 0.08f * Mathf.SmoothStep(24, 9, seen)); // from the height of play a little more
         CrewKind kind = Posts.Under(outfit.Kind, colour);
         Basis stand = where.Basis.Orthonormalized(), swung = turret != 0 ? turned.Basis.Orthonormalized() : stand;
         for (int n = 0; n < outfit.Crew.Length; n++) Post(kind, outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, outfit.Crew[n].Part > 0 ? swung : stand, colour, grows, since);
+    }
+
+    /// <summary>How the wings of the one that is dressed next are bent: see UnitModels.Wings.cs. Nothing for what has none.</summary>
+    public Vector4 Swing { get; set; }
+    public Vector2 Bends { get; set; }
+    private float Bent(float x)
+    {
+        if (Swing.Y <= 0) return 0;
+        float off = Math.Clamp((Math.Abs(x) - Swing.X) / (Swing.Y - Swing.X), 0, 1.3f);
+        return (Bends.X * Swing.Z + Bends.Y * Swing.W * Math.Sign(x)) * off * off;
     }
 
     private static float Luck(int seed) { float s = Mathf.Sin(seed * 12.9898f) * 43758.547f; return s - MathF.Floor(s); }

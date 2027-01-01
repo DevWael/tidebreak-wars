@@ -319,7 +319,7 @@ public sealed partial class Breakage : Node3D
         paint.Tell("broken_poses", _poses);
         if (manner.Whole) paint.Tell("broken_bends", 1.0f);
         if (manner.Along > 0) paint.Tell("broken_ribs", 1.0f);
-        if (manner.Whole || manner.Along > 0) paint.Tell("broken_inside", new Vector3(0.10f, 0.085f, 0.075f));
+        if (manner.Whole || manner.Along > 0 || manner.Flies) paint.Tell("broken_inside", new Vector3(0.10f, 0.085f, 0.075f));
         else
         {
             // Brick for the Soviet Union and for houses, concrete for NATO.
@@ -437,7 +437,7 @@ public sealed partial class Breakage : Node3D
                 colour.A += 32 * Mathf.Floor(Mathf.Clamp(broken.Pose.B, 0, 0.96f) * 32);
                 pose = new Color(broken.Pose.R, broken.Pose.G + 10 * broken.Pose.A, part, broken.Slot);
             }
-            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.16f }, (broken.Look.Manner is { Whole: false, Along: 0 } ? 0.03f : 0.18f) + age * (broken.Look.Manner is { Whole: true } ? 0.5f : broken.Look.Manner.Along > 0 ? 0.13f : 0.06f)) + 2 * Mathf.Floor(31 * ash), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / (broken.Look.Manner is { Whole: false, Along: 0 } ? 3.5f : 5.5f)) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)) + Blazes(broken, age), part, broken.Slot);
+            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } or { Flies: true } => 0.45f, _ => 0.16f }, (broken.Look.Manner is { Whole: false, Along: 0, Flies: false } ? 0.03f : 0.18f) + age * (broken.Look.Manner is { Whole: true } ? 0.5f : broken.Look.Manner is { Along: > 0 } or { Flies: true } ? 0.13f : 0.06f)) + 2 * Mathf.Floor(31 * ash), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / (broken.Look.Manner is { Whole: false, Along: 0, Flies: false } ? 3.5f : 5.5f)) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)) + Blazes(broken, age), part, broken.Slot);
             broken.Look.Group!.SetInstanceTransform(broken.Look.Next, where);
             broken.Look.Group.SetInstanceColor(broken.Look.Next, colour);
             broken.Look.Group.SetInstanceCustomData(broken.Look.Next++, pose);

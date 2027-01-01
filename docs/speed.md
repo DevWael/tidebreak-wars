@@ -437,3 +437,19 @@ January 1, 2027, in the cloud, without a graphics card. Version 0.32 and the joi
 - **Where it goes:** units 0.10 to 0.17 ms (weight, springs, feet that stand), at night 0.22 ms for effects. Of these 0.12 ms are the lamps of machines, and the beams in the air next to nothing.
 - **Tried and thrown away:** to look up ring, turn and colours once for a machine and not for each lamp. Four runs each in turns showed no gain that one could tell from chance.
 - **For the next version:** 0.3 to 0.4 ms more in each version would be too much in the long run. What comes next should bring some back. Version 0.34 did: [lighter.md](lighter.md).
+
+## What version 0.34 costs
+
+January 1, 2027, in the cloud, without a graphics card. Version 0.33 and the joined 0.34 side by side, started in the same moment, each with the settings of its own `tools/play.sh` (`--weigh=town,fight,stormnight,war` on Wadden Sea six times, `--weigh=late` on Great Delta three times, `--headless --fixed-fps 60 --parts`). Each number is the middle of the runs.
+
+| Work of the processor for one picture | The middle, 0.33 → 0.34 | The slowest 1 of 100 | The longest of all |
+| --- | --- | --- | --- |
+| A base | 1.61 → 0.90 ms | 3.8 → 2.7 ms | 41.9 → 6.5 ms |
+| Battle of 220 | 2.09 → 1.98 ms | 6.6 → 5.7 ms | 11.1 → 10.9 ms |
+| The same in a storm at night | 2.24 → 2.18 ms | 6.9 → 4.4 ms | 13.3 → 8.7 ms |
+| Battle of 800 | 3.29 → 3.39 ms | 8.1 → 5.6 ms | 11.5 → 9.3 ms |
+| Late game of eight, Great Delta | 3.19 → 2.24 ms | 7.4 → 4.7 ms | 23.1 → 7.6 ms |
+
+- **Less than [lighter.md](lighter.md) says for battles.** That was measured before people, land and clear battles were joined. Units ask for 0.04 ms more in the battle of 220 and 0.09 ms more in that of 800 than in 0.33, so what was saved there is used up. Which of the new things uses how much was not measured.
+- **How one starts the game matters.** Started bare, without the settings of `tools/play.sh`, both versions are slower and stutter more. The game says so in its first lines.
+- One of the six runs of 0.33 stopped early: the measuring tool played a tick while the game was still at the one before. Only the tool does that.

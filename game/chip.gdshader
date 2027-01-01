@@ -12,6 +12,16 @@ varying flat vec3 paint;
 varying flat float hot;
 varying flat float shines;
 varying flat float sight;
+varying vec3 stuff; // where a point is on its piece, in m, with another start for each piece
+varying flat float large; // the longest side of the piece, in m
+
+float speck(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+float rough(vec3 p) {
+	vec3 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(speck(i), speck(i + vec3(1, 0, 0)), f.x), mix(speck(i + vec3(0, 1, 0)), speck(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(speck(i + vec3(0, 0, 1)), speck(i + vec3(1, 0, 1)), f.x), mix(speck(i + vec3(0, 1, 1)), speck(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
 
 vec3 around(vec3 v, vec3 axis, float angle) { return mix(axis * dot(axis, v), v, cos(angle)) + cross(axis, v) * sin(angle); }
 
@@ -29,6 +39,8 @@ void vertex() {
 	sight = fog_on < 0.5 ? 1.0 : textureLod(fog_map, place.xz / fog_size, 0.0).g;
 	float there = step(0.0, age) * step(lies, when.z + 3.0) * step(0.1, sight);
 	paint = COLOR.rgb;
+	stuff = VERTEX * size + seed * 37.0;
+	large = max(size.x, max(size.y, size.z));
 	hot = INSTANCE_CUSTOM.z * exp(-age * 0.7);
 	float form = floor(INSTANCE_CUSTOM.w * 0.5 + 0.01);
 	shines = INSTANCE_CUSTOM.w - 2.0 * form;
@@ -39,9 +51,16 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = remembered(paint, sight);
+	vec3 own = paint;
+	if (large > 0.45) {
+		// A larger piece is broken stone or a torn plate and no plain block: stains, pits and soot.
+		float broad = rough(stuff * 2.3), fine = rough(stuff * 11.0);
+		own *= mix(1.0, (0.50 + 0.75 * broad) * (0.66 + 0.62 * fine), smoothstep(0.45, 0.8, large));
+		own = mix(own, vec3(0.035, 0.031, 0.028), 0.75 * smoothstep(0.50, 0.74, rough(stuff * 1.3 + 9.0)) * smoothstep(0.45, 0.8, large) * (1.0 - shines));
+	}
+	ALBEDO = remembered(own, sight);
 	ROUGHNESS = mix(0.95, 0.15, shines);
 	SPECULAR = mix(0.2, 0.9, shines);
 	EMISSION = vec3(2.6, 0.62, 0.08) * hot * sight + shines * vec3(0.10, 0.13, 0.15) * (1.0 - night.x);
-	if (night.x > 0.0) EMISSION += paint * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
+	if (night.x > 0.0) EMISSION += own * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
 }

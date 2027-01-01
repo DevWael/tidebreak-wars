@@ -20,7 +20,9 @@ public partial class Effects
     public void Pack(Vector3 place, float delta)
     {
         Add(Kind.Light, place, Vector3.Down * 5, 0.75f, 0, 0.10f, Azure);
-        if (_random.NextSingle() < delta * 26) Add(Kind.Smoke, place + Vector3.Down * 0.5f, Vector3.Down * 2, 0.35f, 0.8f, Any(0.6f, 1.1f), new Color(0.85f, 0.88f, 0.92f, 0.5f));
+        // He rises faster than a puff is wide, so two are born for each picture, each at its own height and of its own size: one trail and no string of beads.
+        for (int n = 0; n < 2; n++)
+            if (_random.NextSingle() < delta * 34) Add(Kind.Smoke, place + Vector3.Down * Any(0.3f, 1.3f) + Around(0.10f), Vector3.Down * Any(1, 3) + Around(0.3f), Any(0.28f, 0.55f), Any(0.7f, 1.3f), Any(0.5f, 1.2f), new Color(0.85f, 0.88f, 0.92f, Any(0.20f, 0.40f)));
         if (_random.NextSingle() < delta * 20) Add(Kind.Fire, place, Vector3.Down * 6, 0.35f, 0.3f, 0.16f, Colors.White);
     }
 

@@ -72,11 +72,12 @@ public partial class Weigh(Main main, string parts, Action<double>? told = null)
         for (int k = 0; k < parts_.Length; k++) parts_[k] = [];
         double[] took = new double[Spent.Names.Length];
         bool counts = !drawn && OS.GetCmdlineUserArgs().Contains("--parts"); // no text
-        bool blink = OS.GetCmdlineUserArgs().Contains("--blink"); // no text: the life of the bases goes on and off every half second, so that both are measured in one run
+        bool air = OS.GetCmdlineUserArgs().Contains("--blink-air"), blink = air || OS.GetCmdlineUserArgs().Contains("--blink"); // no text: the life of the bases goes on and off every half second, so that both are measured in one run. --blink-air: the same with what docs/sky-alive.md added. --swap: the other one begins, WITH and WITHOUT change places
+        bool swaps = OS.GetCmdlineUserArgs().Contains("--swap"); // no text
         if (counts) { Spent.Switch(true); Spent.EachPanel = []; }
         for (int n = 0; n < pictures; n++)
         {
-            if (blink) BuildingLife.Shows = n / 37 % 2 == 0;
+            if (air) Soaring.Flies = (n / 37 % 2 == 0) != swaps; else if (blink) BuildingLife.Shows = n / 37 % 2 == 0;
             _battle.LookFrom(at, zoom, 0);
             double from = _began;
             await Frames(1);
@@ -95,6 +96,7 @@ public partial class Weigh(Main main, string parts, Action<double>? told = null)
         if (!drawn) GD.Print("  in turn, 10 s each, middle and most: " + string.Join(", ", scripts.Chunk(600).Select(c => $"{c.Order().ElementAt(c.Length / 2):F2} {c.Max():F1}"))); // no text
         if (!drawn) GD.Print($"  scripts of a picture: middle {order[order.Length / 2]:F2} ms, average {order.Average():F2}, 99% {order[(int)(order.Length * 0.99)]:F1}, most {order[^1]:F1}, over 10 ms {order.Count(s => s > 10)} and over 16 ms {order.Count(s => s > 16)} of {order.Length}, all of the first second {scripts.Take(60).Sum():F0} ms; asks for {(GC.GetTotalAllocatedBytes() - asked) / 1024.0 / (pictures + 60):F0} KB, {GC.CollectionCount(0) - first} clean-ups ({GC.CollectionCount(2) - second} large), {(GC.GetTotalPauseDuration() - paused).TotalMilliseconds:F0} ms; {System.Runtime.JitInfo.GetCompiledMethodCount(true) - pieces} pieces of the program translated in the way of a picture, {(System.Runtime.JitInfo.GetCompilationTime(true) - translated).TotalMilliseconds:F0} ms");
         _battle.Paused = true;
+        _battle.SkipTo(0); // waits for the tick that still runs beside the picture
         view.Disable3D = false;
         if (drawn)
         {

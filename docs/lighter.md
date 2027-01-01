@@ -46,6 +46,8 @@ Two runs of the same program differ by up to 15 percent when they run one after 
 
 ## What came of it
 
+This is the work on speed alone. What is left of it in the finished 0.34, with everything that was joined later, stands at the end of [speed.md](speed.md).
+
 Six rounds, 0.33 and 0.34 side by side, `--weigh=... --headless --fixed-fps 60 --many=1200 --parts`, 20 seconds of each battle from its first second. Each is the middle of the six runs, in brackets the lowest and the highest.
 
 | Work of the processor for one picture, ms | Middle, 0.33 | Middle, now | Average | The longest 1 of 100 | The longest of all | Warm, seconds 10 to 20 |

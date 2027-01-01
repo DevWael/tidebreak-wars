@@ -29,6 +29,7 @@ public partial class SelfTest
             CutModel model = await Beside.Run(() => new CutModel(raw, skin.Manner));
             (cut, slowest, most) = (cut + clock.Elapsed.TotalMilliseconds, Math.Max(slowest, clock.Elapsed.TotalMilliseconds), Math.Max(most, model.Triangles));
             if (model.Pieces.Length is < 2 or > CutModel.Most) wrong.Add($"{type.Model} has {model.Pieces.Length} pieces");
+            if (!type.IsBuilding && model.Pieces.Any(p => p.Kind is Piece.Frame or Piece.Rubble)) wrong.Add($"{type.Model} has the floors and stones of a house in it");
             if (model.Triangles > 16_000) wrong.Add($"{type.Model} has {model.Triangles} triangles in pieces");
             Ruin[] ways = type.Mover switch { Mover.Fixed => [Ruin.Fold, Ruin.Topple, Ruin.Burst, Ruin.Wound], Mover.Ship => [Ruin.Ship], Mover.Air => [Ruin.Crash, Ruin.Fold], _ => [Ruin.Vehicle] };
             for (int n = 0; n < ways.Length * 2; n++)
@@ -37,7 +38,8 @@ public partial class SelfTest
                 float level = how == Ruin.Ship ? n * 9 : -20;
                 var stands = new Transform3D(new Basis(Vector3.Up, n * 1.3f), new Vector3(100, how == Ruin.Crash ? 14 : how == Ruin.Ship ? level : 0, 100));
                 clock.Restart();
-                var way = new Collapse(model, new Collapse.Scene(how, stands, default, (_, at) => at, (_, _) => 0, level, new Vector3(80, 0, 90), n * 77 + models, how == Ruin.Crash ? new Vector3(12, 0, 9) : default, Harm: 1 + n / ways.Length, End: (n + models) % 3));
+                var way = new Collapse(model, new Collapse.Scene(how, stands, default, (_, at) => at, (_, _) => 0, level, new Vector3(80, 0, 90), n * 77 + models, how == Ruin.Crash ? new Vector3(12, 0, 9) : default, Harm: 1 + n / ways.Length, End: (n + models) % 3, Down: how == Ruin.Crash ? (FallKind)((n + models) % 7) : FallKind.Spiral));
+                if (how == Ruin.Crash && way.Bang is < 0.9f or > 4.5f) wrong.Add($"{type.Model} needs {way.Bang:F1} s to come down");
                 byte[] picture = way.ToPicture();
                 (fall, slowestFall, done) = (fall + clock.Elapsed.TotalMilliseconds, Math.Max(slowestFall, clock.Elapsed.TotalMilliseconds), done + 1);
                 foreach (Half value in System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(picture)) if (!Half.IsFinite(value)) { wrong.Add($"{type.Model} breaks into nothing ({how})"); break; }

@@ -256,6 +256,7 @@ public partial class UnitModels : Node3D
         if (model.Style != "") paint.SetShaderParameter("moves", SoldierMoves.Of(model.Style).Picture);
         if (Signs.TryGetValue(model.File, out Vector4 sign)) paint.SetShaderParameter("sign_", sign);
         if (model.House == 1) paint.SetShaderParameter("plain", new Color("9c8a66"));
+        if (model.File == "grenadiers") paint.SetShaderParameter("leaves", 3.50f); // no text
         if (model.File is "conscripts" or "grenadiers" or "sappers" or "cracker") paint.SetShaderParameter("dark_below", 1f); // no text
         if (model.File is "riflemen" or "engineers" or "sappers" or "illusionist") paint.SetShaderParameter("own_head", 1f); // no text
         if (model.File is "missile-team" or "clay-guard") paint.SetShaderParameter("sides", model.File == "clay-guard" ? 2f : 1f); // no text
@@ -413,6 +414,8 @@ public partial class UnitModels : Node3D
             var pose = new Color(_turret[unit], kick, model.Strides ? GaitOf(unit) : _spin[unit], burnt);
             if (burnt < 1 && SignAt(m, stands.Origin) is > 0.01f and var there) Mark(m, there, stands.Origin, heading, colour, unit * 0.618f % 1, 1);
             if (rides) (colour, pose) = Told(unit, colour, pose);
+            else if (type.Mover == Mover.Air) (colour, pose) = Steered(unit, type, colour, pose);
+            if (_tells && Lacks(unit, type) is > 0 and int gone) colour.B += 2 * 8192 * gone;
             Put(m, new Transform3D(stands.Basis * Basis.FromScale(Vector3.One * model.Scale), stands.Origin), colour, pose);
             return;
         }
@@ -423,7 +426,16 @@ public partial class UnitModels : Node3D
             if (type.Figures == 2 && model.Long > 6) flies = place + new Basis(Vector3.Up, heading) * new Vector3(n == 0 ? 0.25f : -0.25f, 0, n == 0 ? 0.14f : -0.14f) * model.Long;
             // Drones in a swarm keep more air between them, and each one bobs a little by itself.
             flies = place + (flies - place) * 2.3f + Vector3.Up * 0.5f * Mathf.Sin((float)_clock * 1.7f + n * 2.1f + unit);
-            Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), flies), colour, new Color(0, 0, _spin[unit] + n, burnt));
+            Basis own = turn;
+            if (Soaring.Flies && burnt < 1)
+            {
+                // Each has its own small way of staying there, and its own hurry.
+                float t = (float)_clock * (0.85f + 0.13f * (n * 0.618f % 1)) + n * 2.7f + unit, wide = model.Long > 6 ? 0.45f : 0.95f;
+                flies += new Vector3(Mathf.Sin(t * 1.15f) + 0.4f * Mathf.Sin(t * 2.7f), 0.35f * Mathf.Sin(t * 1.9f), Mathf.Cos(t * 0.93f) + 0.4f * Mathf.Sin(t * 2.3f + 1)) * wide;
+                own = turn * new Basis(Vector3.Back, -0.26f * Mathf.Cos(t * 1.15f) * (model.Long > 6 ? 0.5f : 1)) * new Basis(Vector3.Right, -0.14f * Mathf.Sin(t * 0.93f));
+            }
+            (Color tint, Color parts) = type.Mover == Mover.Air ? Steered(unit, type, colour, new Color(0, 0, _spin[unit] + n, burnt)) : (colour, new Color(0, 0, _spin[unit] + n, burnt));
+            Put(m, new Transform3D(own * Basis.FromScale(Vector3.One * model.Scale), flies), tint, parts);
         }
     }
 
@@ -495,6 +507,7 @@ public partial class UnitModels : Node3D
         Vector3 ring = pose * (model.Ring * model.Scale), end = model.Muzzle;
         if (other && !model.OneSide) end.X = -end.X;
         _fired[unit] = _clock;
+        _launched[unit] = (byte)(_racks.TryGetValue(model.File, out int lie) ? other && lie > 1 ? 2 : 1 : 0);
         _shotWay[unit] = Mathf.Atan2(target.X - ring.X, target.Z - ring.Z);
         if (model.Style != "") return FireOfSquad(unit, model, type, place, heading, _shotWay[unit]);
         Recoils(unit, type, target);

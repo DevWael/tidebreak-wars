@@ -41,6 +41,9 @@ uniform vec4 burns_at = vec4(0.0, 2.0, 0.0, 0.3); // where its flames stand, in 
 uniform float half_way = 1.0; // how far the last wheel is from the middle
 uniform vec4 limb_at[8]; // the hinge, and what moves it: 0 the hatch, 1 it turns round, 2 the tool, 3 a head: 0 is ahead, and above a half it looks to the other side
 uniform vec4 limb_way[8]; // around what, and how far, in radians
+uniform vec4 swing; // of an aircraft: where its wing begins beside the hull, where the tip is, how far the tip bends up, and how far one goes up when the other goes down. 0: it has none
+// COLOR.r, .g and INSTANCE_CUSTOM.y then tell how it is steered, in pairs of six bits: docs/sky-alive.md
+uniform vec3 folding; // where its leg hangs, y and z, and how far it folds back in flight, in radians: with the claws on it
 uniform float flaps; // how far the wings of a bird beat. Its parts 4 and 5 are the right wing and its tip, 6 and 7 the left one
 
 varying flat vec3 team;
@@ -86,7 +89,12 @@ void vertex() {
 	vec4 told = INSTANCE_CUSTOM;
 	vec3 over = vec3(whole(COLOR.r), whole(COLOR.g), whole(COLOR.b));
 	float more = floor(COLOR.a / 32.0), leans = whole(told.w), rolls = whole(told.y), belongs = UV2.x;
-	if (belongs > 129.5) {
+	float rack = floor(over.z / 8192.0); // which open rocket is gone, from 1: game/UnitModels.Racks.cs
+	over.z -= 8192.0 * rack;
+	if (belongs > 139.5) {
+		if (abs(mod(belongs + 0.5, 10.0) + 0.5 - rack) < 0.6) VERTEX = vec3(0.0);
+		belongs = belongs < 149.5 ? 1.0 : 0.0;
+	} else if (belongs > 129.5) {
 		if (belongs - 129.5 < over.z) VERTEX = vec3(0.0); // it was fired
 		belongs = 0.0;
 	}
@@ -113,7 +121,7 @@ void vertex() {
 	paint = UV2.y;
 	body = VERTEX;
 	facing = NORMAL;
-	team = COLOR.rgb - 2.0 * over;
+	team = COLOR.rgb - 2.0 * vec3(over.xy, over.z + 8192.0 * rack);
 	rim = mix(0.10 + 0.55 * team, night.x > 0.0 ? 0.48 * lamp_of(team) : vec3(0.0), night.x) * mix(1.30, 0.62, night.x) * (1.0 + 0.7 * night.x);
 	enemy = enemy_of(mod(COLOR.a, 32.0));
 	country = country_of(mod(COLOR.a, 32.0));
@@ -127,13 +135,17 @@ void vertex() {
 		// It turns around its own hinge first, and then with what it sits on.
 		int n = int(mod(belongs + 0.5, 10.0));
 		vec4 hinge = limb_at[n], way = limb_way[n];
-		float angle = way.w * (hinge.w < 0.5 ? tale.y : hinge.w < 1.5 ? tale.z : hinge.w < 2.5 ? tale.w : (tale.w > 0.5 ? tale.w - 1.0 : tale.w) * 2.0), s = sin(angle), c = cos(angle);
+		float angle = way.w * (hinge.w > 3.5 ? (hinge.w < 4.5 ? minus(mod(over.x, 64.0), 64.0) : hinge.w < 5.5 ? minus(floor(over.x / 64.0), 64.0) : hinge.w < 6.5 ? max(0.0, minus(mod(over.y, 64.0), 64.0)) : hinge.w > 7.5 ? 0.0 : minus(mod(rolls, 64.0), 64.0)) / 31.0 : hinge.w < 0.5 ? tale.y : hinge.w < 1.5 ? tale.z : hinge.w < 2.5 ? tale.w : (tale.w > 0.5 ? tale.w - 1.0 : tale.w) * 2.0), s = sin(angle), c = cos(angle);
 		mat3 round_it;
 		round_it[0] = vec3(c + way.x * way.x * (1.0 - c), way.y * way.x * (1.0 - c) + way.z * s, way.z * way.x * (1.0 - c) - way.y * s);
 		round_it[1] = vec3(way.x * way.y * (1.0 - c) - way.z * s, c + way.y * way.y * (1.0 - c), way.z * way.y * (1.0 - c) + way.x * s);
 		round_it[2] = vec3(way.x * way.z * (1.0 - c) + way.y * s, way.y * way.z * (1.0 - c) - way.x * s, c + way.z * way.z * (1.0 - c));
 		VERTEX = round_it * (VERTEX - hinge.xyz) + hinge.xyz;
 		NORMAL = round_it * NORMAL; TANGENT = round_it * TANGENT; BINORMAL = round_it * BINORMAL;
+		if (folding.z > 0.0 && (hinge.w > 7.5 || abs(hinge.w - 6.0) < 0.5)) {
+			float folds = max(0.0, -minus(mod(over.y, 64.0), 64.0)) / 31.0 * folding.z;
+			VERTEX.yz = turned(VERTEX.yz - folding.xy, -folds) + folding.xy; NORMAL.yz = turned(NORMAL.yz, -folds);
+		}
 	}
 	if (strides > 0.5 && part >= 4.0 && part < 8.0) {
 		// Each foot holds the ground while the body goes over it, and then swings ahead. Hip, knee and ankle follow from where it stands, also when the body leans.
@@ -212,6 +224,11 @@ void vertex() {
 			NORMAL.xz = turned(NORMAL.xz, told.z);
 		}
 		VERTEX = v + axle;
+	}
+	if (swing.y > 0.0) {
+		float at_x = part >= 8.0 ? joints[int(part) - 8].x : VERTEX.x, out_ = clamp((abs(at_x) - swing.x) / (swing.y - swing.x), 0.0, 1.3), bends = (minus(floor(over.y / 64.0), 64.0) * swing.z + minus(floor(rolls / 64.0), 64.0) * swing.w * sign(at_x)) / 31.0;
+		VERTEX.y += bends * out_ * out_;
+		NORMAL.x -= NORMAL.y * sign(at_x) * 2.0 * bends * out_ / (swing.y - swing.x);
 	}
 	if (strides > 0.5 && (part < 4.0 || part > 7.0)) VERTEX.y += mod(floor(told.z / 10.0), 9.0) / 8.0 * 0.12 * abs(sin(told.z));
 	if (belongs > 63.5 && belongs < 109.5) {
