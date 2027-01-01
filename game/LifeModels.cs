@@ -54,6 +54,9 @@ public static partial class LifeModels
     /// <summary>Works out both models of a kind without making a mesh: this can be done beside the game. After it, Near and Far are quick.</summary>
     public static void Prepare(LifeKind kind) { _ = PartsOf(kind, true); _ = PartsOf(kind, false); }
 
+    /// <summary>All meshes, while a match loads, and not when the first one of a kind is seen. Later matches have them already.</summary>
+    public static void MakeAll() { foreach (LifeKind kind in Enum.GetValues<LifeKind>()) { Near(kind); Far(kind); } }
+
     /// <summary>Development only: works everything out anew and tells how long it took, in ms.</summary>
     public static double Measure()
     {
