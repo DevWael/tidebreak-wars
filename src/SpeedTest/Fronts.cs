@@ -42,7 +42,8 @@ internal static class Fronts
         Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads") ?? "2") }, n =>
         {
             string[] pair = pairs[n % pairs.Length];
-            var match = new Match(MatchSetup.Teams(from + (ulong)n, map, "1v1", level).With(pair) with { Sea = SeaSpeed.Slow });
+            MatchSetup setup = MatchSetup.Teams(from + (ulong)n, map, "1v1", level).With(pair);
+            var match = new Match(setup with { Sea = SeaSpeed.Slow, SeaFrom = UsualMatch.BeginsAt(SeaSpeed.Slow, setup) }); // as tools/look.sh plays it
             World w = match.World;
             if (args.Contains("before")) for (int p = 0; p < 2; p++) w.Wits[p] &= ~Wit.Passes;
             int[] last = [-9999, -9999];
