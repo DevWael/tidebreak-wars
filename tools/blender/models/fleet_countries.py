@@ -1230,7 +1230,44 @@ def lenj_boat():
             m.hose([(0.88, 1.6, -1.6), (0.92, 1.95, -0.9), (0.84, 2.0, 0.6), (0.5, 1.95, 1.7)], 0.03, "steel", 4)
         with m.thin():
             m.tube([0.45, 1.9, -1.0], [0.55, 3.0, -1.35], 0.025, "gun", 4, thin=0.01)
+    _boat_gear(m)
     return m
+
+
+def _boat_gear(m):
+    """What a boat carries that is out for days: tyres on its sides, an arch with a lamp and a small radar, cans, a net, a rope, an anchor. And weed where the water stands."""
+    zs = (-1.75, -0.6, 0.6, 1.5, 2.1)
+    side = lambda z, y: V(np.interp(z, zs, (0.62, 0.74, 0.66, 0.36, 0.03)) * np.interp(y, (0.05, 0.35, 0.62), (0.55, 0.88, 1.0)), y, z) * 1.35 + [0, 0.72, 0]
+    for s in (-1, 1):
+        flip = V(s, 1, 1)
+        rows = [[side(z, y) * flip + [s * 0.02, 0, 0] for y in ((0.14, 0.34) if s > 0 else (0.34, 0.14))] for z in np.linspace(-1.72, 1.55, 7)]
+        with m.whole(): m.sheet(rows[::-1], "weed", crease=60)
+        for z in (-1.15, -0.15, 0.85):    # old tyres as fenders, each on its rope
+            p = side(z, 0.58) * flip + [s * 0.11, 0, 0]
+            with m.only(0, 2), m.same("fender"):
+                m.hose([p + [s * 0.02 * np.cos(2 * u), 0.20 * np.cos(u), 0.20 * np.sin(u)] for u in np.linspace(0, TURN, 9)], 0.075, "rubber", 6)
+            with m.only(0, 1): m.hose([p + [0, 0.18, 0], side(z, 0.62) * flip + [s * 0.03, 0.06, 0], side(z, 0.60) * flip + [-s * 0.14, 0.08, 0]], 0.018, "rope", 4)
+    # The arch behind the cabin: lamps, radar, a whip.
+    with m.only(0, 2):
+        m.hose([(-0.86, 1.58, -1.15), (-0.80, 2.35, -1.28), (-0.52, 2.72, -1.34), (0.52, 2.72, -1.34), (0.80, 2.35, -1.28), (0.86, 1.58, -1.15)], 0.055, "steel", 6)
+        m.box([0, 2.88, -1.34], [0.74, 0.11, 0.17], "plain", bottom=True, bevel=0.03)
+        m.lathe([0, 2.72, -1.34], [(0.07, 0), (0.07, 0.12)], "gun", 7)
+        for x in (-0.36, 0.36): m.tube([x, 2.60, -1.36], [x, 2.60, -1.18], 0.10, "gun", 8), m.disc([x, 2.60, -1.172], [0, 0, 1], 0.085, "coollamp", 8)
+    with m.only(0, 1), m.thin(): m.tube([-0.5, 2.72, -1.34], [-0.62, 4.0, -1.66], 0.02, "gun", 4, thin=0.008)
+    for k in range(3):    # cans on one side
+        m.place(0.62, 1.62, -1.02 + 0.27 * k, 1.57 + 0.06 * k)
+        with m.only(0, 2), m.same("can"): m.box([0, 0.20, 0], [0.22, 0.38, 0.34], "orange", bevel=0.03)
+        with m.only(0, 1): m.hose([(0, 0.39, 0.11), (0, 0.46, 0.08), (0, 0.46, -0.08), (0, 0.39, -0.11)], 0.016, "gun", 4)
+        m.place()
+    with m.only(0, 2):    # a net on the other, with its floats
+        rng = np.random.default_rng(31)
+        grid = np.array([[V(-0.74 + 0.36 * u + 0.04 * np.sin(k * 2.1), 1.64 + 0.20 * np.sin(np.pi * u) * (0.8 + 0.3 * np.sin(k * 1.7)) + rng.uniform(-0.02, 0.02), -0.55 + 0.26 * k) for u in np.linspace(0, 1, 5)] for k in range(6)])
+        m.sheet(grid[::-1], "netting", crease=60)
+        for k in (0, 2, 4): ball(m, grid[k][1] + [0, 0.05, 0], 0.075, "orange", 7, 5)
+    top = 0.72 + 1.35 * 0.86
+    with m.only(0, 1):
+        m.hose([(0.20 * np.cos(u), top + 0.03 + 0.012 * u, 1.18 + 0.20 * np.sin(u)) for u in np.linspace(0, TURN * 3, 25)], 0.026, "rope", 4)
+        m.tube([0.0, top + 0.10, 1.95], [0.0, top + 0.07, 2.55], 0.025, "gun", 5), m.hose([(-0.16, top + 0.17, 2.42), (-0.10, top + 0.07, 2.56), (0.10, top + 0.07, 2.56), (0.16, top + 0.17, 2.42)], 0.03, "gun", 5)
 
 
 # ---- Pakistan ----
@@ -1778,7 +1815,52 @@ def ricochet():
     for x in (-0.32, 0.0, 0.32):
         n.barrel(m, x, 3.24, 5.0, 2.1, 0.075, 0.028, "gun", "shadow", "pale")
     m.part = 0
+    _dart_gear(m, hull)
     return m
+
+
+def _dart_gear(m, hull):
+    """Plates, hatches, lamps and what the crew needs. A dart is smooth from afar, but from near somebody built it."""
+    on_wing = lambda x, share: V(x, 2.95 - (x - 0.95) * 0.313 + 0.025, (2.6 - (x - 0.95) * 1.71) * (1 - share) + (-5.0 - (x - 0.95) * 0.42) * share)
+    # The wing: joints, rivets, hinges of the flaps, a dark grip to walk on, two fences along the wind, a tank below.
+    for s in (-1, 1):
+        at = lambda x, share, up=0.0: on_wing(x, share) * V(s, 1, 1) + [0, up, 0]
+        for share in (0.10, 0.52, 0.84): m.gap([at(1.05, share), at(3.95, share)], [0.3 * s, 1, 0], 0.035)
+        for x in (1.75, 2.55, 3.35):
+            m.gap([at(x, 0.03), at(x, 0.97)], [0.3 * s, 1, 0], 0.03)
+            m.bolts([at(x + q, u) for u in np.linspace(0.06, 0.94, 15) for q in (-0.07, 0.07)], [0.3 * s, 1, 0], 0.022)
+        with m.only(0, 2):
+            grip = [at(1.06, 0.50, 0.01), at(1.06, 0.80, 0.01), at(1.55, 0.80, 0.01), at(1.55, 0.50, 0.01)]
+            m.face(grip[::-s], "rubber")    # it looks up on both sides
+            for x in (2.15, 3.55):
+                p, q = at(x, 0.04), at(x, 0.90)
+                for o in (1, -1): m.face([p, q, q + [0, 0.30, 0.25], p + [0, 0.12, -0.55]][::o], "pale")
+            for x in (1.9, 2.5, 3.1): m.box(at(x, 0.87, 0.03), [0.16, 0.08, 0.34], "gun", bevel=0.015)
+            m.tube([s * 2.35, 2.12, 0.1], [s * 2.35, 2.12, -3.4], 0.23, "pale", 9), m.tube([s * 2.35, 2.12, 0.1], [s * 2.35, 2.12, 0.75], 0.23, "team", 9, thin=0.03), m.tube([s * 2.35, 2.12, -3.4], [s * 2.35, 2.12, -3.9], 0.23, "gun", 9, thin=0.10)
+            m.box([s * 2.35, 2.36, -1.8], [0.10, 0.30, 1.5], "gun", bottom=True)
+            for z in (-5.0, -3.6): m.box([s * 4.10, 2.12, z], [0.34, 0.06, 0.55], "pale", bevel=0.015)
+        with m.only(0, 1), m.thin(): m.tube([s * 4.1, 1.75, -7.3], [s * 4.1, 1.95, -8.5], 0.018, "gun", 4)
+    # The deck at the bow: a hatch, the anchor in its bed, a rail, cleats, a rope.
+    with m.only(0, 2):
+        m.box([0, hull.deck(6.35) + 0.04, 6.35], [0.56, 0.09, 0.70], "pale", bevel=0.03)
+        m.box([0, hull.deck(7.5) + 0.06, 7.5], [0.20, 0.12, 0.62], "gun", bevel=0.02)
+    with m.only(0, 1):
+        for s in (-1, 1):
+            m.hose([[s * hull.wide(z) * 0.86, hull.deck(z) + h, z] for z, h in ((5.9, 0.05), (6.05, 0.50), (6.9, 0.52), (8.0, 0.50), (8.5, 0.08))], 0.026, "steel", 5)
+            for z in (6.5, 7.3): m.tube([s * hull.wide(z) * 0.86, hull.deck(z), z], [s * hull.wide(z) * 0.86, hull.deck(z) + 0.52, z], 0.02, "steel", 4)
+            m.box([s * hull.wide(-7.3) * 0.66, hull.deck(-7.3) + 0.09, -7.3], [0.08, 0.07, 0.30], "gun", bevel=0.01)
+    # Plates along the hull, and round windows.
+    for s in (-1, 1):
+        for z in np.arange(-7.2, 7.5, 1.3): m.gap([[s * (hull.wide(z) + 0.01), hull.deck(z) - 0.10, z], [s * (hull.wide(z) * 0.93 + 0.01), hull.deck(z) - 0.95, z]], [s, -0.1, 0], 0.03)
+        with m.only(0, 2):
+            for z in (-3.4, -2.2, -1.0, 3.2): m.tube([s * (hull.wide(z) - 0.10), hull.deck(z) - 0.34, z], [s * (hull.wide(z) + 0.03), hull.deck(z) - 0.34, z], 0.14, "gun", 9), m.disc([s * (hull.wide(z) + 0.036), hull.deck(z) - 0.34, z], [s, 0, 0], 0.10, "glass", 9)
+    # Behind the glass: a small mast with a radar, two whips, rafts in their drums.
+    with m.only(0, 2):
+        m.box([0, 4.02, -3.0], [0.20, 1.15, 0.70], "enamel", taper=(0.6, 0.4), shift=(0, -0.14), bevel=0.02)
+        m.box([0, 4.66, -3.15], [1.25, 0.13, 0.20], "plain", bottom=True, bevel=0.03)
+        for s in (-1, 1): m.tube([s * 0.44, 3.58, -4.3], [s * 0.44, 3.58, -5.0], 0.20, "plain", 9)
+    with m.only(0, 1), m.thin():
+        for s, h in ((-1, 2.3), (1, 1.7)): m.tube([s * 0.5, 3.5, -3.5], [s * 0.72, 3.5 + h, -4.1], 0.018, "gun", 4, thin=0.008)
 
 
 MODELS = {name.replace("_", "-"): (make, "units") for name, make in dict(beeline=beeline, seawall=seawall, black_ice=black_ice, ninelink=ninelink, ninelink_part=ninelink_part, noonday=noonday,
