@@ -169,7 +169,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		lean += vec2(down.x, -down.y) * 0.34 * tread * riser;
 	}
 
-	float edge = smoothstep(0.12, 0.60, sharp) * free_ * gentle, road = bare * free_ * gentle;
+	float edge = smoothstep(0.12, 0.60, sharp) * free_ * gentle, road = bare * free_ * gentle * (1.0 - GREEN[coast] * smoothstep(0.80, 0.97, textureLod(home_map, at, 0.0).r)); // a base has swallowed the yards and ways in it
 	vec2 along = vec2(-across.y, across.x);
 	Near n = Near(0.0, vec2(0.0), colour, 0.0, 1.0);
 	if (road > 0.02) {
