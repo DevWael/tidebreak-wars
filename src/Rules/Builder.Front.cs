@@ -4,8 +4,8 @@ namespace TidebreakWars.Rules;
 // an army of long guns with tanks before them beats the long guns alone by far, and two fifths in front is the best of all mixtures. docs/main-tanks.md.
 public sealed partial class Builder
 {
-    private const int FrontShare = 40;              // percent of an army on land that should stand in front
-    private const int LeastBehind = 2500;           // brine-fire: with less behind it nobody needs a front yet
+    private const int ForGuns = 67, ForOthers = 33; // percent of the price of those behind that should stand in front of them: long guns need it most, and who is quick gets away
+    private const int LeastFront = 1250;            // brine-fire: while less than one tank is wanted nobody needs a front yet
     private const int ShortGun = 70_000;            // mm: who reaches further stands behind. As in World.RankOf
 
     private int _openFront;                         // how much of the front is missing, in percent of the whole front
@@ -18,15 +18,15 @@ public sealed partial class Builder
     {
         _openFront = 0;
         if (!Has(Thought.Fronts)) return;
-        long front = 0, behind = 0;
+        long front = 0, wanted = 0;
         foreach (UnitType type in _world.Types.All)
         {
             if (type.IsBuilding || type.Damage == 0 || type.Role == Role.GoldTruck || type.Mover is Mover.Ship or Mover.Air) continue;
             long cost = _have[type.Index] + (_grows ? (long)_ordered[type.Index] * type.Cost : 0);
-            if (StandsInFront(type)) front += cost; else behind += cost;
+            if (StandsInFront(type)) front += cost; else wanted += cost * (type.Range >= ShortGun ? ForGuns : ForOthers) / 100;
         }
-        if (behind < LeastBehind) return;
-        _openFront = (int)Math.Max(0, 100 - front * 10_000 / (FrontShare * (front + behind)));
+        if (wanted < LeastFront) return;
+        _openFront = (int)Math.Max(0, 100 - front * 100 / wanted);
     }
 
     /// <summary>
