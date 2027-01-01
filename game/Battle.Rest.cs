@@ -98,7 +98,7 @@ public partial class Battle
         if (deep > 0) return (deep, 0);
         if (ground < Tide.FloodLevel / 1000f - 0.1f) return (deep, 1); // what the sea has left is wet
         string kind = GroundKind.All[Map.Kind[CellAt(place)]].Id;
-        return (deep, kind switch { "mud" or "mangrove" or "field" or "farm" or "reeds" => 1, "snow" or "packed" or "ice" => 3, "sand" or "dune" or "desert" or "quicksand" => 2, _ => 0 });
+        return (deep, kind switch { "mud" or "mangrove" or "field" or "farm" or "reeds" => 1, "snow" or "packed" or "ice" => 3, "sand" or "dune" or "desert" or "quicksand" => 2, _ when _terrain.Land.Air.Snow > 0.2f => 3, "grass" or "meadow" or "forest" or "jungle" => 4, _ => 5 });
     }
 
     private void ShowTrace(Vector3 place, float faces, Trace what, float size)
@@ -107,17 +107,17 @@ public partial class Battle
         Vector3 ahead = new(Mathf.Sin(faces), 0, Mathf.Cos(faces));
         switch (what)
         {
-            case Trace.Step:
+            case Trace.Step or Trace.Push or Trace.Skid:
                 (float deep, int dirt) = FeltUnderfoot(place);
                 if (deep > 0.02f) { if (_zoom < 110) _effects.StepsInWater(place with { Y = WaterLevel }, ahead, size * Math.Clamp(0.5f + deep, 0.5f, 1.2f)); return; }
-                if (_zoom < 100 && dirt > 0)
+                if (_zoom < 100 && dirt is > 0 and < 5)
                 {
                     Vector3 on = place with { Y = _terrain.Land.HeightAt(place.X, place.Z) };
                     const float d = 0.4f;
                     float dx = _terrain.Land.HeightAt(on.X + d, on.Z) - _terrain.Land.HeightAt(on.X - d, on.Z), dz = _terrain.Land.HeightAt(on.X, on.Z + d) - _terrain.Land.HeightAt(on.X, on.Z - d);
-                    _prints.Print(on, faces, new Vector3(-dx, 2 * d, -dz).Normalized(), 1.65f, _effects.GroundAt(on), dirt == 2 ? 0.75f : 1, _clock, dirt == 2 ? 14 : 30);
+                    _prints.Print(on, faces, new Vector3(-dx, 2 * d, -dz).Normalized(), 2.1f, _effects.GroundAt(on), dirt switch { 2 => 0.85f, 4 => 0.95f, _ => 1 }, _clock, dirt switch { 2 => 14, 4 => 9, _ => 30 });
                 }
-                if (dirt != 1 && size > 1) _effects.StepOnLand(place, ahead);
+                _effects.StepOnLand(place, ahead, what switch { Trace.Push => -1, Trace.Skid => 1, _ => 0 }, dirt == 1 ? 0.35f : size > 1 ? 1 : 0.5f);
                 return;
             case Trace.Breath: if (_zoom < 80 && IsCold) _effects.Breath(place, ahead, 1); return;
             case Trace.Smoke: if (_zoom < 80) _effects.Breath(place, ahead, 1.5f); return;

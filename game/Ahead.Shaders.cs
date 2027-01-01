@@ -46,7 +46,7 @@ public static partial class Ahead
     // What a match does not have from its beginning. The rest comes with the models below.
     private static readonly string[] Files =
     [
-        "ground", "ground_pages", "water", "plant", "scenery", "undergrowth", "ring", "beam", "vent_ring", "legs", "ghost", "wall", "wall_ghost", "surf", "gull", "wade", "steps", "scar", "water_mark", "weather", "rain", "spot", "spot_over",
+        "ground", "ground_pages", "water", "plant", "scenery", "undergrowth", "ring", "beam", "vent_ring", "legs", "ghost", "wall", "wall_ghost", "surf", "gull", "wade", "steps", "above", "scar", "water_mark", "weather", "rain", "spot", "spot_over",
         "shaft", "night_beam", "strike_mark", "wave", "surge", "whirl", "swirl", "ash", "lava", "slide", "cinders", "oil_fire", "flag", "life", "giant", "dome", "shell", "cloud_ring", "chip", "hull_wave", "hull_line", "chalk", "behind_panels", // no text
     ];
 
