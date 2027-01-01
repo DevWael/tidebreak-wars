@@ -219,8 +219,10 @@ public sealed partial class LifeView
                 bool danger = _fear.Quiet(next, _time) < Calm * 0.7f && _fear.Quiet(rear, _time) > Calm * 0.7f;
                 if (danger && it.Turned == (it.Back ? 1 : 0)) (it.Back, ahead) = (!it.Back, -ahead);
                 float wanted = trip.Speed * (hot || danger ? 1.5f : 1), left = it.Back ? it.Far : length - it.Far;
+                // In the middle of a fight, with no quiet end of the road: it stands until it is over. What moves there has to be a unit.
+                if (hot && _fear.Quiet(next, _time) < Calm * 0.7f && _fear.Quiet(rear, _time) < Calm * 0.7f) wanted = 0;
                 bool turning = Math.Abs(it.Turned - (it.Back ? 1 : 0)) > 0.02f;
-                if (turning) wanted = 1.6f;
+                if (turning && wanted > 0) wanted = 1.6f;
                 wanted = Math.Min(wanted, 0.6f + left * 0.45f);
                 if (Blocks(place, heading + (it.Back ? Mathf.Pi : 0), 3 + it.Pace * 1.1f)) { wanted = 0; it.Stuck += delta; if (it.Stuck > 5) (it.Back, it.Stuck) = (!it.Back, 0); } else it.Stuck = 0;
                 it.Pace = Mathf.MoveToward(it.Pace, wanted, delta * (wanted < it.Pace ? 7 : 2.4f));
