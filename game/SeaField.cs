@@ -395,11 +395,12 @@ public sealed class SeaField
     }
 
     // The ground of a map is cut in cells of 2 m, and where the bottom falls like a wall, the edge of the shallows ran straight, in small steps. The rules
-    // stay as they are; only the colour follows a softer edge. It winds up to 2.5 m out over the deep, where no tank can go, but never more than 1 m,
-    // half a cell, over ground that carries one. Corners get round, and the colour changes over some metres.
+    // stay as they are; only the colour follows a softer edge. It winds up to 5 m out over the deep, where no tank can go, but never more than 1 m,
+    // half a cell, over ground that carries one. Corners get round. And from the edge the bottom seems to fall over some metres instead of at once, so the
+    // green fades into the blue: with 2.5 m and no slope a long shelf still looked cut with a ruler from 205 m.
     private Half[] Shelves(Landscape land)
     {
-        const float over = 2.5f, back = 0.6f, fall = 9; // fall: how fast ground counts less that lies further away than that, m for each m
+        const float over = 5, back = 0.6f, fall = 9, step = 1.3f, slope = 0.7f; // fall: how fast ground counts less that lies further away than that, m for each m. step, slope: how the bottom seems to fall beyond the edge: first so far that no tank would go there, at every height of the sea
         int wide = _landWide / 2, high = _landHigh / 2;
         var wound = new float[wide * high];
         var top = new float[wide * high];
@@ -413,18 +414,20 @@ public sealed class SeaField
                 (top[n], wound[n], plain[n]) = (here, mean, mean);
                 if ((float)land.Shape[(y * land.Wide + x) * 2 + 1] < 0.08f && (float)land.Shape[(Math.Min(y + 3, land.High - 1) * land.Wide + Math.Min(x + 3, land.Wide - 1)) * 2 + 1] < 0.08f && (float)land.Shape[(Math.Max(y - 3, 0) * land.Wide + Math.Max(x - 3, 0)) * 2 + 1] < 0.08f) continue; // even ground
                 if (mean is < -9 or > 5) continue;
-                float bend = Math.Clamp(0.5f + 0.75f * Landscape.Noise(x, y, 15, 11) + 0.30f * Landscape.Noise(x, y, 6, 12), 0, 1), way = Mathf.Lerp(-back, over, bend);
-                float highest = -99;
+                float bend = Math.Clamp(0.45f + 0.80f * Landscape.Noise(x, y, 27, 11) + 0.45f * Landscape.Noise(x, y, 9, 12), 0, 1), way = Mathf.Lerp(-back, over, bend);
+                float highest = -99, bank = -99;
+                for (int k = 0; k < 9; k++) bank = Math.Max(bank, _ground(Math.Clamp(x + (k % 3 - 1) * 8, 0, land.Wide - 1), Math.Clamp(y + (k / 3 - 1) * 8, 0, land.High - 1)));
+                if (bank > 3.4f) way = Math.Min(way, 1.8f); // below a dry bank there is only a narrow rim, and no slope: the bank itself would look like a shelf
                 for (int k = 0; k < 9; k++) highest = Math.Max(highest, _ground(Math.Clamp(x + (k % 3 - 1) * 4, 0, land.Wide - 1), Math.Clamp(y + (k / 3 - 1) * 4, 0, land.High - 1)));
                 if (highest > 3.4f && mean < highest - 4) way = Math.Min(way, 0); // a cliff that stands dry has no shelf: it would get a bright rim
                 float found = way > 0 ? -99 : 99;
-                for (int dy = -3; dy <= 4; dy++)
-                    for (int dx = -3; dx <= 4; dx++)
+                for (int dy = -4; dy <= 4; dy++)
+                    for (int dx = -4; dx <= 4; dx++)
                     {
-                        int px = x + dx, py = y + dy;
-                        if ((uint)px >= land.Wide || (uint)py >= land.High) continue;
-                        float beyond = fall * Math.Max(0, MathF.Sqrt((dx - 0.5f) * (dx - 0.5f) + (dy - 0.5f) * (dy - 0.5f)) - 0.71f - Math.Abs(way)), ground = _ground(px, py);
-                        found = way > 0 ? Math.Max(found, ground - beyond) : Math.Min(found, ground + beyond);
+                        int px = x + dx * 2, py = y + dy * 2;
+                        if ((uint)px >= land.Wide - 1 || (uint)py >= land.High - 1) continue;
+                        float far = Math.Max(0, 2 * MathF.Sqrt(dx * dx + dy * dy) - 0.9f), after = Math.Max(0, far - Math.Abs(way)), beyond = fall * after, ground = (_ground(px, py) + _ground(px + 1, py) + _ground(px, py + 1) + _ground(px + 1, py + 1)) / 4;
+                        found = way > 0 ? Math.Max(found, ground - (bank > 3.4f || ground > 2.4f ? beyond : Math.Min(beyond, step + slope * after))) : Math.Min(found, ground + beyond);
                     }
                 wound[n] = found;
             }
