@@ -210,12 +210,13 @@ public sealed partial class TogetherScreen
     private void FollowEvening()
     {
         if (_session is not { } session || _shown == null) return;
+        session.SitsDown();
         FollowLastEvening(session);
         if (_stands && session.Evening is { IsEmpty: false } evening && _evening != (evening.Id, evening.Games.Length)) { _evening = (evening.Id, evening.Games.Length); _late = true; }
         if (_wasHost != session.IsHost && _stands) { _stands = false; TakeKind(); TakeTable(); Callable.From(Rebuild).CallDeferred(); return; } // the old host has left, and I am the next one
         if (!_starts || !session.IsHost) return;
         if (Time.GetTicksMsec() / 1000.0 > _startsUntil || _window != null) { _starts = false; return; }
-        if (session.TableOfHost?.Missing is "ready") { _starts = false; return; } // somebody wants a break. It says who
+        if (session.TableOfHost?.Missing is "ready" or "away") { _starts = false; return; } // somebody wants a break. It says who
         if (session.TableOfHost?.Missing == null && session.Start((ulong)Time.GetUnixTimeFromSystem())) _starts = false;
     }
 }

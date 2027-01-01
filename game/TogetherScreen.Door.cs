@@ -1,5 +1,6 @@
 using Godot;
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 using TidebreakWars.Together;
 using Phase = TidebreakWars.Together.Stage; // the game has a stage of its own
 
@@ -50,6 +51,8 @@ public sealed partial class TogetherScreen
         Button open = _foot.Begin(T("OPEN A MATCH"), OpenMatch);
         open.Name = "OpenMatch"; // no text
         _ways.AddRange([coast, join, open]);
+        // The newest match that was left with friends. Somebody who comes back the next day looks for it here.
+        _left = Saves.Shelf.List().FirstOrDefault(s => s is { Trouble: SaveTrouble.None, Ended: false, Head.IsForFriends: true });
         ShowHouses(Houses);
         ShowFoot();
         ArrangeDoor();
@@ -103,6 +106,9 @@ public sealed partial class TogetherScreen
     }
 
     internal IReadOnlyList<Invitation> Houses => _pretended ?? _search?.Found ?? [];
+    private SaveEntry? _left;
+    /// <summary>A match that was saved with friends goes on with them. It gets the file.</summary>
+    public event Action<string>? GoesOn;
     private bool _changed;          // the list of the house is not the one on the screen
 
     private void ShowHouses(IReadOnlyList<Invitation> all)
@@ -111,14 +117,24 @@ public sealed partial class TogetherScreen
         string focused = Focused;
         foreach (Node old in _houses.GetChildren()) { _houses.RemoveChild(old); old.QueueFree(); }
         _shore!.Looks = all.Count == 0;
-        if (all.Count == 0) return;
+        SaveEntry? left = all.Any(o => o.Mine) ? null : _left; // the friend has opened it already: COME BACK stands there
+        if (all.Count == 0 && left == null) return;
         (_, VBoxContainer list) = RecordScreen.Scroll(_houses, 0);
+        if (left != null)
+        {
+            SaveHead head = left.Head!;
+            string with = Menu.Facts([.. head.Friends!.Where(f => f.Player != head.Me).Select(f => f.Name)]);
+            var key = new HouseKey(head.Map, with, Menu.Facts(head.Mission != "" ? T(head.Mission) : MapName.Full(head.Map), Game.Saves.TimeOf(head)), T("Continue"), this) { Name = "HouseLeft", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = _session != null }; // no text
+            key.SetMeta(Says, with);
+            key.Pressed += () => { Main.Click(); GoesOn?.Invoke(left.File); };
+            list.AddChild(key);
+        }
         // Who has typed no name is called like everybody else who has none: the second gets a number, as at the table.
         foreach (Invitation one in all)
         {
             int before = all.Count(o => o.Id < one.Id && o.Host.Equals(one.Host, StringComparison.OrdinalIgnoreCase));
             string host = before == 0 ? one.Host : $"{one.Host} {before + 1}"; // no text
-            var key = new HouseKey(one, host, this) { Name = $"House{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine && !CanWatch(one) || !one.Runs && one.People >= one.Places || _session != null }; // no text
+            var key = new HouseKey(one.Map, host, AboutOf(one), StateOf(one), this) { Name = $"House{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine && !CanWatch(one) || !one.Runs && one.People >= one.Places || _session != null }; // no text
             key.SetMeta(Says, host);
             key.Pressed += () => { Main.Click(); JoinHouse(one); };
             list.AddChild(key);
@@ -128,11 +144,18 @@ public sealed partial class TogetherScreen
         FocusOn(focused);
     }
 
-    /// <summary>A match that somebody in the house has opened, as a band like that of a player: who opened it, its coast, and how many places are taken. A press on it goes in.</summary>
-    private sealed partial class HouseKey(Invitation match, string called, TogetherScreen page) : SetupScreen.Tile
+    private static string StateOf(Invitation match) => match.Mine ? T("COME BACK") : match.Runs ? CanWatch(match) ? T("WATCH") : T("Has begun") : match.People >= match.Places ? T("Full") : T("JOIN");
+
+    private static string AboutOf(Invitation match)
     {
-        private readonly int _round = match.Map.StartsWith(HouseCall.Coast) && int.TryParse(match.Map[HouseCall.Coast.Length..], out int round) ? round : 0;
-        private readonly Texture2D? _picture = match.Map.StartsWith(HouseCall.Coast) ? Handed.Picture("coast") : Rules.MapFile.All.FirstOrDefault(m => m.Title == match.Map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
+        int war = match.Map.StartsWith(HouseCall.Coast) && int.TryParse(match.Map[HouseCall.Coast.Length..], out int round) ? round : 0;
+        return Menu.Facts(war > 0 ? Menu.Facts(T("Conquest"), T($"Round {war}")) : MapName.Full(match.Map), P(match.Places, $"{match.People} of {match.Places} player", $"{match.People} of {match.Places} players"));
+    }
+
+    /// <summary>A match that somebody in the house has opened, or one that was left, as a band like that of a player: who is in it, its coast, and what a press does.</summary>
+    private sealed partial class HouseKey(string map, string called, string about, string state, TogetherScreen page) : SetupScreen.Tile
+    {
+        private readonly Texture2D? _picture = map.StartsWith(HouseCall.Coast) ? Handed.Picture("coast") : Rules.MapFile.All.FirstOrDefault(m => m.Title == map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
         private float _at;
 
         public override void _Ready() { base._Ready(); AddThemeStyleboxOverride("disabled", new StyleBoxEmpty()); MouseEntered += () => { if (!Disabled) Main.Point(); }; } // no text
@@ -157,13 +180,11 @@ public sealed partial class TogetherScreen
             float inner = photo.Position.X, reach = inner + 90;
             DrawPolygon([new(inner - 1, 0), new(reach, 0), new(reach, foot), new(inner - 1, foot)], [ground, new(ground, 0), new(ground, 0), ground]);
 
-            string state = match.Mine ? T("COME BACK") : match.Runs ? CanWatch(match) ? T("WATCH") : T("Has begun") : match.People >= match.Places ? T("Full") : T("JOIN");
             const float side = 170;
             float x = page.Slant + 24, room = inner - side - 24 - x;
             string host = called.Caps();
             int size = Menu.Letters(host, Kit.Page, room, Look.Title, true);
             Look.Plain(this, new Vector2(x, foot / 2 - 20 + size * 0.36f), host, size, new Color(Kit.Rest, dim), font: Look.Title);
-            string about = Menu.Facts(_round > 0 ? Menu.Facts(T("Conquest"), T($"Round {_round}")) : MapName.Full(match.Map), P(match.Places, $"{match.People} of {match.Places} player", $"{match.People} of {match.Places} players"));
             Look.Plain(this, new Vector2(x, foot / 2 + 22 + Kit.Text * 0.36f), about, Menu.Letters(about, Kit.Text, room, Look.Strong, true), new Color(Kit.Quiet, dim), font: Look.Strong);
             string word = Shown(state).Caps();
             int letters = Menu.Letters(word, Kit.Title, side - 30, Look.Title, true);
@@ -222,7 +243,19 @@ public sealed partial class TogetherScreen
         bool knocks = _session is { Stage: Phase.Knocking };
         foreach (Button way in _ways.Where(IsInstanceValid)) way.Disabled = knocks || _finds || way.Name == "JoinTyped" && _address?.Text.Trim() == ""; // no text
         if (_message == null) return;
-        _message.Text = knocks || _finds ? T("Connecting") : _said;
-        _message.AddThemeColorOverride("font_color", knocks || _finds ? Kit.Quiet : Kit.Warning);
+        _message.Text = _awaits > SaysWhy && HostNow is { Length: > 0 } host ? T($"{host} is loading the match") : knocks || _finds ? T("Connecting") : _said;
+        _message.AddThemeColorOverride("font_color", knocks || _finds || _awaits > 0 ? Kit.Quiet : Kit.Warning);
+    }
+
+    // The host opens his save: his friend has pressed, and would else read for half a minute that it connects.
+    private const double SaysWhy = 1.5;
+    private double _awaits;
+    private string HostNow => _hostName != "" ? _hostName : _session?.PersonOf(_session.HostNumber)?.Name ?? "";
+
+    private void FollowHost(double delta)
+    {
+        double before = _awaits;
+        _awaits = _session is { AwaitsHost: true } ? before + delta : 0;
+        if (before <= SaysWhy != _awaits <= SaysWhy && IsInstanceValid(_message)) ShowFoot();
     }
 }

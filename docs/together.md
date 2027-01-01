@@ -67,6 +67,7 @@ None of this has been tried on real computers yet: the words of the Mac are from
 | Somebody is silent for 1.5 s | The match waits and shows his flag. When he is heard again it goes on by itself |
 | He is away for 10 s more, or he leaves | A computer (Hard, without the help that a level gets) leads his army. The match goes on |
 | His program dies while the world is still built | The others wait for 20 s, then a computer plays for him |
+| He gives up | Only against other persons, in the menu, after one question. Between two the other one has won at once and gets the cup. While a friend of his side still plays a computer leads his army on and he looks on, also after he was away. When the last person of a side gives up the side is beaten: its computers do not go on for nobody (`Match.GiveUp.cs`) |
 | He comes back | From a short break: the missing turns. In a new program: the state as in a save, then the missing turns, played quickly. When he is up to date the army is his again. A key in his settings says who he is |
 | A slow computer | The referee measures how old the turn is that it plays, and finds the speed that it can do. All clocks run at that speed, so nobody sees a jump, and its person gives orders into the present. When it gets quicker the match does too. A picture that hangs once slows nobody down: how quickly he plays what he missed tells how quick his computer is |
 | His program answers, but his match stands still for 20 s, less than a tick in a second | As if he were away: a computer plays until he has caught up |
@@ -82,11 +83,11 @@ None of this has been tried on real computers yet: the words of the Mac are from
 
 While others still load, the short way in over the coast is flown, and it is cut when all are there. After the last tick everybody sees the end of the match, then his result: docs/first-last.md.
 
-After the match "To the table" brings all who are still there back, and they are ready for the next one: [evening.md](evening.md). The match counts in no record and wins no medal. Only the most waves survived together are kept, in a file of their own. Everybody has the replay, the film and his own saves. A save can be gone on with together, or alone: then computers lead the armies of the others.
+After the match "To the table" brings back whoever presses it, and nobody else: [evening.md](evening.md). The match counts in no record and wins no medal. Only the most waves survived together are kept, in a file of their own. Everybody has the replay, the film and his own saves. A save can be gone on with together, or alone: then computers lead the armies of the others.
 
 ## Going on with a saved match together
 
-In Your matches the large key of such a save is **PLAY TOGETHER**, and beside it stands Play alone. The names of the friends are there.
+In Your matches the large key of such a save is **PLAY TOGETHER**, and beside it stands Play alone. The names of the friends are there. The newest one also stands at the top of the page PLAY TOGETHER, where a friend who comes back looks first.
 
 - **Whoever opens it is the host,** also when he was a guest. The match stands still at the moment of the save, and no computer touches the army of a friend meanwhile (`Referee.Rests`). Any friend finds it under PLAY TOGETHER with COME BACK, takes his old army, and gets the state as everybody does who was away. Somebody presses play, and it goes on.
 - **A friend is missing:** press play all the same. A computer leads his army until he comes.
@@ -132,6 +133,7 @@ In Your matches the large key of such a save is **PLAY TOGETHER**, and beside it
     dotnet build -c Release src/TogetherTest
     src/TogetherTest/bin/Release/net10.0/TidebreakWars.TogetherTest village --people=4 --matches=10 --weather=40,30,30,20
     tools/together.sh FOLDER            # two windows of the game play one match, with pictures
+    tools/friends.py build; tools/friends.py start   # the finished game twice, on two computers of their own: docs/two-friends.md
     tools/two.py start                  # two windows for two players who see only pictures: tools/hand.py twice, docs/fourth-stranger.md
 
 `--story="3000:cut=1;3100:mend=1;5000:leave=0"` makes things go wrong at a tick: cut, mend, leave, crash, back, cheat, pause, slow, freeze, thaw, crawl (a tick takes 70 ms), loads (needs 4 s to build the world). The tick -2 is the moment when all build the world.

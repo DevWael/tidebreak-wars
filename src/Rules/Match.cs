@@ -123,6 +123,7 @@ public sealed partial class Match
         if (Diverted?.Invoke(this, command) == true) return;
         Log.Add((World.Tick, command));
         if (command.Kind == OrderKind.Draw) { _drawn.Add(command); return; }
+        if (command.Kind == OrderKind.GiveUp) { _giving.Add(command.Player); return; }
         if (IsForBase(command.Kind)) { _baseOrders.Add(command); return; }
         ForgetSettlers(command);
         TellTrucks(command);
@@ -168,6 +169,7 @@ public sealed partial class Match
         else if (Mission != null) { LeaveWrecks(); ForgetTrucks(); HandOver(); EndOfMission(); }
         else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); if (!Trial) { RunCollapse(); FindWinner(); } RunHarbour(); ShowLastBuildings(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
+        if (_giving.Count > 0) TakeGivenUp();
     }
 
     /// <summary>How many units of a type a side has received by now by the rules of the match. Everybody may know this.</summary>
@@ -192,6 +194,7 @@ public sealed partial class Match
             hash.Add(player.Charge);
             hash.Add(player.Strikes);
             hash.Add(player.Out ? 1 : 0);
+            if (player.GaveUp) hash.Add(7);
             if (player.AtOnce != 1) hash.Add(player.AtOnce); // the usual number leaves the fingerprints of old matches as they were
             foreach (Job job in player.Queue) { hash.Add(job.Type); hash.Add(job.Maker); hash.Add(job.Paid); hash.Add(job.Work); hash.Add((int)job.State); }
         }
@@ -322,6 +325,7 @@ public sealed partial class Match
         for (int p = 0; p < Setup.Players.Length; p++)
         {
             byte player = (byte)((_first + p) % Setup.Players.Length);
+            if (Players[player].Out) continue; // his side has given up
             int room = ArmyLimit + _extra[player] * LimitStep - ArmySize(player);
             for (int n = Math.Max(0, -_extra[player]); n < Wave.Length + Math.Max(0, _extra[player]); n++)
             {

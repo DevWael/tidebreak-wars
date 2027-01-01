@@ -69,9 +69,11 @@ public sealed partial class Session : IDisposable
     /// <summary>Who has stopped the match, or -1.</summary>
     public int PausedBy { get; private set; } = -1;
     /// <summary>For whom everybody waits, or an empty list.</summary>
-    public IEnumerable<Person> Awaited => Stage == Stage.Playing && (_lost >= 0 || _referee == null && _up != null && _up.Silence(_clock()) > _settings.Hiccup) && HostNumber != Player ? Persons.Where(p => p.Player == HostNumber) : Persons.Where(HoldsUp);
+    public IEnumerable<Person> Awaited => Stage == Stage.Playing && HostIsSilent ? Persons.Where(p => p.Player == HostNumber) : Persons.Where(HoldsUp);
     /// <summary>Whether the match waits for this person. In a pause nobody waits for a slow computer: he who has paused is the one to look at.</summary>
-    public bool HoldsUp(Person person) => person.Presence is Presence.Away or Presence.Loading || person.Presence == Presence.Slow && Waiting == 0 && PausedBy < 0;
+    public bool HoldsUp(Person person) => person.Presence is Presence.Away or Presence.Loading || person.Presence == Presence.Slow && Waiting == 0 && PausedBy < 0 && !HostIsSilent;
+    /// <summary>Nothing comes from the host, so it is he whom everybody waits for, and nobody else.</summary>
+    private bool HostIsSilent => (_lost >= 0 || _referee == null && _up != null && _up.Silence(_clock()) > _settings.Hiccup) && HostNumber != Player;
     /// <summary>The number of the person at whose computer the referee sits.</summary>
     public int HostNumber { get; private set; } = -1;
     public int Port => _carrier.Port;
@@ -646,8 +648,19 @@ public sealed partial class Session : IDisposable
         (_counted, Watches, Asking, _army, _tourney, _runs) = (false, false, null, -1, null, null);
     }
 
-    /// <summary>One more match with the same people: all go back to the table. Everybody can ask for it, as soon as the match is over for the host.</summary>
-    public void Again() { lock (_door) if (Stage == Stage.Playing) _up?.Send(new Parcel(Word.Again)); }
+    /// <summary>I go to the table for one more match, as soon as the match is over for the host. Everybody else comes when he likes: until then his chair is <see cref="Chair.Away"/>.</summary>
+    public void Again() { lock (_door) if (Stage is Stage.Playing or Stage.Table) _up?.Send(new Parcel(Word.Again)); }
+
+    /// <summary>The table stands, and I am still at the result.</summary>
+    public bool IsAway { get { lock (_door) return Stage == Stage.Table && Table is { } table && Chair >= 0 && Chair < table.Chairs.Length && table.Chairs[Chair].Away; } }
+
+    /// <summary>The host has answered, and the match itself is not here yet: he still builds it from his save, or packs it.</summary>
+    public bool AwaitsHost { get { lock (_door) return _referee == null && _up != null && _lost < 0 && (Stage == Stage.Knocking || Stage == Stage.Loading && _wantsState); } }
+
+    /// <summary>This computer shows the table. In every picture.</summary>
+    public void SitsDown() { if (IsAway && _clock() - _satAt > 500) { _satAt = _clock(); Again(); } }
+    private long _satAt = -1000;
+
     /// <summary>This computer shows the result.</summary>
     public void IsOver() { lock (_door) { _over = true; _referee?.Over = true; } }
     private bool _over;

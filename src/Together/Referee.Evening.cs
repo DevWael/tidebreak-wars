@@ -55,6 +55,13 @@ internal sealed partial class Referee
         }
     }
 
+    /// <summary>Who has pressed is at the table, and nobody else is pulled away from his result.</summary>
+    private void LetThemLook()
+    {
+        foreach (Member member in _members) if (member.Chair >= 0) Table.Chairs[member.Chair] = Table.Chairs[member.Chair] with { Away = !_back.Contains(member) };
+        _back.Clear();
+    }
+
     /// <summary>The host gives everybody who plays another team and start place at once.</summary>
     public void Arrange(IReadOnlyList<(int Team, int Start)> places)
     {
@@ -94,7 +101,7 @@ internal sealed partial class Referee
     {
         if (_places.Remove(member.Print, out Chair? old))
         {
-            Table.Chairs[member.Chair] = Table.Chairs[member.Chair] with { Country = old.Country, Colour = old.Colour, Start = old.Start, Team = old.Team, Extra = old.Extra, Ready = member.Chair == 0 || old.Ready };
+            Table.Chairs[member.Chair] = Table.Chairs[member.Chair] with { Country = old.Country, Colour = old.Colour, Start = old.Start, Team = old.Team, Extra = old.Extra, Away = old.Away, Ready = member.Chair == 0 || old.Ready };
             member.Stays = true;
         }
         _peersChanged = true;

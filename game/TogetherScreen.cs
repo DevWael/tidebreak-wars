@@ -207,6 +207,7 @@ public sealed partial class TogetherScreen : SidesScreen
 
     public override void _Process(double delta)
     {
+        FollowHost(delta);
         if (_handed) return;
         if (_session is { } session)
         {

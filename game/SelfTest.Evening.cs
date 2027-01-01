@@ -64,6 +64,14 @@ public partial class SelfTest
         Battle battle = await Begins();
         await Wins(battle, 0);
         Check("the match is in the evening at once", host.Evening is { Games.Length: 1 } && host.Evening.CupsOf(Identity.Passport.Print) == 1);
+        // Sami is quicker, and nobody is pulled away by that.
+        bool Reads() => main.ScreenNow is ResultScreen;
+        Check("nobody waits yet", Seen("ToTable") is { } rests && !Find<Label>(rests).Any(l => l.Visible && l.Text != ""));
+        sami.Session.Again();
+        Check("who reads his result stays there, and his key says who waits", await Soon(() => host is { Stage: Phase.Table, IsAway: true } && Seen("ToTable") is { } key && Find<Label>(key).Any(l => l.Visible && Plain(l) == "Waiting: Sami")) && Reads());
+        await Frames(20);
+        Shoot("evening-waits");
+        Check("and nothing begins without him", Reads() && Fits() && Inside() && sami.Session.Table!.Missing == "away" && !host.Start(1));
         await Press("To the table");
         Check("one press, and all are at the table with the score", await Soon(() => main.ScreenNow is TogetherScreen && Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 1)) && Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 0));
         await Frames(40);
@@ -84,12 +92,52 @@ public partial class SelfTest
         Mate lena = Sit("Lena", "france", host.Port);
         Check("who comes late watches", await Soon(() => lena.Session is { Watches: true, Stage: Phase.Playing }) && host.Persons.Count == 2);
         Check("both are there before it ends", await Soon(() => host.Persons.All(p => p.Presence != Presence.Led), 30), string.Join(", ", host.Persons.Select(p => $"{p.Name} {p.Presence}"))); // whom a computer leads does not win
-        await Wins(battle, 1);
+        // This time the one at the screen gives up.
+        sami.Reads = true;
+        await Tap(Key.Escape);
+        await Frames(4);
+        await Hit("GiveUp");
+        Check("it asks before somebody gives up", Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l).Equals("You lose this match", StringComparison.OrdinalIgnoreCase)) && Fits() && Inside());
+        Shoot("evening-giveup");
+        await Hit("No");
+        Check("and then nothing has happened", battle.Match.Winner < 0 && !battle.Match.Players[0].GaveUp);
+        await Hit("GiveUp");
+        await Hit("Yes");
+        await Soon(Reads, 40);
+        await Frames(4);
+        Check("who gives up against a friend has lost, and reads it", battle.Match.Winner == 1 && Find<Headline>(main).Any(h => !h.IsQueuedForDeletion() && h.Says == "You gave up"));
+        Shoot("evening-gaveup");
         Check("and the other one has the cup", host.Evening!.Games is [_, { Won: [var second] }] && second == samis.Print, $"{host.Evening!.Games.Length} {string.Join(",", host.Evening.Games[^1].Won)}");
         await Press("To the table");
+        Check("whoever is first at the table sees who still reads", await Soon(() => main.ScreenNow is TogetherScreen && Seen("Go") is { Disabled: true } go && Find<Label>(go).Any(l => Plain(l) == "At the result: Sami")) && Fits() && Inside());
+        Shoot("evening-away");
+        sami.Reads = false;
         Check("and has a chair afterwards", await Soon(() => main.ScreenNow is TogetherScreen && host.Table?.Chairs.Count(c => c.Kind == ChairKind.Person) == 3 && Seen("Go") is { Disabled: false }));
         Check("the third one can be mixed in", await Mixes());
         await Frames(6);
+
+        // ---- Two against one, and one of the two gives up ----
+        host.Arrange([.. host.Table!.Chairs.Select((c, n) => (n < 2 ? 0 : 1, -1))]);
+        await Soon(() => Seen("Go") is { Disabled: false } && lena.Session.Table!.Chairs[1].Team == 0, 10);
+        await Frames(6);
+        await Hit("Go");
+        battle = await Begins();
+        await Tap(Key.Escape);
+        await Frames(4);
+        await Hit("GiveUp");
+        Check("with a friend it says who plays on", Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l).Equals("The computer plays on for you", StringComparison.OrdinalIgnoreCase)) && Fits() && Inside());
+        await Hit("Yes");
+        Check("his army goes on under a computer, and he looks on", await Soon(() => battle.Match.Players[0].GaveUp && battle.LooksOn) && battle.Match.IsLed(0) && !battle.Match.IsLed(1) && battle.Match.Winner < 0);
+        await Tap(Key.Escape);
+        await Frames(4);
+        Check("nobody gives up twice", Seen("GiveUp") == null && Seen("Leave") != null);
+        Shoot("evening-looks-on");
+        await Tap(Key.Escape);
+        await Wins(battle, 0);
+        Check("and wins with his friend", battle.Won && host.Evening!.Games[^1].Won.Length == 2);
+        await Press("To the table");
+        await Soon(() => main.ScreenNow is TogetherScreen && Seen("Go") is { Disabled: false });
+        int cups = host.Evening!.Games.Length;
 
         // ---- A tournament ----
         await HitKind("KindTourney");
@@ -135,7 +183,7 @@ public partial class SelfTest
         await Soon(() => main.ScreenNow is TogetherScreen && Seen("Go") != null);
         // By chance this player has had to wait at once, or only in the last match.
         bool over = host.Table!.Tourney!.Champion >= 0;
-        Check("a match of a tournament gives no cup, and the whole gives one", host.Evening!.Games.Length == (over ? 3 : 2) && host.Table.Tourney.Duels.Any(d => d.Won >= 0), $"{host.Evening.Games.Length}");
+        Check("a match of a tournament gives no cup, and the whole gives one", host.Evening!.Games.Length == cups + (over ? 1 : 0) && host.Table.Tourney.Duels.Any(d => d.Won >= 0), $"{host.Evening.Games.Length}");
         await Frames(8);
         Shoot("evening-plan");
 
@@ -175,7 +223,7 @@ public partial class SelfTest
         await Soon(() => false, 2); // they have come up
         Shoot("evening-goodbye");
         Check("and the others play on at another computer", await Soon(() => sami.Session.IsHost, 30));
-        Check("the evening is kept", Evenings.All is [{ Games.Length: var games }] && games == (over ? 4 : 3));
+        Check("the evening is kept", Evenings.All is [{ Games.Length: var games }] && games == (over ? 5 : 4));
         ulong[] both = [Identity.Passport.Print, .. host.Evening.Friends.Select(f => f.Key)];
         Check("and the next one knows who won it", Evenings.LastWinners(both, null).SequenceEqual(host.Evening.Winners) && Evenings.LastWinners(both, host.Evening).Length == 0);
         await Hit("Goodbye");

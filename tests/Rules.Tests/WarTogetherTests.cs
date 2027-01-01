@@ -240,6 +240,25 @@ public class WarTogetherTests
     }
 
     [Fact]
+    public void Before_a_war_begins_the_power_gives_way_and_not_the_friend()
+    {
+        using var house = new House(Alliance.Begin(3, "egypt", BotLevel.Medium));
+        War before = house.All[0].War!.War;
+        string enemy = before.Powers[1].Country, second = before.Powers[2].Country;
+        Session sami = house.Join("Sami", enemy), lena = house.Join("Lena", second);
+        Assert.Equal(["egypt", enemy, second], lena.Table!.Chairs.Take(3).Select(c => c.Country));
+        Assert.All(house.All, s => Assert.Equal(house.All[0].War!.Print(), s.War!.Print()));
+        War now = lena.War!.War;
+        Assert.Equal(now.Powers.Length, now.Powers.Select(p => p.Country).Distinct().Count());
+        Assert.DoesNotContain(now.Powers.Skip(1), p => p.Country == enemy || p.Country == second);
+        Assert.Equal(before.Powers.Select(p => p.Colour), now.Powers.Select(p => p.Colour));
+        // Other enemies are laid on the table: these give way too.
+        house.All[0].SetWar(Alliance.Begin(3, "egypt", BotLevel.Medium));
+        house.Wait(600);
+        Assert.Equal(["egypt", enemy, second], lena.Table!.Chairs.Take(3).Select(c => c.Country));
+    }
+
+    [Fact]
     public void Who_goes_on_alone_does_not_take_the_evenings_of_the_others_away()
     {
         Passport nour = Passport.New("Nour", "egypt"), sami = Passport.New("Sami", "france");
@@ -318,6 +337,14 @@ public class WarTogetherTests
         host.Again();
         house.Wait(500);
         Assert.All(house.All, s => { Assert.Equal(Stage.Table, s.Stage); Assert.Equal(4, s.War!.War.Round); });
+        // His world is ready only now, and the host waits for him.
+        Assert.Equal((false, true), (host.IsAway, guest.IsAway));
+        Assert.False(host.StartRound(Any(host.War!.War, 0)));
+        Assert.Null(host.War.War.Fight);
+        guest.SitsDown();
+        house.Wait(300);
+        Assert.True(host.StartRound(Any(host.War!.War, 0)));
+        house.Wait(300);
         Assert.Equal(host.War!.Print(), guest.War!.Print());
     }
 }
