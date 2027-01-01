@@ -59,7 +59,7 @@ Six rounds, 0.33 and 0.34 side by side, `--weigh=... --headless --fixed-fps 60 -
 
 - **In the battle of 800 only the beginning got better.** Once everything is translated, the 3 percent are no more than chance. Its work is many small things of 1 to 2 percent each, most of them soldiers.
 - **A tick of the rules** takes what it took: 1.35 and 1.33 ms in the late game with eight computers, 4.00 and 3.79 ms in the battle of 800.
-- **The graphics card** is asked for the same in the battle of 300, counted: 32 looks for each point, drawn 3.24 times, 848,000 triangles, 325 drawings, 729 MB.
+- **The graphics card** is asked for the same in the battle of 300, counted: 32 looks for each point, drawn 3.24 times, 848,000 triangles, 325 drawings, 729 MB. In the storm at night too: 36 looks, drawn 3.39 times before and 3.42 now, 856,000 triangles, 308 drawings, 735 MB.
 
 ### What it costs
 
@@ -69,6 +69,10 @@ Six rounds, 0.33 and 0.34 side by side, `--weigh=... --headless --fixed-fps 60 -
 ### Looked at
 
 Same seed, same moment, 1600 x 900: a battle at sea, the same in a storm at night, a battle around a castle, a base, and swimmers off a coast. Old and new differ as much as old and old do, because flames, puffs, pieces and the shake of the camera are thrown by chance: 19 and 16 of 255 in the battle at sea, 9.7 and 9.8 at the castle, 1.4 and 1.5 for the swimmers, 0.4 in the base. Somebody who did not know which was which looked at seven pairs, two of them old beside old: no difference beyond chance in any.
+
+![A battle around a castle, version 0.33 above and the lighter one below](lighter/castle.jpg)
+
+![A battle at sea in a storm at night, version 0.33 above and the lighter one below](lighter/storm.jpg)
 
 ## What was done
 
@@ -96,4 +100,3 @@ Time cannot be a limit: by chance it is up to 15 percent longer. What can be cou
 ## Not proven
 
 - **A Mac and a real graphics card.** All of this was measured in the cloud, without a screen. `tools/mac_speed.sh` tells on a Mac.
-- **The storm at night on the graphics card** was not counted: two such counts at once had no room in the memory. No shader and no list of lamps was touched.
