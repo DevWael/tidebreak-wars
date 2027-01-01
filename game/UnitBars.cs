@@ -153,6 +153,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         return false;
     }
     private readonly List<Vector2> _signs = [];
+    private readonly Vector2[] _diamond = new Vector2[4];
 
     private bool IsTaken(Rect2 bar) { foreach (Rect2 other in _taken) if (other.Intersects(bar)) return true; return false; }
 
@@ -337,7 +338,10 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 if (health <= 0.995f) DrawArc(at, 10.1f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * health, 28, OfHealth(health), 2.2f, true);
             }
             else foreach ((float r, Color colour) in (ReadOnlySpan<(float, Color)>)[(11.2f, new Color(Dark, 0.80f)), (9.4f, side.Darkened(0.30f))])
-                DrawColoredPolygon([at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0)], colour);
+            {
+                (_diamond[0], _diamond[1], _diamond[2], _diamond[3]) = (at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0));
+                DrawColoredPolygon(_diamond, colour); // the engine takes a copy
+            }
             Icon(this, sign, at, team == Sides.Own ? 12.5f : 11, Colors.White);
             if (team == Sides.Own ? player != Battle.Player : Sides.Many) Sides.Draw(this, at - new Vector2(12.5f, 11), 5.5f, Sides.SignOf(team), side, new Color(0, 0.02f, 0.03f, 0.9f));
             if (count > 1) Plate(this, at + new Vector2(17, 5), $"×{count}", Kit.Mark, Ink);

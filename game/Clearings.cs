@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using Godot;
 using TidebreakWars.Rules;
 
@@ -83,13 +85,17 @@ public sealed class Clearings(Landscape land)
                 for (int x = 0; x < Wide; x++) _slow[z * Wide + x] = row < 0 || row >= Wide || from[x] < 0 || from[x] >= Wide ? _points[z * Wide + x] : _slowBefore[row * Wide + from[x]];
             }
         }
-        int up = Math.Min(255, ticks * Opens), down = Math.Min(255, ticks * Closes);
-        for (int n = 0; n < _points.Length; n++)
+        byte up = (byte)Math.Min(255, ticks * Opens), down = (byte)Math.Min(255, ticks * Closes);
+        // Never faster than that, and never past the quick one. Sixteen points at once: a processor can add and take away without going over the edge.
+        Span<Vector128<byte>> quick = MemoryMarshal.Cast<byte, Vector128<byte>>(_points.AsSpan()), slow = MemoryMarshal.Cast<byte, Vector128<byte>>(_slow.AsSpan()), both = MemoryMarshal.Cast<byte, Vector128<byte>>(_both.AsSpan());
+        (Vector128<byte> ups, Vector128<byte> downs) = (Vector128.Create(up), Vector128.Create(down));
+        for (int n = 0; n < quick.Length && n < slow.Length && 2 * n + 1 < both.Length; n++)
         {
-            int now = _points[n], slow = _slow[n];
-            slow = now > slow ? Math.Min(now, slow + up) : Math.Max(now, slow - down);
-            _slow[n] = (byte)slow;
-            (_both[2 * n], _both[2 * n + 1]) = ((byte)now, (byte)slow);
+            Vector128<byte> now = quick[n], next = Vector128.Max(Vector128.Min(now, Vector128.AddSaturate(slow[n], ups)), Vector128.SubtractSaturate(slow[n], downs));
+            slow[n] = next;
+            (Vector128<ushort> low, Vector128<ushort> high) = Vector128.Widen(now);
+            (Vector128<ushort> lowNext, Vector128<ushort> highNext) = Vector128.Widen(next);
+            (both[2 * n], both[2 * n + 1]) = ((low | lowNext << 8).AsByte(), (high | highNext << 8).AsByte());
         }
     }
 
@@ -102,7 +108,16 @@ public sealed class Clearings(Landscape land)
             float down = (row - z) * (row - z) * part;
             if (down >= 1) continue;
             Span<byte> line = _points.AsSpan(row * Wide + left, right - left + 1);
-            for (int n = 0; n < line.Length; n++)
+            int n = 0;
+            // Four points at once, with the same steps as the ones below.
+            for (; n <= line.Length - 4; n += 4)
+            {
+                Vector128<float> across = Vector128.ConvertToSingle(Vector128.Create(left + n) + Vector128.Create(0, 1, 2, 3)) - Vector128.Create(x), far = across * across * part + Vector128.Create(down);
+                Vector128<float> strong = 255 * Vector128.Min(Vector128<float>.One, 1.7f * (Vector128<float>.One - far));
+                Vector128<int> points = Vector128.ConvertToInt32(strong) & Vector128.LessThan(far, Vector128<float>.One).AsInt32();
+                for (int k = 0; k < 4; k++) if (line[n + k] < points[k]) line[n + k] = (byte)points[k];
+            }
+            for (; n < line.Length; n++)
             {
                 float across = left + n - x, far = across * across * part + down;
                 if (far >= 1) continue;

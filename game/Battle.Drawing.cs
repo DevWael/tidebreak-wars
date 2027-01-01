@@ -56,27 +56,34 @@ public partial class Battle
     {
         if (Now.Kind[i] == Mover.Foot) { _up[i] = Vector3.Up; return new Basis(Vector3.Up, heading); }
         bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y - Rides(i, Match.World.Types[Now.Type[i]]) < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f || Now.Carried[i] && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.2f; // a stranded ship lies still, one that rose on its wings does not
-        Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up;
-        if (!floats && !ship)
+        Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up, goes = ahead;
+        ref (Vector3 Place, float Heading, Vector3 Up) lies = ref _lies[i];
+        // Who stands still stands on the same slope as in the last picture. Now and then it is asked again, for a bridge may have fallen.
+        if (!floats && !ship && lies.Place == place && lies.Heading == heading && (i + (long)Engine.GetProcessFrames()) % 16 != 0) up = lies.Up;
+        else if (!floats && !ship)
         {
             float here = HeightAt(place.X, place.Z);
             ahead.Y = Lean(place, ahead, 3.4f, here);
             side.Y = Lean(place, side, 2.2f, here);
             up = ahead.Cross(side).Normalized();
+            lies = (place, heading, up);
         }
         // A heavy machine tips over an edge, it does not jump.
         up = _up[i] == Vector3.Zero ? up : _up[i].Lerp(up, 1 - Mathf.Exp(-4 * delta)).Normalized();
         _up[i] = up;
-        Basis turn = Upright(up, heading);
+        Basis turn = Upright(up, goes);
         bool same = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i];
         if (ship) turn *= _soaring.Lists(i, Match.World.Types[Now.Type[i]], !floats && UnitModels.Weighs, !same, delta);
         if (!ship || !floats) { float swell = (float)_clock * 1.1f + i * 1.7f; return floats ? turn * Basis.FromEuler(new Vector3(0.018f * Mathf.Sin(swell), 0, 0.03f * Mathf.Sin(swell * 0.8f))) : turn; }
         return turn * _sailing.Rock(i, Match.World.Types[Now.Type[i]], same ? new Vector2(Now.Place[i].X - _before.Place[i].X, Now.Place[i].Z - _before.Place[i].Z).Length() : 0, same ? Mathf.AngleDifference(_before.Heading[i], Now.Heading[i]) : 0, !same, Now.Place[i], heading, new Sailing.Sea(_terrain.Swell, _terrain.Flow, WaterLevel, Weather.Now.Kind == WeatherKind.Rain ? Weather.Now.Strength : 0));
     }
 
-    private static Basis Upright(Vector3 up, float heading)
+    private readonly (Vector3 Place, float Heading, Vector3 Up)[] _lies = new (Vector3, float, Vector3)[Snapshot.Capacity];
+
+    private static Basis Upright(Vector3 up, float heading) => Upright(up, new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)));
+    private static Basis Upright(Vector3 up, Vector3 ahead)
     {
-        Vector3 across = up.Cross(new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading))).Normalized();
+        Vector3 across = up.Cross(ahead).Normalized();
         return new Basis(across, up, across.Cross(up));
     }
 

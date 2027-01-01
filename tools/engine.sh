@@ -39,7 +39,7 @@ answers() { within "${PATIENCE:-20}" "$1" --version > /dev/null 2>&1; }
 opens() { within "${PATIENCE:-120}" "$1" --headless --path "$here/game" --audio-driver Dummy -- --goodbye=menu,0.1 > "$2" 2>&1 && grep -q "^GOODBYE" "$2"; }
 
 cache=${TIDEBREAK_CACHE:-$HOME/.cache/tidebreak}
-key=$(cat "$program" "$api/Debug/GodotSharp.dll" "$api/Release/GodotSharp.dll" "$here/src/Holder/Library.cs" "$here/tools/repaired_engine.sh" 2> /dev/null | cksum | tr ' ' '-')
+key=$(cat "$program" "$api/Debug/GodotSharp.dll" "$api/Release/GodotSharp.dll" "$here/src/Holder/Library.cs" "$here/src/Holder/Once.cs" "$here/src/Holder/Close.cs" "$here/tools/repaired_engine.sh" 2> /dev/null | cksum | tr ' ' '-')
 place=$cache/godot-$key; copy=$place/$(basename "$from")
 mac=; case $from in *.app) mac=1 ;; esac; [ "$(uname)" != Darwin ] || mac=1
 if [ -n "$mac" ]; then

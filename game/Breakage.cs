@@ -22,6 +22,8 @@ public sealed partial class Breakage : Node3D
         internal Task<CutModel>? Cutting;
         internal bool Failed;
         internal MultiMesh? Group;
+        internal int Shown;         // what the engine was told last
+        internal bool There = true;
         internal Node3D? Draw;
         internal int Drawn = Warm.Pictures; // it is there for some pictures although nothing has broken yet: then its shader is ready
         internal int Next;
@@ -445,9 +447,9 @@ public sealed partial class Breakage : Node3D
         foreach (Look look in _looks.Values)
         {
             if (look.Group == null) continue;
-            look.Group.VisibleInstanceCount = look.Next;
+            if (look.Shown != look.Next) look.Group.VisibleInstanceCount = look.Shown = look.Next;
             if (look.Drawn > 0) look.Drawn--;
-            look.Draw!.Visible = look.Next > 0 || look.Drawn > 0;
+            if (look.There != (look.Next > 0 || look.Drawn > 0)) look.Draw!.Visible = look.There = !look.There;
         }
     }
 
