@@ -91,7 +91,7 @@ public partial class Battle
                 foot || Now.Kind[i] == Mover.Ship ? default : Paint.Of(Now.Team[i], Now.Player[i]) with { A = Mathf.SmoothStep(0.25f, 0.7f, (level - place.Y) / UnitModels.HeightOf(type)) });
         }
         else if (place.Y > ground + 2.5f) return;
-        else if (foot) _under.Put(false, place, turn, half * 0.3f, half * 0.3f, 2.3f, 0.38f);
-        else _under.Put(false, place, turn, half * 0.42f, half * 0.85f, 1.4f + half * 0.50f, 0.68f);
+        else if (foot) _under.Put(false, place, turn, half * 0.3f, half * 0.3f, 2.3f, 0.44f);
+        else _under.Put(false, place, turn, half * 0.42f, half * 0.85f, 1.4f + half * 0.50f, 0.80f);
     }
 }

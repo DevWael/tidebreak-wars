@@ -28,3 +28,5 @@ too-mud army=Wadden_Sea countries=ukraine,north-korea colours=3,6 tick=900 at=32
 too-rice army=Great_Delta countries=iran,pakistan colours=3,0 tick=900 at=209,547 face=0 clash=6 each=42
 # The field after a long fight.
 field army=Great_Delta countries=china,ukraine colours=5,6 tick=900 at=300,560 face=0 clash=700 each=250
+# The balloons of France, from nearer.
+balloons army=Storm_Coast countries=france,egypt colours=0,2 tick=900 at=1211,345 face=90 zoom=110
