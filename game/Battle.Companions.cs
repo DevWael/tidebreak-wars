@@ -127,7 +127,7 @@ public partial class Battle
         var unit = new Transform3D(_units.TurnOf(i), _units.PlaceOn(i, Vector3.Zero));
         // The colour of the side stays free: a heap at the back, and in a small army more of it.
         _couldNow[Now.Player[i]]++;
-        bool few = Video.Get(Setting.Effects) == 0, crowd = few || _could[Now.Player[i]] > 16;
+        bool few = Video.Get(Setting.Effects) == 0, crowd = few || _could[Now.Player[i]] > 4; // five white roofs in a base had no side any more
         float wide = 0.95f * mount.Size * size;
         for (int side = -1; side <= 1; side += 2)
             if (side > 0 || !crowd) _companions.Snow(unit, mount.RearTop with { X = side * mount.RearTop.X }, wide * (side > 0 ? 1 : 0.85f), side * 0.6f + i);
