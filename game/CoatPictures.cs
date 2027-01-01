@@ -31,17 +31,16 @@ public static class CoatPictures
             foreach ((string name, Rect2 box) in all)
             {
                 if (Volatile.Read(ref _round) != round) return;
-                using Image image = GD.Load<Texture2D>(FileOf(name)).GetImage();
-                if (image.IsCompressed()) image.Decompress();
-                bool small = image.HasMipmaps(); // some carry smaller ones of themselves behind the picture
-                if (small) image.ClearMipmaps();
+                // Read from the file, and not asked of the engine: that one is shared with what the menus show, and when one thread lets go of it while the other gets it, the program ends. docs/hunt.md
+                using Image? image = Blue(FileOf(name));
+                if (image == null) { GD.PushError($"{name}: its picture cannot be read, so it stays blue"); continue; }
                 image.Convert(Image.Format.Rgba8);
                 byte[] points = image.GetData();
                 Over(points, image.GetWidth(), image.GetHeight(), box, coat);
-                using Image made = Image.CreateFromData(image.GetWidth(), image.GetHeight(), false, Image.Format.Rgba8, points);
-                if (small) made.GenerateMipmaps();
+                Image made = Image.CreateFromData(image.GetWidth(), image.GetHeight(), false, Image.Format.Rgba8, points);
                 ImageTexture texture = Handed.Texture(made);
                 lock (_door) if (_round == round) _ready[name] = texture;
+                Handed.Leave(made);
             }
         });
     }
@@ -61,6 +60,24 @@ public static class CoatPictures
     public static void Leave() { lock (_door) { _coat = null; _round++; _ready.Clear(); } }
 
     private static string FileOf(string name) => $"res://assets/portraits/{name}.webp";
+
+    /// <summary>
+    /// The picture as it lies in the import of the engine: a head of 52 bytes, the length, and then a webp. Nothing of the engine is asked that somebody else may hold too, and the graphics card has to give nothing back.
+    /// The pictures have to be imported without loss and without small copies (compress/mode=0), which the self-test "starts" looks at.
+    /// </summary>
+    internal static Image? Blue(string file)
+    {
+        const string key = "\npath=\"";
+        string import = Godot.FileAccess.GetFileAsString(file + ".import");
+        int from = import.IndexOf(key, StringComparison.Ordinal);
+        if (from < 0) return null;
+        from += key.Length;
+        byte[] all = Godot.FileAccess.GetFileAsBytes(import[from..import.IndexOf('"', from)]);
+        if (all.Length < 68 || !all.AsSpan(0, 4).SequenceEqual("GST2"u8) || BitConverter.ToInt32(all, 36) != 2) return null;
+        int length = BitConverter.ToInt32(all, 52);
+        var image = new Image();
+        return length > 0 && 56 + length <= all.Length && image.LoadWebpFromBuffer(all[56..(56 + length)]) == Error.Ok ? image : null;
+    }
 
     public static Texture2D? Of(string name)
     {
