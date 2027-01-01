@@ -10,8 +10,10 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class Sailing : Node3D
 {
-    /// <summary>A hull at the water: half its width, where it begins and ends from the middle, and how long the model is.</summary>
-    public readonly record struct Hull(float Wide, float Stem, float Stern, float Long);
+    /// <summary>A hull at the water: half its width, where it begins and ends from the middle, and how long the model is.
+    /// Dips: how far its stern may go down, in radians.</summary>
+    public readonly record struct Hull(float Wide, float Stem, float Stern, float Long, float Dips = 0.19f);
+    private const float Sea0 = 1.2f; // m: so high over the keel the sea stands at a model
 
     private readonly Throng _waves;
     private readonly Dictionary<string, Hull> _hulls = [];
@@ -95,6 +97,12 @@ public sealed partial class Sailing : Node3D
             foreach (Vector3 point in lists[(int)Mesh.ArrayType.Vertex].AsVector3Array())
                 if (type.Mover == Mover.Hover ? point.Y is > 0.05f and < 0.9f : point.Y is > 0.8f and < 1.8f) (wide, stem, stern) = (Math.Max(wide, Math.Abs(point.X)), Math.Max(stem, point.Z), Math.Min(stern, point.Z));
             if (wide > 0.3f && stem - stern > 2) hull = hull with { Wide = Math.Min(wide, (stem - stern) * 0.24f), Stem = stem, Stern = stern };
+            // The lowest deck over the stern: what looks up there.
+            float deck = float.MaxValue;
+            Vector3[] points = lists[(int)Mesh.ArrayType.Vertex].AsVector3Array(), ways = lists[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            for (int n = 0; n < points.Length && n < ways.Length; n++)
+                if (ways[n].Y > 0.75f && points[n].Y > Sea0 + 0.2f && points[n].Z < hull.Stern + 0.12f * hull.Long && Math.Abs(points[n].X) < hull.Wide) deck = Math.Min(deck, points[n].Y);
+            if (type.Mover == Mover.Ship && deck < 20 && type.Dives == 0) hull = hull with { Dips = Math.Clamp((deck - Sea0 - 0.35f) / -hull.Stern, 0.02f, 0.19f) };
         }
         return _hulls[type.Model] = hull;
     }
@@ -135,7 +143,8 @@ public sealed partial class Sailing : Node3D
         (pitch, roll) = (pitch + tossed.X, roll + tossed.Y);
         // The deck of an open hold lies less than a meter over the sea: it must not lean so far that the sea stands in it.
         if (type.Role == Role.Transport) return Basis.FromEuler(new Vector3(Math.Clamp(pitch * 0.45f, -0.045f, 0.045f), 0, Math.Clamp(roll * 0.45f, -0.075f, 0.075f)));
-        return Basis.FromEuler(new Vector3(Math.Clamp(pitch, -0.19f, 0.19f), 0, Math.Clamp(roll, -0.28f, 0.28f)));
+        // Nor may the stern go so low that the sea goes over its deck.
+        return Basis.FromEuler(new Vector3(Math.Clamp(pitch, -HullOf(type).Dips, 0.19f), 0, Math.Clamp(roll, -0.28f, 0.28f)));
     }
 
     private const float Reaches = 3; // hulls behind the bow; the same number is in hull_wave.gdshader
