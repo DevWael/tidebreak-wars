@@ -16,7 +16,7 @@ import numpy as np
 
 import rest
 from rig import *  # noqa: F401,F403
-from rig import ARM_L, ARM_R, BONES, CAPE, CHEST, FRONT, HEAD, HIPS, ITEM, PACK, TAIL, UP, WEAPON, WHEEL, WHEEL2, Bones, Pose, between, facing, pitch, roll, turn, unit, yaw
+from rig import ARM_L, ARM_R, BONES, HAND_L, CAPE, CHEST, FRONT, HEAD, HIPS, ITEM, PACK, TAIL, UP, WEAPON, WHEEL, WHEEL2, Bones, Pose, between, facing, pitch, roll, turn, unit, yaw
 
 RATE = 16    # rows for a second of a quick movement
 TAU = 2 * np.pi
@@ -140,6 +140,11 @@ def tails(p, back=0.0, side=0.0, spread=0.0, front=0.0):
     return p
 
 
+def sinks(s, much=1.0):
+    """How much lower the hips of this build are, because its knees are bent."""
+    return getattr(s, "bent", 0.0) * much
+
+
 def stands(p, s, crouch=0.0, ahead=0.0, out=0.30, shift=0.0, back=0.0):
     """Two feet on the ground. ahead: how far the left one is before the right one."""
     w = 0.125 + s.wide
@@ -160,7 +165,7 @@ def idle(s, u, t, kind):
         bow = key(u, (0, 0), (0.10, 1), (0.42, 1), (0.54, 0), (1, 0))
         gaze, nod = 0.15 * bow, 0.42 * bow + 0.08 * bump(u, 0.75, 0.07)
     lift = ease(1 - abs(u - 0.75) / 0.17) if kind == 2 else 0.0
-    p.body([0.036 * shift, -0.024 - 0.004 * breath, 0], hips=yaw(-0.12 + 0.05 * shift) @ roll(-0.070 * shift), chest=yaw(-0.10 + 0.32 * gaze) @ pitch(0.035 - 0.018 * breath + 0.05 * bow) @ roll(0.03 * shift),
+    p.body([0.036 * shift, -0.024 - 0.004 * breath - sinks(s) * (1 + 0.16 * breath), -0.3 * sinks(s)], hips=yaw(-0.12 + 0.05 * shift) @ roll(-0.070 * shift), chest=yaw(-0.10 + 0.32 * gaze) @ pitch(0.035 - 0.018 * breath + 0.05 * bow) @ roll(0.03 * shift),
            head=yaw(gaze) @ pitch(0.05 + nod), shrug=(0.006 * breath + 0.03 * lift, 0.006 * breath))
     stands(p, s, ahead=0.045)
     s.low(p, t, breath, 0)
@@ -237,7 +242,7 @@ def goes(s, u, t, kind):
         a = s.aim_body(p)
         p.body([m["sway"] * 0.6, m["bob"] - 0.055, 0], yaw(-0.22) @ m["hips"], a["chest"] @ pitch(0.05), a["head"], a.get("shrug", (0, 0)))
     else:
-        p.body([m["sway"], m["bob"], 0.0], m["hips"], yaw(0.17 * twist) @ pitch(m["lean"] + 0.03 * m["beat"]) @ roll(-0.02 * twist), head, (0.008 * m["beat"],) * 2)
+        p.body([m["sway"], m["bob"] * (1 + 4 * sinks(s)) - sinks(s, 1.25), 0.0], m["hips"], yaw(0.17 * twist) @ pitch(m["lean"] + getattr(s, "heavy", 0.0) + 0.03 * m["beat"]) @ roll(-0.02 * twist), head, (0.008 * m["beat"],) * 2)
     for side, foot, tilt in m["feet"]:
         p.leg(side, foot, tilt, out=0.06)
     if kind == "press":
@@ -683,7 +688,23 @@ class Pad(Style):
             self.board(p)
             self.types(p, u, 4)
             return tails(p, -0.1)
-        return dict(special=(3.0, 14, True, hack))
+
+        def works_on(u, t, looks):
+            """He waits for nobody: he types, listens with one hand at his ear, and what he has on his back turns and searches."""
+            p = Pose(self.bones)
+            up = key(u, (0, 0), (0.55, 0), (0.64, 1), (0.88, 1), (0.97, 0), (1, 0)) if looks else 0.0
+            sway = wave(u)
+            p.body([0.03 * sway, -0.03, 0], yaw(-0.06) @ roll(-0.05 * sway), yaw(-0.05 + 0.10 * sway) @ pitch(0.10 - 0.06 * up), yaw(0.10 * sway + 0.55 * up) @ pitch(0.36 - 0.34 * up))
+            stands(p, self, ahead=0.06)
+            self.board(p)
+            p.r[WEAPON] = p.r[CHEST] @ yaw(0.55 * wave(u)) @ p.r[CHEST].T @ p.r[WEAPON]
+            self.types(p, u, 4)
+            if up > 0:
+                keep, turned = p.p[HAND_L] + p.r[HAND_L] @ (self.bones.hand - self.bones.wrist), p.r[HAND_L] @ self.bones.down
+                h = p.r[HEAD]
+                p.arm(1, keep * (1 - up) + (p.p[HEAD] + h @ [0.135, 0.13, 0.02]) * up, turned * (1 - up) + (h @ [-0.25, 0.9, -0.1]) * up, h @ [-1, -0.1, 0.2], (0.95, -0.4, 0.1))
+            return tails(p, 0.03 * wave(u, 2), -0.03 * sway)
+        return dict(special=(3.0, 14, True, hack), idle=(5.0, 12, True, lambda u, t: works_on(u, t, False)), look=(6.0, 12, True, lambda u, t: works_on(u, t, True)))
 
     def cheer(self, p, hop):
         p.hold(ITEM, self.place(p, [0, 1.085, 0.325]), p.r[CHEST])
@@ -987,6 +1008,7 @@ class Exo(Style):
     """He stands in a frame with long legs of steel. The gun sits on his shoulder, and his hands hold its handles."""
     kneels, bursts, pace, wide, kick = False, 1, 1.45, 0.05, 0.10
     bones = Bones(1.0, 0.62)
+    bent = 0.16    # the frame never stands straight: it waits on springs, and goes lower with every step
     muzzle_on = PACK
     muzzle = (-0.31, 2.40, 1.02)
     level = 1.0
@@ -1130,7 +1152,7 @@ class Rider(Style):
         p.body([0, -0.03, -0.18], whole @ pitch(bend * 0.6), whole @ pitch(bend) @ chest, whole @ pitch(0.10 + head), (0.02, 0.02))
         p.p[:] = p.p @ whole.T
         p.leg(-1, None, 0.10, out=0.1, ankle=whole @ [-0.205, 0.33, 0.04], pole=[-0.35, 0.3, 1])
-        on, down = whole @ np.array([0.205, 0.33, 0.04]), np.array([0.40, 0.095, 0.10])
+        on, down = whole @ np.array([0.205, 0.33, 0.04]), np.array([0.50, 0.095, 0.02])
         p.leg(1, None, 0.10 * (1 - foot_down), out=0.1 + 0.4 * foot_down, ankle=on * (1 - foot_down) + down * foot_down, pole=[0.40, 0.3, 1])
         # The machine moves with the bone of the front of a coat, which he does not have.
         p.r[FRONT], p.p[FRONT] = whole, whole @ (self.bones.at[FRONT] + [0, 0.012 * bob, 0])
@@ -1153,16 +1175,21 @@ class Rider(Style):
     def more(self):
         def rides(u, t, fast):
             p = Pose(self.bones)
-            self.seat(p, 0.42 if fast else 0.28, 0, wave(u, 2), rolls=TAU * u, head=-0.05)
+            self.seat(p, 0.52 if fast else 0.34, 0, wave(u, 2), rolls=TAU * u, head=-0.05)
             self.bar(p)
             return tails(p, 0.5 + 0.1 * wave(u, 2), 0.08 * wave(u))
 
         def waits(u, t, kind):
             p = Pose(self.bones)
-            gaze = [0.15 * wave(u), key(u, (0, 0), (0.12, 0.8), (0.4, 0.8), (0.55, -0.8), (0.8, -0.8), (1, 0)), 0.3 * wave(u)][kind]
-            self.seat(p, 0.14 + 0.01 * wave(u, 2), -0.12, 0, 1.0, chest=yaw(0.3 * gaze))
-            p.r[HEAD] = p.r[HEAD] @ yaw(0.7 * gaze) @ pitch(0.25 if kind == 2 else 0)
+            # One foot is down and the machine leans on it. He sits up, looks over one shoulder and the other, and pats the tank.
+            gaze = [key(u, (0, 0), (0.14, 0.55), (0.34, 0.65), (0.50, -0.45), (0.74, -0.60), (1, 0)), key(u, (0, 0), (0.12, 0.95), (0.4, 0.95), (0.55, -0.95), (0.8, -0.95), (1, 0)), 0.3 * wave(u)][kind]
+            rest = key(u, (0, 0), (0.12, 1), (0.70, 1), (0.86, 0), (1, 0)) if kind == 2 else 0
+            self.seat(p, 0.04 + 0.02 * wave(u, 2) + 0.16 * rest, -0.21 + 0.012 * wave(u), 0, 1.0, chest=yaw(0.38 * gaze))
+            p.r[HEAD] = p.r[HEAD] @ yaw(0.75 * gaze) @ pitch(0.32 * rest)
             self.bar(p)
+            if rest > 0:
+                w = self.whole
+                p.arm(-1, (w @ [-0.33, 1.055, 0.40]) * (1 - rest) + (w @ [-0.10, 1.02 + 0.03 * wave(u, 9), 0.20]) * rest, w @ [0.15 * rest + 0.05, -0.35, 1], w @ [1, 0.05, 0.15], (-0.8, -0.3, -0.5))
             return tails(p, 0.05)
 
         def aims(u, t, fires, moving=False):
@@ -1212,6 +1239,7 @@ class Drums(Style):
     kneels, bursts = False, 1
     muzzle = (0, 0.06, 0.30)
     lets_go = (ITEM,)
+    heavy = 0.20
 
     def hit(self, p, u, beats=2, wild=1.0, sway=0.0):
         c = p.r[CHEST]
