@@ -6,6 +6,7 @@ const float MOIST[13]  = float[13](       0.60, 0.40, 0.55, 0.60, 0.65, 0.55, 0.
 const float COMBED[13] = float[13](       0.50, 0.45, 0.85, 0.55, 0.80, 0.45, 0.50, 0.85, 0.80, 0.70, 0.85, 0.40, 0.70); // how much rain or wind has drawn lines down the slopes
 const float STEPS[13]  = float[13](       0.80, 0.45, 0.80, 0.65, 0.85, 0.50, 0.55, 0.85, 0.90, 0.85, 0.90, 0.55, 0.60); // low steps along the slopes: sheep tread them into a meadow, rain and wind into sand and rock
 const float TWIGS[13]  = float[13](       0.40, 0.70, 0.12, 0.80, 0.45, 0.55, 0.75, 0.25, 0.25, 0.45, 0.25, 0.30, 0.25);
+const float RIMS[13]   = float[13](       0.75, 0.70, 0.90, 0.75, 0.80, 0.55, 0.60, 0.95, 1.00, 0.80, 0.90, 0.50, 0.85); // long low edges on flat land: old shores, rims of lava, of snow and of dunes
 const float LONG[13]   = float[13](       1.00, 0.55, 0.00, 0.80, 0.85, 0.35, 0.90, 0.00, 0.00, 1.00, 0.00, 0.90, 0.00); // long grass in patches, with an edge where the sheep and the boots have stopped
 const float BLOOM[13]  = float[13](       1.00, 0.30, 0.00, 0.25, 0.55, 0.20, 0.45, 0.00, 0.00, 0.85, 0.00, 0.80, 0.00); // small flowers in the short grass
 const float WET[13]    = float[13](       0.60, 0.15, 0.10, 0.70, 0.55, 0.80, 0.80, 0.00, 0.00, 0.70, 0.00, 0.90, 0.00); // puddles on bare ground
@@ -140,6 +141,22 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		colour = mix(colour, mix(HIGH[coast], DEEP[coast], 0.35) * (0.8 + 0.5 * grit), 0.40 * falls * smoothstep(0.10, 0.30, both));
 		float beside = combed(ground + over * 0.35, down, 6.1, size) - line;
 		lean += vec2(-over.x, over.y) * beside * 1.9 * falls * smoothstep(0.20, 0.06, size);
+	}
+	// Flat land has an old edge here and there, a foot high: it winds, breaks off and goes on. Its lip is light, its foot lies in the shade, and the land below is a little moister.
+	float level_ = RIMS[coast] * free_ * smoothstep(0.16, 0.07, slope) * (1.0 - 0.85 * bare * (1.0 - step(GREEN[coast], 0.5)));
+	if (level_ > 0.01) {
+		float roll = rolling(ground), here = roll + 0.010 * (small - 0.5) + 0.006 * (fine - 0.5);
+		vec2 rises = vec2(rolling(ground + vec2(3.0, 0.0)), rolling(ground + vec2(0.0, 3.0))) - roll;
+		float steep_ = max(length(rises) / 3.0, 0.0012), broken = smoothstep(0.40, 0.54, 0.65 * broad + 0.35 * small);
+		for (int k = 0; k < 2; k++) {
+			float d = (here - (k == 0 ? 0.475 : 0.560)) / steep_; // m above the edge, or below it
+			if (abs(d) > 16.0) continue;
+			float riser = smoothstep(1.5, 0.3, abs(d)), lip = smoothstep(2.0, 0.5, abs(d - 2.2)), foot = smoothstep(2.2, 0.4, abs(d + 1.9)), below = smoothstep(-15.0, -2.0, d) * step(d, 0.0);
+			colour *= 1.0 + level_ * broken * (0.15 * lip - 0.25 * max(foot, 0.7 * riser) - 0.07 * below);
+			colour = mix(colour, mix(HIGH[coast], colour, 0.4) * (0.85 + 0.4 * grit), 0.40 * level_ * broken * riser);
+			vec2 way = rises / max(length(rises), 0.0001);
+			lean += vec2(-way.x, way.y) * 0.38 * riser * level_ * broken;
+		}
 	}
 	// Low steps along a slope, one above the other: a light lip, a shaded riser, and trodden earth between. From the height of play they say how the land lies.
 	float tread = STEPS[coast] * smoothstep(0.050, 0.130, slope) * gentle * free_ * smoothstep(0.34, 0.52, broad + 0.2 * (small - 0.5)) * (1.0 - bare * 0.6);

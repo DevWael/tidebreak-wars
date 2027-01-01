@@ -56,7 +56,7 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 			colour = mix(colour, petal, inside * step(luck.z, much * smoothstep(0.35, 0.6, small + 0.2 * (broad - 0.5))) * smoothstep(0.085 + 0.5 * size, 0.045, d) * mix(1.0, 0.55, smoothstep(0.05, 0.2, size)));
 		}
 	} else if (coast == 1) { // Coral Isles: a pool of clear water in white sand
-		float d = length(q * vec2(1.0, 1.35)) - wide * 0.52 + 2.6 * (small - 0.5) + 0.5 * (fine - 0.5);
+		float d = length(q * vec2(0.80, 1.40)) - wide * 0.52 + 5.5 * (small - 0.5) + 0.5 * (fine - 0.5);
 		colour = mix(colour, vec3(0.60, 0.54, 0.42) * (0.82 + 0.36 * fine), 0.92 * smoothstep(5.0, 1.5, d + 2.0 * (small - 0.5)));
 		pool_at(colour, lean, rough, n, d, vec3(0.200, 0.470, 0.420), vec3(0.016, 0.190, 0.250), vec3(0.66, 0.61, 0.50), 4.2);
 		if (d > -0.3) stones(n, ground, 0.9, 0.5 * smoothstep(1.8, 0.2, abs(d - 0.5)), size, vec3(0.5), 821);
@@ -133,10 +133,10 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		n.dark *= 1.0 - 0.40 * gone * smoothstep(1.9, 0.95, outside) * step(0.95, outside);
 		lean = mix(lean, (luck.yz - 0.5) * 0.10, lies);
 	} else if (coast == 8) { // Salt Coast: a rose red pool with white rims, one inside the other
-		float d = length(q * vec2(1.0, 1.2)) - wide * 0.56 + 2.4 * (small - 0.5) + 0.4 * (fine - 0.5);
+		float d = length(q * vec2(0.72, 1.38)) - wide * 0.52 + 8.0 * (small - 0.5) + 3.0 * (broad - 0.5) + 0.4 * (fine - 0.5);
 		float ring = smoothstep(0.35, 0.05, abs(fract(d / 1.5 + 0.25 * small) - 0.5)) * smoothstep(-4.5, 0.0, d);
-		colour = mix(colour, vec3(0.68, 0.66, 0.63) * (0.84 + 0.30 * fine), 0.88 * smoothstep(5.0, 0.6, d + 2.5 * (small - 0.5)));
-		pool_at(colour, lean, rough, n, d, vec3(0.62, 0.40, 0.385), vec3(0.345, 0.105, 0.135), vec3(0.74, 0.71, 0.68), 4.0);
+		colour = mix(colour, vec3(0.58, 0.55, 0.50) * (0.84 + 0.30 * fine), 0.88 * smoothstep(5.0, 0.6, d + 2.5 * (small - 0.5)));
+		pool_at(colour, lean, rough, n, d, vec3(0.56, 0.42, 0.385), vec3(0.330, 0.185, 0.175), vec3(0.74, 0.71, 0.68), 4.0);
 		colour = mix(colour, vec3(0.76, 0.69, 0.67), 0.60 * ring * smoothstep(0.3, -0.3, d));
 	} else if (coast == 9) { // Storm Coast: a rose of the winds, laid of whitewashed stones, old and half grown over
 		vec3 white = vec3(0.395, 0.385, 0.345) * (0.80 + 0.4 * fine);
