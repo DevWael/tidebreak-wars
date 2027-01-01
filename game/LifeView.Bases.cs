@@ -81,9 +81,20 @@ public sealed partial class LifeView
     private Vector3 Spot(float x, float z) { Vector3 at = _site.Place + _site.Turn * new Vector3(x, 0, z); at.Y = _land.HeightAt(at.X, at.Z); return at; }
 
     /// <summary>Whether one can stand there: no other building, no water, no slope.</summary>
-    private bool IsFree(Vector3 at)
+    private bool IsFree(Vector3 at, bool stays = false)
     {
         if (at.Y < _moment.Level + 0.05f || Math.Abs(at.Y - _site.Place.Y) > 1.6f) return false;
+        if (!stays) return NothingAt(at);
+        // Who stays where he is, and his things, need not look around in every picture.
+        (int, int, int) place = (_site.Slot, (int)MathF.Round(at.X * 50), (int)MathF.Round(at.Z * 50));
+        if (_free.TryGetValue(place, out (bool Free, float Until) known) && known.Until > _time && known.Until < _time + 2) return known.Free;
+        if (_free.Count > 4000) _free.Clear();
+        return (_free[place] = (NothingAt(at), _time + 0.8f + 0.4f * Luck(place.Item2))).Item1;
+    }
+    private readonly Dictionary<(int, int, int), (bool Free, float Until)> _free = [];
+
+    private bool NothingAt(Vector3 at)
+    {
         foreach ((int unit, _) in _near.Around(at, 6))
         {
             if (unit == _site.Slot || _moment.Now.Kind[unit] != Mover.Fixed) continue;
@@ -98,9 +109,9 @@ public sealed partial class LifeView
     /// <param name="heading">0: he looks away from the building's front.</param>
     private bool Post(LifeKind kind, float x, float z, float heading, Color dye, float bend = 0, float phase = 0, float stride = 0, float lift = 0, float work = 0)
     {
-        if (_site.Ease <= 0.02f && !LifeModels.Stays(kind)) return false;
+        if (_site.Ease <= 0.02f && !LifeModels.Stays(kind)) return Missing(kind);
         Vector3 at = Spot(x, z);
-        if (!IsFree(at)) return false;
+        if (!IsFree(at, stride == 0)) return Missing(kind);
         float turn = _moment.Now.Heading[_site.Slot] + heading;
         if (_site.Ease < 0.98f && !LifeModels.Stays(kind))
         {
@@ -124,7 +135,7 @@ public sealed partial class LifeView
     {
         Vector3 at = Spot(x, z);
         float there = Mathf.SmoothStep(0.15f, 0.55f, _task[_site.Slot].There);
-        if (there > 0.02f && IsFree(at)) _crowd.Put(kind, new Transform3D(new Basis(Vector3.Up, _moment.Now.Heading[_site.Slot] + heading) * Basis.FromScale(Vector3.One * there), at), dye);
+        if (there > 0.02f && IsFree(at, true)) _crowd.Put(kind, new Transform3D(new Basis(Vector3.Up, _moment.Now.Heading[_site.Slot] + heading) * Basis.FromScale(Vector3.One * there), at), dye);
     }
 
     /// <summary>He goes to and fro between two places, rests at both, and carries something one way.</summary>

@@ -119,7 +119,7 @@ void vertex() {
 			was = mix(was, at2, weight);
 			normal_was = mix(normal_was, normal2, weight);
 		}
-		at = mix(was, at, changed);
+		at = min(was.y, at.y) < -20.0 ? (changed < 0.5 ? was : at) : mix(was, at, changed); // what is hidden below the sea is in his hand at once, and does not rise through the ground
 		normal = mix(normal_was, normal, changed);
 	}
 	// He is drawn leaning when he starts, stops and turns (UnitModels.Strides.cs). Cloth stays behind: it flies out to the other side.
@@ -196,7 +196,7 @@ void fragment() {
 	}
 	// And his colours are stronger there: each is only a few points on the screen.
 	painted = max(mix(vec3(dot(painted, vec3(0.3, 0.6, 0.1))), painted, 1.0 + 0.35 * far), 0.0) * (1.0 + 0.45 * far) + 0.012 * far;
-	if (stuff > -0.5) painted += vec3(0.010, 0.011, 0.013) * (1.0 - far); // black cloth and boots are grey in the light: without it legs in the shade were a hole
+	if (stuff > -0.5) painted += vec3(0.020, 0.021, 0.024) * (1.0 - far); // black cloth and boots are grey in the light: without it legs in the shade were a hole
 	// What cloth is woven of, and the scratches of leather and steel: the picture that all machines share. What is dull is cloth.
 	if (close > 0.0 && stuff < 2.5) {
 		vec3 across, along;

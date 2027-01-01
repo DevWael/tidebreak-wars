@@ -72,7 +72,7 @@ public sealed partial class Dressing
         ["vanishing-gun"] = new([new(Duty.Walks, -3.7f, 0.94f, 1.6f, 0, 0, -3.7f, -1.6f), new(Duty.Stands, 0.3f, 0.92f, -3.9f, 0.2f), new(Duty.Looks, 3.9f, 0.92f, -1, 0.6f)], Lamps: [new(4.3f, 1.24f, 1.8f, Glow.Amber, 0, 0.5f), new(-4.3f, 1.24f, 1.8f, Glow.Amber, 0, 0.5f), new(4.3f, 1.24f, -1.8f, Glow.Amber, 0, 0.5f), new(-4.3f, 1.24f, -1.8f, Glow.Amber, 0, 0.5f)], Kind: CrewKind.Gunner),
         ["iron-watch"] = new([new(Duty.Looks, 2.6f, 4.47f, -0.4f, 0.1f, 1), new(Duty.Stands, -2.6f, 4.47f, -0.7f, 2.6f, 1)], Lamps: [new(0, 7.84f, 0.19f, Glow.White, 2, 0.5f, 1), new(2.9f, 4.5f, 1f, Glow.Red, 0, 0.35f, 1), new(-2.9f, 4.5f, 1f, Glow.Green, 0, 0.35f, 1)], Kind: CrewKind.Gunner),
         ["storm-coil"] = new([new(Duty.Stands, 0.2f, 3.72f, 3, 0.2f)], Kind: CrewKind.Matros),
-        ["pulse-array"] = new([new(Duty.Stands, 1.2f, 0.42f, -3.3f, 2.8f), new(Duty.Looks, -0.8f, 0.42f, 3.15f, -0.2f)], Lamps: [new(2.13f, 7.55f, 1.05f, Glow.Side, 0, 0.7f, 1), new(-2.13f, 7.55f, 1.05f, Glow.Side, 0, 0.7f, 1), new(0f, 8.0f, 1f, Glow.White, 2, 0.5f, 1), new(2f, 0.95f, -3f, Glow.Amber, 0, 0.4f), new(-2f, 0.95f, -3f, Glow.Amber, 0, 0.4f)], Kind: CrewKind.Gunner),
+        ["pulse-array"] = new([new(Duty.Serves, 1.2f, 0.42f, -3.3f, 2.8f), new(Duty.Looks, -0.8f, 0.42f, 3.15f, -0.2f)], Lamps: [new(2.13f, 7.55f, 1.05f, Glow.Side, 0, 0.7f, 1), new(-2.13f, 7.55f, 1.05f, Glow.Side, 0, 0.7f, 1), new(0f, 8.0f, 1f, Glow.White, 2, 0.5f, 1), new(2f, 0.95f, -3f, Glow.Amber, 0, 0.4f), new(-2f, 0.95f, -3f, Glow.Amber, 0, 0.4f)], Kind: CrewKind.Gunner),
         ["winter-tower"] = new([new(Duty.Looks, 1.95f, 6.9f, 2.25f, 0.2f, 1), new(Duty.Stands, -0.4f, 6.91f, -2.85f, 2.9f, 1)], Lamps: [new(0, 11.08f, 0, Glow.Red, 1, 0.55f, 1), new(2.69f, 6.95f, 0, Glow.Side, 0, 0.5f), new(-2.69f, 6.95f, 0, Glow.Side, 0, 0.5f)], Kind: CrewKind.Matros),
         ["firework-battery"] = new([new(Duty.Stands, -3, 0.87f, 0.8f, 1.2f, 1), new(Duty.Stands, 1.6f, 1, 2.8f, 2.8f, 1)], Kind: CrewKind.Kanonier),
         ["pharos"] = new([new(Duty.Looks, 2.5f, 7.72f, 2.6f, 0.8f), new(Duty.Walks, -2.85f, 7.74f, 1.6f, 0, 0, -2.85f, -1.6f), new(Duty.Stands, 2.4f, 1.22f, 4, 0.3f)], Kind: CrewKind.Matros),
@@ -83,7 +83,7 @@ public sealed partial class Dressing
         ["colossus"] = new([new(Duty.Looks, 0.9f, 6.22f, 0.9f, 0.2f), new(Duty.Walks, 1.6f, 4.86f, -1.7f, 0, 0, 1.6f, -4.27f), new(Duty.Stands, -1.7f, 4.82f, -3.6f, -1.2f), new(Duty.Looks, -0.9f, 5.06f, 4.4f, -0.3f, 1), new(Duty.Stands, -2, 3.34f, -9.3f, 0, 0), new(Duty.Scrubs, 2, 3.32f, -6.4f, 2.4f)], Kind: CrewKind.Kanonier),
         // Glass and guns.
         ["refractor"] = new([new(Duty.Stands, 1.15f, 1.5f, -3.2f, 2.4f)], Gems: [new("prism", 0, 2.84f, -1.1f, 1, 1)]),
-        ["fort-gun"] = new([new(Duty.Serves, 0.62f, 1.30f, -2.02f, -0.1f, 1), new(Duty.Looks, -1.85f, 1.30f, 1.05f, -0.3f, 1), new(Duty.Stands, 1.78f, 1.30f, 0.35f, 0.8f, 1)], Kind: CrewKind.Matros),
+        ["fort-gun"] = new([new(Duty.Serves, 0.62f, 1.30f, -2.02f, -0.1f, 1), new(Duty.Looks, -1.85f, 1.30f, 1.05f, -0.3f, 1), new(Duty.Serves, 1.78f, 1.30f, 0.35f, 0.8f, 1)], Kind: CrewKind.Matros),
     };
 
     /// <summary>How each piece of glass is cut.</summary>

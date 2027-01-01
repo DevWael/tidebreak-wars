@@ -147,7 +147,7 @@ public sealed partial class Dressing : Node3D
             case Duty.Loads: move = "load"; break; // no text
             case Duty.Sits: move = "sits"; break; // no text
             case Duty.Looks: move = Luck(own + (int)(now / 16)) < 0.7f ? "watch" : "stand"; break; // no text
-            case Duty.Stands: move = Luck(own + (int)(now / 18)) switch { < 0.18f => "rubs", < 0.36f => "points", _ => "stand" }; break; // no text
+            case Duty.Stands: move = Luck(own + (int)(now / 18)) switch { < 0.25f => "rubs", < 0.37f => "points", < 0.62f => "watch", _ => "stand" }; break; // no text
             case Duty.Walks:
                 var to = new Vector3(hand.ToX, hand.Y, hand.ToZ);
                 float far = at.DistanceTo(to), goes = far / 1.05f, waits = 4.5f, turns = 0.9f;

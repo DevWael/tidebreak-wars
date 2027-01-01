@@ -26,6 +26,9 @@ public sealed class Posts
 
     private static string StyleOf(int kind) => (CrewKind)kind switch { CrewKind.Guard => "rifle", CrewKind.Conscript => "old", _ => "crew" }; // no text
 
+    private static readonly SoldierMoves?[] _moves = new SoldierMoves?[_files.Length];
+    private static SoldierMoves MovesOf(int kind) => _moves[kind] ??= SoldierMoves.Of(StyleOf(kind)); // asked for each man in each picture
+
     private static Mesh[] ShapesOf(int kind)
     {
         if (_shapes[kind] is { } known && known.All(GodotObject.IsInstanceValid)) return known;
@@ -46,7 +49,7 @@ public sealed class Posts
         var paint = new ShaderMaterial { Shader = Ahead.Load<Shader>("res://soldier.gdshader") };
         paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>(_files[kind] + "_colour.webp")); // no text
         paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>(_files[kind] + "_detail.webp")); // no text
-        paint.SetShaderParameter("moves", SoldierMoves.Of(StyleOf(kind)).Picture);
+        paint.SetShaderParameter("moves", MovesOf(kind).Picture);
         paint.SetShaderParameter("sign_", new Vector4(0.10f, 0.05f, 0, 0)); // from afar a head hardly grows here: many look out of something
         if ((CrewKind)kind is CrewKind.Matros or CrewKind.Kanonier or CrewKind.Smith or CrewKind.Tankist or CrewKind.Conscript) paint.SetShaderParameter("plain", new Color("9c8a66"));
         paint.SetShaderParameter("own_head", 1f);
@@ -119,7 +122,10 @@ public sealed class Posts
     public void End() { foreach (Throng? list in _lists) list?.End(); }
 
     /// <summary>How long one round of a movement takes, in s, and how far it goes, in m of a man who is not drawn larger.</summary>
-    public static (float Seconds, float Stride) Of(CrewKind kind, string move) { SoldierMoves.Move one = SoldierMoves.Of(StyleOf((int)kind))[move]; return (one.Seconds, one.Stride); }
+    public static (float Seconds, float Stride) Of(CrewKind kind, string move) { SoldierMoves.Move one = MovesOf((int)kind)[move]; return (one.Seconds, one.Stride); }
+
+    /// <summary>Development only, --does=carry: all do this, so that one can look at it.</summary>
+    private static readonly string? Does = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--does="))?[7..]; // no text
 
     /// <summary>One man.</summary>
     /// <param name="key">His own number, always the same: from one movement he goes over to the next, and does not jump.</param>
@@ -128,10 +134,11 @@ public sealed class Posts
     /// <param name="coat">The paint of his side, as Paint.Of gives it.</param>
     public void Put(CrewKind kind, int key, in Transform3D where, string move, float part, Color coat, float twist = 0)
     {
+        if (Does is { } wish && MovesOf((int)kind).Knows(wish)) (move, part) = (wish, (float)(_clock / MovesOf((int)kind)[wish].Seconds % 1));
         float high = _points / Math.Max(1, (where.Origin - _eye).Length()) * where.Basis.Y.Length() * 1.85f; // points of the picture
         if (high < 7) return;
         int level = high > 300 ? 0 : high > 110 ? 1 : high > 42 ? 2 : 3;
-        float row = SoldierMoves.Of(StyleOf((int)kind))[move].At(part), changed = 1, was = row;
+        float row = MovesOf((int)kind)[move].At(part), changed = 1, was = row;
         if (level < 3) // from afar nobody sees him jump
         {
             _did.TryGetValue(key, out Did did);

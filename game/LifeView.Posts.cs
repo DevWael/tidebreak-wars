@@ -39,9 +39,14 @@ public sealed partial class LifeView
         _old = Posts.Under(type.IsBuilding && BuildingModels.IsBrick(type) ? CrewKind.Smith : CrewKind.Worker, _coat) == CrewKind.Smith;
     }
 
+    private static bool HasBody(LifeKind kind) => kind is LifeKind.Worker or LifeKind.Man or LifeKind.Pilot or LifeKind.Cook;
+
+    /// <summary>Who cannot stand there keeps his number: or all after him would have the one of somebody else, and begin their movement anew.</summary>
+    private bool Missing(LifeKind kind) { if (HasBody(kind)) _hand++; return false; }
+
     private void Put(LifeKind kind, in Transform3D where, Color dye, float bend = 0, float phase = 0, float stride = 0, float lift = 0, float work = 0)
     {
-        if (kind is not (LifeKind.Worker or LifeKind.Man or LifeKind.Pilot or LifeKind.Cook)) { _crowd.Put(kind, where, dye, bend, phase, stride, lift, work); return; }
+        if (!HasBody(kind)) { _crowd.Put(kind, where, dye, bend, phase, stride, lift, work); return; }
         int key = _hand++;
         if (!_crowd.Sees(where.Origin, 2.4f)) return;
         // Whoever exercises, shouts at them or flies carries no rifle.
