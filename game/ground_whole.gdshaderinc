@@ -236,10 +236,11 @@ void fragment() {
 	}
 	if (weather.x > 0.0) {
 		// In the rain everything is one dark grey. A wet slope that leans towards the bright end of the sky, over the far end of the view, mirrors it: so each edge of a bank catches light.
-		// And black ground is lifted a little, so that what is black itself stands out from it.
+		// Only a little of it where the ground is pale: more looked like a line drawn with chalk.
+		float black = smoothstep(0.08, 0.02, dot(colour, vec3(0.3, 0.6, 0.1)));
 		vec2 far_end = normalize((place - CAMERA_POSITION_WORLD).xz + 0.001);
 		float slope_ = smoothstep(0.985, 0.90, up.y) * smoothstep(0.58, 0.80, up.y), turned = smoothstep(-0.15, 0.40, dot(up.xz, far_end) + 0.25 * (detail.g - 0.5));
-		EMISSION += vec3(dot(sky_far, vec3(0.33))) * vec3(0.92, 1.0, 1.08) * weather.x * (0.15 * slope_ * turned + 0.035 * smoothstep(0.14, 0.02, dot(colour, vec3(0.3, 0.6, 0.1)))) * around.a * (1.0 - 0.85 * night.x) * (1.0 - mist) * mix(0.35, 1.0, fog.y) * (1.0 - covered);
+		EMISSION += vec3(dot(sky_far, vec3(0.33))) * vec3(0.92, 1.0, 1.08) * weather.x * (0.055 + 0.055 * black) * slope_ * turned * around.a * (1.0 - 0.85 * night.x) * (1.0 - mist) * mix(0.35, 1.0, fog.y) * (1.0 - covered);
 	}
 	if (film > 0.0) {
 		vec3 way = normalize(place - CAMERA_POSITION_WORLD), lean = normalize(vec3(up.x + (detail.r - 0.5) * 0.10, up.y, up.z + (detail.g - 0.5) * 0.10));

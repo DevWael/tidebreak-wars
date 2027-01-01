@@ -288,9 +288,9 @@ void fragment() {
 	}
 	EMISSION += fresh * sight + painted * around.rgb * under_cloud * max(sight, 0.25) * (1.0 - mist);
 	ROUGHNESS *= 1.0 - weather.x * mix(0.40, 0.80, roof * smoothstep(0.42, 0.56, drift));
-	if (weather.x > 0.0) { // wet roofs and the tops of walls mirror the grey sky, most at their edges: so a wall stands out from dark ground in the rain
+	if (weather.x > 0.0) { // what is nearly black would sink into dark ground in the rain: there it mirrors the grey sky a little
 		float edge_on = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-		EMISSION += vec3(0.20, 0.22, 0.24) * weather.x * (0.50 * roof + 1.1 * edge_on * edge_on * edge_on) * around.a * (1.0 - burnt) * (1.0 - 0.8 * night.x) * sight * (1.0 - mist);
+		EMISSION += vec3(0.17, 0.20, 0.23) * (0.16 * roof + 0.30 * edge_on * edge_on * edge_on) * smoothstep(0.060, 0.020, dot(painted, vec3(0.3, 0.6, 0.1))) * weather.x * around.a * (1.0 - burnt) * (1.0 - 0.8 * night.x) * sight * (1.0 - mist);
 	}
 	vec3 lamp_light = vec3(0.0);
 	if (night.x > 0.0) {
