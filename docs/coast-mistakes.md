@@ -24,7 +24,7 @@ January 1, 2027, for 0.33. Judges who do not know the game had named places that
 | Malacca | Dots in a grid | noon | Gone with the new ground of the home | |
 | Nile Delta | Smooth ramp beside a rough cliff | all | There | B |
 | Nile Delta | Straight edge of pale water | all | There | A |
-| Nile Delta | Mesh from high up at the left border | noon | There: a brown field with straight edges | Open |
+| Nile Delta | Mesh from high up at the left border | noon | Meant: the foot of a pyramid, cut off by the edge of the picture | |
 | Nile Delta | Edges in the sand at home | night | Gone with the new ground of the home | |
 | Salt Coast | Beam cut off, streaks | evening, night | Softer with storms | Light: left to storms |
 | Salt Coast, Sunken Harbour | Palms in rows | noon | A planted grove, as it is meant | |
@@ -45,7 +45,7 @@ January 1, 2027, for 0.33. Judges who do not know the game had named places that
 ## The causes, and what was done
 
 - **A, the edge of the shallows.** Maps are made of cells of 2 m, so a shelf ran straight and had corners. The colour now winds up to 5 m out over the deep and fades over some metres (`SeaField.Shelves`). Below a dry bank the rim stays narrow. It never looks too deep where a tank can go.
-- **B, steep ground.** The picture of the ground lies on it from above, so on a bank it was drawn out like hay. The painter now gives a bank a large shape first: a few layers, gullies between ribs, and a soft foot of fallen earth with a dark line where the sea reaches (`bank_at` in `ground_home.gdshaderinc`). Only then comes a little grain. Each coast has its own: clay and roots on Great Delta, layered sandstone on Nile Delta, rock with moss in the fjords. On gentle slopes the gullies are weak, or a low sun would make them black scratches.
+- **B, steep ground.** The picture of the ground lies on it from above, so on a bank it was drawn out like hay. The painter now gives a bank a large shape first: a few layers, gullies between ribs, and a soft foot of fallen earth with a dark line where the sea reaches (`bank_at` in `ground_home.gdshaderinc`). Only then comes a little grain. Each coast has its own: clay and roots on Great Delta, layered sandstone on Nile Delta, rock with moss in the fjords. On gentle slopes the gullies are weak, or a low sun would make them black scratches. The pyramids of Nile Delta keep calm sides, so their courses of stone stay.
 - **C, burnt white.** Dry grass and sand were as smooth as wet ones. Now only what is wet shines. Carpets of wet weed were mirrors in the low sun: these were the white spots on the mud of Wadden Sea. The light that dances on the floor of shallow water is weak in the evening, and pale sand keeps its colour in the low sun.
 - **D, sea ice.** Its rim, some metres wide, is broken into small pieces. Its picture is pulled about, so no tile comes back from high up. Under a lamp it does not burn out.
 - **E, creeks.** They are flatter and have fords: trodden mud across them every few dozen metres.

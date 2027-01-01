@@ -100,7 +100,8 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	float is_home = textureLod(home_map, at, 0.0).r;
 	float much = is_home * smoothstep(flood - 0.15, flood + 0.35, form.x) * smoothstep(0.80, 0.93, up.y);
 	// A steep bank: first its large shape, a few layers and the gullies between its ribs, then the soft foot of what has fallen down, and only a little grain.
-	float torn_edge = up.y > 0.97 ? 0.0 : 0.30 * (paper_at(ground + 17.0, 2.7, size) - 0.5) + 0.25 * (paper_at(ground.yx, 9.0, size) - 0.5);
+	float plain = coast == 7 ? smoothstep(9.0, 6.5, form.x) : 1.0; // what stands higher in Egypt is a pyramid: calm sides, and its courses of stone stay
+	float torn_edge = up.y > 0.97 ? 0.0 : plain * (0.30 * (paper_at(ground + 17.0, 2.7, size) - 0.5) + 0.25 * (paper_at(ground.yx, 9.0, size) - 0.5));
 	float steep = smoothstep(0.95, 0.87, up.y + torn_edge) * smoothstep(-2.5, -1.0, form.x);
 	if (steep > 0.0) {
 		vec3 spot = vec3(ground.x, form.x, ground.y);
@@ -108,10 +109,11 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		float east = smoothstep(0.30, 0.70, up.x * up.x / max(up.x * up.x + up.z * up.z, 0.0001)), step_ = max(0.25, 1.5 * size), lean_of = max(length(falls), 0.05);
 		vec2 below = up.xz / max(length(up.xz), 0.001) * 3.0 * metre;
 		float foot = smoothstep(0.25, 0.80, 1.0 - (form.x - textureLod(form_map, at + below, 0.0).x) / (3.0 * lean_of)), edge = smoothstep(0.25, 0.80, 1.0 - (textureLod(form_map, at - below, 0.0).x - form.x) / (3.0 * lean_of));
+		foot *= plain; edge *= plain;
 		vec4 here = bank_at(spot, east, size, coast);
 		// Each step goes as far along the bank as it would on level ground, or nearly upright rock would be all folds.
 		vec2 rise = vec2(bank_at(spot + normalize(vec3(1.0, falls.x, 0.0)) * step_, east, size, coast).x, bank_at(spot + normalize(vec3(0.0, falls.y, 1.0)) * step_, east, size, coast).x) - here.x;
-		float lump = side_at(spot, east, 9.0, size), crumb = side_at(spot + 7.0, east, 2.1, size), hard = 1.0 - 0.75 * foot, from_high = smoothstep(0.045, 0.13, size);
+		float lump = side_at(spot, east, 9.0, size), crumb = side_at(spot + 7.0, east, 2.1, size), hard = plain * (1.0 - 0.75 * foot), from_high = smoothstep(0.045, 0.13, size);
 		float tone = 0.62 + 0.80 * BEDS[coast] * (here.y - 0.5) * hard + 0.30 * GULLIES[coast] * (here.z - 0.5) * hard + 0.9 * (lump - 0.5);
 		vec3 earth = mix(DEEP[coast], HIGH[coast], clamp(tone, 0.0, 1.0)) * (1.0 + 0.6 * (crumb - 0.5) + 0.5 * (lump - 0.5)) * vec3(1.34, 1.14, 0.93);
 		earth *= mix(vec3(1.0), mix(vec3(0.96, 1.02, 1.08), vec3(1.10, 0.97, 0.84), here.y), 0.8 * BEDS[coast] * hard);
