@@ -17,7 +17,9 @@ public partial class SunRays : Node3D
     public SunRays(Landscape land)
     {
         _land = land;
-        _rays = Throng.Under(this, new QuadMesh(), new ShaderMaterial { Shader = Ahead.Load<Shader>("res://night_beam.gdshader"), RenderPriority = 3 }, Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 300, 600)), GeometryInstance3D.ShadowCastingSetting.Off, more: false);
+        var paint = new ShaderMaterial { Shader = Ahead.Load<Shader>("res://night_beam.gdshader"), RenderPriority = 3 };
+        paint.Tell("soft", 0.45f);
+        _rays = Throng.Under(this, new QuadMesh(), paint, Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 300, 600)), GeometryInstance3D.ShadowCastingSetting.Off, more: false);
     }
 
     public int Count => _rays.Count;
@@ -34,7 +36,7 @@ public partial class SunRays : Node3D
         bool haze = torn <= 0.03f && evening > 0.03f;
         if (haze) torn = evening;
         // Each coast has the light of its own sun.
-        Color light = new Color(_land.Air.SunColour).Lerp(haze ? new Color(1, 0.55f, 0.26f) : new Color(1, 0.86f, 0.60f), 0.6f) * (haze ? 0.085f : 0.17f);
+        Color light = new Color(_land.Air.SunColour).Lerp(haze ? new Color(1, 0.55f, 0.26f) : new Color(1, 0.86f, 0.60f), 0.6f) * (haze ? 0.11f : 0.24f);
         if (torn > 0.03f && Video.Get(Setting.Effects) > 0)
         {
             sun = (sun with { Y = Math.Max(sun.Y, haze ? 0.34f : 0.45f) }).Normalized();

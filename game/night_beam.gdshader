@@ -3,6 +3,7 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 
 // A beam of a searchlight or a lighthouse in the air. The place of an instance is the lamp, its third axis reaches to the end of
 // the beam, and the lengths of the first two are how wide it is at both. It turns its flat side to the camera.
+uniform float soft = 0.02; // the part of its length in which it begins: a lamp is a point, a ray that stands on the ground has no edge
 varying float along;
 varying float across;
 varying flat vec4 light;
@@ -19,5 +20,5 @@ void vertex() {
 
 void fragment() {
 	float middle = max(0.0, 1.0 - across * across), left = clamp(1.0 - along, 0.0, 1.0); // with smooth edges a point can lie a little outside
-	ALBEDO = light.rgb * middle * middle * left * left * smoothstep(0.0, 0.02, along);
+	ALBEDO = light.rgb * middle * middle * left * left * smoothstep(0.0, soft, along);
 }
