@@ -164,8 +164,8 @@ design/shots/wild-*.jpg | land sea fire | {name} | by hand
 design/shots/nature-usual.jpg | land units | nature-usual | <look> "9000,1390,475,150,nature-usual" 1600x900 "--map=Great Delta" --teams=1v1 --meet --quality=High
 design/shots/nature-small.jpg | land | wood:0.6+rocks:0.6 | <look> "40,1215,475,38,wood" 1600x900 "--map=Great Delta" --quality=High; <look> "40,1100,130,38,rocks" 1600x900 "--map=Storm Coast" --quality=High
 design/shots/nature-weather.jpg | land units | white:0.6+fjord:0.6 | <look> "1500,250,220,150,white" 1600x900 "--map=White Sea" --quality=High; <look> "1500,565,1391,150,fjord" 1600x900 "--map=Northern Fjords" --quality=High
-design/shots/under-sea-attack.jpg | sea units | a:0.6+b:0.6/c:0.6+d:0.6 | LIMIT=560 tools/armoury.sh {to} "piece=moray;try;shot=x;wait=1.2;shot=y;wait=1.2;shot=a;wait=1.2;shot=b;wait=1.2;shot=c;wait=1.2;shot=d" 1600x900 --quality=High
-design/shots/under-sea-floor.jpg | sea units | floor | by hand: tools/under.sh, see under-sea.md
+design/shots/under-sea-attack.jpg | sea units | a:0.6+b:0.6/c:0.6+d:0.6 | LIMIT=1800 tools/armoury.sh {to} "piece=moray;try;shot=x;wait=1.2;shot=y;wait=1.2;shot=a;wait=1.2;shot=b;wait=1.2;shot=c;wait=1.2;shot=d" 1600x900 --quality=High
+design/shots/under-sea-floor.jpg | sea units | reef:0.6+near:0.6/first:0.6+second:0.6 | LIMIT=600 tools/under.sh {to} "6000,232,-3,556,315,-4,60,reef;6006,232,-3,556,300,-8,34,near" 1600x900 --quality=High; LIMIT=900 tools/under.sh {to} "9900,262,3,580,0,-4,50,first;19500,262,3,580,0,-4,50,second" 1600x900 --quality=High --units=lamplighter,0,262,556,0 --wreck=6000,0 --before=4000
 design/shots/under-sea-*.jpg | sea units | {name} | by hand
 design/shots/places-to-capture.jpg | land units | a:0.6+b:0.6/c:0.6+d:0.6/e:0.6+f:0.6 | by hand: tools/look.sh with --places; --home=yes of tools/stage.sh says where they are
 design/shots/places-fortress.jpg | panels units land | fortress | by hand: tools/look.sh --places --hud
@@ -197,6 +197,9 @@ design/shots/own-coast-3-battle.jpg | land units | battle | by hand: tools/look.
 
 [Soldiers at work]
 design/shots/39-battle.jpg | stays | a pull request links it by the name of a branch
+design/shots/39-aim.jpg | units land | aim-riflemen | SIZE=400x400 tools/strips.sh {to} aim --count=8 --quality=High
+design/shots/39-shots.jpg | units land | shots-riflemen | SIZE=400x400 tools/strips.sh {to} shots --count=8 --quality=High
+design/shots/39-work.jpg | units land | work-engineers | SIZE=400x400 tools/strips.sh {to} work --count=8 --quality=High
 design/shots/39-*.jpg | units land | {id} | SIZE=400x400 tools/strips.sh {to} {id} --count=8 --quality=High
 
 [Ships and fleets]
