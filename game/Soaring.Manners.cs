@@ -18,6 +18,13 @@ public sealed partial class Soaring
     /// <param name="Trembles">Wires and old engines: it is never quite still.</param>
     private readonly record struct Manner(float Most, float Beat, float Damp, float Lags, float Rears, float Soft, float Trembles = 0);
 
+    /// <summary>Looked up once for each aircraft, not in every picture.</summary>
+    private static Manner Own(ref Wing it, UnitType type)
+    {
+        if (it.Of != type) (it.Of, it.How) = (type, MannerOf(type));
+        return it.How;
+    }
+
     private static Manner MannerOf(UnitType type) => type.Model switch
     {
         "kestrel" => new(1.22f, 9.5f, 1.25f, 0.10f, 0.34f, 0.5f),            // an interceptor: it snaps over, and is round
@@ -113,7 +120,7 @@ public sealed partial class Soaring
         it.Gear = Mathf.MoveToward(it.Gear, grounded || jet && low > 0.3f ? 1 : 0, dt * 1.3f);
         if (Hurts > 0 && it.Wound == 0) it.Wound = unit % 2 == 0 ? 1 : -1;
         if (dt <= 0) return;
-        Manner how = jet ? MannerOf(type) : new(0.5f, 4, 1, 0.1f, 0, 1);
+        Manner how = jet ? Own(ref it, type) : new(0.5f, 4, 1, 0.1f, 0, 1);
         // The tips go up when the wings carry more than its weight, and hang a little when they carry nothing.
         float wanted = (grounded ? -0.45f : -0.05f + 0.95f * it.Pulls) * how.Soft, t = (float)clock;
         if (!grounded) wanted += how.Soft * (0.10f + 0.16f * Wind) * (Mathf.Sin(t * 1.9f + unit) + 0.6f * Mathf.Sin(t * 3.3f + unit * 2.3f));

@@ -72,11 +72,12 @@ public partial class Weigh(Main main, string parts, Action<double>? told = null)
         for (int k = 0; k < parts_.Length; k++) parts_[k] = [];
         double[] took = new double[Spent.Names.Length];
         bool counts = !drawn && OS.GetCmdlineUserArgs().Contains("--parts"); // no text
-        bool air = OS.GetCmdlineUserArgs().Contains("--blink-air"), blink = air || OS.GetCmdlineUserArgs().Contains("--blink"); // no text: the life of the bases goes on and off every half second, so that both are measured in one run. --blink-air: the same with what docs/sky-alive.md added
+        bool air = OS.GetCmdlineUserArgs().Contains("--blink-air"), blink = air || OS.GetCmdlineUserArgs().Contains("--blink"); // no text: the life of the bases goes on and off every half second, so that both are measured in one run. --blink-air: the same with what docs/sky-alive.md added. --swap: the other one begins, WITH and WITHOUT change places
+        bool swaps = OS.GetCmdlineUserArgs().Contains("--swap"); // no text
         if (counts) { Spent.Switch(true); Spent.EachPanel = []; }
         for (int n = 0; n < pictures; n++)
         {
-            if (air) Soaring.Flies = n / 37 % 2 == 0; else if (blink) BuildingLife.Shows = n / 37 % 2 == 0;
+            if (air) Soaring.Flies = (n / 37 % 2 == 0) != swaps; else if (blink) BuildingLife.Shows = n / 37 % 2 == 0;
             _battle.LookFrom(at, zoom, 0);
             double from = _began;
             await Frames(1);

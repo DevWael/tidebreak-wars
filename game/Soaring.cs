@@ -16,6 +16,8 @@ public sealed partial class Soaring
         public float Heading, Speed, Slow, Turn, Bank, BankPace, Nose, NosePace, Sinks, SinksPace, Sits, Lists, Drifts, DriftsPace, Aside, AsidePace, Yaw, YawPace, Beats, Rises, Flex, FlexPace, Beat, BeatPace, Pulls, Gear, Claws, Looks, Seeks, Wound, Rolls;
         public double Seen, NextLook;
         public bool Home;
+        public UnitType? Of;
+        public Manner How;
     }
 
     private readonly Wing[] _wings = new Wing[Snapshot.Capacity];
@@ -44,7 +46,7 @@ public sealed partial class Soaring
         Vector3 went = place - it.Place;
         float dt = delta, heavy = HeavyOf(type), rests = Mathf.SmoothStep(0.55f, 0.98f, sits);
         bool jet = type.Jet, airship = Airship(type);
-        Manner? flies = Flies && jet && !airship ? MannerOf(type) : null;
+        Manner? flies = Flies && jet && !airship ? Own(ref it, type) : null;
         if (clock - it.Seen > Math.Max(0.3, delta * 2.5) || went.LengthSquared() > 400) it = new Wing { Heading = heading, Sits = sits, Gear = sits > 0.5f ? 1 : 0, Yaw = heading, Seeks = it.Seeks };
         else if (dt > 0)
         {

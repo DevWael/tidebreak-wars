@@ -51,3 +51,44 @@ Each pair of rows is one aircraft: above before, below now.
 - **A model that is made anew** has no hinges. Run `tools/blender/surfaces.py` on it and import it. The tool refuses a model that is cut already: take the whole one first.
 
 `--old-air` after `--` shows how it was before (the models keep their new parts, but nothing moves them).
+
+![Six more, before and now](long-run/sky-alive-each.jpg)
+
+## The judge
+
+A fresh eye saw twelve pairs drawn by lot from 41, without being told which was which, in mixed order. **Now was better in six, before in three, three were equal.**
+
+| Pair | Before | Now | |
+| --- | --- | --- | --- |
+| Nightjar, start | 4 | 8 | wheels, long flames, raised nose |
+| Kestrel, curve | 6 | 8 | steeper, and the lines draw the turn |
+| Blizzard, start | 5 | 7 | wheels and thrust |
+| Night Owl, landing | 5 | 7 | legs down, wings tilted, smoke |
+| Night Crane, start | 5 | 6 | |
+| Zeppelin, curve | 4 | 5 | |
+| Boar, landing | 6 | 6 | nothing to tell apart |
+| Kestrel, fall | 6 | 6 | |
+| Boar, start | 5 | 5 | both hang by the tail as on a string. *Repaired: 4 to 7* |
+| Hornets, start | 6 | 5 | too tame. *Repaired: 6 to 6* |
+| Hammerhead, fall | 7 | 5 | the rotor hung upright in the air. *Repaired: 5 to 7* |
+| Night Crane, fall | 7 | 5 | it blew up before one saw it fall. *Repaired: 5 to 5* |
+
+A second fresh eye saw the last four again after the repair, in the same way: two are better now, two are equal. So of the twelve none is worse than before, and four are no better. These marks come from pictures, six for each strip, and not from a film.
+
+## Costs
+
+- A battle of 300 with 40 aircraft in it (Kestrel, Hammerhead, Nightjar, Lammergeier), measured with everything of this page on and off by turns in one run: **1.1 % more** work for the scripts of a picture, 3.54 in the place of 3.50 ms. That is the middle of eight runs, and the numbers jump: a single run said anything from 3.7 % less to 8.8 % more. Of two runs one always begins with "on" and one with "off", because the same stretches of a battle cost differently. The limit was 3 %.
+- So it is measured: `--weigh=fight --map="Storm Coast" --headless --fixed-fps 60 --parts --blink-air --kinds=...`, and once more with `--swap`. "Off" still has the finer models, so their part is not in it.
+- `--budget --battle` passes.
+- Beyond zoom 150 the bright knots in a flame are left out, beyond 330 the lines at the wing tips and the cone.
+
+## Not done, or not proven
+
+- **Crews** at a field do what they did before. They do not wave, and they do not roll back with the aircraft.
+- **Hot air** is steam and light behind the jets. The ground behind them does not shimmer: that needs one more look into the picture.
+- **A look for each coast and hour:** the birds and the colour of rays and haze are of each coast. The clouds and their shade are as they were.
+- **Decks:** how high an aircraft is over the deck of its mother ship is counted now, and nobody has looked at a picture of it.
+- **Hornets** lean all at the same moment. They fly apart, and not in step, but their start still looks like one block.
+- **Simurgh** looks nearly as before. What moves is small.
+- **Rays at the edge of a storm** are very faint.
+- **No graphics card** was there: pictures come from a processor, and what it costs a graphics card is only counted by `--budget`.

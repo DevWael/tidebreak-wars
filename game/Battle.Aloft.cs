@@ -82,7 +82,7 @@ public partial class Battle
         if (!_units.Sees(middle, reach + 8)) { (it.Gone, it.Landed, it.Burnt) = (0, landed, burns); return; }
         (float wheels, float pulls, float bank, _, float rises) = _soaring.StateOf(i);
         Vector3 ahead = (_units.PlaceOn(i, Vector3.Back) - middle).Normalized();
-        if (Undercarriage.Has(type)) _wheels!.Draw(type, new Transform3D(_units.TurnOf(i), middle), wheels, landed ? 0.07f : 0);
+        if (wheels > 0.02f && Undercarriage.Has(type)) _wheels!.Draw(type, new Transform3D(_units.TurnOf(i), middle), wheels, landed ? 0.07f : 0);
 
         // An airship at rest lets its ropes hang: two at the nose, one behind.
         if (type.Model == "zeppelin") it.Ropes = Mathf.MoveToward(it.Ropes, Now.Moving[i] ? 0 : 1, delta * 0.6f);
@@ -102,7 +102,7 @@ public partial class Battle
         // Full power at the start, and when its crew asks for more.
         float wanted = landed ? 0 : burns ? 1 : rises > 0.3f ? 0.9f : wheels > 0.3f ? 0.12f : 0.22f + 0.25f * pulls;
         it.Power = Mathf.MoveToward(it.Power, wanted, delta * (wanted > it.Power ? 4 : 1.6f));
-        if (!landed || it.Power > 0.1f) foreach (Vector3 jet in jets) _effects.Exhaust(_units.PlaceOn(i, jet), ahead, it.Power, delta);
+        if (!landed || it.Power > 0.1f) foreach (Vector3 jet in jets) _effects.Exhaust(_units.PlaceOn(i, jet), ahead, it.Power, delta, _zoom < 150);
 
         if (burns && !it.Burnt && type.Jet && jets.Length > 0 && !landed && _clock > it.Coned && _zoom < LinesEnd)
         {

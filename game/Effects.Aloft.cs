@@ -9,7 +9,7 @@ public partial class Effects
 
     /// <summary>The flame of an engine. Call it in every picture.</summary>
     /// <param name="power">0 it only hums, 1 everything it has: then the flame is long and has bright knots in it.</param>
-    public void Exhaust(Vector3 place, Vector3 way, float power, float delta)
+    public void Exhaust(Vector3 place, Vector3 way, float power, float delta, bool near)
     {
         if (delta <= 0) return;
         float long_ = Mathf.Lerp(2.4f, 7.6f, power) * Any(0.94f, 1.06f), blink = delta * 1.4f;
@@ -17,7 +17,7 @@ public partial class Effects
         if (power > 0.45f)
         {
             Add(Kind.Light, place - way * 0.3f, Vector3.Zero, 1.1f + 1.1f * power, 0, blink, new Color(1.5f, 0.72f, 0.26f) * (0.30f * power));
-            for (int n = 1; n <= 3; n++) Add(Kind.Light, place - way * (0.9f + n * 1.15f * power), Vector3.Zero, 0.52f - 0.09f * n, 0, blink, new Color(1.5f, 1.35f, 1.9f) * (0.62f * power));
+            if (near) for (int n = 1; n <= 3; n++) Add(Kind.Light, place - way * (0.9f + n * 1.15f * power), Vector3.Zero, 0.52f - 0.09f * n, 0, blink, new Color(1.5f, 1.35f, 1.9f) * (0.62f * power));
         }
         if (_random.NextSingle() < delta * Mathf.Lerp(9, 22, power)) Add(Kind.Smoke, place - way * (long_ * 0.6f), -way * 3, 0.4f, 0.9f, Any(0.7f, 1.2f), Steam with { A = Mathf.Lerp(0.12f, 0.26f, power) });
     }
