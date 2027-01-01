@@ -87,5 +87,6 @@ Two fresh judges saw each building in two versions, without names, in random ord
 - On a real graphics card nobody has looked at it. All pictures come from a software renderer.
 - How calm it is for an hour: judges saw stills, no film.
 - The last repairs (calmer dragon and hive, the squad farther from the runners, fire that climbs in the Ash Mast, the corner of the landing pad) came after the second judge. I have only looked at them myself.
+- **The Ash Mast tells its load only weakly:** single embers are hardly seen by day.
 - From the height of play the Crystal Spire and the dam hardly show that anything is new.
 - Two dark marks of wheels are painted on the ground of the Airfield, and stay there when the fuel truck drives off.
