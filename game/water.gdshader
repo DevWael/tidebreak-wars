@@ -240,7 +240,7 @@ void fragment() {
 			float left = 1.0 - smoothstep(floe.g * 0.62 + chip.g * 0.38 - 0.03, floe.g * 0.62 + chip.g * 0.38 + 0.03, loose * 0.80);
 			iced = smoothstep(gap - point, gap + point, away) * mix(1.0, left, step(0.3, loose)) * smoothstep(0.14, 0.42, field + 0.50 * (chip.g - 0.5));
 			float dust = texture(paper_map, uv / 71.0).r, snow = smoothstep(0.26, 0.74, dust * 0.62 + floe.b * 0.16 + 0.10 + 0.10 * (floe.g - 0.5) + 0.34 * uneven); // in large drifts, with a little of the wind and of the floe
-			ice = mix(vec3(0.34, 0.48, 0.55), vec3(0.52, 0.65, 0.72), snow) * (0.90 + 0.16 * chip.b);
+			ice = mix(vec3(0.28, 0.45, 0.56), vec3(0.46, 0.63, 0.75), snow) * (0.90 + 0.16 * chip.b);
 			ice = mix(ice, vec3(0.86, 0.91, 0.94), smoothstep(gap + 0.05, gap + 0.01, away) * smoothstep(0.1, 0.3, loose)); // wet broken edges
 			ice *= mix(mix(vec3(0.42, 0.54, 0.61), vec3(0.88, 0.92, 0.94), smoothstep(0.35, 0.62, dust) * (1.0 - smoothstep(0.0, 0.1, loose))), vec3(1.0), mix(1.0, smoothstep(0.0, 0.022 + point, away), mix(0.45, 1.0, smoothstep(-330.0, -120.0, VERTEX.z)))); // the cracks between floes that still hold
 			float marks = trail_here.r;
