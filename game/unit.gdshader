@@ -118,7 +118,7 @@ void vertex() {
 	paint = UV2.y;
 	body = VERTEX;
 	facing = NORMAL;
-	team = COLOR.rgb - 2.0 * over;
+	team = COLOR.rgb - 2.0 * vec3(over.xy, over.z + 8192.0 * rack);
 	rim = mix(0.10 + 0.55 * team, night.x > 0.0 ? 0.48 * lamp_of(team) : vec3(0.0), night.x) * mix(1.30, 0.62, night.x) * (1.0 + 0.7 * night.x);
 	enemy = enemy_of(mod(COLOR.a, 32.0));
 	country = country_of(mod(COLOR.a, 32.0));
