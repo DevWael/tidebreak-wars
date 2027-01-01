@@ -120,6 +120,7 @@ void light() {
 	vec3 sent = LIGHT_COLOR / PI;
 	DIFFUSE_LIGHT += sent * ATTENUATION * mix(max(facing, 0.0), clamp((facing + 0.25) / 1.25, 0.0, 1.0), thin);
 	if (thin > 0.0) DIFFUSE_LIGHT += sent * vec3(1.30, 1.18, 0.34) * thin * mix(ATTENUATION, 1.0, 0.22) * (0.34 * clamp(0.35 - facing, 0.0, 1.0) + 1.5 * into * into * clamp(0.75 - facing, 0.0, 1.0));
+	// Only wet leaves shine, and never as one smooth ball.
 	float gloss = max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0);
-	SPECULAR_LIGHT += sent * ATTENUATION * SPECULAR_AMOUNT * mix(0.02, 0.35, 1.0 - ROUGHNESS) * pow(gloss, mix(8.0, 60.0, 1.0 - ROUGHNESS)) * step(0.0, facing);
+	SPECULAR_LIGHT += sent * ATTENUATION * SPECULAR_AMOUNT * 0.10 * smoothstep(0.66, 0.40, ROUGHNESS) * pow(gloss, 24.0) * step(0.0, facing);
 }
