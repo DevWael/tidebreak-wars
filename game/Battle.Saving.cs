@@ -224,6 +224,7 @@ public partial class Battle
         [(typeof(Battle), "_horns")] = "belongs to it", [(typeof(Battle), "Fell")] = Short,
         [(typeof(Battle), "_toolEnded")] = "one second after a sale", [(typeof(Battle), "_toLate")] = "a mouse button that is down", [(typeof(Battle), "_toldStopped")] = "a missile that was shot down is told once more after loading, for less than a minute",
         [(typeof(Battle), "_next")] = "which of the last ones is looked at next",
+        [(typeof(Battle), "_seaOf")] = Again, [(typeof(Battle), "_seaNow")] = Again, [(typeof(Battle), "_beds")] = Made, [(typeof(Battle), "_asks")] = "whose turn it is to push the grass aside",
         [(typeof(Battle), "SpySigns")] = Again, [(typeof(Battle), "WhatIf")] = "such a match is not saved", [(typeof(Battle), "State")] = "it is the match, which is saved beside this", [(typeof(Battle), "Match")] = "saved beside this", [(typeof(Battle), "Id")] = "in the head of the save", [(typeof(Battle), "WentBack")] = "in the head of the save",
         [(typeof(Battle), "Replay")] = "a replay is never saved", [(typeof(Battle), "_projector")] = "a replay is never saved", [(typeof(Battle), "_broken")] = "a replay is never saved", [(typeof(Battle), "_replayTaken")] = "whoever goes on with the match has a longer replay",
         [(typeof(Battle), "Level")] = Made, [(typeof(Battle), "Levels")] = Made, [(typeof(Battle), "CanBeHarder")] = Made, [(typeof(Battle), "Seed")] = Made,
