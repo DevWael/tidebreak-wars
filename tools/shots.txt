@@ -126,7 +126,7 @@ design/shots/isle-film.jpg | isle sea film | sheet | tools/film.sh "$(tools/tape
 design/shots/island-idea-*.jpg | stays | the three sketches that were compared before it was made
 
 [The power bar]
-design/shots/power-bar-states.jpg | panels units | power-1-enough@0.818,0,0.182,0.9+power-2-takes@0.818,0,0.182,0.9+power-3-gives@0.818,0,0.182,0.9+power-4-near@0.818,0,0.182,0.9+power-5-low@0.818,0,0.182,0.9+power-6-dark@0.818,0,0.182,0.9 | PARTS=power <screens>
+design/shots/power-bar-states.jpg | panels units | power-1-enough@0.814,0,0.186,0.9+power-2-takes@0.814,0,0.186,0.9+power-3-gives@0.814,0,0.186,0.9+power-4-near@0.814,0,0.186,0.9+power-5-low@0.814,0,0.186,0.9+power-6-dark@0.814,0,0.186,0.9 | PARTS=power <screens>
 design/shots/power-bar-arabic.jpg | panels units | power-5-low-night@0.72,0,0.28,1 | PARTS=power-night tools/screens.sh {to} 1280x720 --quality=High --language=ar --set=InterfaceSize:4
 design/shots/power-bar-drafts.jpg | stays | the three designs that were compared
 
