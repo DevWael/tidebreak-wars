@@ -1,0 +1,128 @@
+{
+ "blade-dancer": {
+  "rest": 4,
+  "start": 6,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "No dust comes from his boots when he runs or stops.",
+  "odd": ""
+ },
+ "casting-pit": {
+  "rest": 2,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The cranes do not turn and no smoke or sparks rise.",
+  "odd": "rest 1 to 6: thin dark bars hang in the air above the crane tops"
+ },
+ "clay-guard": {
+  "rest": 4,
+  "start": 4,
+  "curve": 5,
+  "stop": 4,
+  "up": null,
+  "dead": "The men do not lean into the first step.",
+  "odd": "rest 2: a brown lump is suddenly beside the head of the man behind"
+ },
+ "colossus": {
+  "rest": 3,
+  "start": 6,
+  "curve": 6,
+  "stop": 5,
+  "up": null,
+  "dead": "No smoke comes from the two big funnels.",
+  "odd": ""
+ },
+ "harpoon-pier": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "The big bow does not turn or look around.",
+  "odd": "up 3 to 5: parts come by themselves, no builder or ship is seen"
+ },
+ "heat-plant": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The fires in the boilers do not flicker clearly.",
+  "odd": "up 1 and 2: the chimney tops stand there first, before the house"
+ },
+ "illusionist": {
+  "rest": 2,
+  "start": 4,
+  "curve": 5,
+  "stop": 4,
+  "up": null,
+  "dead": "He stands like a post; his lamps do not turn.",
+  "odd": ""
+ },
+ "naval-yard": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The big crane does not drive along its beam.",
+  "odd": ""
+ },
+ "noonday": {
+  "rest": 7,
+  "start": 6,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The steering oar does not turn in the curve.",
+  "odd": ""
+ },
+ "ricochet": {
+  "rest": 7,
+  "start": 8,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "The two men stand stiff at high speed and hold nothing.",
+  "odd": ""
+ },
+ "shield-dome": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No energy runs through the glowing fields.",
+  "odd": "rest 6: workers, boxes and bottles are suddenly there"
+ },
+ "storm-coil": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "No lightning jumps from the ball to the claws.",
+  "odd": "rest 6: boxes and bottles are suddenly there"
+ },
+ "volt-trooper": {
+  "rest": 5,
+  "start": 4,
+  "curve": 4,
+  "stop": 4,
+  "up": null,
+  "dead": "The heavy suit does not rock and lifts no dust.",
+  "odd": "rest 1: a white stick hangs in the air before his hand"
+ },
+ "wren": {
+  "rest": 8,
+  "start": 6,
+  "curve": 5,
+  "stop": 7,
+  "up": null,
+  "dead": "No white trails come from the wing tips.",
+  "odd": "curve 2 to 5: it rolls wildly from side to side; rest 1 to 4: wheels hang below without legs"
+ }
+}

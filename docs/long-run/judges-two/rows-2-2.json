@@ -1,0 +1,128 @@
+{
+ "crystal-spire": {
+  "rest": 1,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The crystal does not pulse and no light runs through it.",
+  "odd": "is put up 3: dark loose plates hang in the air."
+ },
+ "gold-crawler": {
+  "rest": 4,
+  "start": 7,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "The gun never looks around and no man shows himself.",
+  "odd": ""
+ },
+ "gold-smelter": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The belt and the melted gold do not run.",
+  "odd": "is put up 3: many loose pieces hang in the air at once."
+ },
+ "indus": {
+  "rest": 5,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The turret and the box on the mast never turn.",
+  "odd": ""
+ },
+ "longshot": {
+  "rest": 0,
+  "start": 4,
+  "curve": 5,
+  "stop": 5,
+  "up": null,
+  "dead": "He does not breathe, aim or turn his head.",
+  "odd": "starts 1 to 2: he lies, and in the next picture he already walks; stops 3 to 6: the rifle points straight up."
+ },
+ "mirror-tank": {
+  "rest": 3,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "No hatch opens and no glint runs over the mirrors.",
+  "odd": ""
+ },
+ "missile-team": {
+  "rest": 6,
+  "start": 6,
+  "curve": 5,
+  "stop": 4,
+  "up": null,
+  "dead": "The heavy tubes do not swing or press the men down.",
+  "odd": ""
+ },
+ "pulse-array": {
+  "rest": 7,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No builders are seen while it is put up.",
+  "odd": "is put up 4 to 5: the great dish comes out of the closed base all at once."
+ },
+ "sea-tigers": {
+  "rest": 5,
+  "start": 8,
+  "curve": 7,
+  "stop": 4,
+  "up": null,
+  "dead": "The bow does not dip when the boat stops.",
+  "odd": "starts 4 to 6 and turns 1 to 6: the dirt thrown up is hard dark squares."
+ },
+ "sky-trooper": {
+  "rest": 7,
+  "start": 7,
+  "curve": 1,
+  "stop": 1,
+  "up": null,
+  "dead": "In the turn and the stop they only stand on the spot.",
+  "odd": "starts 1 and 2: a fire ball and black smoke burst between the men; starts 4 to 6: nobody is in the picture."
+ },
+ "tsar-bomb": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "No ground crew works and no propeller turns.",
+  "odd": "is put up 4 to 5: the whole plane is there from one picture to the next."
+ },
+ "turtle": {
+  "rest": 2,
+  "start": 7,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "The head does not look around and the feet do not paddle.",
+  "odd": ""
+ },
+ "understudy": {
+  "rest": 7,
+  "start": 6,
+  "curve": 5,
+  "stop": 5,
+  "up": null,
+  "dead": "The free arm does not swing, the hand sticks to the hat.",
+  "odd": "starts 3 to 6 and turns 1 to 6: he walks all the time with one hand at his hat."
+ },
+ "workshop-walker": {
+  "rest": 1,
+  "start": 8,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "The crane arm does not work and nobody is at the windows.",
+  "odd": "turns 1 to 6: it walks on legs but leaves two long tracks like a tank."
+ }
+}
