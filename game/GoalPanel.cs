@@ -19,15 +19,13 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
     public Rect2? Panel { get; private set; }
     public string Said { get; private set; } = "";
     /// <summary>Whether the mark on the ground is in the picture.</summary>
-    public bool Marked { get; private set; }
+    public bool Marked => Hud.Part<GoalMarks>().Marked;
 
     protected override void Paint(Snapshot now)
     {
-        (Panel, Said, Marked, FriendRow, SaidOfFriend) = (null, "", false, null, "");
+        (Panel, Said, FriendRow, SaidOfFriend) = (null, "", null, "");
         if (now.Winner >= 0) return;
-        if (now.Sight is { } sight) PaintMark(sight, 18);
         if (now.Duty is not { } goal) { if (Shared(now) is { } only) PaintFriend(only, Top); return; }
-        if (goal.Place is { } place && now.Sight == null) PaintMark(place, goal.Reach);
         var box = new Rect2(16, Top, WideBox, goal.Money > 0 ? Longer : Plain_);
         Panel = box;
         // A new goal shines for a moment: nobody has to look for it.
@@ -56,17 +54,11 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         PaintStars(now, new Vector2(box.Position.X, box.End.Y + 6));
         if (Shared(now) is { } other) PaintFriend(other, box.End.Y + 5);
         // Somebody has to be brought there. Until he is on his way the mark stands over him, and a click takes him.
-        if (Waits(now, goal)) { PaintWard(now.Place[goal.Ward]); Button(box, _ => { Battle.SelectWith(goal.Ward); Battle.LookAtSelected(); }); }
+        if (Waits(now, goal)) Button(box, _ => { Battle.SelectWith(goal.Ward); Battle.LookAtSelected(); });
         else if (goal.Place is { } at) Button(box, _ => Battle.LookAt(new Vector2(at.X, at.Z))); else Area(box);
     }
 
-    private bool Waits(Snapshot now, GoalView goal) => goal.Ward >= 0 && now.Alive[goal.Ward] && !now.Moving[goal.Ward] && !Battle.Selected.Contains(goal.Ward);
-
-    private void PaintWard(Vector3 place)
-    {
-        if (Battle.SignAt(place + Vector3.Up * 5) is { } above && new Rect2(Vector2.Zero, Size).Grow(-60).HasPoint(above)) Arrow(this, above + Vector2.Up * (10 + 9 * Mathf.Abs(Mathf.Sin((float)Clock * 2.6f))), Vector2.Down, 22);
-        else if (Hud.EdgeTo(place) is { } edge) Arrow(this, edge.At, edge.Way, 20);
-    }
+    internal bool Waits(Snapshot now, GoalView goal) => goal.Ward >= 0 && now.Alive[goal.Ward] && !now.Moving[goal.Ward] && !Battle.Selected.Contains(goal.Ward);
 
     private const float Lower = 34;
     /// <summary>What the friend has to do, when it is not the same, and what the row says for the self-test.</summary>
@@ -93,36 +85,6 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         SaidOfFriend = left == "" ? text : $"{text}: {left}";
         Straight(this);
         if (goal.Place is { } at) Button(box, _ => Battle.LookAt(new Vector2(at.X, at.Z))); else Area(box);
-    }
-
-    // A ring on the ground and an arrow that comes down on its middle. Beyond the edge of the picture the arrow stands at the edge and points there.
-    private void PaintMark(Vector3 place, float reach)
-    {
-        Marked = false;
-        var points = new Vector2[49];
-        bool whole = true;
-        for (int n = 0; n <= 48 && whole; n++)
-        {
-            Vector2 way = Vector2.FromAngle(n * Mathf.Tau / 48 + (float)Clock * 0.15f) * reach;
-            if (Battle.SignAt(Battle.OnLand(place.X + way.X, place.Z + way.Y)) is { } at) points[n] = at; else whole = false;
-        }
-        if (whole)
-            for (int n = 0; n < 48; n += 4)
-            {
-                DrawPolyline(points[n..(n + 3)], new Color(Dark, 0.55f), 6, true);
-                DrawPolyline(points[n..(n + 3)], new Color(Gold, 0.9f), 2.8f, true);
-            }
-        Rect2 seen = new Rect2(Vector2.Zero, Size).Grow(-60);
-        if (Battle.SignAt(place + Vector3.Up * 26) is { } above && seen.HasPoint(above))
-        {
-            Marked = true;
-            // Not over the plate that says whose the place is.
-            foreach (Rect2 plate in Hud.Part<VentLabels>().Boxes.Concat(Hud.Part<PlaceLabels>().Plates.Values.Select(p => p.Box)))
-                if (plate.GrowIndividual(16, 0, 16, 34).HasPoint(above)) above.Y = plate.Position.Y + 3;
-            Arrow(this, above + Vector2.Up * (10 + 9 * Mathf.Abs(Mathf.Sin((float)Clock * 2.6f))), Vector2.Down, 17);
-            return;
-        }
-        if (Hud.EdgeTo(place) is { } edge) Arrow(this, edge.At, edge.Way, 15);
     }
 
     internal static void Arrow(CanvasItem on, Vector2 tip, Vector2 way, float size, Color? colour = null)

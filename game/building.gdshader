@@ -72,14 +72,14 @@ void put_together(float t, vec4 joint, vec4 way, inout vec3 at, inout vec3 norma
 		normal = turn * normal; tangent = turn * tangent; binormal = turn * binormal;
 		hot = part >= 1.0 ? exp(-(t - joint.w - way.w) * 26.0) : 0.0;
 	} else {
-		// It is lifted from the ground beside the house, hangs for a moment, and is slammed on.
-		float up = smoothstep(0.0, 0.62, part), slam = pow(clamp((part - 0.70) / 0.30, 0.0, 1.0), 2.4), luck = fract(way.x);
+		// It is lifted from the ground beside the house, and slammed on. It stays close to where it belongs, or a house that is half done is a cloud of plates.
+		float up = smoothstep(0.0, 0.50, part), slam = pow(clamp((part - 0.52) / 0.48, 0.0, 1.0), 2.4), luck = fract(way.x);
 		float s = sin((1.0 - slam) * (0.9 * luck - 0.45)), c = cos((1.0 - slam) * (0.9 * luck - 0.45));
 		vec3 from = at - joint.xyz;
 		from.xz = vec2(c * from.x + s * from.z, c * from.z - s * from.x);
 		normal.xz = vec2(c * normal.x + s * normal.z, c * normal.z - s * normal.x);
 		tangent.xz = vec2(c * tangent.x + s * tangent.z, c * tangent.z - s * tangent.x);
-		at = joint.xyz + from * smoothstep(0.0, 0.12, part) + outward * (1.8 + 1.8 * luck) * (1.0 - slam) + vec3(0.0, 2.2 * (1.0 - slam) * up - (way.z + 0.4) * (1.0 - up), 0.0);
+		at = joint.xyz + from * smoothstep(0.0, 0.12, part) + outward * (0.6 + 0.7 * luck) * (1.0 - slam) + vec3(0.0, 0.55 * (1.0 - slam) * up - (way.z + 0.4) * (1.0 - up), 0.0);
 		hot = part >= 1.0 ? exp(-(t - joint.w - way.w) * 22.0) : 0.0;
 	}
 }

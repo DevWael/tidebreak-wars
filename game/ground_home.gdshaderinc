@@ -18,8 +18,8 @@ const float GULLIES[13] = float[13](      0.60, 0.18, 0.55, 0.40, 0.50, 0.60, 0.
 const float ROOTS[13]   = float[13](      0.60, 0.40, 0.00, 0.50, 0.00, 1.00, 0.80, 0.00, 0.00, 0.30, 0.00, 0.50, 0.00); // what hangs out of its upper edge
 const float GREEN[13]   = float[13](      1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 1.00, 0.00, 0.00, 1.00, 0.00, 1.00, 1.00); // the ground is green or white, and what is bare in it goes back to that
 // What grows in broad drifts: long grass and flowers, sea grass, heather, dry grass.
-const vec4 SPREAD[13] = vec4[13](vec4(0.230, 0.230, 0.070, 0.45), vec4(0.110, 0.165, 0.045, 0.60), vec4(0.0), vec4(0.0), vec4(0.165, 0.088, 0.105, 0.50), vec4(0.0), vec4(0.060, 0.115, 0.030, 0.50),
-	vec4(0.300, 0.235, 0.115, 0.35), vec4(0.0), vec4(0.178, 0.086, 0.130, 0.42), vec4(0.0), vec4(0.110, 0.135, 0.048, 0.40), vec4(0.0));
+const vec4 SPREAD[13] = vec4[13](vec4(0.230, 0.230, 0.070, 0.45), vec4(0.110, 0.165, 0.045, 0.60), vec4(0.0), vec4(0.0), vec4(0.165, 0.110, 0.095, 0.24), vec4(0.0), vec4(0.060, 0.115, 0.030, 0.50),
+	vec4(0.300, 0.235, 0.115, 0.35), vec4(0.0), vec4(0.178, 0.112, 0.110, 0.24), vec4(0.0), vec4(0.110, 0.135, 0.048, 0.40), vec4(0.0));
 // Dry and high, usual, low and moist, the clumps.
 const vec3 HIGH[13] = vec3[13](vec3(0.250, 0.232, 0.112), vec3(0.500, 0.430, 0.300), vec3(0.150, 0.122, 0.100), vec3(0.270, 0.205, 0.092), vec3(0.285, 0.275, 0.180), vec3(0.300, 0.245, 0.130), vec3(0.235, 0.215, 0.110),
 	vec3(0.470, 0.375, 0.235), vec3(0.480, 0.420, 0.330), vec3(0.225, 0.215, 0.120), vec3(0.430, 0.345, 0.225), vec3(0.235, 0.240, 0.115), vec3(0.560, 0.610, 0.680));
@@ -157,7 +157,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 
 	// The colours: dry on the rises, moist in the hollows, with an edge of tufts.
 	// Outside of the bases the large patches are weaker than the grain: armies stand there, and the eye has to find them and no brown spots.
-	float broad = much * mix(0.55, coast == 3 ? 0.62 : 1.0 /* between leaves of three colours the dry and the moist looked like camouflage, and no yellow tank was found on it */, smoothstep(0.84, 1.0, is_home)), drift = high + 0.9 * (small - 0.5) + 0.8 * (fine - 0.5);
+	float broad = much * mix(0.55, coast == 3 ? 0.62 : coast == 4 || coast == 9 ? 0.72 : 1.0 /* between leaves of three colours the dry and the moist looked like camouflage, and no yellow tank was found on it */, smoothstep(0.84, 1.0, is_home)), drift = high + 0.9 * (small - 0.5) + 0.8 * (fine - 0.5);
 	vec3 own = mix(MEAN[coast], HIGH[coast], smoothstep(0.10, 0.55, drift));
 	own = mix(own, DEEP[coast], smoothstep(-0.12, -0.60, drift));
 	float light = dot(colour, vec3(0.30, 0.59, 0.11)), is = dot(own, vec3(0.30, 0.59, 0.11));
@@ -306,9 +306,13 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	colour *= mix(vec3(1.0), vec3(0.66, 0.62, 0.56), mud);
 	// The sky lies in it, brighter here and there as the clouds are, and at its rim one sees the ground through it.
 	float cloud = smoothstep(0.36, 0.62, 0.35 * small + 0.65 * paper_at(ground.yx, 67.0, 0.8));
-	colour = mix(colour, mix(vec3(0.085, 0.150, 0.205), vec3(0.250, 0.345, 0.420), cloud), 0.92 * smoothstep(0.0, 0.85, water));
+	vec3 sky = mix(vec3(0.085, 0.150, 0.205), vec3(0.250, 0.345, 0.420), cloud);
+	// A flooded plot is a hand deep, brown and green with mud and seedlings. As pale as the sky it looked like a hole, with the clouds of the unknown land below it.
+	float plot_ = paddy > 0.0 ? smoothstep(0.0, 0.3, paddy) : 0.0;
+	sky = mix(sky, mix(vec3(0.052, 0.072, 0.050), vec3(0.090, 0.118, 0.098), cloud), plot_);
+	colour = mix(colour, sky, 0.92 * smoothstep(0.0, 0.85, water));
 	lean = mix(lean * (1.0 - 0.6 * n.cover) + vec2(-rise.x - n.lean.x, rise.y + n.lean.y) * mix(much, 1.0, n.cover), vec2(0.0), water);
-	rough = mix(mix(rough, 0.55, 0.7 * mud), 0.10, water);
+	rough = mix(mix(rough, 0.55, 0.7 * mud), mix(0.10, 0.42, plot_), water);
 	stands = max(stands, n.high * n.cover);
 	return colour;
 }

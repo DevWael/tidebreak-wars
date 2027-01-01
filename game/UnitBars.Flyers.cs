@@ -24,6 +24,7 @@ public partial class UnitBars
     private void PaintField(FieldView field)
     {
         if (field.Ours || field.Helps) return;              // his own ice needs no words, and a crate is easy to see
+        if (Battle.HasBuildingAt(field.Place, field.Radius)) return; // nobody drives there, and the building that is hit has to be seen
         Banner(field.Place + new Vector3(0, 1, field.Radius * 0.75f), "scatter", T($"Ice {Mathf.CeilToInt(field.Left / (float)Tide.TicksPerSecond)} s: drive around"), Gold, true, field.Left / (float)Math.Max(1, Battle.Now.Tick - field.Since + field.Left));
     }
 }

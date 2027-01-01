@@ -174,6 +174,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         JobView job = own.Jobs.FirstOrDefault(j => j.Type == type, new JobView(-1, -1, default, 0, 0));
         if (Battle.Placing == type) return new Hint(T($"A place for the {name}"), types[type].OnVent ? T("Click a vent that you hold.") : T("Green is good. Click to build."), Place: types[type].OnVent ? FreeVent() : null);
         if (job.Type >= 0 && job.State == JobState.Ready) return new Hint(T($"The {name} is ready"), types[type].OnVent ? FreeVent() is null ? T("Take a free vent first. Stand on it for 6 seconds.") : T("Click its picture, then the glowing vent.") : T("Click its picture, then the ground near your base."), type, types[type].OnVent ? FreeVent() : null);
+        // One waits behind another: what is really made is named, and its time.
+        if (job.Type >= 0 && job.State == JobState.Waiting && own.Jobs.FirstOrDefault(j => j.Maker == job.Maker && j.State == JobState.Working && types[j.Type].IsBuilding, new JobView(-1, -1, default, 0, 0)) is { Type: >= 0 } first) (job, name) = (first, types[first.Type].Name);
         if (job.Type >= 0) return new Hint(T($"The {name} is being made"), job.State == JobState.NoMoney ? T("Waiting for money.") : T($"Ready in {Minutes(job.TicksLeft + Tide.TicksPerSecond - 1)}."));
         // Advice that cannot be followed now says what to wait for.
         if (Battle.Base!.Money < own.Price[type]) return new Hint(T($"Save for the {name}"), T($"It costs {own.Price[type]:N0}.") + " " + (own.Income > 0 ? T($"Enough in {Minutes((own.Price[type] - own.Money) * 60 / own.Income * Tide.TicksPerSecond + Tide.TicksPerSecond)}.") : Battle.Match.HasFields ? T("Vents, gold and oil earn money.") : T("You earn it with a vent.")));

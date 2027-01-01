@@ -130,6 +130,7 @@ public partial class UnitModels
     private void TellLimbs(string file, ShaderMaterial paint)
     {
         paint.SetShaderParameter("tells", _tellsPicture);
+        TellSurfaces(file, paint);
         if (!_limbs.TryGetValue(file, out Limbs? limbs)) return;
         var at = new Vector4[8];
         var way = new Vector4[8];

@@ -22,7 +22,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![The first seconds of a match: the own shore, a place for the first plant, and clouds over everything else](../design/shots/hidden.jpg)
 
-**Status:** version 0.34. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
+**Status:** version 0.35. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](roadmap.md).
 
@@ -96,7 +96,7 @@ Every country has its own paint, and its flag flies over its base. Marks on hull
 
 ![Dark tanks of Egypt against French ones in camouflage](../design/shots/countries.jpg)
 
-**Big weapons.** With a Radar Uplink you can build a missile silo. Everybody sees where it stands and how long it still needs: five minutes for the first strike, six for each later one. Press O when it is ready and choose a target. Everybody sees the red area and has 15 seconds to leave it. Fallout stays for a minute on high ground, and until the sea comes on low ground. The match set-up can forbid all of it.
+**Big weapons.** With a Radar Uplink you can build a missile silo. Everybody sees where it stands and how long it still needs: five minutes for the first strike, six for each later one. Press Shift+O when it is ready and choose a target. Everybody sees the red area and has 15 seconds to leave it. Fallout stays for a minute on high ground, and until the sea comes on low ground. The match set-up can forbid all of it.
 
 Every country also has a weapon of its own: rods from orbit, three missiles from a submarine, a railgun and a burning beam that you lead with the mouse, a storm of lightning, the largest bomb from a giant bomber, sixty rockets, a wall of water, a storm of volcanic ash, and a swarm of drones. All ten are measured to be about equally strong. [How they work](countries.md#weapons-of-mass-destruction).
 

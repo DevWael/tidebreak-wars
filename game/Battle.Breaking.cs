@@ -43,7 +43,7 @@ public partial class Battle
     {
         Mover.Fixed => (new CutModel.Manner(type.Wide > 4 ? 2.4f : 1.6f, type.Wide > 7 ? 42 : type.Wide > 4 ? 30 : 16, 0.45f), 3100),
         Mover.Ship => (new CutModel.Manner(2, 0, 0.25f, Along: UnitModels.LengthOf(type) > 17 ? 3 : 2), 3400),
-        Mover.Air => (new CutModel.Manner(1.6f, UnitModels.LengthOf(type) > 15 ? 18 : 9, 0.12f), 2000),
+        Mover.Air => (new CutModel.Manner(1.6f, UnitModels.LengthOf(type) > 15 ? 18 : 9, 0.12f, Flies: true), 2000),
         _ => (new CutModel.Manner(1.5f, 6, 0.16f, Whole: true), 2100),
     };
 
@@ -99,7 +99,7 @@ public partial class Battle
         var ahead = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
         Vector3 speed = flew ? ahead * (type.Jet && !slow ? 26 : slow ? 5 : 9) : default;
         Landscape land = _terrain.Land;
-        var scene = new Collapse.Scene(how, where, moves, (part, at) => type.IsBuilding ? BuildingModels.Moved(type, moves, part, at) : UnitModels.Moved(type, moves, part, at), land.HeightAt, level, type.IsBuilding ? HitFrom(unit, spot) : BlowFrom(unit, spot), unit * 7919 + Now.Tick, speed, Slow: slow, Quiet: type.Role is Role.GoldTruck or Role.Transport, End: unit % 3);
+        var scene = new Collapse.Scene(how, where, moves, (part, at) => type.IsBuilding ? BuildingModels.Moved(type, moves, part, at) : UnitModels.Moved(type, moves, part, at), how == Ruin.Crash && Soaring.Flies ? RoofsAround(spot) : land.HeightAt, level, type.IsBuilding ? HitFrom(unit, spot) : BlowFrom(unit, spot), unit * 7919 + Now.Tick, speed, Slow: slow, Quiet: type.Role is Role.GoldTruck or Role.Transport, End: unit % 3, Down: Soaring.Flies && flew ? FallOf(type) : FallKind.Spiral, Wing: flew ? _soaring.StateOf(unit).Wound : 0);
         Heal(unit);
         float stays = how switch { Ruin.Ship => 55, Ruin.Vehicle => 26, Ruin.Crash => slow ? 70 : 24, _ => type.IsBuilding ? RuinStays : 24 };
         int weight = type.IsBuilding || Sails(type) || slow ? 3 : how == Ruin.Crash ? 2 : 1;
@@ -266,20 +266,21 @@ public partial class Battle
         bool great = it.Scene.Slow && UnitModels.LengthOf(it.Type) > 14;
         Vector3 ahead = it.Scene.Stands.Basis.Z with { Y = 0 };
         if (great && age < way.Bang) { HullBurns(it.Type, heart, ahead.Normalized(), delta); return; }
-        if (age < way.Bang) { _effects.Burn(heart, 0.9f, delta * 3, it.Type.Reach < 2700 ? 0.4f : 0.9f, (way.PlaceOf(way.Heart, age + 0.1f) - heart) * 10, 1 + it.Scene.Seed % 997); return; }
+        if (age < way.Bang) { if (Soaring.Flies) FallsWith(it, way, age, delta); _effects.Burn(heart, 0.9f, delta * 3, it.Type.Reach < 2700 ? 0.4f : 0.9f, (way.PlaceOf(way.Heart, age + 0.1f) - heart) * 10, 1 + it.Scene.Seed % 997); return; }
         if (it.Banged) return;
         it.Banged = true;
         bool wet = _terrain.Land.HeightAt(heart.X, heart.Z) < level - 0.3f, tiny = it.Type.Reach < 2700 && !it.Scene.Slow; // a drone, not much larger than a man
         float size = it.Scene.Slow ? 2 : tiny ? 0.45f : Math.Clamp(it.Type.Reach / 5500f, 0.7f, 1.5f);
-        Vector3 at = heart with { Y = Math.Max(_terrain.Land.HeightAt(heart.X, heart.Z), level) };
+        Vector3 at = heart with { Y = Math.Max(it.Scene.Ground(heart.X, heart.Z), level) };
+        bool roof = at.Y > Math.Max(_terrain.Land.HeightAt(heart.X, heart.Z), level) + 1.5f;
         _effects.Explode(at, size);
         if (size > 1) Jolt(at, 1.6f * size);
         if (great) HullStrikes(it.Type, at, ahead.Normalized(), wet);
         if (wet) { _plumes.Column(at, 2.4f * size); WaterMarks.Ring(at, 3 * size); WaterMarks.Foam(at, 4 * size, 5); if (size > 1) WaterMarks.Oil(at, 4.5f * size, 25); return; }
-        Scars.Burn(at, 3.6f * size, 90);
+        if (!roof) Scars.Burn(at, 3.6f * size, 90);
         LightField(at);
-        if (size > 1) Scars.Crater(at, 2.2f * size);
-        _terrain.Trails.Stain(at, 5 * size, false, 255);
+        if (size > 1 && !roof) Scars.Crater(at, 2.2f * size);
+        if (!roof) _terrain.Trails.Stain(at, 5 * size, false, 255);
         _plumes.Scatter(at + Vector3.Up, 1.5f, 13, 8, Plumes.Dust with { A = 1 }, 0.4f);
         _plumes.Ball(at + Vector3.Up, 2 * size, 0.05f);
         _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.5f, (tiny ? 0.7f : 1.1f) * size, tiny ? 4 : IsThronged(at) ? 5 : 13, tiny ? 0.34f : 1, tiny ? 0.2f : 0.8f);
