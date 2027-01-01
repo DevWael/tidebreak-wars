@@ -66,7 +66,7 @@ internal static class Fronts
                     last[p] = w.Tick;
                     double x = group.Average(i => w.X[i] / 1000.0), y = group.Average(i => w.Y[i] / 1000.0), dx = w.X[foe] / 1000.0 - x, dy = w.Y[foe] / 1000.0 - y, long_ = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
                     double Ahead(int[] some) => some.Length == 0 ? 0 : some.Average(i => ((w.X[i] / 1000.0 - x) * dx + (w.Y[i] / 1000.0 - y) * dy) / long_);
-                    string words = $"--map=\"{map}\" --sea=Slow --seed={from + (ulong)n} --teams=1v1 --countries={string.Join(',', pair)} --level={level} at {w.Tick},{(int)((x * 1 + w.X[foe] / 1000.0) / 4)},{(int)((y + w.Y[foe] / 1000.0) / 4)} ({pair[p]}: {string.Join(", ", group.GroupBy(i => w.TypeOf(i).Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Count()} {g.Key}"))}), foe {dx:F0},{dy:F0}";
+                    string words = $"--map=\"{map}\" --sea=Slow --seed={from + (ulong)n} --teams=1v1 --countries={string.Join(',', pair)} --level={level} at {w.Tick},{(int)((x + w.X[foe] / 1000.0) / 2)},{(int)((y + w.Y[foe] / 1000.0) / 2)} ({pair[p]}: {string.Join(", ", group.GroupBy(i => w.TypeOf(i).Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Count()} {g.Key}"))}), foe {dx:F0},{dy:F0}";
                     lock (met) met.Add((Ahead(tanks) - Ahead(guns), rest.Length == 0 ? 0 : Ahead(tanks) - Ahead(rest), group.Length, tanks.Length, words));
                 }
             }
