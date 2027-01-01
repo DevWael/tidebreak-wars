@@ -8,7 +8,7 @@ What moves, breathes and carries in a base while one looks at it, and how a grea
 
 | Building | What is new |
 | --- | --- |
-| **Brine Extractor** | The head of the pump goes up and down on its legs, two collars go against each other, steam on each stroke |
+| **Brine Extractor** | A heavy piston comes up out of the tank and goes down, two collars on the pipe go against each other, steam on each stroke. One stroke in 3.5 seconds, each extractor at its own beat |
 | **Extractor Bunker** | The drill is screwed up slowly and falls: glowing stones and steam |
 | **Harbour Command** | Guards at the door and on the roof, steam from its back. A lorry leaves from here |
 | **Command Bastion** | Two turrets look over the land, each for itself. Four more guards on the walls |
@@ -24,7 +24,7 @@ What moves, breathes and carries in a base while one looks at it, and how a grea
 | Weapon | Its slow thing | The more it is loaded |
 | --- | --- | --- |
 | **Sunflower Array** | leans to the sun | its petals open, light runs up its stem |
-| **Dragon Battery** | a breath runs through its coil, the head sways | the head rises, the mouth opens, embers come from its nose |
+| **Dragon Battery** | a breath runs through its coil, the head sways | a glow wanders through the coil to its throat, the head rises, the mouth opens, embers come from its nose |
 | **High Dam Sluice** | foam rises at the sluice | the wheels of the gate turn faster, more foam |
 | **Thousand Wings** | one drone tries its wings | up to 14 fly around the hive |
 | **Ash Mast** | single embers | many |

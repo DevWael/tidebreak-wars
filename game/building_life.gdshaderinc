@@ -18,8 +18,7 @@ void around_axle(vec2 axle_, float angle, inout vec3 at, inout vec3 normal, inou
 void live(mat3 stands, float part, float clock, float load, inout vec3 at, inout vec3 normal, inout vec3 tangent, inout vec3 binormal) {
 	vec3 a = at;
 	float far = length(a.xz);
-	if (lives == 1) { // Brine Extractor: the head of the pump goes slowly up and comes down on its legs, and the collars below go against each other
-		if (a.y > 7.95 && !(far < 1.1 && a.y < 8.8)) at.y += 0.10 + 0.38 * sin(clock * 2.0) + 0.08 * sin(clock * 4.0);
+	if (lives == 1) { // Brine Extractor: two collars go against each other on the pipe below the tank. The piston above it is in BuildingWork.cs
 		if (part == 0.0 && far > 0.52 && far < 1.1 && a.y > 2.25 && a.y < 7.5) at.y += a.y > 6.0 ? -0.55 + 0.75 * sin(clock * 2.0) : a.y < 4.0 ? -0.1 - 0.45 * sin(clock * 2.0) : 0.0;
 	} else if (lives == 2) { // Extractor Bunker: the drill is screwed up, and falls
 		float s = clock / TAU;
@@ -109,6 +108,13 @@ float band(float along) { float f = fract(along); return smoothstep(0.0, 0.25, f
 // Changes what the picture of the model says at this point. Gives back 1 where something flows, on which no snow lies.
 float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
 	if (lives == 5) { if (colour.b > colour.r) colour.a *= 0.55 + (0.5 + 1.1 * load) * band(at.y * 0.16 - TIME * (0.10 + 0.35 * load)); }
+	else if (lives == 6) { // what is in its belly wanders along the coil and up to its throat, the brighter the more it holds
+		float far = length(at.xz), warm = smoothstep(0.15, 1.0, load);
+		float runs = far > 3.6 && far < 9.8 && at.y > 0.9 && at.y < 5.8 ? band(atan(at.x, at.z) / TAU - TIME * (0.07 + 0.10 * load)) : at.y > 5.5 && at.y < 8.2 && at.z > -1.5 && abs(at.x) < 1.55 ? 0.35 + 0.65 * band(0.4 - TIME * (0.07 + 0.10 * load)) : 0.0;
+		float hot = warm * runs;
+		colour.rgb = mix(colour.rgb, vec3(1.0, 0.34, 0.05), 0.75 * hot);
+		colour.a = max(colour.a, 0.42 * hot);
+	}
 	else if (lives == 11) { if (colour.b > 1.3 * colour.r) colour.a *= 0.45 + (0.5 + 1.2 * load) * band(at.y * 0.35 - TIME * (0.12 + 0.6 * load) + at.x * 0.05); }
 	else if (lives == 12) { if (colour.b > 1.15 * colour.r) colour.a *= 0.40 + (0.5 + 1.2 * load) * band(length(at.xz) * 0.14 + at.y * 0.08 + TIME * (0.10 + 0.5 * load)); }
 	else if (lives == 13) {

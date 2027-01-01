@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class BuildingWork : Node3D
 {
-    private enum What { Crane, Fan, Laundry, Beacon, Belt, Drone }
+    private enum What { Crane, Fan, Laundry, Beacon, Belt, Drone, Piston }
 
     /// <param name="Place">On the model, in m.</param>
     /// <param name="Turn">Where it looks at rest, in radians.</param>
@@ -63,15 +63,17 @@ public partial class BuildingWork : Node3D
     /// <param name="busy">It makes something.</param>
     /// <param name="load">How far its great weapon is loaded.</param>
     /// <param name="zoom">How far away the camera is, in m.</param>
-    public void Draw(int slot, string model, in Transform3D where, Color colour, bool busy, bool asleep, float delta, float load = 0, float zoom = 0)
+    /// <param name="clock">The clock of the building, in radians: BuildingModels.ClockOf.</param>
+    public void Draw(int slot, string model, in Transform3D where, Color colour, bool busy, bool asleep, float delta, float load = 0, float zoom = 0, float clock = 0)
     {
-        bool rich = BuildingLife.Rich && zoom < 300, hive = rich && model == "drone-hive";
-        if (!Things.ContainsKey(model) && !(rich && Later.ContainsKey(model)) && !hive) return;
+        bool rich = BuildingLife.Rich && zoom < 300, hive = rich && model == "drone-hive", pump = rich && model == "concord-extractor";
+        if (!Things.ContainsKey(model) && !(rich && Later.ContainsKey(model)) && !hive && !pump) return;
         _pace[slot] = Mathf.MoveToward(_pace[slot], asleep ? 0 : busy ? 1 : 0.28f, delta * 0.5f);
         float done = _done[slot] = (_done[slot] + _pace[slot] * delta) % 7200;
         if (Things.TryGetValue(model, out Thing[]? things)) Put(things, slot, where, colour, done, asleep);
         if (!rich) return;
         if (Later.TryGetValue(model, out things)) Put(things, slot, where, colour, done, asleep);
+        if (pump) _lists[(int)What.Piston].Put(new Transform3D(where.Basis, where * new Vector3(0, 9.55f + 0.85f * (1 + Mathf.Sin(clock * 2)), 0)), colour, new Color(0, 0, 0, 1)); // in step with its steam and its collars
         if (hive && !asleep) Swarm(slot, where, colour, load);
     }
 
@@ -205,6 +207,16 @@ public partial class BuildingWork : Node3D
                 Box(new(0, 0.02f, 0.30f), new(0.20f, 0.14f, 0.16f), black);
                 foreach (float turn in (ReadOnlySpan<float>)[Mathf.Pi / 4, -Mathf.Pi / 4]) Box(new(0, 0.06f, 0), new(0.08f, 0.06f, 1.5f), steel, 0, new Basis(Vector3.Up, turn));
                 foreach ((float x, float z) in (ReadOnlySpan<(float, float)>)[(0.53f, 0.53f), (-0.53f, 0.53f), (-0.53f, -0.53f), (0.53f, -0.53f)]) Box(new(x, 0.14f, z), new(0.60f, 0.02f, 0.60f), sand, 0, new Basis(Vector3.Up, 0.4f));
+                break;
+            case What.Piston:
+                // The rod of a pump with its heavy head. It comes up out of the tank and goes down again.
+                foreach (float turn in (ReadOnlySpan<float>)[0, Mathf.Pi / 4])
+                {
+                    var t = new Basis(Vector3.Up, turn);
+                    Box(new(0, -0.6f, 0), new(0.46f, 2.6f, 0.46f), steel, 0, t);
+                    Box(new(0, 0.72f, 0), new(1.24f, 0.42f, 1.24f), black, 0, t);
+                    Box(new(0, 1.05f, 0), new(0.96f, 0.26f, 0.96f), side, 0, t);
+                }
                 break;
             case What.Beacon:
                 Box(new(0, 0.5f, 0), new(0.10f, 1, 0.10f), steel);

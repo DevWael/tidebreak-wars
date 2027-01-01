@@ -183,7 +183,7 @@ public partial class Battle
         Raises(i, type, place, age, delta); // Battle.Rising.cs
         if (_zoom < 520 && Now.Alive[i] && !Now.Remembered[i] && Now.Health[i] > 0.5f && !_buildings.IsRising(i) && _buildings.Sees(place, type.Reach / 1000f + 6))
         {
-            _work.Draw(i, type.Model, _buildings.LastOf(i).Where, Paint.Of(Now.Team[i], Now.Player[i]), busy, Now.Asleep[i], delta, _buildings.LoadOf(i), _zoom);
+            _work.Draw(i, type.Model, _buildings.LastOf(i).Where, Paint.Of(Now.Team[i], Now.Player[i]), busy, Now.Asleep[i], delta, _buildings.LoadOf(i), _zoom, _buildings.ClockOf(i).Now);
             BreatheBase(i, type, busy, delta);
         }
         if (Now.Alive[i]) { DrawAilments(i, type, place, Now.Heading[i], delta); DrawReach(i, type, place, level); }
