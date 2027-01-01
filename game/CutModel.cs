@@ -73,6 +73,9 @@ public sealed class CutModel
 
     public int Triangles => _corners.Length / 3;
 
+    /// <summary>For tests: every triangle and the piece that it belongs to.</summary>
+    internal IEnumerable<(Vector3 A, Vector3 B, Vector3 C, int Piece)> Faces => Enumerable.Range(0, Triangles).Select(n => (_points[_corners[n * 3]], _points[_corners[n * 3 + 1]], _points[_corners[n * 3 + 2]], (int)_piece[_corners[n * 3] * 2]));
+
     public CutModel(Raw raw, Manner manner)
     {
         var points = new List<Vector3>(raw.Points);

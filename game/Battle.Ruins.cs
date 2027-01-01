@@ -112,7 +112,7 @@ public partial class Battle
     {
         if (seen.Way is not { Open.Count: > 0 } way || seen.Tag is not Remains it) return;
         Transform3D moved = stands * it.Scene.Stands.AffineInverse(); // it may float
-        BurnAt(way.Open, moved, harm, Math.Clamp(type.Reach / 9000f, 0.6f, 2.0f), delta, way.Left is { } left ? new Pyre(left, stands, Most: 0.8f) : null);
+        BurnAt(way.Open, moved, harm, Math.Clamp(type.Reach / 9000f, 0.6f, 2.0f), delta, way.Left is { } left ? new Pyre(left, stands, Most: 1.2f) : null);
     }
 
     private void BurnAt(List<Vector3> open, Transform3D moved, int harm, float size, float delta, Pyre? seat = null)

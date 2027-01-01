@@ -101,6 +101,22 @@ public sealed class Hull
         /// <summary>The height there, or nothing where there is only air.</summary>
         public float? HeightAt(Vector3 at) => at.X >= _hull._corner.X && at.Z >= _hull._corner.Y && at.X < _hull._corner.X + _hull._wide * _hull._cell && at.Z < _hull._corner.Y + _hull._deep * _hull._cell && _flat[CellAt(at)] is var y && !float.IsNaN(y) ? y : null;
 
+        /// <summary>The nearest place on the top, sideways and down: for a hole in a wall that lies high over the ground. To go down counts a little less than to go aside.</summary>
+        /// <param name="over">It may lie so much higher.</param>
+        public Vector3 Near(Vector3 at, float over)
+        {
+            Vector3 best = On(at);
+            float least = float.MaxValue;
+            for (int n = 0; n < _flat.Length; n++)
+            {
+                if (float.IsNaN(_flat[n]) || _flat[n] > at.Y + over) continue;
+                var here = new Vector3(_hull._corner.X + (n % _hull._wide + 0.5f) * _hull._cell, _flat[n], _hull._corner.Y + (n / _hull._wide + 0.5f) * _hull._cell);
+                float far = new Vector2(here.X - at.X, here.Z - at.Z).Length() + 0.75f * Math.Abs(here.Y - at.Y);
+                if (far < least) (least, best) = (far, here);
+            }
+            return best;
+        }
+
         /// <summary>The same place on the top, or the nearest one that has a top.</summary>
         public Vector3 On(Vector3 at)
         {
@@ -114,14 +130,15 @@ public sealed class Hull
 /// <summary>Where the fire of one thing stands: on its hull, or on its turret where that is above it.</summary>
 /// <param name="Where">How it stands, with its size.</param>
 /// <param name="Turns">Brings a place to the turret as it lies in the file.</param>
-/// <param name="Most">Not higher than this over the place that burns, in m: a fire in a wall does not stand on the roof above it.</param>
+/// <param name="Most">Not higher than this over the place that burns, nor deeper below it, in m: a fire in a wall stands neither on the roof above it nor at the foot of the tower.</param>
 public readonly record struct Pyre(Hull.Top Hull, Transform3D Where, Hull.Top? Turret = null, Transform3D Turns = default, float Most = 1000)
 {
-    public Vector3 On(Vector3 place)
+    /// <param name="heart">Where it goes when there is nothing to stand on at about its height: the middle of the fire.</param>
+    public Vector3 On(Vector3 place, Vector3? heart = null)
     {
         Vector3 at = Where.AffineInverse() * place, on = Hull.On(at);
         if (Turret is { } turret && turret.HeightAt(Turns * on) is { } high && high > on.Y) on.Y = high;
         Vector3 seat = Where * on;
-        return seat.Y > place.Y + Most ? seat with { Y = place.Y } : seat;
+        return Math.Abs(seat.Y - place.Y) > Most ? heart ?? place : seat;
     }
 }

@@ -217,7 +217,7 @@ public partial class Effects : Node3D
         {
             Vector3 foot = place + new Vector3(Any(-0.8f, 0.8f), -0.3f, Any(-0.8f, 0.8f)) * wide;
             float size = (0.5f + 1.7f * amount) * wide * Any(0.5f, 1.3f);
-            if (seat is { } hull) foot = hull.On(foot) + Vector3.Down * 0.12f * size;
+            if (seat is { } hull) foot = hull.On(foot, place) + Vector3.Down * 0.12f * size;
             Flame(foot, size, Any(0.9f, 1.5f) / hurry, way: going);
         }
         if (_random.NextSingle() < delta * 3 * amount) Add(Kind.Spark, place, Around(1) + Vector3.Up * Any(4, 7), 0.05f, 0, Any(0.7f, 1.2f), Ember);

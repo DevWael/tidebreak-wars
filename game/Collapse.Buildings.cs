@@ -11,10 +11,15 @@ public sealed partial class Collapse
 
     /// <summary>Where a building that still stands is open: smoke and fire come from there. In the world, the largest hole first.</summary>
     public List<Vector3> Open { get; } = [];
+    /// <summary>For tests: where the pieces were that are gone.</summary>
+    internal List<Vector3> Holes { get; private set; } = [];
     /// <summary>What is left of it, for the fire in its holes.</summary>
     public Hull.Top? Left { get; private set; }
     /// <summary>When the building begins to go down, and when all of it has: before the first one it only trembles. In s.</summary>
     public (float From, float To) Falls { get; private set; }
+
+    /// <summary>For tests: whether a piece has come off or is about to.</summary>
+    internal bool IsOff(int piece) => _gone.Contains(piece) || _bodies[piece].Release < float.MaxValue;
 
     private float Fold()
     {
@@ -182,6 +187,9 @@ public sealed partial class Collapse
             body.Crumbles = Math.Clamp(Math.Min(body.Half.X, Math.Min(body.Half.Y, body.Half.Z)) - 0.35f, 0, 1.6f);
         }
         Left = _model.Seen.Of(n => _model.Pieces[n] is { Part: 0 } cut && cut.Kind is not (Piece.Tower or Piece.Mast or Piece.Spinner or Piece.Rubble) && Array.IndexOf(order, n, 0, now) < 0, _scene.Stands.Basis.Scale.X);
+        // The fire stands on what is left beside the hole, and not in the air where the piece has been.
+        Holes = [.. Open];
+        if (Left != null) for (int n = 0; n < Open.Count; n++) Open[n] = _scene.Stands * Left.Near(_scene.Stands.AffineInverse() * Open[n], 0.5f);
         // At last every second chimney breaks off, the nearest one to the hole first.
         if (_scene.Harm > 2)
             foreach (var group in Enumerable.Range(0, _bodies.Length).Where(n => _model.Pieces[n].Group >= 0).GroupBy(n => _model.Pieces[n].Group).OrderBy(g => _bodies[g.First()].First.DistanceTo(bite)).Where((_, n) => n % 2 == 0))
