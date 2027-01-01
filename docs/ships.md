@@ -23,13 +23,13 @@ Named by a fresh judge who saw 22 sheets of the state before (`tools/ships.py`).
 | 11 | Heavy and light ships lie equally level in curves and when they stop | Saltkeep, Seawall, Dovecote, Groundswell, Oxcart |
 | 12 | Flags and sails do not care how fast the ship goes | Lamplighter, Splinter, Coxswain, Bristler, Lenj |
 
-Number 12 stays as it is on purpose: a flag always shows its front the right way round ([countries.md](countries.md)), so it may not blow as it likes. Number 6 belongs to the water and not to the ships.
+All are repaired but these: number 6 belongs to the water and not to the ships. Number 7: whoever hides carries no lamp, and that is a rule; now their foam glows a little at night. Number 12: flags hang at rest and stand stiff at speed, but they always show their front ([countries.md](countries.md)), and sails are as before.
 
 ## What one sees now
 
 | | |
 | --- | --- |
-| **Under water** | The whole dark body of one's own submarine with a thin line in the colour of its side, the deeper the fainter, foam around the tower and a narrow wake. Nobody stands on it. Of one that hides from the player nothing at all is drawn |
+| **Under water** | The whole dark body of one's own submarine, the deeper the fainter, foam around the tower and a narrow wake. From high up its back has the colour of its side, and there is a pale arrow on the bow: a player has to see at once where it is, whose, and which way it goes. Nobody stands on it. Of one that hides from the player nothing at all is drawn |
 | **At rest** | A pump runs for some seconds and rests. Funnels smoke thinly. A lamp on the bridge talks now and then. Guns look a little to one side. Birds follow Dovecote and Lenj. Nets drip |
 | **Only this one** | Light creeps along the coils of Beeline. Cold air falls down the side of Black Ice. Ninelink and Oxcart breathe out through the nose. The sun runs over the mirror of Noonday. Hearthlight loses sparks. Bristler sweats steam. Groundswell, Saltkeep, Lenj and Oxcart have washing on a line |
 | **Start and stop** | The bow comes up and the smoke gets dark; at the stop the bow goes down and the ship runs into its own wave. Slowly and once over in a large hull, quickly in a small one |
@@ -37,6 +37,10 @@ Number 12 stays as it is on purpose: a flag always shows its front the right way
 | **Under way** | White water stands at the stem, the two arms are whole lines, and two screws leave two streams that run into one. A narrow hull leaves one |
 | **At the line** | The side is wet up to the last wave, not the deck |
 | **Sea to land** | A hull that glides or swims presses spray out to both sides, comes up wet and drips until it is dry. Drawbridge and Oxcart push foam up the beach and pull it back with them |
+
+![Sea Tigers, Groundswell and Splinter under way, before and now](long-run/ships-sail.jpg)
+
+![Pike from near, and from 205 m by day and at night, before and now](long-run/ships-below.jpg)
 
 ## How it works
 
@@ -57,3 +61,18 @@ Number 12 stays as it is on purpose: a flag always shows its front the right way
 **How high a ship is drawn is not how it floats.** A ship counts as aground when it lies too high. So `Battle.Rides` takes off what its wings and its own weight lift it. Without that Groundswell lost its bow wave at full speed.
 
 **Nothing may give away a submarine that hides.** All of this asks the picture that the player has of the match (`Battle.Now`), and a hidden one is not in it. The self-test sinks one of the enemy and counts bodies and lines of foam.
+
+**A hold that is open may not lean.** The decks of Drawbridge and Oxcart lie less than a meter over the sea. They lean and pitch less than half as far as other ships and lie no deeper, or the sea stands in the hold.
+
+## What a judge said who did not know which is which
+
+Forty-six sheets, 171 rows of two pictures, mixed anew in each row (`tools/ships.py pairs ... --blind=SEED`): **the new one in 124 rows, no difference in 28, the old one in 19.** All rows of Sea Tigers went to the new one, and none of Coxswain, Dovecote, Groundswell, Lamplighter, Ninelink, Noonday, Ricochet, Bristler, Skiff and Lenj boat to the old one. Marks for the better side: 7.5 or 8 for most, 7 for the two submarines, 6 for Ricochet and the Lenj boat.
+
+Where the old one won, this was changed afterwards, and no judge has seen that:
+
+| What was better before | What was done |
+| --- | --- |
+| At rest more foam and a darker line at the hull (7 rows) | More of both |
+| Submarines: the bow is lost, too dark at night (7 rows) | Less faint, a pale edge and an arrow on the bow, more light at night |
+| The sea stood in the hold of Oxcart and Drawbridge (3 rows) | See above |
+| The bow of Beeline at the start, a lamp on Splinter at night (2 rows) | Nothing |
