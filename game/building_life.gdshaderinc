@@ -130,6 +130,19 @@ float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
 		colour.rgb = mix(colour.rgb, vec3(1.0, 0.27, 0.02), 0.70 * hot);
 		colour.a = max(colour.a, 0.20 * hot);
 	}
+	else if (lives == 7) { // the water of the dam: white runs down through the falls, and lines of foam go out from their foot
+		if (colour.b > 1.15 * colour.r && colour.a > 0.08 && at.y < 11.1 && at.z > -1.3) {
+			if (at.y > 1.75) {
+				float thread = 0.5 + 0.5 * sin(at.x * 7.0 + 2.0 * sin(at.x * 17.0)), runs = band(at.y * 0.22 + TIME * (0.70 + 0.30 * load) + 0.9 * thread);
+				colour.rgb = mix(colour.rgb * (0.80 + 0.20 * thread), vec3(0.86, 0.97, 1.0), 0.70 * runs);
+				colour.a += 0.10 * runs;
+			} else {
+				float swell = 0.5 + 0.5 * sin(at.z * 3.0 - TIME * (1.5 + load) + 1.3 * sin(at.x * 1.1 + TIME * 0.35)), foot = smoothstep(7.2, 4.0, at.z);
+				colour.rgb = mix(colour.rgb, vec3(0.88, 0.97, 1.0), (0.18 + 0.42 * foot) * swell * swell);
+			}
+			return 1.0;
+		}
+	}
 	else if (lives == 8) { // the fire climbs in the cracks of the rock and in the slots of the ribs, and what it has not reached yet is black
 		float far = length(at.xz);
 		if (colour.r > 2.0 * colour.b && colour.a > 0.03 && at.y < 18.0 && !(far > 7.0 && at.y > 14.9) && !(at.y < 3.3 && abs(at.x) < 1.2 && abs(at.z) > 7.4)) {

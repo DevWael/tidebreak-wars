@@ -58,7 +58,7 @@ public static class BuildingLife
         ["concord-barracks"] = [new(Breath.Steam, new(2.2f, 5.9f, -3.9f), Up * 1.2f, 0.4f, 0.5f, 1)],
         ["ironward-foundry"] = [new(Breath.Ember, new(-4.6f, 3.2f, 7.6f), Up * 3.2f, 0.13f, 1.5f, 7, Wide: 0.8f), new(Breath.Steam, new(12.75f, 7.9f, -8.2f), Up * 2.2f, 0.9f, 0.9f, 1.8f, Wide: 0.7f)],
         ["ironward-mast"] = [new(Breath.Steam, new(6.2f, 2.0f, 0), Up * 1.4f, 0.5f, 0.6f, 1.2f)],
-        ["oil-rig"] = [new(Breath.Steam, new(-3.55f, 10.5f, 2.2f), Up * 1.4f, 0.4f, 0.8f, 1), new(Breath.Smoke, new(4.3f, 19.2f, -2.5f), Up * 2.6f, 0.9f, 2.2f, 2.2f, Wide: 0.3f), new(Breath.Ember, new(4.05f, 16.5f, -2.6f), Up * 3, 0.13f, 1.5f, 1.5f, Wide: 0.6f)],
+        ["oil-rig"] = [new(Breath.Steam, new(-3.4f, 10.5f, 2.05f), Up * 1.4f, 0.4f, 0.8f, 1), new(Breath.Smoke, new(4.3f, 19.2f, -2.5f), Up * 2.6f, 0.9f, 2.2f, 2.2f, Wide: 0.3f), new(Breath.Ember, new(4.05f, 16.5f, -2.6f), Up * 3, 0.13f, 1.5f, 1.5f, Wide: 0.6f)],
         // The great weapons.
         ["missile-silo"] = [new(Breath.Steam, new(0, 2.4f, 6.4f), new(0, 1.0f, 1.0f), 0.8f, 0.35f, 3.2f, Wide: 1.5f), new(Breath.Steam, new(0, 2.4f, -6.4f), new(0, 1.0f, -1.0f), 0.8f, 0.35f, 3.2f, Wide: 1.5f)],
         ["concord-halo"] = [new(Breath.Spark, new(0, 15.2f, 0), Up * 2.2f, 0.10f, 0, 7, Wide: 2.6f)],
