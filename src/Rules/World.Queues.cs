@@ -93,6 +93,7 @@ public sealed partial class World
     private readonly int[] _headX, _headY;          // where to each one wants to drive in this tick, 1000 long: worked out before all look at each other
 
     private readonly int[] _banks;                   // until this tick it waits on dry ground, because too many are still in front of it in the river bed
+    private readonly int[] _dares;                   // 1: its player has given this order twice, and it does not wait on the bank
     private const int BankLooks = 10, BankNear = 3;  // ticks between two looks, and stops before the first cell that the sea takes
     private const int EachAhead = 24;                // ticks that each one in front costs at a narrow place
     private const int BankSpare = 15 * Tide.TicksPerSecond;
@@ -103,6 +104,7 @@ public sealed partial class World
     /// </summary>
     private bool StaysOnTheBank(int i)
     {
+        if (_dares[i] != 0) return false;
         if (Tick < _banks[i]) return true;
         if ((Tick + i) % BankLooks != 0 || _step[i] >= 0 || Map.Shore(Kind[i]) != Mover.Land || !Map.NeverCloses(Mover.Land, CellOf(i)) || Order[i] is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol)) return false;
         List<PathFinder.Stop> path = _path[i];
@@ -121,6 +123,16 @@ public sealed partial class World
         if (ahead < 5 || open > travel + BankSpare + EachAhead * ahead) return false;
         _banks[i] = Tick + BankLooks;
         return true;
+    }
+
+    /// <summary>Somebody of them waits on the bank, and is sent to the same place again: whoever says it twice means it.</summary>
+    private bool IsSaidAgain(int[] units, Command command)
+    {
+        if (command.Kind is not (OrderKind.Move or OrderKind.AttackMove) || !Map.InGrid(command.Cell)) return false;
+        foreach (int i in units) if (_banks[i] > 0 && Tick < _banks[i] + 2 * Tide.TicksPerSecond && _goal[i] >= 0 && IsThere(_goal[i], command.Cell) && Has(i, Wit.Insists)) return true;
+        return false;
+
+        bool IsThere(int goal, int cell) => Map.Between(goal, cell) < 60_000L * 60_000; // each has a place of its own around the goal
     }
 
     private void FindHeads()

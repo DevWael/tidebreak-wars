@@ -31,6 +31,9 @@ DAY = "--sun=30,62,fff0d8,3.2,2c5f92,cfe0e6"
 FLATS, FIGHTS = [(250, 240), (262, 262), (290, 292)], [(268, 256)]
 GRASS, SEA, SEA_FIGHTS = [(206, 336)], [(200, 250), (160, 232), (178, 282)], [(196, 246)]
 
+# The same meadow at the other base, for the buildings of the red side: beside the blue base its turret shoots at them.
+RED_GRASS, RED_DAY = (434, 240), "--sun=30,242,fff0d8,3.2,2c5f92,cfe0e6"
+
 
 def table(name):
     with open(ROOT / f"data/game/{name}.csv", encoding="utf8") as f:
@@ -61,6 +64,7 @@ def flies(unit):
 
 
 TALL = {"clay-guard": 1.45, "sand-conjurer": 1.25}  # larger than other people, or with something long in the hand
+BUILT, ALONE, SMALL = 7, 30, 10.5  # seconds until every building has put itself together, and until its builders have gone: they would hide one of less than 10.5 m
 GIANTS = {"longlight": (30, 60), "domna": (34, 50)}
 
 
@@ -96,6 +100,8 @@ def near(unit, place):
     else:
         far, turn, steep, aim = max(long * 1.45, high * 2.4) + 3, 1.0, 8, high * 0.42
     face = 90 if unit["mover"] == "fixed" else 55
+    if place == RED_GRASS:
+        turn, face = round(turn + math.pi, 3), 270
     if unit["mover"] == "ship":
         aim, far = high * 0.30, far * 0.92
     if unit["id"] in GIANTS:
@@ -104,7 +110,7 @@ def near(unit, place):
         turn = -0.75 if unit["mover"] == "foot" else 0.62
         view = f"{0.3 if 'jet' in unit['traits'] else 0 if unit['mover'] == 'air' else 1},@NUMBER,0,{far:.1f},near-{unit['id']},{turn},{steep},40"
         return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", view, f"near-{unit['id']}:{aim:.1f}"
-    return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", f"{0 if unit['mover'] == 'air' else 1},{x},{z},{far:.1f},near-{unit['id']},{turn},{steep},40", f"near-{unit['id']}:" + (f"{3 + high * 0.35:.1f}" if sort(unit) == "sea" else f"+{aim:.1f}")
+    return f"{unit['id']},{side(unit)},{x},{z},1,100,0,{face}", f"{ALONE if long < SMALL else BUILT},{x},{z},{far:.1f},near-{unit['id']},{turn},{steep},40", f"near-{unit['id']}:" + (f"{3 + high * 0.35:.1f}" if sort(unit) == "sea" else f"+{aim:.1f}")
 
 
 def foes(unit):
@@ -134,10 +140,10 @@ def battle(unit, place):
     if unit["mover"] == "fixed":  # attackers come over the meadow
         gap = long * 0.5 + (14 if unit["weapon"] else 20)
         view = near(unit, place)[1].split(",")
-        view[0], view[1], view[3], view[4] = "1.3", f"{x - long * .2 - 5:.0f}", f"{float(view[3]) * 1.12 + 6:.1f}", f"battle-{unit['id']}"
+        view[0], view[1], view[3], view[4] = f"{ALONE if unit['weapon'] and me else BUILT}", f"{x - long * .2 - 5:.0f}", f"{float(view[3]) * 1.15 + 9:.1f}", f"battle-{unit['id']}"
         # At the left side of the picture, so that nobody stands before it.
-        others = ";".join(f"{foe},{1 - me},{x - gap * .95 + n * 7:.0f},{z + gap * .35 + n * 10 - 4:.0f},1,100,0,{-25}" for n, foe in enumerate(foes(unit)))
-        return f"{unit['id']},{me},{x},{z},1,{100 if unit['weapon'] else 62},0,90;{others}", ",".join(view), f"battle-{unit['id']}:" + (f"{3 + high * 0.3:.1f}" if sort(unit) == "sea" else f"+{high * .35:.1f}")
+        others = ";".join(f"{foe},{1 - me},{x - gap * .8 + n * 7:.0f},{z + gap * .35 + n * 10 - 4:.0f},1,2500,0,{-25}" for n, foe in enumerate(foes(unit)))
+        return f"{unit['id']},{me},{x},{z},1,{2500 if unit['weapon'] else 100},0,90;{others}", ",".join(view), f"battle-{unit['id']}:" + (f"{3 + high * 0.3:.1f}" if sort(unit) == "sea" else f"+{high * .35:.1f}")
     # Everybody looks to the north-west, so the sun stands behind the camera and the sea behind the enemy.
     face, foot = 200, unit["mover"] == "foot"
     way, others = math.radians(face), []
@@ -163,6 +169,9 @@ def shoot(work, options):
     own = scenes()
     places = {"near": {"flats": FLATS, "open": FLATS[1:2], "grass": GRASS, "sea": SEA}, "battle": {"flats": FIGHTS, "open": FIGHTS, "grass": GRASS, "sea": SEA_FIGHTS}}[kind][land]
     units, views, aims, more = [], [], [], []
+    red = kind == "near" and land == "grass" and side(some[0]) == 1
+    if red:
+        places = [RED_GRASS]
     count = 0
     for unit, place in zip(some, places):
         mine = own.get((unit["id"], kind))
@@ -177,7 +186,7 @@ def shoot(work, options):
     folder = Path(tempfile.mkdtemp(prefix="wiki-"))
     level = 3 if land == "sea" else 0
     command = [str(HERE / "stage.sh"), str(folder), ";".join(units), ";".join(views), "640x360" if draft else "1600x900", f"--aims={';'.join(aims)}",
-               "--calm" if kind == "near" else "--stand", "--countries=" + ",".join((name, PARTNER[name])[::-1 if side(some[0]) else 1]), "--quality=" + ("Medium" if draft else "High"), DAY, f"--level={level}", f"--tide={285 if land == 'sea' else 40}", *more]
+               "--calm" if kind == "near" else "--stand", "--countries=" + ",".join((name, PARTNER[name])[::-1 if side(some[0]) else 1]), "--quality=" + ("Medium" if draft else "High"), RED_DAY if red else DAY, f"--level={level}", f"--tide={285 if land == 'sea' else 40}", *more]
     env = {**os.environ, "ROUGH": "", "LIMIT": "400"}
     with open(folder / "log.txt", "w") as log:
         subprocess.run(command, env=env, stdout=log, stderr=log)

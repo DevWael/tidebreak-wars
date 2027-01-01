@@ -97,6 +97,10 @@ public sealed partial class Landscape
     /// <summary>The fields for the shader: see LandPlan.Paint.</summary>
     public Texture2D FieldPicture() => _fieldPicture ??= Handed.Texture(Image.CreateFromData(Worked.PaintWide, Worked.PaintHigh, false, Image.Format.Rgba8, Worked.Paint));
 
+    private Texture2D? _homePicture;
+    /// <summary>The ground of the bases for the painter: see LandPlan.Home. A map without it gets one empty point.</summary>
+    public Texture2D HomePicture() => _homePicture ??= Handed.Texture(Worked.BaseGround is { Length: > 0 } home ? Image.CreateFromData(Worked.PaintWide, Worked.PaintHigh, false, Image.Format.Rgba8, home) : Image.CreateEmpty(4, 4, false, Image.Format.Rgba8));
+
     /// <summary>The name of its files.</summary>
     public readonly string Id;
 

@@ -105,6 +105,28 @@ public class TogetherTests
         Assert.Equal((Stage.Loading, "New Coast 1.39"), (guest.Stage, guest.Setup!.Map));
     }
 
+    [Fact]
+    public void The_waves_take_the_place_of_the_enemies_at_the_table_and_friends_stay()
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        Table table = Villages.Table(2, 3, "Storm Coast");
+        table = new Table(table.Frame, [.. table.Chairs.Select((c, n) => c with { Team = n < 3 ? 0 : 1 })]); // two persons and a computer against two computers
+        using Session host = Session.Host(house, Passport.New("P0"), table, clock: () => now);
+        using Session guest = Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("P1"), clock: () => now);
+        void Wait(int length) { for (long end = now + length; now < end; now += 5) { host.Look(); guest.Look(); } }
+        Wait(1000);
+        host.SetFrame(host.Table!.Frame with { Survival = true }, new WaveSide(BotLevel.Hard));
+        Wait(500);
+        Assert.Equal([ChairKind.Person, ChairKind.Person, ChairKind.Computer, ChairKind.Closed], guest.Table!.Chairs.Select(c => c.Kind));
+        // Whoever comes to the table later is a friend, and another frame sends nobody away.
+        host.SetChair(3, new Chair(ChairKind.Computer, 0));
+        host.SetFrame(host.Table.Frame with { StartMoney = 9000 });
+        Wait(500);
+        Assert.Equal(ChairKind.Computer, guest.Table.Chairs[3].Kind);
+    }
+
     [Theory]
     [InlineData(false), InlineData(true)]
     public void After_survival_all_sit_at_the_table_again(bool hostLeaves)
@@ -365,6 +387,64 @@ public class TogetherTests
         for (int n = 0; n < 200; n++) { now += 5; host.Look(); foreach (Session guest in guests) guest.Look(); }
         Assert.Equal(["Player", "Player 2", "Player 3"], guests[1].Table!.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Name));
         foreach (Session guest in guests) guest.Dispose();
+    }
+
+    [Fact]
+    public void In_a_pause_nobody_waits_for_a_slow_computer()
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        using var host = new Participant("P0", Session.Host(house, Passport.New("P0"), Villages.Table(2, 0, Map.PracticeEight), clock: () => now), BotLevel.Hard);
+        using var slow = new Participant("P1", Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("P1"), clock: () => now), BotLevel.Hard) { TickTakes = 200 };
+        void Lives(int seconds, Func<bool>? until = null)
+        {
+            for (long end = now + seconds * 1000; now < end && until?.Invoke() != true; now += 5)
+            {
+                host.Look(now, 1 << 20);
+                slow.Look(now, 1 << 20);
+                if (slow.Session is { Stage: Stage.Table, Table: { } table } && !table.Chairs[slow.Session.Chair].Ready) slow.Session.Wish(table.Chairs[slow.Session.Chair] with { Ready = true });
+                if (host.Session.Stage == Stage.Table && host.Session.Table!.Chairs.All(c => c.Kind != ChairKind.Open)) host.Session.Start(5);
+            }
+        }
+        bool IsSlow() => host.Session.PersonOf(1)?.Presence == Presence.Slow && slow.Session.PersonOf(1)?.Presence == Presence.Slow;
+        Lives(60, () => IsSlow() && host.Session.Awaited.Any());
+        Assert.Equal([1], host.Session.Awaited.Select(p => p.Player)); // while it goes on he is the one who holds it up
+        host.Session.SetPace(100, true);
+        Lives(3);
+        Assert.True(IsSlow());
+        Assert.All([host.Session, slow.Session], s => { Assert.Equal(0, s.PausedBy); Assert.Empty(s.Awaited); });
+        host.Session.SetPace(100, false);
+        Lives(30, () => host.Session.Awaited.Any());
+        Assert.NotEmpty(host.Session.Awaited);
+    }
+
+    [Theory]
+    [InlineData(0, 800), InlineData(1, 800), InlineData(0, 2000), InlineData(1, 2000), InlineData(1, 4000)]
+    public void Whose_picture_hangs_once_is_not_slow_afterwards(int who, int hangs)
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        using var host = new Participant("P0", Session.Host(house, Passport.New("P0"), Villages.Table(2, 0, Map.PracticeEight), clock: () => now), BotLevel.Hard);
+        using var guest = new Participant("P1", Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("P1"), clock: () => now), BotLevel.Hard);
+        void Lives(int length)
+        {
+            for (long end = now + length; now < end; now += 5)
+            {
+                host.Look(now, 1 << 20);
+                guest.Look(now, 1 << 20);
+                if (guest.Session is { Stage: Stage.Table, Table: { } table } && !table.Chairs[guest.Session.Chair].Ready) guest.Session.Wish(table.Chairs[guest.Session.Chair] with { Ready = true });
+                if (host.Session.Stage == Stage.Table && host.Session.Table!.Chairs.All(c => c.Kind != ChairKind.Open)) host.Session.Start(5);
+            }
+        }
+        Lives(15_000);
+        new[] { host, guest }[who].Jam(hangs);
+        Lives(hangs + 1000);
+        int before = host.Match!.World.Tick;
+        Lives(6000);
+        Assert.InRange(host.Match.World.Tick - before, 108, 132); // 120 at normal speed
+        Assert.DoesNotContain(host.Session.Persons, p => p.Presence == Presence.Slow);
     }
 
     [Fact]

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Development only: pictures of weapons from the muzzle to the hit, on the shooting range of game/Range.cs.
 
-  tools/range.py FOLDER [all | ID,ID,... | flight=rocket] [--jobs=2] [--size=640x360] [--lanes=4] [more options of the range]
+  tools/range.py FOLDER [all | ID,ID,... | flight=rocket] [--jobs=2] [--size=640x360] [--lanes=4] [--crop=640x420] [more options of the range]
 
 Weapons of ships fire at sea, all others on land. For each few weapons a sheet: the moments from left to right.
-It needs the same programs as tools/look.sh. Put --night=1 for the dark.
+It needs the same programs as tools/look.sh. Put --night for the dark, --past to see what the ground or the sea does.
+--zoom=205 --size=640x1080 --crop=640x420 shows it as large as a player with 1080 lines sees it from the usual height.
 """
 import csv, os, pathlib, subprocess, sys
 from PIL import Image, ImageDraw
@@ -15,6 +16,7 @@ folder = pathlib.Path(sys.argv[1]).resolve()
 wanted = [a for a in sys.argv[2:] if not a.startswith('--')]
 options = dict(a[2:].split('=', 1) if '=' in a else (a[2:], None) for a in sys.argv[2:] if a.startswith('--'))
 jobs, size, lanes = int(options.pop('jobs', 2)), options.pop('size', '640x360'), int(options.get('lanes') or 4)
+crop = options.pop('crop', None)
 moments = (options.get('moments') or '0.04,0.1,0.2,0.3,0.6,1.2').split(',')
 rows = {r['id']: r for r in csv.DictReader(open(root / 'data/game/weapons.csv'))}
 movers = {}
@@ -54,6 +56,9 @@ for _, sheet in sets:
     pictures = [folder / f'{sheet[0]}-{n}.png' for n in range(len(moments))]
     if not all(p.exists() for p in pictures): print('no pictures of', sheet); continue
     images = [Image.open(p).convert('RGB') for p in pictures]
+    if crop:
+        (a, b), (w, h) = map(int, crop.split('x')), images[0].size
+        images = [i.crop(((w - a) // 2, (h - b) // 2, (w + a) // 2, (h + b) // 2)) for i in images]
     wide, high = images[0].size
     across = 3
     down = -(-len(images) // across)

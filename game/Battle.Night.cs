@@ -38,6 +38,7 @@ public partial class Battle
         AddChild(_night);
         if (_lamps == null) AddChild(_lamps = new BuildingLamps(_terrain.Land));
         _homes = [.. _terrain.Land.Things.Where(t => Scenery.HasWindows(t.Name)).Select(t => (new Vector3(t.X, _terrain.Land.HeightAt(t.X, t.Z), t.Z), t.Name == "lighthouse" ? 1 : 9 + 5 * t.Size, t.Name == "lighthouse", Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000)))))];
+        SetUpTorches();
         Array.Fill(_blinked, -1);
     }
 
@@ -59,6 +60,7 @@ public partial class Battle
                 else if (night.Shows(place, 40)) LightUnit(night, i, type, place, now);
             }
             LightIsle(night, level);
+            LightTorches(night, now);
             foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)
             {
                 if (house >= 0 && house < _houseFell.Length && _houseFell[house] || !beacon && (_life?.IsDarkAt(place) == true || Sleeps(place) || _blackouts.Count > 0 && IsOut(place))) continue;
@@ -81,6 +83,7 @@ public partial class Battle
             foreach ((_, Vector3 place, double born, float burns, float radius, _) in _flares)
                 if (_clock - born is var age && age > FlareRises && age < burns) night.Glow(place, radius * 1.7f, new Color(1f, 0.90f, 0.70f) * (1.1f * Math.Min(1, (burns - (float)age) / 1.5f)));
             foreach ((UnitType type, Vector3 place, double born) in _ruins) night.Glow(place, 14 + type.Wide * 2, Steam * (0.8f * (1 - (float)(_clock - born) / 18) * (0.85f + 0.15f * Mathf.Sin(now * 13 + place.X))));
+            LightHome(night);
             _effects.Shine(night);
             _plumes.Shine(night);
             LightEmbers(night);
@@ -126,8 +129,8 @@ public partial class Battle
         {
             float at = heading + n * Mathf.Pi;
             var way = new Vector3(Mathf.Sin(at), 0, Mathf.Cos(at));
-            night.Cone(lamp + way * 4, at, far, far * 0.30f, White * 1.15f);
-            night.Beam(lamp, lamp + way * far * 0.8f + Vector3.Down * (lamp.Y - level) * 0.8f, 0.7f, far * 0.10f, White * 0.42f);
+            night.Cone(lamp + way * 4, at, far, far * 0.30f, White * 0.80f);
+            night.Beam(lamp, lamp + way * far * 0.8f + Vector3.Down * (lamp.Y - level) * 0.35f, 0.7f, far * 0.10f, White * 0.42f);
         }
     }
 

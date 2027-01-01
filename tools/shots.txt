@@ -64,7 +64,7 @@ design/shots/medals-page.jpg | menus | medals | PARTS=medals <screens>
 [The armoury]
 design/shots/ARMOURY-hall.jpg | armoury models | hall | FPS=5 tools/armoury.sh {to} "wait=3;shot=hall" 1600x900 --quality=High
 design/shots/ARMOURY-near.jpg | armoury models | near | FPS=5 tools/armoury.sh {to} "piece=halberd;wait=4;shot=near" 1600x900 --quality=High
-design/shots/ARMOURY-range.jpg | armoury models | range | FPS=5 tools/armoury.sh {to} "piece=bulwark;wait=1;try;wait=4;shot=range" 1600x900 --quality=High
+design/shots/ARMOURY-range.jpg | armoury models | range | LIMIT=560 tools/armoury.sh {to} "piece=bulwark;try;shot=first;wait=5;count=3;wait=3;shot=range" 1600x900 --quality=High
 
 [The camera]
 design/shots/camera-giant.jpg | units land sea | camera-giant | <stage> "domna,0,262,262,1,100,1,200;halberd,1,236,252,1,300,0,20;halberd,1,240,266,1,300,0,20;kestrel,1,250,250,2,300,0,20" "16,@0,0,85,camera-giant,2.35,5,46" 1600x900 --quality=High --stand --aim=24 --level=0 --tide=40 --sun=9,-60,ffc890,4.2,1d4a84,f0b08c
@@ -95,7 +95,7 @@ design/shots/rivals-loading.jpg | menus | loading-rival | PARTS=loading-rival <s
 design/shots/rivals-page-arabic.jpg | menus | rivals-revenge | PARTS=rivals-revenge <screens> --language=ar
 design/shots/rivals-result.jpg | menus | rival-won | PARTS=rival-won <screens>
 design/shots/evenings-rivals.jpg | menus | rivals | PARTS=rivals <screens>
-design/shots/ten-countries-rivals.jpg | menus | rivals-new | PARTS=rivals-new <screens>
+design/shots/ten-countries-rivals.jpg | menus | rivals | PARTS=rivals <screens>
 design/shots/ten-countries-now.jpg | menus | start-country | PARTS=start-country <screens>
 design/shots/ten-countries-armies.jpg | menuart | army-usa:0.62+army-france:0.62/army-germany:0.62+army-pakistan:0.62/army-ukraine:0.62+army-russia:0.62/army-china:0.62+army-egypt:0.62/army-north-korea:0.62+army-iran:0.62 | cp game/assets/menu/army-*.webp {to}
 design/shots/evenings-war.jpg | coast menus | coast-attack | PARTS=coast-attack <screens>
@@ -106,10 +106,10 @@ design/shots/sharp-new.jpg | menus | sharp-new | PARTS=sharp-new <screens>
 design/shots/sharp-battle.jpg | panels units sea | sharp-begin | PARTS=sharp-battle,sharp-won <screens> --battle=reef
 design/shots/sharp-won.jpg | menus | sharp-won | PARTS=sharp-battle,sharp-won <screens> --battle=reef
 design/shots/survival-together-table.jpg | menus | together-survival | PARTS=together-survival <screens>
-design/shots/own-coast-page.jpg | menus maps | own | PARTS=own <screens>
-docs/controls/arabic.jpg | menus | pad | PARTS=pad <screens> --language=ar
-docs/controls/settings.jpg | menus | pad:0.6+pad-buttons:0.6/pad-actions:0.6+mouse:0.6 | PARTS=pad,pad-buttons,pad-actions,mouse <screens>
-docs/faces/commanders.jpg | faces | faces | PARTS=faces <screens>
+design/shots/own-coast-page.jpg | menus maps | own:1 | PARTS=own <screens>
+docs/controls/arabic.jpg | menus | pad | PARTS=pad <screens> --language=ar --pad=PlayStation
+docs/controls/settings.jpg | menus | playstation:0.6+pad:0.6/pad-place:0.6+mouse:0.6 | PARTS=pad <screens> --pad=PlayStation && mv {to}/pad.png {to}/playstation.png && PARTS=pad,pad-place,mouse <screens> --pad=Xbox
+docs/faces/commanders.jpg | faces | usa+france+germany+pakistan+ukraine/russia+china+egypt+north-korea+iran | cp game/assets/commanders/{usa,france,germany,pakistan,ukraine,russia,china,egypt,north-korea,iran}.webp {to}
 design/shots/station-twelve-covers.jpg | menuart | mission-xii1:0.48+mission-xii2:0.48+mission-xii3:0.48/mission-xii4:0.48+mission-xii5:0.48+campaign-xii:0.48 | cp game/assets/menu/*xii*.webp {to}
 design/shots/station-twelve-faces.jpg | stays | the faces of the story have not changed since
 
@@ -126,8 +126,8 @@ design/shots/isle-film.jpg | isle sea film | sheet | tools/film.sh "$(tools/tape
 design/shots/island-idea-*.jpg | stays | the three sketches that were compared before it was made
 
 [The power bar]
-design/shots/power-bar-states.jpg | panels units | power-1-enough@0.78,0,0.22,1+power-2-takes@0.78,0,0.22,1+power-3-gives@0.78,0,0.22,1+power-4-near@0.78,0,0.22,1+power-5-low@0.78,0,0.22,1+power-6-dark@0.78,0,0.22,1 | PARTS=power <screens>
-design/shots/power-bar-arabic.jpg | panels units | power-4-near-night@0,0,0.28,1 | PARTS=power-night tools/screens.sh {to} 1280x720 --quality=High --language=ar --set=InterfaceSize:4
+design/shots/power-bar-states.jpg | panels units | power-1-enough@0.814,0,0.186,0.9+power-2-takes@0.814,0,0.186,0.9+power-3-gives@0.814,0,0.186,0.9+power-4-near@0.814,0,0.186,0.9+power-5-low@0.814,0,0.186,0.9+power-6-dark@0.814,0,0.186,0.9 | PARTS=power <screens>
+design/shots/power-bar-arabic.jpg | panels units | power-5-low-night@0.72,0,0.28,1 | PARTS=power-night tools/screens.sh {to} 1280x720 --quality=High --language=ar --set=InterfaceSize:4
 design/shots/power-bar-drafts.jpg | stays | the three designs that were compared
 
 [Things break]
@@ -189,7 +189,7 @@ design/shots/malacca.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6 | <s
 design/shots/white-sea.jpg | land sea | ebb:0.6+cracks:0.6/breaks:0.6+flood:0.6 | <sea> "20,320,290,205,ebb;160,320,290,205,cracks;190,320,290,205,breaks;320,320,290,205,flood" 1600x900 "--map=White Sea" --quality=High
 design/shots/fair-starts-fjords.jpg | land sea | low0:0.6+high0:0.6 | <sea> "20,823,277,205,low0;320,823,277,205,high0" 1600x900 "--map=Northern Fjords" --quality=High
 design/shots/POINT-32-storm-near.jpg | land sea | low0:0.6+high0:0.6/low1:0.6+high1:0.6/low2:0.6+high2:0.6 | <sea> "20,1427,475,205,low0;20,1315,811,205,low1;20,1631,937,205,low2;320,1427,475,205,high0;320,1315,811,205,high1;320,1631,937,205,high2" 1600x900 "--map=Storm Coast" --quality=High
-design/shots/new-coast-isles.jpg | land sea | isles | <sea> "20,700,600,330,isles" 1600x900 "--map=New Coast 1.24" --quality=High
+design/shots/new-coast-isles.jpg | land sea | isles | <sea> "20,530,600,480,isles" 1600x900 "--map=New Coast 1.38" --quality=High
 design/shots/new-coast-plans.jpg | stays | the coasts as the tool for new land paints them, and that paints them the same today
 design/shots/own-coast-first.jpg | stays | strokes on paper and the plan of the coast: painted the same today
 design/shots/own-coast-repair.jpg | stays | two plans of a coast: painted the same today
@@ -210,7 +210,7 @@ design/shots/sea-power-*.jpg | units sea land fire | {name} | by hand
 
 [Shots, stories and other pages]
 design/shots/firepower-families.jpg | fire units | families | by hand: tools/range.py, and four of its sheets one below the other
-design/shots/spies-models.jpg | units | a+b | <stage> "understudy,0,250,240,1,100,0,55;codebreaker,1,262,262,1,100,0,55" "1,@0,0,10,a,-0.75,7,40;1.2,@1,0,10,b,-0.75,7,40" 960x900 --calm --aim=1.5 --quality=High --level=0 --tide=40 <day>
+design/shots/spies-models.jpg | units | a+b | <stage> "understudy,0,250,240,1,100,0,55;rusalka,1,262,262,1,100,0,55" "1,@0,0,10,a,-0.75,7,40;1.2,@1,0,10,b,-0.75,7,40" 960x900 --calm --aim=1.5 --quality=High --level=0 --tide=40 <day>
 design/shots/spies-power.jpg | units | power | by hand: a match with a spy at the door of a building
 design/shots/spies-slip.jpg | units | slip | by hand: a match with a spy at the door of a building
 design/shots/spies-watched.jpg | units | watched | by hand: a match with a spy at the door of a building
@@ -220,9 +220,9 @@ design/shots/mission-pace-mount.jpg | panels units land | mount | <look> "5000,3
 design/shots/mission-pace-parcel.jpg | panels units land | parcel | <look> "60,1173,690,150,parcel" 1600x900 --mission=ten1 --hud --fog --quality=High
 design/shots/mission-pace-shift.jpg | panels units land | shift | <look> "5200,1004,905,205,shift" 1600x900 --mission=nine5 --hud --fog --quality=High
 design/shots/mission-pace-*.jpg | panels units land | {name} | by hand
-design/shots/story-lost.jpg | menus maps | page-turn | tools/story.sh {to} "--tape=$(tools/tape.sh lost 1v1 Admiral from=11 "map=Amber Estuary" minutes=30 countries=egypt,russia first=Easy)" --story-at=turn
-design/shots/story-run.jpg | menus maps | story-0003:0.4+story-0006:0.4+story-0010:0.4/story-0013:0.4+story-0016:0.4+story-0019:0.4 | tools/story.sh {to} "--tape=$(tools/tape.sh lost 1v1 Admiral from=11 "map=Amber Estuary" minutes=30 countries=egypt,russia first=Easy)" --alone --story-at=3,6,10,13,16,19
-design/shots/story-sides.jpg | menus maps | page-turn | tools/story.sh {to} "--tape=$(tools/tape.sh sides 1v1v1 Hard from=5 "map=Storm Coast" minutes=35 countries=germany,russia,usa)" --story-at=turn
+design/shots/story-lost.jpg | menus maps | page-0014 | tools/story.sh {to} "--tape=$(tools/tape.sh lost 1v1 Admiral from=11 "map=Amber Estuary" minutes=30 countries=egypt,russia first=Easy)" --story-at=14
+design/shots/story-run.jpg | menus maps | story-0003@0.22,0,0.56,1:0.7+story-0006@0.22,0,0.56,1:0.7+story-0010@0.22,0,0.56,1:0.7/story-0013@0.22,0,0.56,1:0.7+story-0016@0.22,0,0.56,1:0.7+story-0019@0.22,0,0.56,1:0.7 | tools/story.sh {to} "--tape=$(tools/tape.sh lost 1v1 Admiral from=11 "map=Amber Estuary" minutes=30 countries=egypt,russia first=Easy)" --alone --story-at=3,6,10,13,16,19
+design/shots/story-sides.jpg | menus maps | page-0013 | tools/story.sh {to} "--tape=$(tools/tape.sh sides 1v1v1 Hard from=5 "map=Storm Coast" minutes=35 countries=germany,russia,usa)" --story-at=13
 design/shots/story-*.jpg | menus | {name} | by hand
 design/shots/35-film-giant.jpg | film units | sheet | tools/film.sh "$(tools/tape.sh storm)" {to}
 design/shots/arabic-together.jpg | panels units land | host-400:0.6+join-400:0.6 | AT=400 tools/together.sh {to} 1600x900 --teams=1v1 --robots --language=ar --quality=High
@@ -250,6 +250,7 @@ design/shots/hits-*.jpg | stays | the rounds of the judge
 design/shots/look-*.jpg | stays | the rounds of the judge, and before and after
 design/shots/light-*.jpg | stays | a comparison of ways to draw
 design/shots/firepower-*.jpg | stays | before and after
+design/shots/shots-two-*.jpg | stays | before and after
 design/shots/fleet-before-after.jpg | stays | before and after
 design/shots/interface-*.jpg | stays | before and after
 design/shots/middle-*.jpg | stays | before, and what the repair looked like

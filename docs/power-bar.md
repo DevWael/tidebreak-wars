@@ -2,7 +2,7 @@
 
 An upright glass tube in a housing of steel, at the side of the small map and in one frame with it. The owner's wish of December 31, 2026: "power level like RA3, in vertical mode and good shape", and after the first pictures: next to the map, not next to the cards.
 
-![Its six states, by day](../design/shots/power-bar-states.jpg)
+![Its six states, by day: enough, the mouse on a factory, the mouse on a plant, nearly at the end, too little, cut by a spy](../design/shots/power-bar-states.jpg)
 
 ## What it says
 

@@ -21,7 +21,10 @@ varying flat vec2 light_way; // where the sun is, seen in the turned picture
 varying flat vec3 sky_way;   // where the sky is in it, and how high the puff is
 varying flat vec2 more;      // the last number of the instance, and its length in m
 
-varying float clear;           // what is left of smoke in front of the living; of light: how high over the ground this point is, so that it ends softly there
+varying float clear;           // what is left of smoke in front of the living; of light: how high over the ground this point is, so that it ends softly there; of a tracer: its half width in m
+
+// A colour without its white: what is left of a light at its edge, so that one sees whose it is.
+vec3 deep(vec3 colour) { return colour * colour / max(max(colour.r, max(colour.g, colour.b)), 0.01); }
 
 bool is(float kind) { return abs(puff.x - kind) < 0.5; }
 
@@ -79,7 +82,8 @@ void vertex() {
 		at = (VIEW_MATRIX * vec4(middle, 1.0)).xyz;
 		along = (VIEW_MATRIX * vec4(along, 0.0)).xyz;
 		vec2 across = normalize(vec2(-along.y, along.x) + vec2(0.0001, 0.0));
-		float point = -at.z * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		// abs: the picture is drawn standing on its head, so that number is below 0, and without abs no least width works
+		float point = -at.z * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
 		size = max(size, (is(RIBBON) ? 1.0 : 1.5) * point);
 		if (is(RIBBON)) {
 			along += normalize(along + vec3(0.0001, 0.0, 0.0)) * size * 0.8; // the pieces overlap
@@ -87,6 +91,7 @@ void vertex() {
 			light_way = vec2(dot(across, sun), 0.0);
 		}
 		at += along * VERTEX.y + vec3(across * VERTEX.x * size, 0.0);
+		if (is(TRACER)) clear = size;
 		if (is(FLASH)) {
 			at *= 1.0 - min(size, 0.3 * length(at)) / length(at);
 			clear = ((INV_VIEW_MATRIX * vec4(at, 1.0)).y - INSTANCE_CUSTOM.y) / (0.6 * size);
@@ -200,10 +205,13 @@ void fragment() {
 			ALBEDO = mix(vec3(1.7, 0.50, 0.10), mix(paint.rgb, vec3(2.6, 2.4, 2.0), 0.7), smoothstep(0.10, 0.62, heat)) * body * (1.0 - 0.5 * age);
 			ALPHA = body * (0.35 + 0.55 * heat) * (1.0 - 0.6 * age);
 		} else {
-		float wide = max(sqrt(clamp(along, 0.0, 1.0)) * (1.0 - along) * 2.2, 0.01); // never 0: that gives a broken point, which the glow blows up
-		float tongue = smoothstep(wide, wide * 0.15, abs(p.x)) * smoothstep(0.0, 0.04, along);
-		ALBEDO = mix(paint.rgb * 1.2, paint.rgb * 0.7 + vec3(1.7, 1.5, 1.2), tongue * tongue) * tongue * (1.0 - 0.6 * age);
-		ALPHA = tongue * 0.9 * (1.0 - age);
+		// Of a gun: a torn ball of fire that leaves the barrel. White only close to it, then the colour of who shoots, and holes where it goes out.
+		vec2 rough_ = texture(lumps_map, vec2(puff.z * 7.0 + p.x * 0.20, puff.z * 3.0 + along * 0.34 - age * 0.16)).rg;
+		float aside = abs(p.x + 0.5 * (rough_.g - 0.5) * along), wide = (0.12 + 1.15 * sqrt(along) * (1.0 - along * along)) * (0.62 + 0.8 * rough_.r);
+		float body = smoothstep(wide, wide * 0.45, aside) * smoothstep(0.0, 0.03, along) * smoothstep(1.0, 0.70, along + 0.7 * (rough_.r - 0.5)) * smoothstep(1.3 * age - 0.75, 1.3 * age - 0.25, along);
+		float heat = clamp(1.12 - 1.05 * along - 0.75 * aside + 0.5 * (rough_.g - 0.5) - 0.45 * age, 0.0, 1.0);
+		ALBEDO = mix(mix(deep(paint.rgb) * 0.55, paint.rgb * 1.15, smoothstep(0.05, 0.45, heat)), vec3(2.5, 2.3, 1.9), smoothstep(0.52, 0.88, heat)) * body;
+		ALPHA = body * (0.30 + 0.5 * heat) * (1.0 - 0.7 * age);
 		}
 	} else if (is(BOLT)) {
 		float wide = abs(p.x), end = smoothstep(1.0, 0.94, abs(p.y));
@@ -213,7 +221,7 @@ void fragment() {
 	} else if (is(BEAM)) {
 		// White inside, its colour around it, and light that runs along it.
 		float wide = abs(p.x), run = texture(lumps_map, vec2(p.x * 0.08 + puff.z, (p.y * more.y * 0.5 - age * 26.0) * 0.045)).r;
-		float glow = pow(max(0.0, 1.0 - wide), 2.2), core = smoothstep(0.26, 0.08, wide), end = smoothstep(1.0, 0.97, abs(p.y)), now = 1.0 - age * age;
+		float glow = pow(max(0.0, 1.0 - wide), 2.2), core = smoothstep(0.26, 0.08, wide) * step(0.5, paint.a), end = smoothstep(1.0, 0.97, abs(p.y)), now = 1.0 - age * age; // a clear one is only a soft ray
 		ALBEDO = (paint.rgb * glow * (0.55 + 1.1 * run) + mix(paint.rgb, vec3(2.6), 0.75) * core) * end * now;
 		ALPHA = (0.35 * glow + 0.6 * core) * end * now * paint.a;
 	} else if (is(RING)) {
@@ -234,9 +242,16 @@ void fragment() {
 		float around = atan(p.y, p.x) + PI + bend * sin(far * 15.0 + puff.z * 9.0), at = around * rays / TAU;
 		float luck = fract(sin(mod(floor(at), rays) * 12.99 + puff.z * 78.2) * 437.5), reach = 1.0 - jitter * luck;
 		float wide = max(0.5 * thin * (1.0 - far / reach), 0.001), now = 1.0 - age;
-		float ray = smoothstep(wide, wide * 0.25, abs(fract(at) - 0.5)) * step(far, reach), middle = smoothstep(form < 0.5 ? 0.55 : 0.26, 0.0, far);
-		ALBEDO = (paint.rgb * ray * (1.3 - far) + mix(paint.rgb, vec3(2.4), 0.55) * middle) * now;
-		ALPHA = clamp(middle + ray * 0.45, 0.0, 0.85) * now;
+		if (form > 5.5) {
+			// What a shot has burnt: white, then orange, then red, with a torn edge. It lies where it is and only cools.
+			float heat = clamp(1.35 - 1.5 * far - 2.0 * abs(texture(lumps_map, p * 0.26 + puff.z * 3.0).r - 0.5) - 1.15 * age, 0.0, 1.0);
+			ALBEDO = burning(heat) * 0.8 * smoothstep(0.04, 0.20, heat);
+			ALPHA = 0.6 * smoothstep(0.04, 0.30, heat);
+		} else {
+			float ends = clamp(1.0 - far / reach, 0.0, 1.0), ray = smoothstep(wide, wide * 0.25, abs(fract(at) - 0.5)) * sqrt(ends), middle = smoothstep(form < 0.5 ? 0.55 : 0.26, 0.0, far);
+			ALBEDO = (mix(deep(paint.rgb) * 0.5, paint.rgb * 1.2, ends) * ray + mix(paint.rgb, vec3(2.4), 0.55) * middle) * now;
+			ALPHA = clamp(middle + ray * 0.35 * ends, 0.0, 0.85) * now;
+		}
 	} else if (is(RIBBON)) {
 		// A piece of the smoke behind a rocket. More: how far from the launcher it is, so that the pieces fit together.
 		float lumps = texture(lumps_map, vec2(p.x * 0.16 + puff.z, (more.x + p.y * more.y * 0.5) * 0.055)).r;
@@ -254,12 +269,35 @@ void fragment() {
 		float edge = smoothstep(1.0, 0.94, far) * smoothstep(0.45 + 0.35 * age, 0.97, far) * smoothstep(-0.1, 0.7, p.y + 0.55 * (age * 3.0 - 1.0) * p.x), now = 1.0 - age * age;
 		ALBEDO = (paint.rgb * edge + vec3(2.2) * edge * edge * edge) * now;
 		ALPHA = edge * 0.6 * now;
+	} else if (is(TRACER) && paint.a < 0.9) {
+		// What is no bullet has a form of its own: Effects.Form says which. Behind is how far back from its head a point is, in half widths.
+		float behind = (1.0 - p.y) * more.y * 0.5 / max(clear, 0.01), all = max(more.y / max(clear, 0.01), 1.0), x = abs(p.x), now = smoothstep(1.0, 0.8, age);
+		if (paint.a > 0.65) {
+			// A shell: a glowing slug, and behind it a tail that gets thin and deep in colour.
+			float slug = smoothstep(1.0, 0.35, length(vec2(x * 1.25, (behind - 1.7) / 1.7))), part = clamp(behind / all, 0.0, 1.0), wide = mix(0.62, 0.10, sqrt(part));
+			float tail = smoothstep(wide, wide * 0.2, x) * smoothstep(1.0, 1.9, behind) * (1.0 - part) * (1.0 - part);
+			ALBEDO = (mix(paint.rgb * 1.2, vec3(2.7, 2.5, 2.1), smoothstep(0.35, 0.9, slug)) * slug + mix(deep(paint.rgb), paint.rgb, 1.0 - part) * tail) * now;
+			ALPHA = max(slug * 0.9, tail * 0.45) * now;
+		} else if (paint.a > 0.4) {
+			// Light: a spindle with beads that run through it, pointed at both ends.
+			float point_ = max(sqrt(clamp((1.0 - p.y * p.y) * 1.6, 0.0, 1.0)), 0.05), beads = 0.5 + 0.5 * sin(behind * 2.4 + clock * 60.0);
+			float glow = pow(max(0.0, 1.0 - x / point_), 1.6), core = smoothstep(0.34 * point_, 0.08 * point_, x) * (0.45 + 0.55 * beads);
+			ALBEDO = (deep(paint.rgb) * glow * 1.1 + mix(paint.rgb, vec3(2.6), 0.6) * core) * now;
+			ALPHA = (0.25 * glow + 0.6 * core) * now;
+		} else {
+			// Ice: a splinter with cut faces, one side in the light and one in the shade, and no glow.
+			float wide = clamp(min(behind * 0.32, (all - behind) * 0.16), 0.01, 1.0), body = smoothstep(wide, wide * 0.8, x), face = step(0.0, p.x + 0.25 * sin(behind * 1.9));
+			ALBEDO = mix(vec3(0.20, 0.50, 0.80), vec3(1.25, 1.55, 1.7), face) * (0.8 + 0.4 * fract(behind * 0.37)) * body * now;
+			ALPHA = body * 0.92 * now;
+		}
 	} else {
-		// A spark or a tracer: white hot only in the middle of its head, so that its colour is seen.
-		float line = smoothstep(1.0, 0.1, abs(p.x)) * smoothstep(-1.0, 0.7, p.y) * smoothstep(1.0, 0.9, p.y);
-		float now = is(TRACER) ? smoothstep(1.0, 0.8, age) : 1.0 - age * age, core = smoothstep(0.42, 0.12, abs(p.x)) * smoothstep(-0.2, 0.8, p.y);
-		ALBEDO = mix(paint.rgb * 1.15, vec3(2.4), core * 0.75) * line * now;
-		ALPHA = line * 0.85 * (is(TRACER) ? now : 1.0 - age);
+		// A spark or a bullet: white hot only at the tip, so that its colour is seen.
+		bool flies = is(TRACER);
+		float wide = flies ? max(min(sqrt(max(0.0, 1.0 - p.y) * 4.0), 1.0) * mix(0.25, 1.0, smoothstep(-1.0, 0.5, p.y)), 0.05) : 1.0; // round in front, thin behind, or it would look like a strip of paper
+		float line = smoothstep(wide, wide * 0.1, abs(p.x)) * smoothstep(-1.0, 0.7, p.y) * smoothstep(1.0, 0.9, p.y);
+		float now = flies ? smoothstep(1.0, 0.8, age) : 1.0 - age * age, core = smoothstep(0.42, 0.12, abs(p.x)) * (flies ? smoothstep(0.35, 0.9, p.y) : smoothstep(-0.2, 0.8, p.y));
+		ALBEDO = mix(flies ? mix(deep(paint.rgb) * 0.8, paint.rgb * 1.15, smoothstep(-0.6, 0.7, p.y)) : paint.rgb * 1.15, vec3(2.4), core * 0.75) * line * now;
+		ALPHA = line * (flies ? 0.7 * now : 0.85 * (1.0 - age));
 	}
 	if (puff.x < 0.5 || is(FLASH) || is(STAR)) {
 		float soft = smoothstep(0.0, 1.0, clear); // the ground does not cut it in a straight line

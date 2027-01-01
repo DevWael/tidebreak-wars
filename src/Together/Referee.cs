@@ -38,6 +38,8 @@ internal sealed partial class Referee
         public bool Loaded, NeedsState, Differs, Left, SaidBye;      // NeedsState: he waits for a state and gets no turns meanwhile
         public readonly Queue<(Command Order, int From)> Orders = new();   // From: not before this tick
         public double Pace = 1;                             // the part of the chosen speed that his computer can keep up with
+        public bool Behind;                                 // he plays older turns than he should, so his computer does what it can
+        public (long At, int Did) Now, Before;              // how far he was a second ago or less, and a second before that
         public double Lag;                                  // ticks from what he sees when he gives an order to the tick in which it would be done
         public readonly Dictionary<int, ulong> Prints = [];
         public (string Map, ulong Print) Land = ("", 0);    // the last coast that his computer has drawn, and its print
@@ -122,6 +124,8 @@ internal sealed partial class Referee
         if (frame.AgainstOne) waves ??= Table.Waves ?? new WaveSide(); else waves = null;
         int room = RoomOf(frame), teams = MapFile.PlacesOf(frame.Map);
         Chair[] chairs = Table.Chairs;
+        // The waves take the place of the computers on the other side: nobody meant to have his enemies as friends.
+        if (waves != null && Table.Waves == null) for (int n = 0; n < chairs.Length; n++) if (chairs[n].Kind == ChairKind.Computer && chairs[n].Team != chairs[0].Team) chairs[n] = new Chair(ChairKind.Closed, 0);
         Member[] stay = [.. _members.Where(m => StaysReady(m.Chair))]; // before anybody moves
         if (chairs.Length > room)
         {
@@ -511,6 +515,10 @@ internal sealed partial class Referee
                         now - _issuedAt[Math.Max(0, member.Did - _firstTurn)] - member.Pipe!.Trip - 500;
                     // So the speed is found that his computer can do, and he sees the match as it is and not as it was long ago.
                     double passed = Math.Min(now - _last, 500) / 1000.0;
+                    if (now - member.Now.At >= 1000) (member.Before, member.Now) = (member.Now, (now, member.Did));
+                    // His picture hung for a moment, and now he has played all that he missed: that is how quick his computer is.
+                    if (member.Behind && behind <= 0 && member.Before.At > 0) member.Pace = Math.Clamp((member.Did - member.Before.Did) * (double)TickLength / (now - member.Before.At) / (_percent / 100.0), member.Pace, 1);
+                    member.Behind = behind > 0;
                     // Who was away, or stands still, is not slow.
                     if (behind <= 0) (member.CatchesUp, member.Pace) = (false, Math.Min(1, member.Pace + 0.05 * passed));
                     else if (behind < 3000 && !member.CatchesUp) member.Pace = Math.Max(0.1, member.Pace * (1 - 0.5 * passed * Math.Min(1, behind / 500)));
@@ -735,7 +743,7 @@ internal sealed partial class Referee
             member.Begins(0);
             member.Orders.Clear();
             member.Prints.Clear();
-            (member.Pace, member.Lag) = (1, 0);
+            (member.Pace, member.Lag, member.Behind, member.Now, member.Before) = (1, 0, false, default, default);
         }
         _turns.Clear();
         _issuedAt.Clear();

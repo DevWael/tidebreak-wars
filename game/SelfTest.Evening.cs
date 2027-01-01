@@ -83,7 +83,9 @@ public partial class SelfTest
         // ---- Somebody comes late ----
         Mate lena = Sit("Lena", "france", host.Port);
         Check("who comes late watches", await Soon(() => lena.Session is { Watches: true, Stage: Phase.Playing }) && host.Persons.Count == 2);
+        Check("both are there before it ends", await Soon(() => host.Persons.All(p => p.Presence != Presence.Led), 30), string.Join(", ", host.Persons.Select(p => $"{p.Name} {p.Presence}"))); // whom a computer leads does not win
         await Wins(battle, 1);
+        Check("and the other one has the cup", host.Evening!.Games is [_, { Won: [var second] }] && second == samis.Print, $"{host.Evening!.Games.Length} {string.Join(",", host.Evening.Games[^1].Won)}");
         await Press("To the table");
         Check("and has a chair afterwards", await Soon(() => main.ScreenNow is TogetherScreen && host.Table?.Chairs.Count(c => c.Kind == ChairKind.Person) == 3 && Seen("Go") is { Disabled: false }));
         Check("the third one can be mixed in", await Mixes());
