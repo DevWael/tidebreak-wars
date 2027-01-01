@@ -1,0 +1,56 @@
+# What looked like a mistake on the coasts
+
+January 1, 2027, for 0.33. Judges who do not know the game had named places that look broken: [long-run/coasts.md](long-run/coasts.md). Each was photographed again at the hour they named, with the newest ground and the light of the thread storms. Everything here is for the eye: heights, ways, places, saves and replays are the same.
+
+![Before and now on three coasts](long-run/mistakes-first.jpg)
+
+## What was still there
+
+| Coast | Place | Hour | State before this work | Cause |
+| --- | --- | --- | --- | --- |
+| Bay | Shore and harbour at Flood | all | There | A: edge of the shallows |
+| Bay | Plots of sand in home and harbour | noon | Gone with the new ground of the home | |
+| Coral Isles | Wood in the water | noon | Meant: mangroves | |
+| Ember | Bright spots on the tips of sand | evening | There | C: light on the floor under shallow water |
+| Estuary | White patches at the left border | all | There | D: rim of the ice |
+| Estuary | Spot on dry land | evening | Gone with storms | C |
+| Fjords | Yellow patches on walls and roofs | evening, night | Gone: only windows shine | |
+| Fjords | Grass in the fortress, white | noon | There, new | C: dry ground that shines |
+| Fjords, White Sea | Pattern in the ice from high up | all | There | D: one picture laid side by side |
+| Great Delta | Glaring spots on dry banks | noon | There | C |
+| Great Delta | Glaring spots on dry banks | evening | Gone with storms | C |
+| Great Delta | Edge of the sand at the harbour | noon | The sand is gone, the bank looked like hay | B |
+| Malacca | Brown bank | noon | There, and on all rocks | B: steep ground |
+| Malacca | Dots in a grid | noon | Gone with the new ground of the home | |
+| Nile Delta | Smooth ramp beside a rough cliff | all | There | B |
+| Nile Delta | Straight edge of pale water | all | There | A |
+| Nile Delta | Mesh from high up at the left border | noon | There: a brown field with straight edges | Open |
+| Nile Delta | Edges in the sand at home | night | Gone with the new ground of the home | |
+| Salt Coast | Beam cut off, streaks | evening, night | Softer with storms | Light: left to storms |
+| Salt Coast, Sunken Harbour | Palms in rows | noon | A planted grove, as it is meant | |
+| Storm Coast | White spot on the grass | noon | There | C |
+| Storm Coast | White spot on the grass | evening | Gone with storms | C |
+| Storm Coast | Moire and zigzag of the field | noon | Gone | |
+| Storm Coast | Beam lies on the ground as a cone | night | There, weaker | Light: left to storms |
+| Sunken Harbour | Dark smeared strips on slopes | noon, evening | There | B |
+| Sunken Harbour | Milky light of the ships | evening, night | Weaker | Light: left to storms |
+| Wadden Sea | Mud burnt out | evening | There, on pale sand | C |
+| Wadden Sea | Brown glow under water | evening, night | Light of a vent, as it is meant | |
+| Wadden Sea | Moire on the ploughed field | noon | Hardly seen | |
+| Wadden Sea | Creeks look like a barrier | all | There | E |
+| White Sea | Roads end round and blunt | noon, evening | There outside of the first home | F |
+| White Sea | Beam is a white streak on the ice | evening, night | There | D: white ice under a lamp |
+| Malacca, Wadden Sea | Ships and tanks stick into each other | all | There | Where units stand is a matter of the rules |
+
+## The causes, and what was done
+
+- **A, the edge of the shallows.** Maps are made of cells of 2 m, so a shelf ran straight and had corners. The colour now winds up to 5 m out over the deep and fades over some metres (`SeaField.Shelves`). Below a dry bank the rim stays narrow. It never looks too deep where a tank can go.
+- **B, steep ground.** The picture of the ground lies on it from above, so on a bank it was drawn out like hay. The painter now lays earth on it from the two sides: beds, ledges, crumbs, a torn upper edge (`bank_at` in `ground_home.gdshaderinc`). Below the highest water it is paler.
+- **C, burnt white.** Dry grass and sand were as smooth as wet ones. Now only what is wet shines. The light that dances on the floor of shallow water is weak in the evening.
+- **D, sea ice.** Its rim, some metres wide, is broken into small pieces. Its picture is pulled about, so no tile comes back from high up. Under a lamp it does not burn out.
+- **E, creeks.** They are flatter and have fords: trodden mud across them every few dozen metres.
+- **F, roads in the snow** lose themselves bit by bit.
+- **The middle of each coast** had 0.42 of the ground of the home, now about 0.74, more here and less there. So one no longer sees where a base ends.
+- **Lines of foam on flat mud** looked like lines of height on a map. They are only on beaches now.
+
+All of it is painted once into the pages of the ground, or changes numbers that the shaders had before: no more looks into pictures.
