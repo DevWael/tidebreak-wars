@@ -231,13 +231,20 @@ void fragment() {
 		// Where the grey sky is brightest, over the far end of the view, all wet ground shines: broad in the puddles, broken by stones and blades elsewhere.
 		vec3 tilted = normalize(vec3(up.x + (detail.r - 0.5) * 0.9, up.y, up.z + (detail.g - 0.5) * 0.9)), half_way = normalize(glitter.xyz - way);
 		float gleam = pow(max(dot(tilted, half_way), 0.0), 40.0), calm_gleam = pow(max(dot(up, half_way), 0.0), 16.0);
-		vec3 above_it = vec3(dot(sky_far, vec3(0.33))) * vec3(0.74, 1.0, 1.26) * mix(0.05, 0.30, smoothstep(0.15, 0.80, cloud)) * (0.10 + 0.8 * (1.0 + way.y) + 0.22 * calm_gleam);
+		vec3 above_it = vec3(dot(sky_far, vec3(0.33))) * mix(vec3(0.74, 1.0, 1.26), vec3(0.85, 1.0, 1.15), smoothstep(0.0, 0.4, weather_falls.z)) /* under a grey sky water on land is grey */ * mix(0.05, 0.30, smoothstep(0.15, 0.80, cloud)) * (0.10 + 0.8 * (1.0 + way.y) + 0.22 * calm_gleam);
 		EMISSION += (above_it * puddle * (1.0 + 2.4 * rings) + sky_far * vec3(0.90, 1.0, 1.10) * shine * (1.0 - puddle) * (0.03 + 0.26 * gleam) + vec3(0.030, 0.036, 0.042) * rings) * (1.0 - 0.80 * night.x) * (1.0 - mist) * mix(0.35, 1.0, fog.y) * (1.0 - covered);
+	}
+	if (weather.x > 0.0) {
+		// In the rain everything is one dark grey. A wet slope that leans towards the bright end of the sky, over the far end of the view, mirrors it: so each edge of a bank catches light.
+		// And black ground is lifted a little, so that what is black itself stands out from it.
+		vec2 far_end = normalize((place - CAMERA_POSITION_WORLD).xz + 0.001);
+		float slope_ = smoothstep(0.985, 0.90, up.y) * smoothstep(0.58, 0.80, up.y), turned = smoothstep(-0.15, 0.40, dot(up.xz, far_end) + 0.25 * (detail.g - 0.5));
+		EMISSION += vec3(dot(sky_far, vec3(0.33))) * vec3(0.92, 1.0, 1.08) * weather.x * (0.15 * slope_ * turned + 0.035 * smoothstep(0.14, 0.02, dot(colour, vec3(0.3, 0.6, 0.1)))) * around.a * (1.0 - 0.85 * night.x) * (1.0 - mist) * mix(0.35, 1.0, fog.y) * (1.0 - covered);
 	}
 	if (film > 0.0) {
 		vec3 way = normalize(place - CAMERA_POSITION_WORLD), lean = normalize(vec3(up.x + (detail.r - 0.5) * 0.10, up.y, up.z + (detail.g - 0.5) * 0.10));
 		float flat_look = 1.0 - clamp(dot(lean, -way), 0.0, 1.0), path = max(dot(lean, normalize(glitter.xyz - way)), 0.0);
-		vec3 light = sky_in(way, lean) * vec3(0.78, 0.98, 1.20) * (0.20 + 1.60 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * night.x) + vec3(1.0, 0.93, 0.78) * 0.16 * pow(path, 70.0) * glitter.w * sun * (1.0 - night.x);
+		vec3 light = mix(sky_in(way, lean) * vec3(0.78, 0.98, 1.20), vec3(dot(sky_in(way, lean), vec3(0.33))) * vec3(0.90, 0.99, 1.07) * 0.8, smoothstep(0.0, 0.4, weather_falls.z)) * (0.20 + 1.60 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * night.x) + vec3(1.0, 0.93, 0.78) * 0.16 * pow(path, 70.0) * glitter.w * sun * (1.0 - night.x);
 		light *= 1.0 + 0.38 * ripple * abs(ripple) + 0.10 * ripple; // short bright crests, long calm valleys
 		if (night.x > 0.0) light += 0.75 * lamps(place.xz + way.xz / max(length(way.xz), 0.1) * 6.0) + mix(MOON, EVENING, night.y) * night.z * 0.07 * pow(max(dot(lean, normalize(night_moon.xyz - way)), 0.0), 60.0);
 		EMISSION += light * film * mix(0.35, 1.0, fog.y) * (1.0 - mist) * (1.0 - covered);
