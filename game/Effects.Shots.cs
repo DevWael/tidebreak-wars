@@ -83,19 +83,34 @@ public partial class Effects
         Vector3 ground = place with { Y = low + 0.5f };
         Glares(Glare.Ball, place, 3.6f, WhiteHot, life: 0.09f);
         Lights(ground, 9, 0.3f, Warm * 0.7f);
-        Blow(below ? ground + Vector3.Up : place, below ? 5.4f : 6.2f, 1.3f, 0.7f, 0.01f, Vector3.Up * (below ? 9 : 3));
-        Add(Kind.Ring, ground, Vector3.Zero, 1, 13, 0.6f, DustOf(ground) with { A = 0.6f }, more: 0.5f, brake: 3);
+        // From below it is the greater one, and it carries the earth up with it.
+        Blow(below ? ground + Vector3.Up : place, below ? 7.4f : 6.2f, below ? 1.1f : 1.3f, below ? 0.5f : 0.7f, 0.01f, Vector3.Up * (below ? 14 : 3));
+        Add(Kind.Ring, ground, Vector3.Zero, 1, below ? 19 : 13, below ? 0.8f : 0.6f, DustOf(ground) with { A = 0.6f }, more: 0.5f, brake: 3);
         Color earth = DustOf(ground).Lerp(Clod, 0.55f);
-        // From below one spout, as high as a house; from above a crown that flies to all sides.
-        for (int n = 0, all = below ? 8 : 9; n < all; n++)
+        if (below) Spout(ground, low, earth);
+        // From above a crown that flies to all sides.
+        else for (int n = 0; n < 9; n++)
         {
-        	float angle = n * Mathf.Tau / all;
-        	Vector3 up = below ? Vector3.Up * (12 + 3.2f * n) + Around(2.4f) : new Vector3(Mathf.Cos(angle) * 8, 9 + n % 3 * 2, Mathf.Sin(angle) * 8);
-        	Add(Kind.Spray, ground, up, below ? 1.8f - 0.09f * n : 0.9f, 1.3f, below ? 1.3f : 1.0f, Soil(n, DustOf(ground)), 0.02f, brake: 1.1f);
+            float angle = n * Mathf.Tau / 9;
+            Add(Kind.Spray, ground, new Vector3(Mathf.Cos(angle) * 8, 9 + n % 3 * 2, Mathf.Sin(angle) * 8), 0.9f, 1.3f, 1.0f, Soil(n, DustOf(ground)), 0.02f, brake: 1.1f);
         }
         for (int n = 0, all = Some(4); n < all; n++) Add(Kind.Smoke, ground, Around(8) with { Y = 1.5f }, 0.8f, 2.2f, Any(0.9f, 1.5f), DustOf(ground).Lerp(Colors.White, 0.25f) with { A = 0.7f }, 0.04f, low, 2.8f, 0.2f);
         for (int n = 0, all = Some(below ? 9 : 5); n < all; n++) Add(Kind.Chip, ground, Around(5) + Vector3.Up * Any(6, 13), Any(0.16f, 0.34f), 0, 1.7f, earth with { A = 1 }, 0, low + 0.1f, 0.2f, more: 1.3f);
         for (int n = 0, all = Some(8); n < all; n++) Add(Kind.Spark, place, Around(13) + Vector3.Up * Any(3, 9), 0.12f, 0, Any(0.3f, 0.6f), Ember);
+    }
+
+    /// <summary>The ground itself comes up: a thick column of earth higher than a house, a wide skirt around it that falls back, and heavy clods that come down last and lie there.</summary>
+    private void Spout(Vector3 ground, float low, Color earth)
+    {
+        Color dark = new(0.060f, 0.034f, 0.017f), pale = new(0.27f, 0.145f, 0.066f);
+        // Thick as smoke and not thin as spray: seen from above it has to cover the tank that stands over it.
+        for (int n = 0; n < 12; n++) Add(Kind.Smoke, ground + Vector3.Up * 3, Vector3.Up * (5 + 4.5f * n) + Around(7), 3.5f - 0.11f * n, 2.4f, 1.9f + 0.05f * n, n % 3 == 1 ? pale : dark, 0.03f, low, 2.4f, -0.5f);
+        for (int n = 0; n < 10; n++)
+        {
+            float angle = (n + 0.5f) * Mathf.Tau / 10; Vector3 side = new(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+            Add(Kind.Smoke, ground + side * 2.5f + Vector3.Up, side * 15 + Vector3.Up * (9 + n % 3 * 4), 2.1f, 2.2f, 1.5f, n % 2 == 0 ? dark : pale, 0.03f, low, 2.8f, -0.4f);
+        }
+        for (int n = 0, all = Some(7); n < all; n++) Add(Kind.Chip, ground, Around(7) + Vector3.Up * Any(13, 21), Any(0.45f, 0.8f), 0, 2.8f, earth with { A = 1 }, 0.02f, low + 0.2f, 0.15f, more: 1.1f);
     }
 
     /// <summary>A bolt of burnt clay breaks: red dust and sherds, and no fire.</summary>
