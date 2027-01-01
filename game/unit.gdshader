@@ -32,6 +32,7 @@ uniform float pivot; // the height of the line around which the body leans, in m
 uniform vec4 wheels[24]; // where each one is, and how often it turns in one round of the way
 uniform float steers[24];
 uniform float round_way = 32.0; // m
+uniform vec4 burns_at = vec4(0.0, 2.0, 0.0, 0.3); // where its flames stand, in m, and one over how far their heat reaches
 uniform float half_way = 1.0; // how far the last wheel is from the middle
 uniform vec4 limb_at[8]; // the hinge, and what moves it: 0 the hatch, 1 it turns round, 2 the tool
 uniform vec4 limb_way[8]; // around what, and how far, in radians
@@ -344,7 +345,10 @@ void fragment() {
 		painted = mix(painted, vec3(0.30, 0.29, 0.27), 0.5 * bare);
 		painted = mix(painted, vec3(0.016, 0.014, 0.013), soot * mix(0.90, 0.62, trim));
 		painted = mix(painted, vec3(0.004), torn);
-		glows = torn * smoothstep(0.66, 0.80, 0.34 * lumps.g + 0.66 * lumps_fine.g + 0.12) * (0.3 + 0.7 * fine_) * smoothstep(0.55, 0.95, hurt.x);
+		// What glows is the torn edge itself, in broken lines: bright beside the flames, dark red and then out further away.
+		vec3 apart = (body * size - burns_at.xyz) * burns_at.w;
+		float beside = exp(-dot(apart, apart)), into = there - edge_ - 0.10, line = 0.030 + 0.06 * min(wide_, 0.5);
+		glows = smoothstep(0.0, 0.012, into) * smoothstep(line * 1.7, line * 0.5, into) * smoothstep(0.40, 0.60, lumps_fine.g) * (0.10 + 0.90 * beside) * smoothstep(0.45, 0.95, hurt.x);
 	}
 	if (burnt > 0.0) {
 		// Burnt out: soot, grey ash on what looks up, and bare steel that rusts in the heat.
@@ -380,7 +384,7 @@ void fragment() {
 	ROUGHNESS = mix(ROUGHNESS, 0.93, coated.x);
 	METALLIC *= 1.0 - coated.x;
 	ROUGHNESS *= (1.0 - 0.45 * weather.x) * (1.0 - 0.62 * coated.y);
-	EMISSION = shining(colour.rgb * colour.a * (2.2 + 2.0 * fine * night.x)) * (1.0 - burnt) * (1.0 - 0.6 * hurt.x) + mist_colour.rgb * mist + vec3(0.42, 0.060, 0.004) * glows * max(sight, 0.25);
+	EMISSION = shining(colour.rgb * colour.a * (2.2 + 2.0 * fine * night.x)) * (1.0 - burnt) * (1.0 - 0.6 * hurt.x) + mist_colour.rgb * mist + vec3(0.50 + 1.3 * glows, 0.050 + 0.62 * glows, 0.003 + 0.09 * glows) * glows * max(sight, 0.25);
 	EMISSION += painted * around.rgb * under_cloud * max(sight, 0.25) * (1.0 - mist);
 	// A thin edge of light in the colour of the side, where the hull turns away: in a crowd one sees where each ends.
 	float edge = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);

@@ -17,6 +17,10 @@ public partial class Battle
         public Effects.Dress Dress;
         public float Gone, Seed;       // how far it has flown
         public int Seen;               // the last tick in which it was in the air
+        public Wing Wing;              // the kind of aircraft that let it go, when its shots are its own
+        public Vector3 Out, Along, Twin; // from the hull to the wing it left, the way of the aircraft, and where the smoke of the second of two ends
+        public bool Lit;               // its engine burns
+        public float Part;             // how much of its way it had gone in the last picture
     }
 
     private readonly Dictionary<(int Gun, int Start, float X, float Z), Flying> _flying = [];
@@ -37,11 +41,13 @@ public partial class Battle
         Vector3 speed = flies && unit < _before.Count && _before.Alive[unit] && _before.Id[unit] == Now.Id[unit] ? ((Now.Place[unit] - _before.Place[unit]) / (float)TickLength).LimitLength(90) : Vector3.Zero;
         // After a jump both pictures are the same, but a jet never stands in the air.
         if (flies && Match.World.Types[Now.Type[unit]] is { Jet: true } jet && speed.LengthSquared() < 1 && !Now.Landed[unit]) speed = new Vector3(Mathf.Sin(Now.Heading[unit]), 0, Mathf.Cos(Now.Heading[unit])) * jet.Speed / 1000f / (float)TickLength;
+        Wing wing = flies ? Effects.WingOf(Match.World.Types[Now.Type[unit]], gun) : Wing.None;
+        Vector3 along = new(Mathf.Sin(Now.Heading[unit]), 0, Mathf.Cos(Now.Heading[unit])), right = new(along.Z, 0, -along.X);
         foreach (ShotView shot in Now.Shots)
         {
             if (shot.Gun != gun.Index || shot.Shooter != Now.Id[unit] || shot.Start < Now.Tick - 1 || found == rounds.Length) continue;
             Vector3 mouth = Now.Type[unit] is var kind && !Match.World.Types[kind].IsBuilding && _units.MouthOf(unit, Match.World.Types[kind], gun, found) is { } tube ? tube : from;
-            if (MissileModels.Shows(gun.Flight)) { var key = (shot.Gun, shot.Start, shot.From.X, shot.From.Z); _flying.TryAdd(key, new Flying { Muzzle = mouth, Last = mouth, Carry = speed, Steep = flies ? 0.14f : 1, Target = target, Dress = dress, Seed = Random.Shared.NextSingle() }); }
+            if (MissileModels.Shows(gun.Flight)) { var key = (shot.Gun, shot.Start, shot.From.X, shot.From.Z); _flying.TryAdd(key, new Flying { Muzzle = mouth, Last = mouth, Carry = speed, Steep = flies ? 0.14f : 1, Target = target, Dress = dress, Seed = Random.Shared.NextSingle(), Wing = wing, Out = right * (mouth - Now.Place[unit]).Dot(right), Along = along, Twin = mouth - 2 * right * (mouth - Now.Place[unit]).Dot(right) }); }
             // On the target itself, unless it goes past.
             Vector3 aim = new Vector2(shot.To.X - to.X, shot.To.Z - to.Z).Length() < 1.6f ? to : shot.To with { Y = target >= 0 && Now.Kind[target] == Mover.Air ? to.Y : shot.To.Y + 0.4f };
             rounds[found++] = new Effects.Round(aim, (shot.Start - Now.Tick + 1) * (float)TickLength, Math.Max(0.05f, (shot.Land - shot.Start) * (float)TickLength)) { From = mouth == from ? null : mouth };
@@ -53,7 +59,9 @@ public partial class Battle
         _effects.Aloft = flies;
         _effects.Rear = Now.Kind[unit] is Mover.Tank or Mover.Hover ? Math.Clamp(new Vector2(from.X - Now.Place[unit].X, from.Z - Now.Place[unit].Z).Length() + 2.6f, 2, 9) : 0;
         if (flies) _effects.Nose = _units.On(unit, Vector3.Back) - _units.On(unit, Vector3.Zero);
+        _effects.Flier = wing;
         _effects.Shot(gun, dress, from, to, rounds[..found]);
+        _effects.Flier = Wing.None;
         _effects.Naval = _effects.Aloft = false;
         _effects.Barrels = null;
         if (gun.Flight is Flight.Shell or Flight.Lob && Effects.Might(gun) >= 1.2f) Jolt(from, 1 + Effects.Might(gun) * 0.45f); // one feels a great gun, within the setting for it
@@ -76,20 +84,82 @@ public partial class Battle
         Vector3 end = shot.To;
         if (flying.Target >= 0 && Now.Alive[flying.Target] && Now.Kind[flying.Target] == Mover.Air) end.Y = PlaceOf(flying.Target).Y;
         Vector3 carry = MissileModels.Carry(gun, flying.Muzzle, end, flying.Carry * all * (float)TickLength);
-        Vector3 At(float share) => MissileModels.Between(gun, flying.Muzzle, end, share, flying.Seed, flying.Steep) + carry * share * (1 - share) * (1 - share);
+        bool powered = flying.Wing is Wing.Dart or Wing.Brute or Wing.Pair or Wing.Bee;
+        Vector3 At(float share) => WayOf(flying, gun, end, carry, share, 1);
         Vector3 here = At(part), next = At(part + 0.02f), way = (next - here).Normalized();
         if (gun.Id == "harpoons" && Dressing.Shows) { DrawHarpoon(flying, end, part, shot.Team == Sides.Own, gun); return; }
         // It runs under the surface. From above that would hide it, so there it only goes down when a camera is in the water too.
         bool dives = gun.Flight == Flight.Torpedo && _dive is { Near: true };
         if (dives) { here.Y -= 1.3f * Math.Min(1, part * 7); _dive!.Machines.Run(here, way, (float)(_wet * 21 % Math.Tau), shot.Team == Sides.Own); }
-        else if (gun.Id != "talon-charge") _missiles.Draw(gun, here, next - here, shot.Team == Sides.Own);
+        else if (gun.Id != "talon-charge") _missiles.Draw(gun, here, next - here, shot.Team == Sides.Own, flying.Wing);
+        if (powered && !flying.Lit && flying.Gone >= Effects.Free) { flying.Lit = true; _effects.Ignites(flying.Wing, flying.Dress, here, way); }
         Vector3 before = flying.Last;
-        flying.Last = dives ? here : _effects.Fly(gun, flying.Dress, flying.Last, here, way, flying.Gone, flying.Seed, delta);
+        // So fast that it goes some metres from one picture to the next: its smoke bends with its way all the same.
+        if (flying.Wing != Wing.None && delta > 0)
+            for (int n = 1, all_ = Math.Clamp((int)(flying.Last.DistanceTo(here) / 1.6f), 1, 6); n < all_; n++)
+            {
+                float share = Mathf.Lerp(flying.Part, part, n / (float)all_);
+                Vector3 at = At(share);
+                flying.Last = _effects.Fly(gun, flying.Dress, flying.Last, at, way, flying.Muzzle.DistanceTo(at), flying.Seed, delta, flying.Wing, between: true);
+                if (flying.Wing != Wing.Pair) continue;
+                Vector3 other = WayOf(flying, gun, end, carry, share, -1);
+                flying.Twin = _effects.Fly(gun, flying.Dress, flying.Twin, other, way, flying.Muzzle.DistanceTo(at), flying.Seed * 0.7f, delta, Wing.Pair, between: true);
+            }
+        flying.Part = part;
+        if (flying.Wing != Wing.None) flying.Gone = flying.Muzzle.DistanceTo(here); // or the last piece of its smoke would not fit to the others
+        if (flying.Wing is Wing.Pair or Wing.Stick or Wing.Hand or Wing.Silent) DrawBeside(flying, gun, end, carry, part, here, way, shot.Team == Sides.Own, delta);
+        flying.Last = dives ? here : _effects.Fly(gun, flying.Dress, flying.Last, here, way, flying.Gone, flying.Seed, delta, flying.Wing);
         flying.Gone = flying.Muzzle.DistanceTo(here);
         if (gun.Flight != Flight.Torpedo) return;
         _terrain.Trails.Track(here);
         if (shot.Team == Sides.Own && (_torpedo.Tick < Now.Tick - 1 || shot.Start <= _torpedo.Start)) _torpedo = (Now.Tick, shot.Start, here, way, end);
         if (delta > 0 && here.Y < WaterLevel && flying.Last != before) Stir(here - way * 2.8f, (before - way * 2.8f) with { Y = here.Y }, 0);
+    }
+
+    /// <summary>Where a shot is on its way, from 0 to 1. A missile of a jet falls free of its wing, and then its engine carries it away, faster and faster.</summary>
+    /// <param name="hand">1, or -1 for the second of two, which left the other wing.</param>
+    private static Vector3 WayOf(Flying flying, Weapon gun, Vector3 end, Vector3 carry, float share, int hand)
+    {
+        bool powered = flying.Wing is Wing.Dart or Wing.Brute or Wing.Pair or Wing.Bee;
+        Vector3 at = MissileModels.Between(gun, flying.Muzzle, end, powered ? share * (0.45f + 0.55f * share) : share, flying.Seed, flying.Steep) + carry * share * (1 - share) * (1 - share);
+        if (powered) at += Swings(flying, share, hand);
+        return hand < 0 ? at - 2 * flying.Out * (1 - share) : at;
+    }
+
+    /// <summary>How a missile of a jet leaves the straight line: down and out at first, and then as its kind flies.</summary>
+    /// <param name="hand">1, or -1 for the second of two.</param>
+    private static Vector3 Swings(Flying flying, float share, int hand)
+    {
+        Vector3 to = flying.Out.LengthSquared() > 0.01f ? flying.Out.Normalized() : new Vector3(flying.Along.Z, 0, -flying.Along.X);
+        float bend = 4 * share * (1 - share), drop = 1.3f * Mathf.Sin(Mathf.Pi * Math.Min(1, share * 2.4f));
+        return Vector3.Down * drop + flying.Wing switch
+        {
+            Wing.Dart => to * 2.4f * bend,
+            Wing.Brute => (to * Mathf.Sin(share * 17) + Vector3.Up * Mathf.Cos(share * 17)) * 0.8f * bend, // it screws through the air
+            Wing.Pair => (to * Mathf.Cos(share * 11) + Vector3.Up * Mathf.Sin(share * 11)) * hand * 1.7f * bend, // they fly around each other
+            _ => to * (1.2f * bend + 0.5f * Mathf.Sin(share * 20) * bend),
+        };
+    }
+
+    /// <summary>The second of two missiles, which left the other wing, or the other bombs of a row. Only for the eye: the one in the middle is the one that counts.</summary>
+    private void DrawBeside(Flying flying, Weapon gun, Vector3 end, Vector3 carry, float part, Vector3 here, Vector3 way, bool ours, float delta)
+    {
+        if (flying.Wing == Wing.Silent) { _missiles.Silk(here, way, part); return; }
+        if (flying.Wing == Wing.Hand)
+        {
+            Vector3 right = new(flying.Along.Z, 0, -flying.Along.X);
+            foreach (float far in (ReadOnlySpan<float>)[-1, 1]) _missiles.Draw(gun, here + (flying.Along * 2.6f + right * 1.6f) * far * part + Vector3.Up * 0.5f * Mathf.Sin(part * 9 + far * 2), (way + Vector3.Up * 1.3f * Mathf.Sin(part * 14 + far)).Normalized(), ours, Wing.Hand);
+            return;
+        }
+        if (flying.Wing == Wing.Stick)
+        {
+            foreach (float far in (ReadOnlySpan<float>)[-4.6f, 4.6f]) _missiles.Draw(gun, here + flying.Along * far * part + Vector3.Up * far * 0.16f, way, ours, Wing.Stick);
+            return;
+        }
+        Vector3 place = WayOf(flying, gun, end, carry, part, -1), goes = (WayOf(flying, gun, end, carry, part + 0.02f, -1) - place).Normalized();
+        _missiles.Draw(gun, place, goes, ours, Wing.Pair);
+        flying.Twin = _effects.Fly(gun, flying.Dress, flying.Twin, place, goes, flying.Gone, flying.Seed * 0.7f, delta, Wing.Pair);
+        if (!flying.Lit && flying.Gone >= Effects.Free) _effects.Ignites(Wing.Pair, flying.Dress, place, goes);
     }
 
     /// <summary>An iron shaft that flies over the water and pulls its rope behind it. docs/air-sea-guns.md</summary>
@@ -156,10 +226,12 @@ public partial class Battle
         foreach (ShotView shot in _before.Shots)
             if (shot.Gun == gun.Index && shot.Land <= Now.Tick + 1 && new Vector2(shot.To.X - place.X, shot.To.Z - place.Z).LengthSquared() is var far && far < nearest) (nearest, came) = (far, shot);
         Vector3 way = came is { } one ? (one.To - one.From).Normalized() : Vector3.Zero;
-        Effects.Dress dress = came is { } other && _flying.TryGetValue((other.Gun, other.Start, other.From.X, other.From.Z), out Flying? flying) ? flying.Dress : DressOf(ArmyOf(gun));
+        Flying? flying = null;
+        Effects.Dress dress = came is { } other && _flying.TryGetValue((other.Gun, other.Start, other.From.X, other.From.Z), out flying) ? flying.Dress : DressOf(ArmyOf(gun));
         _onSkin = false;
         if (OnShield(slot, place, way) is { } skin) { _onSkin = true; _domes.Hit(skin.Slot); _effects.Land(gun, dress, Struck.Air, skin.At, way); return; }
         _effects.Land(gun, dress, on, spot, way);
+        if (flying is { Wing: not Wing.None }) _effects.Lands(flying.Wing, dress, on, spot, way, flying.Along);
         if (on == Struck.Stone && slot >= 0 && way != Vector3.Zero && IsNaval(gun)) _effects.Broadside(gun, spot, way);
         if (wet) GoesOff(gun, slot, spot);
         Shakes(gun, slot, way);

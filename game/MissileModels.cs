@@ -34,6 +34,7 @@ public partial class MissileModels : Node3D
         var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.5f, Metallic = 0.2f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
         _bodies = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = shape.Commit(), InstanceCount = 400, VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = _bodies, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600)) });
+        Sew(land, paint);
     }
 
     /// <summary>Whether shots of this kind have a body here.</summary>
@@ -74,9 +75,41 @@ public partial class MissileModels : Node3D
         return (far with { Y = 0 }).LimitLength(1.6f * muzzle.DistanceTo(to));
     }
 
-    public void Begin() => _next = 0;
+    private MultiMesh? _silks;
+    private int _silk;
 
-    public void Draw(Weapon gun, Vector3 place, Vector3 way, bool own)
+    /// <summary>The parachute of a bomb that makes no sound: eight gores of silk, open after a moment. Its colour is pale, so that one sees it from above.</summary>
+    public void Silk(Vector3 bomb, Vector3 way, float part)
+    {
+        if (_silks == null) return;
+        float open = Mathf.SmoothStep(0.06f, 0.24f, part);
+        if (open <= 0.02f || _silk == _silks.InstanceCount) return;
+        Vector3 up = (Vector3.Up * 1.4f - way).Normalized();
+        Basis turn = Basis.LookingAt(up, Math.Abs(up.Y) > 0.98f ? Vector3.Back : Vector3.Up, true);
+        _silks.SetInstanceTransform(_silk, new Transform3D(turn * Basis.FromScale(new Vector3(2.0f * open, 2.0f * open, 1.5f)), bomb + up * 0.2f));
+        _silks.SetInstanceColor(_silk++, Colors.White);
+    }
+
+    private void Sew(Landscape land, Material paint)
+    {
+        var shape = new SurfaceTool();
+        shape.Begin(Mesh.PrimitiveType.Triangles);
+        const int gores = 8;
+        for (int n = 0; n < gores; n++)
+        {
+            shape.SetColor(new Color(n % 2 == 0 ? "c9cdd2" : "4b5260").SrgbToLinear());
+            // From its rim over its shoulder to its top, and a line down to the bomb.
+            Vector3 At(float side, float wide, float z) => new(Mathf.Cos(side * Mathf.Tau / gores) * wide, Mathf.Sin(side * Mathf.Tau / gores) * wide, z);
+            foreach (Vector3 point in (Vector3[])[At(n, 1, 1), At(n, 0.72f, 1.5f), At(n + 1, 0.72f, 1.5f), At(n, 1, 1), At(n + 1, 0.72f, 1.5f), At(n + 1, 1, 1), At(n, 0.72f, 1.5f), At(0, 0, 1.7f), At(n + 1, 0.72f, 1.5f), At(n, 1, 1), At(n + 0.06f, 1, 1), At(0, 0, 0)])
+            { shape.SetNormal(new Vector3(point.X, point.Y, 0.6f).Normalized()); shape.AddVertex(point); }
+        }
+        _silks = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = shape.Commit(), InstanceCount = 24, VisibleInstanceCount = 0 };
+        AddChild(new MultiMeshInstance3D { Multimesh = _silks, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600)) });
+    }
+
+    public void Begin() => _next = _silk = 0;
+
+    public void Draw(Weapon gun, Vector3 place, Vector3 way, bool own, Wing wing = Wing.None)
     {
         if (way.LengthSquared() < 0.0001f) return;
         float size = Math.Clamp(gun.Damage / 60f, gun.Flight == Flight.Drone ? 3.4f : 1.4f, 3.8f);
@@ -85,8 +118,8 @@ public partial class MissileModels : Node3D
         Basis turn = Basis.LookingAt(way.Normalized(), Math.Abs(way.Normalized().Y) > 0.98f ? Vector3.Back : Vector3.Up, true);
         if (thrown) turn *= new Basis(Vector3.Right, (place.X + place.Z) * 1.3f); // it turns over and over
         Crowds.MakeRoom(_bodies, _next);
-        _bodies.SetInstanceTransform(_next, new Transform3D(turn * Basis.FromScale(new Vector3(size, size, size)), place));
-        Color paint = (thrown ? new Color("4a4038") : own ? new Color("e8eef2") : new Color("8c3a28")).SrgbToLinear();
+        _bodies.SetInstanceTransform(_next, new Transform3D(turn * Basis.FromScale(wing != Wing.None ? Effects.BodyOf(wing) : new Vector3(size, size, size)), place));
+        Color paint = (wing != Wing.None && Effects.CoatOf(wing) is { } coat ? coat : thrown ? new Color("4a4038") : own ? new Color("e8eef2") : new Color("8c3a28")).SrgbToLinear();
         _bodies.SetInstanceColor(_next++, paint);
         if (gun.Flight != Flight.Drone) return;
         // A drone has wings.
@@ -95,5 +128,9 @@ public partial class MissileModels : Node3D
         _bodies.SetInstanceColor(_next++, paint);
     }
 
-    public void End() => _bodies.VisibleInstanceCount = _next;
+    public void End()
+    {
+        _bodies.VisibleInstanceCount = _next;
+        _silks!.VisibleInstanceCount = _silk;
+    }
 }

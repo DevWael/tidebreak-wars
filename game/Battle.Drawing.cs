@@ -175,8 +175,9 @@ public partial class Battle
         {
             // The worse it is, the more places burn.
             float wide = type.Wide * 0.55f, deep = type.Deep * 0.55f;
+            Pyre? seat = LookOf(type) is { Cut.Hull: { } hull } ? new Pyre(hull, _buildings.LastOf(i).Where) : null;
             for (int n = 0; n < (Now.Health[i] < 0.25f ? 3 : 1); n++)
-                _effects.Burn(place + new Vector3(wide * Mathf.Sin(i + n * 2.4f), 3.5f, deep * Mathf.Cos(i * 1.7f + n * 2.1f)), 0.75f - Now.Health[i], delta);
+                _effects.Burn(place + new Vector3(wide * Mathf.Sin(i + n * 2.4f), 3.5f, deep * Mathf.Cos(i * 1.7f + n * 2.1f)), 0.75f - Now.Health[i], delta, seat: seat);
         }
         Raises(i, type, place, age, delta); // Battle.Rising.cs
         if (_zoom < 520 && Now.Alive[i] && !Now.Remembered[i] && Now.Health[i] > 0.5f && !_buildings.IsRising(i) && _buildings.Sees(place, type.Reach / 1000f + 6))

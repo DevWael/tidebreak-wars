@@ -255,6 +255,7 @@ public partial class UnitModels : Node3D
         paint.SetShaderParameter("strides", model.Strides ? 1f : 0f);
         paint.SetShaderParameter("lifts", model.Lifts);
         paint.SetShaderParameter("flaps", model.Flaps);
+        if (model.Style == "") paint.SetShaderParameter("burns_at", new Vector4(model.Smoke.X, model.Smoke.Y, model.Smoke.Z, 1 / Math.Max(1.2f, model.Long * 0.24f)));
         if (model.Style == "") { TellRolls(model.File, model.Scale, paint); TellLimbs(model.File, paint); TellGrounds(paint); }
         TellSkin(paint);
         paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
@@ -490,6 +491,14 @@ public partial class UnitModels : Node3D
         if (part is not (1 or 2) || !_models.TryGetValue(type.Model, out int m)) return at;
         if (part == 2) at.Y += Models[m].Lifts * moves.G;
         return Models[m].Ring + new Basis(Vector3.Up, moves.R) * (at - Models[m].Ring);
+    }
+
+    /// <summary>The way back of a place on the turret.</summary>
+    public static Transform3D Unturned(UnitType type, Color moves)
+    {
+        Vector3 ring = _models.TryGetValue(type.Model, out int m) ? Models[m].Ring : default;
+        var turn = new Basis(Vector3.Up, -moves.R);
+        return new Transform3D(turn, ring - turn * ring);
     }
 
     /// <summary>A place on a unit as it was last drawn.</summary>

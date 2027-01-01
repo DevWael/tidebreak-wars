@@ -185,6 +185,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=rising")) { await CheckRising(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=land")) { await CheckLand(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=lightfire")) { await CheckLightFire(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firepower")) { await CheckFirepower(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=story")) { await CheckStory(); CheckErrors(); return; }
