@@ -31,7 +31,7 @@ public sealed partial class Collapse
     /// <param name="Speed">Of an aircraft, in m for each second.</param>
     /// <param name="Harm">Of a wound: 1 to 3.</param>
     /// <param name="End">Of a ship in deep water: 0 it breaks in two, 1 it rolls over, 2 it stands on end as a whole.</param>
-    public sealed record Scene(Ruin How, Transform3D Stands, Color Pose, Func<int, Vector3, Vector3> Turned, Func<float, float, float> Ground, float Level, Vector3 Hit, int Seed, Vector3 Speed = default, int Harm = 0, bool Slow = false, bool Quiet = false, int End = 0);
+    public sealed record Scene(Ruin How, Transform3D Stands, Color Pose, Func<int, Vector3, Vector3> Turned, Func<float, float, float> Ground, float Level, Vector3 Hit, int Seed, Vector3 Speed = default, int Harm = 0, bool Slow = false, bool Quiet = false, int End = 0, FallKind Down = FallKind.Spiral, float Wing = 0);
 
     /// <summary>Something hits the ground or the water: for dust, spray and rings.</summary>
     public readonly record struct Landing(float When, Vector3 Place, float Size, float Speed, bool Wet);
@@ -363,7 +363,7 @@ public sealed partial class Collapse
     {
         (_pile, _reach) = (0, 1);
         Vector3 speed = _scene.Speed;
-        float side = _dice.NextSingle() < 0.5f ? -1 : 1, wind = Any(0.6f, 1.1f) * side;
+        float side = (_scene.Wing != 0 ? _scene.Wing > 0 : _dice.NextSingle() < 0.5f) ? -1 : 1, wind = Any(0.6f, 1.1f) * side;
         // The lost aircraft flies on, turns into a spiral and goes down faster and faster.
         Vector3 At(float time)
         {
@@ -379,13 +379,16 @@ public sealed partial class Collapse
             if (_scene.Slow) return new Basis(Vector3.Up, time * 0.25f) * new Basis(across, Math.Min(0.5f, time * 0.28f)) * new Basis(nose, 0.35f * Mathf.Sin(time * 1.3f));
             return new Basis(Vector3.Up, wind * time * time * 0.55f) * new Basis(across, Math.Min(0.85f, time * 0.55f)) * new Basis(nose, side * (time * 1.1f + time * time * 1.5f));
         }
-        _carry = (_, time) => { Basis turn = Lean(time); return new Transform3D(turn, _root + At(time) - turn * _root); };
+        Vector3 Way(float time) => _falls is { } falls ? falls(time) : At(time);
+        bool own = !_scene.Slow && _scene.Down != FallKind.Spiral;
+        if (own) FallsAs(speed, side, wind);
+        _carry = (_, time) => { Basis turn = own ? _leans!(time) : Lean(time); return new Transform3D(turn, _root + Way(time) - turn * _root); };
         float hit = 0;
-        for (; hit < 7; hit += Step) { Vector3 at = _root + At(hit); if (at.Y - 0.4f <= Math.Max(_scene.Ground(at.X, at.Z), _scene.Level)) break; }
+        for (; hit < 7; hit += Step) { Vector3 at = _root + Way(hit); if (at.Y - 0.4f <= Math.Max(_scene.Ground(at.X, at.Z), _scene.Level)) break; }
         Bang = Math.Max(hit, 0.02f);
         // One wing or a rotor is gone before.
         int first = Enumerable.Range(0, _bodies.Length).MaxBy(n => _model.Pieces[n].Kind == Piece.Spinner ? 100 + n : Math.Abs(_model.Pieces[n].Middle.X) - (_model.Pieces[n].Middle.X * side < 0 ? 3 : 0));
-        Vector3 fast = (At(Bang) - At(Bang - 0.05f)) / 0.05f;
+        Vector3 fast = (Way(Bang) - Way(Bang - 0.05f)) / 0.05f;
         for (int n = 0; n < _bodies.Length; n++)
         {
             Body body = _bodies[n];
