@@ -136,14 +136,14 @@ void fragment() {
 	colour *= mix(vec3(1.0), vec3(0.20, 0.30, 0.34), weather_falls.z); // without the sun nothing glows in it
 	if (night.x > 0.0) colour = mix(colour, vec3(dot(colour, vec3(0.2, 0.5, 0.3))) * vec3(0.50, 0.78, 1.02), 0.72 * night.x);
 	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.70, 1.12, 1.12) + 0.004, 0.30 * weather_falls.z); // the sea has the colour of the sky
-	// In bad weather it takes the colour of that weather, and comes and goes with it. Its brightness stays, so the edge where tanks stop and ships run aground is as clear as before.
+	// In bad weather it takes the colour of that weather, and comes and goes with it. The deep is dull and the shallows stay a little brighter, so the edge where tanks stop and ships run aground is as clear as before.
 	// The light of the rain is blue itself: what shall look grey and green in it is nearly brown here.
 	float rains = weather_falls.x, flies = weather_falls.y > 1.5 && mist_colour.a > 0.0 ? smoothstep(0.0, 0.25, weather_falls.z) : 0.0, sands = weather_falls.y < 3.5 && rains <= 0.0 ? flies : 0.0, snows = weather_falls.y > 3.5 ? flies : 0.0;
 	if (rains + sands + snows > 0.0) {
 		float bright = dot(colour, vec3(0.3, 0.5, 0.2)), wades = smoothstep(1.40, 0.95, drawn); // wades: where a tank can go
-		colour = mix(colour, bright * mix(vec3(0.84, 1.16, 0.80), vec3(0.72, 1.34, 0.98), wades), 0.72 * rains);
+		colour = mix(colour, bright * mix(vec3(0.62, 0.86, 0.60), vec3(0.90, 1.84, 1.44), wades), 0.72 * rains);
 		colour = mix(colour, bright * vec3(1.45, 1.02, 0.58), 0.40 * sands * (1.0 - 0.4 * wades));
-		colour = mix(colour, bright * mix(vec3(0.72, 0.86, 0.84), vec3(0.80, 1.16, 1.12), wades), 0.66 * snows); // dark as steel
+		colour = mix(colour, bright * mix(vec3(0.72, 0.86, 0.84), vec3(1.05, 1.90, 1.86), wades), 0.66 * snows); // dark as steel
 	}
 	// Light shines through a crest, most where it leans towards the eye, and the valley behind it is dark: so one sees the waves from far above, also under a grey sky.
 	float crest = 0.5 + 0.5 * cos(6.2832 * tongue.y), row_here = strong * (0.35 + 0.65 * smoothstep(0.10, 0.75, patches + 0.35 * uneven)) * smoothstep(0.3, 1.2, depth);
@@ -273,7 +273,7 @@ void fragment() {
 		above = mix(0.42, above, smoothstep(0.03, 0.22, -way.y));
 		sky = mix(sky, vec3(dot(sky_far, vec3(0.4))) * vec3(0.96, 1.0, 1.06), 0.6 * smoothstep(0.15, 0.95, above) * step(0.001, cloud_shade.z));
 	}
-	sky = mix(sky, vec3(dot(sky, vec3(0.33))) * vec3(0.95, 1.0, 0.96), 0.8 * rains);
+	sky = mix(sky, vec3(dot(sky, vec3(0.33))) * vec3(0.76, 0.80, 0.77), 0.8 * rains);
 	vec3 half_way = normalize(glitter.xyz - way);
 	float path = max(dot(normalize(vec3(lean.x * 0.75, 1.0, lean.y * 0.75)), half_way), 0.0);
 	float point_of = pow(path, 700.0); // with HDR the heart of a spark is as bright as the screen can be, and no spark gets larger
