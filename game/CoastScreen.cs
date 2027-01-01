@@ -132,7 +132,7 @@ public sealed partial class CoastScreen(War? war) : Control
             if (_war.Over || _war.Fight != null) return;
             int region = button.ButtonIndex == MouseButton.Left ? _signs.Under(button.Position) is >= 0 and var sign ? sign : _view.RegionUnder(button.Position) : -1;
             if (region >= 0) Main.Click();
-            if (!_war.IsLast) Choose(region < 0 || region == _chosen ? null : region); // there it is about all
+            if (!_war.IsLast && (region < 0 || region != _chosen)) Choose(region < 0 ? null : region); // there it is about all. A second press leaves it chosen: whoever clicks twice had nothing in the hand
             AcceptEvent();
         }
         else if (input is InputEventMouseMotion motion && _news == null && !_war.Over)
