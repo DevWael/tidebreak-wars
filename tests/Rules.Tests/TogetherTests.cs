@@ -105,6 +105,28 @@ public class TogetherTests
         Assert.Equal((Stage.Loading, "New Coast 1.39"), (guest.Stage, guest.Setup!.Map));
     }
 
+    [Fact]
+    public void The_waves_take_the_place_of_the_enemies_at_the_table_and_friends_stay()
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        Table table = Villages.Table(2, 3, "Storm Coast");
+        table = new Table(table.Frame, [.. table.Chairs.Select((c, n) => c with { Team = n < 3 ? 0 : 1 })]); // two persons and a computer against two computers
+        using Session host = Session.Host(house, Passport.New("P0"), table, clock: () => now);
+        using Session guest = Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("P1"), clock: () => now);
+        void Wait(int length) { for (long end = now + length; now < end; now += 5) { host.Look(); guest.Look(); } }
+        Wait(1000);
+        host.SetFrame(host.Table!.Frame with { Survival = true }, new WaveSide(BotLevel.Hard));
+        Wait(500);
+        Assert.Equal([ChairKind.Person, ChairKind.Person, ChairKind.Computer, ChairKind.Closed], guest.Table!.Chairs.Select(c => c.Kind));
+        // Whoever comes to the table later is a friend, and another frame sends nobody away.
+        host.SetChair(3, new Chair(ChairKind.Computer, 0));
+        host.SetFrame(host.Table.Frame with { StartMoney = 9000 });
+        Wait(500);
+        Assert.Equal(ChairKind.Computer, guest.Table.Chairs[3].Kind);
+    }
+
     [Theory]
     [InlineData(false), InlineData(true)]
     public void After_survival_all_sit_at_the_table_again(bool hostLeaves)

@@ -122,6 +122,8 @@ internal sealed partial class Referee
         if (frame.AgainstOne) waves ??= Table.Waves ?? new WaveSide(); else waves = null;
         int room = RoomOf(frame), teams = MapFile.PlacesOf(frame.Map);
         Chair[] chairs = Table.Chairs;
+        // The waves take the place of the computers on the other side: nobody meant to have his enemies as friends.
+        if (waves != null && Table.Waves == null) for (int n = 0; n < chairs.Length; n++) if (chairs[n].Kind == ChairKind.Computer && chairs[n].Team != chairs[0].Team) chairs[n] = new Chair(ChairKind.Closed, 0);
         Member[] stay = [.. _members.Where(m => StaysReady(m.Chair))]; // before anybody moves
         if (chairs.Length > room)
         {
