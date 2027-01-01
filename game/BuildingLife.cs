@@ -38,7 +38,7 @@ public static class BuildingLife
 
     // ---- Steam, foam and sparks ----
 
-    public enum Breath { Steam, Smoke, Foam, Spark, Ember }
+    public enum Breath { Steam, Smoke, Foam, Spark, Ember, Ash }
 
     /// <param name="At">On the model, in m.</param>
     /// <param name="Way">How it flies, in m/s.</param>
@@ -62,8 +62,9 @@ public static class BuildingLife
         // The great weapons.
         ["missile-silo"] = [new(Breath.Steam, new(0, 2.4f, 6.4f), new(0, 1.0f, 1.0f), 0.8f, 0.35f, 3.2f, Wide: 1.5f), new(Breath.Steam, new(0, 2.4f, -6.4f), new(0, 1.0f, -1.0f), 0.8f, 0.35f, 3.2f, Wide: 1.5f)],
         ["concord-halo"] = [new(Breath.Spark, new(0, 15.2f, 0), Up * 2.2f, 0.10f, 0, 7, Wide: 2.6f)],
-        ["high-dam"] = [new(Breath.Foam, new(0, 1.6f, 4.6f), new(0, 1.2f, 1.1f), 0.5f, 2, 6, Wide: 4.2f), new(Breath.Foam, new(7.4f, 1.6f, 4.9f), new(0, 1.5f, 0.8f), 0.6f, 2, 4, Wide: 0.5f), new(Breath.Foam, new(-7.4f, 1.6f, 4.9f), new(0, 1.5f, 0.8f), 0.6f, 2, 4, Wide: 0.5f)],
-        ["ash-mast"] = [new(Breath.Ember, new(0, 16.4f, 0), Up * 6, 0.34f, 2, 16, Wide: 5)],
+        ["high-dam"] = [new(Breath.Foam, new(0, 1.7f, 4.7f), new(0, 1.5f, 1.2f), 0.8f, 5, 11, Wide: 4.0f), new(Breath.Foam, new(7.7f, 1.7f, 4.8f), new(0, 1.9f, 0.9f), 0.9f, 5, 8, Wide: 0.7f), new(Breath.Foam, new(-7.7f, 1.7f, 4.8f), new(0, 1.9f, 0.9f), 0.9f, 5, 8, Wide: 0.7f),
+            new(Breath.Steam, new(7.7f, 2.4f, 5.0f), new(0, 0.9f, 0.5f), 1.6f, 0.8f, 1.4f, Wide: 0.8f), new(Breath.Steam, new(-7.7f, 2.4f, 5.0f), new(0, 0.9f, 0.5f), 1.6f, 0.8f, 1.4f, Wide: 0.8f), new(Breath.Steam, new(0, 2.6f, 5.0f), new(0, 1.0f, 0.5f), 1.8f, 0.7f, 2.4f, Wide: 3.6f)],
+        ["ash-mast"] = [new(Breath.Ember, new(0, 16.4f, 0), Up * 6, 0.34f, 1, 16, Wide: 5), new(Breath.Ash, new(0, 16.9f, 0), Up * 4.4f, 2.4f, 0.5f, 7, Wide: 3.4f)],
         ["bomber-base"] = [new(Breath.Steam, new(-8.7f, 3.8f, 5.2f), new(0.4f, 0.9f, 0), 0.5f, 0.3f, 2.4f, Wide: 0.5f)],
         ["thunder-gun"] = [new(Breath.Spark, new(7.75f, 4.9f, -5.9f), Up * 2, 0.09f, 0.3f, 4, Wide: 0.7f), new(Breath.Spark, new(-7.75f, 4.9f, -8.9f), Up * 2, 0.09f, 0.3f, 4, Wide: 0.7f)],
         ["crystal-spire"] = [new(Breath.Ember, new(0, 2.1f, 0), Up * 2.6f, 0.10f, 3, 3, Wide: 1.9f)],
