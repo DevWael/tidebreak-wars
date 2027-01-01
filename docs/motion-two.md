@@ -4,6 +4,8 @@ Bodies lean, turrets look around, and wind blows below what hovers: jobs 3, 4 an
 
 ![Skiff Lancer, Wind Rider and Wagon Fort before and now](long-run/motion-two-first.jpg)
 
+![Boar, Hammerhead, Workshop Walker, Strider and Colossus before and now](long-run/motion-two-more.jpg)
+
 ## What a player sees
 
 | What | Before | Now |
