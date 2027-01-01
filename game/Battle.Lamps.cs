@@ -54,7 +54,11 @@ public partial class Battle
                 return true;
             case UnitLamps.Kind.Shine:
                 // The paint of a fire is red; its light is gold.
-                night.Glow(at, 4.4f + 6.5f * Math.Min(size, 1.8f), (lamp.Fire ? lamp.Colour.Lerp(new Color(1, 0.72f, 0.30f), 0.5f) : lamp.Colour.Lerp(Colors.White, 0.12f)) * ((0.65f + 0.65f * Math.Min(size, 1.2f)) * bright));
+                Color shines = (lamp.Fire ? lamp.Colour.Lerp(new Color(1, 0.72f, 0.30f), 0.5f) : lamp.Colour.Lerp(Colors.White, 0.12f)) * ((0.65f + 0.65f * Math.Min(size, 1.2f)) * bright);
+                float pool = 4.4f + 6.5f * Math.Min(size, 1.8f);
+                // A large pool ends in a second, paler one, or one would see its edge.
+                night.Glow(at, pool, shines * (size > 0.7f ? 0.72f : 1));
+                if (size > 0.7f) night.Glow(at, pool * 1.6f, shines * 0.26f);
                 return false;
             default:
                 night.Glow(at, 2.2f + 2.4f * Math.Min(size, 1), lamp.Colour * 0.40f);

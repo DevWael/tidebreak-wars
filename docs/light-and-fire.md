@@ -11,12 +11,16 @@ Each model had one height for its smoke, and the flames flew around it at that h
 - **One rule for all, and no number for any model.** `Hull.cs` looks at a model from straight above and keeps how high its top is at each place, in cells of 20 cm or more. It uses the pieces into which `CutModel` cuts every model anyway, beside the drawing. What is thinner than a cell, such as an aerial, is not there, and where most of the surroundings are air there is no top either.
 - **Each flame** asks for the height where it is born (`Pyre` in `Hull.cs`). Where there is only air it goes to the nearest place that has a top. It turns with the turret, and leans with the aircraft.
 - **In a building** the fire stands on what is left beside the hole: on a floor, a wall, the edge of the roof. Neither on the roof above it nor at the foot of the tower.
+- **What still stands around a hole** keeps the fire in it: it burns inside and comes out.
+- **Embers** glow along the torn edges, bright beside the flames and dark further away. Before, they were orange spots of equal size over the whole hull, like paint. The two looks are the same as before.
 - **What moves fast turns away under its flames.** So they are shorter there and come more often, and there are as many at a time as before.
 
 | 142 models, 12,216 flames | Before | Now |
 | --- | --- | --- |
 | More than 1 m away from the hull | 26.5 % | 0.0 % |
 | Buildings alone | 34.4 % | 0.0 % |
+
+![Four that burn, before and now](long-run/light-and-fire-hulls.jpg)
 
 `PARTS=lightfire tools/selftest.sh` counts it again, for new models too. Reading the heights of a model takes 1.4 ms, beside the drawing.
 
@@ -29,7 +33,7 @@ Each model had one height for its smoke, and the flames flew around it at that h
 | Kestrel | A slim missile, a white line that stays two seconds |
 | Comet | A heavy rocket with a long orange flame that screws through the air, thick warm smoke, a great hit |
 | Swallow | Two missiles, one from each wing, that fly around each other, violet |
-| Wren | A small one with puffs in a row |
+| Wren | A small one with a beaded line |
 | Nightjar | Three bombs in a row, three blasts |
 | Ghost Bomber | One bomb with a blue lamp by which it is steered |
 | Arrow | A white-hot spear with rings of air, and a jet of fire straight up |
@@ -43,9 +47,11 @@ Each model had one height for its smoke, and the flames flew around it at that h
 
 - **A missile falls free of its wing** for about two metres, then its engine lights and it goes faster and faster. It lands in the same tick as before.
 - **Two missiles, three bombs, a handful:** one of them is the one that counts, and lands where the rules say. The others land within its blast.
-- **Smoke in curves:** a missile goes five metres from one picture to the next, so its smoke gets points in between.
+- **Smoke in curves:** a missile goes five metres from one picture to the next, so its smoke gets points in between, and each piece begins where the last one ends.
 
 ## Lamps light what is before them
+
+![Lamps at night and in rain, before and now](long-run/light-and-fire-lamps.jpg)
 
 `tools/unit_lamps.py` finds what shines in the paint of every model and writes it to `assets/units/places.lamps` (and what shines on turning parts of buildings to `assets/buildings/turning.lamps`). **Run it again after a change to a model.** `Battle.Lamps.cs` paints their light into the one picture of all lamps, so no shader asks for anything more.
 
@@ -58,4 +64,5 @@ Each model had one height for its smoke, and the flames flew around it at that h
 
 - **Of their own:** the Lamplighter and a Lighthouse that somebody owns have turning beams, the Refractor throws five colours, the Crystal Spire breathes light and no longer has a searchlight beside its tip, and the High Dam's bowls of fire light its yard.
 - **No white spot:** light in one place adds up slowly and keeps its colour, as before (`night.gdshaderinc`).
+- **No fog of beams:** the beams of all machines together cover no more than four single ones would (`NightView.BeamAmong`). Up to two Lamplighters have them whole; in an army each is shorter.
 - **Who hides shows no lamp,** as before.
