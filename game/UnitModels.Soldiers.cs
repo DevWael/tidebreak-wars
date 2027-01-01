@@ -174,6 +174,8 @@ public partial class UnitModels
         bool seen = _edges.See(place, model.Long + 6);
         // From high above men are drawn larger (soldier.gdshader), so they stand farther apart, or they would run into each other.
         float wider = type.Figures > 1 ? 0.15f * Mathf.SmoothStep(110, 190, (place - _eye).Length()) : 0;
+        float sign = seen ? SignAt(m, place) : 0;
+        bool near = seen && (place - _eye).LengthSquared() < (SeesSmall + 8) * (SeesSmall + 8);
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
         {
             ref Man man = ref _men[unit * MostFigures + n];
@@ -203,9 +205,9 @@ public partial class UnitModels
             float twist = TwistOf(shown, unit, aim, moves);
             var body = new Basis(Vector3.Up, shown.Faces);
             if (model.Rides) body *= new Basis(Vector3.Back, -_lean[unit]);
-            else if (Tips(ref man, went, ground, at) is var tips && tips != Vector2.Zero) body *= new Basis(Vector3.Right, new Vector3(tips.X, 1, tips.Y), Vector3.Back); // his soles stay flat on the ground
+            else if (near && Tips(ref man, went, ground, at) is var tips && tips != Vector2.Zero) body *= new Basis(Vector3.Right, new Vector3(tips.X, 1, tips.Y), Vector3.Back); // his soles stay flat on the ground
             var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), Poses.Count == 0 ? man.Row : RowOf(shown, all), shown.Before, 4 * (n % 4 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(shown.Changed, 0.995f));
-            Mark(model, at, shown.Faces, colour, Own(unit, n, 3), man.Does is "lie" or "fire_lie");
+            if (sign > 0.01f) Mark(m, sign, at, shown.Faces, colour, Own(unit, n, 3), man.Does is "lie" or "fire_lie");
             Put(m, new Transform3D(body * Build(man, unit, n, model.Scale, model.Rides), at), colour, custom);
         }
     }
@@ -254,7 +256,7 @@ public partial class UnitModels
         float turn = Mathf.AngleDifference(man.Faces, ahead), can = (goes ? aim != null ? 9 : 4.8f : aim != null ? 7 : halts ? 0 : 2.6f) * _delta;
         turn = Mathf.Clamp(turn, -can, can);
         man.Faces = Mathf.Wrap(man.Faces + turn, -Mathf.Pi, Mathf.Pi);
-        if (_delta > 0) man.Turns += ((goes ? turn / _delta : 0) - man.Turns) * (1 - Mathf.Exp(-14 * _delta));
+        if (_delta > 0 && (man.At - _eye).LengthSquared() < SeesSmall * SeesSmall) man.Turns += ((goes ? turn / _delta : 0) - man.Turns) * (1 - Mathf.Exp(-14 * _delta));
         turn = Mathf.AngleDifference(man.Faces, ahead);
         man.Turning = Math.Abs(turn) > 0.22f ? 1 : Mathf.MoveToward(man.Turning, 0, _delta * 5);
 

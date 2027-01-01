@@ -383,7 +383,7 @@ public partial class UnitModels : Node3D
         if (type.Figures == 1)
         {
             var pose = new Color(_turret[unit], kick, _spin[unit] + (model.Strides ? 10 * Mathf.Round(_opened[unit] * 8) : 0), burnt);
-            if (burnt < 1) Mark(model, stands.Origin, heading, colour, unit * 0.618f % 1, false);
+            if (burnt < 1 && SignAt(m, stands.Origin) is > 0.01f and var there) Mark(m, there, stands.Origin, heading, colour, unit * 0.618f % 1, false);
             if (rides) (colour, pose) = Told(unit, colour, pose);
             Put(m, new Transform3D(stands.Basis * Basis.FromScale(Vector3.One * model.Scale), stands.Origin), colour, pose);
             return;

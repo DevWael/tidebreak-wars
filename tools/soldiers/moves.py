@@ -809,7 +809,7 @@ class Staff(Style):
 
     def port(self, p, sway=0.0, bob=0.0):
         c = p.r[CHEST]
-        p.hold(WEAPON, self.place(p, [-0.300, 1.08 + 0.02 * bob, 0.14 + 0.10 * sway]), c @ pitch(0.75) @ roll(0.12))
+        p.hold(WEAPON, self.place(p, [-0.300, 1.08 + 0.02 * bob, 0.14 + 0.10 * sway]), between_level(c, 0.50 + 0.10 * bob) @ roll(0.12))
         self.right(p)
         swing(self, p, 1, -sway, 0.62, True)
 

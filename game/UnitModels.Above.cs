@@ -20,6 +20,9 @@ public partial class UnitModels
         ["summit-guard"] = new(7, 1.5f, 3.3f, -0.5f), ["blade-dancer"] = new(8, 1.9f, 2.9f, -0.3f), ["conscripts"] = new(9, 0.62f, 3.75f), ["fledgling"] = new(10, 2.6f, 0.6f),
     };
     private Throng? _above;
+    // Made when it is asked for: the list of models stands in another file, and which of the two comes first is not said.
+    private static Sign?[]? _signsKept;
+    private static Sign?[] SignOf => _signsKept ??= [.. Models.Select(m => Known.TryGetValue(m.File, out Sign sign) ? sign : (Sign?)null)];
 
     private static float FromAbove(float far) => Mathf.SmoothStep(120, 185, far);
 
@@ -29,11 +32,14 @@ public partial class UnitModels
         _above.Begin();
     }
 
+    /// <summary>How much of its sign is seen of this kind at a place now, from 0 to 1. Asked once for a squad.</summary>
+    private float SignAt(int m, Vector3 at) => SignOf[m] == null || Close ? 0 : FromAbove((at - _eye).Length());
+
     /// <summary>His sign, when somebody looks from so high that it helps.</summary>
-    private void Mark(Model model, Vector3 at, float faces, Color side, float own, bool lies)
+    /// <param name="there">How much of it: SignAt.</param>
+    private void Mark(int m, float there, Vector3 at, float faces, Color side, float own, bool lies)
     {
-        float there = FromAbove((at - _eye).Length());
-        if (there <= 0.01f || Close || !Known.TryGetValue(model.File, out Sign sign)) return;
+        if (SignOf[m] is not { } sign) return;
         float clock = (float)(_clock % 3600);
         Vector3 place = at + Vector3.Up * (lies ? 1.1f : sign.High > 0 ? sign.High : 0.15f) + Turned(Vector3.Back, faces) * sign.Ahead;
         if (sign.Kind == 5) // it circles over her
