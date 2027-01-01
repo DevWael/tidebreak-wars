@@ -45,9 +45,39 @@ Bodies lean, turrets look around, and wind blows below what hovers: jobs 3, 4 an
 
 **No new shader.** The knees are numbers of the shader that units have already, so no program is made in a battle.
 
+## What a judge saw
+
+A judge with a clean head looked at 28 pieces. Each came as two takes on one sheet, before and now, in an order drawn by lot, and nobody said which was which.
+
+| | Before | Now |
+| --- | --- | --- |
+| At rest | 3.7 | 5.4 |
+| Start | 6.0 | 7.1 |
+| Curve | 5.9 | 6.8 |
+| Stop | 5.6 | 6.7 |
+
+**Preferred:** now 25 times, before never, no difference 3 times (Halberd, Thunder Drummer, Codebreaker). So what was new on the Codebreaker went out again. The drummer carries his weight in the way all soldiers do now, with more of it.
+
+What the judge found odd was repaired afterwards, and no judge has seen that: aircraft banked nearly to the vertical, a transport with a squad on board too, and the lightning of the Coil Crawler hung beside its turned turret.
+
+## What it costs
+
+Battle of 300 on Storm Coast, before and now, without what other threads have made:
+
+- **Graphics card,** counted with `tools/costs.py`: the same within 1 %, with High and with Low.
+- **Processor,** `--weigh=fight`, four times each in turn: 5.16 ms for a picture after 5.06 ms, 2 % more. Single runs differ by more than that.
+
+## What is not proven
+
+- **Nobody has seen it move.** All of this was judged from rows of single pictures, on a computer without a graphics card.
+- **Sky Trooper:** in the rows of the turn and the stop he only stands. After a leap the rules let him wait for the next one. His leap itself was seen.
+- **From the usual height** knees, hatches and heads are too small to see. The ring of wind and the lean are made larger there, but no judge has looked from there.
+- **Water:** spray under rotors and skirts is built and was not photographed.
+- **Not done:** the bag in the beak of the Stork does not swing by itself, the two guns on the Iron Zeppelin stand still, and the feet of the Turtle do not paddle.
+
 ## For whoever joins the threads
 
-- `soldiers-two` changes `tools/soldiers/moves.py` too. After joining run `python3 tools/soldiers/moves.py rider exo` once: the files in `assets/units/moves` are made from it.
-- The lean of soldiers in the turn is theirs. Here is only the leap. Riders go their own way (`Drive`), so "off" and "halt" of `soldiers-two` must leave out `model.Rides`.
+- `soldiers-two` is joined here already. Riders, the Exo Ranger and the Thunder Drummer belong to this page, everybody else who walks to that one. The files in `assets/units/moves` were made anew after joining.
+- Riders go their own way (`Drive`): they take no first and no last step like men on foot.
 - A changed `.glb` has to be imported again.
 
