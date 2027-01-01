@@ -155,12 +155,12 @@ float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
 		if (colour.r > 2.0 * colour.b && colour.a > 0.03 && at.y < 18.0 && !(far > 7.0 && at.y > 14.9) && !(at.y < 3.3 && abs(at.x) < 1.2 && abs(at.z) > 7.4)) {
 			if (at.y > 12.9 && far < 6.0 && up.y > 0.3) { // the mouth: a crust that tears open from its hottest places
 				float closed = 1.15 * (1.0 - load), heat = smoothstep(closed - 0.10, closed + 0.28, 1.5 * colour.g + 0.35 * veins(at.xz * 0.55, 0.30));
-				colour.rgb *= mix(vec3(0.16, 0.10, 0.10), vec3(1.0, 1.0 + 0.5 * load, 1.0), heat);
-				colour.a *= mix(0.03, 0.8 + 0.7 * load, heat);
+				colour.rgb *= mix(vec3(0.62, 0.46, 0.42), vec3(1.0, 1.0 + 0.5 * load, 1.0), heat);
+				colour.a *= mix(0.30, 0.8 + 0.7 * load, heat);
 			} else {
 				float front = 16.4 * load, edge = at.y + 0.35 * sin(at.x * 2.3 + at.z * 1.9), lit = smoothstep(front + 0.25, front - 0.45, edge), head = exp(-1.4 * abs(edge - front)) * step(0.01, load) * step(load, 0.99);
-				colour.rgb = colour.rgb * mix(vec3(0.05, 0.025, 0.03), vec3(1.0), max(lit, head)) + head * vec3(0.10, 0.22, 0.05);
-				colour.a *= (0.03 + lit * (1.0 + 0.30 * sin(at.y * 0.9 - TIME * (1.2 + 2.0 * load))) + 0.9 * head) / (0.45 + 0.55 * load);
+				colour.rgb = colour.rgb * mix(vec3(0.55, 0.42, 0.40), vec3(1.0), max(lit, head)) + head * vec3(0.10, 0.22, 0.05);
+				colour.a *= (0.26 + lit * (1.0 + 0.30 * sin(at.y * 0.9 - TIME * (1.2 + 2.0 * load))) + 0.9 * head) / (0.45 + 0.55 * load);
 			}
 		}
 	}
