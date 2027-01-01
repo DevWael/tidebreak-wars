@@ -19,6 +19,7 @@ public partial class SelfTest
         UnitType[] drives = [.. types.All.Where(t => t.Mover is Mover.Tank or Mover.Hover && !t.IsGiant && t.Figures == 1 && !t.Chain && UnitModels.Has(t.Model))];
         var bad = new List<string>();
         float Nose(int unit) => units.TurnOf(unit).Z.Y; // above 0 the nose is up
+        // Who stands on legs shifts his weight a little all the time.
         foreach (UnitType type in drives)
         {
             int unit = type.Index;
@@ -35,7 +36,7 @@ public partial class SelfTest
                 off = Math.Max(off, units.PlaceOn(unit, Vector3.Zero).DistanceTo(new Vector3(0, 0, z)));
                 last = Math.Abs(Nose(unit));
             }
-            if (up < 0.01f || down > -0.01f || up > 0.2f || down < -0.2f || off > 0.75f || last > 0.004f) bad.Add($"{type.Id}: up {up:F3}, down {down:F3}, off {off:F2} m, at rest {last:F4}");
+            if (up < 0.01f || down > -0.01f || up > 0.2f || down < -0.2f || off > 0.75f || last > (UnitModels.Walks(type) ? 0.02f : 0.004f)) bad.Add($"{type.Id}: up {up:F3}, down {down:F3}, off {off:F2} m, at rest {last:F4}");
         }
         Check($"each of {drives.Length} vehicles lifts its nose when it starts, dips when it brakes, comes to rest, and is never far from its place", drives.Length > 25 && bad.Count == 0, string.Join("\n     ", bad));
 

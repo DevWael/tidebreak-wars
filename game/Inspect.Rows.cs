@@ -44,7 +44,7 @@ public partial class Inspect
     /// <param name="at">Where the piece is now.</param>
     private async Task Rows(UnitType type, int one, byte player, Func<Vector3> at, Action<float, float, float> see, float size, float front, float side, Vector3 ahead, Vector3 aside, float span)
     {
-        bool still = type.IsBuilding, flies = type.Mover == Mover.Air;
+        bool still = type.IsBuilding, flies = type.Mover == Mover.Air || type.Crosses == Crossing.Leap;
         if (GetWindow() is { Size.X: > 500 } window) (window.MinSize, window.Size) = (Vector2I.Zero, new Vector2I(480, 270)); // small pictures are enough, and take a quarter of the time
         int CellAt(Vector3 place) => World.Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000));
         // By the time of the rules, which lag behind the pictures on a slow computer. So a fifth of a second is one everywhere.
@@ -69,14 +69,14 @@ public partial class Inspect
         }
         if (still) return;
 
-        // The camera stands still and the piece goes through its picture, so that one sees how far it comes. What flies is followed.
+        // The camera stands still and the piece goes through its picture, so that one sees how far it comes. What flies or leaps is followed.
         void Hold(Vector3 centre) => _eye = (() => centre, _eye!.Value.Far, _eye.Value.Yaw, _eye.Value.Steep, _eye.Value.Fov);
         async Task Six(string name)
         {
             for (int n = 0; n < 6; n++)
             {
                 await Take($"{type.Id}-{name}-{n + 1}");
-                GD.Print($"row {type.Id} {name} {n + 1}: {at()} tick {World.Tick} moves {_battle.Now.Moving[one]}");
+                GD.Print($"row {type.Id} {name} {n + 1}: {at()} tick {World.Tick} moves {_battle.Now.Moving[one]} heading {_battle.Now.Heading[one]:F2}");
                 await Wait(0.2f);
             }
         }

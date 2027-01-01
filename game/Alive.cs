@@ -283,7 +283,7 @@ public sealed partial class Alive : Node3D
         if (danger) (it.Opens, it.Shuts) = (Math.Max(it.Opens, _clock + Any(5, 12)), 0);
         else if (_clock > it.Opens && it.Shuts < _clock)
         {
-            if (it.Man > 0) it.Opens = _clock + Any(8, 22); // he has seen enough
+            if (it.Man > 0) it.Opens = _clock + Any(5, 14); // he has seen enough
             else { it.Shuts = _clock + Any(12, 30); (it.Glasses, it.Turns, it.NextTurn) = (_luck.Next(5) < 2, Any(-0.5f, 0.5f), _clock + 1.5); }
         }
         bool out_ = !danger && _clock < it.Shuts;

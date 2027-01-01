@@ -17,7 +17,7 @@ public partial class UnitModels
     /// <param name="pull">How its way has changed in this picture, to the side and ahead, in m/s.</param>
     private static Vector2 Coasts(Vector2 pull, float speed, float full, float dt)
     {
-        float much = 4.2f / Math.Max(3, full);
+        float much = 3.8f / Math.Max(3, full);
         return new Vector2(-pull.X * 0.55f, -pull.Y) * much;
     }
 
