@@ -1,2 +1,5 @@
 id,kind,units,view,aim,more
 solar-ibis,near,"solar-ibis,1,250,240,1,100,0,55","0.3,@NUMBER,0,60,NAME,0.8,24,26",0,
+carrier-hunter,battle,"carrier-hunter,1,268,256,1,250,1,200;carrier-hunter,1,282,246,1,100,0,200;halberd,0,232,257,1,300,0,20;skiff-lancer,0,236,244,1,300,0,20;halberd,0,240,232,1,300,0,20","2.2,265,255,24,NAME,0.62,12,50",+2,
+thunderhead,battle,"thunderhead,1,268,256,1,250,1,200;thunderhead,1,281,246,1,100,0,200;halberd,0,232,257,1,300,0,20;skiff-lancer,0,236,244,1,300,0,20;halberd,0,240,232,1,300,0,20","2.2,265,255,22,NAME,0.62,12,50",+2.3,
+arrow,battle,"arrow,0,268,256,1,400,1,200;arrow,0,284,241,1,100,0,200;bulwark,1,237,259,1,100,0,20;mule,1,242,246,1,100,0,20;bulwark,1,246,234,1,100,0,20","0.02,@NUMBER,0,32,NAME,2.35,6,50",0,
