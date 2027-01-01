@@ -63,12 +63,12 @@ internal sealed class CleanUps
     public static double Piece => (long.TryParse(System.Environment.GetEnvironmentVariable("DOTNET_GCGen0MaxBudget"), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out long bytes) // no text
         || long.TryParse(AppContext.GetData("System.GC.Gen0MaxBudget") as string, out bytes)) ? bytes / 1048576.0 : 0; // no text
 
-    /// <summary>Whether .NET translates what has loops well at once, as a downloaded game says it. Else it does it a second time in the middle of the battle.</summary>
-    public static bool AtOnce => System.Environment.GetEnvironmentVariable("DOTNET_TC_QuickJitForLoops") is { } said ? said.Trim() == "0" // no text
-        : AppContext.TryGetSwitch("System.Runtime.TieredCompilation.QuickJitForLoops", out bool quick) && !quick; // no text
+    /// <summary>Whether .NET translates the program well at once, as a downloaded game says it. Else it does it a second time in the middle of the battle.</summary>
+    public static bool AtOnce => System.Environment.GetEnvironmentVariable("DOTNET_TC_QuickJit") is { } said ? said.Trim() == "0" // no text
+        : AppContext.TryGetSwitch("System.Runtime.TieredCompilation.QuickJit", out bool quick) && !quick; // no text
 
     /// <summary>How this program was started. From the repository it has neither: Godot reads its own file then, and tools/play.sh says both.</summary>
-    public static string Started => $"loops are translated {(AtOnce ? "once" : "twice, NOT as in a downloaded game: start with tools/play.sh")}, C# cleans up after {(Piece > 0 ? $"{Piece:F0} MB" : "as much as it likes, NOT as in a downloaded game")}"; // no text
+    public static string Started => $"the program is translated {(AtOnce ? "once" : "twice, NOT as in a downloaded game: start with tools/play.sh")}, C# cleans up after {(Piece > 0 ? $"{Piece:F0} MB" : "as much as it likes, NOT as in a downloaded game")}"; // no text
 
     /// <summary>For development: how much each kind kept on average, and how many things waited for their last words.</summary>
     public string Kept => string.Join(" · ", _all.Zip(Names).Where(k => k.First.Count > 0).Select(k => $"{k.Second}: {k.First.Kept / 1024 / k.First.Count} KB kept, {k.First.Last / k.First.Count} wait")); // no text

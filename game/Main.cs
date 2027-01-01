@@ -110,9 +110,15 @@ public partial class Main : Node
             List<string> wrong;
             try { wrong = Budget.Check(); }
             catch (Exception problem) { wrong = [problem.ToString()]; } // without this the program would go on forever
-            foreach (string line in wrong) GD.Print("FAIL " + line);
-            GD.Print(wrong.Count == 0 ? "BUDGET PASS" : $"BUDGET FAIL {wrong.Count}");
-            Beside.Quit(GetTree(), wrong.Count);
+            if (Budget.CountsPictures) AddChild(new Weigh(this, "fight", kilobytes => Say([.. wrong, .. Budget.Check(kilobytes)]))); // no text
+            else Say(wrong);
+
+            void Say(List<string> wrong)
+            {
+                foreach (string line in wrong) GD.Print("FAIL " + line);
+                GD.Print(wrong.Count == 0 ? "BUDGET PASS" : $"BUDGET FAIL {wrong.Count}");
+                Beside.Quit(GetTree(), wrong.Count);
+            }
         }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--lifemap=")) is { } life) Beside.Quit(GetTree(), LifeMapCheck.Run(life[10..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--landmap=")) is { } sown) Beside.Quit(GetTree(), LandMapCheck.Run(sown[10..]));

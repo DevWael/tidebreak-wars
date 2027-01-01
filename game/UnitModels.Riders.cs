@@ -60,7 +60,7 @@ public partial class UnitModels
     /// <summary>Each bike of a squad: where its back wheel stands, which way it goes, how fast in m/s, and how hard it pulls, brakes or lies in a curve, from 0 to 1.</summary>
     public IEnumerable<(Vector3 Wheel, Vector3 Way, float Pace, float Hard)> BikesOf(int unit, UnitType type)
     {
-        if (!_models.TryGetValue(type.Model, out int m) || !Models[m].Rides) yield break;
+        if (!Find(type, out int m) || !Models[m].Rides) yield break;
         for (int n = 0; n < Math.Min(_figures[unit], MostFigures); n++)
         {
             Man man = _men[unit * MostFigures + n];

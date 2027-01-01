@@ -125,12 +125,13 @@ public sealed partial class Dressing : Node3D
         int list = (int)outfit.Kind * 2 + (seen * Tall > 60 ? 0 : 1);
         Color dye = (colour with { A = 1 }).LinearToSrgb();
         dye = dye.Lerp(Colors.White, 0.24f);
-        for (int n = 0; n < outfit.Crew.Length; n++) Post(_crews[list], outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, dye, grows, since);
+        Basis stand = where.Basis.Orthonormalized(), swung = turret != 0 ? turned.Basis.Orthonormalized() : stand;
+        for (int n = 0; n < outfit.Crew.Length; n++) Post(_crews[list], outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, outfit.Crew[n].Part > 0 ? swung : stand, dye, grows, since);
     }
 
     private static float Luck(int seed) { float s = Mathf.Sin(seed * 12.9898f) * 43758.547f; return s - MathF.Floor(s); }
 
-    private void Post(Throng crew, in Hand hand, int n, int who, in Transform3D on, Color dye, float grows, float since)
+    private void Post(Throng crew, in Hand hand, int n, int who, in Transform3D on, in Basis upright, Color dye, float grows, float since)
     {
         int own = who * 13 + n * 7;
         double now = _clock + Luck(own) * 40;
@@ -167,7 +168,7 @@ public sealed partial class Dressing : Node3D
             float ducks = Mathf.SmoothStep(0, 0.12f, since) * Mathf.SmoothStep(1.6f, 0.7f, since) * (0.75f + 0.25f * Luck(own));
             (bend, lift, turn) = (Mathf.Lerp(bend, 0.55f, ducks), Mathf.Lerp(lift, 1.7f, ducks), turn + 0.35f * ducks * (n % 2 == 0 ? 1 : -1));
         }
-        crew.Put(new Transform3D(on.Basis.Orthonormalized() * new Basis(Vector3.Up, turn) * Basis.FromScale(Vector3.One * grows), on * at), dye with { A = bend }, new Color(phase, stride, lift, work));
+        crew.Put(new Transform3D(upright * new Basis(Vector3.Up, turn) * Basis.FromScale(Vector3.One * grows), on * at), dye with { A = bend }, new Color(phase, stride, lift, work));
     }
 
     private static Color LightOf(Glow glow, Color side) => glow switch

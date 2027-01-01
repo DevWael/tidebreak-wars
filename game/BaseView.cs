@@ -62,7 +62,10 @@ public sealed class BaseView(Match match)
     private UnitType[] AllOf(Tab tab) => [.. _types.Kinds.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index)).OrderBy(t => t.Upgrade != null)];
 
     /// <summary>What a page has. Its upgrades leave it together, when the last one is there: so nothing changes its place before.</summary>
-    public int[] Offers(Tab tab)
+    public int[] Offers(Tab tab) => _offers[(int)tab] ??= Gather(tab);
+    private readonly int[]?[] _offers = new int[]?[Enum.GetValues<Tab>().Length]; // until the next tick: six pages ask in every paint of the menu
+
+    private int[] Gather(Tab tab)
     {
         UnitType[] all = AllOf(tab);
         bool done = all.All(t => t.Upgrade == null || Has(t.Index));
@@ -107,6 +110,7 @@ public sealed class BaseView(Match match)
 
     public void Read()
     {
+        Array.Clear(_offers);
         PlayerState player = match.Players[Battle.Player];
         (Money, Income, PowerMade, PowerUsed, Supply) = (player.Money, Calm(player, match.World.Tick), player.PowerMade, player.PowerUsed, player.Supply);
         World world = match.World;

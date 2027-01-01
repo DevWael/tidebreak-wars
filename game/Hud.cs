@@ -55,7 +55,15 @@ public sealed partial class Hud : Control
     /// <summary>How much of the screen all panels cover.</summary>
     public float Covered => HudPart.Covered(_parts, Size);
 
-    public T Part<T>() where T : HudPart => _parts.OfType<T>().First();
+    public T Part<T>() where T : HudPart
+    {
+        // Asked for each unit in each picture: who was found once is not looked for again.
+        if (_found.TryGetValue(typeof(T), out HudPart? part)) return (T)part;
+        T found = _parts.OfType<T>().First();
+        _found[typeof(T)] = found;
+        return found;
+    }
+    private readonly Dictionary<Type, HudPart> _found = [];
 
     public Hud(Battle battle)
     {
