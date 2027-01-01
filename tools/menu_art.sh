@@ -20,8 +20,8 @@ victory) # Ships on both sides, above the table with the numbers. A warm horizon
         "2,200,250,70,victory,1.3,9,40" 1920x1080 --tide=285 --level=3 --aim=-2 --sun=18,-17,ffd9a0,3.7,1d4568,8fa3b0
     save victory ;;
 defeat)
-    shoot "lamplighter,0,232,244,1,12,0,70;bulwark,0,252,232,1,8,0,160;halberd,0,246,250,1,6,0,30" \
-        "8,246,240,28,defeat,1.1,6,42" 1920x1080 --tide=12 --level=0 --sun=9,-100,c3cfe6,2.4,2b3f57,93a3b0
+    shoot "lamplighter,0,248,266,1,12,0,70;bulwark,0,268,254,1,8,0,160;halberd,0,262,272,1,6,0,30" \
+        "8,262,262,28,defeat,1.1,6,42" 1920x1080 --tide=12 --level=0 --sun=9,-100,c3cfe6,2.4,2b3f57,93a3b0
     save defeat ;;
 ebb)
     shoot "bulwark,0,292,298,1,100,0,65;bulwark,0,284,282,1,100,0,65;bulwark,0,276,266,1,100,0,65;bulwark,0,270,250,1,100,0,65;mule,0,308,286,1,100,0,65;lamplighter,0,222,224,1,100,0,20" \
@@ -52,7 +52,7 @@ missions) # Before the Mount, three commanders in a queue at the toll gate, the 
     shoot "drawbridge,0,768,776,1,100,0,75;drawbridge,0,752,752,1,100,0,75;coil-crawler,3,812,798,1,100,0,-90;strider,3,806,742,1,100,0,-90" \
         "0.5,790,775,70,mission-nine4,-1.7,11,40" 1328x914 --mission=nine4 --tide=20 --level=0.4 --aim=8 --sun=24,-60,9fb8e8,1.1,0a1730,2c4468
     shoot "crossing-rig,0,1004,911,1,100,0,-22;halberd,1,994,903,1,100,0,-40;halberd,2,1009,920,1,100,0,-40" \
-        "0.5,1006,910,26,mission-nine5,-0.92,5,54" 1328x914 --mission=nine5 --nomines --tide=20 --level=0 --aim=13 --sun=14,-60,ffc890,4.2,1d4a84,f0b08c
+        "0.5,1006,910,26,mission-nine5,-0.92,5,54" 1328x914 --mission=nine5 --nomines --tide=20 --level=0 --aim=13 --sun=14,-60,ffc890,2.4,1d4a84,f0b08c
     save mission-nine1 mission-nine2 mission-nine3 mission-nine4 mission-nine5
     # A crate from 1962 between two armies that both have a receipt.
     shoot "bulwark,0,1188,686,1,100,0,-110;halberd,2,1156,691,1,100,0,85;sappers,0,1187,698,1,100,0,-95;riflemen,2,1159,701,1,100,0,75" \
