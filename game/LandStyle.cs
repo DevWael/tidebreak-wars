@@ -53,13 +53,13 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
             Tilled = 0.74f, Hay = "haystack", Hedge = "fence", Wall = "fence",
             Crops = [(Crop.Stubble, 2.4f, 0.8f), (Crop.Ploughed, 2.0f, 0.8f), (Crop.Hay, 1.8f, 1), (Crop.Pasture, 1.6f, 1), (Crop.Greens, 1.0f, 3), (Crop.Orchard, 0.9f, 2.4f), (Crop.Wheat, 0.7f, 0.6f)],
         },
-        ["great-delta"] = _rice with { Homes = new(_rice.Homes) { ["fishing-hut"] = ["delta3", "s1", "s9", "s2"], ["farmhouse"] = ["s8", "delta2", "s5"], ["house-a"] = ["s4", "delta2", "s3"], ["house-b"] = ["delta1", "s5", "s8"], ["house-c"] = ["delta4", "s6", "s4"], ["delta-house"] = ["delta2", "s4", "delta3", "s1", "s9"] }, Known = [("soup", 12, LandSpot.Village, 2.0f), ("footbridge", 40, LandSpot.Ditch, 3)] },
+        ["great-delta"] = _rice with { Tree = null, Homes = new(_rice.Homes) { ["fishing-hut"] = ["delta3", "s1", "s9", "s2"], ["farmhouse"] = ["s8", "delta2", "s5"], ["house-a"] = ["s4", "delta2", "s3"], ["house-b"] = ["delta1", "s5", "s8"], ["house-c"] = ["delta4", "s6", "s4"], ["delta-house"] = ["delta2", "s4", "delta3", "s1", "s9"] }, Known = [("soup", 12, LandSpot.Village, 2.0f), ("footbridge", 40, LandSpot.Ditch, 3)] },
         ["malacca"] = _rice with { Homes = new(_rice.Homes) { ["fishing-hut"] = ["malacca1", "malacca2", "malacca3", "malacca4"] }, Known = [("kedai", 10, LandSpot.Village, 2.0f), ("kelong", 12, LandSpot.Water, 4)], Tilled = 0.8f },
         ["coral"] = _rice with { Homes = new(_rice.Homes) { ["fishing-hut"] = ["coral1", "coral2", "coral4", "s3"], ["delta-house"] = ["coral3", "coral2", "coral1", "s2"] }, Known = [("warung", 10, LandSpot.Village, 2.0f), ("outrigger", 16, LandSpot.Beach, 2.6f), ("kelong", 7, LandSpot.Water, 4)], Tilled = 0.55f, Crops = [(Crop.Orchard, 3.0f, 1.5f), (Crop.Greens, 2.0f, 2), (Crop.Rice, 1.2f, 1), (Crop.Paddy, 0.8f, 1), (Crop.Pasture, 0.8f, 1)] },
         // Long narrow strips between the canals, each with its own crop: clover, cotton, cane, wheat, maize.
         ["nile-delta"] = _palms with
         {
-            Nile = true, Homes = new(_palms.Homes) { ["house-a"] = ["nile1", "d1", "d3"], ["house-b"] = ["nile4", "nile2", "cafe", "d4"], ["house-c"] = ["nile3", "d5"], ["delta-house"] = ["nile1", "nile2", "d3"] }, Known = [("nile-cafe", 6, LandSpot.Village, 2.0f), ("footbridge", 24, LandSpot.Ditch, 3)], Tilled = 1, Long = 84, Wide = 11, Least = 6.5f, Strip = 0.2f,
+            Nile = true, Homes = new(_palms.Homes) { ["house-a"] = ["nile1", "d2", "d3"], ["house-b"] = ["nile4", "nile2", "cafe", "d4"], ["house-c"] = ["nile3", "d5"], ["delta-house"] = ["nile1", "nile2", "d3"] }, Known = [("nile-cafe", 6, LandSpot.Village, 2.0f), ("footbridge", 24, LandSpot.Ditch, 3)], Tilled = 1, Long = 84, Wide = 11, Least = 6.5f, Strip = 0.2f,
             Crops = [(Crop.Clover, 6.5f, 1), (Crop.Cane, 2.0f, 0.8f), (Crop.Young, 1.2f, 1), (Crop.Rice, 1.2f, 1), (Crop.Greens, 0.7f, 2), (Crop.Wheat, 0.6f, 1), (Crop.Ploughed, 0.4f, 1), (Crop.Orchard, 0.4f, 1.5f)],
             Yard = ["jars", "jars", "shelter", "crates", "washing", "coop", "bench"],
         },
