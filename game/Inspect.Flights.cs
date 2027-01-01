@@ -82,10 +82,11 @@ public partial class Inspect
             float Left() => new Vector2(World.X[one] - px, World.Y[one] - py).Length() / 1000;
             for (int n = 0; n < 60 * Fps && Left() > 62; n++) await Frame();
             // From before the field, or its hall would stand in the picture.
-            Watch(Mathf.RadToDeg(_battle.Now.Heading[World.FieldOf(one)]) + 20, 15, 2.1f);
-            float[] at = [50, 32, 18, 8, 2];
+            while (!_battle.Now.Landed[one] && Left() > 40) await Frame();
+            Watch(Side(66), 14, 2.1f); // from its side, or nobody sees its nose come up
+            float[] at = [30, 17, 8, 2.5f, 0];
             for (int n = 0; n < 5; n++) { while (!_battle.Now.Landed[one] && Left() > at[n]) await Frame(); await Take($"{type.Id}-land-{n + 1}"); GD.Print($"flight {type.Id} land {n + 1}: {At()} {Left():F1} m"); }
-            await Ticks(0.35f);
+            await Ticks(0.5f);
             await Take($"{type.Id}-land-6");
             return;
         }

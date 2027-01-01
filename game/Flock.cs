@@ -42,8 +42,9 @@ public partial class Flock : Node3D
         _birds = Throng.Under(this, own, new ShaderMaterial { Shader = Ahead.Load<Shader>("res://gull.gdshader") }, Landscape.Field(land, new Vector3(-400, -50, -400), new Vector3(800, 300, 800)), GeometryInstance3D.ShadowCastingSetting.Off);
         for (int n = 0; n < Most; n++)
         {
-            float high = 1 - 2 * (n + 0.5f) / Most, round = n * 2.39996f, wide = Mathf.Sqrt(1 - high * high);
-            _own[n] = new Vector3(Mathf.Cos(round) * wide, high, Mathf.Sin(round) * wide) * (0.35f + 0.65f * (n * 0.618f % 1));
+            // By lot, and thickest in the middle: in an even order one sees the pattern from above.
+            Vector3 luck = new(_dice.NextSingle() * 2 - 1, _dice.NextSingle() * 2 - 1, _dice.NextSingle() * 2 - 1);
+            _own[n] = luck / Math.Max(0.3f, luck.Length()) * Mathf.Pow(_dice.NextSingle(), 0.62f);
         }
     }
 
@@ -87,7 +88,7 @@ public partial class Flock : Node3D
             float luck = n * 0.377f % 1;
             Vector3 off = _kind switch
             {
-                Kind.Cloud => new Vector3(_own[n].X * wide, _own[n].Y * high, _own[n].Z * long_),
+                Kind.Cloud => new Vector3(_own[n].X * wide + 1.4f * Mathf.Sin(time * 3.1f + n), _own[n].Y * high, (_own[n].Z + 0.5f * _own[n].X * Mathf.Sin(time * 0.7f)) * long_ + 1.4f * Mathf.Sin(time * 2.3f + n * 1.7f)),
                 Kind.Wedge => new Vector3(((n + 1) / 2) * 1.9f * (n % 2 == 0 ? 1 : -1) * (n % 2 == 0 ? 1 : 0.8f), 0.3f * Mathf.Sin(time * 2 + n), -((n + 1) / 2) * 2.1f - 0.3f * Mathf.Sin(time * 1.4f + n * 2)),
                 Kind.String => new Vector3(0.6f * Mathf.Sin(n * 0.7f + time * 1.2f), 0.8f * Mathf.Sin(n * 0.55f - time * 1.5f), -n * 2.5f),
                 _ => new Vector3((luck - 0.5f) * 26, 3 * Mathf.Sin(n * 2.1f + time), (n * 0.618f % 1 - 0.5f) * 30 + 2 * Mathf.Sin(time + n)),
