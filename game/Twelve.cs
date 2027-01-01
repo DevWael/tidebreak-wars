@@ -69,7 +69,8 @@ public sealed partial class Twelve(Main main, string folder) : Node
             battle = main.WatchForPhotos(state!, show, projector!);
         }
         else battle = March(Of("army")!, Of("countries")?.Split(',') ?? ["france", "germany"], middle, Mathf.DegToRad(Number("face", 0)), tick, (int)Number("clash", 0), Of("colours")?.Split(','), (int)Number("each", 120), Of("rows")?.Split(','));
-        foreach (Node part in main.Hud!.GetChildren()) if (part is Control panel and not (UnitBars or VentLabels or PlaceLabels or HouseLabels or TransportLabels or SideMarks or GunEdges)) (panel.Visible, panel.ProcessMode) = (false, ProcessModeEnum.Disabled);
+        if (!OS.GetCmdlineUserArgs().Contains("--panels")) // with them: the game as a player has it
+            foreach (Node part in main.Hud!.GetChildren()) if (part is Control panel and not (UnitBars or VentLabels or PlaceLabels or HouseLabels or TransportLabels or SideMarks or GunEdges)) (panel.Visible, panel.ProcessMode) = (false, ProcessModeEnum.Disabled);
         Tell("the world stands");
         battle.LookFrom(middle, Number("zoom", 205), Mathf.DegToRad(Number("turn", 0)));
         battle.RunTo(show == null ? tick + (int)Number("clash", 160) : tick, Math.Max(400, 2 * (int)Number("clash", 0)));
@@ -83,6 +84,15 @@ public sealed partial class Twelve(Main main, string folder) : Node
         Image image = GetViewport().GetTexture().GetImage();
         if (Hdr.HasLight(image)) File.WriteAllBytes($"{folder}/{shot[0]}.half", image.GetData()); // the light itself, for tools/light.py
         using (image = Hdr.Plain(image)) image.SavePng($"{folder}/{shot[0]}.png");
+        if (OS.GetCmdlineUserArgs().Contains("--panels")) // and the picture that is shown while such a match loads
+        {
+            var loads = new LoadingScreen(battle.Match.Setup);
+            main.Hud!.AddChild(loads);
+            for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using (Image loading = Hdr.Plain(GetViewport().GetTexture().GetImage())) loading.SavePng($"{folder}/{shot[0]}-loading.png");
+            loads.QueueFree();
+        }
         if (OS.GetCmdlineUserArgs().Contains("--bare")) await Bare(battle, $"{folder}/{shot[0]}");
         if (OS.GetCmdlineUserArgs().Contains("--stamp")) // the small picture of a save at this moment
         {
