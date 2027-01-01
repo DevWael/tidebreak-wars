@@ -223,9 +223,10 @@ void fragment() {
 	colour *= mix(1.0, around.a, 0.24); // in truth only the light of the sky is weaker beside a wall. A little less of the sun lets things stand on the ground
 	if (night.y > 0.0) colour /= 1.0 + 2.2 * night.y * clamp(12.0 * (colour.r - colour.b), 0.0, 1.0) * max(dot(colour, vec3(0.3, 0.6, 0.1)) - 0.20, 0.0); // pale sand in the low sun keeps its colour and does not burn white. Snow is blue and stays
 	// Ditches, pools and rice fields are painted with the blue of a clear sky. Nothing else on the ground is blue where it rains: snow is no matter there.
-	float painted_blue = 0.0;
-	if (weather_falls.x > 0.0) {
-		painted_blue = weather_falls.x * smoothstep(0.0, 0.07, (colour.b - max(colour.r, colour.g * 0.93)) / max(colour.b, 0.01));
+	// At night there is no blue sky either, and the light of the moon made them the brightest blue of the whole land.
+	float painted_blue = 0.0, no_blue_sky = max(weather_falls.x, 0.85 * night.x * smoothstep(0.30, 0.14, dot(colour, vec3(0.3, 0.5, 0.2)))); // snow is pale, and stays blue
+	if (no_blue_sky > 0.0) {
+		painted_blue = no_blue_sky * smoothstep(0.0, 0.07, (colour.b - max(colour.r, colour.g * 0.93)) / max(colour.b, 0.01));
 		colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.98, 0.86, 0.62), 0.95 * painted_blue); // the light of the rain is blue itself: what shall look grey in it is brown
 	}
 	ALBEDO = colour * (1.0 - covered);

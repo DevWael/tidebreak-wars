@@ -143,6 +143,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     private float _great; // how much of a great fight it is, 0 to 1. It changes slowly, so that no bar blinks
     private int _hit;     // so many in view have a bar only because they were hit
     private double _painted;
+    private int _tick = -999, _jumped;
 
     /// <summary>Whether a sign stands close to this place already. If not, it is noted: the next one there is not drawn.</summary>
     private bool HasSign(Vector2 at)
@@ -169,8 +170,11 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         _signs.Clear();
         ShotsShown = 0;
         _squads.Clear();
-        _great = Mathf.MoveToward(_great, _hit > Crowd ? 1 : _hit < Crowd * 3 / 4 ? 0 : _great, (float)Math.Clamp(Clock - _painted, 0, 1));
-        (_hit, _painted) = (0, Clock);
+        // After a jump in a replay, and in the first pictures, it is at once as it will be.
+        if (Math.Abs(now.Tick - _tick) > Tide.TicksPerSecond) _jumped = 3;
+        float fights = _hit > Crowd ? 1 : _hit < Crowd * 3 / 4 ? 0 : _great;
+        _great = _jumped-- > 0 ? fights : Mathf.MoveToward(_great, fights, (float)Math.Clamp(Clock - _painted, 0, 1));
+        (_hit, _painted, _tick, _jumped) = (0, Clock, now.Tick, Math.Max(_jumped, 0));
         foreach (HackView hack in now.Hacks) PaintHack(now, hack);
         PaintUnpowered(now);
         foreach (CharmView charm in now.Charms) PaintCharm(now, charm);
