@@ -33,7 +33,7 @@ public partial class Inspect
             if (!World.Alive[i] || World.Player[i] != 0 || World.Kind[i] != Mover.Fixed) continue;
             UnitType type = World.TypeOf(i);
             (int one, float heading) = (i, _battle.Now.Heading[i]);
-            _eye = (() => _battle.PlaceOf(one) + new Basis(Vector3.Up, heading) * new Vector3(0, 0.6f, Math.Max(type.Deep, type.Wide * 0.6f) + 2.5f), 17, heading + 0.35f, 0.42f, 42);
+            _eye = (() => _battle.PlaceOf(one) + new Basis(Vector3.Up, heading) * new Vector3(0, 0.6f, Math.Max(type.Deep, type.Wide * 0.6f) + 1.5f), 11, heading + 0.3f, 0.5f, 44);
             _battle.Cameraman = Hold;
             UnitModels.Close = true;
             _battle.WorksForShow = i;

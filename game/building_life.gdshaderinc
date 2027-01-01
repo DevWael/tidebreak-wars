@@ -89,6 +89,13 @@ void live(mat3 stands, float part, float clock, float load, inout vec3 at, inout
 	} else if (lives == 17) { // Airfield: the fuel truck goes to the next place and back, and the wind sock moves
 		if (part == 0.0 && a.x > -9.3 && a.x < -3.9 && a.z > -5.3 && a.z < -3.4 && a.y > 0.51 && a.y < 3.0 && abs(a.y - 0.585) > 0.015) at.x += 4.2 * smoothstep(-0.55, 0.55, sin(clock)) - 6.3 * smoothstep(-0.2, -0.95, cos(clock));
 		if (part == 0.0 && a.x > 17.3 && a.y > 3.4 && a.y < 4.4 && a.z < -5.6) at.xz = swung(a.xz - vec2(17.2, -6.4), 0.30 * sin(TIME * 0.9) + 0.10 * sin(TIME * 2.3)) + vec2(17.2, -6.4);
+	} else if (lives == 20 || lives == 21) { // both oil refineries: the flame on its stack licks and leans. What is higher moves more
+		vec3 burner = a - (lives == 20 ? vec3(2.75, 11.45, -6.0) : vec3(2.6, 11.6, -6.0));
+		if (part == 0.0 && burner.y > 0.05 && length(burner.xz) < 0.95) {
+			float high = burner.y, own = atan(burner.x, burner.z);
+			at.xz += high * (0.12 * vec2(sin(TIME * 5.9 - high * 1.5), cos(TIME * 4.7 - high * 1.3)) + 0.05 * vec2(sin(TIME * 10.3 + own * 2.0 - high), sin(TIME * 8.9 + own * 3.0)) + vec2(0.06, 0.03));
+			at.y += high * (0.12 * sin(TIME * 7.3 + own * 2.0) + 0.08 * sin(TIME * 11.9 + own * 3.0 + high));
+		}
 	}
 }
 
@@ -137,6 +144,14 @@ float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
 				colour = vec4(mix(mix(vec3(0.010, 0.11, 0.15), vec3(0.03, 0.30, 0.36), 0.5 * v + 0.5 * ring), vec3(0.55, 0.85, 0.88), 0.55 * smoothstep(0.90, 1.0, v)), max(0.05, 0.5 * colour.a));
 			}
 			return 1.0;
+		}
+	}
+	else if (lives == 20 || lives == 21) { // yellow tongues run up through the flame
+		vec3 burner = at - (lives == 20 ? vec3(2.75, 11.45, -6.0) : vec3(2.6, 11.6, -6.0));
+		if (burner.y > 0.05 && length(burner.xz) < 0.95 && colour.a > 0.2) {
+			float tongue = veins(vec2(at.x + at.z, at.y * 0.7 - TIME * 3.0) * 1.5, 1.5);
+			colour.rgb = mix(vec3(0.90, 0.11, 0.005), vec3(1.0, 0.58, 0.10), clamp(0.15 + 0.9 * tongue - 0.25 * burner.y, 0.0, 1.0));
+			colour.a = 0.24 + 0.26 * tongue * (1.0 - 0.18 * burner.y);
 		}
 	}
 	return 0.0;
