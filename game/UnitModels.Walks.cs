@@ -79,8 +79,8 @@ public partial class UnitModels
     private void Shifts(int unit)
     {
         float t = (float)(_clock % 1000) + unit * 1.7f;
-        _drawn.Roll += 0.020f * Mathf.Sin(t * 0.83f);
-        _drawn.Pitch += 0.014f * Mathf.Sin(t * 0.61f + 1);
-        _drawn.Heave += 0.05f * Mathf.Sin(t * 1.15f);
+        _drawn.Roll += 0.030f * Mathf.Sin(t * 0.83f);
+        _drawn.Pitch += 0.018f * Mathf.Sin(t * 0.61f + 1);
+        _drawn.Heave += 0.13f * Mathf.Sin(t * 1.15f);
     }
 }
