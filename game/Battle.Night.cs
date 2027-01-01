@@ -126,14 +126,15 @@ public partial class Battle
     }
 
     /// <summary>The two arms of a lighthouse.</summary>
-    private static void Turn(NightView night, Vector3 lamp, float heading, float far, float level)
+    private static void Turn(NightView night, Vector3 lamp, float heading, float far, float level, bool sails = false)
     {
         for (int n = 0; n < 2; n++)
         {
             float at = heading + n * Mathf.Pi;
             var way = new Vector3(Mathf.Sin(at), 0, Mathf.Cos(at));
             night.Cone(lamp + way * 4, at, far, far * 0.30f, White * 0.80f);
-            night.Beam(lamp, lamp + way * far * 0.8f + Vector3.Down * (lamp.Y - level) * 0.35f, 0.7f, far * 0.10f, White * 0.42f);
+            Vector3 end = lamp + way * far * 0.8f + Vector3.Down * (lamp.Y - level) * 0.35f;
+            if (sails) night.BeamAmong(lamp, end, 0.7f, far * 0.10f, White * 0.42f); else night.Beam(lamp, end, 0.7f, far * 0.10f, White * 0.42f);
         }
     }
 
@@ -154,7 +155,7 @@ public partial class Battle
                 night.Glow(place, half * 1.25f + 5, Warm * 0.42f);
                 if (night.HasRoom) LightShip(night, type, place, way, half);
                 if (night.HasRoom) LightLamps(night, i, type, now);
-                if (type.Model == "lamplighter") Turn(night, place + Vector3.Up * 9, now * 0.55f + i, 70, _terrain.Land.HeightAt(place.X, place.Z) > WaterLevel ? place.Y : WaterLevel); // it is a lighthouse that sails
+                if (type.Model == "lamplighter") Turn(night, place + Vector3.Up * 9, now * 0.55f + i, 70, _terrain.Land.HeightAt(place.X, place.Z) > WaterLevel ? place.Y : WaterLevel, true); // it is a lighthouse that sails
                 night.Cone(place + way * half * 0.8f, heading + 0.25f * Mathf.Sin(now * 0.5f + i), 34, 17, Cool * 0.75f);
                 break;
             case Mover.Air:

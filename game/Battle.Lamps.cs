@@ -50,7 +50,7 @@ public partial class Battle
                 night.Cone(at, heading, reach, reach * 0.55f, thrown * (1.9f * bright));
                 night.Glow(at + way.Normalized() * reach * 0.48f, reach * 0.30f, thrown * (1.1f * bright));
                 night.Glow(at, 2.8f + 1.8f * size, thrown * (0.60f * bright));
-                if (beam && lamp.Area * scale * scale > 0.5f) night.Beam(at, at + new Vector3(way.X, 0, way.Z).Normalized() * reach * 0.62f + Vector3.Down * 1.6f, 0.35f * size, reach * 0.11f, thrown * 0.20f);
+                if (beam && lamp.Area * scale * scale > 0.5f) night.BeamAmong(at, at + new Vector3(way.X, 0, way.Z).Normalized() * reach * 0.55f + Vector3.Down * 1.5f, 0.35f * size, reach * 0.09f, thrown * 0.24f);
                 return true;
             case UnitLamps.Kind.Shine:
                 // The paint of a fire is red; its light is gold.
