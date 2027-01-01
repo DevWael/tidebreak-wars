@@ -20,3 +20,11 @@ fight-500 army=Great_Delta countries=china,ukraine colours=5,6 tick=900 at=300,5
 river army=Great_Delta countries=egypt,iran colours=5,1 tick=5200 at=300,560 face=0 clash=200 each=150 rows=halberd,skiff-lancer,bulwark,mule,halberd,skiff-lancer,thunderhead,gun-truck
 woods army=Storm_Coast countries=germany,france colours=0,5 tick=900 at=1100,420 face=0 clash=60 each=60
 winter army=White_Sea countries=russia,germany colours=4,7 tick=900 at=300,240 face=45 clash=90 each=100
+# The other colours on the same grounds.
+too-meadow army=Storm_Coast countries=usa,iran colours=0,3 tick=900 at=1211,345 face=90 clash=6 each=42
+too-sand army=Salt_Coast countries=egypt,usa colours=6,0 tick=900 at=480,475 face=90 clash=6 each=42
+too-snow army=White_Sea countries=russia,usa colours=6,0 tick=900 at=232,190 face=45 clash=6 each=42
+too-mud army=Wadden_Sea countries=ukraine,north-korea colours=3,6 tick=900 at=320,300 face=0 clash=6 each=42
+too-rice army=Great_Delta countries=iran,pakistan colours=3,0 tick=900 at=209,547 face=0 clash=6 each=42
+# The field after a long fight.
+field army=Great_Delta countries=china,ukraine colours=5,6 tick=900 at=300,560 face=0 clash=900 each=250
