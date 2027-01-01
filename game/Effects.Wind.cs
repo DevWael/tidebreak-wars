@@ -33,7 +33,7 @@ public partial class Effects
         }
         (Color dust, float loose) = Stirs(at);
         if (loose < 0.3f && _random.NextSingle() > 0.4f) return;
-        Add(Kind.Smoke, at + Vector3.Up * 0.12f, way * pace, 0.60f * power, 1.7f * power, Any(0.9f, 1.5f), dust with { A = (0.30f + 0.44f * force) * loose }, low: at.Y, brake: 1.5f, fly: 0.10f);
+        Add(Kind.Smoke, at + Vector3.Up * 0.12f, way * pace, 0.55f + 0.35f * power, 1.5f + 1.3f * power, Any(0.9f, 1.5f), dust with { A = (0.20f + 0.34f * force) * loose }, low: at.Y, brake: 1.5f, fly: 0.10f);
         // Blades of grass and grains fly with it.
         if (_far < 110 && _random.NextSingle() < 0.35f * force)
             Add(Kind.Chip, at + Vector3.Up * 0.1f, way * pace * Any(0.7f, 1.1f) + Vector3.Up * Any(0.8f, 2.6f), Any(0.035f, 0.08f), 0, Any(0.5f, 0.9f), (loose is > 0.75f and < 0.85f ? new Color(0.085f, 0.115f, 0.030f) : dust * 0.6f) with { A = 1 }, low: at.Y, brake: 1.2f, more: Any(1, 2.4f));

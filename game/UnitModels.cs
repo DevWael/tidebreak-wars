@@ -31,6 +31,7 @@ public partial class UnitModels : Node3D
         public string Style = "";           // how a soldier holds what he has: one of assets/units/moves. Then UnitModels.Soldiers.cs draws him
         public float Warm;                  // how much a soldier's coat keeps the khaki of the Soviet Union under the paint of his country
         public float Lifts;                 // its second part rises so far when it opens
+        public bool Driven => File is "exo-ranger" or "sky-trooper"; // an engine moves his legs: UnitModels.Leans.cs
         public bool Rides;                  // a soldier on wheels: he takes no steps, and leans into his turns. The sixth and later joints are what rolls and turns
         public float Apart = 1;             // how much more room each one of a squad needs
         public int House;                   // the colour it comes with: 0 blue, 1 red, 2 teal
