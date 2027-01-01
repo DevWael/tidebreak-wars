@@ -11,7 +11,7 @@ public partial class Battle
     {
         public int Id;
         public Vector3 Left, Right;     // where the lines of its wing tips end
-        public float Gone, Power;
+        public float Gone, Power, Ropes; // Ropes: how far an airship has let them down, 0 to 1
         public bool Landed, Burnt;
         public int Home;                // whose deck or field it last stood on, + 1
         public float Deck;              // and how high it stood there, seen from the middle of that one
@@ -85,11 +85,12 @@ public partial class Battle
         if (Undercarriage.Has(type)) _wheels!.Draw(type, new Transform3D(_units.TurnOf(i), middle), wheels, landed ? 0.07f : 0);
 
         // An airship at rest lets its ropes hang: two at the nose, one behind.
-        if (type.Model == "zeppelin" && !Now.Moving[i] && _zoom < LinesEnd)
+        if (type.Model == "zeppelin") it.Ropes = Mathf.MoveToward(it.Ropes, Now.Moving[i] ? 0 : 1, delta * 0.6f);
+        if (it.Ropes > 0.02f && _zoom < LinesEnd)
             for (int n = 0; n < 3; n++)
             {
                 Vector3 tied = _units.PlaceOn(i, new Vector3(n == 2 ? 0 : (n * 2 - 1) * reach * 0.07f, -reach * 0.16f, n == 2 ? -reach * 0.62f : reach * 0.66f));
-                _companions.Hangs(tied, Math.Min(reach * (n == 2 ? 0.38f : 0.5f), (tied.Y - Math.Max(0, HeightAt(tied.X, tied.Z))) * 0.85f), (float)_clock, i + n * 2.1f);
+                _companions.Hangs(tied, Math.Min(reach * (n == 2 ? 0.38f : 0.5f), (tied.Y - Math.Max(0, HeightAt(tied.X, tied.Z))) * 0.85f) * Mathf.SmoothStep(0, 1, it.Ropes), (float)_clock, i + n * 2.1f);
             }
 
         // It touches the ground.
