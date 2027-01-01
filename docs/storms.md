@@ -43,17 +43,21 @@ The brief: [next/storms.md](next/storms.md). Only for the eye: what weather does
 | | Looks | Besides |
 | --- | --- | --- |
 | Calm day | 18.5, the same | the same |
-| Rain by day | 21, the same | clear paint 0.27, was 0.25 |
-| Sand | 20, 4 % fewer | clear paint 18 % less |
-| Snow | 20, 4 % fewer | clear paint 3 % more |
-| Storm at night | 37, 2 % fewer | 308 drawings, 3 % more |
+| Rain by day | 20, 5 % fewer | clear paint 0.33, was 0.25 |
+| Sand | 20, 4 % fewer | clear paint 7 % less |
+| Snow | 20, 4 % fewer | clear paint 0.27, 10 % more |
+| Storm at night | 36, 5 % fewer | clear paint 4 % more, 308 drawings, 3 % more |
+
+So rain and snow ask for a little more see-through paint than before, 0.08 and 0.03 of a screen. It looks into no picture, and the looks that are saved are worth more.
+
+With everything drawn in one round ([speed.md](speed.md)) the picture is the same: six of seven pictures of storm, evening and night were 0.6 to 1.5 of 255 apart, and the seventh caught a flash of lightning. Its saved pictures look too dark, because they lack the curve of the screen.
 
 ## What judges said
 
 Two fresh judges, one after the other. Neither knew the game or which picture was which. The goal was storm 7, light 7.5 and clear 7 on every coast.
 
 - **Old against new**, the same places side by side: the new one was better in 7 of 7 sets. The ground was newer there, too.
-- The first judge found hard lines of sand and snow, puddles like torn paper, and no rain to be seen from above. After that was repaired, the second found the repaired one better in 4 of 4 sets.
+- The first judge found hard lines of sand and snow, puddles like torn paper, and no rain to be seen from above. After that was repaired, the second found the repaired one better in 4 of 4 sets. He saw the rain a little denser than it is now: half of the streaks went afterwards, to save paint.
 
 | Coast | Storm, first | Storm, now | Light | Clear in storms, now |
 | --- | --- | --- | --- | --- |
