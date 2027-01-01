@@ -98,12 +98,20 @@ Left as it is: the houses of White Sea stand so close that roofs touch, for the 
 | Drawings, picture and shadows, High | 258 and 374 | 264 and 379 |
 | Pictures in the memory of the card, High | 996 MB | 1005 MB |
 
+On the Nile Delta, High, with the repairs after the judge and the newest shared branch in it: 415,401 triangles against 410,734 (+1.1 %), 621,618 against 624,655 in the shadows (-0.5 %), 289 drawings against 277 and 348 against 342. `--budget` passes.
+
 The new models and their pictures are 13.4 MB together. A match loads those of its own coast and the things of the street, 1.7 MB.
 
 ## Not proven
 
 - **Looks for each point** were not counted for a view of a village: the counting ran out of memory on this machine.
 - **No real graphics card** has shown this, only the software renderer.
-- **Triangles were counted on Storm Coast only.** The Nile has more cloths, palms and beds.
+- **Triangles were counted on Storm Coast and the Nile Delta,** on the other eleven coasts not.
+- **The parts `rules` and `languages` were stopped:** together they take more than 20 minutes here. Nothing under `src/` or `data/` and no text has changed.
+- **Nobody has judged the last repairs,** and most pictures of the sheets are from before them.
 - **Boats and the tide** are as they were; nothing was added to them.
 - **Lamps one after the other** were seen in pictures of single moments, never as a film.
+
+## Tests that passed
+
+`alive`, `bases`, `budget`, `companions`, `evening`, `fast`, `film`, `friends`, `gameplay`, `gold`, `houses`, `land`, `life`, `nature`, `night`, `photo`, `places`, `replays`, `rising`, `scenes`, `size`, `survival`, `together`, `weather`. Two of them learned something: `life` looks for shut doors and for somebody who sweeps after the fight, and `nature` knows the clearings beyond the edge and insists on every tree inside the map. After the newest shared branch was joined only `evening`, `fast`, `gameplay`, `houses`, `land`, `life`, `nature` and `scenes` ran again.
