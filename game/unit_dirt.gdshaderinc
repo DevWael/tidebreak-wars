@@ -48,7 +48,7 @@ vec3 dirtied(vec3 skin, vec3 at, vec3 way, vec4 dirt, float wet, float luck, flo
 	}
 	// Snow: lies on what looks up, with a soft edge. On what runs only lumps of it stick, and the steel stays dark: all white it looks like glass.
 	float cold = dirt.z * max(up * smoothstep(0.18, 0.50, dirt.z * 0.75 + 0.35 * rough - 0.06) * (1.0 - 0.75 * runs_on), 0.75 * smoothstep(0.52, 0.72, rough) * smoothstep(1.1, 0.5, at.y));
-	cold = clamp(cold * 1.5, 0.0, 0.95) * (1.0 - 0.72 * mark) * mix(0.35, 1.0, smoothstep(0.004, 0.05, dot(skin, vec3(0.33)))); // the driver keeps his glass clear
+	cold = clamp(cold * 1.5, 0.0, 0.95) * mix(1.0 - 0.72 * mark, 0.62 * (1.0 - 0.94 * mark), far) /* from the height of play a white tank on white snow had no side any more */ * mix(0.35, 1.0, smoothstep(0.004, 0.05, dot(skin, vec3(0.33)))); // the driver keeps his glass clear
 	skin = mix(skin, vec3(0.62, 0.68, 0.75) * (0.86 + 0.2 * fine_), cold);
 	// Water: dark and shining up to where it stood, and it runs down in streaks.
 	float run_down = down * 0.5 * smoothstep(0.55, 0.8, run + 0.12);
