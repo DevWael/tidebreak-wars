@@ -22,13 +22,13 @@ public sealed partial class WeatherView : Node3D
     private static readonly Dictionary<WeatherKind, Look> Looks = new()
     {
         [WeatherKind.Fog] = new(new Color(0.50f, 0.56f, 0.60f), 0.60f, 0.55f, 0.45f, new Color("dfe9ee"), 0.12f, 5, 0.22f, 0.80f),
-        [WeatherKind.Rain] = new(new Color(0.20f, 0.25f, 0.29f), 0.20f, 0.8f, 0.55f, new Color("b9cbdc"), 0.55f, 13, 0.20f, 0.84f),
-        [WeatherKind.Snow] = new(new Color(0.58f, 0.64f, 0.71f), 0.26f, 0.85f, 0.48f, new Color("d3e2f2"), 0.75f, 17, 0.20f, 0.80f),
-        [WeatherKind.Sand] = new(new Color(0.46f, 0.255f, 0.105f), 0.74f, 1.5f, 0.60f, new Color("ffb066"), 1, 26, 0.26f, 0.92f),
+        [WeatherKind.Rain] = new(new Color(0.24f, 0.30f, 0.35f), 0.08f, 2, 0.50f, new Color("bcd0e4"), 0.75f, 17, 0.10f, 0.96f),
+        [WeatherKind.Snow] = new(new Color(0.62f, 0.70f, 0.80f), 0.50f, 4, 0.36f, new Color("d9e6f5"), 0.85f, 22, 0.10f, 0.96f),
+        [WeatherKind.Sand] = new(new Color(0.52f, 0.345f, 0.18f), 0.68f, 3, 0.34f, new Color("ffd09a"), 1, 30, 0.12f, 1),
     };
 
     private const float Comes = 35, Goes = 30, Edge = 130; // seconds that the front needs over the map, before the weather counts and after it; Edge: how deep it is, in m
-    private const int Pieces = 4200;
+    private const int Pieces = 6500;
 
     private readonly Terrain _terrain;
     private readonly WeatherClock _clock;
@@ -230,11 +230,12 @@ public sealed partial class WeatherView : Node3D
         _pieces.Visible = strength > 0.02f && kind != WeatherKind.Fog;
         if (!_pieces.Visible) return;
         var wind = new Vector3(way.X, 0, way.Y);
+        float high = Mathf.Clamp(zoom / 130, 1, 1.5f); // from high up a drop is too small to see: there the streaks are longer
         (Vector3 speed, float wide, float tall, float points, float flutter, Color colour, float part) = kind switch
         {
-            WeatherKind.Rain => (wind * 16 + Vector3.Down * 74, 0.05f, 4.2f, 0.85f, 0f, new Color(0.76f, 0.84f, 0.92f, 0.46f), 1f),
-            WeatherKind.Snow => (wind * 15 + Vector3.Down * 8, 0.42f, 0.42f, 3.2f, 1.6f, new Color(0.96f, 0.98f, 1, 0.92f), 1f),
-            _ => (wind * 46 + Vector3.Down * 1.5f, 0.10f, 11f, 1.0f, 0.8f, new Color(1, 0.80f, 0.50f, 0.46f), 1f),
+            WeatherKind.Rain => (wind * 38 + Vector3.Down * 72, 0.05f, 6.5f * high, 1.4f, 0f, new Color(0.80f, 0.88f, 0.96f, 0.50f), 0.45f),
+            WeatherKind.Snow => (wind * 30 + Vector3.Down * 9, 0.26f, 2.6f, 1.9f, 1.2f, new Color(0.96f, 0.98f, 1, 0.85f), 0.5f),
+            _ => (wind * 48 + Vector3.Down * 1.5f, 0.08f, 6f, 1.7f, 0.8f, new Color(1, 0.86f, 0.62f, 0.16f), 0.33f),
         };
         // The box grows in steps with the distance of the camera, so that the pieces do not swim while it moves.
         float wanted = zoom * 1.9f;
@@ -246,7 +247,8 @@ public sealed partial class WeatherView : Node3D
         _paint.Tell("box", box);
         _paint.Tell("moved", _moved);
         _paint.Tell("way", speed.Normalized());
-        _paint.Tell("uneven", kind == WeatherKind.Sand ? 0.30f : 0.06f);
+        _paint.Tell("uneven", kind == WeatherKind.Rain ? 0.06f : 0.22f);
+        _paint.Tell("apart", kind == WeatherKind.Snow ? 1f : 0f);
         _paint.Tell("wide", wide);
         _paint.Tell("tall", tall);
         _paint.Tell("points", points);

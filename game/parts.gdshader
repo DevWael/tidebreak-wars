@@ -25,7 +25,7 @@ void vertex() {
 void fragment() {
 	vec4 colour = texture(colour_map, UV), detail = texture(detail_map, UV);
 	vec3 painted = colour.rgb * mix(vec3(1.0), tint, takes);
-	if (weather.y + weather.z > 0.0) painted = powdered(painted, up, 0.42 * (1.0 - takes));
+	if (weather.y + weather.z > 0.0) painted = powdered(painted, up, 0.24 * (1.0 - takes));
 	float shines = step(0.04, colour.a) * takes;
 	// Light behind glass: whiter in the middle.
 	float middle = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
