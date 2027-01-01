@@ -131,7 +131,7 @@ public sealed partial class LifeView
         if (lamp > 0 && it.Pace > 0.3f) Cone(place + ahead * LorryHalf, heading, 20, 8, new Color(1f, 0.88f, 0.66f) * 0.7f);
         if (it.Errand != Errand.Unloads || hides || !Is(it.To, it.ToId) || _moment.Zoom > 200) return;
         // Two men bring its crates to the gate.
-        Vector3 tail = place - ahead * (LorryHalf + 0.9f), door = Before(it.To, 0.3f);
+        Vector3 door = Before(it.To, 0.3f), side = new(ahead.Z, 0, -ahead.X), tail = place - ahead * (LorryHalf + 0.4f) + side * (side.Dot(door - place) < 0 ? -1.7f : 1.7f); // beside it, and not through it
         for (int n = 0; n < 2; n++)
         {
             float round = 2 * tail.DistanceTo(door) / 1.6f, at = (_time + n * round / 2) % round / round;
