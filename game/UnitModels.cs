@@ -328,6 +328,7 @@ public partial class UnitModels : Node3D
         foreach (Throng? signs in _signs) signs?.Begin();
         foreach (Throng? shadow in _shadows) shadow?.Begin();
         BeginBeneath();
+        BeginAbove();
         if (_close != Close) { _close = Close; for (int n = 0; n < _groups.Length; n++) if (n % Levels < 2) _groups[n]?.Casts(Close); }
         _edges.Look(camera);
         _eye = camera.GlobalPosition;
@@ -382,6 +383,7 @@ public partial class UnitModels : Node3D
         if (type.Figures == 1)
         {
             var pose = new Color(_turret[unit], kick, _spin[unit] + (model.Strides ? 10 * Mathf.Round(_opened[unit] * 8) : 0), burnt);
+            if (burnt < 1) Mark(model, stands.Origin, heading, colour, unit * 0.618f % 1, false);
             if (rides) (colour, pose) = Told(unit, colour, pose);
             Put(m, new Transform3D(stands.Basis * Basis.FromScale(Vector3.One * model.Scale), stands.Origin), colour, pose);
             return;
@@ -439,6 +441,7 @@ public partial class UnitModels : Node3D
         foreach (Throng? signs in _signs) signs?.End();
         foreach (Throng? group in _groups) group?.End(); // some may be left out: see the constructor
         foreach (Throng? shadow in _shadows) shadow?.End();
+        _above?.End();
         EndBeneath();
     }
 

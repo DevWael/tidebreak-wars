@@ -36,7 +36,7 @@ public partial class UnitModels
     private static readonly Dictionary<string, Vector4> Signs = new()
     {
         ["hacker"] = new(0.3f, 0.6f, 1.2f, 0), ["cracker"] = new(0.3f, 0.6f, 0.9f, 0), ["volt-trooper"] = new(0.3f, 0.4f, 0.6f, 0), ["stoker"] = new(0.3f, 0.6f, 0.75f, 2), ["frost-walker"] = new(0.3f, 0.5f, 0.35f, 3), ["sappers"] = new(0.4f, 0.5f, 0.5f, 2), ["mole"] = new(0.3f, 0.6f, 0.4f, 1),
-        ["illusionist"] = new(0.6f, 0.45f, 0, 0), ["understudy"] = new(1.0f, 0.4f, 0, 0), ["mesmer"] = new(0.3f, 0.6f, 0, 1), ["sand-conjurer"] = new(0.3f, 0.5f, 0, 1), ["longshot"] = new(0.3f, 0.7f, 0, 0), ["blade-dancer"] = new(0.6f, 0.8f, 0, 0),
+        ["grenadiers"] = new(0.3f, 1.0f, 0.6f, 0), ["illusionist"] = new(0.6f, 0.45f, 0, 0), ["understudy"] = new(1.0f, 0.4f, 0, 0), ["mesmer"] = new(0.3f, -0.4f, 0, 1), ["sand-conjurer"] = new(0.3f, 0.5f, 0, 1), ["longshot"] = new(0.3f, 0.7f, 0, 0), ["blade-dancer"] = new(0.6f, 0.8f, 0, 0),
     };
 
     private readonly Man[] _men = new Man[Snapshot.Capacity * MostFigures];
@@ -205,6 +205,7 @@ public partial class UnitModels
             if (model.Rides) body *= new Basis(Vector3.Back, -_lean[unit]);
             else if (Tips(ref man, went, ground, at) is var tips && tips != Vector2.Zero) body *= new Basis(Vector3.Right, new Vector3(tips.X, 1, tips.Y), Vector3.Back); // his soles stay flat on the ground
             var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), Poses.Count == 0 ? man.Row : RowOf(shown, all), shown.Before, 4 * (n % 4 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(shown.Changed, 0.995f));
+            Mark(model, at, shown.Faces, colour, Own(unit, n, 3), man.Does is "lie" or "fire_lie");
             Put(m, new Transform3D(body * Build(man, unit, n, model.Scale, model.Rides), at), colour, custom);
         }
     }
