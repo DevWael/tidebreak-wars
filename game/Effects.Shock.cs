@@ -15,9 +15,9 @@ public partial class Effects
     }
 
     /// <summary>A blast tears leaves out of a crown.</summary>
-    public void Leaves(Vector3 place, float size, Vector3 way)
+    public void Leaves(Vector3 place, float size, Vector3 way, Color tone, int many = 7)
     {
-        for (int n = 0; n < 7; n++) Add(Kind.Smoke, place + Around(size), way * Any(3, 9) + new Vector3(Any(-1, 1), Any(-1.5f, 2), Any(-1, 1)), Any(0.16f, 0.34f), 0.1f, Any(0.9f, 1.9f), new Color(0.20f, 0.27f, 0.09f, 0.95f));
+        for (int n = 0; n < many; n++) Add(Kind.Smoke, place + Around(size), way * Any(3, 9) + new Vector3(Any(-1, 1), Any(-1.5f, 2), Any(-1, 1)), Any(0.16f, 0.34f), 0.1f, Any(0.9f, 1.9f), n % 3 == 0 ? tone.Lightened(0.15f) : tone);
     }
 
     /// <summary>Something long falls on the ground.</summary>

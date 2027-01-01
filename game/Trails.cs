@@ -29,6 +29,7 @@ public sealed class Trails
     private readonly byte[]?[] _marks;  // for each square: tracks, foam
     private readonly byte[]?[] _worn;   // and what of the tracks never goes, because somebody has built there
     private readonly byte[]?[] _depth;  // height of the ground above -10 m, in 1/10 m
+    private readonly byte[]?[] _soft;   // how deep a track stays in what grows there: corn that lies flat stays so, and grass nearly
     private readonly bool[] _alive, _changed; // it has marks that fade; it has to be sent to the graphics card
     private readonly Vector3[] _last = new Vector3[Snapshot.Capacity * 2];
     private int _band;
@@ -39,7 +40,7 @@ public sealed class Trails
         (_wide, _high) = (land.MapWide * Fine, land.MapHigh * Fine);
         Across = (_wide + Inner - 1) / Inner;
         int all = Across * ((_high + Inner - 1) / Inner);
-        (_marks, _worn, _depth, _alive, _changed, _sentAt) = (new byte[]?[all], new byte[]?[all], new byte[]?[all], new bool[all], new bool[all], new float[all]);
+        (_marks, _worn, _depth, _soft, _alive, _changed, _sentAt) = (new byte[]?[all], new byte[]?[all], new byte[]?[all], new byte[]?[all], new bool[all], new bool[all], new float[all]);
         Image empty = Image.CreateEmpty(Side, Side, false, Image.Format.Rg8);
         Texture = new Texture2DArray();
         Texture.CreateFromImages([.. Enumerable.Repeat(empty, all)]);
@@ -66,9 +67,16 @@ public sealed class Trails
         Beside.Run(() =>
         {
             var depth = new byte[Side * Side];
+            var soft = new byte[Side * Side];
             int left = square % Across * Inner - 1, top = square / Across * Inner - 1;
             for (int row = 0; row < Side; row++)
-                for (int column = 0; column < Side; column++) depth[row * Side + column] = (byte)Math.Clamp((_land.HeightAt((left + column + 0.5f) / Fine, (top + row + 0.5f) / Fine) + 10) * 10, 0, 255);
+                for (int column = 0; column < Side; column++) 
+                {
+                    float x = (left + column + 0.5f) / Fine, z = (top + row + 0.5f) / Fine;
+                    depth[row * Side + column] = (byte)Math.Clamp((_land.HeightAt(x, z) + 10) * 10, 0, 255);
+                    soft[row * Side + column] = _land.Worked.SoftAt(x, z);
+                }
+            Volatile.Write(ref _soft[square], soft);
             Volatile.Write(ref _depth[square], depth);
         });
         var made = new byte[Side * Side * 2];
@@ -128,6 +136,7 @@ public sealed class Trails
         {
             if (mark < 120 || Volatile.Read(ref _depth[square]) is not { } depth || depth[point] <= Dry) return;
             byte[] worn = _worn[square] ??= new byte[Side * Side];
+            if (_soft[square] is { } soft && worn[point] < soft[point]) worn[point] = soft[point];
             if (worn[point] < DeepestRut) worn[point] = (byte)Math.Min(DeepestRut, worn[point] + RutOfOne);
         }
     }
@@ -181,6 +190,7 @@ public sealed class Trails
         if (kind == Mover.Tank || rolls && !floats)
         {
             bool wades = place.Y < level - 0.05f;
+            if (!wades && _land.Worked.SoftAt(place.X, place.Z) >= LandPlan.Laid) broad = Math.Max(broad, apart * 0.78f); // between the belts the hull presses corn down too
             foreach (float edge in (ReadOnlySpan<float>)[-apart, apart]) Line(from + side * edge, to + side * edge, wades ? 0.9f : broad, wades ? 1 : 0, wades ? 150 : 255);
         }
         else if (under)
