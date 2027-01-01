@@ -19,7 +19,7 @@ The brief: [next/storms.md](next/storms.md). Only for the eye: what weather does
 
 | What | Where |
 | --- | --- |
-| Curtains, ribbons: two looks into the picture of soft lumps, drawn long along the wind. Three looks for the banks of fog before | `driven` in `clouds.gdshaderinc` |
+| Curtains, banks: two looks into the picture of soft lumps, drawn long along the wind. Three looks for the banks of fog before | `driven` in `clouds.gdshaderinc` |
 | Which kind of weather has which | `Banks` in `WeatherView.Looks`: up to 1 fog, 2 rain, 3 sand, 4 snow |
 | Over the sea a third of it is left | `ground_whole.gdshaderinc`, `water.gdshader` |
 | Puddles, wet ground | `ground_whole.gdshaderinc`, after "Weather" |
@@ -80,7 +80,7 @@ Storm has its 7 on 8 of 13 coasts and light its 7.5 on 9. In storms, clear has i
 - **Ice, snow and land share one white**: Fjords, White Sea. The ice could be bluer.
 - **Water on land stays bright blue in rain**, as if the storm did not touch it.
 - **Near views of the Salt Coast** are nearly calm in a sandstorm.
-- On the Estuary a grey shade on the snow ends in a straight edge beside the units (home). Not looked into.
+- On the Estuary a grey shade on the snow ends in a rather straight edge beside the units (home). Most likely the shadow of a cloud; not followed up.
 - The straight bright edge on the ice of the White Sea is the border of the map. It is meant to be seen.
 
 ## What is not as wished
