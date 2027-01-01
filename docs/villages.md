@@ -60,3 +60,20 @@ From 60 m and from 205 m, in the same second of the same match. The village of M
 | `game/LandPlan.Street.cs` | Paths, market, landing, yards |
 | `game/LifePlan.Village.cs`, `LifeView.Village.cs` | Doors, smoke, hens, dogs, sweepers, the hours of the day |
 | `tools/village_views.py` | The largest village of each coast from 60 m and 205 m |
+
+## The judge
+
+A fresh judge who knew nothing saw 26 pairs, two for each coast, one above the other in an order drawn by lot for each pair: from 60 m and from 205 m. For the villages beyond the edge the near picture is from 102 m, because the camera stays over the map.
+
+| | Now | Before | No difference |
+| --- | --- | --- | --- |
+| Near | 12 | 1 (Strait of Malacca) | 0 |
+| Far | 12 | 0 | 1 (Strait of Malacca) |
+
+Of the 24, four were sure (Nile Delta and Salt Coast near, Sunken Harbour near and far) and six had the lowest mark, four of them from 205 m: from there the gain is real but quiet. The judge called Storm Coast, Nile Delta and Great Delta the best, and White Sea, Strait of Malacca and Bay of the Mount the weakest.
+
+What the judge disliked, and what was done after the verdict. Nobody has judged these repairs:
+
+- Ditch and beds on the Nile lay there like carpets: now the ditch bends, the banks are wider and of mud, and the beds differ in size and are less green.
+- Paths ended like stains: their edges are softer.
+- A brown ball in the street, a round stack of firewood, is now two rows of logs. Red nets that stood in the grass like a wall are green.

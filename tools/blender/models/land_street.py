@@ -82,7 +82,7 @@ def netline(m):
     """Nets on a line between three poles, as long as a boat."""
     for x in (-3.2, 0, 3.2):
         m.tube([x, -0.3, 0], [x, 2.35, 0], 0.07, "grey_wood", 4)
-    for x, p in ((-1.6, "net_green"), (1.6, "net_rust")):
+    for x, p in ((-1.6, "net_green"), (1.6, "net_green")):
         a = np.linspace(-1.5, 1.5, 5)
         rows = np.array([[[x + k, 2.25 - 0.22 * (1 - (k / 1.5) ** 2), 0.03] for k in a], [[x + k, 0.55 + 0.18 * np.sin(k * 3 + x), 0.30 + 0.1 * np.cos(k * 4)] for k in a]])
         m.sheet(rows[::-1], p, crease=70), m.sheet(rows - [0, 0, 0.05], p, crease=70)
@@ -104,8 +104,8 @@ def handcart(m):
 
 
 def chopping(m):
-    """Firewood: a round stack as they build it in the north, a block and what was split today."""
-    m.lathe([0, 0, 0], [(1.15, -0.1), (1.2, 0.9), (0.95, 1.35), (0.05, 1.75)], ["ends", "bark", "bark"], 11), m.lathe([1.75, 0, 0.6], [(0.34, 0), (0.32, 0.5)], "bark", 8, cap="cut_wood")
+    """Firewood in two rows, a block and what was split today."""
+    l.woodpile(m, 0, -0.4, 2.6, 1.15), l.woodpile(m, -0.3, 0.45, 1.9, 0.7), m.lathe([1.75, 0, 0.6], [(0.34, 0), (0.32, 0.5)], "bark", 8, cap="cut_wood")
     for x, z, a in ((1.5, 1.4, 0.4), (2.1, 1.2, -0.5), (1.2, 1.5, 1.2)):
         with m.moved(x, z, a):
             m.box([0, 0.09, 0], [0.62, 0.18, 0.2], "cut_wood")
@@ -139,7 +139,7 @@ def canopy_b(m):
 def channel(m):
     """Four metres of a ditch between banks of mud, as it brings water to the gardens of a village."""
     for s in (-1, 1):
-        m.box([0, -0.25, s * 0.95], [4.2, 0.62, 0.75], "mud_bank", taper=(1.0, 0.45), bevel=0.05)
+        m.box([0, -0.25, s * 1.1], [4.4, 0.58, 1.15], "mud_bank", taper=(1.0, 0.35), bevel=0.05)
     m.face([[-2.1, 0.17, 0.72], [2.1, 0.17, 0.72], [2.1, 0.17, -0.72], [-2.1, 0.17, -0.72]], "ditch_water")
     for x, z, h in ((-1.3, 1.02, 0.55), (0.5, -1.04, 0.7), (1.0, 1.0, 0.4), (-0.9, -1.0, 0.35)):
         m.box([x, 0.15, z], [0.75, h, 0.4], "clover", taper=(0.55, 0.4), bevel=0.05)
@@ -147,13 +147,13 @@ def channel(m):
 
 def plot(m):
     """A bed of clover and one of greens, each with a low rim of mud that holds the water."""
-    m.box([0, -0.2, 0], [7.0, 0.42, 5.2], "mud_bank", taper=(0.97, 0.95))
+    m.box([0, -0.2, 0], [7.6, 0.44, 5.8], "mud_bank", taper=(0.90, 0.88))
     for x, w, p in ((-1.65, 3.1, "clover"), (1.75, 2.9, "clover_young")):
         m.box([x, 0.15, 0], [w, 0.34, 4.5], p, taper=(0.96, 0.96), bevel=0.05)
 
 
 STREET = [("oven", oven), ("bakehouse", bakehouse), ("greens", greens), ("fishes", fishes), ("cloths", cloths), ("sacks", sacks), ("tubs", tubs), ("rugs", rugs), ("tea", tea), ("netline", netline), ("repair", repair), ("handcart", handcart), ("chopping", chopping), ("flowerpots", pots_), ("grain", grain), ("canopy", canopy), ("canopy-b", canopy_b), ("channel", channel), ("plot", plot)]
-l.teach(mud_bank=l.even((0.40, 0.30, 0.20), 0.9), ditch_water=l.even((0.20, 0.29, 0.23), 0.12), clover=l.heap(((0.17, 0.29, 0.10), (0.28, 0.41, 0.15)), 0.2), clover_young=l.heap(((0.27, 0.36, 0.14), (0.41, 0.48, 0.22)), 0.3), awning_clay=l.stripes((0.64, 0.44, 0.32), (0.80, 0.72, 0.58), 0.8), brass_tray=l.even((0.70, 0.60, 0.36), 0.4))
+l.teach(mud_bank=l.even((0.52, 0.41, 0.28), 0.9), ditch_water=l.even((0.25, 0.27, 0.20), 0.12), clover=l.heap(((0.15, 0.23, 0.09), (0.26, 0.34, 0.14)), 0.2), clover_young=l.heap(((0.27, 0.32, 0.15), (0.40, 0.43, 0.23)), 0.3), awning_clay=l.stripes((0.64, 0.44, 0.32), (0.80, 0.72, 0.58), 0.8), brass_tray=l.even((0.70, 0.60, 0.36), 0.4))
 
 
 def street():

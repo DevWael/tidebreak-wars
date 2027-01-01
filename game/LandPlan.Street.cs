@@ -119,20 +119,23 @@ public sealed partial class LandPlan
             }
             if (best.Many < 5) return;
             Vector2 side = best.Way.Orthogonal();
-            float turn = Mathf.Atan2(-best.Way.Y, best.Way.X);
-            var ditch = new List<Vector2>();
-            for (float s = 0; s < 2 * reach + 28; s += piece) if (Runs(best.From + best.Way * s)) ditch.Add(best.From + best.Way * s);
+            // No ditch that men have dug is as straight as a ruler.
+            float luck = About(0, 6);
+            Vector2 Bent(float s) => best.From + best.Way * s + side * (1.5f * Mathf.Sin(s * 0.11f + luck) + 0.6f * Mathf.Sin(s * 0.27f + 2 * luck));
+            (Vector2 At, Vector2 Way) On(float s) => (Bent(s), (Bent(s + 1) - Bent(s - 1)).Normalized());
+            var ditch = new List<float>();
+            for (float s = 0; s < 2 * reach + 28; s += piece) if (Runs(Bent(s))) ditch.Add(s);
             // No piece lies alone.
-            ditch.RemoveAll(at => !ditch.Any(o => o != at && (o - at).Length() < piece * 1.6f));
-            foreach (Vector2 at in ditch) { Add("channel", at, turn, 1, along: best.Way); Take(at, 1.2f); }
+            ditch.RemoveAll(s => !ditch.Any(o => o != s && Math.Abs(o - s) < piece * 1.6f));
+            foreach (float s in ditch) { (Vector2 at, Vector2 way) = On(s); Add("channel", at, Mathf.Atan2(-way.Y, way.X), 1.04f, along: way); Take(at, 1.2f); }
             float last = -100;
             for (int hand = -1; hand <= 1; hand += 2, last = -100)
-                foreach (Vector2 at in ditch)
+                foreach (float s in ditch)
                 {
-                    Vector2 bed = at + side * hand * 4.9f;
-                    float s = (at - best.From).Dot(best.Way);
-                    if (s - last < 7.9f || !Lies(bed)) continue;
-                    Add("plot", bed, turn, 1, along: best.Way);
+                    (Vector2 at, Vector2 way) = On(s);
+                    Vector2 bed = at + way.Orthogonal() * hand * About(4.9f, 5.5f);
+                    if (s - last < 8.3f || !Lies(bed)) continue;
+                    Add("plot", bed, Mathf.Atan2(-way.Y, way.X) + About(-0.07f, 0.07f), About(0.78f, 1.02f), along: way);
                     Take(bed, 2.6f);
                     last = s;
                 }

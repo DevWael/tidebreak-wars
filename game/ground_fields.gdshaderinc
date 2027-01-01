@@ -15,8 +15,8 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 	// Trodden: bare earth where the grass has given up, with an edge of tufts.
 	float ragged = smoothstep(0.26, 0.62, smooth_.a + 0.42 * (small - 0.5) + 0.34 * (tufts - 0.5)) * dry;
 	// On bare ground a path is paler than what lies around it, for feet have pressed it smooth, and loose earth lies dark along its sides. There it has a clear edge, or it would be one more stain.
-	float pale = smoothstep(-0.004, 0.026, colour.r - colour.g), much = smooth_.a + 0.14 * (small - 0.5) + 0.12 * (tufts - 0.5);
-	float trod = smoothstep(0.46, 0.58, much) * dry, light = dot(colour, vec3(0.30, 0.59, 0.11));
+	float pale = smoothstep(-0.004, 0.026, colour.r - colour.g), much = smooth_.a + 0.22 * (small - 0.5) + 0.26 * (tufts - 0.5);
+	float trod = smoothstep(0.38, 0.62, much) * dry, light = dot(colour, vec3(0.30, 0.59, 0.11));
 	vec3 earth = mix(vec3(0.225, 0.172, 0.108), vec3(0.30, 0.245, 0.165), small) * (0.72 + 0.55 * tufts);
 	colour = mix(colour, earth, 0.80 * ragged * (1.0 - pale) * mix(1.0, 0.55, smoothstep(0.10, 0.25, light)));
 	bool desert = given.coast == 8 || given.coast == 10; // Salt Coast, Sunken Harbour: in HomeStyle.cs
