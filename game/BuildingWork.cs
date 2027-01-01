@@ -93,7 +93,7 @@ public partial class BuildingWork : Node3D
             Vector3 On(float r) { float a = around + way * r * Mathf.Tau * 2, far = 8.2f + 1.6f * Mathf.Sin(r * 17 + n); return new Vector3(far * Mathf.Sin(a), 11.2f + n % 5 * 0.9f + 0.9f * Mathf.Sin(r * 23 + n * 2), far * Mathf.Cos(a)); }
             Vector3 at = (home + Vector3.Up * 2.4f * rises).Lerp(On(round), flies), next = (home + Vector3.Up * 2.4f * rises).Lerp(On(round + 0.004f), flies), goes = next - at;
             var turn = new Basis(Vector3.Up, goes.LengthSquared() > 1e-6f ? Mathf.Atan2(goes.X, goes.Z) : 0) * new Basis(Vector3.Right, 0.22f * flies) * new Basis(Vector3.Back, -0.25f * way * flies);
-            _lists[(int)What.Drone].Put(new Transform3D(where.Basis * turn * Basis.FromScale(Vector3.One * 1.15f), where * at), colour, new Color(0, 0, (float)(_clock * 31 % Mathf.Tau), 1));
+            _lists[(int)What.Drone].Put(new Transform3D(where.Basis * turn, where * at), colour, new Color(0, 0, (float)(_clock * 31 % Mathf.Tau), 1));
         }
     }
 

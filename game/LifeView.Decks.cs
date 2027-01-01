@@ -78,6 +78,21 @@ public sealed partial class LifeView
         }
     }
 
+    /// <summary>Six soldiers in two rows before their house, and the one who shouts at them. They march up and down in step while others are trained, else they stretch their arms, all together.</summary>
+    private void Drill(Color dress, float z, bool marches)
+    {
+        const float length = 6, pace = 1.4f, rest = 1.2f, leg = length / pace + rest;
+        float clock = Clock(0), now = clock % (2 * leg), gone = Math.Min(now % leg, length / pace) * pace;
+        bool back = now > leg, moves = marches && now % leg < length / pace;
+        float x = marches ? (back ? length / 2 - gone : gone - length / 2) - 2 : -2;
+        float heading = marches ? back ? -Mathf.Pi / 2 : Mathf.Pi / 2 : Mathf.Pi, lift = marches ? 0 : 0.75f + 0.75f * Mathf.Sin(clock * 1.9f), bend = marches ? 0 : 0.14f * Math.Max(0, -Mathf.Sin(clock * 1.9f));
+        for (int n = 0; n < 6; n++)
+            Post(LifeKind.Man, x + n % 3 * 1.35f - 1.35f, z + n / 3 * 1.4f, heading, dress, bend, moves ? gone * 3.9f : 0, moves ? 0.6f : 0, lift, 0);
+        Post(LifeKind.Man, marches ? 2.6f : -2, marches ? z + 0.7f : z - 2, marches ? -Mathf.Pi / 2 : 0, Dress, 0, clock, 0, Mathf.Sin(clock * 0.7f) > 0.3f ? 0.9f : 0.1f, 0.15f);
+    }
+
+    private static readonly Color Dress = new("3f4a5c");
+
     /// <summary>Somebody walks along each side of a building, a step away from its wall, and looks after it. Slowly while it waits.</summary>
     /// <param name="wide">Half of its ground, in m, as in ShowBases.</param>
     private void Rounds(UnitType type, float wide, float deep, bool works)

@@ -19,7 +19,7 @@ void live(mat3 stands, float part, float clock, float load, inout vec3 at, inout
 	vec3 a = at;
 	float far = length(a.xz);
 	if (lives == 1) { // Brine Extractor: the head of the pump goes slowly up and comes down on its legs, and the collars below go against each other
-		if (a.y > 7.95 && !(far < 1.1 && a.y < 8.8)) at.y += 0.18 + 0.50 * sin(clock * 2.0) + 0.10 * sin(clock * 4.0);
+		if (a.y > 7.95 && !(far < 1.1 && a.y < 8.8)) at.y += 0.10 + 0.38 * sin(clock * 2.0) + 0.08 * sin(clock * 4.0);
 		if (part == 0.0 && far > 0.52 && far < 1.1 && a.y > 2.25 && a.y < 7.5) at.y += a.y > 6.0 ? -0.55 + 0.75 * sin(clock * 2.0) : a.y < 4.0 ? -0.1 - 0.45 * sin(clock * 2.0) : 0.0;
 	} else if (lives == 2) { // Extractor Bunker: the drill is screwed up, and falls
 		float s = clock / TAU;
@@ -103,31 +103,13 @@ float veins(vec2 p, float pace) {
 	return 1.0 - abs(sin(p.x * 1.5) * cos(p.y * 1.4 + 0.6 * sin(p.x)));
 }
 
-// Water that falls: streaks that run down.
-float falls(vec2 p) {
-	float streak = sin(p.x * 6.1 + 1.3 * sin(p.y * 0.9 + TIME * 3.0)) * 0.5 + 0.5, runs = sin(p.y * 2.3 + TIME * 8.5 + 3.0 * sin(p.x * 3.7)) * 0.5 + 0.5;
-	return 0.25 + 0.45 * streak * runs + 0.30 * (sin(p.y * 5.1 + TIME * 13.0 + 5.0 * sin(p.x * 2.3)) * 0.5 + 0.5);
-}
-
 // A band of light that runs along something.
 float band(float along) { float f = fract(along); return smoothstep(0.0, 0.25, f) * smoothstep(0.60, 0.25, f); }
 
 // Changes what the picture of the model says at this point. Gives back 1 where something flows, on which no snow lies.
 float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
 	if (lives == 5) { if (colour.b > colour.r) colour.a *= 0.55 + (0.5 + 1.1 * load) * band(at.y * 0.16 - TIME * (0.10 + 0.35 * load)); }
-	else if (lives == 7) {
-		bool low = at.y > 1.05 && at.y < 1.6 && at.z > 3.0 && at.z < 7.32 && up.y > 0.5, high = at.y < 10.7 && at.y > 10.5 && at.z < -1.2 && abs(at.x) < 10.45 && up.y > 0.5;
-		if (low || high) {
-			float v = veins(at.xz * (low ? 1.7 : 0.8) + vec2(0.0, low ? -TIME * 0.8 : TIME * 0.15), low ? 1.7 : 0.7);
-			float foam = low ? max(0.55 * smoothstep(0.80, 1.0, v), smoothstep(6.2, 3.6, at.z + 1.2 * v) * (0.35 + 0.6 * v)) : 0.20 * smoothstep(0.93, 1.0, v);
-			colour = vec4(mix(mix(vec3(0.015, 0.16, 0.22), vec3(0.04, 0.36, 0.42), v * v), vec3(0.82, 0.92, 0.95), foam), 0.06);
-			return 1.0;
-		}
-		if (colour.b > 0.96 * colour.r && at.z > -1.6 && (abs(at.x) > 6.97 && abs(at.x) < 8.36 && at.y > 1.4 && at.y < 11.1 || abs(at.x) < 4.95 && at.y < 3.3)) {
-			colour = vec4(mix(vec3(0.05, 0.36, 0.45), vec3(0.86, 0.94, 0.97), falls(vec2(at.x, at.y + at.z * 0.3))), 0.06);
-			return 1.0;
-		}
-	} else if (lives == 11) { if (colour.b > 1.3 * colour.r) colour.a *= 0.45 + (0.5 + 1.2 * load) * band(at.y * 0.35 - TIME * (0.12 + 0.6 * load) + at.x * 0.05); }
+	else if (lives == 11) { if (colour.b > 1.3 * colour.r) colour.a *= 0.45 + (0.5 + 1.2 * load) * band(at.y * 0.35 - TIME * (0.12 + 0.6 * load) + at.x * 0.05); }
 	else if (lives == 12) { if (colour.b > 1.15 * colour.r) colour.a *= 0.40 + (0.5 + 1.2 * load) * band(length(at.xz) * 0.14 + at.y * 0.08 + TIME * (0.10 + 0.5 * load)); }
 	else if (lives == 13) {
 		if (at.y > 2.4 && colour.r > 2.2 * colour.b && length(at.xz) < 2.6) {

@@ -62,8 +62,8 @@ public static class BuildingLife
         // The great weapons.
         ["missile-silo"] = [new(Breath.Steam, new(0, 2.4f, 6.4f), new(0, 1.0f, 1.0f), 0.8f, 0.35f, 3.2f, Wide: 1.5f), new(Breath.Steam, new(0, 2.4f, -6.4f), new(0, 1.0f, -1.0f), 0.8f, 0.35f, 3.2f, Wide: 1.5f)],
         ["concord-halo"] = [new(Breath.Spark, new(0, 15.2f, 0), Up * 2.2f, 0.10f, 0, 7, Wide: 2.6f)],
-        ["high-dam"] = [new(Breath.Foam, new(0, 1.6f, 4.6f), new(0, 1.2f, 1.1f), 0.65f, 3, 8, Wide: 4.2f), new(Breath.Foam, new(7.4f, 1.6f, 4.9f), new(0, 1.5f, 0.8f), 0.6f, 2, 4, Wide: 0.5f), new(Breath.Foam, new(-7.4f, 1.6f, 4.9f), new(0, 1.5f, 0.8f), 0.6f, 2, 4, Wide: 0.5f)],
-        ["ash-mast"] = [new(Breath.Ember, new(0, 15.6f, 0), Up * 5, 0.15f, 1, 9, Wide: 4)],
+        ["high-dam"] = [new(Breath.Foam, new(0, 1.6f, 4.6f), new(0, 1.2f, 1.1f), 0.5f, 2, 6, Wide: 4.2f), new(Breath.Foam, new(7.4f, 1.6f, 4.9f), new(0, 1.5f, 0.8f), 0.6f, 2, 4, Wide: 0.5f), new(Breath.Foam, new(-7.4f, 1.6f, 4.9f), new(0, 1.5f, 0.8f), 0.6f, 2, 4, Wide: 0.5f)],
+        ["ash-mast"] = [new(Breath.Ember, new(0, 15.6f, 0), Up * 5, 0.30f, 2, 16, Wide: 4)],
         ["bomber-base"] = [new(Breath.Steam, new(-8.7f, 3.8f, 5.2f), new(0.4f, 0.9f, 0), 0.5f, 0.3f, 2.4f, Wide: 0.5f)],
         ["thunder-gun"] = [new(Breath.Spark, new(7.75f, 4.9f, -5.9f), Up * 2, 0.09f, 0.3f, 4, Wide: 0.7f), new(Breath.Spark, new(-7.75f, 4.9f, -8.9f), Up * 2, 0.09f, 0.3f, 4, Wide: 0.7f)],
         ["crystal-spire"] = [new(Breath.Ember, new(0, 2.1f, 0), Up * 2.6f, 0.10f, 3, 3, Wide: 1.9f)],
