@@ -53,12 +53,14 @@ Both begin with empty folders, type no name and choose no country.
 
 Everything between was clear without a word: one card with JOIN, READY, START, "Player" and "Player 2" in two colours, and the first steps of the base on both screens.
 
-### For the coordinating session: these change a rule
+### Rules that were changed after it
 
-- **One press of TO THE TABLE takes everybody there**, also who still reads the result. It could wait for each.
-- **Who comes back pays for what the computer ordered.** It led Sami's army for one moment of a pause, and his money went into a pump and a vehicle he had not wanted. He can cancel them.
-- **Against each other nobody can give up.** Whoever leaves is replaced by a computer, and the other one has to beat that. Selling the last building is the only way to lose at once.
-- In survival two friends who choose no start place can begin far apart, with computers between them.
+- **To the table goes who presses.** One press took everybody there, also who still read the result. Now each stays as long as he likes. His key says who waits, START says who is missing, and the next match begins when all are there. Self-test part `evening`.
+- **Against each other one can give up.** Whoever left was replaced by a computer, and the other one had to beat that. Tests in `GiveUpTests`, self-test part `evening`.
+- **Friends in survival begin beside each other.** Without a chosen place they could be far apart, with computers between them. Test `Friends_in_survival_begin_as_near_to_each_other_as_the_coast_allows`.
+- **Who comes back to a saved match** read only "Connecting" while his friend loaded it. Now it says who is loading.
+- **The line under QUICK MATCH** was cut in Arabic with the largest letters. Now it leaves the country out, and then the coast, until the rest fits.
+- It stays as it is: who comes back pays for what the computer has ordered. He gets an army that lived on, and he can cancel what he does not want.
 
 ## What went well
 
@@ -76,6 +78,9 @@ Everything between was clear without a word: one card with JOIN, READY, START, "
 
 ## Decided here
 
+- When the last person of a side gives up the side is beaten, also when a computer stands beside him. Nobody wants to hunt down the helper of somebody who has gone.
+- Whoever gives up in a pause between two ends the pause too: nothing happens while a match stands still, and he would not know why.
+- Nobody is pulled from his result either when the host goes home meanwhile. He learns it with his next press.
 - A computer that hangs once is not slow. One that is always slow still slows the match for all, as before.
 - In a pause nobody waits for a slow computer. Somebody who is away or loads still comes before the word PAUSED, for without him it cannot go on.
 - A new war makes room for the countries of the friends, not the other way round, as long as its union has a country left. It is the same union and the same colour, so nothing else of the war changes.
