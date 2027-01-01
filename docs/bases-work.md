@@ -54,4 +54,38 @@ What moves, breathes and carries in a base while one looks at it, and how a grea
 - **With Effects on Low** there is no steam, no belt, no drones and no lorry; the models themselves still move.
 - **Calm:** nothing blinks, nothing is fast, steam is pale and thin.
 
-@@REST@@
+- **The tank of the Brine Extractor stands still.** In the first state the whole head went up and down. A heavy tank does not hop.
+- **The dam keeps its old water.** The first judge saw a net in the new one.
+
+## The judges
+
+Two fresh judges saw each building in two versions, without names, in random order: three moments from near and three from the height of play.
+
+| | Pairs | New preferred | Same | Old preferred | Life, before and now | Calm, before and now |
+| --- | --- | --- | --- | --- | --- | --- |
+| **First** | 22 | 20 | 0 | 2 (main building, dam) | 4.8, 6.6 | 7.6, 7.4 |
+| **Second**, after repairs | 16 | 15 | 1 (dam) | 0 | 4.8, 6.6 | 7.7, 7.4 |
+
+**The first one was too kind to the buildings:** in the pictures of the old state they stood idle, and in those of the new one they worked. For the second both worked, and the builders had gone. The great weapons were loaded to 90 % in both.
+
+**Best:** Thousand Wings 3 to 8, Dragon Battery 4 to 7, Field Hospital 3 to 6. **Least:** Command Bastion 6 to 6, War Hangar 4 to 5, Airship Mast 4 to 5.
+
+## What it costs
+
+| | Before | Now |
+| --- | --- | --- |
+| **Graphics card,** base and 40 buildings, High and Low: looks, points, triangles, drawings, bytes | | + 0 % (`tools/costs.py`) |
+| **Processor,** 40 buildings from 205 m, scripts of a picture, middle of ten runs in turn | 2.34 ms | 2.46 ms, + 5 % |
+| The same, average | 2.55 ms | 2.66 ms, + 4 % |
+| With `--still-bases` | 2.47 ms | 2.43 ms |
+
+- **The processor is only just inside the 5 %** that were allowed, and the runs lie farther apart than that (2.1 to 3.1 ms on both sides). In one and the same run, switched on and off (`--weigh=town --parts --blink`), it was 1 to 3 %.
+- **The count of the graphics card** looks at the first pictures of a scene. A lorry on its way and a full cloud of steam are not in it.
+
+## Not proven
+
+- On a real graphics card nobody has looked at it. All pictures come from a software renderer.
+- How calm it is for an hour: judges saw stills, no film.
+- The last repairs (calmer dragon and hive, the squad farther from the runners, fire that climbs in the Ash Mast, the corner of the landing pad) came after the second judge. I have only looked at them myself.
+- From the height of play the Crystal Spire and the dam hardly show that anything is new.
+- Two dark marks of wheels are painted on the ground of the Airfield, and stay there when the fuel truck drives off.
