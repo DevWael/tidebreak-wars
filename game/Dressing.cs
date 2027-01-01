@@ -58,7 +58,7 @@ public sealed partial class Dressing : Node3D
     public Dressing(Landscape? land, bool wide)
     {
         (_land, _wide) = (land, wide);
-        _crews = new Posts(this, Field, [.. Outfits.Values.Where(o => o.Crew != null).Select(o => o.Kind).Distinct()]);
+        _crews = new Posts(this, Field, CrewKind.Sailor, CrewKind.Gunner, CrewKind.Worker, CrewKind.Matros, CrewKind.Kanonier, CrewKind.Smith);
         _blurs = Add(new PlaneMesh { Size = Vector2.One * 2 }, new ShaderMaterial { Shader = GD.Load<Shader>("res://rotor.gdshader") }, false);
         _lamps = Add(new QuadMesh { Size = Vector2.One * 2 }, new ShaderMaterial { Shader = GD.Load<Shader>("res://night_dot.gdshader") }, false);
         foreach (string shape in Cuts.Keys) _gems[shape] = Add(ShapeOf(Cuts[shape]), Glass(Cuts[shape]), false);
@@ -127,7 +127,8 @@ public sealed partial class Dressing : Node3D
                 _lamps.Put(new Transform3D(Basis.FromScale(Vector3.One * lamp.Size * larger), (lamp.Part > 0 ? turned : where) * new Vector3(lamp.X, lamp.Y, lamp.Z)), LightOf(lamp.Glow, colour), new Color(lamp.Beat, (who * 0.618f + (lamp.Beat == 1 ? 0.5f * (lamp.X > 0 ? 1 : 0) : 0)) % 1, 0));
         if (outfit.Crew == null || !manned || seen * larger * Tall * Large < 7) return;
         float grows = larger * Large * (1 + 0.08f * Mathf.SmoothStep(24, 9, seen)); // from the height of play a little more
-        for (int n = 0; n < outfit.Crew.Length; n++) Post(outfit.Kind, outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, colour, grows, since);
+        CrewKind kind = Posts.Under(outfit.Kind, colour);
+        for (int n = 0; n < outfit.Crew.Length; n++) Post(kind, outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, colour, grows, since);
     }
 
     private static float Luck(int seed) { float s = Mathf.Sin(seed * 12.9898f) * 43758.547f; return s - MathF.Floor(s); }

@@ -20,8 +20,7 @@ public sealed partial class LifeView
         var kinds = new List<CrewKind>();
         if (has[0]) kinds.AddRange([CrewKind.Worker, CrewKind.Gunner, CrewKind.Guard]);
         if (has[1]) kinds.AddRange([CrewKind.Smith, CrewKind.Kanonier, CrewKind.Conscript]);
-        if (!has[0]) kinds.Add(CrewKind.Worker); // what was taken from the other union, or belongs to nobody
-        if (!has[1]) kinds.Add(CrewKind.Smith);
+        if (!has[0] && !has[1]) kinds.Add(CrewKind.Worker);
         kinds.Add(CrewKind.Medic);
         return new Posts(this, Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(740, 120, 680)), [.. kinds]);
     }
@@ -36,7 +35,8 @@ public sealed partial class LifeView
     {
         Snapshot now = _moment.Now;
         UnitType type = _battle.Match.World.Types[now.Type[slot]];
-        (_coat, _old, _hand) = (Paint.Of(now.Team[slot], now.Player[slot]), type.IsBuilding ? BuildingModels.IsBrick(type) : type.Army == "soviet", slot * 64 + first); // no text
+        (_coat, _hand) = (Paint.Of(now.Team[slot], now.Player[slot]), slot * 64 + first);
+        _old = Posts.Under(type.IsBuilding && BuildingModels.IsBrick(type) ? CrewKind.Smith : CrewKind.Worker, _coat) == CrewKind.Smith;
     }
 
     private void Put(LifeKind kind, in Transform3D where, Color dye, float bend = 0, float phase = 0, float stride = 0, float lift = 0, float work = 0)
@@ -46,7 +46,7 @@ public sealed partial class LifeView
         if (!_crowd.Sees(where.Origin, 2.4f)) return;
         // Whoever exercises, shouts at them or flies carries no rifle.
         CrewKind who = kind == LifeKind.Cook ? CrewKind.Medic : kind == LifeKind.Man && !_drills ? _old ? CrewKind.Conscript : CrewKind.Guard : kind == LifeKind.Worker ? _old ? CrewKind.Smith : CrewKind.Worker : _old ? CrewKind.Kanonier : CrewKind.Gunner;
-        if (!_posts.Knows(who)) who = _posts.Knows(CrewKind.Worker) && !_old ? CrewKind.Worker : CrewKind.Smith;
+        if (!_posts.Knows(who)) who = _posts.Knows(CrewKind.Worker) ? CrewKind.Worker : CrewKind.Smith; // nobody's
         float high = where.Basis.Y.Length() / Tall * 1.16f; // his model is higher than that of the small people
         string move;
         float part;

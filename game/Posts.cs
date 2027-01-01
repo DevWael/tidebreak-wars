@@ -36,7 +36,7 @@ public sealed class Posts
         foreach (Node part in scene.GetChildren()) if (part is MeshInstance3D shape) found[part.Name.ToString()[^1] - '0'] = shape.Mesh;
         scene.Free();
         for (int level = Levels - 2; level >= 0; level--) found[level] ??= found[level + 1];
-        found[3] = Coarser.Man((ArrayMesh)found[2]!, 220);
+        found[3] = Coarser.Man((ArrayMesh)found[2]!, 220, serves: true);
         return _shapes[kind] = found!;
     }
 
@@ -52,6 +52,23 @@ public sealed class Posts
         paint.SetShaderParameter("own_head", 1f);
         UnitModels.TellSkin(paint);
         return _paints[kind] = paint;
+    }
+
+    /// <summary>Who stands there when the other union has taken it: its own people.</summary>
+    /// <param name="coat">The paint of its side, as Paint.Of gives it. Nobody's keeps those it was made for.</param>
+    public static CrewKind Under(CrewKind kind, Color coat)
+    {
+        int country = (int)(coat.A / 2);
+        if (country > 9) return kind;
+        bool soviet = country > 4;
+        return kind switch
+        {
+            CrewKind.Sailor or CrewKind.Matros => soviet ? CrewKind.Matros : CrewKind.Sailor,
+            CrewKind.Gunner or CrewKind.Kanonier => soviet ? CrewKind.Kanonier : CrewKind.Gunner,
+            CrewKind.Worker or CrewKind.Smith => soviet ? CrewKind.Smith : CrewKind.Worker,
+            CrewKind.Guard or CrewKind.Conscript => soviet ? CrewKind.Conscript : CrewKind.Guard,
+            _ => kind,
+        };
     }
 
     // ---- What each one did in the last picture ----
