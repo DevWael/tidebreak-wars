@@ -25,7 +25,11 @@ public sealed record Turn(Command[] Orders, Change[] Changes, bool Keep = false)
     {
         foreach (Change change in Changes)
             if (change.Kind == ChangeKind.ComputerTakes) match.StandIn(change.Player, change.Level); else match.StandAside(change.Player);
-        foreach (Command order in Orders) match.Give(order);
+        foreach (Command order in Orders)
+        {
+            if (order.Kind == OrderKind.GiveUp && match.CanGiveUp(order.Player)) match.StandIn(order.Player, BotLevel.Hard); // a replay has the orders of this computer, so it is not part of the order
+            match.Give(order);
+        }
     }
 }
 

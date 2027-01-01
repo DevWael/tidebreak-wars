@@ -74,6 +74,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         Ends = (kept, ends == Menu.Kind.Danger, battle.CanRetry || ends == Menu.Kind.Danger);
         if (battle.Together == null) Entry(foot, battle.Mission != null ? T("Restart mission") : T("Restart match"), battle.CanRetry ? Game.Keys.Short(Act.Support) : "", () => Restart?.Invoke(), battle.CanRetry ? Menu.Kind.Danger : ends, "again", battle.CanRetry ? "" : kept);
         if (battle.Together is { IsHost: true, Setup.War: not 0 }) Entry(foot, T("Give up"), "", () => GiveUp?.Invoke(), Menu.Kind.Danger, "flag").Name = "GiveUpRound"; // for all: they are on the map again
+        else if (battle.CanGiveUp) Entry(foot, T("Give up"), "", () => GiveUp?.Invoke(), Menu.Kind.Danger, "flag").Name = "GiveUp"; // no text
         Entry(foot, battle.Race != null ? T("Back to the table") : T("Leave the match"), "", () => Leave?.Invoke(), ends, "door", kept).Name = "Leave"; // no text
         Menu.Gap(foot);
         Entry(foot, T("Resume"), T("Esc"), () => Resume?.Invoke(), Menu.Kind.Main, "");
