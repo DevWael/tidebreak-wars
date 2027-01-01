@@ -24,7 +24,7 @@ public partial class Effects
 
     /// <summary>A piece of the thin line that the tip of a wing leaves in wet air or in a hard curve.</summary>
     public void TipLine(Vector3 last, Vector3 here, float strong, float seed, float gone) =>
-        Add(Kind.Ribbon, last, here - last, 0.05f + 0.07f * strong, 0.16f, 0.7f + 0.9f * strong, Cloudy with { A = 0.16f + 0.44f * strong }, brake: seed, more: gone);
+        Add(Kind.Ribbon, last, here - last, 0.05f + 0.07f * strong, 0.16f, 0.4f + 0.6f * strong, Cloudy with { A = 0.16f + 0.44f * strong }, brake: seed, more: gone);
 
     /// <summary>For a moment the air around it is so thin that a cone of cloud stands there.</summary>
     /// <param name="size">How wide the cone is, in m.</param>
@@ -43,7 +43,7 @@ public partial class Effects
     /// <summary>Tyres touch the ground: two puffs of blue smoke that stay behind, and a little dust.</summary>
     public void Touches(Vector3 wheel, Vector3 way, float size)
     {
-        for (int n = 0, all = Some(9); n < all; n++) Add(Kind.Smoke, wheel + Around(0.15f) - way * n * 0.6f, -way * Any(0, 4) + Vector3.Up * Any(0.6f, 1.8f) + Around(0.7f), 0.45f * size, 1.7f * size, Any(1.0f, 1.9f), new Color(0.86f, 0.88f, 0.93f, 0.66f), n * 0.03f, wheel.Y, 2.4f, 0.3f);
+        for (int n = 0, all = Some(9); n < all; n++) Add(Kind.Smoke, wheel + Around(0.15f) - way * n * 0.6f, -way * Any(0, 4) + Vector3.Up * Any(0.6f, 1.8f) + Around(0.7f), 0.6f * size, 2.3f * size, Any(1.1f, 2.1f), new Color(0.88f, 0.90f, 0.95f, 0.8f), n * 0.03f, wheel.Y, 2.4f, 0.3f);
         Add(Kind.Smoke, wheel - way, -way * 2, 0.5f * size, 1.8f * size, 1.3f, DustOf(wheel) with { A = 0.3f }, 0.05f, wheel.Y, 2.6f, 0.2f);
     }
 

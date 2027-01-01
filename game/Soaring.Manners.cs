@@ -51,6 +51,9 @@ public sealed partial class Soaring
         // It rears up from the field. It comes down with its nose a little low, and pulls it up before it touches.
         nose = -how.Rears * rises * (0.55f + 0.45f * low) + sinks * Mathf.Lerp(0.10f, -how.Rears * 0.85f, 1 - Mathf.SmoothStep(2.4f, 9f, above));
         it.Rises = rises;
+        // It touches the field short of its place, and rolls there.
+        if (sits > 0.9f || sinks <= 0) it.Rolls = Math.Max(0, it.Rolls - dt * Math.Max(0.5f, it.Rolls * 1.9f));
+        else if (!type.Low) it.Rolls = Mathf.Lerp(it.Rolls, RollOf(type) * sinks * (1 - Mathf.SmoothStep(3, 11, above)), 1 - Mathf.Exp(-dt / 0.3f));
         // In a hard curve it pulls.
         nose -= 0.13f * Math.Abs(it.Bank) / Math.Max(0.5f, how.Most) * (1 - low);
         nose = Math.Clamp(nose, -0.5f, 0.5f);
@@ -61,6 +64,9 @@ public sealed partial class Soaring
         float off = Mathf.AngleDifference(heading, it.Yaw);
         if (Math.Abs(off) > 0.30f) it.Yaw = heading + 0.30f * Math.Sign(off);
     }
+
+    /// <summary>So far it rolls after it has touched the ground, in m. A pad is not long.</summary>
+    private static float RollOf(UnitType type) => Math.Min(5.5f, 0.5f * UnitModels.LengthOf(type));
 
     /// <summary>How hurt the one is that is drawn now, 0 to 1. Told before <see cref="Lean"/>.</summary>
     public float Hurts { get; set; }
@@ -85,6 +91,8 @@ public sealed partial class Soaring
             bank += (0.022f + 0.05f * Wind) * (Mathf.Sin(t * 0.46f) + 0.5f * Mathf.Sin(t * 0.83f + 1));
             nose += (0.014f + 0.03f * Wind) * Mathf.Sin(t * 0.37f + 2);
         }
+        // What pulls itself ahead looks down a little, no more: it is no toy on a string. A bird beats its wings instead.
+        else if (nose > 0) { float most = type.Lifts > 0 ? 0.20f : 0.34f; nose = most * MathF.Tanh(nose / most); }
         if (Hurts > 0.35f) bank += it.Wound * (Hurts - 0.35f) * (0.20f + 0.10f * Mathf.Sin(t * 2.3f) * Mathf.Sin(t * 0.7f));
         it.Pulls = airship ? 0 : Math.Clamp(Math.Abs(it.Bank) * 0.9f + 0.9f * Math.Max(0, pushed) + 1.5f * Math.Max(0, -it.Nose), 0, 1);
     }

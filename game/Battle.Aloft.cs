@@ -102,7 +102,7 @@ public partial class Battle
         float tip = UnitModels.TipOf(type);
         if (tip <= 0 || !type.Jet || type.Circles > 0 || landed || wheels > 0.5f || _zoom > LinesEnd) { it.Gone = 0; return; }
         // A hard curve squeezes the water out of the air, and wet air gives it sooner.
-        float strong = Math.Clamp((Math.Abs(bank) - 0.42f) * 1.5f, 0, 1) * Math.Clamp(pulls, 0, 1) + _damp * 0.5f * Math.Clamp(Math.Abs(bank) * 2 + 0.2f, 0, 1);
+        float strong = Math.Clamp((Math.Abs(bank) - 0.62f) * 2.4f, 0, 1) * Math.Clamp(pulls * 1.2f, 0, 1) + _damp * 0.5f * Math.Clamp(Math.Abs(bank) * 2.4f - 0.6f, 0, 1);
         if (strong < 0.12f) { it.Gone = 0; return; }
         float back = -0.22f * reach;
         Vector3 left = _units.PlaceOn(i, new Vector3(tip, _units.BentAt(i, type, tip), back)), right = _units.PlaceOn(i, new Vector3(-tip, _units.BentAt(i, type, -tip), back));
