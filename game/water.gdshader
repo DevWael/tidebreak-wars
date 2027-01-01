@@ -230,7 +230,7 @@ void fragment() {
 		if (field > 0.02) {
 			vec2 drift = loose * 5.0 * vec2(sin(flow * 0.045 + uneven * 2.0), cos(flow * 0.037 + uneven * 3.0));
 			// The pictures are pulled about over some hundred metres, each in its own way, so that from high up no tile comes back.
-			vec2 pulled = uv + vec2(26.0, -19.0) * uneven, other = uv.yx + vec2(-17.0, 23.0) * uneven;
+			vec2 pulled = uv + vec2(62.0, -44.0) * uneven, other = uv.yx + vec2(-37.0, 52.0) * uneven;
 			vec4 floe = texture(floes, (pulled + drift) / 118.0), chip = texture(floes, (other - drift * 1.3) / 43.0 + 0.21);
 			// Large floes break into smaller ones, and more and more of them are gone.
 			// Its outer rim, some metres wide, is always broken into small pieces, or the field would end like a sheet of paper.
