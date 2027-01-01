@@ -12,8 +12,8 @@ mkdir -p "$folder"
 
 for part in ${*:-home victory defeat ebb loading flood tides missions eleven twelve sharp settings}; do case $part in
 home) # The sea comes in: a tank on the last wet sand, and the warship that takes over.
-    shoot "halberd,0,250,240,1,100,0,50;halberd,0,252,225,1,100,0,35;lamplighter,0,220,235,1,100,0,24;lamplighter,0,176,214,1,100,0,10;skiff-lancer,0,229,208,1,100,0,20" \
-        "2,248.6,243.0,18,home,1.1,5,40" 1920x1080 --quality=Ultra --level=0.12 --aim=2.5 --sun=19,-35,ffd2a0,3.6,1d4a74,e9b98c
+    shoot "halberd,0,262,262,1,100,0,50;halberd,0,264,247,1,100,0,35;lamplighter,0,220,235,1,100,0,24;lamplighter,0,176,214,1,100,0,10;skiff-lancer,0,236,222,1,100,0,20" \
+        "2,260.6,265.0,18,home,0.6,5,40" 1920x1080 --quality=Ultra --level=0.12 --aim=2.5 --sun=19,-35,ffd2a0,3.6,1d4a74,e9b98c
     save home ;;
 victory) # Ships on both sides, above the table with the numbers. A warm horizon would lie on the waves as a yellow net.
     shoot "lamplighter,0,196,268,1,100,0,12;lamplighter,0,204,226,1,100,0,28;lamplighter,0,170,214,1,100,0,20;lamplighter,0,166,280,1,100,0,5" \

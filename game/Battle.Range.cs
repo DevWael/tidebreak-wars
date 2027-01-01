@@ -7,7 +7,8 @@ public partial class Battle
 {
     /// <summary>Development only, for the shooting range: a volley leaves as in a match, and the rules let it land.</summary>
     /// <param name="moved">How far the unit has gone since it fired, in m, as a fast aircraft has.</param>
-    internal void FireForShow(Weapon gun, int unit, int target, float moved = 0)
+    /// <param name="past">All of it goes past the target, so that one sees what the ground or the water does.</param>
+    internal void FireForShow(Weapon gun, int unit, int target, float moved = 0, bool past = false)
     {
         SkipTo(Match.World.Tick); // waits for the rules
         World world = Match.World;
@@ -20,8 +21,8 @@ public partial class Battle
         for (int n = 0; n < gun.Volley; n++)
         {
             // Every third one of a volley misses, so that both hits can be seen.
-            bool hits = gun.Volley < 3 || n % 3 != 2;
-            int start = begins + n * gun.Spacing, off = hits ? 0 : 3500;
+            bool hits = !past && (gun.Volley < 3 || n % 3 != 2);
+            int start = begins + n * gun.Spacing, off = hits ? 0 : past ? 5500 : 3500;
             world.Shots.Add(new Shot(gun.Index, world.IdOf(unit), world.Team[unit], 100, target, world.IdOf(target), fromX, fromY, world.X[target] + off, world.Y[target] + off, start, start + time, hits));
             Now.Shots.Add(new ShotView(gun.Index, Now.Team[unit], Now.Place[unit] + Vector3.Left * moved, Now.Place[target] + new Vector3(off, 0, off) / 1000, start, start + time, world.IdOf(unit)));
         }

@@ -352,6 +352,8 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [light-mirror.jpg](../design/shots/light-mirror.jpg) | [light](light.md) | The sea without it, the first try, the second try | stays | a comparison of ways to draw |
 | [firepower-day.jpg](../design/shots/firepower-day.jpg) | [firepower](firepower.md) | Before and after | stays | before and after |
 | [firepower-night.jpg](../design/shots/firepower-night.jpg) | [firepower](firepower.md) | At night, before and after | stays | before and after |
+| [shots-two-day.jpg](../design/shots/shots-two-day.jpg) | [firepower](firepower.md) | Before and now, by day, as large as a player sees it | stays | before and after |
+| [shots-two-night.jpg](../design/shots/shots-two-night.jpg) | [firepower](firepower.md) | Before and now, at night | stays | before and after |
 | [fleet-before-after.jpg](../design/shots/fleet-before-after.jpg) | [fleet](fleet.md) | all before and after | stays | before and after |
 | [interface-battle.jpg](../design/shots/interface-battle.jpg) | [ui-review](ui-review.md) | interface-battle.jpg | stays | before and after |
 | [interface-missions.jpg](../design/shots/interface-missions.jpg) | [ui-review](ui-review.md) | interface-missions.jpg | stays | before and after |
@@ -426,10 +428,12 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [sea-low.jpg](long-run/sea-low.jpg) | [living-sea](living-sea.md) | Before and after from a low camera: morning, day, storm, evening; spray and the pools of Great Delta | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [sea-pairs.jpg](long-run/sea-pairs.jpg) | [living-sea](living-sea.md) | Before and after: day, shore, storm, ships, low water, lagoon, night, dusk, the turned tide, the simple renderer, the rising sea | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [sea-rising.jpg](long-run/sea-rising.jpg) | [living-sea](living-sea.md) | The sea rises over a lagoon of Coral Isles | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [shots-two-first.jpg](long-run/shots-two-first.jpg) | [firepower](firepower.md) | The first three weakest shots, before and now | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [skins-first.jpg](long-run/skins-first.jpg) | [vehicle-skins](vehicle-skins.md) | Mule, Wagon Fort and Gold Runner, before and now | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [skins-ground.jpg](long-run/skins-ground.jpg) | [vehicle-skins](vehicle-skins.md) | Sand and snow: Colossus, Mule, Halberd, Panther, Wagon Fort, Gun Truck, Base Carrier | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [skins-shapes.jpg](long-run/skins-shapes.jpg) | [vehicle-skins](vehicle-skins.md) | Before and now: Longhorn, Sea Tigers, Icebreaker, Indus | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [skins-shots.jpg](long-run/skins-shots.jpg) | [vehicle-skins](vehicle-skins.md) | The Thunderhead raises its launcher, and the beams of the Skiff Lancer and the Halberd leave their own barrels | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [width-repair.jpg](long-run/width-repair.jpg) | [firepower](firepower.md) | Left before, right now: bullets of the rifle and the machine gun from near, the lance's trail at night from 205 m, the wires from 205 m and from 70 m | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [army-after.jpg](ui-review/army-after.jpg) | a tool or a folder |  | stays | before and after the first review of the screens: the page links the folder |
 | [army-before.jpg](ui-review/army-before.jpg) | a tool or a folder |  | stays | before and after the first review of the screens: the page links the folder |
 | [base-after.jpg](ui-review/base-after.jpg) | a tool or a folder |  | stays | before and after the first review of the screens: the page links the folder |
