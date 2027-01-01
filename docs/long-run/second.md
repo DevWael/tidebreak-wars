@@ -8,7 +8,7 @@ Fifteen pieces were photographed again in the game of the first inspection. Thes
 
 | Fifteen pieces | Then | The same old sheet now | New sheet now |
 | --- | --- | --- | --- |
-| All in all | 5.2 | 5.1 | 6.5 |
+| All in all | 5.2 | 5.2 | 6.6 |
 
 - **The judges have not changed:** -0.04 on average, 0.3 apart for a single piece, all in all.
 - **For one question of one piece** they are 0.3 (card) to 1.0 (movement) apart, in the worst case 3. So one piece and one question says something only from 2 points on.
