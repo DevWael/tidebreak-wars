@@ -18,7 +18,7 @@ Everything here is for the eye. The map file still says where a plant stands and
 - **Weather.** Leaves shine and get darker in rain, and snow lies on top of them. What stood in the tide is wet and dries.
 - **War.** Bushes and grass are pressed flat under vehicles. Trees fall away from a blast and lose leaves in it. Most of what burns falls, some stands. What burnt stays black and bare to the end of the match.
 
-![Snow on the White Sea and in the fjords, and a wood 4 seconds after a blast](../design/shots/nature-weather.jpg)
+![Snow on the White Sea, and the heath of the fjords at the end of winter](../design/shots/nature-weather.jpg)
 
 ## Where it is
 
