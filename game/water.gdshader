@@ -229,16 +229,19 @@ void fragment() {
 		float field = texture(ice_map, (place.xz - world.xy) / world.zw).r;
 		if (field > 0.02) {
 			vec2 drift = loose * 5.0 * vec2(sin(flow * 0.045 + uneven * 2.0), cos(flow * 0.037 + uneven * 3.0));
-			vec4 floe = texture(floes, (uv + drift) / 118.0), chip = texture(floes, (uv.yx - drift * 1.3) / 43.0 + 0.21);
+			// The pictures are pulled about over some hundred metres, each in its own way, so that from high up no tile comes back.
+			vec2 pulled = uv + vec2(26.0, -19.0) * uneven, other = uv.yx + vec2(-17.0, 23.0) * uneven;
+			vec4 floe = texture(floes, (pulled + drift) / 118.0), chip = texture(floes, (other - drift * 1.3) / 43.0 + 0.21);
 			// Large floes break into smaller ones, and more and more of them are gone.
-			float shattered = smoothstep(0.2, 0.7, loose), away = mix(floe.r, min(floe.r, chip.r * 0.45), shattered);
-			float gap = mix(0.004, 0.115, smoothstep(0.1, 0.6, loose)) + 0.035 * smoothstep(0.0, 0.12, loose) * smoothstep(0.35, 0.65, 0.5 + 0.5 * uneven + 0.8 * floe.g - 0.4), point = fwidth(away) + 0.002;
+			// Its outer rim, some metres wide, is always broken into small pieces, or the field would end like a sheet of paper.
+			float rim = smoothstep(0.92, 0.35, field), shattered = max(smoothstep(0.2, 0.7, loose), rim), away = mix(floe.r, min(floe.r, chip.r * 0.45), shattered);
+			float gap = mix(0.004, 0.115, smoothstep(0.1, 0.6, loose)) + 0.035 * smoothstep(0.0, 0.12, loose) * smoothstep(0.35, 0.65, 0.5 + 0.5 * uneven + 0.8 * floe.g - 0.4) + 0.075 * rim, point = fwidth(away) + 0.002;
 			float left = 1.0 - smoothstep(floe.g * 0.62 + chip.g * 0.38 - 0.03, floe.g * 0.62 + chip.g * 0.38 + 0.03, loose * 0.80);
-			iced = smoothstep(gap - point, gap + point, away) * mix(1.0, left, step(0.3, loose)) * smoothstep(0.35, 0.60, field + 0.22 * (chip.g - 0.5));
+			iced = smoothstep(gap - point, gap + point, away) * mix(1.0, left, step(0.3, loose)) * smoothstep(0.14, 0.42, field + 0.50 * (chip.g - 0.5));
 			float dust = texture(paper_map, uv / 71.0).r, snow = smoothstep(0.26, 0.74, dust * 0.62 + floe.b * 0.16 + 0.10 + 0.10 * (floe.g - 0.5) + 0.34 * uneven); // in large drifts, with a little of the wind and of the floe
 			ice = mix(vec3(0.34, 0.48, 0.55), vec3(0.52, 0.65, 0.72), snow) * (0.90 + 0.16 * chip.b);
 			ice = mix(ice, vec3(0.86, 0.91, 0.94), smoothstep(gap + 0.05, gap + 0.01, away) * smoothstep(0.1, 0.3, loose)); // wet broken edges
-			ice *= mix(mix(vec3(0.42, 0.54, 0.61), vec3(0.88, 0.92, 0.94), smoothstep(0.35, 0.62, dust) * (1.0 - smoothstep(0.0, 0.1, loose))), vec3(1.0), smoothstep(0.0, 0.022 + point, away)); // the cracks between floes that still hold
+			ice *= mix(mix(vec3(0.42, 0.54, 0.61), vec3(0.88, 0.92, 0.94), smoothstep(0.35, 0.62, dust) * (1.0 - smoothstep(0.0, 0.1, loose))), vec3(1.0), mix(1.0, smoothstep(0.0, 0.022 + point, away), mix(0.45, 1.0, smoothstep(-330.0, -120.0, VERTEX.z)))); // the cracks between floes that still hold
 			float marks = trail_here.r;
 			ice *= 1.0 - 0.40 * marks;
 			foam *= 1.0 - smoothstep(0.1, 0.6, field) * mix(1.0, 0.5, loose);
@@ -280,7 +283,7 @@ void fragment() {
 	if (night.x > 0.0) {
 		vec2 away = way.xz / max(length(way.xz), 0.1);
 		vec3 lit = lamps(place.xz + lean * 9.0) + 2.4 * lamps(place.xz + away * (5.0 + 9.0 * lean.y) + lean * vec2(5.0, 16.0)); // and what stands there, drawn out on the water
-		EMISSION += lit * (colour + vec3(0.045)) * mix(0.10, 1.0, fog.y) * (1.0 - covered);
+		EMISSION += lit * (colour + vec3(0.045)) * (1.0 - 0.6 * iced) /* white ice under a lamp burnt out */ * mix(0.10, 1.0, fog.y) * (1.0 - covered);
 		// The moon, or the evening sun, lies on the waves as a road of light.
 		// Narrow across the view and long along it, and broken where a wave leans away.
 		vec3 half_moon = normalize(night_moon.xyz - way), right = vec3(-away.y, 0.0, away.x);
