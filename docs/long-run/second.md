@@ -13,5 +13,7 @@ Fifteen pieces were photographed again in the game of the first inspection. Thes
 - **The judges have not changed:** -0.04 on average, 0.3 apart for a single piece, all in all.
 - **For one question of one piece** they are 0.3 (card) to 1.0 (movement) apart, in the worst case 3. So one piece and one question says something only from 2 points on.
 - **The game has changed:** +1.4 all in all, and all fifteen pieces are better.
+- **The layout is the same on both sides:** each old and each new sheet has two pictures for doing nothing and two for movement. The rows of six pictures are judged apart, and there too the old state lies among the new one.
+- **What differs besides the game:** the place on Storm Coast, because fields and walls stand on the old one now, and for buildings the two moments while they are put up, because that takes longer than before.
 
 ![Fifteen pieces then and now](second-first.jpg)
