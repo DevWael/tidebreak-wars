@@ -28,7 +28,7 @@ SCENES = {
     "ukraine": ([("steppe-raider", -2, 0, 45), ("steppe-raider", 6, 5, 45), ("wind-rider", 10, -1, 45), ("wind-rider", -7, 1, 45), ("wagon-fort", -13, 12, 45)], ("Storm Coast", (1169, 371), 13, 2.1, 4, 42, 0.8), 0, 40, DAY, []),
     "russia": ([("furnace", -3, 0, 30), ("furnace", 7, 7, 30), ("icebreaker", 16, 16, 30), ("frost-walker", -8, 0, 5), ("bulwark", -13, 11, 30)], ("White Sea", (262, 205), 16, 4.2, 4, 42, 1), 0, 40, COLD, ["--weather=Snow:60"]),
     "china": ([("clay-guard", -5, 0, 15), ("clay-guard", 5, 2, 15), ("thunder-drummer", 0, -4, 5)] + [("conscripts", -15 + 6 * n, 9, 12) for n in range(6)] + [("conscripts", -18 + 7 * n, 16, 12) for n in range(6)], ("Strait of Malacca", (208, 325), 15, 5.25, 7, 44, 0.8), 0, 40, WARM, []),
-    "egypt": ([("crossing-rig", 1, 0, 40), ("sun-chariot", -10, 1, 30), ("sand-conjurer", -5, -3, 10), ("bulwark", 14, 10, 40)], ("Nile Delta", (211, 325), 16, 0, 5, 42, 1), 0.6, 100, WARM, []),
+    "egypt": ([("crossing-rig", 1, 0, 40), ("sun-chariot", -10, 1, 30), ("sand-conjurer", -5, -3, 10), ("bulwark", 14, 10, 40)], ("Nile Delta", (204, 345), 16, 0, 5, 42, 1), 0.6, 100, WARM, []),
     "north-korea": ([("sea-tigers", -4, 0, 38), ("sea-tigers", 6, 7, 38), ("night-net", 16, 14, 45), ("turtle", -13, 9, 30), ("night-crane", -10, 22, 30)], (WADDEN, (200, 238), 17, 1.1, 5, 44, 3.6), 3, 285, DUSK, []),
     "iran": ([("drone-truck", -4, 0, 35), ("drone-truck", 5, 5, 35), ("mirror-tank", -13, 8, 30), ("simurgh", 7, 20, 25), ("falconer", 1, -3, 10)], ("Salt Coast", (455, 487), 17, 2.1, 0, 50, 5), 0, 40, DUSK, []),
 }
