@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Takes the same places of every coast at noon, in the evening, at night and in its worst weather, and puts them on one sheet for each coast.
-  tools/inspect_coasts.py FOLDER [COAST ...] [--jobs=2] [--sheets] [--lacking] [--hours=noon,evening]
+  tools/inspect_coasts.py FOLDER [COAST ...] [--jobs=2] [--sheets] [--lacking] [--hours=noon,evening] [--places=middle,shore-from-near]
 COAST is the name of a file in data/maps. Without a name: all that can be played. --sheets makes only the sheets again, --lacking takes only the pictures that are not there.
 --named takes only the places and hours in docs/long-run/mistakes.csv, where judges saw a mistake; each coast gets one sheet of them, NAME-named.jpg.
 The places come from the map: the first home and its harbour, the great place in the middle, a shore from near, and the coast from high up;
@@ -16,6 +16,7 @@ if not words:
 folder = pathlib.Path(words[0]).resolve()
 jobs = next((int(a[7:]) for a in sys.argv if a.startswith('--jobs=')), 2)
 ONLY = next((a[8:].split(',') for a in sys.argv if a.startswith('--hours=')), None)
+ONLY_PLACES = next((a[9:].split(',') for a in sys.argv if a.startswith('--places=')), None)
 coasts = {f.stem: json.load(open(f)) for f in sorted((root / 'data/maps').glob('*.json'))}
 coasts = {n: c for n, c in coasts.items() if not c['practice'] and (len(words) == 1 or n in words[1:])}
 SNOW, SAND = ('fjords', 'white-sea', 'estuary'), ('salt-coast', 'nile-delta', 'sunken') # as in WeatherClock.ClimateOf
@@ -33,6 +34,10 @@ def places(coast):
     return [(tick, f'{p[0] / 1000:.0f},{p[1] / 1000:.0f},{zoom}', turn, name) for tick, p, zoom, turn, name in [
         (EBB, start['land'], 205, 0, 'home'), (EBB, start['harbour'], 205, 0, 'harbour'), (EBB, middle, 205, 0, 'middle'), (EBB, middle, 80, 0.7, 'middle from near'), (EBB, shore, 60, 2.4, 'shore from near'),
         (EBB, middle, 420, 0, 'from high up'), (FLOOD, start['harbour'], 205, 0, 'harbour at Flood'), (FLOOD, shore, 60, 2.4, 'shore at Flood')]]
+
+
+def wished(name, place, hour):
+    return (ONLY_PLACES is None or place.replace(' ', '-') in ONLY_PLACES) and (not NAMED or (name, place, hour) in NAMED)
 
 
 def hours(name):
@@ -53,7 +58,7 @@ DARK = {'noon': 0, 'evening': 0.5, 'night': 1}
 def take(job):
     """Noon, evening and night of a coast in one program, because its start takes longer than the pictures; the storm in another."""
     name, some = job
-    wanted = [(tick, at, turn, hour, place.replace(' ', '-')) for tick, at, turn, place in places(coasts[name]) for hour in some if not NAMED or (name, place, hour) in NAMED]
+    wanted = [(tick, at, turn, hour, place.replace(' ', '-')) for tick, at, turn, place in places(coasts[name]) for hour in some if wished(name, place, hour)]
     wanted = [w for w in wanted if '--lacking' not in sys.argv or not (folder / name / w[3] / f'{w[4]}.png').exists()]
     if not wanted:
         return
