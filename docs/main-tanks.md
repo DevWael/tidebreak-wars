@@ -81,7 +81,7 @@ Players who had a main tank of their side, of those whose match reached minute 1
 | --- | --- | --- |
 | Hard: Nile Delta, Wadden Sea, Storm Coast, Great Delta, Northern Fjords | 60 each | 50.0, 51.7, 50.8, 48.3 and 55.0 %, together **51.2 %** |
 | Medium: Nile Delta, Wadden Sea | 60 each | 56.7 and 53.3 % |
-| Medium: Storm Coast, Great Delta | 40 each | 45.0 and 42.5 %; Medium together **50.5 %** |
+| Medium: Storm Coast, Great Delta | 140 each | 48.6 and 46.4 %; Medium together **49.8 %** |
 
 **The countries,** Hard, the four coasts together, matches with an end, 55 to 60 for each. By chance alone each number can be 6.5 points off, and the difference of two of them 9.
 
@@ -110,9 +110,13 @@ Hard, four coasts, before and after. None of their numbers was changed.
 
 - **Nile Delta on Hard is not fair to NATO,** 36 of 100, and it was not before either (35 of 100). The goal was 42 to 58 %. Main tanks neither made it nor mend it.
 - **NATO Admirals on Nile Delta** have the Halberd in 9 of 16 matches, 56 %, where 60 were wanted.
-- **Medium on the large coasts** may be a little weaker than before: 35 of 80. That can be chance.
+- **Medium on the large coasts** won 35 of the first 80 and 98 of 200 on fresh seeds, together 47.5 %. That is inside the goal, near its lower end.
 - On near coasts there are about two main tanks each. Matches are short there.
 - White Sea and Salt Coast, teams, and Easy were not counted. Nobody looked at pictures of it: this was work on the rules.
+
+## Tests
+
+All 3,122 rules tests passed on January 1, 2027. With eight computers the worst half minute of fifteen takes 1.2 ms a tick, before 1.7 ms: another match, and no slower.
 
 ## To count again
 
