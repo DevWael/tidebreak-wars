@@ -27,4 +27,12 @@ public sealed partial class Builder
 
     /// <summary>Whether a free vent is worth an extractor now. Whoever has none at all takes what there is.</summary>
     private bool IsWorthIt(int vent) => !Has(Thought.Shuns) || Count(_extractor) == 0 || _shuns[vent] <= _world.Tick && !Guarded(Map.Vents[vent].Cell);
+
+    /// <summary>How far a vent is for it, as a square. One to which the enemy has no longer way counts as further off: of two that are about as near it takes the quiet one first.</summary>
+    private long WayToVent(int cell)
+    {
+        long own = Far(Base, cell);
+        if (!Has(Thought.Quiet) || EnemyHome(cell) is not (>= 0 and var home)) return own;
+        return own * (100 + Math.Min(100, own * 100 / Math.Max(1, Far(home, cell)))) / 100;
+    }
 }
