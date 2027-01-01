@@ -225,7 +225,7 @@ void fragment() {
 	// Ditches, pools and rice fields are painted with the blue of a clear sky. Nothing else on the ground is blue where it rains: snow is no matter there.
 	float painted_blue = 0.0;
 	if (weather_falls.x > 0.0) {
-		painted_blue = weather_falls.x * smoothstep(0.03, 0.14, (colour.b - max(colour.r, colour.g * 0.93)) / max(colour.b, 0.01));
+		painted_blue = weather_falls.x * smoothstep(0.0, 0.07, (colour.b - max(colour.r, colour.g * 0.93)) / max(colour.b, 0.01));
 		colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.5, 0.2))) * vec3(0.98, 0.86, 0.62), 0.95 * painted_blue); // the light of the rain is blue itself: what shall look grey in it is brown
 	}
 	ALBEDO = colour * (1.0 - covered);
