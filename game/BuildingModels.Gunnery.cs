@@ -141,7 +141,7 @@ public partial class BuildingModels
     private Basis Crooked(int slot, float burnt, float risen)
     {
         ref Gunner it = ref _gunners[slot];
-        float to = risen < 1 ? 0 : Mathf.SmoothStep(0.40f, 0.68f, burnt) * 0.11f;
+        float to = risen < 1 ? 0 : Mathf.SmoothStep(0.40f, 0.68f, burnt) * 0.15f;
         it.Lean = it.Lean < 0 ? to : Mathf.MoveToward(it.Lean, to, _delta * 0.07f);
         if (it.Lean < 0.002f) return Basis.Identity;
         Vector3 away = it.From == Vector3.Zero ? new Vector3(Mathf.Sin(slot * 2.4f), 0, Mathf.Cos(slot * 2.4f)) : it.From;
