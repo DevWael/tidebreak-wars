@@ -113,12 +113,14 @@ Still open: who stands on a gun housing or a rim has no reason to be there and n
 | **Download,** as the game packs it (`tools/blender/growth.py`) | | + 27.5 MB, of it walls 7.6 |
 | `--budget` | | passes |
 
-The base got cheaper although its people got bodies: who stays at his place looks for free ground once in a second and not in every picture. Single runs lie up to 15 % apart. The battle was measured before the last repairs.
+The base got cheaper although its people got bodies: who stays at his place looks for free ground once in a second and not in every picture. Single runs lie up to 15 % apart. The battle was measured before the last repairs, and both before the join with [lighter](next/lighter.md).
+
+The test `rising` passes alone (at most 3.6 to 8.6 ms, 10 are allowed). It went over twice while other games ran on the same computer: 11.1 and 17.3 ms.
 
 ## Not proven
 
 - On a real graphics card nobody has looked at it. All pictures come from a software renderer.
-- The eyes of the driver in his hatch and of the nurse were not looked at from near by a judge.
+- No judge saw the commanders in their hatches and the nurses from near. I looked at two tanks for twelve seconds each: both come up, look around and lean on the rim.
 - How the crews look in the thick of a match, for an hour: judges saw stills.
 - Of the mistakes in found.md and life.md about 240 were not looked at again.
 
