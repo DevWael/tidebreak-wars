@@ -1,0 +1,195 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// One small place on each coast that a player remembers: a labyrinth of stones, a warm spring, a pond full of lotus. A large map has it up to three times, so
+/// that everybody comes by. Only for the eye: it lies on open, level ground away from bases, ways, vents and forts, and everybody drives over it.
+/// ground_place.gdshaderinc paints it, and here stands what is around it. See docs/land-two.md.
+/// </summary>
+public sealed partial class LandPlan
+{
+    /// <param name="Turn">In radians.</param>
+    /// <param name="Wide">From its middle to its rim, in m.</param>
+    public readonly record struct Remembered(Vector2 At, float Turn, float Wide);
+    private readonly List<Remembered> _places = [];
+    public IReadOnlyList<Remembered> Places => _places;
+
+    /// <summary>Steam rises here, without fire: the warm spring of Ember Island.</summary>
+    public IReadOnlyList<Vector3> Springs { get; private set; } = [];
+
+    private static readonly bool _noPlaces = OS.GetCmdlineUserArgs().Contains("--no-places"); // development only, to compare
+
+    /// <summary>The one that reaches into this square, or nothing.</summary>
+    public Remembered? PlaceNear(float x, float z, float side)
+    {
+        foreach (Remembered place in _places) if (Math.Max(Math.Abs(place.At.X - x), Math.Abs(place.At.Y - z)) < side / 2 + place.Wide * 1.6f) return place;
+        return null;
+    }
+
+    /// <summary>Under single trees and at the edge of a wood the grass is thin, and leaves and roots lie there: ground_worn.gdshaderinc and Undergrowth read it in the third number of Paint.</summary>
+    private void Shade()
+    {
+        if (_bareHome) return;
+        foreach (Landscape.Thing tree in _land.Things.Concat(Trees))
+        {
+            float reach = tree.Size * (tree.Name switch { "lone" => 5.2f, "jungle" or "pine" or "larch" => 4.4f, "orchard" => 2.8f, "palm" => 2.6f, _ => 0 });
+            if (reach < 1.5f) continue;
+            for (float z = -reach; z <= reach; z += Cell)
+                for (float x = -reach; x <= reach; x += Cell)
+                {
+                    int c = At(tree.X + x, tree.Z + z);
+                    if (Paint[c * 4] > 15 || IsWood(_kind[c]) || _kind[c] is "road" or "wall" or "block" or "house") continue;
+                    float much = 0.56f * Math.Clamp(1.25f - (Middle(c) - new Vector2(tree.X, tree.Z)).Length() / reach, 0, 1);
+                    if (Paint[c * 4 + 2] < 200) Paint[c * 4 + 2] = Math.Max(Paint[c * 4 + 2], (byte)(much * 255));
+                }
+        }
+    }
+
+    private void Remember()
+    {
+        if (_noPlaces || _bareHome) return;
+        _luck = new Random(_land.Id.Aggregate(71, (sum, letter) => unchecked(sum * 31 + letter)));
+        int coast = HomeStyle.Of(_land.Id).Number, many = _plan.Starts.Length > 4 ? 3 : 1;
+        float wide = coast is 7 or 4 ? 13 : 12, apart = Math.Min(_land.MapWide, _land.MapHigh) * 0.38f;
+        for (; _places.Count < many; )
+        {
+            (float Good, Vector2 At) best = (float.MinValue, default);
+            for (int n = 0; n < 5000; n++)
+            {
+                Vector2 at = new(Some(40, _land.MapWide - 40), Some(40, _land.MapHigh - 40));
+                float good = Suits(at, wide, apart);
+                if (good > best.Good) best = (good, at);
+            }
+            if (best.Good <= -1000)
+            {
+                if (wide < 8) break; // no room for it on this map
+                wide *= 0.85f;
+                continue;
+            }
+            _places.Add(new Remembered(best.At, Some(0, Mathf.Tau), wide));
+        }
+        foreach (Remembered place in _places) Furnish(place, coast);
+        if (coast == 2) Springs = [.. _places.Select(p => new Vector3(p.At.X, _land.HeightAt(p.At.X, p.At.Y), p.At.Y))];
+        if (OS.GetCmdlineUserArgs().Contains("--places")) foreach (Remembered place in _places) GD.Print($"PLACE {_land.Id} {place.At.X:0} {place.At.Y:0} {place.Wide:0.0}"); // development only
+    }
+
+    /// <summary>How well it would lie here. Less than -1000: not at all.</summary>
+    private float Suits(Vector2 at, float wide, float apart)
+    {
+        int middle = At(at);
+        const float no = -5000;
+        if (_taken[middle] || _kept[middle] || _road[middle] * Cell < wide + 5 || _ground[middle] < Dry + 0.5f || ToBase(at) < 22) return no;
+        foreach (Remembered other in _places) if ((other.At - at).Length() < apart) return no;
+        float low = 99, high = -99;
+        int used = 0, count = 0;
+        for (float z = -wide - 2; z <= wide + 2; z += Cell)
+            for (float x = -wide - 2; x <= wide + 2; x += Cell)
+            {
+                if (x * x + z * z > (wide + 2) * (wide + 2)) continue;
+                int c = At(at.X + x, at.Y + z);
+                if (_kept[c] || _plot[c] > 0 || _ground[c] < Dry + 0.25f || !(IsGreen(_kind[c]) || _kind[c] is "sand" or "dune" or "gravel" or "salt" or "packed")) return no;
+                (low, high) = (Math.Min(low, _ground[c]), Math.Max(high, _ground[c]));
+                if (_taken[c]) used++;
+                count++;
+            }
+        if (high - low > 2.4f || used > count / 12) return no;
+        foreach (Landscape.Thing thing in _land.Things) if (Math.Abs(thing.X - at.X) < wide + 5 && Math.Abs(thing.Z - at.Y) < wide + 5) return no;
+        foreach (int[] vent in _plan.Vents.SelectMany(v => v.Places).SelectMany(p => p).Concat(_plan.Salvage.SelectMany(s => s).SelectMany(s => s))) if ((new Vector2(vent[0], vent[1]) / 1000 - at).Length() < wide + 20) return no;
+        foreach (FortPlace fort in _plan.Forts ?? []) if ((new Vector2(fort.Place[0], fort.Place[1]) / 1000 - at).Length() < fort.Reach * 2 + wide + 8) return no;
+        // Level, and where armies come by: between a base and what lies before it.
+        float front = _plan.Starts.Min(s => Geometry2D.GetClosestPointToSegment(at, new Vector2(s.Land[0], s.Land[1]) / 1000, new Vector2(s.Front[0], s.Front[1]) / 1000).DistanceTo(at));
+        return -Math.Max(0, front - 45) * 0.6f - (high - low) * 22 - used - Math.Max(0, 35 - _road[middle] * Cell) * 0.2f;
+    }
+
+    /// <summary>What stands around it. All of it is lower than a house, and goes flat under a tank like everything that LandView draws.</summary>
+    private void Furnish(Remembered place, int coast)
+    {
+        (Vector2 at, float turn, float wide) = place;
+        // No grass out of water, mosaic or snow: Undergrowth reads this.
+        float clear = coast switch { 0 or 4 => 0, 3 => wide * 0.5f, 5 => wide * 0.78f, 1 or 2 or 6 or 8 or 11 => wide * 0.72f, _ => wide };
+        for (float z = -wide; z <= wide; z += Cell)
+            for (float x = -wide; x <= wide; x += Cell)
+            {
+                int c = At(at.X + x, at.Y + z);
+                _taken[c] = true;
+                if (clear > 0 && Paint[c * 4] < 16 && (Middle(c) - at).Length() < clear) Paint[c * 4 + 2] = 255;
+            }
+        // What the land had here before makes room.
+        Things.RemoveAll(t => (new Vector2(t.X, t.Z) - at).LengthSquared() < wide * wide * 1.3f);
+        Trees.RemoveAll(t => (new Vector2(t.X, t.Z) - at).LengthSquared() < wide * wide * 1.3f);
+        switch (coast)
+        {
+            case 0: // nine old stones, one of them fallen, and an oak that is younger than they are
+                for (int n = 0; n < 9; n++) Stone(n * Mathf.Tau / 9, 0.80f, Some(0.30f, 0.40f));
+                Tree("lone", 0.4f, 0.10f, 0.85f);
+                break;
+            case 1:
+                for (int n = 0; n < 5; n++) Tree("palm", n * 0.62f + Some(-0.15f, 0.15f), Some(0.78f, 1.0f), Some(0.75f, 1.05f));
+                Put_("outrigger", 3.9f, 0.86f, 1, 1.9f);
+                break;
+            case 2:
+                for (int n = 0; n < 7; n++) Stone(n * 0.9f + Some(-0.3f, 0.3f), Some(0.98f, 1.15f), Some(0.14f, 0.30f), 0.40f);
+                Put_("bench", 0.9f, 0.98f, 1.1f, Mathf.Pi);
+                break;
+            case 3:
+                Tree("lone", 0, 0, 1.25f);
+                Put_("bench", 0.9f, 0.34f, 1.15f, 0);
+                break;
+            case 4: // the two ends of the ship are its highest stones
+                Stone(0, 1.0f, 0.34f);
+                Stone(Mathf.Pi, 1.0f, 0.30f);
+                Tree("lone", 1.3f, 0.95f, 0.8f);
+                break;
+            case 5:
+                Put_("shelter", 1.1f, 1.05f, 1.15f, Mathf.Pi);
+                Put_("long-boat", -0.55f, 0.55f, 0.9f, 0.6f);
+                for (int n = 0; n < 3; n++) Tree("palm", 2.6f + n * 0.5f, Some(0.95f, 1.1f), Some(0.7f, 0.95f));
+                break;
+            case 6:
+                for (int n = 0; n < 4; n++) Tree("palm", -0.6f + n * 0.55f, Some(0.88f, 1.05f), Some(0.75f, 1.0f));
+                for (int n = 0; n < 5; n++) Tree("shrub", 2.2f + n * 0.45f, Some(0.82f, 1.0f), Some(0.5f, 0.8f));
+                for (int n = 0; n < 9; n++) Put_("ferns", n * 0.7f, Some(0.70f, 0.86f), Some(0.9f, 1.3f), n);
+                break;
+            case 7:
+                Column(0.9f, 1.02f, 0.30f);
+                Column(2.3f, 0.98f, 0.24f);
+                Put_("jars", -1.2f, 0.80f, 1, 0);
+                Tree("palm", -2.1f, 0.9f, 1);
+                break;
+            case 8:
+                for (int n = 0; n < 8; n++) Put_("salt", 0.3f + n * 0.36f, 0.86f + 0.10f * (n % 2), Some(0.9f, 1.3f), n);
+                Put_("cart", 3.6f, 0.9f, 1.05f, 0.4f);
+                break;
+            case 9:
+                Put_("bench", 1.2f, 1.18f, 1.1f, Mathf.Pi);
+                Put_("signpost", -2.4f, 1.12f, 1.35f, 0);
+                break;
+            case 10:
+                for (int n = 0; n < 6; n++) if (n != 2) Column(n * Mathf.Tau / 6, 1.10f, n % 2 == 0 ? 0.36f : 0.22f);
+                break;
+            case 11:
+                Put_("ribs", 0, 0, 1.55f, Mathf.Pi / 2 - turn);
+                Put_("stakes", 1.8f, 0.85f, 1, 0.5f);
+                Put_("drift", -1.2f, 0.72f, 1.1f, 0.2f);
+                break;
+            case 12:
+                Stone(0, 0, 0.26f);
+                Put_("cairn", 0.12f, 1.16f, 1.3f, 0);
+                Put_("cairn", -0.12f, 1.16f, 1.2f, 1);
+                break;
+        }
+
+        Vector2 Spot(float angle, float far) => at + Vector2.FromAngle(angle + turn) * far * wide; // as ground_place.gdshaderinc turns it
+        void Stone(float angle, float far, float size, float shade = 1) => Lay("boulder", angle, far, size, Some(0, 6), 0.30f * size, shade);
+        void Column(float angle, float far, float size) => Lay("sunk-column", angle, far, size, Some(0, 6), 0.3f * size, 1);
+        void Put_(string shape, float angle, float far, float size, float off) => Lay(shape, angle, far, size, Mathf.Pi / 2 - (angle + turn) + off, 0, 1);
+        void Lay(string shape, float angle, float far, float size, float way, float sink, float shade)
+        {
+            Vector2 spot = Spot(angle, far);
+            Things.Add(new Put(shape, spot.X, _land.HeightAt(spot.X, spot.Y) - sink, spot.Y, way, size, shade * Some(0.9f, 1.08f)));
+        }
+        void Tree(string name, float angle, float far, float size) { Vector2 spot = Spot(angle, far); Trees.Add(new Landscape.Thing(name, spot.X, spot.Y, size, Some(0, 6), 0.1f)); }
+    }
+}

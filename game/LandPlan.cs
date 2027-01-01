@@ -72,6 +72,8 @@ public sealed partial class LandPlan
         OldWar();
         Tread();
         Homely(); // LandPlan.Base.cs
+        Remember(); // LandPlan.Place.cs
+        Shade();
         (_line, _far) = (null, null);
     }
 

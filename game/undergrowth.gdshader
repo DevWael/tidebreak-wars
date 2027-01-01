@@ -58,6 +58,7 @@ void vertex() {
 		high_ = as.a;
 		grows = as.a > 0.0 ? 1.4 * field : 0.0;
 	} else if (crop != 12 && crop != 13) grows *= 1.0 - field;
+	if (crop == 0) grows *= 1.0 - told.b; // a place that LandPlan.Place.cs keeps clear
 	if (dune > 0.0) {
 		dune *= smoothstep(flood + 0.3, flood + 1.6, high);
 		grows += dune * (0.12 + 1.1 * smoothstep(0.50, 0.66, textureLod(paper_map, root / 47.0 + 0.6, 0.0).r));
