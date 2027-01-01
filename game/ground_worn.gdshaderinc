@@ -56,11 +56,11 @@ void sunken_stones(inout Near n, vec2 at, float wide, float much, float size, ve
 		if (d > 2.0) continue;
 		// The side on which the earth lies high has no shade, the other has a crack full of it.
 		float side = dot(off, way) / max(length(off), 0.001);
-		n.dark *= 1.0 - see * 0.50 * smoothstep(0.35, -0.5, side) * smoothstep(1.45, 0.98, d) * step(0.9, d);
-		vec3 is = stone * (0.72 + 0.55 * more.w) * (1.0 + 1.1 * torn_too + 0.5 * torn);
+		n.dark *= 1.0 - see * 0.36 * smoothstep(0.35, -0.5, side) * smoothstep(1.45, 0.98, d) * step(0.9, d);
+		vec3 is = stone * (0.95 + 0.50 * more.w) * (1.0 + 1.1 * torn_too + 0.5 * torn);
 		is = mix(is, moss, 0.75 * smoothstep(-0.1, -0.7, side + 1.2 * torn) * smoothstep(0.25, 0.8, d));
 		is = mix(is, land, smoothstep(0.55, 1.0, d + 0.45 * side)); // dust and earth on its foot
-		vec2 rise = -off / round_it * 0.75 * smoothstep(0.2, 1.0, d) * (1.0 - 0.6 * max(side, 0.0)) + (more.xy - 0.5) * 0.25;
+		vec2 rise = -off / round_it * 0.50 * smoothstep(0.2, 1.0, d) * (1.0 - 0.6 * max(side, 0.0)) + (more.xy - 0.5) * 0.25;
 		lay(n, round_it * 0.20, rise, is, clamp((1.0 - d) * round_it * 0.8 / size + 0.5, 0.0, 1.0) * see);
 	}
 }

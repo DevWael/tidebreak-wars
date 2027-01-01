@@ -31,6 +31,7 @@ uniform float broad;       // above 0: only where the ground is the same so far 
 uniform float blend = 0.7; // how much of the colour of the ground it takes
 uniform sampler2D field_map : filter_nearest, repeat_disable; // the fields: see LandPlan.cs and ground_fields.gdshaderinc
 uniform float homely;       // how thick it stands in a base on ground that carries none elsewhere: see HomeStyle.cs
+uniform float turf;         // 1: the short grass, which grows thick
 uniform float sown;         // 1: stalks of corn, which stand only on fields
 uniform vec4 things[24];   // x, z, how wide, and 1 for a building, on which nothing grows, or 0.5 for what presses it down
 global uniform vec2 sea_line;
@@ -74,6 +75,8 @@ void vertex() {
 	float based = crop == 0 && root.x > 0.0 ? told.g : 0.0;
 	if (broad > 0.0) grows *= 1.0 - based;
 	else if (homely > 0.0) grows = mix(grows, max(grows, homely) * (0.15 + 1.3 * smoothstep(0.44, 0.62, textureLod(paper_map, mat2(vec2(0.6, 0.8), vec2(-0.8, 0.6)) * root / 61.0, 0.0).r)), based * smoothstep(flood, flood + 0.4, high));
+	// Tufts stand together, with open ground between them.
+	if (sown < 0.5 && broad <= 0.0) grows *= mix(0.30, 1.45, smoothstep(0.42, 0.60, textureLod(paper_map, mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * root / 13.0, 0.0).r + turf * 0.05)) * (1.0 + 0.5 * turf);
 	if (patches > 0.0) grows *= smoothstep(0.62, 0.74, textureLod(paper_map, root / 83.0 + 0.2, 0.0).r);
 	float size = smoothstep(luck, luck + 0.18, grows) * amount * smoothstep(0.5, 0.40, max(abs(root.x - centre.x), abs(root.y - centre.y)) / side) * step(sea_line.x + 0.05, high) * (1.0 - 0.9 * smoothstep(0.1, 0.6, weather.y));
 	vec2 fog = fog_of(vec3(root.x, high, root.y));

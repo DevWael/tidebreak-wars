@@ -155,7 +155,7 @@ vec3 remembered_place(vec3 colour, inout vec2 lean, inout float rough, inout flo
 		}
 		stone_row(n, r - wide, around, 0.70, size, out_, white, 883);
 		stone_row(n, r - wide * 0.34, around, 0.50, size, out_, white, 885);
-		if (abs(angle) < 0.5) { vec2 mark = abs(q - vec2(wide * 1.16, 0.0)); stone_row(n, abs(mark.y - 0.8 * (1.0 - (q.x - wide * 1.05) / 2.4)), q.x, 0.45, size, vec2(0.0, 1.0) * turn, white * step(wide * 1.05, q.x), 887); }
+		if (abs(angle) < 0.5 && q.x > wide * 1.05) { vec2 mark = abs(q - vec2(wide * 1.16, 0.0)); stone_row(n, abs(mark.y - 0.8 * (1.0 - (q.x - wide * 1.05) / 2.4)), q.x, 0.45, size, vec2(0.0, 1.0) * turn, white, 887); }
 	} else if (coast == 10) { // Sunken Harbour: the floor of a hall, made of ten thousand little stones
 		float tile = 0.17, plain = smoothstep(0.10, 0.30, size);
 		vec2 on = (floor(q / tile) + 0.5) * tile;
