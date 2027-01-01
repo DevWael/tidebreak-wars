@@ -395,12 +395,12 @@ public sealed class SeaField
     }
 
     // The ground of a map is cut in cells of 2 m, and where the bottom falls like a wall, the edge of the shallows ran straight, in small steps. The rules
-    // stay as they are; only the colour follows a softer edge. It winds up to 5 m out over the deep, where no tank can go, but never more than 1 m,
+    // stay as they are; only the colour follows a softer edge. It winds up to 3.4 m out over the deep, where no tank can go, but never more than 1 m,
     // half a cell, over ground that carries one. Corners get round. And from the edge the bottom seems to fall over some metres instead of at once, so the
-    // green fades into the blue: with 2.5 m and no slope a long shelf still looked cut with a ruler from 205 m.
+    // green fades into the blue: with 2.5 m and no slope a long shelf still looked cut with a ruler from 205 m, and with 5 m it was a painted stripe.
     private Half[] Shelves(Landscape land)
     {
-        const float over = 5, back = 0.6f, fall = 9, step = 1.3f, slope = 0.7f; // fall: how fast ground counts less that lies further away than that, m for each m. step, slope: how the bottom seems to fall beyond the edge: first so far that no tank would go there, at every height of the sea
+        const float over = 3.4f, back = 0.6f, fall = 9, step = 1.3f, slope = 1.2f; // fall: how fast ground counts less that lies further away than that, m for each m. step, slope: how the bottom seems to fall beyond the edge: first so far that no tank would go there, at every height of the sea
         int wide = _landWide / 2, high = _landHigh / 2;
         var wound = new float[wide * high];
         var top = new float[wide * high];
