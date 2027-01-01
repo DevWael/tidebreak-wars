@@ -8,11 +8,13 @@ Jobs 1 and 2 of [the second inspection](long-run/second.md). Everything here is 
 
 | When | What one sees | Where |
 | --- | --- | --- |
-| The first 0.55 to 0.85 s | He throws himself ahead, with long pushes of the back leg (`off`) | `sets_off` in `tools/soldiers/moves.py` |
+| The first 0.2 to 0.8 s of a long way | He throws himself ahead, with long pushes of the back leg (`off`) | `sets_off` in `tools/soldiers/moves.py` |
 | On the way | The more he carries, the deeper he bends and sinks with each step (`load` of each style, 0 to 1). Arms, tubes, shields and packs swing, and packs come down a little after him | `goes`, `bounces` |
 | In a turn | He leans into it, by up to 24 degrees with his legs and less above the belt, and his outer boot throws up dust | `Tips` in `game/UnitModels.Strides.cs` |
 | The last 0.95 s | One heel digs in, he sits back against his weight, what he carries pulls him over, and the other foot comes up (`halt`) | `halts`, `Halts` |
 
+- **Each in his own moment.** By his number a man waits up to a quarter of a second, pushes longer or shorter and leans more or less, and begins with the left or the right foot. So it is the same in every match and on every computer.
+- **Only a long way makes him duck.** Up to about 8 m he simply walks two steps, without a push and without the deep last step. It grows up to 40 m. Under fire everybody pushes as hard as he can. How far the units of others go is not told to a player, so they push as for a long way (`Leaves`, `WayAhead`).
 - **The lean is a spring,** so it goes too far and comes back. He is drawn slanted and not turned, so his soles stay flat on the ground.
 - **Cloth stays behind.** `soldier.gdshader` sees from the slant how he leans, and lets coats and capes fly to the other side. The graphics card gets no new number.
 - **In the last step the game and the movement count the same way:** the man comes 0.42 m of his own size, and the foot that stands goes back as fast. `HALTS` and `HALTED` in `moves.py` and `HaltsIn` and `Halted` in `UnitModels.Strides.cs` have to be the same.
@@ -46,6 +48,16 @@ One broad sign for each kind, flat above him or as light on the ground (`game/ab
 
 ![From 205 m, true to size and five times larger: before on the left, now on the right](long-run/soldiers-two-above.jpg)
 
+## What goes with them
+
+![Robot dog and paper dragon, before above and now below](long-run/soldiers-two-dog.jpg)
+
+The robot dog of American squads was made of smooth orange blocks that seemed to glow, and the paper dragon of Chinese squads of smooth red and yellow discs. Both are new, with the worn paint, metal and cloth that vehicles have (`game/companion.gdshader`).
+
+- **The dog** (`Companions.Dog.cs`): a case with seams, bolts and air slits, motors at the hips, knees of steel with a piston, feet of rubber, a head of cameras and a drum that feels distances. The paint is darker, worn to the metal, with mud from below. Its knees fold, its body sinks with each step, and it leans into starts and turns. From 90 m on a shape with a third of the corners takes its place.
+- **The dragon** (`Companions.Dragon.cs`): painted paper on hoops of bamboo, strips of cloth between them, a head with teeth, horns and a beard.
+- **Falcon, balloon and snow** have their shape of before, but bare bronze, cloth and snow instead of one smooth surface. I looked at all three.
+
 ## What the judges said
 
 Two judges who knew nothing of the game or of each other. Each got 28 sheets, old and new mixed by chance, without a word which was which: twelve kinds on grass and two on sand. Then 25 pairs from 205 m.
@@ -63,7 +75,7 @@ Two judges who knew nothing of the game or of each other. Each got 28 sheets, ol
 - **From above** the second judge preferred the new picture in 15 of 25 pairs, the old one in 2, and saw no difference in 8. Of those, three kinds have no sign of their own and had not changed.
 - **Still weak in their eyes:** the Shield Bearer (the shield hides the man), two men of a squad who stand behind each other in the picture, a turn that is milder than start and stop, prints too faint on dark ground, the lights of the Illusionist ("cheap"), the Fledgling (4 and 6).
 
-**After the second judge, seen by no judge:** the waves of the Codebreaker are gone; the star of a Conscript comes down with him when he sits or kneels (it floated above one who sat); the lean at the start is a little less steep; prints are darker, also on a road under snow; coats do not puff up so much when they run.
+**After the second judge, seen by no judge:** the waves of the Codebreaker are gone; the star of a Conscript comes down with him when he sits or kneels (it floated above one who sat); the lean at the start is a little less steep; prints are darker, also on a road under snow; coats do not puff up so much when they run; each man sets off in his own moment; few steps are begun without a duck; the robot dog and the dragon.
 
 ![Before and now: Grenadiers, Shield Bearer, Understudy](long-run/soldiers-two-heavy.jpg)
 
@@ -83,4 +95,4 @@ Two judges who knew nothing of the game or of each other. Each got 28 sheets, ol
 
 ## Tools
 
-`tools/inspect_rows.py` has `--moves` (without the pictures at rest, half the time) and `--ground=sand` or `snow`. Its log says what each man does in each picture.
+`tools/inspect_rows.py` has `--moves` (without the pictures at rest, half the time) and `--ground=sand` or `snow`. `tools/strips.sh` has `--way=CELLS`: how far they walk. Its log says what each man does in each picture.
