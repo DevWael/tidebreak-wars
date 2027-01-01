@@ -76,3 +76,28 @@ Where the old one won, this was changed afterwards, and no judge has seen that:
 | Submarines: the bow is lost, too dark at night (7 rows) | Less faint, a pale edge and an arrow on the bow, more light at night |
 | The sea stood in the hold of Oxcart and Drawbridge (3 rows) | See above |
 | The bow of Beeline at the start, a lamp on Splinter at night (2 rows) | Nothing |
+
+## What it costs
+
+Counted and timed with twenty ships and four boats in view at the usual height, half of them under way (`--weigh=fleet`, Storm Coast), and in the battle of 300. Before is the game without any of this.
+
+| | Before | Now |
+| --- | --- | --- |
+| Looks into pictures for each point, twenty ships, High | 28.09 | 27.74 |
+| The same, Low | 17.76 | 17.45 |
+| Looks, battle of 300, High | 31.93 | 31.92 |
+| See-through layers for each point, twenty ships / battle | 1.21 / 1.65 | 1.26 / 1.78 |
+| Work of the processor for a picture, middle of five runs each | 2.48 ms | 2.59 ms |
+| Calls to draw, twenty ships | 179 | 181 |
+
+The looks were won back in the water around the hulls: where neither foam nor a wave can be seen, `hull_wave.gdshader` and `hull_line.gdshader` look into no picture any more. Where a pump sits and where a hull drips is read from the coarse model, for one ship in a picture at most.
+
+On Low the looks were counted before the last of these steps, which takes away more.
+
+## What is not proven
+
+- There is no graphics card here: looks are counted, and how long a real card needs was not measured.
+- The pictures stand still. How smoke, flags, lean and pumps move was not judged by anybody but by numbers in the self-test.
+- What was changed after the judge (above) was seen only by the one who made it.
+- At night the white glints of the sea are still brighter than many a wake. They belong to the water.
+- Ricochet stays the weakest: it stands on its wings, and the water under it does little.
