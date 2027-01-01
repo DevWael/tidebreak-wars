@@ -143,7 +143,7 @@ def battle(unit, place):
         view[0], view[1], view[3], view[4] = f"{ALONE if unit['weapon'] and me else BUILT}", f"{x - long * .2 - 5:.0f}", f"{float(view[3]) * 1.15 + 9:.1f}", f"battle-{unit['id']}"
         # At the left side of the picture, so that nobody stands before it.
         others = ";".join(f"{foe},{1 - me},{x - gap * .8 + n * 7:.0f},{z + gap * .35 + n * 10 - 4:.0f},1,2500,0,{-25}" for n, foe in enumerate(foes(unit)))
-        return f"{unit['id']},{me},{x},{z},1,{2500 if unit['weapon'] else 62},0,90;{others}", ",".join(view), f"battle-{unit['id']}:" + (f"{3 + high * 0.3:.1f}" if sort(unit) == "sea" else f"+{high * .35:.1f}")
+        return f"{unit['id']},{me},{x},{z},1,{2500 if unit['weapon'] else 100},0,90;{others}", ",".join(view), f"battle-{unit['id']}:" + (f"{3 + high * 0.3:.1f}" if sort(unit) == "sea" else f"+{high * .35:.1f}")
     # Everybody looks to the north-west, so the sun stands behind the camera and the sea behind the enemy.
     face, foot = 200, unit["mover"] == "foot"
     way, others = math.radians(face), []
