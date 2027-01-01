@@ -178,7 +178,7 @@ public partial class UnitModels
         {
             ref Man man = ref _men[unit * MostFigures + n];
             Vector3 post = Free(middle, Post(unit, n, type.Figures, model.Apart, middle, heading));
-            if (other || !man.There || man.At.DistanceTo(post) > 9)
+            if (other || !man.There || man.At.DistanceTo(post) > (model.Rides ? 18 : 9))
             {
                 bool first = other || !man.There;
                 man = new Man { Wet = man.There ? man.Wet : 0, Dirty = man.There ? man.Dirty : 0, Dirt = man.Dirt, At = post, Faces = heading + (type.Figures > 1 ? 0.5f * (Own(unit, n, 1) - 0.5f) : 0), Does = first && !_onRopes[unit] && _clock - _comesOut[unit] < 0.4 ? all.Has("drop") : null, Part = 0, Changed = 1, Fired = -10, Since = _clock, There = true };

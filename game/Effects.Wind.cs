@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public partial class Effects
 {
     /// <summary>Snow lies on much of this coast, so it lies on its grass too.</summary>
-    private bool Winter => _winter ??= Ground is { } map && Enumerable.Range(0, map.Kind.Length / 97).Count(n => GroundKind.All[map.Kind[n * 97]].Id is "snow" or "packed" or "ice") * 97 * 4 > map.Kind.Length;
+    private bool Winter => _winter ??= Ground is { } map && Enumerable.Range(0, map.Kind.Length / 97).Count(n => GroundKind.All[map.Kind[n * 97]].Id is "snow" or "packed" or "ice") * 97 * 10 > map.Kind.Length;
     private bool? _winter;
 
     /// <summary>What the wind finds there: its colour in the air, and how easily it flies.</summary>

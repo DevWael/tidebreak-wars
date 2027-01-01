@@ -96,6 +96,7 @@ public partial class SelfTest
         bool tilted = Math.Abs(lies.X.Y) > 0.06f;
         for (int n = 0; n < 150; n++) lies = air.Lists(1, ship, false, false, dt);
         Check("a ship on dry ground lies on one side, and comes up with the water", tilted && lies == Basis.Identity);
+        CheckWays(units, types, camera, dt);
         units.QueueFree();
         camera.QueueFree();
     }

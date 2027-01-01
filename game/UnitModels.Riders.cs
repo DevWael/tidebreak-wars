@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 // For the eye only: the squad is where the rules say. docs/motion-two.md
 public partial class UnitModels
 {
-    private const float Holds = 12, Speeds = 15, Stops = 20; // m/s2: in a curve, when he starts and when he brakes
+    private const float Holds = 16, Speeds = 18, Stops = 30; // m/s2: in a curve, when he starts and when he brakes
 
     /// <summary>One bike rides on for a moment.</summary>
     /// <returns>How far it went, in m.</returns>
@@ -33,7 +33,7 @@ public partial class UnitModels
                 Vector2 goes = flow + way * 2.1f + (pace > 1 ? off : Vector2.Zero);
                 if (!moves) goes = goes.LimitLength(Mathf.Sqrt(1.6f * Stops * far));
                 float turn = Mathf.AngleDifference(man.Faces, Mathf.Atan2(goes.X, goes.Y)), can = Math.Min(3.9f, Holds / Math.Max(1.5f, pace));
-                wants = Math.Min(goes.Length(), 1.45f * full) * Math.Clamp(Mathf.Cos(turn), 0.42f, 1);
+                wants = Math.Min(goes.Length(), 1.45f * full) * Math.Clamp(Mathf.Cos(turn), 0.25f, 1);
                 steers = Math.Clamp(turn * 5, -can, can);
             }
             man.Steers = Mathf.Lerp(man.Steers, pace > 0.3f || wants > 0.3f ? steers : 0, 1 - Mathf.Exp(-11 * step));
