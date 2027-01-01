@@ -15,9 +15,9 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 	// Trodden: bare earth where the grass has given up, with an edge of tufts.
 	float trod = smoothstep(0.26, 0.62, smooth_.a + 0.42 * (small - 0.5) + 0.34 * (tufts - 0.5)) * dry;
 	float light = dot(colour, vec3(0.30, 0.59, 0.11));
-	// On pale sand a path is paler still, for feet have pressed it smooth, and loose sand lies dark along its sides.
-	float pale = smoothstep(0.11, 0.17, light) * smoothstep(0.62, 0.50, light);
-	vec3 earth = mix(mix(vec3(0.225, 0.172, 0.108), vec3(0.30, 0.245, 0.165), small) * (0.72 + 0.55 * tufts), colour * 1.34 + vec3(0.030, 0.022, 0.012), pale);
+	// On bare ground a path is paler than what lies around it, for feet have pressed it smooth, and loose earth lies dark along its sides.
+	float pale = smoothstep(-0.004, 0.026, colour.r - colour.g) * smoothstep(0.62, 0.50, light);
+	vec3 earth = mix(mix(vec3(0.225, 0.172, 0.108), vec3(0.30, 0.245, 0.165), small) * (0.72 + 0.55 * tufts), mix(colour * 1.60, vec3(0.44, 0.36, 0.25), 0.30) * (0.90 + 0.20 * tufts), pale);
 	colour *= 1.0 - 0.34 * pale * smoothstep(0.02, 0.30, trod) * smoothstep(0.95, 0.45, trod);
 	colour = mix(colour, earth, 0.80 * trod);
 

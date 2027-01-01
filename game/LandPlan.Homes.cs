@@ -447,11 +447,11 @@ public sealed partial class LandPlan
         foreach (Home home in Homes)
         {
             Vector2 door = home.Place + new Vector2(Mathf.Sin(home.Turn), Mathf.Cos(home.Turn)) * 5;
-            Mark(home.Place, home.Name == "farmhouse" ? 15 : 11, 0.46f); // the paths are bare, and between them a little grows
-            Mark(door, 6, 1);
+            Mark(home.Place, home.Name == "farmhouse" ? 13 : 9, 0.34f); // the paths are bare, and between them a little grows
+            Mark(door, 4.5f, 1);
             TreadLane(home, Mark);
             if (_road[At(door)] < 14) Way(door, Middle(_way[At(door)]));
-            foreach (Home other in Homes) if (other.Thing > home.Thing && (other.Place - home.Place).Length() is < 24) Way(door, other.Place + new Vector2(Mathf.Sin(other.Turn), Mathf.Cos(other.Turn)) * 5);
+            foreach (Home other in Homes) if (other.Thing > home.Thing && (other.Place - home.Place).Length() is < 15) Way(door, other.Place + new Vector2(Mathf.Sin(other.Turn), Mathf.Cos(other.Turn)) * 5);
         }
 
         void Way(Vector2 from, Vector2 to) { for (float s = 0; s <= 1; s += 1.5f / Math.Max(3, (to - from).Length())) Mark(from.Lerp(to, s), 3.4f, 0.85f); }

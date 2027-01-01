@@ -130,11 +130,11 @@ public sealed partial class LandPlan
         int wanted = Math.Min(paved ? 9 : 6, 2 + houses / 2), set = 0, cloths = 0;
         float open = About(0, Mathf.Tau);
         // First the large cloths, and two tables in the shade of each.
-        for (int n = 0; n < 110 && _style.Canopies.Length > 0 && cloths < Math.Min(4, 1 + houses / 4); n++)
+        for (int n = 0; n < 200 && _style.Canopies.Length > 0 && cloths < Math.Min(4, 1 + houses / 4); n++)
         {
             float way = open + 0.7f + n * 2.39996f % (Mathf.Tau - 1.4f);
-            Vector2 off = new(Mathf.Sin(way), Mathf.Cos(way)), along = new(off.Y, -off.X), at = square + off * About(4.8f, 7 + n * 0.09f);
-            if (!Set(_style.Canopies[cloths % _style.Canopies.Length], at, way + Mathf.Pi, 1.9f, onRoad: paved)) continue;
+            Vector2 off = new(Mathf.Sin(way), Mathf.Cos(way)), along = new(off.Y, -off.X), at = square + off * About(4.8f, 7 + n * 0.05f);
+            if (!Set(_style.Canopies[cloths % _style.Canopies.Length], at, way + Mathf.Pi, 2.3f, onRoad: paved)) continue;
             cloths++;
             for (int k = -1; k <= 1; k += 2) Add(_style.Market[set++ % _style.Market.Length], at + along * k * 1.55f, way + Mathf.Pi + About(-0.2f, 0.2f), 1.1f);
         }
