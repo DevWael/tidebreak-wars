@@ -39,6 +39,7 @@ public partial class Weigh(Main main, string parts, Action<double>? told = null)
 
     private async Task Scene(string part)
     {
+        if (part == "saving") { await Saving(); return; } // no text
         (WeatherView.Forced, bool drawn) = (null, DisplayServer.GetName() != "headless");
         bool late = part is "late" or "latenight" or "latestorm", dark = part.EndsWith("night"), storm = part.EndsWith("storm") || part == "stormnight"; // no text
         MatchSetup setup = late ? MatchSetup.Teams(3, _map, "1v1v1v1v1v1v1v1") : MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia") with { Map = _map, PointsToWin = 1_000_000 };
