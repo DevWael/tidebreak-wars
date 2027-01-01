@@ -52,12 +52,16 @@ void fragment() {
 	float broken = 0.35 + 0.9 * pattern.y; // no row is as strong as its neighbour
 	float wander = (pattern.y - 0.5) * 3.4, turn = (s * 0.62 - x * 0.95) * 6.2832 / apart + TIME * 1.5 + luck + wander;
 	float crest = 0.5 + 0.5 * sin(turn), body = hump(out_by + 0.02 * s, 0.5 + 0.060 * s) * smoothstep(0.02, 0.35, t) * last;
-	float arm = hump(out_by, 0.35 + 0.030 * s) * (0.15 + 0.85 * pow(crest, 1.6)) * smoothstep(0.02, 0.30, t) * smoothstep(2.3, 0.5, t);
+	float arm = hump(out_by, 0.45 + 0.045 * s) * mix(1.0, 0.15 + 0.85 * pow(crest, 1.6), smoothstep(0.35, 1.5, t)) * smoothstep(0.02, 0.22, t) * smoothstep(2.4, 0.3, t);
 	// Long low waves between the arms, bent backwards, and the water that the screws throw up.
 	float inside = smoothstep(0.0, -3.0, out_by) * smoothstep(1.0, 1.25, t) * last, long_turn = (s + 0.022 * side * side) * 6.2832 / (0.26 * length_) - TIME * 0.8 + wander;
-	float boil = hump(x, wide * (0.62 + 0.55 * behind / length_)) * smoothstep(-0.5, 0.8, hull.w + 0.6 - at.y) * smoothstep(1.1, 0.0, behind / length_);
-	float near = clamp(max(max(curl * mix(pace, own, 0.5) * 1.15, arm * own * 1.1), boil * pace * 0.85), 0.0, 1.0);
-	float lace = texture(sea_foam, on_map.yx / 3.3).r, foam = smoothstep(0.98 - near, 1.42 - near, 0.62 * pattern.x + 0.45 * lace) * smoothstep(0.0, 0.4, near);
+	// Two screws throw up two streams that run into one farther back; a narrow hull has one.
+	float streams = wide * 0.44 * smoothstep(1.6, 2.4, wide) * smoothstep(0.9, 0.15, behind / length_);
+	float boil = hump(x - streams, (wide - streams) * (0.55 + 0.55 * behind / length_)) * smoothstep(-0.5, 0.8, hull.w + 0.6 - at.y) * smoothstep(1.1, 0.0, behind / length_);
+	// The water stands up white at the stem and falls back along the bow.
+	float stands = hump(x - shape - 0.10, 0.45 + 0.75 * t / 0.25) * smoothstep(-0.05, 0.0, t) * smoothstep(0.34, 0.06, t);
+	float near = clamp(max(max(max(curl * mix(pace, own, 0.5) * 1.05, stands * own * 1.35), arm * own * 0.92), boil * pace * 0.9), 0.0, 1.0);
+	float lace = texture(sea_foam, on_map.yx / 3.3).r, foam = smoothstep(0.98 - near, 1.55 - near, 0.55 * pattern.x + 0.55 * lace) * smoothstep(0.0, 0.4, near);
 	// Waves without foam show by the light: the side towards the sky is bright, the other one dark.
 	float tilt = (cos(turn) * body * 0.75 + cos(long_turn) * inside * 0.30) * own * broken, lit = step(0.0, tilt);
 	float wave_seen = abs(tilt) * mix(0.42, 0.24, lit) * (1.0 - foam);

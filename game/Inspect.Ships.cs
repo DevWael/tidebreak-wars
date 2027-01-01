@@ -10,6 +10,7 @@ public partial class Inspect
     private async Task Sail(UnitType type, Vector2 sea)
     {
         Map map = World.Map;
+        if (Option("sail", "") == "shore") { await Land(type); return; } // no text
         string hour = Option("sail", "day"), coat = type.Army is "nato" or "all" or "none" ? "usa" : type.Army == "soviet" ? "russia" : type.Army;
         bool red = Country.Find(coat)!.Union == Union.Soviet;
         Paint.Wear(red ? "usa" : coat, red ? coat : "russia");
@@ -68,5 +69,63 @@ public partial class Inspect
         }
         await Remove(one);
         if (hour == "night") _battle.ForceNight(false); // no text
+    }
+
+    /// <summary>It comes ashore and goes back: taken just before the line, on it, just after it, some seconds later, and on its way out. A landing ship runs up as far as it can.</summary>
+    private async Task Land(UnitType type)
+    {
+        Map map = World.Map;
+        bool ship = type.Mover == Mover.Ship;
+        string coat = type.Army is "nato" or "all" or "none" ? "usa" : type.Army == "soviet" ? "russia" : type.Army;
+        bool red = Country.Find(coat)!.Union == Union.Soviet;
+        Paint.Wear(red ? "usa" : coat, red ? coat : "russia");
+        byte player = red ? (byte)1 : (byte)0;
+        float level = map.Clock.Level(World.Tick) / 1000f, sun = Mathf.RadToDeg(_battle.Ground.Sun.GlobalRotation.Y), size = UnitModels.LengthOf(type), tall = UnitModels.HeightOf(type);
+        // A straight shore: 26 m out deep water, 26 m in dry ground, and free of everything.
+        float Ground(Vector2 at) => _battle.Ground.Land.HeightAt(at.X, at.Y);
+        int CellAt(Vector2 at) => map.CellAt((int)(at.X * 1000), (int)(at.Y * 1000));
+        bool Goes(Vector2 at) => at.X > 20 && at.Y > 20 && at.X < map.Wide * 2 - 20 && at.Y < map.High * 2 - 20 && map.CanPark(type.Mover, CellAt(at));
+        (float best, Vector2 line, Vector2 inland) = (float.MaxValue, default, default);
+        for (float z = 60; z < map.High * 2 - 60; z += 9)
+            for (float x = 60; x < map.Wide * 2 - 60; x += 9)
+            {
+                var at = new Vector2(x, z);
+                if (Math.Abs(Ground(at) - level) > 0.25f) continue;
+                for (int n = 0; n < 8; n++)
+                {
+                    Vector2 way = Vector2.FromAngle(n * Mathf.Pi / 4);
+                    float deep = level - Ground(at - way * 30), high = Ground(at + way * 30) - level;
+                    if (deep < 2.6f || high is < 0.3f or > 4 || !Goes(at - way * 30) || !ship && !Enumerable.Range(-6, 13).All(k => Goes(at + way * k * 5))) continue;
+                    float bad = Enumerable.Range(1, 5).Sum(k => Math.Max(0, Ground(at - way * k * 6) - Ground(at - way * (k - 1) * 6)) + Math.Max(0, Ground(at + way * (k - 1) * 6) - Ground(at + way * k * 6))) + 0.2f * Math.Abs(high - 1.5f) + 0.3f * Math.Abs(way.AngleTo(Vector2.FromAngle(Mathf.DegToRad(90 - sun - 75)))) + 4f / (1 + _battle.Ground.Land.Things.Min(t => new Vector2(t.X, t.Z).DistanceTo(at)));
+                    if (bad < best) (best, line, inland) = (bad, at, way);
+                }
+            }
+        if (best == float.MaxValue) { GD.PrintErr($"inspect: no shore for {type.Id}"); return; }
+        Vector2 From(float m) => line + inland * m;
+        int one = Put(type, player, CellAt(From(-30)));
+        while (one >= _battle.Now.Count || !_battle.Now.Alive[one]) await Frame();
+        (World.FaceX[one], World.FaceY[one]) = ((int)(inland.X * 1000), (int)(inland.Y * 1000));
+        float heads = Mathf.RadToDeg(Mathf.Atan2(inland.X, inland.Y)), yaw = heads + 62;
+        if (Math.Abs(Mathf.AngleDifference(Mathf.DegToRad(yaw), Mathf.DegToRad(sun))) > Math.Abs(Mathf.AngleDifference(Mathf.DegToRad(heads - 62), Mathf.DegToRad(sun)))) yaw = heads - 62;
+        float far = size / 2 + 20;
+        void Look(float more) { UnitModels.Close = true; _eye = (() => _battle.PlaceOf(one) + Vector3.Up * tall * 0.3f, far + more, Mathf.DegToRad(yaw), Mathf.DegToRad(22), Math.Clamp(Mathf.RadToDeg(2 * Mathf.Atan(size * 0.48f / far)), 14, 75)); _battle.Camera.Fov = _eye.Value.Fov; _battle.Cameraman = Hold; }
+        float Past() => new Vector2(_battle.PlaceOf(one).X - line.X, _battle.PlaceOf(one).Z - line.Y).Dot(inland);
+        Look(0);
+        await Wait(1.5f);
+        GD.Print($"inspect: {type.Id} at the shore {line}, the sea at {level:F1}");
+        int shot = 0;
+        async Task Snap(string name) { _fresh = true; shot++; await Take($"{type.Id}-shore-{name}"); GD.Print($"inspect: {name} {Past():F1} m past the line"); }
+        int goal = Enumerable.Range(0, 60).Select(k => 30 - k).Select(k => CellAt(From(k))).First(c => map.CanPark(type.Mover, c) && !map.IsClosed(type.Mover, c, World.Tick));
+        World.Give(new Command(player, OrderKind.Move, goal, -1, [World.IdOf(one)]));
+        for (int n = 0; n < 14 * Fps && Past() < (ship ? -size * 0.62f : -2.5f) && (n < Fps * 2 || _battle.Now.Moving[one]); n++) await Frame();
+        await Snap("in-1");
+        await Wait(0.5f); await Snap("in-2");
+        await Wait(0.9f); await Snap("in-3");
+        await Wait(3.5f); await Snap("in-4");
+        World.Give(new Command(player, OrderKind.Move, CellAt(From(-32)), -1, [World.IdOf(one)]));
+        for (int n = 0; n < 14 * Fps && Past() > (ship ? -size * 0.7f : 2.5f); n++) await Frame();
+        await Snap("out-1");
+        await Wait(0.8f); await Snap("out-2");
+        await Remove(one);
     }
 }

@@ -1,0 +1,26 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// Submarines: their body seen through the water. Only those that the picture knows are drawn, so nothing here tells of a hidden one. docs/ships.md
+public sealed partial class Sailing
+{
+    private readonly Dictionary<string, Throng> _bodies = [];
+    private ShaderMaterial? _below;
+    private Aabb _everywhere;
+    internal int Bodies => _bodies.Values.Sum(b => b.Count);
+
+    /// <summary>The body under the surface.</summary>
+    /// <param name="where">How its model stands.</param>
+    public void Below(int unit, UnitType type, in Transform3D where, float level, Color side)
+    {
+        if (!_bodies.TryGetValue(type.Model, out Throng? all))
+        {
+            _below ??= new ShaderMaterial { Shader = Ahead.Load<Shader>("res://hull_below.gdshader"), RenderPriority = 1 };
+            all = _bodies[type.Model] = Throng.Under(this, UnitModels.LoadLevels($"res://assets/units/{type.Model}.glb")[3], _below, _everywhere, GeometryInstance3D.ShadowCastingSetting.Off);
+            all.Begin();
+        }
+        all.Put(where, side, new Color(level, unit * 0.618f % 1, 0));
+    }
+}

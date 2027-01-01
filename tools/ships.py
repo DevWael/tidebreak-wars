@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every ship at rest, starting, under way, in a curve, stopping and turning on the spot, from near and from 205 m, by day, at night and in a storm. See game/Inspect.Ships.cs.
+"""Every ship at rest, starting, under way, in a curve, stopping and turning on the spot, from near and from 205 m, by day, at night and in a storm, and how it comes ashore (--hours=shore). See game/Inspect.Ships.cs.
 
   tools/ships.py FOLDER [NAME ...] [--hours=day,night,storm] [--jobs=2]    takes the pictures and puts each ship on a sheet, FOLDER/NAME.jpg
   tools/ships.py pairs OUT.jpg BEFORE NOW NAME[,NAME] [KEY,KEY]            two folders side by side, unmarked with --blind=SEED (then OUT.txt says which is which)
@@ -12,8 +12,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHIPS = 'lamplighter pike moray splinter bristler groundswell coxswain dovecote beeline ricochet seawall saltkeep hearthlight black-ice ninelink noonday night-net lenj drawbridge oxcart lenj-boat sea-tigers skiff-lancer'.split()
 option = dict((a[2:].split('=', 1) + [''])[:2] for a in sys.argv[1:] if a.startswith('--'))
 rest = [a for a in sys.argv[1:] if not a.startswith('--')]
-WORDS = {'rest': 'at rest', 'behind': 'at rest, from behind', 'start': 'starts', 'sails': 'under way', 'curve': 'in a curve', 'stop': 'stops', 'turn': 'turns on the spot'}
-KEYS = {'day': ['rest', 'behind', 'start', 'sails', 'curve', 'stop', 'turn'], 'night': ['rest', 'sails'], 'storm': ['rest', 'sails'], 'shore': []}
+WORDS = {'rest': 'at rest', 'behind': 'at rest, from behind', 'start': 'starts', 'sails': 'under way', 'curve': 'in a curve', 'stop': 'stops', 'turn': 'turns on the spot', 'in-1': 'comes ashore', 'in-2': 'on the line', 'in-3': 'on land', 'in-4': 'a few seconds later', 'out-1': 'goes back', 'out-2': 'is afloat'}
+KEYS = {'day': ['rest', 'behind', 'start', 'sails', 'curve', 'stop', 'turn'], 'night': ['rest', 'sails'], 'storm': ['rest', 'sails'], 'shore': ['in-1', 'in-2', 'in-3', 'in-4', 'out-1', 'out-2']}
 WIDE, HIGH = 640, 360
 font = ImageFont.load_default(15)
 
@@ -31,7 +31,7 @@ def run(folder, names, hours):
 
 
 def sheet(folder, name, hours):
-    shots = [(h, k, high) for h in hours for k in KEYS[h] for high in ('', '-high') if not (k == 'behind' and high)]
+    shots = [(h, k, high) for h in hours for k in KEYS[h] for high in ('', '-high') if not ((k == 'behind' or h == 'shore') and high)]
     page = Image.new('RGB', (4 * WIDE, -(-len(shots) // 4) * HIGH), (18, 22, 26))
     pen = ImageDraw.Draw(page)
     for n, (hour, key, high) in enumerate(shots):
