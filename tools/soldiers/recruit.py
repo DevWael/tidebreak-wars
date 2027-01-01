@@ -228,9 +228,10 @@ bake.finish, bake.soup_of, bake.unwrap = finish, clean, unwrap
 
 def main():
     import countries
+    import crews
     import nato
     import soviet
-    men = nato.MEN | soviet.MEN | countries.MEN
+    men = nato.MEN | soviet.MEN | countries.MEN | crews.MEN
     words = [a for a in sys.argv[1:] if not a.startswith("--")]
     out = next((Path(a[6:]) for a in sys.argv if a.startswith("--out=")), OUT / "units")
     for name in words or men:

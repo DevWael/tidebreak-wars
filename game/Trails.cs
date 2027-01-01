@@ -39,7 +39,7 @@ public sealed class Trails
         (_wide, _high) = (land.MapWide * Fine, land.MapHigh * Fine);
         Across = (_wide + Inner - 1) / Inner;
         int all = Across * ((_high + Inner - 1) / Inner);
-        (_marks, _worn, _depth, _alive, _changed) = (new byte[]?[all], new byte[]?[all], new byte[]?[all], new bool[all], new bool[all]);
+        (_marks, _worn, _depth, _alive, _changed, _sentAt) = (new byte[]?[all], new byte[]?[all], new byte[]?[all], new bool[all], new bool[all], new float[all]);
         Image empty = Image.CreateEmpty(Side, Side, false, Image.Format.Rg8);
         Texture = new Texture2DArray();
         Texture.CreateFromImages([.. Enumerable.Repeat(empty, all)]);
@@ -314,22 +314,28 @@ public sealed class Trails
         return sum;
     }
 
-    private const int MostSent = 16; // squares in one frame: as many as a map of 640 m has
+    private const int MostSent = 4;       // squares in one frame: each is 200 KB that are copied, and a wave of them after everything has faded a little was a long picture
+    private const float Again = 0.1f;     // s: a track begins under the middle of a vehicle, so nobody sees that it comes a moment later
+    private readonly float[] _sentAt;
+    private float _now;
     private int _nextSent;
 
     /// <summary>Gives the graphics card what has changed near the view. Call it every frame.</summary>
     /// <param name="reach">How far around the middle of the view, in m.</param>
-    public void Send(Vector3 middle, float reach)
+    /// <param name="passed">s since the last picture.</param>
+    public void Send(Vector3 middle, float reach, float passed)
     {
         Begin();
+        _now += passed;
         for (int n = 0, sent = 0; n < _changed.Length && sent < MostSent; n++)
         {
             int square = _nextSent = (_nextSent + 1) % _changed.Length;
-            if (!Volatile.Read(ref _changed[square])) continue;
+            if (!Volatile.Read(ref _changed[square]) || _now < _sentAt[square]) continue;
             float x = (square % Across + 0.5f) * Square, z = (square / Across + 0.5f) * Square;
             if (Math.Abs(x - middle.X) > reach + Square / 2 || Math.Abs(z - middle.Z) > reach + Square / 2) continue;
             Interlocked.Exchange(ref _changed[square], false); // before the marks are read: what comes now is sent the next time
             sent++;
+            _sentAt[square] = _now + Again;
             using Image image = Image.CreateFromData(Side, Side, false, Image.Format.Rg8, _marks[square]!);
             Texture.UpdateLayer(image, square);
         }

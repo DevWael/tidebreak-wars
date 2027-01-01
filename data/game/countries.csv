@@ -5,7 +5,7 @@ germany,nato,field_repair=22 repair=125 vents=105
 pakistan,nato,defences=90 vents=103 buildings=98
 ukraine,nato,light_pace=108 sight=106 vents=106
 russia,soviet,heavy_damage=106 defence_taken=90 buildings=101
-china,soviet,factories=106 units=95 vents=98
-egypt,soviet,wading=1 legs=50 buildings=99
+china,soviet,factories=106 units=95
+egypt,soviet,wading=1 legs=50 buildings=97
 north-korea,soviet,boat_pace=107 infantry=90 buildings=97
 iran,soviet,boat_price=92 drones=85 buildings=97 vents=102

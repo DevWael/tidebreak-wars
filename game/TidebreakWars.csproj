@@ -6,8 +6,8 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <!-- Quick code, also for who starts the game from the repository: see src/Directory.Build.props. -->
     <Optimize>true</Optimize>
-    <!-- What has loops is translated well at once, which Rehearsal.cs does beside the menu. Otherwise it is done again in the middle of the battle, in the way of a picture. -->
-    <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>
+    <!-- Everything of ours is translated well at once, which Rehearsal.cs does beside the menu. Otherwise it is first translated quickly and badly, and again in the middle of the battle: docs/lighter.md. -->
+    <TieredCompilationQuickJit>false</TieredCompilationQuickJit>
     <RootNamespace>TidebreakWars.Game</RootNamespace>
     <!-- Numbers and capitals do not follow the computer: Culture.cs. A Linux without the library for that (ICU) can start the game too. -->
     <InvariantGlobalization>true</InvariantGlobalization>

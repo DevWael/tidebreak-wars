@@ -10,7 +10,7 @@ const float DUNES[13]   = float[13](      0.00, 0.30, 0.00, 0.00, 0.00, 0.00, 0.
 const float ROCKS[13]   = float[13](      0.10, 0.08, 0.75, 0.16, 0.55, 0.03, 0.08, 0.22, 0.22, 0.45, 0.42, 0.03, 0.25);
 const float PLATES[13]  = float[13](      0.00, 0.00, 0.90, 0.00, 0.00, 0.18, 0.00, 0.10, 0.85, 0.00, 0.90, 0.00, 0.00); // broken ground, plates some m wide
 const float POOLS[13]   = float[13](      0.10, 0.00, 0.00, 0.25, 0.10, 0.45, 0.30, 0.00, 0.00, 0.16, 0.00, 0.85, 0.00); // wet hollows
-const float LITTER[13]  = float[13](      0.00, 0.35, 0.00, 1.00, 0.00, 0.80, 0.15, 0.00, 0.00, 0.00, 0.10, 0.00, 0.00); // leaves, straw, shells
+const float LITTER[13]  = float[13](      0.00, 0.35, 0.00, 0.55, 0.00, 0.80, 0.15, 0.00, 0.00, 0.00, 0.10, 0.00, 0.00); // leaves, straw, shells
 const float TINT[13]    = float[13](      0.45, 0.74, 0.72, 0.58, 0.74, 0.60, 0.45, 0.82, 0.72, 0.42, 0.72, 0.42, 0.35); // how much of the colours below
 const float EARTH[13]   = float[13](      0.70, 0.90, 0.00, 0.70, 0.00, 0.80, 1.00, 1.00, 0.90, 0.00, 1.00, 0.70, 0.00); // steep banks are earth and no rock
 const float BEDS[13]    = float[13](      0.45, 0.35, 0.60, 0.45, 0.55, 0.22, 0.50, 1.00, 0.90, 0.60, 0.90, 0.25, 0.50); // how plainly one sees the layers of a bank: sandstone much, clay hardly
@@ -21,13 +21,13 @@ const float GREEN[13]   = float[13](      1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 1.
 const vec4 SPREAD[13] = vec4[13](vec4(0.230, 0.230, 0.070, 0.45), vec4(0.110, 0.165, 0.045, 0.60), vec4(0.0), vec4(0.0), vec4(0.165, 0.088, 0.105, 0.50), vec4(0.0), vec4(0.060, 0.115, 0.030, 0.50),
 	vec4(0.300, 0.235, 0.115, 0.35), vec4(0.0), vec4(0.178, 0.086, 0.130, 0.42), vec4(0.0), vec4(0.110, 0.135, 0.048, 0.40), vec4(0.0));
 // Dry and high, usual, low and moist, the clumps.
-const vec3 HIGH[13] = vec3[13](vec3(0.250, 0.232, 0.112), vec3(0.500, 0.430, 0.300), vec3(0.150, 0.122, 0.100), vec3(0.270, 0.205, 0.092), vec3(0.220, 0.215, 0.145), vec3(0.300, 0.245, 0.130), vec3(0.235, 0.215, 0.110),
+const vec3 HIGH[13] = vec3[13](vec3(0.250, 0.232, 0.112), vec3(0.500, 0.430, 0.300), vec3(0.150, 0.122, 0.100), vec3(0.270, 0.205, 0.092), vec3(0.285, 0.275, 0.180), vec3(0.300, 0.245, 0.130), vec3(0.235, 0.215, 0.110),
 	vec3(0.470, 0.375, 0.235), vec3(0.480, 0.420, 0.330), vec3(0.225, 0.215, 0.120), vec3(0.430, 0.345, 0.225), vec3(0.235, 0.240, 0.115), vec3(0.560, 0.610, 0.680));
-const vec3 MEAN[13] = vec3[13](vec3(0.150, 0.190, 0.074), vec3(0.215, 0.225, 0.100), vec3(0.082, 0.070, 0.062), vec3(0.190, 0.142, 0.068), vec3(0.135, 0.168, 0.070), vec3(0.205, 0.170, 0.092), vec3(0.128, 0.172, 0.062),
+const vec3 MEAN[13] = vec3[13](vec3(0.150, 0.190, 0.074), vec3(0.215, 0.225, 0.100), vec3(0.082, 0.070, 0.062), vec3(0.185, 0.148, 0.080), vec3(0.175, 0.205, 0.092), vec3(0.205, 0.170, 0.092), vec3(0.128, 0.172, 0.062),
 	vec3(0.370, 0.285, 0.170), vec3(0.330, 0.270, 0.195), vec3(0.138, 0.172, 0.076), vec3(0.320, 0.245, 0.155), vec3(0.150, 0.190, 0.078), vec3(0.480, 0.510, 0.550));
-const vec3 DEEP[13] = vec3[13](vec3(0.098, 0.135, 0.054), vec3(0.150, 0.168, 0.072), vec3(0.046, 0.042, 0.041), vec3(0.125, 0.088, 0.050), vec3(0.090, 0.092, 0.062), vec3(0.128, 0.112, 0.068), vec3(0.085, 0.122, 0.046),
+const vec3 DEEP[13] = vec3[13](vec3(0.098, 0.135, 0.054), vec3(0.150, 0.168, 0.072), vec3(0.046, 0.042, 0.041), vec3(0.125, 0.088, 0.050), vec3(0.128, 0.132, 0.084), vec3(0.128, 0.112, 0.068), vec3(0.085, 0.122, 0.046),
 	vec3(0.265, 0.205, 0.125), vec3(0.225, 0.185, 0.140), vec3(0.092, 0.115, 0.058), vec3(0.215, 0.165, 0.108), vec3(0.092, 0.110, 0.060), vec3(0.390, 0.440, 0.505));
-const vec3 TUFT[13] = vec3[13](vec3(0.115, 0.165, 0.048), vec3(0.140, 0.185, 0.060), vec3(0.105, 0.118, 0.046), vec3(0.250, 0.170, 0.055), vec3(0.150, 0.090, 0.098), vec3(0.260, 0.215, 0.095), vec3(0.090, 0.150, 0.040),
+const vec3 TUFT[13] = vec3[13](vec3(0.115, 0.165, 0.048), vec3(0.140, 0.185, 0.060), vec3(0.105, 0.118, 0.046), vec3(0.335, 0.265, 0.120), vec3(0.190, 0.150, 0.110), vec3(0.260, 0.215, 0.095), vec3(0.090, 0.150, 0.040),
 	vec3(0.185, 0.185, 0.095), vec3(0.180, 0.175, 0.105), vec3(0.128, 0.120, 0.066), vec3(0.190, 0.180, 0.100), vec3(0.130, 0.170, 0.058), vec3(0.190, 0.170, 0.125));
 
 float row_of_home(float at, float wide, float size) { return sin(at * 6.28318 / wide) * smoothstep(2.6, 5.2, wide / size); } // see row_of
@@ -67,9 +67,11 @@ void clumps(inout Near n, vec2 at, float wide, float much, float size, vec3 own,
 		vec2 off = (p - vec2(here + ivec2(x, z)) - 0.15 - 0.7 * more.xy) * wide;
 		float d = length(off * vec2(1.0, 0.8 + 0.5 * luck.z)) / round_it + 1.1 * (torn - 0.5) + 1.5 * (torn_too - 0.5);
 		if (d > 2.0) continue;
-		n.dark *= 1.0 - 0.38 * see * smoothstep(1.7, 0.9, d);
-		vec3 is = mix(own, dot(own, vec3(0.30, 0.59, 0.11)) * vec3(1.32, 1.05, 0.50), 0.7 * more.z * more.z) * (0.62 + 0.55 * smoothstep(1.0, 0.1, d) + 0.7 * (torn_too - 0.5)) * (0.82 + 0.36 * more.w);
-		lay(n, 0.05 * smoothstep(1.0, 0.3, d), -off / round_it * 0.62 * smoothstep(0.0, 0.7, d), mix(is, land, 0.12), smoothstep(1.0, 1.0 - 0.16 - 1.2 * size / round_it, d) * see * 0.94);
+		n.dark *= 1.0 - 0.26 * see * smoothstep(1.7, 0.9, d);
+		float turn = atan(off.y, off.x), leaves_ = sin(turn * 11.0 + 9.0 * luck.w + 5.0 * torn_too) * sin(turn * 7.0 + 5.0 * more.x), spread = shows(round_it * 0.35, size) * smoothstep(0.12, 0.6, d); // from near one sees single leaves that go out from the root
+		vec3 is = mix(own, dot(own, vec3(0.30, 0.59, 0.11)) * vec3(1.32, 1.05, 0.50), 0.7 * more.z * more.z) * max(0.66, 0.74 + 0.30 * smoothstep(1.0, 0.1, d) + 0.5 * (torn_too - 0.5) + 0.34 * leaves_ * spread) * (0.88 + 0.28 * more.w);
+		d += 0.30 * leaves_ * spread;
+		lay(n, 0.05 * smoothstep(1.0, 0.3, d), -off / round_it * 0.20 * smoothstep(0.0, 0.7, d), mix(is, land, 0.12), smoothstep(1.0, 1.0 - 0.16 - 1.2 * size / round_it, d) * see * 0.94);
 	}
 }
 
@@ -154,13 +156,14 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	float high = (roll - 0.5) * 4.0; // about -1 to 1
 
 	// The colours: dry on the rises, moist in the hollows, with an edge of tufts.
-	float drift = high + 0.9 * (small - 0.5) + 0.8 * (fine - 0.5);
+	// Outside of the bases the large patches are weaker than the grain: armies stand there, and the eye has to find them and no brown spots.
+	float broad = much * mix(0.55, coast == 3 ? 0.62 : 1.0 /* between leaves of three colours the dry and the moist looked like camouflage, and no yellow tank was found on it */, smoothstep(0.84, 1.0, is_home)), drift = high + 0.9 * (small - 0.5) + 0.8 * (fine - 0.5);
 	vec3 own = mix(MEAN[coast], HIGH[coast], smoothstep(0.10, 0.55, drift));
 	own = mix(own, DEEP[coast], smoothstep(-0.12, -0.60, drift));
 	float light = dot(colour, vec3(0.30, 0.59, 0.11)), is = dot(own, vec3(0.30, 0.59, 0.11));
 	float grain = clamp(light / max(dot(MEAN[coast], vec3(0.30, 0.59, 0.11)), 0.02), 0.75, 1.3); // what the map says, light or dark, stays a little
-	colour = mix(colour, own * mix(1.0, grain, 0.45 * (1.0 - gone_way)) * (0.90 + 0.40 * (grit - 0.5) + 0.30 * (fine - 0.5)), mix(TINT[coast], coast == 12 ? 1.0 : 0.90, gone_way) * much);
-	colour = mix(colour, SPREAD[coast].rgb * (0.80 + 0.8 * (grit - 0.25)), SPREAD[coast].a * much * smoothstep(0.50, 0.60, paper_at(mat2(0.28, 0.96, -0.96, 0.28) * ground + 80.0, 127.0, 1.0) + 0.45 * (small - 0.5) + 0.35 * (fine - 0.5)));
+	colour = mix(colour, own * mix(1.0, grain, 0.45 * (1.0 - gone_way)) * (0.90 + 0.40 * (grit - 0.5) + 0.30 * (fine - 0.5)), mix(TINT[coast], coast == 12 ? 1.0 : 0.90, gone_way) * broad);
+	colour = mix(colour, SPREAD[coast].rgb * (0.80 + 0.8 * (grit - 0.25)), SPREAD[coast].a * broad * smoothstep(0.50, 0.60, paper_at(mat2(0.28, 0.96, -0.96, 0.28) * ground + 80.0, 127.0, 1.0) + 0.45 * (small - 0.5) + 0.35 * (fine - 0.5)));
 
 	Near n = Near(0.0, vec2(0.0), colour, 0.0, 1.0);
 	float patch_ = smoothstep(-0.35, 0.45, high + 1.1 * (small - 0.5)), group = smoothstep(0.40, 0.62, paper_at(mat2(0.6, 0.8, -0.8, 0.6) * ground, 61.0, size) + 0.3 * (fine - 0.5));
@@ -182,7 +185,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		vec3 both = (large + 0.7 * less) * plates;
 		n.dark *= 1.0 - 0.62 * clamp(both.x, 0.0, 1.0);
 		rise += both.yz * 0.7;
-		if (coast == 8) colour = mix(colour, vec3(0.62, 0.60, 0.56), 0.55 * plates * smoothstep(0.35, 0.62, small)); // salt lies on it
+		if (coast == 8) colour = mix(colour, vec3(0.62, 0.60, 0.56), 0.55 * plates * (broad / max(much, 0.01)) * smoothstep(0.35, 0.62, small)); // salt lies on it
 	}
 	if (coast == 2) {
 		// Tongues of black lava that came down here long ago: a hard skin in ropes and folds, over the soil, with fire in its deepest cracks.
@@ -256,7 +259,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		// From above it is a breath of colour that has gathered in drifts.
 		float lies = smoothstep(0.50, 0.68, paper_at(ground.yx + 13.0, 31.0, size) + 0.5 * (fine - 0.5) + 0.3 * (grit - 0.5));
 		vec3 leaf = coast == 3 ? mix(vec3(0.42, 0.20, 0.035), vec3(0.46, 0.33, 0.06), small) : coast == 5 ? vec3(0.40, 0.33, 0.17) : coast == 1 ? vec3(0.52, 0.47, 0.37) : vec3(0.26, 0.19, 0.09);
-		colour = mix(colour, leaf * (0.8 + 0.8 * (grit - 0.2)), 0.42 * loose * lies);
+		colour = mix(colour, leaf * (0.8 + 0.8 * (grit - 0.2)), (coast == 3 ? 0.20 : 0.42) * loose * lies);
 	}
 
 	// Water that stands in the hollows, and mud around it.

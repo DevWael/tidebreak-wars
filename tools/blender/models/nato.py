@@ -910,16 +910,15 @@ def skyguard():
     for s in (-1, 1):
         m.place(s * 1.5, 3.70, 1.90, 0, -0.32)
         with m.same("launcher"):
-            m.box([0, 0, -1.52], [1.62, 1.42, 2.95], "enamel", bottom=True, bevel=0.07)
-            m.box([0, 0.73, -1.60], [1.36, 0.10, 2.35], "team", bevel=0.03)
-            m.box([0, 0, -0.10], [1.78, 1.58, 0.34], "enamel", bottom=True, bevel=0.05)
-            m.face([[-0.76, -0.66, 0.075], [0.76, -0.66, 0.075], [0.76, 0.66, 0.075], [-0.76, 0.66, 0.075]], "dark")
-            for a in (-0.38, 0.38):
-                for b in (-0.33, 0.33):
-                    m.tube([a, b, 0.0], [a, b, 0.16], 0.31, "gun", 12, ends=False)
-                    m.tube([a, b, 0.05], [a, b, 0.42], 0.23, "orange", 10, thin=0.04)
-            m.face([[0.66, -0.56, -3.0], [-0.66, -0.56, -3.0], [-0.66, 0.56, -3.0], [0.66, 0.56, -3.0]], "dark")
+            _launcher(m)
+        # The axle it hangs on, with its cap of bolts on the outside.
+        with m.only(0, 2):
+            m.tube([s * 0.80, -0.10, -1.42], [s * 0.97, -0.10, -1.42], 0.43, "pale", 16, bevel=0.03)
+            m.tube([s * 0.96, -0.10, -1.42], [s * 1.04, -0.10, -1.42], 0.25, "gun", 12)
+        m.bolts([[s * 0.97, -0.10 + 0.34 * np.sin(t), -1.42 + 0.34 * np.cos(t)] for t in np.arange(10) * np.pi / 5], [s, 0, 0], 0.035, "gun")
+        m.stain("rust", [s * 0.83, -0.42, -1.42], 0.5, 0.6)
     m.place()
+    _between(m)
     # The dish between them.
     with m.only(0, 2):
         m.tube([0, 3.5, 0], [0, 4.5, 0], 0.20, "gun", 8)
@@ -931,10 +930,83 @@ def skyguard():
     m.sheet([ring(r_, h - 0.07, 18) for r_, h in bowl[::-1]], "team", True, 60)
     with m.only(0, 2):
         m.tube([0, 0, 0], [0, 0.62, 0], 0.05, "gun", 5), m.lathe([0, 0.55, 0], [(0.15, 0), (0.15, 0.16)], "gun", 8, cap="gun")
+        m.sheet([ring(r_, h, 18) for r_, h in ((1.00, 0.26), (1.09, 0.28), (1.09, 0.37), (1.00, 0.38))], "shadow", True, 30)
+        m.lathe([0, -0.34, 0], [(0.24, 0), (0.30, 0.08), (0.30, 0.28)], "gun", 10)
+    with m.only(0, 1):
+        for t in np.arange(3) * np.pi * 2 / 3 + 0.5: m.tube([0.88 * np.cos(t), 0.24, 0.88 * np.sin(t)], [0.08 * np.cos(t), 0.66, 0.08 * np.sin(t)], 0.022, "gun", 4, ends=False)
+        for t in np.arange(8) * np.pi / 4: m.hose([[r_ * np.cos(t), h - 0.10, r_ * np.sin(t)] for r_, h in ((0.28, 0.0), (0.62, 0.10), (1.0, 0.31))], 0.03, "gun", 4)
     m.place()
     m.part = 0
     _watched(m)
     return m
+
+
+def _launcher(m):
+    """A box of four missiles. Its mouth is the middle of the place and looks along z: frames around it, a lid that stands open, doors, and the holes at the back where the fire goes out."""
+    m.box([0, 0, -1.52], [1.56, 1.36, 2.95], "enamel", bottom=True, bevel=0.05)
+    for z, deep in ((-0.10, 0.34), (-1.00, 0.17), (-1.92, 0.17), (-2.88, 0.26)):
+        with m.only(0, 3 if deep > 0.3 else 2): m.box([0, 0, z], [1.80, 1.60, deep], "pale" if deep < 0.3 else "enamel", "team", bottom=True, bevel=0.045)
+        for s in (-1, 1): m.row([s * 0.90, -0.68, z], [s * 0.90, 0.68, z], [s, 0, 0], 0.27, 0.030, "gun")
+    # Between the frames: lids in the colour of the side, each with its handle and two rings to lift the box by.
+    with m.only(3, 3), m.whole(): m.box([0, 0.73, -1.52], [1.76, 0.14, 2.9], "team")
+    for a, b in ((-0.90, -0.29), (-1.82, -1.10), (-2.74, -2.02)):
+        with m.only(0, 2): m.box([0, 0.73, (a + b) / 2], [1.44, 0.12, b - a - 0.06], "team", bevel=0.03)
+        y_.gear.grab(m, [-0.16, 0.79, (a + b) / 2], [0.16, 0.79, (a + b) / 2], 0.09, 0.022)
+        for s in (-1, 1): y_.gear.hinge(m, [s * 0.60, 0.79, a + 0.06], [1, 0, 0], long=0.24, radius=0.035)
+    for s in (-1, 1):
+        for z in (-1.00, -2.88): y_.gear.eye(m, [s * 0.62, 0.80, z], radius=0.10, thick=0.032)
+        side = lambda a, b, low, high: [[s * 0.78, low, a if s > 0 else b], [s * 0.78, low, b if s > 0 else a], [s * 0.78, high, b if s > 0 else a], [s * 0.78, high, a if s > 0 else b]]
+        # A door for the one who sets them, slats for the cooler, and a deep field with a rib across it.
+        y_.gear.flap(m, side(-0.34, -0.86, -0.58, 0.58), material="pale", thick=0.05, bolts=0.2, hinges="a0")
+        d.louvres(m, side(-2.06, -2.70, -0.46, 0.50), count=7, deep=0.07, material="pale", frame=0.06)
+        with m.only(0, 2):
+            for y in (-0.50, 0.50): m.box([s * 0.81, y, -1.46], [0.10, 0.10, 0.76], "pale", bottom=True, bevel=0.02)
+        with m.only(0, 1): m.hose([[s * 0.82, -0.60, -0.30], [s * 0.93, -0.62, -0.60], [s * 0.94, -0.62, -2.6], [s * 0.82, -0.60, -2.9]], 0.035, "black", 5)
+        m.stain("water", [s * 0.80, 0.66, -0.60], 1.1, 0.5), m.stain("rust", [s * 0.80, 0.55, -1.02], 1.0, 0.22), m.stain("rust", [s * 0.80, 0.55, -1.94], 1.0, 0.22), m.stain("water", [s * 0.80, -0.40, -2.4], 0.5, 0.6)
+    # The mouth: four short tubes, and the lid above them, held up by two rams.
+    m.face([[-0.76, -0.66, 0.075], [0.76, -0.66, 0.075], [0.76, 0.66, 0.075], [-0.76, 0.66, 0.075]], "dark")
+    for a in (-0.38, 0.38):
+        for b in (-0.33, 0.33):
+            m.tube([a, b, 0.0], [a, b, 0.16], 0.31, "gun", 12, ends=False)
+            m.tube([a, b, 0.05], [a, b, 0.42], 0.23, "orange", 10, thin=0.04)
+    foot, tip = np.array([0, 0.84, 0.02]), np.array([0, 1.66, -0.56])
+    x, w = np.array([0.84, 0, 0]), np.array([0, 0.05, 0.07])
+    m.solid([[foot - x, tip - x, tip + x, foot + x][::-1], [foot + x + w, tip + x * 0.9 + w, tip - x * 0.9 + w, foot - x + w][::-1][::-1], [foot - x, foot - x + w, tip - x * 0.9 + w, tip - x], [foot + x + w, foot + x, tip + x, tip + x * 0.9 + w], [tip - x, tip - x * 0.9 + w, tip + x * 0.9 + w, tip + x], [foot + x, foot + x + w, foot - x + w, foot - x]], ["team", "team", "pale", "pale", "pale", "pale"], 0.02)
+    with m.only(0, 1):
+        for a in (-0.38, 0.38): m.tube(foot + (tip - foot) * 0.52 + [a, 0, 0.05], foot + (tip - foot) * 0.52 + [a, 0.05, 0.13], 0.20, "pale", 12)
+        for s in (-1, 1): y_.gear.ram(m, [s * 0.74, 0.80, -0.62], [s * 0.74, 1.34, -0.34], 0.045, 0.5)
+    # The back: where the fire leaves.
+    m.face([[0.72, -0.62, -3.02], [-0.72, -0.62, -3.02], [-0.72, 0.62, -3.02], [0.72, 0.62, -3.02]], "pale")
+    for a in (-0.38, 0.38):
+        for b in (-0.30, 0.30):
+            m.tube([a, b, -3.00], [a, b, -3.20], 0.27, "gun", 12, ends=False, thin=0.31)
+            m.disc([a, b, -3.035], [0, 0, -1], 0.255, "black", 12)
+            m.stain("soot", [a, b + 0.15, -3.05], 0.62)
+    m.stain("soot", [0, 0.8, -2.9], 0.8)
+
+
+def _between(m):
+    """What stands between the two boxes: in front the eye of the gunner, behind it the cooler with its two pipes, and the rams that lift the boxes."""
+    m.box([0, 2.98, 1.02], [1.16, 0.86, 0.66], "enamel", bottom=True, taper=(0.86, 0.72), shift=(0, -0.10), bevel=0.05)
+    m.box([0, 3.58, 1.05], [1.02, 0.44, 0.80], "pale", "team", bottom=True, bevel=0.05)
+    m.box([0, 3.84, 1.14], [1.16, 0.09, 1.02], "team", bottom=True, bevel=0.02)
+    with m.only(0, 2):
+        m.tube([-0.20, 3.57, 1.40], [-0.20, 3.57, 1.53], 0.19, "gun", 12, ends=False), m.disc([-0.20, 3.57, 1.49], [0, 0, 1], 0.17, "lens", 12)
+        m.tube([0.24, 3.57, 1.40], [0.24, 3.57, 1.50], 0.11, "gun", 10, ends=False), m.disc([0.24, 3.57, 1.47], [0, 0, 1], 0.095, "amber", 10)
+    d.louvres(m, [[-0.42, 2.66, 1.345], [0.42, 2.66, 1.345], [0.40, 3.14, 1.26], [-0.40, 3.14, 1.26]], (0.1, 0.9), (0.1, 0.9), 5, 0.05, "pale", 0.04)
+    m.box([0, 3.02, -1.02], [1.06, 1.10, 0.95], "enamel", "team", bevel=0.05)
+    d.louvres(m, [[0.44, 2.62, -1.50], [-0.44, 2.62, -1.50], [-0.44, 3.42, -1.50], [0.44, 3.42, -1.50]], count=7, deep=0.07, material="pale", frame=0.06)
+    with m.only(0, 2):
+        for s in (-1, 1): m.hose([[s * 0.28, 3.50, -1.10], [s * 0.28, 3.95, -1.12], [s * 0.30, 4.12, -1.32]], 0.095, "scorched", 8)
+    for s in (-1, 1):
+        y_.gear.ram(m, [s * 1.18, 2.42, 0.62], [s * 1.42, 3.05, 1.36], 0.10, 0.55, 2)
+        with m.only(0, 1): m.hose([[s * 0.50, 2.75, -1.1], [s * 0.72, 2.62, -0.9], [s * 0.86, 2.95, -0.7]], 0.05, "black", 6)
+        m.stain("soot", [s * 0.30, 3.6, -1.15], 0.5)
+    with m.only(0, 1), m.thin():
+        for s, h in ((-1, 2.6), (1, 1.9)): m.tube([s * 0.46, 3.55, -1.36], [s * 0.60, 3.55 + h, -1.60], 0.016, "gun", 4)
+    m.row([-0.50, 3.50, -0.58], [0.50, 3.50, -0.58], [0, 1, 0], 0.2, 0.03, "gun")
+    # A ring of bolts where the turret stands on its bearing.
+    for t in np.arange(24) * np.pi / 12: m.bolts([[1.45 * np.sin(t), 2.53, 1.45 * np.cos(t)]], [0, 1, 0], 0.04, "gun")
 
 
 def _watched(m):
@@ -943,10 +1015,17 @@ def _watched(m):
     for a in np.arange(8) * np.pi / 4 + 0.3: m.stain("water", [2.2 * np.sin(a), 1.7, 2.2 * np.cos(a)], 1.3, 0.8)
     for x, z in ((2.3, 2.3), (-2.3, 2.3), (2.3, -2.3), (-2.3, -2.3)): m.stain("rust", [x, 1.35, z], 0.9, 0.5)
     y_.ladder(m, (0.9, -2.52), (0, 0, -1), g, 1.95, 0.44), y_.fuse_box(m, [-0.75, 1.0, -2.45], [0, 0, -1], 0.5, 0.62, 0.5)
-    y_.crate(m, -2.62, g, 0.55, (0.38, 0.34, 0.8), 0.0), y_.crate(m, -2.62, g + 0.34, 0.55, (0.34, 0.26, 0.62), 0.1), y_.barrel(m, 2.6, g, -0.75, "drum_ochre")
-    y_.pipe_run(m, [[2.42, 0.95, 0.2], [2.72, 0.95, 0.2], [2.72, g, 0.2]], 0.055, "steel", False, True)
+    y_.crate(m, -2.62, g, 0.55, (0.38, 0.34, 0.8), 0.0), y_.crate(m, -2.62, g + 0.34, 0.55, (0.34, 0.26, 0.62), 0.1)
+    # The next ones to be loaded lie on two arms of steel at the wall.
+    for y, x in ((0.78, 2.68), (1.34, 2.58)):
+        with m.only(0, 2), m.same("spare missile"):
+            m.tube([x, y, -1.25], [x, y, 0.45], 0.215, "pale", 10, bevel=0.02), m.tube([x, y, 0.45], [x, y, 0.98], 0.20, "orange", 10, thin=0.03)
+        with m.only(0, 1), m.same("spare missile irons"):
+            for z in (-0.95, 0.15): m.box([x - 0.10, y - 0.25, z], [0.56, 0.08, 0.10], "gun", bottom=True), m.tube([x, y, z - 0.04], [x, y, z + 0.04], 0.235, "gun", 10)
+        for z in (-0.95, 0.15): m.stain("rust", [x - 0.3, y - 0.25, z], 0.8, 0.4)
+    y_.pipe_run(m, [[2.40, 0.95, 1.25], [2.70, 0.95, 1.25], [2.70, g, 1.25]], 0.055, "steel", False, True)
     y_.railing(m, [[1.5, 2.02, -1.85], [1.85, 2.02, -1.5], [1.85, 2.02, 1.3]], 0.5, "gun", 0.8, 1)
-    m.stain("soot", [0, 1.9, -1.9], 1.5), m.stain("oil", [0, 1.76, -1.2], 0.9), m.stain("wet", [2.6, g, 0.3], 0.5)
+    m.stain("soot", [0, 1.9, -1.9], 1.5), m.stain("oil", [0, 1.76, -1.2], 0.9), m.stain("wet", [2.6, g, 1.3], 0.5)
     y_.poster(m, "habit", [0.0, 1.0, 2.42], [0, 0.12, 1], 0.55, False)
 
 

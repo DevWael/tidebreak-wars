@@ -68,6 +68,9 @@ public sealed partial class Scars : Node3D
             (old.Age, old.Radius, old.Lasts) = (Math.Min(old.Age, 1.2f), Math.Max(old.Radius, radius), Math.Max(old.Lasts - old.Age, seconds));
             return;
         }
+        // Where much has burnt already each new place is smaller and heals sooner, or the whole field is black and hides who stands on it.
+        int near = _burns.Count(b => b.Leaving <= 0 && Flat(b.Place, place) < 26);
+        if (near > 2) (radius, seconds) = (radius * 0.75f, seconds * 3 / (near + 1));
         Add(_burns, new Scar { Burnt = true, Radius = radius, Lasts = Math.Max(4, seconds) }, place, Burns);
     }
 
@@ -84,6 +87,8 @@ public sealed partial class Scars : Node3D
         all.Add(scar);
     }
 
+    private bool _none;
+
     /// <summary>Call it every frame.</summary>
     /// <param name="delta">0 while the match stands still.</param>
     public void Draw(float level, Vector3 focus, float zoom, float delta)
@@ -99,8 +104,10 @@ public sealed partial class Scars : Node3D
         Go(_burns);
         Go(_craters);
         // Always one, or the first would hold up a frame. It is too small to see.
-        if (shown == 0) Put(shown++, new Vector3(0, -50, 0), 0.0001f, new Color(1, 0, 1, 0), default);
-        RenderingServer.MultimeshSetBuffer(_draw.GetRid(), _list);
+        bool none = shown == 0;
+        if (none) Put(shown++, new Vector3(0, -50, 0), 0.0001f, new Color(1, 0, 1, 0), default);
+        if (!none || !_none) RenderingServer.MultimeshSetBuffer(_draw.GetRid(), _list); // with nothing there the list stays as it is
+        _none = none;
         _draw.VisibleInstanceCount = shown;
 
         void Go(List<Scar> all)

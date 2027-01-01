@@ -182,7 +182,7 @@ def marram(n):
 
 def grass(n):
     """Meadow grass, and taller grass that has begun to dry."""
-    return [others.meadow(205, n, T("grass"), T("reed"), 7, 0.80, 0.13, 0.072, dead=0.12), others.meadow(206, n, T("grass"), T("reed"), 7, 1.04, 0.11, 0.060, bow=0.62, dead=0.45)]
+    return [others.meadow(205, n, T("grass"), T("reed"), 11, 0.74, 0.20, 0.034, bow=0.95, dead=0.16), others.meadow(206, n, T("grass"), T("reed"), 11, 0.98, 0.17, 0.028, bow=0.80, dead=0.50)]
 
 
 def fern(n):
@@ -194,7 +194,7 @@ def drift(n):
 
 
 def flowers(n):
-    return [others.flowers(231 + c, n, T("grass"), T("petals"), c) for c in range(4)]
+    return [others.flowers(231 + c, n, T("grass"), T("petals"), c, high=0.46, spread=0.42, head=0.050) for c in range(4)]
 
 
 def crop(n):

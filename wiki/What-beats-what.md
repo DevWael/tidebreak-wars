@@ -111,7 +111,7 @@ Read them as a list of candidates. The [Blade Dancer](Blade-Dancer) tops nearly 
 |  |  | Damage per second for every 1,000 money |
 | --- | --- | --- |
 | **NATO** | Soldiers | [Blade Dancer](Blade-Dancer) (478), [Wind Rider](Wind-Rider) (129), [Sky Trooper](Sky-Trooper) (122) |
-| **NATO** | Vehicles | [Wagon Fort](Wagon-Fort) (64), [Strider](Strider) (57), [Halberd](Halberd) (55) |
+| **NATO** | Vehicles | [Wagon Fort](Wagon-Fort) (64), [Strider](Strider) (57), [Refractor](Refractor) (57) |
 | **NATO** | Aircraft | [Cloudbreaker](Cloudbreaker) (50), [Shrike](Shrike) (38), [Hammerhead](Hammerhead) (30) |
 | **NATO** | Ships | [Coxswain](Coxswain) (108), [Ricochet](Ricochet) (76), [Lamplighter](Lamplighter) (36) |
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (156), [Windmill Coil](Windmill-Coil) (80), [Lens Tower](Lens-Tower) (71) |

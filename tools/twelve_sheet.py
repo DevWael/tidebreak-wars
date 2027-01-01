@@ -1,10 +1,10 @@
 """Puts the pictures of tools/twelve.sh on one sheet: twelve_sheet.py FOLDER [OTHER FOLDER]. With two folders each moment stands there twice, side by side."""
-import sys
+import os, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 folders = [Path(f) for f in sys.argv[1:]]
-names = [l.split()[0] for l in (Path(__file__).parent / 'twelve.txt').read_text().splitlines() if l and l[0] != '#' and not l.startswith('match ')]
+names = [l.split()[0] for l in Path(os.environ.get('list') or Path(__file__).parent / 'twelve.txt').read_text().splitlines() if l and l[0] != '#' and not l.startswith('match ')]
 names = [n for n in names if all((f / f'{n}.png').exists() for f in folders)]
 wide, high, across = 800, 450, 3 if len(folders) == 1 else 2
 tiles = [(n, f) for n in names for f in folders]

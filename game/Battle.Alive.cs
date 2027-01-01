@@ -36,6 +36,6 @@ public partial class Battle
         bool soviet = type.Army == "soviet" || country is >= 5 and < 10;
         if (type.Mover == Mover.Hover) DrawShore(i, type, place, level: WaterLevel);
         if (_alive.Asks(i, place) && FoeNear(i, type, place)) _alive.Alarm(i);
-        _alive.One(i, type, place, _terrain.Land, turn, new Doing(Now.Id[i], Now.Moving[i], Now.Aim[i] >= 0, digs, Now.Afloat[i], Now.Health[i], soviet, Overalls[Math.Clamp(country, 0, 10)]));
+        _alive.One(i, type, place, _terrain.Land, turn, new Doing(Now.Id[i], Now.Moving[i], Now.Aim[i] >= 0, digs, Now.Afloat[i], Now.Health[i], soviet, Paint.Of(Now.Team[i], Now.Player[i])));
     }
 }

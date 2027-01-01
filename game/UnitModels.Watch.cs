@@ -9,6 +9,8 @@ public partial class UnitModels
     private readonly Dressing _dress;
     private int _who;           // the unit that is drawn now
     private float _blows;       // and how fast its blades turn, 0 to 1
+    /// <summary>How many points of the picture 1 m is at a distance of 1 m.</summary>
+    internal float Points => _points;
     internal int Hands => _dress.Hands;
 
     /// <summary>A gun without a target looks around: it turns somewhere, waits, and turns somewhere else. In radians from ahead.</summary>
@@ -29,10 +31,9 @@ public partial class UnitModels
     /// <summary>Crew, blades, lamps and glass of what is put into the picture now.</summary>
     private void Dress(Model model, in Transform3D where, Color colour, Color pose)
     {
-        if (!Dressing.Has(model.File)) return;
         // What the shader is told of springs lies over these numbers: see Told.
         static float Own(float value) => value >= 2 ? value % 2 : value;
         float burnt = Own(pose.A);
-        _dress.Wear(model.File, _who, where, new Color(Own(colour.R), Own(colour.G), Own(colour.B)), model.Ring, model.Turns ? _turret[_who] : 0, _blows, burnt > 1 ? 0 : burnt, larger: where.Basis.X.Length() / model.Scale, since: (float)(_clock - _fired[_who]), lit: !_dark[_who], manned: !_shut[_who]);
+        _dress.Wear(model.File, _who, where, new Color(Own(colour.R), Own(colour.G), Own(colour.B), colour.A % 32), model.Ring, model.Turns ? _turret[_who] : 0, _blows, burnt > 1 ? 0 : burnt, larger: where.Basis.X.Length() / model.Scale, since: (float)(_clock - _fired[_who]), lit: !_dark[_who], manned: !_shut[_who]);
     }
 }

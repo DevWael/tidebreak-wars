@@ -27,10 +27,11 @@ uniform vec2 centre;       // where the player looks, in m
 uniform float side = 120.0; // m
 uniform float amount;      // 0 from far away
 uniform float patches;     // 1: only in some places
-uniform float broad;       // above 0: only where the ground is the same so far around, in m
 uniform float blend = 0.7; // how much of the colour of the ground it takes
 uniform sampler2D field_map : filter_nearest, repeat_disable; // the fields: see LandPlan.cs and ground_fields.gdshaderinc
 uniform float homely;       // how thick it stands in a base on ground that carries none elsewhere: see HomeStyle.cs
+uniform float straw;        // 1: on a dry coast grass is straw, and green would shine like paint
+uniform float turf;         // 1: the short grass, which grows thick
 uniform float sown;         // 1: stalks of corn, which stand only on fields
 uniform vec4 things[24];   // x, z, how wide, and 1 for a building, on which nothing grows, or 0.5 for what presses it down
 global uniform vec2 sea_line;
@@ -58,21 +59,19 @@ void vertex() {
 		high_ = as.a;
 		grows = as.a > 0.0 ? 1.4 * field : 0.0;
 	} else if (crop != 12 && crop != 13) grows *= 1.0 - field;
+	if (crop == 0) grows *= 1.0 - told.b; // a place that LandPlan.Place.cs keeps clear
 	if (dune > 0.0) {
 		dune *= smoothstep(flood + 0.3, flood + 1.6, high);
 		grows += dune * (0.12 + 1.1 * smoothstep(0.50, 0.66, textureLod(paper_map, root / 47.0 + 0.6, 0.0).r));
 	}
-	if (broad > 0.0) {
-		// Fields are broad. What is narrow is a road or a bank, and nobody sows there.
-		for (int n = 0; n < 4; n++) {
-			vec2 beside = at + broad * vec2(float(n % 2) * 2.0 - 1.0, float(n / 2) * 2.0 - 1.0) / world.zw;
-			grows = min(grows, dot(textureLod(share_0, beside, 0.0), likes_0) + dot(textureLod(share_1, beside, 0.0), likes_1));
-		}
-	}
-	// In a base nobody sows in rows; there it stands in loose drifts.
+	// In a base it stands in loose drifts.
 	float based = crop == 0 && root.x > 0.0 ? told.g : 0.0;
-	if (broad > 0.0) grows *= 1.0 - based;
-	else if (homely > 0.0) grows = mix(grows, max(grows, homely) * (0.15 + 1.3 * smoothstep(0.44, 0.62, textureLod(paper_map, mat2(vec2(0.6, 0.8), vec2(-0.8, 0.6)) * root / 61.0, 0.0).r)), based * smoothstep(flood, flood + 0.4, high));
+	if (homely > 0.0) grows = mix(grows, max(grows, homely) * (0.15 + 1.3 * smoothstep(0.44, 0.62, textureLod(paper_map, mat2(vec2(0.6, 0.8), vec2(-0.8, 0.6)) * root / 61.0, 0.0).r)), based * smoothstep(flood, flood + 0.4, high));
+	// Tufts stand together, with open ground between them: where the ground has long grass, see long_grass in ground_worn.gdshaderinc.
+	if (sown < 0.5) {
+		float long_ = 0.62 * textureLod(paper_map, (root + 17.0) / 27.0, 0.0).r + 0.38 * textureLod(paper_map, (root.yx + 3.0) / 8.0, 0.0).r;
+		grows *= mix(0.48, 1.70, smoothstep(0.48, 0.55, long_)) * (1.0 + 0.4 * turf);
+	}
 	if (patches > 0.0) grows *= smoothstep(0.62, 0.74, textureLod(paper_map, root / 83.0 + 0.2, 0.0).r);
 	float size = smoothstep(luck, luck + 0.18, grows) * amount * smoothstep(0.5, 0.40, max(abs(root.x - centre.x), abs(root.y - centre.y)) / side) * step(sea_line.x + 0.05, high) * (1.0 - 0.9 * smoothstep(0.1, 0.6, weather.y));
 	vec2 fog = fog_of(vec3(root.x, high, root.y));
@@ -112,6 +111,8 @@ void vertex() {
 	// No two tufts have the same green: fresh, bluish and dry ones in broad drifts, and among them each its own. Petals (alpha 0) keep their colour.
 	float drift = textureLod(paper_map, root / 61.0 + 0.4, 0.0).r + 0.34 * (fract(luck * 37.0) - 0.5) + 0.16 * (COLOR.g - 0.5);
 	vec3 green = mix(mix(vec3(0.80, 0.97, 0.92), vec3(0.94, 1.06, 0.78), smoothstep(0.34, 0.50, drift)), vec3(1.32, 1.10, 0.80), smoothstep(0.54, 0.74, drift));
+	// Every fifth tuft is dry, and carries pale seed at its tips.
+	green = mix(green, vec3(1.55, 1.18, 0.72) * (1.0 + 0.5 * smoothstep(0.72, 0.95, COLOR.b)), step(0.80, fract(luck * 91.7)) * (1.0 - sown));
 	// The foot has the colour of the ground, so it grows out of it.
 	tone = mix(vec3(1.0), mix(vec3(1.0), land * 3.5, blend) * mix(vec3(1.10, 0.90, 0.80), green, smoothstep(0.0, 0.42, COLOR.b)), COLOR.a) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.92 + 0.30 * gust * COLOR.r);
 	tone *= mix(vec3(1.0), vec3(0.52, 0.58, 0.60), min(dune, 1.0)); // grey and green on the sand
@@ -127,6 +128,8 @@ void fragment() {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	colour *= vec3(0.50, 0.54, 0.46); // the sun is stronger there, and the grass would be paler than its ground
 #endif
+	colour = mix(colour, dot(colour, vec3(0.30, 0.59, 0.11)) * vec3(1.08, 0.90, 0.56), straw);
+	colour = mix(colour, vec3(dot(colour, vec3(0.30, 0.59, 0.11))) * vec3(1.02, 1.05, 0.72), 0.34 * (1.0 - sown)) * mix(0.86, 1.0, sown); // no leaf is greener than the meadow it stands in
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	// What lies between the corners of one that is thinner than a point may be a huge number, and the glow makes a disc of it: see gull.gdshader.
 	ALBEDO = clamp(remembered(colour, sight) * (1.0 - mist), 0.0, 1.0);

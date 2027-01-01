@@ -57,6 +57,7 @@ def lamps(name):
     for g in groups:
         rows = np.array(g["rows"]); much = rows[:, 9:10]; whole = much.sum()
         place, facing, colour = ((rows[:, k:k + 3] * much).sum(0) / whole for k in (0, 3, 6))
+        place = rows[np.linalg.norm(rows[:, :3] - place, axis=1).argmin(), :3]   # on the glass or the coals, not in the air between two windows
         # One that hangs low lights the yard, and one high on the roof hardly does. A fire in a bowl throws its light down from a tower too.
         deep = 14 if colour[0] > 2.4 * colour[1] and colour[2] < 0.1 * colour[0] else 5
         out.append((min(whole, 3) ** 0.7 * (0.4 + colour.max()) * (0.12 + np.exp(-max(place[1], 0) / deep)), place, facing, colour / max(colour.max(), 1e-6), whole))

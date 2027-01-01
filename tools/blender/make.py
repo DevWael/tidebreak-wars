@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes models with Blender. Only for those who change a model: the finished files are in game/assets.
 
-    python3 -m venv /opt/blender && /opt/blender/bin/pip install bpy numpy pillow      once: Blender 5 as a module of Python, 1 GB
+    python3 -m venv /opt/blender && /opt/blender/bin/pip install bpy numpy pillow scipy      once: Blender 5 as a module of Python, 1 GB
     /opt/blender/bin/python tools/blender/make.py [--quick] [--out=FOLDER] NAME ...     the models of tools/blender/models/*.py
     ... --paint NAME ...          only new paint, on what was baked the last time
     /opt/blender/bin/python tools/blender/make.py --old NAME ...                        a model of tools/models as it is, with the new light

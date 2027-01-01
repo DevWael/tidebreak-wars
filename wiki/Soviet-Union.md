@@ -89,7 +89,7 @@ Each vent costs more to use as well: 1,450 for an [Extractor Bunker](Extractor-B
 <td align="center" width="20%"><a href="Pike"><img src="images/card-pike.webp" width="150" alt="Pike"></a><br><a href="Pike">Pike</a><br><sub>1,100</sub></td>
 <td align="center" width="20%"><a href="Splinter"><img src="images/card-splinter.webp" width="150" alt="Splinter"></a><br><a href="Splinter">Splinter</a><br><sub>480</sub></td>
 <td align="center" width="20%"><a href="Bristler"><img src="images/card-bristler.webp" width="150" alt="Bristler"></a><br><a href="Bristler">Bristler</a><br><sub>1,200</sub></td>
-<td align="center" width="20%"><a href="Groundswell"><img src="images/card-groundswell.webp" width="150" alt="Groundswell"></a><br><a href="Groundswell">Groundswell</a><br><sub>2,400</sub></td>
+<td align="center" width="20%"><a href="Groundswell"><img src="images/card-groundswell.webp" width="150" alt="Groundswell"></a><br><a href="Groundswell">Groundswell</a><br><sub>2,700</sub></td>
 <td align="center" width="20%"><a href="Oxcart"><img src="images/card-oxcart.webp" width="150" alt="Oxcart"></a><br><a href="Oxcart">Oxcart</a><br><sub>1,000</sub></td>
 </tr>
 </table>
