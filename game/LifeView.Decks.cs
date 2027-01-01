@@ -86,8 +86,13 @@ public sealed partial class LifeView
         bool back = now > leg, moves = marches && now % leg < length / pace;
         float x = marches ? (back ? length / 2 - gone : gone - length / 2) - 2 : -2;
         float heading = marches ? back ? -Mathf.Pi / 2 : Mathf.Pi / 2 : Mathf.Pi, lift = marches ? 0 : 0.75f + 0.75f * Mathf.Sin(clock * 1.9f), bend = marches ? 0 : 0.14f * Math.Max(0, -Mathf.Sin(clock * 1.9f));
+        // While all is calm the ground is looked at once for all of them.
+        bool calm = _site.Ease >= 0.98f;
+        if (calm && !(IsFree(Spot(x, z + 0.7f)) && IsFree(Spot(-2, z + 0.7f)))) return;
+        var turn = new Basis(Vector3.Up, _moment.Now.Heading[_site.Slot] + heading).Scaled(Vector3.One * Tall);
         for (int n = 0; n < 6; n++)
-            Post(LifeKind.Man, x + n % 3 * 1.35f - 1.35f, z + n / 3 * 1.4f, heading, dress, bend, moves ? gone * 3.9f : 0, moves ? 0.6f : 0, lift, 0);
+            if (calm) { _crowd.Put(LifeKind.Man, new Transform3D(turn, Spot(x + n % 3 * 1.35f - 1.35f, z + n / 3 * 1.4f)), dress, bend, moves ? gone * 3.9f : 0, moves ? 0.6f : 0, lift, 0); AtWork++; }
+            else Post(LifeKind.Man, x + n % 3 * 1.35f - 1.35f, z + n / 3 * 1.4f, heading, dress, bend, moves ? gone * 3.9f : 0, moves ? 0.6f : 0, lift, 0);
         Post(LifeKind.Man, marches ? 2.6f : -2, marches ? z + 0.7f : z - 2, marches ? -Mathf.Pi / 2 : 0, Dress, 0, clock, 0, Mathf.Sin(clock * 0.7f) > 0.3f ? 0.9f : 0.1f, 0.15f);
     }
 

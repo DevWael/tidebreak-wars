@@ -70,15 +70,20 @@ public partial class Weigh(Main main, string parts) : Node
         for (int k = 0; k < parts_.Length; k++) parts_[k] = [];
         double[] took = new double[Spent.Names.Length];
         bool counts = !drawn && OS.GetCmdlineUserArgs().Contains("--parts"); // no text
+        bool blink = OS.GetCmdlineUserArgs().Contains("--blink"); // no text: the life of the bases goes on and off every half second, so that both are measured in one run
         if (counts) Spent.Switch(true);
         for (int n = 0; n < pictures; n++)
         {
+            if (blink) BuildingLife.Shows = n / 37 % 2 == 0;
             _battle.LookFrom(at, zoom, 0);
             double from = _began;
             await Frames(1);
             scripts.Add(drawn ? _scripts : (_began - from) / 1000);
             if (counts) { Spent.Rest(); Spent.Take(took); for (int k = 0; k < took.Length; k++) parts_[k].Add(took[k]); }
         }
+        if (counts && blink)
+            for (int on = 0; on < 2; on++)
+                GD.Print($"  {(on == 0 ? "WITH" : "WITHOUT")} " + string.Join(", ", Spent.Names.Select((name_, k) => $"{name_} {parts_[k].Where((_, n) => n / 37 % 2 == on && n % 37 > 2).Order().Skip(20).SkipLast(60).Average():F4}"))); // no text
         if (counts) GD.Print("  PARTS " + string.Join(", ", Spent.Names.Select((name_, k) => $"{name_} {parts_[k].Order().ElementAt(parts_[k].Count / 2):F3}")) + " ms in the middle");
         double[] order = [.. scripts.Order()];
         string name = $"{_map}, {part}"; // no text
