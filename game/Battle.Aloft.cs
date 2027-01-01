@@ -130,7 +130,7 @@ public partial class Battle
     {
         if (!Soaring.Flies) return;
         (Transform3D where, _) = _buildings.LastOf(i);
-        Vector3 place = where.Origin;
+        Vector3 place = Now.Place[i] with { Y = where.Origin.Y }; // the model of a field stands beside its place: see Shift in BuildingModels
         if (!night.Shows(place, 60)) return;
         int pads = type.Pads;
         Basis turn = where.Basis.Orthonormalized(); // the model is larger or smaller than it was made, the pads are not
