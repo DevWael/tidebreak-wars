@@ -179,10 +179,17 @@ internal sealed class Drill
         ("changes", [1, 12], "Is sent there and back again, six times, and then there"),
     ];
 
+    /// <summary>How many cells each fleet of the harbour lies aside of its place at the start. One ship that lies elsewhere changes much there, so its test takes the mean of them all.</summary>
+    private static readonly (int X, int Y)[] _asides = [(0, 0), (-3, 2), (3, -2), (-2, -4), (4, 3)];
+    public static int Starts => _asides.Length;
+    private int _start;
+
     /// <summary>Plays one drill. Nothing when it means nothing for this unit.</summary>
-    public static DrillResult? Run(string name, string unit, int count, Action<World>? watch = null, Wit without = Wit.None)
+    /// <param name="start">Only for the harbour: from which of its starts.</param>
+    public static DrillResult? Run(string name, string unit, int count, Action<World>? watch = null, Wit without = Wit.None, int start = 0)
     {
         Drill drill = name switch { "tide" or "tide-go" => new Drill(name, unit, SeaSpeed.Normal, Catalogue.Standard[Catalogue.Standard.Find(unit)].Mover == Mover.Ship ? 370 : 140), _ => new Drill(name, unit) };
+        drill._start = start;
         if (watch != null) drill.Watch = watch;
         if (without != Wit.None) for (int p = 0; p < drill.World.Wits.Length; p++) drill.World.Wits[p] &= ~without;
         if (drill.Unit.IsGiant || drill.Unit.Single) count = Math.Min(count, 2);
@@ -260,8 +267,9 @@ internal sealed class Drill
                 After(4, () => Send(Us, 88, row));
                 break;
             case "harbour":
-                Look(Stand(half, 230, 240, 1000, 0));
-                Look(Stand(half, 290, 240, -1000, 0));
+                (int asideX, int asideY) = _asides[_start];
+                Look(Stand(half, 230 + asideX, 240 + asideY, 1000, 0));
+                Look(Stand(half, 290 - asideX, 240 + asideY, -1000, 0));
                 Later(() => { Send(Us[..half], 290, 240); Send(Us[half..], 230, 240); });
                 break;
             case "ashore":
@@ -523,11 +531,11 @@ internal sealed class Drill
     // ---- All of them ----
 
     /// <summary>Every drill with every unit, worst first.</summary>
-    public static List<DrillResult> RunAll(Func<string, string, int, bool>? only = null, Wit without = Wit.None, int threads = 4)
+    public static List<DrillResult> RunAll(Func<string, string, int, bool>? only = null, Wit without = Wit.None, int threads = 4, int start = 0)
     {
         var jobs = (from d in All from u in Units from n in d.Counts where only == null || only(d.Name, u, n) select (d.Name, u, n)).ToList();
         var results = new DrillResult?[jobs.Count];
-        Parallel.For(0, jobs.Count, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Run(jobs[n].Name, jobs[n].u, jobs[n].n, without: without));
+        Parallel.For(0, jobs.Count, new ParallelOptions { MaxDegreeOfParallelism = threads }, n => results[n] = Run(jobs[n].Name, jobs[n].u, jobs[n].n, without: without, start: start));
         return [.. results.Where(r => r != null).Select(r => r!).DistinctBy(r => (r.Drill, r.Unit, r.Count)).OrderByDescending(r => r.Silly)];
     }
 }

@@ -8,10 +8,10 @@ namespace TidebreakWars.Rules.Tests;
 public class DrillTests(ITestOutputHelper output)
 {
     // Silly points for one unit on average, some room above what they are today. Before the first repair: bridge 102, gap-both 63, gap 49, gate 41, harbour 32.
-    // The harbour depends much on where each ship lies at the start: one of eight that lies elsewhere makes 9 or 15 of it, with the same rules.
+    // One ship that lies elsewhere at the start makes much of a difference in the harbour (9 to 15), so that one is the mean of five starts: 12.4.
     private static readonly Dictionary<string, double> _limits = new()
     {
-        ["start"] = 1, ["crowd"] = 9, ["slope"] = 5, ["over"] = 3, ["bridge"] = 55, ["bridge-one"] = 35, ["gate"] = 33, ["gap"] = 34, ["gap-both"] = 32, ["through"] = 12, ["built"] = 8, ["built-on"] = 16, ["harbour"] = 20,
+        ["start"] = 1, ["crowd"] = 9, ["slope"] = 5, ["over"] = 3, ["bridge"] = 55, ["bridge-one"] = 35, ["gate"] = 33, ["gap"] = 34, ["gap-both"] = 32, ["through"] = 12, ["built"] = 8, ["built-on"] = 16, ["harbour"] = 14,
         ["tide"] = 2, ["tide-go"] = 20, ["edge"] = 2, ["beyond"] = 5, ["wall"] = 5, ["behind"] = 12, ["flyer"] = 8, ["diver"] = 9, ["hurry"] = 6, ["changes"] = 9, ["ashore"] = 20, ["ferry"] = 38, ["sortie"] = 2,
     };
 
@@ -21,7 +21,7 @@ public class DrillTests(ITestOutputHelper output)
     [MemberData(nameof(Names))]
     public void Nobody_drowns_or_gets_lost_and_little_looks_silly(string name)
     {
-        List<DrillResult> all = Drill.RunAll((drill, _, _) => drill == name, threads: 2);
+        List<DrillResult> all = [.. Enumerable.Range(0, name == "harbour" ? Drill.Starts : 1).SelectMany(start => Drill.RunAll((drill, _, _) => drill == name, threads: 2, start: start)).OrderByDescending(r => r.Silly)];
         output.WriteLine(DrillResult.Head);
         foreach (DrillResult one in all) output.WriteLine(one.ToString());
         Assert.NotEmpty(all);
