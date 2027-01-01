@@ -25,17 +25,40 @@ public sealed partial class LifeView
         ["ironward-goldworks"] = [new(LifeKind.Worker, new(-9, 2.2f, 1.2f), new(-9, 2.2f, 2.8f))],
     };
 
+    /// <summary>Who came with docs/bases-work.md: guards on walls, a crew around the great bomber, nurses.</summary>
+    private static readonly Dictionary<string, Hand[]> More = new()
+    {
+        ["ironward-bastion"] = [new(LifeKind.Man, new(-4.2f, 7.3f, -9.6f), new(-2.2f, 7.3f, -9.6f)), new(LifeKind.Man, new(9.8f, 7.3f, 4.4f), new(9.8f, 7.3f, 2.2f)), new(LifeKind.Man, new(-9.8f, 7.3f, 2.2f), new(-9.8f, 7.3f, 4.4f)), new(LifeKind.Man, new(4.9f, 7.3f, 9.3f), new(1.6f, 7.3f, 9.3f))],
+        ["concord-hq"] = [new(LifeKind.Worker, new(-4, 5, 7.6f), new(4, 5, 7.6f)), new(LifeKind.Man, new(1.6f, 0.8f, 11.6f), new(8.2f, 0.8f, 11.6f))],
+        ["ironward-mast"] = [new(LifeKind.Man, new(3.8f, 24.7f, -1.4f), new(3.8f, 24.7f, 1.4f)), new(LifeKind.Man, new(-3.8f, 24.7f, 1.4f), new(-3.8f, 24.7f, -1.4f))],
+        ["concord-airfield"] = [new(LifeKind.Worker, new(-6, 0.5f, 5.6f), new(6, 0.5f, 5.6f)), new(LifeKind.Worker, new(6.2f, 0.5f, 3), new(6.2f, 0.5f, -2.6f)), new(LifeKind.Pilot, new(-12, 0.5f, -6.3f), new(-3, 0.5f, -6.3f))],
+        ["concord-hangar"] = [new(LifeKind.Worker, new(5.5f, 0.4f, 10.1f), new(8.5f, 0.4f, 10.1f))],
+        ["ironward-foundry"] = [new(LifeKind.Worker, new(-6.9f, 0.6f, 9.6f), new(-1.9f, 0.6f, 9.9f)), new(LifeKind.Worker, new(6.5f, 0.6f, 9.8f), new(11.6f, 0.6f, 9.8f))],
+        ["concord-oilworks"] = [new(LifeKind.Worker, new(2.6f, 0.4f, 2.6f), new(2.6f, 0.4f, -2)), new(LifeKind.Worker, new(-7, 0.4f, 0), new(-2, 0.4f, 0))],
+        ["oil-rig"] = [new(LifeKind.Worker, new(2.4f, 5.3f, 0.8f), new(2.4f, 5.3f, -3.6f)), new(LifeKind.Worker, new(-3.6f, 5.3f, 1.4f), new(-3.6f, 5.3f, -3.4f))],
+        ["field-hospital"] = [new(LifeKind.Cook, new(1.9f, 0.3f, 5.1f), new(5.9f, 0.3f, 1.8f)), new(LifeKind.Cook, new(-1.9f, 0.3f, 5.1f), new(-6.5f, 0.3f, 1)), new(LifeKind.Man, new(-3.4f, 0.3f, 4.6f), new(-4.6f, 0.3f, 4))],
+        ["bomber-base"] = [new(LifeKind.Worker, new(-3.9f, 0.4f, 10.4f), new(-3.9f, 0.4f, -7)), new(LifeKind.Worker, new(3.9f, 0.4f, -7), new(3.9f, 0.4f, 10.4f)), new(LifeKind.Pilot, new(-5.8f, 0.4f, 12), new(6, 0.4f, 12)), new(LifeKind.Worker, new(-6.5f, 0.4f, 8), new(-6.5f, 0.4f, 3.4f)), new(LifeKind.Worker, new(11, 0.4f, -3), new(6.4f, 0.4f, -1))],
+        ["missile-silo"] = [new(LifeKind.Worker, new(-5, 2.6f, -0.8f), new(-5, 2.6f, 1.4f)), new(LifeKind.Man, new(5, 2.6f, 1.2f), new(5, 2.6f, -1.2f))],
+        ["casting-pit"] = [new(LifeKind.Worker, new(-10.6f, 0.5f, -2), new(-10.6f, 0.5f, 3)), new(LifeKind.Worker, new(10.6f, 0.5f, 3), new(10.6f, 0.5f, -2))],
+        ["deep-cradle"] = [new(LifeKind.Worker, new(-4, 0.4f, 11.6f), new(4, 0.4f, 11.6f)), new(LifeKind.Worker, new(8.4f, 0.4f, -8.4f), new(3, 0.4f, -11.4f))],
+    };
+
     /// <summary>Everybody who works on a building itself.</summary>
     private void Deck(UnitType type, bool works)
     {
-        if (!Hands.TryGetValue(type.Model, out Hand[]? hands)) return;
+        Hands.TryGetValue(type.Model, out Hand[]? hands);
+        Hand[]? more = null;
+        if (BuildingLife.Rich && _moment.Zoom < 260 && !(works && type.Role is (Role.Silo or Role.NationalWeapon))) // nobody stands on a lid that opens
+             More.TryGetValue(type.Model, out more);
+        if (hands == null && more == null) return;
         (Transform3D where, _) = _battle.Buildings.LastOf(_site.Slot);
         if (where.Basis.Determinant() == 0 || where.Origin.DistanceTo(_site.Place) > 20) return;
-        for (int n = 0; n < hands.Length && n < hands.Length * _site.Ease; n++)
+        int first = hands?.Length ?? 0, all_ = first + (more?.Length ?? 0);
+        for (int n = 0; n < all_ && n < all_ * _site.Ease; n++)
         {
-            Hand hand = hands[n];
+            Hand hand = n < first ? hands![n] : more![n - first];
             float far = hand.From.DistanceTo(hand.To), clock = Clock(n * 0.31f), pace = works ? 1.5f : 0.9f;
-            Color dye = hand.Kind == LifeKind.Man ? Olive : _overall[(n + _site.Slot) % 4];
+            Color dye = hand.Kind == LifeKind.Cook ? White : hand.Kind == LifeKind.Man ? Olive : _overall[(n + _site.Slot) % 4];
             if (far < 0.2f)
             {
                 bool sparks = works && hand.Welds && Mathf.Sin(clock * 0.9f) > -0.4f;
