@@ -32,6 +32,7 @@ public static class LandShapes
         new("land-home-fjord", 24, 2, ["fjord1", "fjord2", "fjord3", "fjord4"]),
         new("land-home-ember", 24, 2, ["ember1", "ember2", "ember3", "ember4"]),
         new("land-home-estuary", 24, 2, ["estuary1", "estuary2", "estuary3", "estuary4"]),
+        new("land-amber", 24, 2, ["amber-church", "amber-smoke", "amber-house", "amber-wash"]), // tools/blender/models/land_amber.py
         new("land-home-white", 24, 2, ["white1", "white2", "white3", "white4"]),
         new("land-home-delta", 24, 2, ["delta1", "delta2", "delta3", "delta4"]),
         new("land-home-malacca", 24, 2, ["malacca1", "malacca2", "malacca3", "malacca4"]),

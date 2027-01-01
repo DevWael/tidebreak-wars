@@ -304,6 +304,7 @@ public sealed partial class LifePlan
     {
         if (Homes.Count == 0) return;
         float each = Math.Clamp(MostPeople / (float)Homes.Count, 0.8f, 2.4f);
+        Vector2[] washes = [.. _land.Worked.Things.Where(t => t.Shape == "amber-wash").Select(t => new Vector2(t.X, t.Z))]; // no text: there sand is washed for amber
         foreach (Village village in Villages)
         {
             // Where they meet: at the stalls and the well.
@@ -329,6 +330,7 @@ public sealed partial class LifePlan
                     if (KindOf(cell) is not "road" && far is > 8 and < 34) Add(LifeTask.Play, cell);
                     if (far < 90 && Homes[village.Homes[cell % village.Homes.Length]].Cell == cell) Add(LifeTask.Visit, cell);
                 }
+                List<int> sands = washes.Length == 0 ? [] : [.. _search.Reached.Where(c => _search.CostOf(c) is > 6 and < 170 && washes.Any(w => new Vector2((c % _map.Width + 0.5f) * 2, (c / _map.Width + 0.5f) * 2).DistanceTo(w) is > 3.4f and < 5.6f))];
                 foreach (int other in village.Homes) if (other != number && _search.CostOf(Homes[other].Cell) is > 5 and < 110) Add(LifeTask.Visit, Homes[other].Cell);
                 foreach (Prop place in places) if (CellAt(place.Place.X, place.Place.Z) is var at && _search.CostOf(at) is > 5 and < 125) Add(LifeTask.Market, at);
                 bool sand = false;
@@ -338,6 +340,7 @@ public sealed partial class LifePlan
                     if (goals.Count == 0 && task != LifeTask.Wash) break;
                     if (task is LifeTask.Fish && Chance(0.35f)) sand = true; // looked for below, in a search of its own
                     if (task == LifeTask.Wash) { AddWash(number, home); continue; }
+                    if (sands.Count > 0 && task is (LifeTask.Fish or LifeTask.Farm) && Chance(0.6f)) { AddPerson(LifeTask.Farm, number, _search.WayTo(One(sands)), null); continue; }
                     int goal = One(goals[task]);
                     List<int> way = _search.WayTo(goal);
                     AddPerson(task, number, way, task is LifeTask.Visit or LifeTask.Market ? Beside(goal) : null);

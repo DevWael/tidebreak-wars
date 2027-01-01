@@ -171,6 +171,12 @@ public sealed partial class LandPlan
                         Take(at, room);
                         set++;
                         break;
+                    case LandSpot.Shore: // people work beside the sea and not in it, before a village where one is near
+                        if (n % 2 == 0 && _villages.Count > 0) { var near = _villages[_dice.Next(_villages.Count)]; at = near.Middle + Vector2.FromAngle(Any(0, Mathf.Tau)) * Any(near.Reach, near.Reach + 75); c = At(at); high = _ground[c]; if (_kept[c] || mine.Exists(t => (t - at).LengthSquared() < apart * apart)) break; }
+                        Vector2 sea = new(_ground[At(at.X - 7, at.Y)] - _ground[At(at.X + 7, at.Y)], _ground[At(at.X, at.Y - 7)] - _ground[At(at.X, at.Y + 7)]);
+                        if (!Inside(at) || high < Dry + 0.1f || high > Dry + 1.1f || sea.Length() is < 0.35f or > 3.5f || _ground[At(at + sea.Normalized() * 14)] > Dry - 0.2f || _kind[c] is "house" or "wall" or "block" or "ruin" or "forest" or "rock") break;
+                        if (Set(shape, at, Mathf.Atan2(sea.X, sea.Y) + Any(-0.3f, 0.3f), room)) set++;
+                        break;
                     case LandSpot.Ditch: // boards from one field to the other, where it is narrow
                         for (int k = 0; k < 4; k++)
                         {

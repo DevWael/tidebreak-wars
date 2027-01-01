@@ -1,0 +1,11 @@
+[remap]
+
+importer="texture"
+
+[params]
+
+compress/mode=2
+compress/high_quality=true
+mipmaps/generate=true
+process/fix_alpha_border=false
+detect_3d/compress_to=0
