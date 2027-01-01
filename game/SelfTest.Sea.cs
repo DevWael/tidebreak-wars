@@ -66,7 +66,7 @@ public partial class SelfTest
         WeatherView.Forced = (WeatherKind.Rain, 60, false);
         await Until(() => battle.Weather.Now.Strength > 0.9f, 20);
         await Frames(3);
-        Check("under a grey sky no single cloud throws a shadow", clear.Z > 0.2f && battle.CloudShade.Z < 0.08f, $"{clear.Z} {battle.CloudShade.Z}");
+        Check("in the rain shadows of clouds cross the land too, and no weaker ones", clear.Z > 0.2f && battle.CloudShade.Z > clear.Z && battle.CloudShade.Z < 0.6f, $"{clear.Z} {battle.CloudShade.Z}");
         WeatherView.Forced = null;
         Video.Set(Setting.Water, water, save: false);
     }

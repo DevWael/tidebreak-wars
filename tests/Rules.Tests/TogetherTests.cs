@@ -419,6 +419,34 @@ public class TogetherTests
         Assert.NotEmpty(host.Session.Awaited);
     }
 
+    [Theory]
+    [InlineData(0, 800), InlineData(1, 800), InlineData(0, 2000), InlineData(1, 2000), InlineData(1, 4000)]
+    public void Whose_picture_hangs_once_is_not_slow_afterwards(int who, int hangs)
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        using var host = new Participant("P0", Session.Host(house, Passport.New("P0"), Villages.Table(2, 0, Map.PracticeEight), clock: () => now), BotLevel.Hard);
+        using var guest = new Participant("P1", Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("P1"), clock: () => now), BotLevel.Hard);
+        void Lives(int length)
+        {
+            for (long end = now + length; now < end; now += 5)
+            {
+                host.Look(now, 1 << 20);
+                guest.Look(now, 1 << 20);
+                if (guest.Session is { Stage: Stage.Table, Table: { } table } && !table.Chairs[guest.Session.Chair].Ready) guest.Session.Wish(table.Chairs[guest.Session.Chair] with { Ready = true });
+                if (host.Session.Stage == Stage.Table && host.Session.Table!.Chairs.All(c => c.Kind != ChairKind.Open)) host.Session.Start(5);
+            }
+        }
+        Lives(15_000);
+        new[] { host, guest }[who].Jam(hangs);
+        Lives(hangs + 1000);
+        int before = host.Match!.World.Tick;
+        Lives(6000);
+        Assert.InRange(host.Match.World.Tick - before, 108, 132); // 120 at normal speed
+        Assert.DoesNotContain(host.Session.Persons, p => p.Presence == Presence.Slow);
+    }
+
     [Fact]
     public void One_slow_computer_makes_the_match_slower_and_loses_nobody()
     {
