@@ -87,7 +87,7 @@ void live(mat3 stands, float part, float clock, float load, inout vec3 at, inout
 		vec2 off = abs(a.xz - vec2(-0.85, -0.75));
 		if (part == 0.0 && a.y > 10.1 && a.y < 11.9 && max(off.x, off.y) < 1.48 && !(a.y > 11.22 && a.y < 11.45)) at.y -= 1.9 - 1.9 * cos(clock);
 	} else if (lives == 17) { // Airfield: the fuel truck goes to the next place and back, and the wind sock moves
-		if (part == 0.0 && a.x > -9.3 && a.x < -3.9 && a.z > -5.3 && a.z < -3.4 && a.y > 0.51 && a.y < 3.0 && abs(a.y - 0.58) > 0.003) at.x += 4.2 * smoothstep(-0.55, 0.55, sin(clock)) - 6.3 * smoothstep(-0.2, -0.95, cos(clock));
+		if (part == 0.0 && a.x > -9.3 && a.x < -3.9 && a.z > -5.3 && a.z < -3.4 && a.y > 0.51 && a.y < 3.0 && abs(a.y - 0.585) > 0.015) at.x += 4.2 * smoothstep(-0.55, 0.55, sin(clock)) - 6.3 * smoothstep(-0.2, -0.95, cos(clock));
 		if (part == 0.0 && a.x > 17.3 && a.y > 3.4 && a.y < 4.4 && a.z < -5.6) at.xz = swung(a.xz - vec2(17.2, -6.4), 0.30 * sin(TIME * 0.9) + 0.10 * sin(TIME * 2.3)) + vec2(17.2, -6.4);
 	}
 }
@@ -110,11 +110,12 @@ float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
 	if (lives == 5) { if (colour.b > colour.r) colour.a *= 0.55 + (0.5 + 1.1 * load) * band(at.y * 0.16 - TIME * (0.10 + 0.35 * load)); }
 	else if (lives == 6) { // what is in its belly wanders along the coil and up to its throat, the brighter the more it holds
 		float far = length(at.xz), warm = smoothstep(0.15, 1.0, load);
-		float runs = far > 3.6 && far < 9.8 && at.y > 0.9 && at.y < 5.8 ? band(atan(at.x, at.z) / TAU - TIME * (0.07 + 0.10 * load)) : at.y > 5.5 && at.y < 8.2 && at.z > -1.5 && abs(at.x) < 1.55 ? 0.35 + 0.65 * band(0.4 - TIME * (0.07 + 0.10 * load)) : 0.0;
+		float runs = far > 3.6 && far < 9.8 && at.y > 0.9 && at.y < 5.8 ? band(atan(at.x, at.z) / TAU - TIME * (0.06 + 0.06 * load)) : at.y > 5.5 && at.y < 8.2 && at.z > -1.5 && abs(at.x) < 1.55 ? 0.35 + 0.65 * band(0.4 - TIME * (0.06 + 0.06 * load)) : 0.0;
 		float hot = warm * runs * (0.15 + 0.85 * smoothstep(0.06, 0.25, colour.r));
-		colour.rgb = mix(colour.rgb, vec3(1.0, 0.36, 0.03), 0.75 * hot);
-		colour.a = max(colour.a, 0.27 * hot);
+		colour.rgb = mix(colour.rgb, vec3(1.0, 0.27, 0.02), 0.70 * hot);
+		colour.a = max(colour.a, 0.20 * hot);
 	}
+	else if (lives == 8) { if (colour.r > 2.0 * colour.b) colour.a *= 0.55 + (0.35 + 1.5 * load) * band(at.y * 0.09 - TIME * (0.06 + 0.16 * load)); } // the fire in its cracks climbs
 	else if (lives == 11) { if (colour.b > 1.3 * colour.r) colour.a *= 0.45 + (0.5 + 1.2 * load) * band(at.y * 0.35 - TIME * (0.12 + 0.6 * load) + at.x * 0.05); }
 	else if (lives == 12) { if (colour.b > 1.15 * colour.r) colour.a *= 0.40 + (0.5 + 1.2 * load) * band(length(at.xz) * 0.14 + at.y * 0.08 + TIME * (0.10 + 0.5 * load)); }
 	else if (lives == 13) {

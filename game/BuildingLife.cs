@@ -53,7 +53,7 @@ public static class BuildingLife
         ["concord-extractor"] = [new(Breath.Steam, new(3.0f, 4.0f, -1.9f), Up * 2.2f, 0.62f, 3, 4, 0.375f), new(Breath.Steam, new(-3.0f, 3.1f, -1.8f), Up * 1.8f, 0.5f, 3, 4, 0.875f), new(Breath.Ember, new(0, 0.9f, 1.3f), Up * 3, 0.11f, 1.2f, 2.5f, Wide: 0.9f)],
         ["ironward-extractor"] = [new(Breath.Ember, new(0, 5.3f, 0), Up * 6.5f, 0.24f, 9, 12, 0.94f, 1.9f), new(Breath.Steam, new(0, 5.4f, 0), Up * 1.8f, 0.9f, 4, 5, 0.94f, 1.9f), new(Breath.Steam, new(-3.3f, 4.1f, 3.6f), Up * 1.6f, 0.4f, 0.5f, 1.2f)],
         ["concord-hq"] = [new(Breath.Steam, new(-4.9f, 5.9f, -7.6f), Up * 1.5f, 0.55f, 0.5f, 1.1f), new(Breath.Steam, new(-2, 5.9f, -7.6f), Up * 1.5f, 0.55f, 0.4f, 1.1f)],
-        ["concord-hangar"] = [new(Breath.Steam, new(7, 4.4f, 1.2f), Up * 1.5f, 0.45f, 0.4f, 1.2f), new(Breath.Steam, new(-2.2f, 6.7f, 1.4f), Up * 1.3f, 0.5f, 0.35f, 1.1f), new(Breath.Steam, new(-2.2f, 6.7f, -5.9f), Up * 1.3f, 0.5f, 0.3f, 1)],
+        ["concord-hangar"] = [new(Breath.Steam, new(7, 4.4f, 1.2f), Up * 1.5f, 0.45f, 0.4f, 1.2f)],
         ["concord-oilworks"] = [new(Breath.Steam, new(-5.9f, 3.9f, 3.8f), Up * 2.2f, 1.1f, 1.5f, 2.2f, Wide: 0.9f), new(Breath.Steam, new(-3, 10.6f, -4.5f), Up * 1.6f, 0.45f, 0.7f, 1.3f), new(Breath.Steam, new(6, 7, -4.2f), Up * 1.4f, 0.4f, 0.5f, 0.9f)],
         ["concord-barracks"] = [new(Breath.Steam, new(2.2f, 5.9f, -3.9f), Up * 1.2f, 0.4f, 0.5f, 1)],
         ["ironward-foundry"] = [new(Breath.Ember, new(-4.6f, 3.2f, 7.6f), Up * 3.2f, 0.13f, 1.5f, 7, Wide: 0.8f), new(Breath.Steam, new(12.75f, 7.9f, -8.2f), Up * 2.2f, 0.9f, 0.9f, 1.8f, Wide: 0.7f)],

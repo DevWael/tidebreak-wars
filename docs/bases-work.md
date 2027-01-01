@@ -13,7 +13,7 @@ What moves, breathes and carries in a base while one looks at it, and how a grea
 | **Harbour Command** | Guards at the door and on the roof, steam from its back. A lorry leaves from here |
 | **Command Bastion** | Two turrets look over the land, each for itself. Four more guards on the walls |
 | **Foundry** | Ore, some of it glowing, runs up the belt. Its crane does not stand quite still while it waits. Embers at the furnace |
-| **War Hangar, Airfield** | Steam, more crew. The fuel truck drives to the next place and back, the wind sock turns |
+| **War Hangar, Airfield** | More crew. The fuel truck drives to the next place and back, the wind sock turns |
 | **Oil Refinery, Oil Rig** | Steam from the cooler, the block goes up and down in its tower, men on deck |
 | **Airship Mast** | The great lamp looks for its ship, and its cable goes along. Two men on the balcony |
 | **Barracks, Drill Hall** | Six soldiers and the one who shouts at them: they march while others are trained, else they stretch their arms |
@@ -26,8 +26,8 @@ What moves, breathes and carries in a base while one looks at it, and how a grea
 | **Sunflower Array** | leans to the sun | its petals open, light runs up its stem |
 | **Dragon Battery** | a breath runs through its coil, the head sways | a glow wanders through the coil to its throat, the head rises, the mouth opens, embers come from its nose |
 | **High Dam Sluice** | foam rises at the sluice | the wheels of the gate turn faster, more foam |
-| **Thousand Wings** | one drone tries its wings | up to 14 fly around the hive |
-| **Ash Mast** | single embers | many |
+| **Thousand Wings** | one drone tries its wings | up to ten fly around the hive |
+| **Ash Mast** | the fire in its cracks climbs | faster and brighter, more embers |
 | **Tsar Bomb** | the crew walks around the bomber | steam, then one pair of propellers after the other |
 | **Missile Silo** | guards, a little steam | much steam, and in the last fifth the lid stands open a little |
 | **Thunder Gun** | looks around | the lightning between its rails winds, more sparks |

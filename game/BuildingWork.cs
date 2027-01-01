@@ -23,7 +23,7 @@ public partial class BuildingWork : Node3D
         ["field-hospital"] = [new(What.Laundry, new(4.9f, 0.3f, 4.2f), -0.75f, 0.72f)],
     };
 
-    private const int MostDrones = 14;
+    private const int MostDrones = 10;
 
     private static readonly Dictionary<string, Thing[]> Things = new()
     {
