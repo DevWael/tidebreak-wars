@@ -1,17 +1,23 @@
 using Godot;
+using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
 // Air that is pressed down and runs off over the ground: Battle.Wind.cs says where.
 public partial class Effects
 {
+    /// <summary>Snow lies on much of this coast, so it lies on its grass too.</summary>
+    private bool Winter => _winter ??= Ground is { } map && Enumerable.Range(0, map.Kind.Length / 97).Count(n => GroundKind.All[map.Kind[n * 97]].Id is "snow" or "packed" or "ice") * 97 * 4 > map.Kind.Length;
+    private bool? _winter;
+
     /// <summary>What the wind finds there: its colour in the air, and how easily it flies.</summary>
     private (Color Dust, float Loose) Stirs(Vector3 place)
     {
         Color dust = DustOf(place);
+        // Powder in the sun is brighter than what lies on the ground, or nobody would see it there.
+        if (dust.B > 0.8f || dust != Mud && dust.R < 0.3f && Winter) return (new Color(1.10f, 1.15f, 1.22f), 1.45f);
         if (dust == Mud) return (Mud, 0.45f); // wet earth hardly flies, but clods do
-        if (dust.B > 0.8f) return (new Color(0.86f, 0.90f, 0.95f), 1.1f);
-        return dust.R < 0.3f ? (dust.Lerp(new Color(0.62f, 0.56f, 0.42f), 0.45f), 0.8f) : (dust.Lerp(new Color(0.70f, 0.61f, 0.47f), 0.45f), 1);
+        return dust.R < 0.3f ? (dust.Lerp(new Color(0.62f, 0.56f, 0.42f), 0.45f), 0.8f) : dust.R > 0.44f ? (new Color(0.98f, 0.84f, 0.61f), 1.3f) : (dust.Lerp(new Color(0.70f, 0.61f, 0.47f), 0.45f), 1);
     }
 
     /// <summary>One puff of the ring under a rotor: it starts below the blades and runs outwards, low over the ground.</summary>

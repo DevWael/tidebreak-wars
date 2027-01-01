@@ -89,6 +89,8 @@ public sealed class Soaring
         float down = rests > 0 ? Math.Clamp(it.Sinks, -0.35f, 0.15f) * rests : (1 - rests) * (jet ? 0 : (airship ? 0.25f : 0.14f) * Mathf.Sin(now * slow * 0.6f + own));
         // With its nose up it rises a little before it hangs still.
         if (!jet) down += (1 - rests) * Math.Clamp(-it.Nose, 0, 0.5f) * (airship ? 0 : 1.6f);
+        // And with its nose far down it turns around its bow, or a long one would plough the ground.
+        if (!jet && !airship) down += (1 - rests) * Math.Clamp(it.Nose - 0.22f, 0, 0.4f) * 0.42f * UnitModels.LengthOf(type);
         off = new Vector3(Mathf.Sin(heading) * it.Drifts + Mathf.Cos(heading) * it.Aside, down, Mathf.Cos(heading) * it.Drifts - Mathf.Sin(heading) * it.Aside);
         return new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, Math.Clamp(it.Nose, -0.6f, 0.6f) + nods) * new Basis(Vector3.Back, -Math.Clamp(it.Bank, -1.2f, 1.2f) + sways);
     }
