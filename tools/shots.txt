@@ -244,6 +244,7 @@ design/shots/clever-*.jpg | stays | moments of matches that were measured on tha
 design/shots/close-ups-*.jpg | stays | before and after the ten worst from near
 design/shots/drills-*.jpg | stays | plans out of a measurement, before and now
 design/shots/evening3*.jpg | stays | what was found in evenings that were played: faults and their repair
+design/shots/third-evening-*.jpg | stays | the third evening: what was found in 0.33 and how it looks after its repair
 design/shots/first-hour-*.jpg | stays | what a stranger saw in the first hour, then and after the repair
 design/shots/second-stranger-*.jpg | stays | what a stranger saw on that day
 design/shots/third-stranger-*.jpg | stays | what a stranger saw on that day
