@@ -74,6 +74,7 @@ public sealed partial class PathFinder
     private enum Look : byte { Follow, Strip, Careful, Stay, Field, Plain, Safety }
     private Look _look;
     private bool _followed;                         // the way is the one of somebody else, a little to the side
+    private bool _otherKind;                        // somebody else is of another kind: the next of the own kind follow this one, who knows how long it takes them
     private bool _cut;                              // Strip has stopped because the tide was faster; Stay is the same strip to its end
     private int _limit, _best, _late;               // _best: when it arrives on a way that it has already. _late: later than this it is worth another look
     private readonly List<Stop> _bestPath = [];
@@ -192,15 +193,30 @@ public sealed partial class PathFinder
     /// <summary>Gets a search ready along the way that somebody else has just found from about here to about there.</summary>
     private bool TryFollow()
     {
-        (int team, Tread tread, _, int speed, int start, int goal, int tick, _, _) = _task;
-        if (_leadWay.Count == 0 || (_lead.Team, _lead.Tread, _lead.Speed, _lead.Wades) != (team, tread, speed, _wades) || map.HasWalls && _leadBreaks != Breaks || tick > _leadUntil || Apart(start, _lead.Start) > LeadBeside || Apart(goal, _lead.Goal) > LeadBeside) return false;
+        (int team, Tread tread, Mover mover, int speed, int start, int goal, int tick, _, _) = _task;
+        if (_leadWay.Count == 0 || _lead.Team != team || MoverOf(_lead.Tread) != mover || tick > _leadUntil || Apart(start, _lead.Start) > LeadBeside || Apart(goal, _lead.Goal) > LeadBeside) return false;
+        // Tanks of two kinds with one order go one way too, when it is not much longer for the second kind than the best that it would find alone.
+        _otherKind = (_lead.Tread, _lead.Speed, _lead.Wades) != (tread, speed, _wades) || map.HasWalls && _leadBreaks != Breaks;
+        int alone = 0;
+        if (_otherKind)
+        {
+            if (!Plan(false)) return false;
+            alone = Expected;
+            _notes.Clear();
+        }
         // A point every few cells, and at each place where it waits.
         _legs = 0;
         Room(_leadWay.Count + 2);
-        int width = map.Width, late = _lead.Tick - tick, since = 0; // it has left some ticks ago
+        int width = map.Width, late = _lead.Tick - tick, since = 0, mine = 0, before = 0; // it has left some ticks ago
         for (int n = 0; n < _leadWay.Count; n++)
         {
             (int cell, int time, bool waited) = _leadWay[n];
+            if (_otherKind)
+            {
+                // Its own speed, and at a place that the sea has to leave first it waits just as long.
+                mine = waited ? Math.Max(mine + 2000 * Sub / speed, time) : mine + (int)((long)(time - before) * _lead.Speed / speed);
+                (before, time) = (time, mine);
+            }
             if (n > 0 && n < _leadWay.Count - 1 && !waited && !_leadWay[n + 1].Waited && n - since < 10) continue;
             since = n;
             (_pointX[_legs], _pointY[_legs], _after[_legs], _gate[_legs]) = (cell % width, cell / width, time, waited ? time : 0);
@@ -224,8 +240,8 @@ public sealed partial class PathFinder
         // From its own place to that way, and from there to its own goal.
         MarkCorner(start, Math.Min(3, _legs - 1), 0);
         MarkCorner(goal, Math.Max(0, _legs - 3), _legs - 1);
-        Expected = _lead.Duration;
-        _late = _lead.Duration + aside + _lead.Duration / 20 + 100;
+        Expected = _otherKind ? end / Sub : _lead.Duration;
+        _late = _otherKind ? alone + alone / 4 + 10 * Tide.TicksPerSecond : _lead.Duration + aside + _lead.Duration / 20 + 100;
         Open(Look.Follow);
         _mayJoin = true;
         return true;
@@ -677,7 +693,7 @@ public sealed partial class PathFinder
 
         bool Finish()
         {
-            if (!_followed && _look != Look.Safety && path.Count > LeadFrom)
+            if ((!_followed || _otherKind) && _look != Look.Safety && path.Count > LeadFrom)
             {
                 _lead = (team, tread, speed, _wades, start, goal, tick, Duration);
                 _leadUntil = tick + LeadHolds;

@@ -67,7 +67,7 @@ One judge, one picture of each fight. The change for snow came after it and does
 - The balloon of France hides a part of its tank from above. It goes up only when nobody fights.
 - In a storm with rain some fields of rice look blue at night.
 - The pictures of the build menu and the one while it loads show a blue army, whatever colour the player has.
-- **Rules, described only:** twelve tanks that get one order to the other shore go two ways, six to the left and six to the right, when both are about as long. They arrive apart, and the sea nearly took six of them (match 6, 8:44 to 10:02).
+- ~~Twelve tanks that get one order to the other shore go two ways, six to the left and six to the right.~~ **Repaired afterwards:** each kind of tank looked for a way of its own, and where two ways are about as long the kinds parted. Now the second kind follows the first when that costs it no more than a quarter. Of 40 long orders to twelve tanks of three kinds 18, 14 and 21 parted them (Storm Coast, Great Delta, Northern Fjords), now 1, 4 and 4 (`OneWayTests`). What is left: the first ones get over before the sea comes, and the others do not.
 
 **What is no fault:** the pale line on a meadow shows how far the sea will come. A save of another version is refused, and the page says why. The man in the sea beside a staged bridge is a Frost Walker, and he walks on his own ice.
 
