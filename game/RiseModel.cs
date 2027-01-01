@@ -11,7 +11,7 @@ public enum Rises : byte { Push, Fold, Lift, Grow, Spread, Frame }
 /// its walls up and closes the roof over them. The Soviet Union pushes a frame of beams out of the ground, lifts plates and slams them on. Each part knows
 /// when it begins and how long it takes, so the graphics card moves them all from one number. Works beside the drawing. See docs/working-buildings.md.
 /// </summary>
-public sealed class RiseModel
+public sealed partial class RiseModel
 {
     /// <summary>A plate that comes to its place: here it sparks and sounds.</summary>
     /// <param name="At">When, from 0 to 1.</param>
@@ -135,6 +135,10 @@ public sealed class RiseModel
         foreach (((int shell, int face, _, int row, _), Plate plate) in plates)
         {
             if (brick) Slam(plate, shell, face, tall, wide, middle); else Unfold(plate, shell, face, row, tall, wide, middle);
+        }
+        Settle([.. plates.Select(p => (p.Value, p.Key.Shell < 0, p.Key.Face == 9))]);
+        foreach (Plate plate in plates.Values)
+        {
             Lay(plate);
             if (plate.Kind is Rises.Lift or Rises.Fold && plate.Size.Length() > 1.6f) beats.Add(new Beat(plate.Start + plate.Lasts, plate.Middle, plate.Size.Length()));
         }
