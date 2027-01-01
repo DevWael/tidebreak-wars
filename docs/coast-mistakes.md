@@ -2,7 +2,7 @@
 
 January 1, 2027, for 0.33. Judges who do not know the game had named places that look broken: [long-run/coasts.md](long-run/coasts.md). Each was photographed again at the hour they named, with the newest ground and the light of the thread storms. Everything here is for the eye: heights, ways, places, saves and replays are the same.
 
-![Before and now on three coasts](long-run/mistakes-first.jpg)
+![Before and now: banks, white grass, rock](long-run/mistakes-first.jpg)
 
 ## What was still there
 
@@ -44,13 +44,41 @@ January 1, 2027, for 0.33. Judges who do not know the game had named places that
 
 ## The causes, and what was done
 
-- **A, the edge of the shallows.** Maps are made of cells of 2 m, so a shelf ran straight and had corners. The colour now winds up to 5 m out over the deep and fades over some metres (`SeaField.Shelves`). Below a dry bank the rim stays narrow. It never looks too deep where a tank can go.
+- **A, the edge of the shallows.** Maps are made of cells of 2 m, so a shelf ran straight and had corners. The colour now winds up to 3.4 m out over the deep and fades over some metres (`SeaField.Shelves`). Below a dry bank the rim stays narrow. It never looks too deep where a tank can go.
 - **B, steep ground.** The picture of the ground lies on it from above, so on a bank it was drawn out like hay. The painter now gives a bank a large shape first: a few layers, gullies between ribs, and a soft foot of fallen earth with a dark line where the sea reaches (`bank_at` in `ground_home.gdshaderinc`). Only then comes a little grain. Each coast has its own: clay and roots on Great Delta, layered sandstone on Nile Delta, rock with moss in the fjords. On gentle slopes the gullies are weak, or a low sun would make them black scratches. The pyramids of Nile Delta keep calm sides, so their courses of stone stay.
 - **C, burnt white.** Dry grass and sand were as smooth as wet ones. Now only what is wet shines. Carpets of wet weed were mirrors in the low sun: these were the white spots on the mud of Wadden Sea. The light that dances on the floor of shallow water is weak in the evening, and pale sand keeps its colour in the low sun.
 - **D, sea ice.** Its rim, some metres wide, is broken into small pieces. Its picture is pulled about, so no tile comes back from high up. Under a lamp it does not burn out.
-- **E, creeks.** They are flatter and have fords: trodden mud across them every few dozen metres.
+- **E, creeks.** They are flatter and have fords: trodden mud across them, where the water is only a shine. The water goes on through them, or the creek would be in pieces.
 - **F, roads in the snow** lose themselves bit by bit near a base. A short road of White Sea that ends on open land still ends blunt: there the map ends it.
 - **The middle of each coast** had 0.42 of the ground of the home, now about 0.74, more here and less there. So one no longer sees where a base ends.
 - **Lines of foam on flat mud** looked like lines of height on a map. They are only on beaches now.
 
 All of it is painted once into the pages of the ground, or changes numbers that the shaders had before: no more looks into pictures.
+
+![Before and now: creek, ice from high up, weed in the low sun](long-run/mistakes-ice-creek.jpg)
+
+![Before and now: the middle of Ember Island, Amber Estuary and Sunken Harbour](long-run/mistakes-middles.jpg)
+
+## What it costs
+
+Counted with `tools/costs.py`, calm base on High, before and now: Storm Coast 18.49 looks for each point of the picture, White Sea 31, both the same as before (0 %). The edge of the shallows is worked out once while a coast loads; the test of the sea, which builds them all, takes no longer than before.
+
+## What two judges said
+
+Two judges who did not know the game saw each place twice, the sides mixed by chance.
+
+| | Now is better | Before is better | No difference | Mean mark before | Mean mark now |
+| --- | --- | --- | --- | --- | --- |
+| First judge, 56 places | 42 | 11 | 3 | 5.6 | 6.3 |
+| Second judge, 24 places after the repairs | 14 | 5 | 5 | 5.7 | 6.4 |
+
+What the first judge did not like was repaired or taken out: desert earth in spots on the green banks of the Nile, a rim of the sea that was a painted stripe, a creek in pieces, cracks in the ice cut to a comb. The bank of Coral Isles, which both liked better before, has its foot of clean sand again; nobody has judged that again.
+
+The creek of Wadden Sea is a choice: the second judge finds the old one more real, but says that a tank could hardly drive through it, and through the new one it could. The second was the aim.
+
+## Not reached
+
+- The marks are between 5 and 7.5. 8 was the wish.
+- Empty yards show a fine even grid from near, before and now.
+- A beam of light that ends hard, and the milky light of the ships: a matter of the light.
+- Ships and tanks that stick into each other: a matter of the rules.
