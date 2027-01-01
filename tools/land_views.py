@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Photographs the land of every coast from 15 m, from 60 m and from the height of play, by day, in the evening and in rain, to judge the ground alone.
-  tools/land_views.py FOLDER [COAST ...] [--jobs=2] [--only=home-15,open-60] [--rain] [--smooth] [--game=/another/checkout] [--more="--bare-home"]
+  tools/land_views.py FOLDER [COAST ...] [--jobs=2] [--only=home-15,open-60] [--rain] [--smooth] [--size=960x540] [--game=/another/checkout] [--more="--bare-home"]
   tools/land_views.py --sheet SHEET.jpg FOLDER [FOLDER] COAST ... [--views=home-15,home-60]   one folder, or before on the left and now on the right
 --places=FILE adds the remembered places (LandPlan.Place.cs): FILE has what  godot --headless --path game -- --landmap=/tmp/maps --places  prints.
 home is the ground of the first base beside its middle, open is the land on the way to the front. --smooth: with smooth edges, slower. --rain adds the pictures in rain, in a program of their own.
@@ -55,7 +55,7 @@ def take(job):
     files, home = [folder / name / f'{v}.png' for v in views], homes.get()
     home.mkdir(exist_ok=True)
     with open(folder / name / f'log{"-rain" if rain else ""}.txt', 'w') as log:
-        game = subprocess.Popen(['sh', str(root / 'tools/look.sh'), str(folder / name), at, '1280x720', f"--map={coasts[name]['title']}", '--quality=High', *(['--day=0', '--weather=Rain:60'] if rain else ['--day=Night']), *option.get('more', '').split()], stdout=log, stderr=log, env={**os.environ, 'XDG_DATA_HOME': str(home), **({'SMOOTH': '1'} if 'smooth' in option else {}), 'MALLOC_ARENA_MAX': '2', 'DOTNET_GCConserveMemory': '8', 'DOTNET_GCgen0size': '0x4000000', 'LIMIT': '1500'}, start_new_session=True)
+        game = subprocess.Popen(['sh', str(root / 'tools/look.sh'), str(folder / name), at, option.get('size', '960x540'), f"--map={coasts[name]['title']}", '--quality=High', *(['--day=0', '--weather=Rain:60'] if rain else ['--day=Night']), *option.get('more', '').split()], stdout=log, stderr=log, env={**os.environ, 'XDG_DATA_HOME': str(home), **({'SMOOTH': '1'} if 'smooth' in option else {}), 'MALLOC_ARENA_MAX': '2', 'DOTNET_GCConserveMemory': '8', 'DOTNET_GCgen0size': '0x4000000', 'LIMIT': '1500'}, start_new_session=True)
         began, late = time.time(), 0
         while game.poll() is None:
             time.sleep(1)
