@@ -14,7 +14,11 @@ public partial class Battle
     {
         AddChild(_prints = new Steps());
         (_units.Traces, _units.Underfoot) = (ShowTrace, FeltUnderfoot);
+        _units.WayOf = WayAhead;
     }
+
+    /// <summary>How far a unit of the own side still has to go, in m. Nobody is told that of another side, so those seem to go far.</summary>
+    private float WayAhead(int i) => Now.Goal[i] is >= 0 and var goal ? new Vector2(Map.CentreX(goal) / 1000f - Now.Place[i].X, Map.CentreY(goal) / 1000f - Now.Place[i].Z).Length() : 60;
 
     /// <summary>Once in each picture. Some squads look around in each of them, so that all have done it after a second.</summary>
     private void DrawRest(float delta)
