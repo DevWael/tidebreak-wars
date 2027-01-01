@@ -5,9 +5,11 @@ import numpy as np
 
 import details as d
 import paints
+import gear
+import yard as y_
 from kit import Forge
 from make_models import lattice, noise, smooth
-from nato import big, cut, inset, rim
+from nato import big, cut, fan, inset, rim
 from nato_defences import around, at, ball, bar, studs
 from model_parts import ring
 
@@ -73,6 +75,7 @@ paints.SOFT |= {"ray", "deep_light", "lightning", "whale", "furnace_light", "sca
 def orbital_uplink():
     """A bowl as wide as its ground lies open to the sky, and in it stands a white spear. A ray of light goes round in the bowl; when the hammer is called down from orbit, the spear rises."""
     m = Forge(1024, 401)
+    m.lighter = True
     m.slab(ring(8, 8.55, PI / 8), 0, 0.55, "apron", "apron", inset=0.012, bevel=0.06)
     big(m, [0, 0.5, 0], [(5.6, 0), (5.3, 1.25), (4.7, 1.40), (4.7, 1.75), (3.2, 2.3), (3.0, 3.2)], ["enamel", "enamel", "ray", "enamel", "enamel"], 32, None, (0, 1, 2, 3, 4, 5), (0, 1, 5))
     bowl = lambda r: 3.55 + 4.75 * (r / 7.7) ** 2
@@ -99,7 +102,74 @@ def orbital_uplink():
         with at(m, angle=n * PI):
             bar(m, [[0, bowl(r) + 0.16, r] for r in np.linspace(a, b, 6)], [1, 0, 0], np.linspace(0.30, 0.62, 6), 0.20, "beam", coarse=(0, 2, 5))
     m.part = 0
+    _uplink_works(m, bowl)
     return m
+
+
+def _uplink_works(m, bowl):
+    """What a dish of this size needs: ribs and plates below it, a walk around its edge with the horns that hold the ray, pipes up the fins, and at its foot tanks and boxes for the cold."""
+    below = lambda r: bowl(r) - 0.60
+    spin = lambda t, r, y: [r * np.sin(t), y, r * np.cos(t)]
+    # Ribs below the bowl, and two rings that tie them.
+    for n in range(16):
+        t = (n + 0.5) * PI / 8
+        with m.only(0, 3 if n % 4 == 0 else 2), at(m, angle=t), m.same("bowl rib"):
+            bar(m, [[0, below(r) - 0.16, r] for r in (3.0, 4.6, 6.2, 7.75)], [1, 0, 0], [0.20, 0.24, 0.26, 0.30], [0.55, 0.50, 0.42, 0.30], "pale", coarse=(0, 2, 3))
+        for r in (4.0, 5.3, 6.6, 7.5): m.bolts([spin(t + s * 0.16 / r, r, below(r) - 0.36) for s in (-1, 1)], [0, -1, 0.0], 0.05, "gun")
+        m.gap([spin(t + PI / 16, r, below(r) - 0.04) for r in (3.2, 4.6, 6.0, 7.6)], [0, -1, 0.3], 0.07, "seam")
+    with m.only(0, 2):
+        for r in (4.9, 6.9): m.lathe([0, 0, 0], [(r - 0.16, below(r) - 0.30), (r + 0.16, below(r) - 0.22), (r + 0.16, below(r) + 0.05)], "shadow", 32)
+    # Plates in the bowl: joints with a few bolts.
+    for n in range(24):
+        t = n * PI / 12
+        for a, b in ((2.1, 3.4), (3.95, 5.6), (6.15, 7.5)): m.gap([spin(t, r, bowl(r) + 0.03) for r in (a, b)], [-0.3 * np.sin(t), 1, -0.3 * np.cos(t)], 0.06, "seam")
+        m.bolts([spin(t + 0.03, r, bowl(r) + 0.03) for r in (4.1, 5.5, 6.3, 7.3)], [0, 1, 0], 0.028, "bolt")
+    # The edge: twelve horns, with a walk and a rail between them.
+    for n in range(12):
+        t = (n + 0.5) * PI / 6
+        with at(m, angle=t), m.same("horn"):
+            with m.only(0, 3 if n % 2 else 2): bar(m, [[0, 8.35, 8.06], [0, 9.20, 8.22], [0, 10.05, 7.92]], [1, 0, 0], [0.52, 0.40, 0.20], [0.46, 0.34, 0.16], "team", coarse=(0, 1, 2))
+            with m.only(0, 2): m.box([0, 9.28, 7.99], [0.24, 0.50, 0.10], "beam", bottom=True)
+        for s in (-1, 1): m.stain("rust", spin(t + s * 0.035, 8.15, 8.35), 0.9, 0.3)
+        y_.railing(m, [spin(t + u, 7.98, 8.74) for u in np.linspace(0.07, PI / 6 - 0.07, 3)], 0.72, "gun", 1.9, 1)
+    # Up the fins: cables in a channel on each second one, a ladder on another, and plates on all.
+    for n in range(8):
+        t = n * PI / 4
+        with at(m, angle=t), m.only(0, 2), m.same(f"fin shield {n % 2}"):
+            bar(m, [[0, 0.62, 7.60], [0, 2.55, 6.86], [0, 4.3, 6.80]], [1, 0, 0], [0.74, 0.60, 0.48], [0.14, 0.14, 0.12], "pale" if n % 2 else "team", coarse=(0, 1, 2))
+        if n % 2 == 0:
+            for s in (-0.66, 0.66):
+                with m.only(0, 1): m.hose([spin(t + s * 0.5 / r, r, y) for r, y in ((6.9, 0.6), (6.25, 2.6), (6.25, 4.6), (6.9, 6.3))], 0.07, "black" if s < 0 else "orange", 5)
+    gear.ladder(m, spin(0.0, 7.72, 0.7), spin(0.0, 7.10, 3.4), [0, 0.2, 1], 0.5, 9, 0.14)
+    # At the foot, between the fins: two balls of cold gas, boxes for the current, pumps. Pipes go into the base.
+    for k, t in enumerate(np.arange(8) * PI / 4 + PI / 8):
+        x, _, z = spin(t, 7.15, 0)
+        if k in (0, 3, 5):
+            with m.only(0, 3):
+                m.lathe([x, 1.62, z], [(0.02, -0.92), (0.55, -0.74), (0.88, -0.25), (0.88, 0.25), (0.55, 0.74), (0.02, 0.92)], "enamel", 14)
+            with m.only(0, 2):
+                m.lathe([x, 1.62, z], [(0.90, -0.10), (0.96, -0.08), (0.96, 0.08), (0.90, 0.10)], "team", 14)
+                for a in np.arange(4) * PI / 2 + t: m.tube([x + 0.82 * np.sin(a), 0.55, z + 0.82 * np.cos(a)], [x + 0.70 * np.sin(a), 1.55, z + 0.70 * np.cos(a)], 0.06, "gun", 5)
+                m.hose([[x, 2.5, z], [x * 0.96, 2.75, z * 0.96], [x * 0.78, 2.7, z * 0.78], [x * 0.70, 1.8, z * 0.70]], 0.10, "steel", 7)
+            m.stain("wet", [x, 0.56, z], 1.2), m.stain("water", [x, 1.5, z], 1.0, 1.4)
+        else:
+            m.place(x, 0.55, z, t)
+            with m.only(0, 3 if k % 2 else 2), m.same("cabinet"):
+                m.box([0, 0.72, 0], [1.9, 1.44, 1.0], "pale", "team", bevel=0.05)
+            with m.only(0, 2), m.same("cabinet front"):
+                d.louvres(m, [[-0.85, 0.15, 0.50], [0.10, 0.15, 0.50], [0.10, 1.30, 0.50], [-0.85, 1.30, 0.50]], count=7, deep=0.08, material="pale", frame=0.06)
+                m.box([0.50, 0.70, 0.52], [0.62, 1.1, 0.08], "shadow", bottom=True, bevel=0.015)
+                for a in (-0.55, 0.0, 0.55): m.lathe([a, 1.44, -0.1], [(0.15, 0), (0.11, 0.35), (0.15, 0.40), (0.05, 0.52)], "orange", 8)
+            m.place()
+            m.stain("rust", [x, 1.9, z], 1.2, 1.2)
+            y_.pipe_run(m, [[x * 0.90, 0.95, z * 0.90], [x * 0.74, 0.95, z * 0.74]], 0.12, "steel")
+    # Cables along the three arms to the ring that holds the spear, and lamps at their ends.
+    for n in range(3):
+        with at(m, angle=PI + n * 2 * PI / 3), m.only(0, 2), m.same("arm cable"):
+            m.hose([[0.36, 8.9, 7.5], [0.33, 10.45, 4.6], [0.26, 11.2, 1.5]], 0.06, "black", 5)
+            m.hose([[0, 8.6, 6.6], [0, 9.3, 4.4], [0, 10.4, 1.6]], 0.09, "pale", 6)
+            for z, y0, y1 in ((5.7, 8.9, 9.6), (4.2, 9.35, 10.25), (2.8, 9.9, 10.5)): m.tube([0, y0, z], [0, y1, z + 0.25], 0.06, "pale", 5)
+            m.box([0, 9.05, 7.7], [0.3, 0.22, 0.3], "lantern", bevel=0.03)
 
 
 # ---- France: Submarine Pen ----
