@@ -114,7 +114,7 @@ design/shots/station-twelve-covers.jpg | menuart | mission-xii1:0.48+mission-xii
 design/shots/station-twelve-faces.jpg | stays | the faces of the story have not changed since
 
 [Survival and the walking island]
-design/shots/survival-break.jpg | panels units land | break | <stage> "" "100,0,0,170,break" 1600x900 --survival --panels --quality=High
+design/shots/survival-break.jpg | panels units land | break | <stage> "fusion-plant,0,1181,299;fusion-plant,0,1181,317;war-hangar,0,1243,317;radar-uplink,0,1213,357;barracks,0,1183,343;airfield,0,1245,355;brine-extractor,0,1271,297;sentinel-turret,0,1159,289;sentinel-turret,0,1201,279;skyguard,0,1237,279;halberd,0,1191,265;halberd,0,1203,263;halberd,0,1215,263;riflemen,0,1177,273;gun-truck,0,1229,265" "60,1211,315,170,break" 1600x900 --survival --panels --quality=High
 design/shots/survival-great-wave.jpg | stays | a moment of a match of the tenth wave: a new one needs such a match
 design/shots/survival-together-break.jpg | panels units land | shared-break | PARTS=shared <screens>
 design/shots/survival-together-side.jpg | panels units land | shared-ground | PARTS=shared <screens>
