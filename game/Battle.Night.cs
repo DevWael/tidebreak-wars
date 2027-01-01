@@ -81,6 +81,7 @@ public partial class Battle
             foreach ((_, Vector3 place, double born, float burns, float radius, _) in _flares)
                 if (_clock - born is var age && age > FlareRises && age < burns) night.Glow(place, radius * 1.7f, new Color(1f, 0.90f, 0.70f) * (1.1f * Math.Min(1, (burns - (float)age) / 1.5f)));
             foreach ((UnitType type, Vector3 place, double born) in _ruins) night.Glow(place, 14 + type.Wide * 2, Steam * (0.8f * (1 - (float)(_clock - born) / 18) * (0.85f + 0.15f * Mathf.Sin(now * 13 + place.X))));
+            LightHome(night);
             _effects.Shine(night);
             _plumes.Shine(night);
             LightEmbers(night);

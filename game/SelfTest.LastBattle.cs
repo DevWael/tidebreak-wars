@@ -38,7 +38,7 @@ public partial class SelfTest
         Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
         CoastScreen Coastal() => Find<CoastScreen>(main).Last(s => !s.IsQueuedForDeletion());
         bool Has(string name) => Find<Button>(main).Any(b => b.Name == name && b.IsVisibleInTree());
-        bool Reads(string text) => Find<Label>(main).Any(l => l.Text == text && l.IsVisibleInTree());
+        bool Reads(string text) => Find<Label>(main).Any(l => Plain(l) == text && l.IsVisibleInTree());
         async Task Hit(string name) { await Click(Find<Button>(main).Last(b => b.Name == name && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(5); }
         async Task<Battle> Begun(Battle? before = null)
         {
@@ -84,7 +84,7 @@ public partial class SelfTest
         Shoot("last-herald");
         await Skip();
         int[] left = war.Standing;
-        Check("then the card is open, and everybody has his line", Has("Fight") && left.All(p => Find<Label>(main).Any(l => l.Text == T(Words.Of(war.Powers[p].Country, Memory.Last)))) && Fits() && Inside());
+        Check("then the card is open, and everybody has his line", Has("Fight") && left.All(p => Find<Label>(main).Any(l => Plain(l) == T(Words.Of(war.Powers[p].Country, Memory.Last)))) && Fits() && Inside());
         await Tap(Key.Escape);
         await Frames(4);
         Check("Escape leads back at once: there is nothing else to choose", Find<HomeScreen>(main).Any());
@@ -120,7 +120,7 @@ public partial class SelfTest
         Check("the page says that the coast is his", battle.Verdict == T("The coast is yours").Caps() && war.Over && Fits() && Inside(), battle.Verdict ?? "");
         Rest();
         await Press("To the map");
-        await Until(() => !Coastal().Plays || Find<Label>(main).Any(l => l.IsVisibleInTree() && left.Any(p => l.Text == T(Words.Of(war.Powers[p].Country, Memory.Fallen)))), 1500);
+        await Until(() => !Coastal().Plays || Find<Label>(main).Any(l => l.IsVisibleInTree() && left.Any(p => Plain(l) == T(Words.Of(war.Powers[p].Country, Memory.Fallen)))), 1500);
         Check("each of them says farewell when he falls", Coastal().Plays);
         await Frames(14);
         Shoot("last-farewell");

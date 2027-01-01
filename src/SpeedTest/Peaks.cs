@@ -9,8 +9,8 @@ using TidebreakWars.Saves;
 /// </summary>
 internal static class Peaks
 {
-    // The most that each may take on four processors of the cloud, in ms. Measured on December 31: 23, 60, 59, 25, 24. Before the repairs of that day: 65, 123, 116, 22, 17-24.
-    private static readonly (string Name, double Most)[] _limits = [("a big weapon is aimed", 45), ("a bridge falls", 85), ("the match is saved", 90), ("helicopters look for cover", 40), ("a tick of the whole war", 45)];
+    // The most that each may take on four processors of the cloud, in ms. Measured on December 31, in this order: 23, 60, 59, 2, 25, 24. Before the repairs of that day: 65, 123, 116, 13, 22, 17-24.
+    private static readonly (string Name, double Most)[] _limits = [("a big weapon is aimed", 45), ("a bridge falls", 85), ("the match is saved", 90), ("a way is looked for everywhere", 8), ("helicopters look for cover", 40), ("a tick of the whole war", 45)];
 
     private const int Times = 4;
 
@@ -54,6 +54,28 @@ internal static class Peaks
             Note("a bridge falls", ms);
             if (show) Console.WriteLine($"  bridge {bridge,-13} {ms,6:F1} ms");
         }
+        // When the quick search finds no way, it measures from the goal outwards as far as it has to.
+        double far = 0;
+        foreach (Tread tread in (Tread[])[Tread.Tracks, Tread.Wheels])
+            for (byte p = 0; p < 8; p += 3)
+            {
+                var finder = new PathFinder(world.Map) { Unhurried = true };
+                int home = world.Map.Home(world.StartOf(p), Mover.Land);
+                // From about 400 m away: there an eighth of the map lies nearer, as in the middle of a real match.
+                int Open(int from) => Enumerable.Range(0, 60).Select(n => from + n * world.Map.Width).First(c => world.Map.CanPark(Mover.Land, c));
+                int goal = Open(home), start = Enumerable.Range(0, 16).Select(way => At(world.Map, home, 200, way)).First(c => c >= 0 && world.Map.CanPark(Mover.Land, c) && world.Map.Region(Mover.Land, c) == world.Map.Region(Mover.Land, goal));
+                double ms = double.MaxValue;
+                for (int n = 0; n < 2 * Times; n++)
+                {
+                    long from = Stopwatch.GetTimestamp();
+                    finder.MeasureFrom(tread, 330, goal, world.Tick);
+                    finder.DistanceFrom(start);
+                    ms = Math.Min(ms, Stopwatch.GetElapsedTime(from).TotalMilliseconds);
+                }
+                far = Math.Max(far, ms);
+                if (show) Console.WriteLine($"  to base {p}, {tread,-11} {ms,6:F1} ms");
+            }
+        Note("a way is looked for everywhere", far);
         (double air, string airParts) = Slowest(bytes, Fly, 60);
         Note("helicopters look for cover", air);
         if (show) Console.WriteLine($"  helicopters          {air,6:F1} ms: {airParts}");

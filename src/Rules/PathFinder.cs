@@ -107,6 +107,7 @@ public sealed partial class PathFinder(Map map)
     {
         if (_hopeless) { path.Clear(); return false; }
         bool? found = map.Blocks != null ? GoFar(cells, path) : GoNear(cells, path);
+        if (found != null) StopMeasuring();
         if (found != null) _heapSize = 0; // it is over, and what is left in the tables means nothing: see SearchPart in src/Saves/LeftOut.cs
         return found;
     }

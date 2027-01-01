@@ -3,6 +3,12 @@ namespace TidebreakWars.Rules;
 // The times to safe ground after the ground has changed. To measure a map of 920,000 cells anew took 100 ms and more, and everything stood still while a bridge fell.
 public sealed partial class Map
 {
+    /// <summary>Searches that have measured only a part of the way to their goal so far.</summary>
+    internal readonly List<PathFinder> Measuring = [];
+
+    /// <summary>Call it before the ground, the ice or the sea of this match changes: they measure the rest by what is still true.</summary>
+    internal void EndMeasuring() { while (Measuring.Count > 0) Measuring[^1].EndMeasuring(); }
+
     /// <summary>Cells whose ground changed since the times were measured. A wood that burns down does not measure them, so the next bridge that falls has to know of it.</summary>
     private readonly List<int> _unmeasured = [];
     private bool _basesAreOld; // new ground brought safety nearer, and the times of the bases have not heard of it

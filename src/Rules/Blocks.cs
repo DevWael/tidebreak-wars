@@ -77,6 +77,23 @@ internal sealed class Blocks
     public int BlockAt(int x, int y) => (y >> Shift) * Wide + (x >> Shift);
     public static int Inside(int x, int y) => (y & Size - 1) << Shift | x & Size - 1;
 
+    /// <summary>A link with only what PathFinder.Measure reads. The links themselves are six times as large, and it goes through all of the map.</summary>
+    public readonly record struct Near(int Part, int Cell, short X, short Y);
+    /// <summary>The same for a block. It is made when somebody first asks, and again when the block was replaced.</summary>
+    private sealed record Sketch(Block Of, Near[] Near);
+    private readonly Sketch?[][] _sketches = new Sketch?[4][];
+
+    /// <summary>The links of a block in the same order, short.</summary>
+    public Near[] NearOf(int lane, int block, Block now)
+    {
+        Sketch?[] all = Volatile.Read(ref _sketches[lane]) ?? (_sketches[lane] = new Sketch?[Count]);
+        if (all[block] is { } known && ReferenceEquals(known.Of, now)) return known.Near;
+        var near = new Near[now.Links.Length];
+        for (int n = 0; n < near.Length; n++) if (now.Links[n] is var link) near[n] = new Near(link.Block * Most + link.To, link.Cell, link.X, link.Y);
+        all[block] = new Sketch(now, near);
+        return near;
+    }
+
     /// <summary>How far each part is from a goal, as PathFinder.Measure has found it: its number and the row of the table.</summary>
     public sealed record Distances(int Version, (int Part, int Left, int Last, int Slow)[] Rows);
     // For ships, which are as quick at every tide: by the goal and the speed.
