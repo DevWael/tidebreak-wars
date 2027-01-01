@@ -60,9 +60,10 @@ public partial class Inspect
             }
         }
         see(side, 14, 1);
-        await Wait(still ? 1 : type.Dives > 0 ? 5 : Patience);
+        bool only = Option("moves", "") != "" && !still; // --moves: without the pictures at rest
+        await Wait(only ? 1 : still ? 1 : type.Dives > 0 ? 5 : Patience);
         while (still && Age() < span + Patience) await Frame();
-        for (int n = 0; n < 6; n++)
+        for (int n = 0; n < 6 && !only; n++)
         {
             await TakeBoth($"{type.Id}-rest-{n + 1}", size * 1.5f + Near + 6);
             await Wait(0.8f);
@@ -76,7 +77,7 @@ public partial class Inspect
             for (int n = 0; n < 6; n++)
             {
                 await Take($"{type.Id}-{name}-{n + 1}");
-                GD.Print($"row {type.Id} {name} {n + 1}: {at()} tick {World.Tick} moves {_battle.Now.Moving[one]}");
+                GD.Print($"row {type.Id} {name} {n + 1}: {at()} tick {World.Tick} moves {_battle.Now.Moving[one]} does {string.Join(" ", Enumerable.Range(0, type.Mover == Mover.Foot ? type.Figures : 0).Select(n => _battle.DoesNow(one, n)))}");
                 await Wait(0.2f);
             }
         }
