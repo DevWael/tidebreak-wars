@@ -98,11 +98,14 @@ public partial class Battle : Node3D
         (_upgrades, _domes, _vehicles) = LoadClock.Of("upgrades, domes and vehicles", () => (new UpgradeModels(land), new DomeModels(land), new VehicleModels(land)));
         HashSet<string> cast = Cast.Of(Match.Setup, Match.World.Types);
         Ahead.KeepOnly(cast);
+        PlayerSetup me = Match.Setup.Players[Player];
+        CoatPictures.Paint(Sides.CoatOf(Sides.Own, Player), Sides.IsBlue(Player), Match.World.Types.All.Where(t => t.Army == me.Country || t.Army == (me.Union == Union.Nato ? "nato" : "soviet") || t.Army == "all")); // no text
         _units = LoadClock.Of("models of units", () => new UnitModels(land, Look.Post, cast));
         _buildings = LoadClock.Of("models of buildings", () => new BuildingModels(land, cast));
         (_effects, _missiles, _pontoons) = LoadClock.Of("effects, missiles and pontoons", () => (new Effects(land) { Ground = Map }, new MissileModels(land), new Pontoons(land)));
         _effects.Felt = _units.Feel;
         _units.ManLost = GoesDown;
+        _units.Full = IsFull;
         _units.Ground = HeightAt;
         SetUpRest();
         if (Fog != null) _units.Sight = place => Fog.IsOn ? Fog.SightAt(place) : 1;
@@ -145,6 +148,7 @@ public partial class Battle : Node3D
         AddChild(_domes);
         AddChild(_sailing);
         AddChild(_seaLife = new SeaLife(_terrain));
+        AddChild(_under = new UnderUnits(_terrain.Land));
         AddChild(_vehicles);
         AddChild(_upgrades);
         AddChild(_companions = new Companions(_terrain.Land));
@@ -181,7 +185,7 @@ public partial class Battle : Node3D
         if (_memory != null) Recall(_memory);
     }
 
-    public override void _ExitTree() { DropCapture(); Task.WaitAny(_step); Routes.Wait(); LeaveFinale(); _effects.Living.Leave(); } // a step that has failed was told already
+    public override void _ExitTree() { DropCapture(); Task.WaitAny(_step); Routes.Wait(); LeaveFinale(); _effects.Living.Leave(); CoatPictures.Leave(); } // a step that has failed was told already
 
     /// <summary>The middle of the first units of the player in a mission that gives him no base: his start place on the map is empty land.</summary>
     private Vector3? FirstCamp

@@ -356,6 +356,7 @@ public static class Look
     public static Texture2D? Portrait(UnitType type)
     {
         string name = Post && type.Model == "gold-runner" ? "post-truck" : type.Model; // no text
+        if (CoatPictures.Of(name) is { } own) return own;
         if (_portraits.TryGetValue(name, out Texture2D? ready)) return ready;
         string file = $"res://assets/portraits/{name}.webp";
         return _portraits[name] = ResourceLoader.Exists(file) ? GD.Load<Texture2D>(file) : null;

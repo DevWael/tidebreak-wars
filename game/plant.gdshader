@@ -5,6 +5,7 @@ render_mode cull_disabled, specular_schlick_ggx;
 #include "res://weather.gdshaderinc"
 #include "res://shock.gdshaderinc"
 #include "res://wind.gdshaderinc"
+#include "res://living.gdshaderinc"
 
 // Trees, bushes, reeds and grass: see Scenery.Plants.cs and tools/blender/nature. All of them share one stack of pictures and
 // this shader, so a wood is a few drawings. Only opaque triangles: leaves with holes in a picture cost far more.
@@ -32,6 +33,11 @@ void vertex() {
 	float size = mix(1.0, CUSTOM0.w, smoothstep(turns.x, turns.y, away));
 	if (burnt > 0.0) size *= leaf > 0.5 ? smoothstep(0.0, 0.25, luck * 0.75 + 0.36 - burnt) : 1.0;
 	if (INSTANCE_CUSTOM.w > 0.0 && leaf > 0.5) size *= smoothstep(0.0, 0.2, luck + 0.15 - INSTANCE_CUSTOM.w); // a blast has torn leaves off
+	if (living_area.w > 0.5 && leaf > 0.5 && big > 0.0) {
+		// Who stands under it or behind it is seen: three of four sprays draw back into their boughs, each at its own moment, and the wood stays. Clearings.cs.
+		float hides = living_slow_at(MAIN_CAM_INV_VIEW_MATRIX[3].xyz, (MODEL_MATRIX * vec4(CUSTOM0.xyz, 1.0)).xyz, root.y);
+		size *= smoothstep(0.0, 0.3, 1.18 - 0.95 * hides - 0.85 * (1.0 - luck));
+	}
 	if (away < from && !IN_SHADOW_PASS) size = 0.0;
 	if (size != 1.0) VERTEX = size > 0.0 ? mix(CUSTOM0.xyz, VERTEX, size) : vec3(0.0);
 	// It rises out of the clouds when somebody first sees its place, a little too far and back again.

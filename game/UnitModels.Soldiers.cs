@@ -46,6 +46,9 @@ public partial class UnitModels
     private readonly (Deed Deed, float Rise, Vector3? Work)[] _deeds = new (Deed, float, Vector3?)[Snapshot.Capacity];
     private readonly List<(Vector3 Place, float Size, double When)> _blasts = [];
     private readonly List<Dead> _dead = [];
+    private const float LiesAmongMany = 5.5f;
+    private float _lies = Lies;
+    private double _liesAt;
     private const int MostDead = 220;
     private const float Lies = 11, Mixes = 0.17f; // how long he lies there, and how long he needs from one movement to the next, in s
 
@@ -368,6 +371,9 @@ public partial class UnitModels
             float strong = Math.Clamp(nearest < 99 ? 1 - nearest / 16 : burns ? 0.35f : hard, 0.35f, 1);
             flies = new Vector3(-Mathf.Sin(faces), 0, -Mathf.Cos(faces)) * (1.5f + 4.5f * strong) * (0.7f + 0.6f * Random.Shared.NextSingle()) + Vector3.Up * (3.2f + 6.2f * strong) * (0.75f + 0.5f * Random.Shared.NextSingle());
             turns = burns ? 0 : strong > 0.7f && Own(unit, n, 5) < 0.6f ? -2 : -1;
+            // A wall stops him: he comes down in front of it, all of him.
+            Vector2 over = new Vector2(flies.X, flies.Z) * (2 * flies.Y / Falls), step = over.Normalized();
+            if (Free(at, step, over.Length() + 2) is var free && free < over.Length() + 2) flies = flies with { X = step.X, Z = step.Y } * new Vector3(Math.Max(0, free - 2) * Falls / (2 * flies.Y), 1, Math.Max(0, free - 2) * Falls / (2 * flies.Y));
         }
         if (!water) ManLost?.Invoke(at, flies, burnt, zaps && _clock - when < 0.6);
         if (water) how = "drown";
@@ -377,17 +383,28 @@ public partial class UnitModels
         _dead.Add(new Dead(m, colour, new Transform3D(body, at), how, _clock, n % 4 + 1, (int)(Own(unit, n, 3) * 15.9f), burnt, water, flies, turns));
     }
 
+    /// <summary>Whether a house, a wall or a rock stands at a place, for those who fall beside it.</summary>
+    public Func<float, float, bool>? Full { get; set; }
+
+    /// <summary>How far it is to the next wall, in m, or as far as was asked for. Who stands in one himself, on a roof or at a window, has none.</summary>
+    private float Free(Vector3 at, Vector2 way, float most)
+    {
+        if (Full == null || (at - _eye).LengthSquared() > SeesSmall * SeesSmall || Full(at.X, at.Z)) return most;
+        for (float far = 0.5f; far < most; far += 0.5f) if (Full(at.X + way.X * far, at.Z + way.Y * far)) return far - 0.5f;
+        return most;
+    }
+
     /// <summary>Which way he turns so that he does not fall into a friend or onto one who lies there already.</summary>
     /// <param name="falls">1: on his face. -1: on his back.</param>
     private float Room(int unit, int n, Vector3 at, float faces, int falls, float scale)
     {
         if ((at - _eye).LengthSquared() > SeesSmall * SeesSmall) return faces;
-        (float best, float room) = (faces, -1);
+        (float best, float room) = (faces, -9);
         foreach (float aside in (ReadOnlySpan<float>)[0, 0.7f, -0.7f, 1.4f, -1.4f, 2.2f, -2.2f])
         {
             var way = new Vector2(Mathf.Sin(faces + aside), Mathf.Cos(faces + aside)) * falls;
             Vector2 middle = new Vector2(at.X, at.Z) + way * 0.9f * scale;
-            float free = 2;
+            float free = Math.Min(2, Free(at, way, 2 * scale) - 2); // through a wall nobody falls
             for (int k = 0; k < MostFigures; k++) if (k != n && _men[unit * MostFigures + k] is { There: true } friend) free = Math.Min(free, middle.DistanceTo(new Vector2(friend.At.X, friend.At.Z)));
             for (int k = Math.Max(0, _dead.Count - 12); k < _dead.Count; k++)
                 if (_dead[k].Way == default && _dead[k].Place is var lies) free = Math.Min(free, middle.DistanceTo(new Vector2(lies.Origin.X, lies.Origin.Z) + new Vector2(lies.Basis.Z.X, lies.Basis.Z.Z) * (_dead[k].How == "front" ? 0.9f : -0.9f)));
@@ -399,12 +416,15 @@ public partial class UnitModels
     /// <summary>The fallen lie there for a while and then sink into the sand.</summary>
     private void DrawDead()
     {
-        _dead.RemoveAll(d => _clock - d.Born > (d.Water ? 2.6 : Lies));
+        // Where many fall they make room sooner, or the field is one dark mass in which nobody finds the living. It changes slowly, so that nobody sinks at once.
+        _lies = Mathf.MoveToward(_lies, Mathf.Lerp(Lies, LiesAmongMany, Math.Clamp((_dead.Count - 30) / 60f, 0, 1)), (float)Math.Clamp(_clock - _liesAt, 0, 1) * 0.6f);
+        _liesAt = _clock;
+        _dead.RemoveAll(d => _clock - d.Born > (d.Water ? 2.6 : _lies));
         foreach (Dead dead in _dead)
         {
             SoldierMoves all = SoldierMoves.Of(Models[dead.Model].Style);
             SoldierMoves.Move move = all[all.Has(dead.How, "back")];
-            float age = (float)(_clock - dead.Born), gone = dead.Water ? age * 1.1f : 0.75f * Mathf.SmoothStep(Lies - 2.5f, Lies, age);
+            float age = (float)(_clock - dead.Born), gone = dead.Water ? age * 1.1f : 0.75f * Mathf.SmoothStep(_lies - 2.5f, _lies, age);
             Transform3D lies = dead.Place with { Origin = dead.Place.Origin + Vector3.Down * gone };
             if (dead.Way != default)
             {

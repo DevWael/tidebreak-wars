@@ -53,6 +53,8 @@ public sealed partial class Breakage : Node3D
         internal int Slot = -1, Landed;
         internal Task<(Collapse Way, byte[] Picture)>? Work;
         public float Sinks = 5;
+        /// <summary>When the fire is out and it begins to turn to pale ash and to settle, in s after its birth. 0: never.</summary>
+        public float Cools { get; init; }
         /// <summary>A sunken ship: it stays to the end of the match, and the sea begins to live on it.</summary>
         public bool Keeps { get; internal init; }
         /// <summary>The tick of the match in which it went down. The sea works on it in the time of the match, also through a jump in a replay.</summary>
@@ -138,6 +140,8 @@ public sealed partial class Breakage : Node3D
         	vec4 broken_was = texelFetch(broken_poses, ivec3(0, ROWS, broken_layer), 0);
         	bool broken_lives = texelFetch(broken_poses, ivec3(1, ROWS, broken_layer), 0).y > 0.5;
         	float broken_burnt = INSTANCE_CUSTOM.x;
+        	float broken_ash = 0.0;
+        	if (!broken_lives) { broken_ash = floor(broken_burnt * 0.5) / 31.0; broken_burnt = mod(broken_burnt, 2.0); }
         	if (broken_lives) {
         		float code = floor(COLOR.a / 32.0 + 0.001);
         		broken_burnt = fract(code / 32.0);
@@ -168,7 +172,7 @@ public sealed partial class Breakage : Node3D
         	float broken_moved = smoothstep(0.5, 1.6, distance(broken_b.xyz, texelFetch(broken_poses, ivec3(broken_piece + 2, ROWS, broken_layer), 0).xyz));
         	broken_torn = CUSTOM0.y;
         	broken_shade = UV;
-        	broken_whole = broken_lives ? 1.0 : 0.0;
+        	broken_whole = broken_lives ? 1.0 : -broken_ash;
         	broken_black = broken_lives ? smoothstep(0.0, 0.5, broken_burnt) : smoothstep(0.07, 0.16, broken_burnt) * (broken_house > 0.5 ? mix(0.45, 1.0, broken_moved) : 1.0);
         	broken_heat = broken_lives ? 0.35 * smoothstep(0.1, 0.4, broken_burnt) : INSTANCE_CUSTOM.y; // below 0: how much grows on a wreck
 
@@ -237,6 +241,13 @@ public sealed partial class Breakage : Node3D
         			ALBEDO = mix(ALBEDO, mix(vec3(0.36, 0.33, 0.29), broken_stone, 0.3) * (0.4 + 1.1 * broken_grain), mix(0.10, 0.42, smoothstep(0.15, 0.40, broken_black))) * (1.0 - mist);
         			EMISSION += ALBEDO * 0.20 * max(sight, 0.25);
         		}
+        	}
+        	if (broken_whole < 0.0) {
+        		// The fire is out: what is left is pale and dull like the dust that settles on it, and no longer the darkest thing on the field.
+        		vec3 broken_dust = vec3(0.175, 0.165, 0.150) * (0.55 + 0.75 * broken_grain) * mix(0.62, 1.0, smoothstep(0.0, 0.8, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
+        		ALBEDO = mix(ALBEDO, remembered(broken_dust, max(sight, 0.25)) * (1.0 - mist), -0.92 * broken_whole);
+        		METALLIC *= 1.0 + broken_whole;
+        		SPECULAR *= 1.0 + 0.8 * broken_whole;
         	}
         	float broken_weed = max(-broken_heat, 0.0);
         	if (broken_weed > 0.0) {
@@ -324,7 +335,7 @@ public sealed partial class Breakage : Node3D
     /// <summary>Lets something break. Nothing comes back when its model is not cut yet, or when there is no room for one so light.</summary>
     /// <param name="lives">It still stands and is drawn instead of the whole one: see Broken.Pose.</param>
     /// <param name="old">It broke long ago: it lies there at once.</param>
-    public Broken? Break(Look look, Collapse.Scene scene, Color colour, float stays, int weight, bool lives = false, object? tag = null, bool old = false, bool keeps = false)
+    public Broken? Break(Look look, Collapse.Scene scene, Color colour, float stays, int weight, bool lives = false, object? tag = null, bool old = false, bool keeps = false, float cools = 0)
     {
         if (CutOf(look) is not { } cut) return null;
         int slot = keeps ? Array.IndexOf(_taken, false, Usual, Stay[Video.Get(Setting.Effects)]) : Array.IndexOf(_taken, false, 0, Room[Video.Get(Setting.Effects)]);
@@ -344,7 +355,7 @@ public sealed partial class Breakage : Node3D
             Free(least);
         }
         _taken[slot] = true;
-        var broken = new Broken { Look = look, Where = scene.Stands, Colour = colour, Born = _clock, Stays = stays, Weight = weight, Lives = lives, Slot = slot, Tag = tag, Old = old, Keeps = keeps };
+        var broken = new Broken { Look = look, Where = scene.Stands, Colour = colour, Born = _clock, Stays = stays, Weight = weight, Lives = lives, Slot = slot, Tag = tag, Old = old, Keeps = keeps, Cools = cools };
         broken.Work = Workers.StartNew(() => { if (broken.Gone) return default; // somebody else has its place already
             var way = new Collapse(cut, scene); return (way, way.ToPicture()); });
         _all.Add(broken);
@@ -416,6 +427,9 @@ public sealed partial class Breakage : Node3D
             Transform3D where = broken.Where;
             if (broken.Keeps) where.Origin += Vector3.Down * Settles(broken);
             if (gone > 0) where.Origin += Vector3.Down * gone * gone * (1 + broken.Look.Cut.Box.Size.Y * where.Basis.Scale.Y * (broken.Way.Lies ? 0.45f : 1));
+            // It has burnt out: it gives way and lies lower, and the living stand over it.
+            float ash = broken.Cools > 0 ? Mathf.SmoothStep(broken.Cools, broken.Cools + 6, age) : 0;
+            if (ash > 0) where.Basis = where.Basis with { Y = where.Basis.Y * (1 - 0.38f * ash) };
             float part = Mathf.Clamp(age / broken.Way.Lasts, 0, 1);
             Color colour = broken.Colour, pose;
             if (broken.Lives)
@@ -423,7 +437,7 @@ public sealed partial class Breakage : Node3D
                 colour.A += 32 * Mathf.Floor(Mathf.Clamp(broken.Pose.B, 0, 0.96f) * 32);
                 pose = new Color(broken.Pose.R, broken.Pose.G + 10 * broken.Pose.A, part, broken.Slot);
             }
-            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } or { Flies: true } => 0.45f, _ => 0.16f }, (broken.Look.Manner is { Whole: false, Along: 0, Flies: false } ? 0.03f : 0.18f) + age * (broken.Look.Manner is { Whole: true } ? 0.5f : broken.Look.Manner is { Along: > 0 } or { Flies: true } ? 0.13f : 0.06f)), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / (broken.Look.Manner is { Whole: false, Along: 0, Flies: false } ? 3.5f : 5.5f)) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)) + Blazes(broken, age), part, broken.Slot);
+            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } or { Flies: true } => 0.45f, _ => 0.16f }, (broken.Look.Manner is { Whole: false, Along: 0, Flies: false } ? 0.03f : 0.18f) + age * (broken.Look.Manner is { Whole: true } ? 0.5f : broken.Look.Manner is { Along: > 0 } or { Flies: true } ? 0.13f : 0.06f)) + 2 * Mathf.Floor(31 * ash), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / (broken.Look.Manner is { Whole: false, Along: 0, Flies: false } ? 3.5f : 5.5f)) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)) + Blazes(broken, age), part, broken.Slot);
             broken.Look.Group!.SetInstanceTransform(broken.Look.Next, where);
             broken.Look.Group.SetInstanceColor(broken.Look.Next, colour);
             broken.Look.Group.SetInstanceCustomData(broken.Look.Next++, pose);
