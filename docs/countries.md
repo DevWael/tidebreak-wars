@@ -80,22 +80,22 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 `plain` lets each country play against its own union without a country. `why` also says how much of its army is its special unit. Few percent decide a lot: buildings for 8% less moved Egypt from 43% to 81%, because the beginning of a match is all buildings.
 
-**Where they stand.** The numbers for 0.31, measured on December 31, 2026 in the usual match of the game, between computers, one against one: slow sea, weather, places, powers, giants and wild land as a player gets them who changes nothing. Each country met all five of the other union, from both sides. Small maps are Wadden Sea, Nile Delta and White Sea, big ones Northern Fjords, Storm Coast, Great Delta and Salt Coast. In brackets: the matches behind each number.
+**Where they stand.** The numbers for 0.32, measured on January 1, 2027 in the usual match of the game, between computers, one against one: slow sea, weather, places, powers, giants and wild land as a player gets them who changes nothing. Each country met all five of the other union, from both sides. Small maps are Wadden Sea, Nile Delta and White Sea, big ones Northern Fjords, Storm Coast, Great Delta and Salt Coast. In brackets: the matches behind each number.
 
 | Country | Hard, big maps (80) | Hard, small maps (60) | Medium, big maps (80) | Medium, small maps (60) |
 | --- | --- | --- | --- | --- |
-| United States | 47% | 40% | **36%** | **63%** |
-| France | 56% | 52% | 47% | 53% |
-| Germany | 44% | 53% | 40% | **63%** |
-| Pakistan | 41% | 55% | 52% | 45% |
-| Ukraine | 45% | **38%** | 54% | 57% |
-| Russia | 54% | **63%** | 49% | **39%** |
-| China | **61%** | 52% | **63%** | 53% |
-| Egypt | **38%** | 58% | 57% | **30%** |
-| North Korea | **69%** | **37%** | 42% | 48% |
-| Iran | 44% | 52% | 58% | 48% |
+| United States | 49% | 48% | 42% | 56% |
+| France | 49% | 57% | 50% | 44% |
+| Germany | **39%** | 58% | 42% | **70%** |
+| Pakistan | 40% | 57% | 44% | 50% |
+| Ukraine | **38%** | 57% | **76%** | 43% |
+| Russia | 52% | 60% | 41% | 46% |
+| China | **61%** | 45% | 49% | 49% |
+| Egypt | 49% | **38%** | 49% | 40% |
+| North Korea | **71%** | 42% | 52% | 48% |
+| Iran | 50% | **38%** | 55% | 53% |
 
-All four are one count on fresh matches (seeds from 500000), matches with an end only. The mean distance from 50% is 8.1 on Hard and 7.0 on Medium on the big maps, 7.0 and 7.9 on the small ones. With 0.28 it was 7.7 and 6.6, and 6.3 and 5.5, the small ones with twice as many matches.
+All four are one count on fresh matches (seeds from 600000), matches with an end only. The mean distance from 50% is 7.0 on Hard and 6.6 on Medium on the big maps, 7.8 and 5.9 on the small ones. With 0.31 it was 8.1 and 7.0, and 7.0 and 7.9. No number of a country or a unit changed between the two, only start places, so the small differences are chance.
 
 On Easy and Admiral, small maps only, 60 matches for each: all between 38% and 60% on Easy, and between 32% (North Korea) and 60% on Admiral.
 
@@ -103,9 +103,9 @@ On Easy and Admiral, small maps only, 60 matches for each: all between 38% and 6
 
 By chance alone a number can be 5.5 points off with 80 matches and 4.5 with 120, and twice that is possible. A match with no end after an hour counts for the side that was clearly ahead, and half for each when nobody was.
 
-**The unions.** One against one on the big maps NATO wins 47% on Hard (168 of 359 with an end) and 46% on Medium (183 of 397). On the small ones it is 48% (143 of 300) and 56% (168 of 299). Two against two on the big maps, counted for 0.28 on Medium over all rows of places: 54% (255 of 475).
+**The unions.** One against one on the big maps NATO wins 43% on Hard (154 of 356 with an end) and 51% on Medium (201 of 395). On the small ones it is 55% (166 of 300) and 53% (157 of 298). Two against two on the big maps, counted for 0.28 on Medium over all rows of places: 54% (255 of 475).
 
-**Not as wished.** The wish is 47% to 57% for each country, and 18 of the 40 numbers are there; 28 are between 40% and 60%. Two gaps show in every count since 0.30 and are no chance: North Korea on Hard on the big maps (184 of 278 in four counts, 66%), and the United States on Medium there (34% to 42%). Egypt on Medium on the small maps had 30% here and 50% to 68% in the three counts before. Not counted: Easy and Admiral on the big maps, and teams of four.
+**Not as wished.** The wish is 47% to 57% for each country, and 19 of the 40 numbers are there; 32 are between 40% and 60%. One gap shows in every count and is no chance: North Korea on Hard on the big maps. The United States on Medium there had 34% to 42% in most counts and 55% in one. Ukraine on Medium there has 76% here, and had 59% and 54% in the two counts before, with the same numbers in the last one. Not counted: Easy and Admiral on the big maps, and teams of four.
 
 **What was tried for North Korea on January 1, 2027.** On Hard on the big maps it won 316 of 454 (70%). It is not its habits: with the whole row of Russia it won 73 of 101, and seven changes of single habits gave 63% to 72%. It is not its faster boats (without them 143 of 211), not the Ash Storm (69 of 104 when it does no harm), and not the Sea Tigers (66 of 86 with the Mule in their place). Without the Leaf Nets it won 123 of 205 (60%), but nets with half the first shot, or seen from 45 m, changed nothing. What its extractors pay does move it: 98%, with less speed for the boats, gave 61%, but then the small maps fell to 40% and Medium to 46%. With 97% and cheaper buildings (95%) both effects were gone. So nothing was changed: three of its four numbers are near the middle, and every cure for the fourth spoils them.
 
