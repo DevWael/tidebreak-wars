@@ -29,6 +29,7 @@ public partial class SelfTest
             CutModel model = await Beside.Run(() => new CutModel(raw, skin.Manner));
             (cut, slowest, most) = (cut + clock.Elapsed.TotalMilliseconds, Math.Max(slowest, clock.Elapsed.TotalMilliseconds), Math.Max(most, model.Triangles));
             if (model.Pieces.Length is < 2 or > CutModel.Most) wrong.Add($"{type.Model} has {model.Pieces.Length} pieces");
+            if (!type.IsBuilding && model.Pieces.Any(p => p.Kind is Piece.Frame or Piece.Rubble)) wrong.Add($"{type.Model} has the floors and stones of a house in it");
             if (model.Triangles > 16_000) wrong.Add($"{type.Model} has {model.Triangles} triangles in pieces");
             Ruin[] ways = type.Mover switch { Mover.Fixed => [Ruin.Fold, Ruin.Topple, Ruin.Burst, Ruin.Wound], Mover.Ship => [Ruin.Ship], Mover.Air => [Ruin.Crash, Ruin.Fold], _ => [Ruin.Vehicle] };
             for (int n = 0; n < ways.Length * 2; n++)

@@ -43,7 +43,7 @@ public partial class Battle
     {
         Mover.Fixed => (new CutModel.Manner(type.Wide > 4 ? 2.4f : 1.6f, type.Wide > 7 ? 42 : type.Wide > 4 ? 30 : 16, 0.45f), 3100),
         Mover.Ship => (new CutModel.Manner(2, 0, 0.25f, Along: UnitModels.LengthOf(type) > 17 ? 3 : 2), 3400),
-        Mover.Air => (new CutModel.Manner(1.6f, UnitModels.LengthOf(type) > 15 ? 18 : 9, 0.12f), 2000),
+        Mover.Air => (new CutModel.Manner(1.6f, UnitModels.LengthOf(type) > 15 ? 18 : 9, 0.12f, Flies: true), 2000),
         _ => (new CutModel.Manner(1.5f, 6, 0.16f, Whole: true), 2100),
     };
 

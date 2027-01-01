@@ -89,7 +89,12 @@ void vertex() {
 	vec4 told = INSTANCE_CUSTOM;
 	vec3 over = vec3(whole(COLOR.r), whole(COLOR.g), whole(COLOR.b));
 	float more = floor(COLOR.a / 32.0), leans = whole(told.w), rolls = whole(told.y), belongs = UV2.x;
-	if (belongs > 129.5) {
+	float rack = floor(over.z / 8192.0); // which open rocket is gone, from 1: game/UnitModels.Racks.cs
+	over.z -= 8192.0 * rack;
+	if (belongs > 139.5) {
+		if (abs(mod(belongs + 0.5, 10.0) + 0.5 - rack) < 0.6) VERTEX = vec3(0.0);
+		belongs = belongs < 149.5 ? 1.0 : 0.0;
+	} else if (belongs > 129.5) {
 		if (belongs - 129.5 < over.z) VERTEX = vec3(0.0); // it was fired
 		belongs = 0.0;
 	}
@@ -116,7 +121,7 @@ void vertex() {
 	paint = UV2.y;
 	body = VERTEX;
 	facing = NORMAL;
-	team = COLOR.rgb - 2.0 * over;
+	team = COLOR.rgb - 2.0 * vec3(over.xy, over.z + 8192.0 * rack);
 	rim = mix(0.10 + 0.55 * team, night.x > 0.0 ? 0.48 * lamp_of(team) : vec3(0.0), night.x) * mix(1.30, 0.62, night.x) * (1.0 + 0.7 * night.x);
 	enemy = enemy_of(mod(COLOR.a, 32.0));
 	country = country_of(mod(COLOR.a, 32.0));
