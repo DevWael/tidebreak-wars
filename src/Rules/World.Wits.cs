@@ -45,7 +45,7 @@ public enum Wit
     Berths = 524288,
     /// <summary>They wait on the bank of a river bed, and get the same order again: then they go anyway. Not for computers, which repeat their orders all the time (Match.cs).</summary>
     Insists = 1048576,
-    /// <summary>Long guns and helpers who are ahead of the tanks of their group let them pass, also when the tanks are the slowest.</summary>
+    /// <summary>Whoever is ahead of the tanks of his group lets them pass, also when the tanks are the slowest.</summary>
     Passes = 2097152,
     All = ~0,
 }
