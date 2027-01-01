@@ -126,7 +126,7 @@ Hard, one against one, the final state, 200 matches each. By chance alone each s
 - **Great Delta is still uneven.** Before the main tanks NATO won 77 of 187 there (41 %, docs/countries.md), so the tanks neither made this nor cured it. The seats are not it (36 of 89 and 39 of 90). The 45 matches further down that gave 51 % were too few.
 - **On Northern Fjords NATO loses early:** 10 of 46 before minute 20, and 61 of 113 (54 %) after it. On Great Delta it is behind after minute 20 as well (61 of 139, 44 %).
 - **Where to look next:** in the matches that ended before minute 20 the Groundswell destroyed 6.6 times what was lost of it on Great Delta, 12.7 times on Northern Fjords and 4.6 times on Storm Coast, and the Thunderhead about 4 to 6 times. The Soviet Union won most of these matches, so a part of this is only the sign of winning.
-- **Nothing was changed.** A weaker Groundswell helps NATO on every coast, and Storm Coast has only 2 points to the limit of 55. It also cost China too much once (docs/countries.md). A cure must be one of the coast itself, as on Nile Delta. None was tried.
+- **Nothing was changed.** A weaker Groundswell helps NATO on every coast, and Storm Coast has only 2 points to the limit of 55. It also cost China too much once (docs/countries.md). A cure must be one of the coast itself. None was tried.
 
 **Pakistan needs nothing.** In these matches it won 47 of 105 (45 %), as often as Germany (44 %), Russia (44 %) and France (45 %); the 36 % above came from 55 to 60 matches. With more pay from the vents (106 instead of 103) it won 49 of 104 (47 %), which is no clear difference, so it stays at 103. North Korea won 63 of 99, the most, and docs/countries.md tells what was tried there.
 
@@ -147,7 +147,7 @@ Hard, four coasts, before and after. None of their numbers was changed.
 - White Sea and Salt Coast, teams, and Easy were not counted.
 - In a quarter of the attacks the guns are still level with the tanks or ahead of them.
 - **Great Delta** is at 42 % for NATO on Hard. Medium was not counted on the last state of the march.
-- **Nile Delta on Medium** was not counted with the two places of the Field Vents.
+- **Nile Delta is not repaired:** 39 % for NATO on Hard, see below.
 
 ## The Nile Delta
 
@@ -165,13 +165,15 @@ NATO won 157 of 400 matches there on Hard (39 %), before the main tanks and afte
 | The quiet Field Vents nearer to the bases, so that they come second | 126 of 181, and one match in ten had no end |
 | The same, and the Lagoon Vents further apart | 67 of 96 and 74 of 97 |
 | A rule for the computer: of two vents that are about as near it takes the one further from the enemy | 82 of 199, without it 86 of 200 on the same seeds |
-| **The Field Vents have two places, and the seed draws one** | **208 of 391 (53 %)** |
+| The Field Vents have two places, and the seed draws one. **Not valid:** nobody can build on the second places | 208 of 391 (53 %) |
 
-The rule did what it should: NATO lost 38 extractors in the middle before minute 4 and not 116. But it did not win more, so the lost fight in the middle is **not the whole reason**, and the rule went out again. What helps NATO is a quiet vent that is near. Why it helps NATO so much more than the other side was not found.
+The rule did what it should: NATO lost 38 extractors in the middle before minute 4 and not 116. But it did not win more, so the lost fight in the middle is **not the whole reason**, and the rule went out again. The whole reason was not found.
 
-**What is there now:** the second place of the Field Vents is at (148, 480) and (516, 470). The seats win 185 and 206 of 391, and 9 of 400 matches had no end after an hour. **A single match still leans:** it is the sum of two kinds that is even, not each of them.
+**Why the layout with two places went out again.** It looked even, but `SeaSpeedTests` found that no extractor can be built on the second places, (148, 480) and (516, 470): a wood covers the first, and the ground of the second is too uneven. In half of the matches these two vents were only for the eye, so the 53 % says nothing about a fair coast. Within 40 m of the second one there is no ground for an extractor at all. The old layout is back, and **Nile Delta stays uneven.** The rows above with Field Vents nearer to the bases were not checked for the same fault, so do not build on them.
 
-No tree stands within 15 m of a vent any more, on any coast: both new places lie in groves (`OffVents` in `Landscape.cs`).
+**Before the next try:** run `tools/rules_test.sh SeaSpeed` on every new place of a vent first. It takes a minute, a count takes an hour.
+
+No tree is drawn within 15 m of a vent any more, on any coast (`OffVents` in `Landscape.cs`).
 
 ## Tests
 

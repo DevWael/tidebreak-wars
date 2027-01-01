@@ -11,7 +11,7 @@
   "vents": [
     {"names": ["West Desert Vent", "East Desert Vent"], "places": [[[43000, 355000], [599000, 323000]]]},
     {"names": ["North-West Sea Vent", "North-East Sea Vent"], "places": [[[157000, 67000], [487000, 55000]], [[85000, 59000], [549000, 43000]]]},
-    {"names": ["West Field Vent", "East Field Vent"], "places": [[[113000, 549000], [545000, 527000]], [[148000, 480000], [516000, 470000]]]},
+    {"names": ["West Field Vent", "East Field Vent"], "places": [[[113000, 549000], [545000, 527000]]]},
     {"names": ["West Lagoon Vent", "East Lagoon Vent"], "places": [[[275000, 237000], [357000, 219000]]]}
   ],
   "salvage": [
