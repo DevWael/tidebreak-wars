@@ -203,12 +203,12 @@ public partial class Effects : Node3D
     /// <param name="who">A number of its own for each who burns for long: its smoke is even then.</param>
     /// <param name="going">How fast it moves, in m/s: the flames go with it and the smoke stays behind.</param>
     /// <param name="seat">What it burns on: then each flame stands on its hull and not beside it in the air.</param>
-    public void Burn(Vector3 place, float amount, float delta, float wide = 1, Vector3 going = default, int who = 0, Pyre? seat = null)
+    public void Burn(Vector3 place, float amount, float delta, float wide = 1, Vector3 going = default, int who = 0, Pyre? seat = null, Vector3? hole = null)
     {
         if (seat is { } under) place = under.On(place) + Vector3.Up * 0.2f;
         float black = Mathf.Clamp((amount - 0.05f) * 2.4f, 0, 1);
         if (Due(3.0f + 1.8f * amount, who, delta))
-            Add(Kind.Smoke, place + Around(0.3f) + Vector3.Up * (0.4f + amount), Vector3.Up * Any(2.2f, 3.4f) + Around(0.3f), (0.95f + 0.75f * amount) * wide, (0.62f + 0.50f * amount) * wide, Any(3.0f, 4.0f) + 2.4f * amount, new Color(0.115f, 0.110f, 0.105f, 0.88f).Lerp(Soot with { A = 0.92f }, black), brake: 0.6f, fly: 1.1f);
+            Add(Kind.Smoke, (hole ?? place) + Around(0.3f) + Vector3.Up * (0.4f + amount), Vector3.Up * Any(2.2f, 3.4f) + Around(0.3f), (0.95f + 0.75f * amount) * wide, (0.62f + 0.50f * amount) * wide, Any(3.0f, 4.0f) + 2.4f * amount, new Color(0.115f, 0.110f, 0.105f, 0.88f).Lerp(Soot with { A = 0.92f }, black), brake: 0.6f, fly: 1.1f);
         if (amount < 0.25f) return;
         // Each flame lives long enough to be seen as one, and there are always two or three.
         // What moves fast turns away under its flames, so they are shorter there and come more often.

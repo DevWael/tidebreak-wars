@@ -132,9 +132,9 @@ public partial class Battle
         {
             float at = heading + n * Mathf.Pi;
             var way = new Vector3(Mathf.Sin(at), 0, Mathf.Cos(at));
-            night.Cone(lamp + way * 4, at, far, far * 0.30f, White * 0.80f);
+            night.Cone(lamp + way * 4, at, far, far * 0.30f, sails ? Cool * 0.34f : White * 0.80f); // on the sea warm light would be brown
             Vector3 end = lamp + way * far * 0.8f + Vector3.Down * (lamp.Y - level) * 0.35f;
-            if (sails) night.BeamAmong(lamp, end, 0.7f, far * 0.10f, White * 0.42f); else night.Beam(lamp, end, 0.7f, far * 0.10f, White * 0.42f);
+            if (sails) night.BeamAmong(lamp, end, 0.6f, far * 0.055f, Cool * 0.34f); else night.Beam(lamp, end, 0.7f, far * 0.10f, White * 0.42f);
         }
     }
 
