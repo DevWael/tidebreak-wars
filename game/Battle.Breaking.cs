@@ -104,7 +104,7 @@ public partial class Battle
         float stays = how switch { Ruin.Ship => 55, Ruin.Vehicle => 26, Ruin.Crash => slow ? 70 : 24, _ => type.IsBuilding ? RuinStays : 24 };
         int weight = type.IsBuilding || Sails(type) || slow ? 3 : how == Ruin.Crash ? 2 : 1;
         bool keeps = Sails(type) && !type.IsSnare && !_sounds.Voices.Rehearses;
-        if (_breakage.Break(look, scene, Paint.Of(Now.Team[unit], Now.Player[unit]), keeps ? float.MaxValue : stays, weight, tag: new Remains(type, scene, wet), keeps: keeps) is not { } broken)
+        if (_breakage.Break(look, scene, Paint.Of(Now.Team[unit], Now.Player[unit]), keeps ? float.MaxValue : stays, weight, tag: new Remains(type, scene, wet), keeps: keeps, cools: how == Ruin.Vehicle || how == Ruin.Crash && !slow ? 4 : 0) is not { } broken)
         {
             if (!keeps) return false;
             // The first of its kind, and nobody has cut its model yet: it burns as a whole, and its wreck lies there as soon as there is one.

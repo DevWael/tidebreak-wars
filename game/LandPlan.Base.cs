@@ -204,7 +204,7 @@ public sealed partial class LandPlan
     }
 
     /// <summary>For each cell near a line the way to it. A wheel way goes before a ditch, and both before a path.</summary>
-    private void Lay(List<Stretch> lines)
+    private void Lay(List<Stretch> lines, bool afar = false)
     {
         const float far = 7;
         var best = new Dictionary<int, float>();
@@ -217,12 +217,12 @@ public sealed partial class LandPlan
                     int c = At(x, z);
                     Vector2 at = Middle(c), near = Geometry2D.GetClosestPointToSegment(at, one.From, one.To);
                     // What is worn or dug lies on dry and fairly level ground.
-                    if (_ground[c] < Dry - 0.1f || _kind[c] == "road" && !Broad(c)) continue;
+                    if (_ground[c] < Dry - 0.1f || _kind[c] == "road" && !Broad(c) || afar && (BaseGround[c * 4 + 3] > 0 || _plot[c] > 0 || IsWood(_kind[c]))) continue;
                     float d = (near - at).Length() + (one.Kind == HomeLine.Wheels ? 0 : 2.2f);
                     if (d > far || best.TryGetValue(c, out float had) && had <= d) continue;
                     best[c] = d;
                     (BaseGround[c * 4 + 1], BaseGround[c * 4 + 2]) = (Byte(near.X - at.X), Byte(near.Y - at.Y));
-                    BaseGround[c * 4 + 3] = (byte)((int)one.Kind * 64 + (int)(63 * one.Strong * Mathf.SmoothStep(60, 20, ToBase(at))));
+                    BaseGround[c * 4 + 3] = (byte)((int)one.Kind * 64 + (int)(63 * one.Strong * (afar ? 1 : Mathf.SmoothStep(60, 20, ToBase(at)))));
                 }
         }
 

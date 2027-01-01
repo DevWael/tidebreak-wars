@@ -3,7 +3,7 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-// Submarines: their body seen through the water. Only those that the picture knows are drawn, so nothing here tells of a hidden one. docs/ships.md
+// Submarines, and machines that the sea has covered: their body seen through the water. Only those that the picture knows are drawn, so nothing here tells of a hidden one. docs/ships.md
 public sealed partial class Sailing
 {
     private readonly Dictionary<string, Throng> _bodies = [];
@@ -21,6 +21,6 @@ public sealed partial class Sailing
             all = _bodies[type.Model] = Throng.Under(this, UnitModels.LoadLevels($"res://assets/units/{type.Model}.glb")[3], _below, _everywhere, GeometryInstance3D.ShadowCastingSetting.Off);
             all.Begin();
         }
-        all.Put(where, side, new Color(level, unit * 0.618f % 1, HullOf(type).Stem));
+        all.Put(where, side, new Color(level, unit * 0.618f % 1, type.Mover == Mover.Ship ? HullOf(type).Stem : 99)); // no arrow on the bow of a tank
     }
 }

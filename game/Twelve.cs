@@ -69,10 +69,11 @@ public sealed partial class Twelve(Main main, string folder) : Node
             battle = main.WatchForPhotos(state!, show, projector!);
         }
         else battle = March(Of("army")!, Of("countries")?.Split(',') ?? ["france", "germany"], middle, Mathf.DegToRad(Number("face", 0)), tick, (int)Number("clash", 0), Of("colours")?.Split(','), (int)Number("each", 120), Of("rows")?.Split(','));
-        foreach (Node part in main.Hud!.GetChildren()) if (part is Control panel and not (UnitBars or VentLabels or PlaceLabels or HouseLabels or TransportLabels or SideMarks or GunEdges)) (panel.Visible, panel.ProcessMode) = (false, ProcessModeEnum.Disabled);
+        if (!OS.GetCmdlineUserArgs().Contains("--panels")) // with them: the game as a player has it
+            foreach (Node part in main.Hud!.GetChildren()) if (part is Control panel and not (UnitBars or VentLabels or PlaceLabels or HouseLabels or TransportLabels or SideMarks or GunEdges)) (panel.Visible, panel.ProcessMode) = (false, ProcessModeEnum.Disabled);
         Tell("the world stands");
         battle.LookFrom(middle, Number("zoom", 205), Mathf.DegToRad(Number("turn", 0)));
-        battle.RunTo(show == null ? tick + (int)Number("clash", 160) : tick, 400);
+        battle.RunTo(show == null ? tick + (int)Number("clash", 160) : tick, Math.Max(400, 2 * (int)Number("clash", 0)));
         battle.LookFrom(middle, Number("zoom", 205), Mathf.DegToRad(Number("turn", 0)));
         battle.PlayALittle(1);
         Tell("the moment is there");
@@ -83,6 +84,16 @@ public sealed partial class Twelve(Main main, string folder) : Node
         Image image = GetViewport().GetTexture().GetImage();
         if (Hdr.HasLight(image)) File.WriteAllBytes($"{folder}/{shot[0]}.half", image.GetData()); // the light itself, for tools/light.py
         using (image = Hdr.Plain(image)) image.SavePng($"{folder}/{shot[0]}.png");
+        if (OS.GetCmdlineUserArgs().Contains("--panels")) // and the picture that is shown while such a match loads
+        {
+            var loads = new LoadingScreen(battle.Match.Setup);
+            main.Hud!.AddChild(loads);
+            for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using (Image loading = Hdr.Plain(GetViewport().GetTexture().GetImage())) loading.SavePng($"{folder}/{shot[0]}-loading.png");
+            loads.QueueFree();
+        }
+        if (OS.GetCmdlineUserArgs().Contains("--bare")) await Bare(battle, $"{folder}/{shot[0]}");
         if (OS.GetCmdlineUserArgs().Contains("--stamp")) // the small picture of a save at this moment
         {
             var stamp = new SavePicture();
@@ -94,6 +105,10 @@ public sealed partial class Twelve(Main main, string folder) : Node
         }
         ulong Info(RenderingServer.RenderingInfo one) => RenderingServer.GetRenderingInfo(one);
         string line = $"{shot[0]}: {Info(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)} triangles, {Info(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} calls, water {battle.WaterLevel:F1} m";
+        // What a judge should have counted: who lives and is in the middle of the picture, 800 x 560 points of 1600 x 900.
+        Snapshot now = battle.Now;
+        int Counted(int player, bool foot) => Enumerable.Range(0, now.Count).Count(i => now.Alive[i] && now.Player[i] == player && now.Kind[i] != Mover.Fixed && now.Kind[i] == Mover.Foot == foot && battle.Camera.UnprojectPosition(now.Place[i]) is var at && Math.Abs(at.X - 800) < 400 && Math.Abs(at.Y - 450) < 280);
+        line += $"; in the middle: machines {Counted(0, false)} and {Counted(1, false)}, squads {Counted(0, true)} and {Counted(1, true)}";
         File.WriteAllText($"{folder}/{shot[0]}.txt", line + "\n");
         // Development only: what this way of drawing holds, to compare two of them. The rest of the memory of the program belongs to the driver.
         GD.Print($"memory: {OS.GetStaticMemoryUsage() >> 20} MB of the engine, {GC.GetTotalMemory(false) >> 20} MB of C#, {Info(RenderingServer.RenderingInfo.TextureMemUsed) >> 20} MB of pictures, {Info(RenderingServer.RenderingInfo.BufferMemUsed) >> 20} MB of shapes, {System.Environment.WorkingSet >> 20} MB in all; "
@@ -102,6 +117,19 @@ public sealed partial class Twelve(Main main, string folder) : Node
         RenderingServer.RenderLoopEnabled = false;
         main.EndForPhotos();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    /// <summary>--bare: the same moment without the bars, and then the units alone, which tells where they are: tools/clear.py measures how well they stand out.</summary>
+    private async Task Bare(Battle battle, string name)
+    {
+        foreach (Node part in main.Hud!.GetChildren()) if (part is Control panel) panel.Visible = false;
+        for (int n = 0; n < 2; n++)
+        {
+            if (n == 1) foreach (Node part in battle.GetChildren()) if (part is Node3D seen and not (UnitModels or Camera3D)) seen.Visible = false;
+            for (int k = 0; k < 2; k++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using Image image = Hdr.Plain(GetViewport().GetTexture().GetImage());
+            image.SavePng($"{name}-{(n == 0 ? "bare" : "alone")}.png");
+        }
     }
 
     /// <summary>--frames=40 lets the match go on for so many pictures at 60 in a second, --pan=150 moves the camera by so many metres in a second, --vectors shows how the engine believes that each point moved. The last four pictures are kept: docs/light.md</summary>

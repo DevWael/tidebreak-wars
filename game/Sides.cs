@@ -71,6 +71,7 @@ public static class Sides
     public static Color Light(int side) => Lights[LookOf(side)];
     public static Sign SignOf(int side) => (Sign)_sign[side];
 
+    public static bool IsBlue(int player) => Look(player) == 0;
     public static Color ColourOf(int player) => Flat[Look(player)];
     public static Color LightOf(int player) => Lights[Look(player)];
     public static Color CoatOf(int side, int player) => Coats[player < _setup.Players.Length && SideOf(player) == side ? Look(player) : LookOf(side)];

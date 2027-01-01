@@ -60,6 +60,9 @@ public partial class SelfTest
         Check("a ship has the crew of a ship", all.All(t => Voices.CrewOf(t) == (t.Army == "soviet" ? "redboat" : "ship") && Voices.SpeakerOf(t, "select") != ""));
         Sailing.Hull[] hulls = [.. world.Types.All.Where(t => t.Mover == Mover.Ship).Select(battle.Sailing.HullOf)];
         Check("the wave of each ship fits its hull", hulls.All(h => h.Wide > 0.5f && h.Stem - h.Stern > h.Wide * 1.9f && h.Stem - h.Stern < h.Long * 1.15f && h.Stem - h.Stern > h.Long * 0.6f), string.Join("; ", hulls.Select(h => $"{h.Wide:F1} {h.Stem:F1} {h.Stern:F1} {h.Long:F1}")));
+        string dips = string.Join(", ", world.Types.All.Where(t => t.Mover == Mover.Ship && battle.Sailing.HullOf(t).Dips < 0.19f).Select(t => $"{t.Id} {battle.Sailing.HullOf(t).Dips:F2}"));
+        GD.Print($"sterns that may not go down as far as others, in radians: {dips}");
+        Check("ships with a low stern keep its deck over the water", dips != "", dips);
         await Until(() => battle.Sailing.Waves == 0, 200); // they give each other room first
         Check("ships at rest draw no bow wave", battle.Sailing.Waves == 0, $"{battle.Sailing.Waves}");
         Shoot("ships");
