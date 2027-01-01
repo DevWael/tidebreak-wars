@@ -136,6 +136,7 @@ public sealed partial class LifeView : Node3D
         ShowRails(delta);
         ShowScenes(delta);
         ShowBases(delta);
+        ShowLorries(delta); // LifeView.Trucks.cs
         _crowd.End();
         double took = System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
         Cost = Cost == 0 ? took : Cost + (took - Cost) * 0.05;
@@ -146,6 +147,8 @@ public sealed partial class LifeView : Node3D
     {
         _fear.Forget();
         _fights.Forget();
+        _lorries.Clear();
+        _gates.Clear();
         _time = moment.Time;
         _tick = moment.Now.Tick;
         Listen(moment.Now, true);

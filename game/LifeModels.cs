@@ -11,7 +11,7 @@ public enum LifeKind
     // Animals.
     Sheep, Lamb, Dog, Cow, Buffalo, Donkey, Goat, Hen, Heron, Wader, Goose, HeronFlying, WaderFlying, Seal, Dolphin, Whale, Fluke,
     // What rolls.
-    Car, Pickup, Van, Tractor, Trailer, Cart, Bicycle, Handcart, Moped, Forklift, Tug, FuelCart,
+    Car, Pickup, Van, Tractor, Trailer, Cart, Bicycle, Handcart, Moped, Forklift, Tug, Lorry, FuelCart,
     // Boats. The empty ones lie on the sand or at a quay.
     Dinghy, Sailboat, Longboat, Smack, WeddingBoat, Skiff, DinghyEmpty, SailboatEmpty, LongboatEmpty, SmackEmpty,
     // Rails and ropes.
@@ -84,7 +84,7 @@ public static partial class LifeModels
     public static float WheelOf(LifeKind kind) => kind switch
     {
         LifeKind.Car => 0.30f, LifeKind.Pickup => 0.36f, LifeKind.Van => 0.33f, LifeKind.Tractor => 0.68f, LifeKind.Trailer => 0.38f, LifeKind.Cart => 0.55f,
-        LifeKind.Bicycle => 0.34f, LifeKind.Handcart => 0.32f, LifeKind.Moped => 0.27f, LifeKind.Forklift => 0.30f, LifeKind.Tug => 0.34f, LifeKind.FuelCart => 0.32f,
+        LifeKind.Bicycle => 0.34f, LifeKind.Handcart => 0.32f, LifeKind.Moped => 0.27f, LifeKind.Forklift => 0.30f, LifeKind.Tug => 0.34f, LifeKind.Lorry => 0.46f, LifeKind.FuelCart => 0.32f,
         LifeKind.Engine or LifeKind.Wagon or LifeKind.Coach => 0.32f, _ => 0,
     };
 

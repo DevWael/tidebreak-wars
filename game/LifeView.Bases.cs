@@ -181,6 +181,7 @@ public sealed partial class LifeView
                 if (fair && _moment.Dark < 0.7f)
                     for (int n = 0; n < 4; n++) Lap(wide + 2.4f + n % 2 * 0.9f, deep + 2.4f + n % 2 * 0.9f, n);
                 Thing(LifeKind.Bench, -wide * 0.6f, deep + 1.2f, 0, Sand);
+                if (fair && BuildingLife.Rich && _moment.Zoom < 260) Drill(BuildingModels.IsBrick(type) ? Olive : Sand, deep + 6.8f, works); // LifeView.Decks.cs
                 break;
             case Role.Factory:
                 Fork(wide, deep, works);

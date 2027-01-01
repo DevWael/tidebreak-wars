@@ -6,6 +6,7 @@ shader_type spatial;
 #include "res://paint.gdshaderinc"
 #include "res://hit_marks.gdshaderinc"
 #include "res://building_skin.gdshaderinc"
+#include "res://building_life.gdshaderinc"
 
 // Buildings. UV2.x: 0 what stands still, 1 the turret, door or gantry, 2 the barrel, 3 the dish. UV2.y: from 0.5 on team paint, and what it is made of: building_skin.gdshaderinc.
 uniform int house; // whose paint the model comes with: 0 blue, 1 red
@@ -32,7 +33,8 @@ varying flat float unlit; // no light in its windows at night
 varying flat vec2 two; // there is room for few of these, so some share one
 #define enemy mod(two.x, 2.0)
 #define busy floor(two.x * 0.5) // it makes something
-#define power two.y // how strong its own light is: a great weapon charges, is ready, or strikes
+#define power mod(two.y, 8.0) // how strong its own light is: a great weapon charges, is ready, or strikes
+#define loaded floor(two.y * 0.125) * 0.015625 // how far a great weapon is loaded
 varying flat vec4 lies;
 #define under_cloud lies.x
 #define sight lies.y
@@ -99,7 +101,8 @@ void vertex() {
 	float state = floor(INSTANCE_CUSTOM.a); // 1 asleep, 2 it works, but its lamps are out, 3 a great weapon that charges, 4 ready, 5 at work, 6 a defence without power, 7 it makes something
 	asleep = state == 1.0 ? 1.0 : state == 6.0 ? 2.0 : 0.0;
 	unlit = asleep > 0.5 || state == 2.0 ? 1.0 : 0.0;
-	power = state < 2.5 || state > 5.5 ? 1.0 : state < 3.5 ? 0.50 : state < 4.5 ? 1.15 : 1.75 + 0.55 * sin(TIME * 11.0);
+	float load = floor(INSTANCE_CUSTOM.z / TAU) * 0.015625; // it lies above the angle of what turns: BuildingLife.Told
+	float strong = state < 2.5 || state > 5.5 ? 1.0 : state < 3.5 ? 0.40 + 0.60 * load : state < 4.5 ? 1.15 : 1.75 + 0.55 * sin(TIME * 11.0);
 	hurt = fract(INSTANCE_CUSTOM.a);
 	burnt = max(0.0, hurt - 0.3) / 1.4; // before it burns it cracks
 #ifdef RISES
@@ -109,9 +112,11 @@ void vertex() {
 	rising.x = mod(floor(CUSTOM1.x), 5.0) == 0.0 ? VERTEX.y : 1.0;
 	// Its lamps go on one after the other, each with a flicker.
 	float lit = (INSTANCE_CUSTOM.y - 0.80 - 0.17 * fract(CUSTOM1.x)) * 40.0;
-	power *= lit < 0.0 ? 0.0 : lit < 1.2 ? step(0.5, fract(lit * 2.6)) : 1.0 + 1.2 * exp(-lit);
+	strong *= lit < 0.0 ? 0.0 : lit < 1.2 ? step(0.5, fract(lit * 2.6)) : 1.0 + 1.2 * exp(-lit);
 #endif
-	if (part == 3.0) {
+	two.y = min(strong, 7.9) + 8.0 * floor(load * 64.0 + 0.5);
+	if (lives > 0) live(transpose(mat3(MODEL_MATRIX)), part, mod(INSTANCE_CUSTOM.z, TAU), load, VERTEX, NORMAL, TANGENT, BINORMAL);
+	if (part == 3.0 && lives != 5) {
 		VERTEX -= axle;
 		if (mill == 1) {
 			VERTEX.xy = turned(VERTEX.xy, INSTANCE_CUSTOM.z);
@@ -167,6 +172,7 @@ void fragment() {
 		colour = texture(colour_map, UV);
 		detail = texture(detail_map, UV);
 	}
+	float flows = lives > 4 ? flow(body, facing, loaded, colour) : 0.0;
 	float glow = colour.a * power;
 	// Fires breathe and flicker, each at its own pace, and higher while something is made. What is blue in the works of NATO beats slowly.
 	if (glow > 0.02) {
@@ -246,7 +252,7 @@ void fragment() {
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	if (ash_fall.w > 0.0) painted = mix(painted, ASH, 0.8 * ash_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * smoothstep(0.35, 0.85, facing.y) * (1.0 - 0.6 * trim) * (1.0 - burnt));
 	// Snow, dust and rain lie on roofs and ledges: what the land always has, and what the weather brings and takes away again.
-	float snow = max(weather.y, min(1.0, snow_cover * 1.6)), dust = max(weather.z, dust_cover), roof = smoothstep(0.18, 0.58, facing.y) * (1.0 - burnt);
+	float snow = max(weather.y, min(1.0, snow_cover * 1.6)), dust = max(weather.z, dust_cover), roof = smoothstep(0.18, 0.58, facing.y) * (1.0 - burnt) * (1.0 - flows);
 	float drift = 1.0 - blot;
 	if (snow + dust > 0.0) {
 		float warm = 1.0 - min(glow * 4.0, 1.0);

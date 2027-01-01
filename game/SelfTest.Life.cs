@@ -110,5 +110,6 @@ public partial class SelfTest
         Check("life stands still while the match does", life.Shown == before);
         battle.Freeze();
         Check("one picture of it takes little time", life.Cost < 3, $"{life.Cost:F2} ms");
+        await CheckBaseLife();
     }
 }

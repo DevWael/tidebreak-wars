@@ -24,6 +24,7 @@ def things():
     for line in (GAME / "BuildingWork.cs").read_text().splitlines():
         if not (m := re.match(r'\s*\["([\w-]+)"\] = \[new\(What', line)): continue
         for what, x, y, z, rest in re.findall(rf"new\(What\.(\w+), new\({N}, {N}, {N}\)([^\[\]]*?)\)(?=, new|\])", line):
+            if what in ("Belt", "Piston"): continue   # it lies on a belt that the model has
             turn = re.match(rf", {N}", rest); size = re.search(rf"(?:Size: |, {N}, ){N}", rest)
             yield m[1], what, [np.array([float(x), float(y), float(z)])], float(turn[1]) if turn else 0, float(size[size.lastindex]) if size else 1
     for line in (GAME / "LifeView.Decks.cs").read_text().splitlines():

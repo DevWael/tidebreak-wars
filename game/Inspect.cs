@@ -47,9 +47,10 @@ public partial class Inspect(Main main, string folder) : Node
         if (_eye is not { Far: 0 } eye) return;
         Vector3 at = eye.At(), way = -_battle.Camera.GlobalBasis.Z;
         if (way.Y < -0.2f) at += way * (at.Y / -way.Y);
-        _battle.LookFrom(new Vector2(at.X, at.Z), High, 0);
+        _battle.LookFrom(new Vector2(at.X, at.Z), _height, 0);
     }
 
+    private float _height = High;
     private async Task Frame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     private async Task Wait(float seconds) { for (int n = 0; n < seconds * Fps; n++) await Frame(); }
 
@@ -132,6 +133,7 @@ public partial class Inspect(Main main, string folder) : Node
 
     private async Task Run()
     {
+        if (Option("town", "") is { Length: > 0 } town) { await Town(town.ToInt()); return; }
         string ground = Option("ground", "grass");
         _battle = main.StartMatch(MatchSetup.Bases(3).With("usa", "russia") with { Map = Coasts[ground] }, open: true);
         _battle.HideHud();
@@ -199,6 +201,13 @@ public partial class Inspect(Main main, string folder) : Node
         _fresh = true;
         See(front, 12);
         await Frame();
+        if (still && Option("lives", "") is { Length: > 0 } lives)
+        {
+            await Lives(type, one, (yaw, steep, wider) => See(yaw, steep, wider), high => { Look(At, 0, 0, 0, 40); _height = high; }, side, lives.ToInt());
+            _height = High;
+            await Remove(one);
+            return;
+        }
         if (Option("rows", "") != "") { await Rows(type, one, player, At, (yaw, steep, wider) => See(yaw, steep, wider), size, front, side, ahead_, aside, BuildingModels.SpanOf(type)); await Remove(one); return; }
         if (Option("parts", "") != "") { await Parts(type, one, player, At, See, Above, () => ahead_, size, front, heads, prey => Put(World.Types.All[World.Types.Find(prey)], (byte)(1 - player), CellBy(ahead_ * Math.Clamp(type.Guns[0].Range / 1000f * 0.9f, 3 + size / 2, 34 + size / 2)))); await Remove(one); return; }
         if (still && ground == "grass")
