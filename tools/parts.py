@@ -19,8 +19,10 @@ os.makedirs(out, exist_ok=True)
 cores = os.cpu_count()
 at_once = int(os.environ.get('AT_ONCE', cores + 1))
 SPARE = 1500  # MB that stay free for everything else
-ALONE = {'rising'}  # it measures single pictures in milliseconds, and another program beside it takes them away. These come first, one after the other
+ALONE = {'rising', 'sound'}  # they measure milliseconds and parts of them, and another program beside them takes those away. These come first, one after the other
 godot = os.environ.get('GODOT') or sys.exit('set GODOT to the path of the Godot program')
+# With the repair of its C# library that players get. Without it a test dies now and then of a fault that no player has. AS_IT_COMES=1 takes Godot as it is.
+godot = os.environ['GODOT'] = subprocess.run([f'{here}/tools/engine.sh', godot], stdout=subprocess.PIPE, text=True).stdout.strip() or godot
 
 listed = re.search(r'^for part in \$\{PARTS:-(.*)\}; do$', open(f'{here}/tools/selftest.sh').read(), re.M).group(1).split()
 known = {}

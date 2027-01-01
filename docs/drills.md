@@ -299,7 +299,7 @@ A unit that is lost counts for 300 points here, and a hull inside another one fo
 - **Berths** (`World.Berths.cs`). A ship gets a rectangle by its own length and width, with 4 m of water before the bow and 2.5 m beside it. Its bow looks the way of those who lie there already, or the way it came. The rows belong to the map, so ships from different orders share them.
 - **A full bay.** The next free berth is outside, on the side where the mouth is, and not behind the land. Nobody anchors in water narrower than 40 m, nor 24 m before and behind it, or the others would be locked in. Within 30 m of where it was sent a ship may lie in a narrow water, and it never goes more than 50 m further for the sake of the others: a river is narrow everywhere.
 - **Only where a ship comes to rest.** On a patrol, at a waypoint and in an attack it goes to the exact place, as before: a fleet that spread out before the fight lost it.
-- **In missions** only people have these habits. Whom the story moves goes right to where the story says. Where something has to be brought to a place, nobody has berths. In The Last One Home eight boats and the last one have to lie at one quay, and with berths nobody could win it any more. The sharp battles do without it: they are laid out to the metre.
+- **In missions** only people have these habits. Whom the story moves goes right to where the story says. Where something has to be brought to a place, nobody has berths. In The Last One Home eight boats and the last one have to lie at one quay, and with berths nobody could win it any more. A mission can also say `"tight": true`: then vehicles stand where they are sent. Only The Stove for two does. Faultless pilots won it on Medium in 20 of 24 plays with these habits, and in 24 of 24 without. No single habit was the cause. The sharp battles do without it: they are laid out to the metre.
 - **Whoever is pushed off his berth** drifts back without turning round. If somebody lies there, he takes the next free one.
 - **Transports** that go near a shore get no berth: they are sent there to land or fetch somebody.
 - **Rows in the yard** (`World.Yards.cs`). What comes out of a factory stands in rows of one kind, eight in a row, with a lane of 7 m straight out of the door. With a gathering point the rows begin there. Soldiers and aircraft do as before.
@@ -320,6 +320,34 @@ With against without, Hard on both sides:
 - **A tick** costs 1.2 % more on average (± 0.5), mostly from three of 24 measurements in which the computers did something else in one of the two copies. The others are at 0 to 1 %.
 - **Missions:** all are won as often as before, within luck, on Easy, Hard and Admiral.
 - **Not reached:** two fleets that pass each other in the mouth of a harbour take longer than before: four of the largest ships each way 51 s and not 41, middle ones 26 and not 23, small ones 14 and not 12. Nobody anchors in the mouth, so that is not the reason. Two cheap repairs were tried, and both made the drills worse as a whole (3,552 points and not 3,494): not to count the ships that still lie there when the order comes, and less water between the berths. Not tried: the smaller fleet waits until the other one is through. On a shoal with 45 vehicles 7 still drown. In a bay without a way out the ships that find no berth lie close together, as before.
+- **How much the harbour depends on chance:** one of eight ships that lies elsewhere when the order comes makes 9 or 15 points of the same drill with the same rules. Over 18 scenes (2 to 12 ships of three sizes) it is 17.5 points now and was 14.3 before the bows were turned one way. Without the first tidying of the ships, both rules give the same number in each scene. So the limit of its test is 20, and no longer 12.
+
+### Seen in a match
+
+Somebody played with the new places and saw what no drill had shown ([whole-evening.md](whole-evening.md)). Each is a scene now (`seen`, `seen without=Parks,Berths`):
+
+| Scene | Before | Now | What it does now |
+|---|---|---|---|
+| 48 vehicles, a river bed and behind it a gap of two cells, the sea comes | One stands 25 s in danger, 3.3 s on average | 3 s at most, 0.3 s on average | Nobody drives down while so many are in front that the sea would come first. He waits on the bank |
+| The same, how many are over before the sea comes | 40 | 23 | The price for it. The others keep their order and go with the next ebb |
+| The same, and the player gives the order again after ten seconds: how many are over (`river-twice`) | 14 | 30 | Whoever says it twice means it (`Wit.Insists`): they go anyway, as far as the sea lets them. None is lost. Only for people, because computers repeat their orders all the time |
+| Six idle vehicles in a river bed while the sea rises | 18 s in the water | 1.6 s | Whoever has nothing to do there leaves when his feet get wet, and not at the last moment |
+| 24 sent into a fort, near a corner | 8 stand outside behind the wall | 0 | Near is what is near by the way, not through a wall |
+| A yard of 30 after a small fight | 3 to 6 not back | 0 to 1 | His place in the row stays his while he fights, and he goes back when all is quiet |
+| Idle before the door of the factory | 1 of 4 stays | 0 | He goes into the rows |
+| A fleet with an attack order at a bar, the water is too low (`mouth`) | 9 of 9 lie in a heap | 0 | They turn the bow the way they will sail, and drift apart. This was the heap before the docks of the computers |
+| A fleet from three sides comes to rest after an attack (`home`) | 9 of 9 lie in a heap | 0 | Whoever lies across another one takes a berth. The first keeps its bow, the others take the same |
+| Four submarines sent to where they could not hide at ebb, with deep water within 30 m (`hides`) | 4 leave by themselves later | 0 | They go to the deep water at once. Where none is so near the order counts, and they leave when the sea falls |
+| A Naval Yard makes ships and hovercraft in turns (`parks drill=pier`), 12 of them | 4 lie in each other | 0 | On the water a new hovercraft gets a berth among the ships. With a gathering point on land it stands in the rows there |
+| Twelve new ships, no gathering point, the mouth of the bay is right beside the dock (`bay`) | All 12 in the half with the dock | 7 there, 4 in the other half, 1 in the mouth | They gather around the middle of the water near the dock, and not around its door |
+
+**Not like a parade.** Seven Skiff Lancers in one row, with equal gaps and equal bows, looked drawn with a ruler. Now each place in a yard has its own few degrees (up to 4.6), and about every fourth one lies 2 m out of its row. It belongs to the place and not to chance, so both sides have the same. Ships stay straight: with it, 6 and not 3 of 60 lay in each other in a full bay.
+
+**Aground.** A ship that fled from the falling water stopped at the very edge of the deep, and a push of a neighbour set it aground for the whole ebb. Now it lies down in water that stays (drill `tide`, twelve large ships: 24 points and now 2).
+
+**An army of the computer as a tight ball** was seen once, beside a vent. In 12 matches 2 % of the idle vehicles stand closer than 1.5 m to another, and the air to the next one is 12 m on average (counted up to 20). The only ones that wait for the ebb hull at hull are pairs of gold runners. Letting them drive apart was tried: it changed nothing there, and in the river scenes one stood badly for 17 s and not 3. So nothing was changed.
+
+`rest` counts how ships lie in whole matches of the computer against itself. 48 matches on Hard, 20 minutes each, before and now: ships closer than 1.5 m to another 5.8 and 2.4 % (Storm Coast), 5.8 and 3.0 % (Amber Estuary). Of those with a neighbour within 12 m, the bow points another way for 29 and 22 % on Storm Coast. On Amber Estuary it did not get better: 49 and 48 %, and 0.6 % and not 0.2 % lie in another hull. Aground are 2.6 and 2.6 % on Storm Coast, 3.4 and 2.6 % on Amber Estuary. What is left are mostly empty ferries that wait for the water.
 
 ## The drills
 

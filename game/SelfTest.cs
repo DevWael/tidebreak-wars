@@ -581,10 +581,11 @@ public partial class SelfTest(Main main) : Node
         Check("the announcer spoke", sounds.Voices.NewsLines > 0);
         Check("calm music plays before the fight", main.Music.Now == Music.Mood.Calm && main.Music.Playing, $"{main.Music.Now}");
         battle.SkipTo(int.MaxValue);
-        await Until(() => main.HasScreen, 60);
-        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Play again") != null && Fits());
+        ulong ended = Time.GetTicksMsec();
+        await Until(() => main.HasScreen, Graphics.InOneRound ? 1800 : 60); // its picture waits in one line with the shaders, and without a graphics card they take long
+        Check("the results appear", battle.Now.Winner >= 0 && FindButton(main, "Play again") != null && Fits(), $"{battle.Now.Winner} {main.HasScreen} {FindButton(main, "Play again") != null} {Fits()} after {Time.GetTicksMsec() - ended} ms");
         await Press("Send feedback");
-        Check("the notes have the whole report", FindButton(main, "Copy") != null && Find<Label>(main).Any(l => l.Text.Contains($"Version {Main.Version}. Wadden Sea, ") && l.Text.Contains("frames a second")));
+        Check("the notes have the whole report", FindButton(main, "Copy") != null && Find<Label>(main).Any(l => Plain(l).Contains($"Version {Main.Version}. Wadden Sea, ") && Plain(l).Contains("frames a second")));
         Check("the ending has its own music", main.Music.Now is Music.Mood.Won or Music.Mood.Lost && main.Music.Playing);
         await Click(FindButton(main, "5 great")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "Copy")!.GetGlobalRect().GetCenter(), MouseButton.Left);
@@ -1114,7 +1115,7 @@ public partial class SelfTest(Main main) : Node
         await Until(() => !battle.Sounds.AlarmPlaying, 60);
         Check($"{world.Types[type].Name}: its launch is heard, and the alarm goes on until it hits", heard && alarm && !battle.Sounds.AlarmPlaying, $"{heard} {alarm} {battle.Sounds.AlarmPlaying}");
         int after = Enumerable.Range(0, world.Count).Where(i => world.Player[i] == 1 && world.Alive[i]).Sum(i => world.Health[i]);
-        battle.SkipTo(start + power.Warning + power.Lasts + 60 * Tide.TicksPerSecond);
+        battle.SkipTo(start + power.Warning + power.Lasts + 170 * Tide.TicksPerSecond); // the rods of the Orbital Hammer stand in the ground for 150 s
         await Until(() => battle.Now.Strikes.Count == 0, 60);
         await Frames(4);
         Check($"{world.Types[type].Name}: it does harm, and then nothing is left of it", after < before && battle.Now.Strikes.Count == 0 && battle.Strikes.GetChildCount() == 0, $"{before} {after} {battle.Now.Strikes.Count} {battle.Strikes.GetChildCount()}");
@@ -1561,7 +1562,7 @@ public partial class SelfTest(Main main) : Node
         Find<Button>(main).Single(b => b.Name == "Sea").GetParent().GetParent<Control>().EmitSignal(Control.SignalName.MouseEntered);
         await Frames(2);
         Shoot("settings-sea-in-match");
-        Check("the settings change the sea of the next match and say so", MatchChoice.Sea == SeaSpeed.LowWater && old.Tides.Speed == SeaSpeed.Normal && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Speed of the sea, next match"));
+        Check("the settings change the sea of the next match and say so", MatchChoice.Sea == SeaSpeed.LowWater && old.Tides.Speed == SeaSpeed.Normal && Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l) == "Speed of the sea, next match"));
         await Press("Back");
         await Leave();
         await Press("PLAY");
@@ -1792,7 +1793,7 @@ public partial class SelfTest(Main main) : Node
             await Tap(Key.Delete);
             await Frames(2);
             Shoot($"record-delete-{name}");
-            Check($"the question fits at the {name} size", FindButton(main, "Keep it") != null && Find<Label>(main).Any(l => l.Text.StartsWith("1,000 matches, ")) && Fits() && Inside());
+            Check($"the question fits at the {name} size", FindButton(main, "Keep it") != null && Find<Label>(main).Any(l => Plain(l).StartsWith("1,000 matches, ")) && Fits() && Inside());
             await Tap(Key.Escape);
             await Frames(2);
             Check("Esc closes only the question", FindButton(main, "Keep it") == null && Find<RecordScreen>(main).Any() && Again().Matches.Count == 1000);
@@ -1895,7 +1896,7 @@ public partial class SelfTest(Main main) : Node
         await Turn("RecordMore");
         await Frames(3);
         Shoot("settings-record-large");
-        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("Off: no new matches")) && Fits() && Inside());
+        Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => Plain(l).StartsWith("Off: no new matches")) && Fits() && Inside());
         await Press("Back");
         Video.Set(Setting.InterfaceSize, 2);
 
@@ -1909,7 +1910,7 @@ public partial class SelfTest(Main main) : Node
             await Until(() => main.HasScreen, 60);
             await Frames(3);
         }
-        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
+        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text) == text);
         Node? News() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "News");
         Node? Medals() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "Medals");
         // Godot numbers equal names, so the cards are known by their picture.
@@ -1936,7 +1937,7 @@ public partial class SelfTest(Main main) : Node
                     bool tells = true, fits = true;
                     foreach (Medal medal in Medal.All)
                     {
-                        Vector2 place = Window(cards.First(c => Find<Label>(c.GetParent()).Any(l => l.Text == medal.Name)).GetGlobalRect().GetCenter());
+                        Vector2 place = Window(cards.First(c => Find<Label>(c.GetParent()).Any(l => Plain(l) == medal.Name)).GetGlobalRect().GetCenter());
                         Input.ParseInputEvent(new InputEventMouseMotion { Position = place, GlobalPosition = place });
                         await Frames(2);
                         tells &= Says(medal.About);
@@ -1955,7 +1956,7 @@ public partial class SelfTest(Main main) : Node
             await Frames(3);
             Check("behind the question nobody gets to the medals: the click only closes it", FindButton(main, "Keep it") == null && Cards().Length == 0);
             await Press("Delete the record");
-            Check("the question says that the medals go too", Find<Label>(main).Any(l => l.Text.Contains($", {Medal.All.Count} medals and all best times")) && Inside());
+            Check("the question says that the medals go too", Find<Label>(main).Any(l => Plain(l).Contains($", {Medal.All.Count} medals and all best times")) && Inside());
             await Tap(Key.Escape);
             await Press("Medals");
             Video.Set(Setting.InterfaceSize, 4);
@@ -2018,7 +2019,7 @@ public partial class SelfTest(Main main) : Node
     {
         if (_rests) RenderingServer.ForceDraw();
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shots=")) is not { } folder) return;
-        using Image picture = GetViewport().GetTexture().GetImage(); // 6 MB that the collector of C# knows nothing of
+        using Image picture = Hdr.Plain(GetViewport().GetTexture().GetImage()); // 6 MB that the collector of C# knows nothing of
         QuickPng.Save(picture, $"{folder[8..]}/{name}.png");
     }
 
@@ -2081,16 +2082,28 @@ public partial class SelfTest(Main main) : Node
                 await Frames(4);
                 Shoot("mac-help" + name);
                 Rect2 screen = GetViewport().GetVisibleRect();
-                HBoxContainer[] lines = [.. Find<HBoxContainer>(main).Where(l => l.Name.ToString().StartsWith("KeyOf"))];
-                string[] wrong = [.. lines.Where(l => !screen.Encloses(l.GetGlobalRect()) || !l.GetGlobalRect().Grow(1).Encloses(l.GetChild<Control>(0).GetGlobalRect()) || l.GetChild<Control>(1).Size.X < 60).Select(l => $"{l.Name} {l.GetGlobalRect()}")];
-                Check($"How to play has room for {(longest ? "the longest keys" : "the names of a Mac")}, size {size}", lines.Length > 30 && wrong.Length == 0 && Fits(), string.Join("; ", wrong));
+                HashSet<string> seen = [], wrong = [];
+                bool fits = true;
+                for (int group = 0; group < HelpScreen.Groups; group++)
+                {
+                    Find<HelpScreen>(main).Single().ShowGroup(group);
+                    await Frames(3);
+                    foreach (HBoxContainer l in Find<HBoxContainer>(main).Where(l => l.Name.ToString().StartsWith("KeyOf")))
+                    {
+                        seen.Add(l.Name);
+                        if (!screen.Encloses(l.GetGlobalRect()) || !l.GetGlobalRect().Grow(1).Encloses(l.GetChild<Control>(0).GetGlobalRect()) || l.GetChild<Control>(1).Size.X < 60) wrong.Add($"{group}: {l.Name} {l.GetGlobalRect()}");
+                    }
+                    fits &= Fits();
+                }
+                Find<HelpScreen>(main).Single().ShowGroup(2);
+                Check($"How to play has room for {(longest ? "the longest keys" : "the names of a Mac")}, size {size}", seen.Count > 30 && wrong.Count == 0 && fits, $"{seen.Count} {string.Join("; ", wrong)}");
                 main.Preview("orders");
                 Find<SettingsScreen>(main).Single().OpenKeys(Act.Aggressive);
                 await Frames(4);
                 Shoot("mac-settings" + name);
                 Button[] keys = [.. Find<Button>(main).Where(b => b.IsVisibleInTree() && Enum.GetNames<Act>().Any(a => b.Name == a + "0"))];
                 wrong = [.. keys.Where(b => Look.Wide(b.Text, b.GetThemeFontSize("font_size"), Look.Strong) > b.Size.X - 8 || b.Size.X > 147).Select(b => $"{b.Text} {b.Size}")];
-                Check($"and so has Settings, size {size}", keys.Length == 5 && wrong.Length == 0 && Fits(), string.Join("; ", wrong));
+                Check($"and so has Settings, size {size}", keys.Length == 5 && wrong.Count == 0 && Fits(), string.Join("; ", wrong));
             }
         }
         Keys.Reset();
@@ -2099,6 +2112,9 @@ public partial class SelfTest(Main main) : Node
         main.Preview("pause");
         await Frames(3);
     }
+
+    /// <summary>The words of a label with common spaces. <see cref="Look.Together"/> holds the last two words of a longer text with a space that does not break.</summary>
+    private static string Plain(Label label) => label.Text.Replace('\u00A0', ' '); // no text
 
     /// <summary>All buttons of the menu are inside the picture.</summary>
     private bool Fits()
@@ -2145,7 +2161,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         await Click(FindButton(main, "How to play")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "All keys")!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        Check("the list of keys says what they do now", Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => l.Text == "K") && !Find<Label>(row).Any(l => l.Text == "S")));
+        Check("the list of keys says what they do now", Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => Plain(l) == "K") && !Find<Label>(row).Any(l => Plain(l) == "S")));
         await Tap(Key.Escape);
         await Tap(Key.Escape);
         battle.SelectAll(Mover.Land);
@@ -2193,6 +2209,13 @@ public partial class SelfTest(Main main) : Node
         {
             await Click(FindButton(main, tab.ToString())!.GetGlobalRect().GetCenter(), MouseButton.Left);
             await Frames(3);
+            if (tab == SettingsScreen.Tab.Graphics)
+            {
+                Check("only the four qualities stand there at first", !Find<Button>(main).Any(b => b.Name == $"{Setting.Smoothing}"));
+                await Click(Find<Button>(main).Single(b => b.Name == "Details").GetGlobalRect().GetCenter(), MouseButton.Left);
+                await Frames(3);
+                Check("and a press shows the rest", Fits() && Find<Button>(main).Any(b => b.Name == $"{Setting.Smoothing}"));
+            }
             Shoot($"settings-{tab}");
             foreach (Setting setting in Enum.GetValues<Setting>())
             {
@@ -2386,6 +2409,9 @@ public partial class SelfTest(Main main) : Node
     }
 
     private bool Close(int a, int b) => Math.Abs(a % Map.Width - b % Map.Width) < 14 && Math.Abs(a / Map.Width - b / Map.Width) < 14;
+
+    /// <summary>A text as it is read: the space that holds the last two words of a longer one together is a space (Look.Together).</summary>
+    private static string Read(string text) => text.Replace('\u00A0', ' ');
 
     private void Check(string what, bool good, string detail = "")
     {

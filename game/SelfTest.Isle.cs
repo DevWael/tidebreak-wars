@@ -117,7 +117,7 @@ public partial class SelfTest
         Check("a loaded match has the same island", battle.Now.Isle is { Act: 2, Gone: 5 } same && same.Place.DistanceTo(stood) < 30 && Saves.Shelf.QuickSave()!.Head!.Mode == PlayedMatch.Isle, $"{battle.Now.Isle!.Place} {stood}");
         await Tap(Key.Escape);
         await Frames(4);
-        Check("the menu names the kind of match", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "The walking island") && Fits() && Inside());
+        Check("the menu names the kind of match", Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l) == "The walking island") && Fits() && Inside());
         Shoot("isle-pause");
         await Tap(Key.Escape);
         await Frames(2);

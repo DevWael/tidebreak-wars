@@ -43,11 +43,11 @@ public sealed partial class World
             if (kind == Mover.Foot && (_queued[i] || Order[i] is not (OrderKind.None or OrderKind.AwaitTide or OrderKind.Retreat))) return;
             // The water is here already: it is late, but not too late to crawl out.
             bool caught = Settings.Combat && !Floats(i) && Map.Shore(kind) == Mover.Land && Map.IsClosed(Mover.Land, cell, Tick) && !IsCarried(i); // in the crowd test nobody drowns
-            if (!caught && (!IsTrapFor(i, cell, Tick) || IsCarried(i)))
+            if (!caught && (!IsTrapFor(i, cell, Tick) && !HasWetFeet(i, cell) || IsCarried(i)))
             {
                 int aside = inTheWay ? FreePlace(i, Player[i], kind, cell, Map.Region(kind, cell)) : -1;
                 if (aside >= 0 && Has(i, Wit.Parks) && _finder.ReservedUntil[Team[i]][aside] > Tick && _reservedBy[Team[i]][aside] != i) aside = -1; // all are taken: it stays on the slope
-                if (aside >= 0) Step(i, aside); else if (fighting || !GoesBackToBerth(i)) StayDeep(i);
+                if (aside >= 0) { _berth[i] = 0; Step(i, aside); } else if (!fighting && LeavesTheDoor(i)) { } else if (fighting || !GoesBackToBerth(i)) StayDeep(i);
                 return;
             }
             Unlock(i);
@@ -104,6 +104,9 @@ public sealed partial class World
         for (int n = _next[i], last = Math.Min(path.Count, n + 40); n < last; n++)
             if (path[n].NotBefore > Tick) { (_gate[i], _gateAt[i]) = (path[n].NotBefore, path[n].Cell); return; }
     }
+
+    /// <summary>It got on in this tick, and not only by a push.</summary>
+    internal bool HasMoved(int i) => _moved[i];
 
     private bool WaitingForTide(int i) => IsMoving(i) &&
         (_path[i][_next[i]].NotBefore > Tick || Map.IsClosed(Kind[i], _path[i][_next[i]].Cell, Tick));
@@ -198,7 +201,7 @@ public sealed partial class World
             SkipPassedCells(i, path);
             if (_stunned[i] || _breach[i] != 0) { }
             else if (IsMoving(i) && StopsToFight(i)) FaceTowards(i, X[Aim[i]] - X[i], Y[Aim[i]] - Y[i]);
-            else if (_queues[i] == Tick && Waits(i) || HoldsBack(i)) { }
+            else if (_queues[i] == Tick && Waits(i) || HoldsBack(i) || Tick < _banks[i]) { if (kind == Mover.Ship) LieWaiting(i, ref moveX, ref moveY); }
             else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i] && _sits[i] == 0)
             {
                 int target = path[_next[i]].Cell;
@@ -208,6 +211,7 @@ public sealed partial class World
                 {
                     // Pushed off the waiting place: go back to it.
                     if (!Map.IsSafe(Team[i], kind, cell) && _next[i] > 0) Drive(i, path[_next[i] - 1].Cell, SpeedOf(i) / 2, out moveX, out moveY);
+                    else if (kind == Mover.Ship) LieWaiting(i, ref moveX, ref moveY);
                 }
                 else if (!Map.IsClosed(kind, target, Tick) || kind == Mover.Land && (_goal[i] <= PathFinder.Safety || Map.IsClosed(kind, cell, Tick)))
                 {

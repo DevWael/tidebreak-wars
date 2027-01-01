@@ -22,6 +22,8 @@ public sealed partial class SunStrike(Terrain terrain, Effects effects) : Strike
         AddChild(_light);
     }
 
+    private Vector3? _flames, _cut; // where the last flames stood, and where the last piece of the glowing cut ends
+
     public override bool Draw(StrikeState strike, bool over, in Moment at)
     {
         Flash = Shake = Hush = Dazzle = 0;
@@ -52,7 +54,18 @@ public sealed partial class SunStrike(Terrain terrain, Effects effects) : Strike
         if (power > 0.05f)
         {
             Effects.Scorch(here, inner, wet, at.Delta);
-            if (!wet && here.DistanceTo(_burnt) > 2.5f) { Terrain.Trails.Stain(here, inner * 0.9f, false, 240); Marks.Burn(StrikeMarks.Kind.Glass, here, inner * 1.15f, at.Now, 46); Terrain.Scenery?.Fell(here, inner * 1.5f, true, 0.2f); _burnt = here; }
+            if (!wet && here.DistanceTo(_burnt) > 2.5f) { Terrain.Trails.Stain(here, inner * 0.9f, false, 240); Marks.Burn(StrikeMarks.Kind.Glass, here, inner * 1.75f, at.Now, 170); Terrain.Scenery?.Fell(here, inner * 1.5f, true, 0.2f); _burnt = here; }
+            if (_flames is not { } last || here.DistanceTo(last) > 60) _flames = here;
+            else if (here.DistanceTo(last) > 6)
+            {
+                // It goes through the land like a blade: a wall of flame stands up on both sides of its way and falls behind it, and the cut goes on glowing.
+                Vector3 way = ((here - last) with { Y = 0 }).Normalized(), side = new Vector3(-way.Z, 0, way.X);
+                for (int n = 0; n < 6; n++) Plumes.Puff(wet ? Plumes.Of.Spray : Plumes.Of.Fire, here + side * (n < 3 ? 1 : -1) * inner * 0.8f + way * (n % 3 - 1) * 3, side * (n < 3 ? 1 : -1) * (6 + 4 * GD.Randf()) + Vector3.Up * (14 + 14 * GD.Randf()), 6.5f, 8, 1.6f + 0.6f * GD.Randf(), Colors.White, 3, 0.05f * n, brake: 1.4f);
+                Shock.Send(here, 0.06f);
+                _flames = here;
+                if (_cut is not { } from) _cut = last;
+                else if (here.DistanceTo(from) > 20) { if (!wet) Marks.Tear(from, here, 8, at.Now, 0.4f, 120); _cut = here; }
+            }
             if (!wet && here.DistanceTo(_lit) > BurntList.Between) { BurnFor(strike, here, at.Now); Plumes.Fire(here + new Vector3(3 - GD.Randf() * 6, 0, 3 - GD.Randf() * 6), 2.4f, 30, wait: 0.8f); _lit = here; }
             float near = Nearness(here, at.Focus, 260);
             Shake = 0.35f * near * power;

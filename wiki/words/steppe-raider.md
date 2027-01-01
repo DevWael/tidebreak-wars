@@ -4,7 +4,7 @@ This pickup carries guided missiles on its roof. It costs {steppe-raider.cost}, 
 
 Its missiles reach {steppe-raider.range} and lose no accuracy while it drives. A [[Bulwark]] reaches {bulwark.range} and can't catch it, so four Raiders that keep moving can take a lone tank apart and lose nothing. Send them past the target with move orders instead of attack orders, or they'll stop to shoot.
 
-It does less well once there are rifles about. {steppe-raider.health} health doesn't last against [[Conscripts]], and missiles are wasted on people. A [[Pillbox]] or a [[Storm Coil]] outranges it by a few metres. And if your missiles keep missing, look for a [[Static]] nearby and kill that first.
+It does less well once there are rifles about. {steppe-raider.health} health doesn't last against [[Conscripts]], and missiles are wasted on people. They also do about a third less damage to buildings, and one Raider needs about two and a half minutes for an [[Extractor Bunker]]. A [[Pillbox]] or a [[Storm Coil]] outranges it by a few metres. And if your missiles keep missing, look for a [[Static]] nearby and kill that first.
 
 Surge Boost makes it 60% faster for four seconds. The crew uses it on its own unless you tell it not to, so check that it's ready before you go in deep.
 

@@ -370,7 +370,7 @@ def plan(w, h, kind):
         "title": "Bay of the Mount", "about": "Normandy. The greatest tide of all: at Ebb a plain of sand with a walled town on a rock in the middle, at Flood a sea with an island in it.",
         "practice": False, "mirror": False, "facing": True, "starts": [start(0), start(1)], "vents": vents, "salvage": salvage,
         "bridges": [{"name": n, "from": mm(a), "to": mm(b), "wide": 16000, "deck": round(DECK * 1000)} for n, a, b in BRIDGES],
-        "lands": [["Sands", "The widest and fastest way at Ebb. The Flood covers all of it."], ["Quicksand", "Dark rings in the sand. Who stands still there sinks, so drive on."],
+        "lands": [["Sands", "The widest and fastest way at Ebb. The Flood covers all of it."], ["Quicksand", "Dark rings in the sand. Whoever stands still there sinks, so drive on."],
                   ["Town on the rock", "One gate, and walls that soldiers hold. At Flood an island: only hovercraft and aircraft come and go."], ["Salt meadows and dyke road", "Soft but never deep. The road with its two bridges is the only way for tanks at Flood."],
                   ["Fields with hedges", "Hedges stop wheels, slow tanks and hide soldiers."]]})
 

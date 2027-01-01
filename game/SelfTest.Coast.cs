@@ -13,7 +13,7 @@ public partial class SelfTest
         Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
         Button Named(string name) => Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree());
         LineEdit Number() => Find<LineEdit>(main).Single(f => f.Name == "CoastNumber");
-        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Equals(text, StringComparison.OrdinalIgnoreCase));
+        bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && Read(l.Text).Equals(text, StringComparison.OrdinalIgnoreCase));
         Task Hit(Control on) => Click(on.GetGlobalRect().GetCenter(), MouseButton.Left);
         // A coast takes seconds. No picture may wait for it, so the longest of them is watched meanwhile.
         async Task<double> Drawn()
@@ -195,7 +195,7 @@ public partial class SelfTest
         Check("a loaded match goes on in the same way", back && battle.Match.World.Tick == later && battle.Match.Fingerprint() == print, $"{battle.Match.World.Tick}");
         await Tap(Key.Escape);
         await Frames(3);
-        Check("the pause screen has its name", Says(CoastName.Of(34)) && !Find<Label>(main).Any(l => l.Text.Contains("New Coast", StringComparison.OrdinalIgnoreCase)));
+        Check("the pause screen has its name", Says(CoastName.Of(34)) && !Find<Label>(main).Any(l => Plain(l).Contains("New Coast", StringComparison.OrdinalIgnoreCase)));
         await Press("Load");
         await Frames(4);
         SavesScreen page = Find<SavesScreen>(main).Single();
@@ -233,7 +233,7 @@ public partial class SelfTest
         await Frames(3);
         await Press("Coasts");
         await Frames(4);
-        Check("its page says so", Says("New coast") && !Find<Label>(main).Any(l => l.Text.Contains("New Coast 1")));
+        Check("its page says so", Says("New coast") && !Find<Label>(main).Any(l => Plain(l).Contains("New Coast 1")));
         Shoot("coast-record");
 
         // ---- A day on a coast ----

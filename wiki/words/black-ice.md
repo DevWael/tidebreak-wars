@@ -1,4 +1,4 @@
-Black Ice has {black-ice.health} health, more than any other ship, for only {black-ice.cost}. It's one of the best buys in the game: in matches between computers it destroyed more than three times what it cost.
+Black Ice has {black-ice.health} health, more than any other ship, for only {black-ice.cost}. It's one of the best buys in the game: in matches between computers it destroyed well over twice what it costs.
 
 Enemy ships within 42 m of it ice up. They get slower, and after about seven seconds they're stuck for three and a half. They can still shoot while they're stuck, so the ice won't protect your other ships.
 

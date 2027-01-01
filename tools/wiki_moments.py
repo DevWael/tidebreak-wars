@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT, WORK = ROOT / "wiki/images", Path("/tmp/wiki-moments")
 # Name: options, seconds after the blow, which of them (from 0).
 MOMENTS = {
-    "strike-missile-silo": ("--moment=strike:missile-silo", "0.5,1.2,3", 1),
+    "strike-missile-silo": ("--moment=strike:missile-silo --seed=4", "0.5,1.2,3", 1),
     "strike-orbital-hammer": ("--moment=strike:orbital-hammer", "0.6,2,4", 2),
     "strike-strike-submarine": ("--moment=strike:strike-submarine", "0.6,1.6,3.1", 2),
     "strike-thunder-gun": ("--moment=strike:thunder-gun", "1.8,3.6,9", 1),
@@ -25,7 +25,7 @@ MOMENTS = {
     "strike-monsoon": ("--moment=strike:monsoon", "3,6,12", 0),
     "strike-tsar-bomb": ("--moment=strike:tsar-bomb", "0.5,1.2,3", 1),
     "strike-dragon-rain": ("--moment=strike:dragon-rain", "2,5,8", 2),
-    "strike-high-dam": ("--moment=strike:high-dam --map=Wadden_Sea --minute=12.5", "2.5,4,6", 1),
+    "strike-high-dam": ("--moment=strike:high-dam --minute=12.5", "2.5,4,6", 2),
     "strike-ash-storm": ("--moment=strike:ash-storm", "4,6,9", 1),
     "strike-thousand-wings": ("--moment=strike:thousand-wings", "3,6,10", 2),
     "giant-longlight": ("--moment=giant:longlight", "5,6.5,8.9", 1),

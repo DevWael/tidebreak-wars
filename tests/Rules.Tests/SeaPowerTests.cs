@@ -102,7 +102,7 @@ public class SeaPowerTests
     [Theory]
     [InlineData(2)]
     [InlineData(9)]
-    [InlineData(5)]
+    [InlineData(12)] // was 5: with the prices of 0.31 nobody builds a submarine in that match. In 30 matches 29 have them (28 before), so they are not rarer
     [InlineData(8)]
     public void A_submarine_has_one_leader(int seed)
     {

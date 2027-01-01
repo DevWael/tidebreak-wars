@@ -115,6 +115,44 @@ On the owner's Mac a match with many units stopped again and again. What was fou
 - **The small map asked for nearly 1 MB at each paint** with a thousand units, 16 times a second: three lists were copied for the engine. Only the large clean-ups of C# take pieces of that size away. Now it reads the lists themselves (`MapMarks.Draw`), and a picture asks for 200 KB and not 430. `--firsts=owner` plays that match and tells what each part takes and asks for.
 - With eight players and money without end there are still some ticks of 40 to 60 ms on a slow computer, when more than a thousand units are there.
 
+### The last quarter of an hour
+
+Measured on December 31, before 0.31, with `--firsts=whole`: eight rich Admirals on Great Delta, minutes 15 to 30, and two against two on Storm Coast for 40 minutes. No graphics card, four processors. By their own work 11 of 53,573 pictures of the first match took more than 33 ms and the longest 53; in the second match 3 of 142,814, the longest 37. By the clock it were 425 and 663, because this machine takes the processor away now and then. So the tool counts both.
+
+What made all units stand still, and what became of it:
+
+| | Before | Now |
+| --- | --- | --- |
+| The match is saved by itself, every three minutes: Great Delta, minute 12 | 130 ms, the first time 276 | 71 ms, the first time 143 |
+| A computer aims its big weapon: the same two ticks of the same match, on a busy machine | 156 and 162 ms | 77 and 39 ms |
+| A bridge falls: the same tick | 160 to 254 ms | 84 ms |
+
+- **The save** copies large lists on several processors, takes the number of the match beside the writing, and leaves out what everybody sees again in the next tick anyway. The file is 58 MB and was 82.
+- **The big weapon**: each idea only reads, so they are weighed side by side, and those that cannot be worth as much as the best so far are not weighed.
+- **The bridge**: the times to safe ground were measured for all 920,000 cells, though a bridge changes few of them. Now only those are measured again whose way led over it, or over ground that changed since (`Map.Retreat.cs`). A test compares them with all measured anew.
+- **The power bar** ended 5,046 pictures in a row in an error, each with a report of 10 lines for the log, when the base had too little power and the bar was nearly full.
+- **Helicopters that keep apart** ask 105 times a tick with 300 of them in the air: 0.5 ms before they had a list of their own. Nobody felt it.
+
+A match of 30 minutes ends with the same number before and after all of this.
+
+**The long searches for a way**, after 0.31. When the quick search over the blocks finds nothing, the distance from the goal to all 29,205 pieces of land on Great Delta was measured, in one tick: 12 to 21 ms. Of 139 such searches 124 found a way after all, and they needed an eighth of what was measured. Now it measures only as far as the search asks (`PathFinder.Settle`), and the rest only when the sea, a road, a wood or a bridge is about to change, or before a save. It counts as much work as before, so everything happens in the same tick: 48 matches of every kind end with the same fingerprints. In 30 minutes of eight rich Admirals 8 ticks took more than 30 ms, and it were 15.
+
+**The five worst moments that are left**, in the same match on a quiet machine with four processors, without what .NET translates at its first use (the game has done that beside the menu):
+
+| | How long | How often |
+| --- | --- | --- |
+| 1. The match is saved: all units stand still | 50 to 75 ms, the first time twice as long | every three minutes |
+| 2. A bridge falls or stands again | 40 to 60 ms | once in 30 minutes |
+| 3. A computer aims its big weapon | 25 to 35 ms | three times |
+| 4. Somebody looks twice over all blocks, once with the best and once with the worst that the tide can do | 25 to 27 ms | three times |
+| 5. C# cleans up its memory: the pictures stop too | 2 ms, at most 15 | once a second |
+
+The first two are longer than a tick of 50 ms, or as long. The others fit into one.
+
+**What grows** in 40 minutes: from minute 20 to 40 the memory of C# goes from 787 to 835 MB. Nearly half of that are the lists of the measuring tool itself, the rest the tracks in the ground and the pieces of models that break, which have an end. Nodes, objects and the memory of the engine stay as they are from minute 10 on.
+
+**The watch**: `dotnet run -c Release --project src/SpeedTest -- peaks` puts up a war of eight full bases at once, about 2,000 units and buildings, and measures these moments one by one, the long search too. It takes a little more than a minute, and `tools/test_all.sh` runs it. `show` names the parts of each tick. It counts the shortest of four tries, so that another program on the machine does not make it fail.
+
 ### Clean-ups of the memory
 
 C# cleans up its memory by itself, and the program stands still for it. "Freezing every some seconds" could have been that, so it was measured: the match of the owner (4v4, money without end, New Coast 1.81025, `--seed=6`), minute 7 to 27, 710 to 960 units, 60 pictures a second, 72,000 pictures, without a renderer, four processors of the cloud, December 29.

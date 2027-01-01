@@ -28,8 +28,8 @@ Nobody drives over the mountains. All traffic goes through a few passes and vall
 
 |  |  |
 | --- | --- |
-| **Sea ice** | At low water it carries tanks over deep water. When the sea rises it breaks, and who is on it sinks. |
-| **Fjords and outer sea** | They never freeze and never fall dry: ships sail here at every tide. |
+| **Sea ice** | At low water it carries tanks over deep water. When the sea rises it breaks, and everybody on it sinks. |
+| **Fjords and outer sea** | They never freeze and never dry out: ships sail here at every tide. |
 | **Mountains** | Nobody drives over them. Tanks need the passes and the valleys. |
 | **Heath and snow** | Heath is good ground. Deep snow makes everybody slow. |
 | **Woods** | Pine and birch in the valleys. Nobody sees far into them, and tanks are slow. |

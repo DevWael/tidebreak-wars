@@ -14,7 +14,7 @@
 <tr><td><b>Built by</b></td><td><a href="Command-Bastion">Command Bastion</a></td></tr>
 </table>
 
-This is what the Soviet Union builds on a vent. It earns the same as NATO's [Brine Extractor](Brine-Extractor) but has 3,200 health, so a [Skiff Lancer](Skiff-Lancer) has to shoot at it for the better part of a minute.
+This is what the Soviet Union builds on a vent. It earns the same as NATO's [Brine Extractor](Brine-Extractor) but has 3,200 health, so a [Skiff Lancer](Skiff-Lancer) has to shoot at it for close to two minutes.
 
 The thick walls cost you 1,450, which is 250 more than NATO pays, and on the ready-made coasts it takes more than two and a half minutes to earn its price back.
 

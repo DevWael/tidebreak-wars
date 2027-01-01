@@ -5,7 +5,7 @@ If you've never played, take [Sunken Harbour](Sunken-Harbour). It's the smallest
 |  | Coast | Start positions | Size | Forts | Bridges |
 | --- | --- | ---: | ---: | ---: | ---: |
 | [<img src="images/coast-storm-coast-low.webp" width="220" alt="Storm Coast at low water">](Storm-Coast) | **[Storm Coast](Storm-Coast)**<br>Atlantic coast. Cliffs, beaches and an old sea fort. | 8 | 1,776 × 1,920 m | 9 | 2 |
-| [<img src="images/coast-salt-coast-low.webp" width="220" alt="Salt Coast at low water">](Salt-Coast) | **[Salt Coast](Salt-Coast)**<br>Desert with a salt lake. At low water the fastest way. Beware of quicksand. | 8 | 1,920 × 1,920 m | 5 | — |
+| [<img src="images/coast-salt-coast-low.webp" width="220" alt="Salt Coast at low water">](Salt-Coast) | **[Salt Coast](Salt-Coast)**<br>Desert with a salt lake. The fastest way at low water. Beware of quicksand. | 8 | 1,920 × 1,920 m | 5 | — |
 | [<img src="images/coast-great-delta-low.webp" width="220" alt="Great Delta at low water">](Great-Delta) | **[Great Delta](Great-Delta)**<br>Rivers and rice fields. At high water tanks need roads and 9 bridges. | 8 | 2,000 × 1,840 m | 6 | 9 |
 | [<img src="images/coast-fjords-low.webp" width="220" alt="Northern Fjords at low water">](Northern-Fjords) | **[Northern Fjords](Northern-Fjords)**<br>Islands in the far north. At low water tanks cross on ice. A fortress in the middle. | 8 | 1,920 × 1,760 m | 5 | — |
 | [<img src="images/coast-coral-low.webp" width="220" alt="Coral Isles at low water">](Coral-Isles) | **[Coral Isles](Coral-Isles)**<br>Green islands around a coral sea. At low water tanks cross on the reefs. | 8 | 2,000 × 1,880 m | 5 | — |

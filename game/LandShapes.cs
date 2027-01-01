@@ -25,6 +25,7 @@ public static class LandShapes
         new("land-signs", 6, 4, ["bakery", "creperie", "rolls", "landing", "ryba", "wool", "smoked", "soup", "kedai", "warung", "dates", "nile-cafe", "sea-cafe"]),
         new("land-own", 12, 3, ["reindeer", "horses", "camels", "flock", "kelong", "outrigger", "oysters", "smokehouse", "mill", "jetty"]),
         new("land-nile", 14, 3, ["dove", "sakia", "shaduf", "donkey", "cafe", "felucca"]),
+        new("boulder", 100, 1, ["boulder"]), new("sunk-drums", 100, 1, ["sunk-drums"]), new("sunk-column", 100, 1, ["sunk-column"]), // whole files: see HomeStyle.cs
         new(Small, 9, 7, ["fence", "gate", "wall", "hedge", "bale", "bales", "haycock", "haystack", "stook", "cart", "scarecrow", "trough", "hives", "pole", "signpost", "milestone", "cairn", "bench", "crates", "netrack", "nets", "pots", "boat", "boat-blue",
             "boat-over", "ribs", "stakes", "drift", "trunk", "stump", "logs", "coop", "outhouse", "garden", "beans", "glasshouse", "footbridge", "hedgehog", "pillbox", "oldgun", "chapel", "stones", "ferns", "caps", "stall", "stall-blue", "well", "washing", "hedge-b"]),
     ];

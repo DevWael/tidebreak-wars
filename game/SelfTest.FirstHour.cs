@@ -43,13 +43,13 @@ public partial class SelfTest
             main.ShowHome();
             await Frames(5);
             Check($"a new player has two large keys and fits, size {size}", FindButton(main, "PLAY") != null && FindButton(main, "QUICK MATCH") != null && FindButton(main, "DAILY CHALLENGE") == null && Fits() && Inside());
-            Check($"PLAY says that a mission comes, and how long, size {size}", Find<SlabFoot>(main).Single() is var foot && Find<Label>(foot).Any(l => l.Text == $"Mission, The Mount, ≈ {MissionPlan.Find("nine1")!.Minutes}:00"), string.Join("; ", Find<Label>(main).Select(l => l.Text)));
+            Check($"PLAY says that a mission comes, and how long, size {size}", Find<SlabFoot>(main).Single() is var foot && Find<Label>(foot).Any(l => Plain(l) == $"Mission, The Mount, ≈ {MissionPlan.Find("nine1")!.Minutes}:00"), string.Join("; ", Find<Label>(main).Select(l => l.Text)));
             Shoot($"first-hour-home-{size}");
         }
         await Press("MORE");
         await Frames(4);
         Shoot("first-hour-home-more");
-        Check("and then that it is another way", Find<Label>(Find<SlabFoot>(main).Single()).Any(l => l.Text == "Kinds of match"));
+        Check("and then that it is another way", Find<Label>(Find<SlabFoot>(main).Single()).Any(l => Plain(l) == "Kinds of match"));
         Check("one press brings all the rest, and nothing is locked", new[] { "MISSIONS", "CONQUEST", "DAILY CHALLENGE", "PLAY TOGETHER", "CREDITS", "HOW TO PLAY" }.All(k => FindButton(main, k) is { Disabled: false } key && key.IsVisibleInTree()) && FindButton(main, "DAILY CHALLENGE") != null);
         HomeScreen.Forget();
         main.ShowHome();

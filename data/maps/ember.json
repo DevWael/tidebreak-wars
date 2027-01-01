@@ -1,6 +1,6 @@
 {
   "title": "Ember Island",
-  "about": "An island around a crater. In low water a black beach runs all the way round.",
+  "about": "An island around a crater. At low water a black beach runs all the way round.",
   "practice": false,
   "mirror": false,
   "wet": true,
@@ -53,11 +53,11 @@
     {"name": "Bathhouse Ruin", "place": [703000, 1259000], "reach": 23, "great": false, "gates": [[687000, 1291000]], "weak": [{"place": [681000, 1233000], "phase": "Ebb"}]}
   ],
   "lands": [
-    ["Black beach", "A road around the island in low water. The sea covers it in high water."],
-    ["Crater floor", "Tanks cross it in low water. Ships come through the gorge in high water."],
+    ["Black beach", "A road around the island at low water. The sea covers it at high water."],
+    ["Crater floor", "Tanks cross it at low water. Ships come through the gorge at high water."],
     ["Crater ledge", "Dry at every tide. It joins the four passes."],
-    ["Lava ridges", "Nobody gets up there."],
+    ["Lava ridges", "Nobody can climb them."],
     ["Woods", "They hide units. Slow, and no hovercraft."],
-    ["Fortresses", "Each has a gap in its wall that opens in low water."]
+    ["Fortresses", "Each has a gap in its wall that opens at low water."]
   ]
 }

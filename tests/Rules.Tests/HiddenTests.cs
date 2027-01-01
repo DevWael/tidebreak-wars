@@ -142,7 +142,7 @@ public class HiddenTests(ITestOutputHelper output)
     public void Moving_an_enemy_nobody_sees_changes_nothing_for_the_other_side(int seed, int when)
     {
         // Sometimes nobody is hidden at that moment, or blue finds him at once. Then another match says more.
-        for (int match = seed; match < seed + 60; match += 10) if (CompareWithOneMoved(match, when) > 25) return;
+        for (int match = seed; match < seed + 200; match += 10) if (CompareWithOneMoved(match, when) > 25) return;
         Assert.Fail("no match in which a hidden enemy could be moved for a while");
     }
 

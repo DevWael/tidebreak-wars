@@ -19,7 +19,7 @@ NATO's version is the [Skiff Lancer](Skiff-Lancer), which is faster and reaches 
 
 ## Raiding
 
-Three Mules destroy a [Brine Extractor](Brine-Extractor) in about eleven seconds and can swim away before the tanks arrive. Stay clear of turrets while you do it, because a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret) hits from well outside 46 m. Surge Boost is for the way out, or for catching a gold truck.
+Three Mules destroy a [Brine Extractor](Brine-Extractor) in a little over 20 seconds and can swim away before the tanks arrive. Stay clear of turrets while you do it, because a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret) hits from well outside 46 m. Surge Boost is for the way out, or for catching a gold truck.
 
 <br clear="right">
 

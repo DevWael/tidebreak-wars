@@ -82,7 +82,7 @@ public class BotTests
         int Drowned(BotLevel level, int enough = int.MaxValue)
         {
             int lost = 0;
-            Parallel.For(1, 17, seed =>
+            Parallel.For(1, 49, seed =>
             {
                 if (Volatile.Read(ref lost) > enough) return;
                 var match = new Match(Today.Duel((ulong)seed, level));
