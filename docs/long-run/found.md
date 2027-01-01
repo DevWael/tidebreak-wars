@@ -237,14 +237,14 @@ Said by judges who do not know the game, so some of it may be meant. What comes 
 - **Thunder Gun (Germany):** ~~half broken: a piece of the barrel hangs in the air far from the gun~~
 - **Sunflower Array (Ukraine):** on sand: a flat grey plate sticks out of the slope beside the base
 - **Monsoon Tower (Pakistan):** falls, 1.8 s and 3.5 s: the lightning arms fall as solid white sticks; on snow and sand: the water takes the colour of the ground
-- **Bomber Base (Russia):** in the menu: the plane stands on a high block that is not there on the field
-- **Dragon Battery (China):** in the menu: tall rockets hide the head, on the field they are not there
+- **Bomber Base (Russia):** ~~in the menu: the plane stands on a high block that is not there on the field~~ (never true)
+- **Dragon Battery (China):** ~~in the menu: tall rockets hide the head, on the field they are not there~~ (never true)
 - **High Dam Sluice (Egypt):** ~~is put up: one flower top hangs in front of its column, and water lies as tilted plates~~; ~~at night: the fires in the flowers give no light~~
 - **Drone Hive (Iran):** ~~front, behind: the fires in the corners are solid yellow lumps~~; ~~in the menu: drones fly over it, on the field there are none~~
 - **Steppe Raider (Ukraine):** at night: a white block of light covers the windscreen; ~~shot, 0.05 s and 0.13 s: the back flame starts at the rocket's nose~~; ~~shot, 1 s: both rockets are still there~~
 - **Ghost Bomber (United States):** ~~shot, 0.13 s: the bomb comes out on the top side~~; ~~half broken: fire burns beside the wing~~
 - **Gun Truck (France):** ~~all shots: the spade at the back hangs above the ground and does not hold the truck~~
-- **Sea Tigers (North Korea):** on snow and at night: the hull hangs over the ground without touching it
+- **Sea Tigers (North Korea):** ~~on snow and at night: the hull hangs over the ground without touching it~~
 - **Furnace (Russia):** ~~shot, 0.05 s, 0.13 s and 1 s: the rocket flame burns through its own hull~~
 - **Carrier Hunter (China):** ~~shot, 0.05 s and 0.13 s: the flame lies over the side of the truck, not behind the tube~~
 - **Crossing Rig (Egypt):** ~~front, 15 m: the bird seems to stand in the air beside the crane~~
@@ -318,7 +318,7 @@ Said by judges who do not know the game, so some of it may be meant. What comes 
 - **Dovecote (NATO):** shot, 0.05 s: the drone appears above the roof and not out of a hole
 - **Cloudbreaker (NATO):** ~~shot, 0.05 s to 0.27 s: the white streak hangs below the guns and touches no barrel~~; ~~front, 15 m: a white glare covers the cockpit~~
 - **Boar (Soviet Union):** ~~front, 15 m: the picture shows it from behind, not from the front~~
-- **Storm Glider (Soviet Union):** on sand: dark round smoke balls stand on the ground without a cause
+- **Storm Glider (Soviet Union):** ~~on sand: dark round smoke balls stand on the ground without a cause~~
 - **Sky Carrier (United States):** shot, 0.05 s to 1 s: no flash and no line from the ship, only blue sparks at the target
 - **Arrow (United States):** behind, 15 m and 4 s later: the middle flame flies loose, away from the body
 - **Swallow (France):** ~~shot, 0.05 s and 0.13 s: white smears lie across the plane and not at the missiles~~

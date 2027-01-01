@@ -217,7 +217,7 @@ Written by `tools/inspect_marks.py`. A judge saw six pictures in four seconds wh
 Crossed out: gone or repaired, or never true, which is then said. Every line was looked at again on January 1, 2027: [open-mistakes.md](../open-mistakes.md) tells how, and [open-mistakes.csv](../open-mistakes.csv) has the verdict for each. What is not crossed out is still so, belongs to the aircraft in the air, or could not be seen again.
 
 - **Skiff Lancer (NATO):** ~~starts 4 to 6, turns 1 to 5: the dirt thrown up is hard dark squares~~
-- **Harbour Command (NATO):** ~~is put up 5: a loose piece with a round hole stands on top of the dome~~
+- **Harbour Command (NATO):** is put up 5: a loose piece with a round hole stands on top of the dome
 - **Fusion Plant (NATO):** ~~up 2 to 5: parts come by themselves, no builder is seen~~
 - **Fusion Plant (NATO):** ~~is put up 4: roof pieces hang in the air over the towers~~
 - **Brine Extractor (NATO):** ~~up 2 to 5: parts come by themselves, no builder is seen~~
@@ -276,13 +276,13 @@ Crossed out: gone or repaired, or never true, which is then said. Every line was
 - **Firework Battery (China):** ~~is put up 4 to 5: the whole fan is there from one picture to the next~~ (never true); ~~does nothing 1 to 6: a white ball of light floats over the fan~~
 - **Pharos (Egypt):** ~~is put up 5: the great dish rises through the closed top of the tower~~
 - **Tunnel Gun (North Korea):** ~~rest 6: boxes and bottles are suddenly there~~
-- **Falcon Loft (Iran):** ~~is put up 4: the falcon hangs in pieces in the air over the tower~~
+- **Falcon Loft (Iran):** is put up 4: the falcon hangs in pieces in the air over the tower
 - **Oil Rig (nobody):** is put up 4 and 5: the flame is there as a dark solid lump before it burns
 - **Lighthouse (nobody):** ~~is put up 5: the lamp comes up through the floor of the balcony~~
 - **Radio Mast (nobody):** ~~rest 6: a work stand is suddenly there~~
 - **Fort Gun (nobody):** ~~up 2 to 5: stones and gun come by themselves, no builder is seen~~
 - **Longshot (NATO):** ~~starts 1 to 2: he lies, and in the next picture he already walks~~; ~~stops 3 to 6: the rifle points straight up~~ (never true)
-- **Sky Trooper (NATO):** ~~starts 1 and 2: a fire ball and black smoke burst between the men~~ (never true); ~~starts 4 to 6: nobody is in the picture~~ (never true)
+- **Sky Trooper (NATO):** starts 1 and 2: a fire ball and black smoke burst between the men; ~~starts 4 to 6: nobody is in the picture~~ (never true)
 - **Volt Trooper (Soviet Union):** rest 1: a white stick hangs in the air before his hand
 - **Stoker (Soviet Union):** ~~start 2: loose balls of light hang in the air beside the men~~
 - **Exo Ranger (United States):** ~~starts 1: the gun of one man reaches into the other man's head~~

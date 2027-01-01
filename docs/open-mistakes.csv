@@ -2,7 +2,7 @@ line,piece,id,written in,what the judge said,verdict
 1,Halberd,halberd,found.md,starts: a flame stands in the air behind the turret of a whole tank,gone before
 2,Skiff Lancer,skiff-lancer,found.md,starts: a flame burns behind the fan of an unhurt craft,gone before
 3,Lamplighter,lamplighter,found.md,"starts: fire burns on the roof of a clean, unhurt ship",gone before
-4,Brine Extractor,brine-extractor,found.md,on sand: it stands on a bare grey box that sticks out of the slope,not seen again
+4,Brine Extractor,brine-extractor,found.md,on sand: it stands on a bare grey box that sticks out of the slope,still so
 5,War Hangar,war-hangar,found.md,"falls, 0.9 s and 1.8 s: plain pink blocks without surface fly about",repaired now
 6,War Hangar,war-hangar,found.md,"behind, 15 m: thin black lines hang in the air over the gate",gone before
 7,Radar Uplink,radar-uplink,found.md,"at night: the light beam starts at the edge of the roof, not at a lamp",repaired now
@@ -11,15 +11,15 @@ line,piece,id,written in,what the judge said,verdict
 10,Gull Drone,gull,found.md,starts: a small flame burns at the tail of an unhurt drone,gone before
 11,Kestrel,kestrel,found.md,does nothing and shot: the number on one wing is written mirrored,gone before
 12,Kestrel,kestrel,found.md,"shot, 0.05 s and 0.13 s: the white trail has a sharp corner and points backwards",gone before
-13,Airfield,airfield,found.md,"on snow: thick snow on the pads, but almost none on the hangar roof",not seen again
+13,Airfield,airfield,found.md,"on snow: thick snow on the pads, but almost none on the hangar roof",still so
 14,Skyguard Battery,skyguard,found.md,"front and behind, 15 m: the edge of the shade is jagged like a saw",gone before
 15,Submarine Pen,strike-submarine,found.md,"front, 15 m: the submarine hangs above the water instead of lying in it",still so
 16,Thunder Gun,thunder-gun,found.md,half broken: a piece of the barrel hangs in the air far from the gun,repaired now
-17,Sunflower Array,sunflower,found.md,on sand: a flat grey plate sticks out of the slope beside the base,not seen again
+17,Sunflower Array,sunflower,found.md,on sand: a flat grey plate sticks out of the slope beside the base,still so
 18,Monsoon Tower,monsoon,found.md,"falls, 1.8 s and 3.5 s: the lightning arms fall as solid white sticks",still so
-19,Monsoon Tower,monsoon,found.md,on snow and sand: the water takes the colour of the ground,not seen again
-20,Bomber Base,tsar-bomb,found.md,in the menu: the plane stands on a high block that is not there on the field,not seen again
-21,Dragon Battery,dragon-rain,found.md,"in the menu: tall rockets hide the head, on the field they are not there",not seen again
+19,Monsoon Tower,monsoon,found.md,on snow and sand: the water takes the colour of the ground,still so
+20,Bomber Base,tsar-bomb,found.md,in the menu: the plane stands on a high block that is not there on the field,never true
+21,Dragon Battery,dragon-rain,found.md,"in the menu: tall rockets hide the head, on the field they are not there",never true
 22,High Dam Sluice,high-dam,found.md,"is put up: one flower top hangs in front of its column, and water lies as tilted plates",repaired now
 23,High Dam Sluice,high-dam,found.md,at night: the fires in the flowers give no light,gone before
 24,Drone Hive,thousand-wings,found.md,"front, behind: the fires in the corners are solid yellow lumps",gone before
@@ -29,7 +29,7 @@ line,piece,id,written in,what the judge said,verdict
 28,Steppe Raider,steppe-raider,found.md,"shot, 1 s: both rockets are still there",repaired now
 29,Ghost Bomber,ghost,found.md,"shot, 0.13 s: the bomb comes out on the top side",gone before
 30,Gun Truck,gun-truck,found.md,all shots: the spade at the back hangs above the ground and does not hold the truck,gone before
-31,Sea Tigers,sea-tigers,found.md,on snow and at night: the hull hangs over the ground without touching it,not seen again
+31,Sea Tigers,sea-tigers,found.md,on snow and at night: the hull hangs over the ground without touching it,gone before
 32,Furnace,furnace,found.md,"shot, 0.05 s, 0.13 s and 1 s: the rocket flame burns through its own hull",gone before
 33,Carrier Hunter,carrier-hunter,found.md,"shot, 0.05 s and 0.13 s: the flame lies over the side of the truck, not behind the tube",gone before
 34,Crossing Rig,crossing-rig,found.md,"front, 15 m: the bird seems to stand in the air beside the crane",gone before
@@ -77,7 +77,7 @@ line,piece,id,written in,what the judge said,verdict
 76,Exo Ranger,exo-ranger,found.md,starts: the smoke is a row of separate puffs like beads,repaired now
 77,Blade Dancer,blade-dancer,found.md,"shot, 0.05 s to 1 s: he stands in the front of the tank, below its guns",still so
 78,Wind Rider,wind-rider,found.md,does nothing: the bikes stand upright with no foot on the ground,still so
-79,Wind Rider,wind-rider,found.md,on snow: the two bikes run into each other,not seen again
+79,Wind Rider,wind-rider,found.md,on snow: the two bikes run into each other,still so
 80,Wind Rider,wind-rider,found.md,starts: a rider stands inside the fallen bike,gone before
 81,Frost Walker,frost-walker,found.md,"behind, 15 m: the glowing hose is a stiff ring around the waist",still so
 82,Frost Walker,frost-walker,found.md,in the menu: the feet are cut off,never true
@@ -96,14 +96,14 @@ line,piece,id,written in,what the judge said,verdict
 95,Sun Chariot,sun-chariot,found.md,at night: the ground glows red although the lamps are yellow,gone before
 96,Turtle,turtle,found.md,"shot, 0.5 s: the black smoke is cut off along straight lines",gone before
 97,Gold Smelter,gold-smelter,found.md,is put up: loose wall pieces hang in the air,repaired now
-98,Oil Works,oil-works,found.md,"is put up, 1 s later: the flame hangs high in the air without its pole",gone before
+98,Oil Works,oil-works,found.md,"is put up, 1 s later: the flame hangs high in the air without its pole",repaired now
 99,Splinter,splinter,found.md,all pictures: green lamp left and right seem changed between front and behind,never true
 100,Groundswell,groundswell,found.md,"behind, 15 m: the flag hangs through the crane at the stern",still so
 101,Dovecote,dovecote,found.md,"shot, 0.05 s: the drone appears above the roof and not out of a hole",still so
 102,Cloudbreaker,cloudbreaker,found.md,"shot, 0.05 s to 0.27 s: the white streak hangs below the guns and touches no barrel",gone before
 103,Cloudbreaker,cloudbreaker,found.md,"front, 15 m: a white glare covers the cockpit",gone before
 104,Boar,boar,found.md,"front, 15 m: the picture shows it from behind, not from the front",gone before
-105,Storm Glider,storm-glider,found.md,on sand: dark round smoke balls stand on the ground without a cause,"still so, aircraft in the air"
+105,Storm Glider,storm-glider,found.md,on sand: dark round smoke balls stand on the ground without a cause,gone before
 106,Sky Carrier,sky-carrier,found.md,"shot, 0.05 s to 1 s: no flash and no line from the ship, only blue sparks at the target",still so
 107,Arrow,arrow,found.md,"behind, 15 m and 4 s later: the middle flame flies loose, away from the body","still so, aircraft in the air"
 108,Swallow,swallow,found.md,"shot, 0.05 s and 0.13 s: white smears lie across the plane and not at the missiles",gone before
@@ -137,7 +137,7 @@ line,piece,id,written in,what the judge said,verdict
 136,Haversack,haversack,found.md,"front, 15 m: the nose of the cockpit glass has a hole",still so
 137,Humpback,humpback,found.md,"falls, 0.4 s and 0.9 s: the hull bursts into flat orange scraps without surface",repaired now
 138,Deep Cradle,deep-cradle,found.md,"falls, 1.8 s: huge plain blocks without surface fly about",repaired now
-139,Deep Cradle,deep-cradle,found.md,on sand: the water is covered with sand colour,not seen again
+139,Deep Cradle,deep-cradle,found.md,on sand: the water is covered with sand colour,still so
 140,Casting Pit,casting-pit,found.md,"is put up, 1 s later: crane parts hang in the air with nothing to hold them",repaired now
 141,Longlight,longlight,found.md,from 205 m: the top of the tower is cut off by the picture,never true
 142,Understudy,understudy,found.md,starts and curve: he walks with one hand fixed at the hat,gone before
@@ -145,7 +145,7 @@ line,piece,id,written in,what the judge said,verdict
 144,Rusalka,rusalka,found.md,starts and curve: one hand stays at the forehead while she walks,gone before
 145,Rusalka,rusalka,found.md,"falls, 0.4 s: her legs sink into the ground",never true
 146,Rusalka,rusalka,found.md,in the menu: the feet are cut off,still so
-147,Harbour Command,harbour-command,life.md,is put up 5: a loose piece with a round hole stands on top of the dome,repaired now
+147,Harbour Command,harbour-command,life.md,is put up 5: a loose piece with a round hole stands on top of the dome,still so
 148,Fusion Plant,fusion-plant,life.md,"up 2 to 5: parts come by themselves, no builder is seen",gone before
 149,Fusion Plant,fusion-plant,life.md,is put up 4: roof pieces hang in the air over the towers,repaired now
 150,Brine Extractor,brine-extractor,life.md,"up 2 to 5: parts come by themselves, no builder is seen",gone before
@@ -161,7 +161,7 @@ line,piece,id,written in,what the judge said,verdict
 160,Kestrel,kestrel,life.md,start 2 to 4: it rolls from one side to the other very suddenly,"still so, aircraft in the air"
 161,Kestrel,kestrel,life.md,stops 1 to 6: it does not stop but goes on to circle,never true
 162,Kestrel,kestrel,life.md,starts 2 to 4: it rolls onto its side in one picture,"still so, aircraft in the air"
-163,Airfield,airfield,life.md,rest 1 to 6: a work frame stands on the finished landing pad,not seen again
+163,Airfield,airfield,life.md,rest 1 to 6: a work frame stands on the finished landing pad,still so
 164,Missile Silo,missile-silo,life.md,up 1 to 3: the black lamp post stands there before the house,never true
 165,Orbital Uplink,orbital-hammer,life.md,"up 2 to 5: parts come by themselves, no builder is seen",gone before
 166,Submarine Pen,strike-submarine,life.md,"is put up 2 to 3: the water is empty, and then half of the base is there",never true
@@ -190,19 +190,19 @@ line,piece,id,written in,what the judge said,verdict
 189,Winter Tower,winter-tower,life.md,is put up 1: blue ice pieces stand on the bare ground before the base is there,never true
 190,Firework Battery,firework-battery,life.md,is put up 4 to 5: the whole fan is there from one picture to the next,never true
 191,Pharos,pharos,life.md,is put up 5: the great dish rises through the closed top of the tower,repaired now
-192,Falcon Loft,falcon-loft,life.md,is put up 4: the falcon hangs in pieces in the air over the tower,repaired now
+192,Falcon Loft,falcon-loft,life.md,is put up 4: the falcon hangs in pieces in the air over the tower,still so
 193,Oil Rig,oil-rig,life.md,is put up 4 and 5: the flame is there as a dark solid lump before it burns,not seen again
 194,Lighthouse,lighthouse,life.md,is put up 5: the lamp comes up through the floor of the balcony,repaired now
 195,Fort Gun,fort-gun,life.md,"up 2 to 5: stones and gun come by themselves, no builder is seen",gone before
 196,Longshot,longshot,life.md,"starts 1 to 2: he lies, and in the next picture he already walks",gone before
 197,Longshot,longshot,life.md,stops 3 to 6: the rifle points straight up,never true
-198,Sky Trooper,sky-trooper,life.md,starts 1 and 2: a fire ball and black smoke burst between the men,never true
+198,Sky Trooper,sky-trooper,life.md,starts 1 and 2: a fire ball and black smoke burst between the men,still so
 199,Sky Trooper,sky-trooper,life.md,starts 4 to 6: nobody is in the picture,never true
 200,Volt Trooper,volt-trooper,life.md,rest 1: a white stick hangs in the air before his hand,not seen again
 201,Stoker,stoker,life.md,start 2: loose balls of light hang in the air beside the men,gone before
 202,Exo Ranger,exo-ranger,life.md,starts 1: the gun of one man reaches into the other man's head,gone before
 203,Shield Bearer,shield-bearer,life.md,start 1 to 2: both swing round a quarter turn at once,still so
-204,Summit Guard,summit-guard,life.md,does nothing 1 to 6: the standing man holds his rifle at the other man's head,not seen again
+204,Summit Guard,summit-guard,life.md,does nothing 1 to 6: the standing man holds his rifle at the other man's head,still so
 205,Wind Rider,wind-rider,life.md,starts 1 and 2: the bikes swing round on the spot,still so
 206,Wind Rider,wind-rider,life.md,does nothing 1 to 6: they stand upright with both feet up,still so
 207,Frost Walker,frost-walker,life.md,does nothing 1 to 6: the glowing hose is a stiff ring under his back,still so
@@ -213,7 +213,7 @@ line,piece,id,written in,what the judge said,verdict
 212,Clay Guard,clay-guard,life.md,rest 2: a brown lump is suddenly beside the head of the man behind,not seen again
 213,Gold Smelter,gold-smelter,life.md,is put up 3: many loose pieces hang in the air at once,repaired now
 214,Oil Refinery,oil-refinery,life.md,is put up 1: two orange pipes stand alone in the air before the towers are there,never true
-215,Oil Works,oil-works,life.md,up 5: the flame hangs in the air above its pole,gone before
+215,Oil Works,oil-works,life.md,up 5: the flame hangs in the air above its pole,repaired now
 216,Cloudbreaker,cloudbreaker,life.md,stops 1 to 6: it does not stop but goes on to circle,never true
 217,Boar,boar,life.md,"start 1 to 6: it swings round flat, as if on a turning plate","still so, aircraft in the air"
 218,Arrow,arrow,life.md,start 2 to 5: it rolls from back to belly very suddenly,"still so, aircraft in the air"
