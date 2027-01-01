@@ -96,6 +96,7 @@ public partial class Weigh(Main main, string parts, Action<double>? told = null)
         if (!drawn) GD.Print("  in turn, 10 s each, middle and most: " + string.Join(", ", scripts.Chunk(600).Select(c => $"{c.Order().ElementAt(c.Length / 2):F2} {c.Max():F1}"))); // no text
         if (!drawn) GD.Print($"  scripts of a picture: middle {order[order.Length / 2]:F2} ms, average {order.Average():F2}, 99% {order[(int)(order.Length * 0.99)]:F1}, most {order[^1]:F1}, over 10 ms {order.Count(s => s > 10)} and over 16 ms {order.Count(s => s > 16)} of {order.Length}, all of the first second {scripts.Take(60).Sum():F0} ms; asks for {(GC.GetTotalAllocatedBytes() - asked) / 1024.0 / (pictures + 60):F0} KB, {GC.CollectionCount(0) - first} clean-ups ({GC.CollectionCount(2) - second} large), {(GC.GetTotalPauseDuration() - paused).TotalMilliseconds:F0} ms; {System.Runtime.JitInfo.GetCompiledMethodCount(true) - pieces} pieces of the program translated in the way of a picture, {(System.Runtime.JitInfo.GetCompilationTime(true) - translated).TotalMilliseconds:F0} ms");
         _battle.Paused = true;
+        _battle.SkipTo(0); // waits for the tick that still runs beside the picture
         view.Disable3D = false;
         if (drawn)
         {
