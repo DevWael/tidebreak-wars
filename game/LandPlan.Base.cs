@@ -30,15 +30,16 @@ public sealed partial class LandPlan
         HomeStyle style = HomeStyle.Of(_land.Id);
         BaseGround = new byte[_wide * _high * 4];
         (Vector2 At, float Reach)[] bases = [.. _plan.Starts.Select(s => (new Vector2(s.Land[0], s.Land[1]) / 1000, BaseOf(s)))];
+        bool green = style.Number is 0 or 6 or 9 or 11 or 12; // GREEN in ground_home.gdshaderinc: there more of it would grow over yards and beaches
         Parallel.For(0, _high, z =>
         {
             for (int c = z * _wide; c < (z + 1) * _wide; c++)
             {
-                // Everywhere a breath of it, or the base would be a disc.
+                // Three quarters of it lie everywhere, more here and less there: with less, the land between the bases was blurred and bare beside them, and one saw where a base ends.
                 float into = -999; // asked for each cell of the map, so it makes nothing
                 foreach ((Vector2 at, float reach) in bases) into = Math.Max(into, reach - (at - Middle(c)).Length());
-                float much = 0.42f + 0.58f * Mathf.SmoothStep(-26, 8, into);
-                if (_kind[c] is "road" && !(into > -20 && Broad(c))) much = Mathf.SmoothStep(4, 30, into + 7 * Landscape.Noise(Middle(c).X, Middle(c).Y, 13, 85)); // a road loses itself among the wheel ways
+                float around = green && !IsGreen(_kind[c]) ? 0.42f : Math.Clamp(0.74f + 0.22f * Landscape.Noise(Middle(c).X, Middle(c).Y, 90, 86), 0.5f, 0.85f), much = around + (1 - around) * Mathf.SmoothStep(-26, 8, into);
+                if (_kind[c] is "road" && !(into > -20 && Broad(c))) much = Mathf.SmoothStep(-22, 40, into + 9 * Landscape.Noise(Middle(c).X, Middle(c).Y, 13, 85)); // a road loses itself among the wheel ways
                 else if (_kind[c] is "wall" or "block" or "house" or "ruin") much = 0;
                 BaseGround[c * 4] = (byte)(much * 255);
                 if (Paint[c * 4] < 16) Paint[c * 4 + 1] = (byte)(255 * Mathf.SmoothStep(-4, 6, into)); // for Undergrowth: nobody sows in a base

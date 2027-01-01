@@ -191,6 +191,16 @@ public partial class SelfTest
         Shoot("together-survival");
         await HitKind("KindBases");
         Check("and back to a match against each other", await Soon(() => friend.Table!.Waves == null && !friend.Table.Frame.Survival && friend.Table.Chairs is var c && c[0].Team != c[1].Team && c.All(x => x.Kind != ChairKind.Computer) && c.Length == 8) && !MatchChoice.Survival && Seen("TeamForm") != null, $"{friend.Table!.Chairs.Length}");
+        foreach (string press in (string[])["TeamForm", "UsualSide"]) await Hit(press);
+        await Soon(() => friend.Table!.Chairs.Count(c => c.Kind == ChairKind.Computer) == 2);
+        await HitIn("LevelOfAll", "AllAdmiral");
+        await Soon(() => friend.Table!.Chairs.Where(c => c.Kind == ChairKind.Computer).All(c => c.Level == BotLevel.Admiral));
+        foreach (string press in (string[])["TeamForm", "UsualSurvival"]) await Hit(press);
+        Check("the enemies make room for the waves, which are as strong as they were", await Soon(() => friend.Table! is { Waves.Level: BotLevel.Admiral } t && t.Chairs.All(c => c.Kind != ChairKind.Computer)), $"{friend.Table!.Waves?.Level}");
+        foreach (string press in (string[])["TeamForm", "UsualSide"]) await Hit(press);
+        Check("and back again the enemies are as strong as the waves", await Soon(() => friend.Table! is { Waves: null } t && t.Chairs.Where(c => c.Kind == ChairKind.Computer).ToArray() is { Length: 2 } all && all.All(c => c.Level == BotLevel.Admiral && c.Team != t.Chairs[0].Team)), string.Join(", ", friend.Table!.Chairs.Where(c => c.Kind == ChairKind.Computer).Select(c => c.Level)));
+        foreach (string press in (string[])["TeamForm", "UsualApart"]) await Hit(press);
+        await Soon(() => friend.Table!.Chairs is var c && c[0].Team != c[1].Team && c.All(x => x.Kind != ChairKind.Computer));
         await Coast("Coastsalt-coast");
         Check("another map comes to everybody, and nobody is ready any more", await Soon(() => friend.Table!.Frame.Map == "Salt Coast" && !friend.Table.Chairs[1].Ready && Seen("Go")!.Disabled), host.Table!.Frame.Map);
         await Hit("Rules");

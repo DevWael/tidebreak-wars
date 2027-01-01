@@ -134,7 +134,7 @@ void fragment() {
 	if (height > level && height < level + 0.5) {
 		// The last waves left lines of foam behind them, which break up and dry.
 		float away = (height - level + 0.10 * uneven) / max(0.035, sqrt(1.0 - up.y * up.y)) + 1.6 * specks, line = fract(away / 1.7 + 2.0 * uneven);
-		float froth = smoothstep(0.16, 0.05, abs(line - 0.5)) * smoothstep(-0.02, 0.13, specks + 0.35 * uneven) * smoothstep(0.42, 0.06, height - level) * smoothstep(0.86, 0.97, up.y);
+		float froth = smoothstep(0.16, 0.05, abs(line - 0.5)) * smoothstep(-0.02, 0.13, specks + 0.35 * uneven) * smoothstep(0.42, 0.06, height - level) * smoothstep(0.86, 0.97, up.y) * smoothstep(0.0008, 0.005, 1.0 - up.y * up.y); // not on a flat: there they looked like the lines of height on a map
 		colour = mix(colour, vec3(0.50, 0.55, 0.54), 0.55 * froth * (1.0 - smoothstep(0.004, 0.014, p.high)));
 	}
 	if (run_up > 0.01 && height > level) {
@@ -179,7 +179,8 @@ void fragment() {
 	if (full && !wet_lens && below > 0.0 && below < 3.0) {
 		// Light dances on the ground under shallow water.
 		float glint = min(texture(foam_map, place.xz / 13.0 + TIME * vec2(0.013, 0.009)).r, texture(foam_map, place.zx / 11.0 - TIME * vec2(0.011, 0.014)).r);
-		colour += colour * 2.2 * glint * smoothstep(0.0, 0.3, below) * smoothstep(3.0, 0.4, below);
+		// The low sun of the evening does not get down there: pale sand under a hand of water burnt white.
+		colour += colour * 2.2 * (1.0 - 0.8 * max(night.x, night.y)) * glint * smoothstep(0.0, 0.3, below) * smoothstep(3.0, 0.4, below);
 	}
 
 	if (wet_lens && below > 0.0) {
@@ -220,6 +221,7 @@ void fragment() {
 
 	vec4 around = light_around(place.xz);
 	colour *= mix(1.0, around.a, 0.24); // in truth only the light of the sky is weaker beside a wall. A little less of the sun lets things stand on the ground
+	if (night.y > 0.0) colour /= 1.0 + 2.2 * night.y * clamp(12.0 * (colour.r - colour.b), 0.0, 1.0) * max(dot(colour, vec3(0.3, 0.6, 0.1)) - 0.20, 0.0); // pale sand in the low sun keeps its colour and does not burn white. Snow is blue and stays
 	ALBEDO = colour * (1.0 - covered);
 	EMISSION = (mist_light(air.rgb) * mist * mix(0.62, 1.0, fog.y)) * (1.0 - covered) + unknown(sheet.rgb, place.xz) * covered;
 	if (puddle + rings + shine > 0.0) {
@@ -252,6 +254,10 @@ void fragment() {
 	SPECULAR = mix(0.2 * (1.0 - 0.85 * night.y), 0.4 * (1.0 - 0.6 * night.y), wet) * (1.0 - covered); // a low sun would burn white spots into dry ground
 	AO = mix(1.0, min(shade, 1.0), 0.6) * around.a;
 	EMISSION += colour * around.rgb * sun * (1.0 - covered);
+	// Only what is wet shines. Dry grass and sand burnt white where the sun stood opposite, at every hour. In the evening the line above is stronger, and then it alone counts.
+	float gloss = max(damp, weather.x);
+	ROUGHNESS = max(ROUGHNESS, mix(0.82, 0.3, gloss));
+	SPECULAR = min(SPECULAR, mix(0.2, 0.4, wet) * mix(0.35, 1.0, gloss));
 	}
 	}
 }
