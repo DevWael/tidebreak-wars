@@ -32,9 +32,46 @@ public sealed partial class UnderUnits : Node3D
     /// <param name="half">Half its length.</param>
     /// <param name="reach">How far it goes beyond the body.</param>
     public void Put(bool sea, Vector3 place, in Basis turn, float wide, float half, float reach, float strong, Color side = default) =>
-        (sea ? _sea : _land).Put(new Transform3D(turn * Basis.FromScale(new Vector3(2 * (wide + reach), 1, 2 * (half + reach))), place), side, new Color(wide, half, reach, strong));
+        _all.Add(new Piece(sea, place, turn * Basis.FromScale(new Vector3(2 * (wide + reach), 1, 2 * (half + reach))), new Color(wide, half, reach, strong), side, (wide + half) / 2 + reach));
 
-    public void End() { _land.End(); _sea.End(); }
+    private readonly record struct Piece(bool Sea, Vector3 Place, Basis Turn, Color Body, Color Side, float Round);
+    private readonly List<Piece> _all = [];
+    private const float Square = 12;     // m
+    private const int Squares = 1024;    // places for squares of the ground. Two far from each other may share one
+    private readonly int[] _first = new int[Squares];
+    private int[] _next = new int[256];
+
+    private static int SquareOf(int x, int z) => (x * 73 + z * 419) & (Squares - 1);
+
+    /// <summary>Where many stand close together their shades would add up to one black patch. So each gives as much less as others lie over it, and together they are about as dark as one.</summary>
+    public void End()
+    {
+        Span<Piece> all = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_all);
+        if (_next.Length < all.Length) _next = new int[all.Length * 2];
+        Array.Fill(_first, -1);
+        for (int n = 0; n < all.Length; n++)
+        {
+            int at = SquareOf(Mathf.FloorToInt(all[n].Place.X / Square), Mathf.FloorToInt(all[n].Place.Z / Square));
+            (_next[n], _first[at]) = (_first[at], n);
+        }
+        for (int n = 0; n < all.Length; n++)
+        {
+            ref Piece one = ref all[n];
+            float over = 0;
+            int x = Mathf.FloorToInt(one.Place.X / Square), z = Mathf.FloorToInt(one.Place.Z / Square);
+            for (int k = 0; k < 9; k++)
+                for (int m = _first[SquareOf(x + k % 3 - 1, z + k / 3 - 1)]; m >= 0; m = _next[m])
+                {
+                    if (m == n || all[m].Sea != one.Sea) continue;
+                    float off = one.Place.X - all[m].Place.X, down = one.Place.Z - all[m].Place.Z, both = Math.Min(one.Round + all[m].Round, Square), far = off * off + down * down;
+                    if (far < both * both) over += (1 - MathF.Sqrt(far) / both) * all[m].Body.A;
+                }
+            (one.Sea ? _sea : _land).Put(new Transform3D(one.Turn, one.Place), one.Side, one.Body with { A = one.Body.A / (1 + 1.3f * over) });
+        }
+        _all.Clear();
+        _land.End();
+        _sea.End();
+    }
 }
 
 public partial class Battle
