@@ -189,7 +189,7 @@ public sealed partial class Collapse
         Left = _model.Seen.Of(n => _model.Pieces[n] is { Part: 0 } cut && cut.Kind is not (Piece.Tower or Piece.Mast or Piece.Spinner or Piece.Rubble) && Array.IndexOf(order, n, 0, now) < 0, _scene.Stands.Basis.Scale.X);
         // The fire stands on what is left beside the hole, and not in the air where the piece has been.
         Holes = [.. Open];
-        if (Left != null) for (int n = 0; n < Open.Count; n++) Open[n] = _scene.Stands * Left.Near(_scene.Stands.AffineInverse() * Open[n], 0.5f);
+        if (Left != null) for (int n = 0; n < Open.Count; n++) if (_scene.Stands.AffineInverse() * Open[n] is var at && !Left.Holds(at)) Open[n] = _scene.Stands * Left.Near(at, 0.5f);
         // At last every second chimney breaks off, the nearest one to the hole first.
         if (_scene.Harm > 2)
             foreach (var group in Enumerable.Range(0, _bodies.Length).Where(n => _model.Pieces[n].Group >= 0).GroupBy(n => _model.Pieces[n].Group).OrderBy(g => _bodies[g.First()].First.DistanceTo(bite)).Where((_, n) => n % 2 == 0))

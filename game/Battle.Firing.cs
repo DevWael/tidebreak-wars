@@ -106,6 +106,7 @@ public partial class Battle
                 flying.Twin = _effects.Fly(gun, flying.Dress, flying.Twin, other, way, flying.Muzzle.DistanceTo(at), flying.Seed * 0.7f, delta, Wing.Pair, between: true);
             }
         flying.Part = part;
+        if (flying.Wing != Wing.None) flying.Gone = flying.Muzzle.DistanceTo(here); // or the last piece of its smoke would not fit to the others
         if (flying.Wing is Wing.Pair or Wing.Stick or Wing.Hand or Wing.Silent) DrawBeside(flying, gun, end, carry, part, here, way, shot.Team == Sides.Own, delta);
         flying.Last = dives ? here : _effects.Fly(gun, flying.Dress, flying.Last, here, way, flying.Gone, flying.Seed, delta, flying.Wing);
         flying.Gone = flying.Muzzle.DistanceTo(here);

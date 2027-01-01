@@ -110,10 +110,9 @@ public partial class Effects
         }
         float step = last.DistanceTo(here);
         if (step < 1.5f) return last;
-        if (wing == Wing.Bee && gone * 0.14f % 1 > 0.62f) return here; // small puffs in a row
         (float thick, float grows, float lasts) = wing switch
         {
-            Wing.Dart => (0.34f, 0.55f, 2.0f), Wing.Brute => (0.62f, 1.30f, 2.3f), Wing.Pair => (0.20f, 0.42f, 1.7f), Wing.Bee => (0.34f, 0.75f, 1.2f), Wing.Spear => (0.42f, 0.55f, 1.6f),
+            Wing.Dart => (0.34f, 0.55f, 2.0f), Wing.Brute => (0.62f, 1.30f, 2.3f), Wing.Pair => (0.20f, 0.42f, 1.7f), Wing.Bee => (0.24f + 0.16f * Mathf.Sin(gone * 0.9f), 0.60f, 1.4f), Wing.Spear => (0.42f, 0.55f, 1.6f),
             Wing.Glider or Wing.Stick => (0.13f, 0.35f, 0.9f), Wing.Crystal => (0.34f, 0.9f, 1.5f), _ => (0.12f, 0.4f, 0.7f),
         };
         if (wing is Wing.Glider or Wing.Stick) smoke.A = 0.42f;
