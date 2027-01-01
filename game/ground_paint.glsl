@@ -24,6 +24,7 @@ layout(push_constant, std430) uniform Given {
 	float sharper;    // reading the page makes it a little softer again
 	float bare;       // development only: 1 without what lies on the ground, to compare it with ground.gdshader
 	int coast;        // the row in ground_home.gdshaderinc, or -1
+	layout(offset = 96) vec4 place; // the remembered place that is nearest: its middle, how it is turned, how wide it is, or 0
 } given;
 #define PALETTE(n) given.palette[n >> 2][n & 3]
 #include "one_hand_colour.gdshaderinc"
@@ -31,7 +32,9 @@ layout(push_constant, std430) uniform Given {
 #include "ground_near.gdshaderinc"
 #include "ground_wide.gdshaderinc"
 #include "ground_home.gdshaderinc"
+#include "ground_worn.gdshaderinc"
 #include "ground_fields.gdshaderinc"
+#include "ground_place.gdshaderinc"
 
 const float PAGE_BUMPS = 1.2; // as in pages.gdshaderinc
 
@@ -57,7 +60,9 @@ void main() {
 	p.detail.b = mix(p.detail.b, 0.72, n.cover);
 	if (given.bare < 0.5 && p.kinds.x >= 0) p.colour = from_afar(p.colour, ground, at, 1.0 / given.world.zw, form, p.kinds, p.weight, given.size, 3.0);
 	if (given.bare < 0.5 && given.coast >= 0) p.colour = home(p.colour, dot(p.weight, vec3(is_bare(p.kinds.x), is_bare(p.kinds.y), is_bare(p.kinds.z))), lean, p.detail.b, n.high, ground, at, form, up, given.size, given.coast, 3.0);
+	if (given.bare < 0.5 && given.coast >= 0 && p.kinds.x >= 0) p.colour = worn(p.colour, dot(p.weight, vec3(is_bare(p.kinds.x), is_bare(p.kinds.y), is_bare(p.kinds.z))), lean, p.detail.b, n.high, ground, at, 1.0 / given.world.zw, form, up, given.size, given.coast, 3.0);
 	if (given.bare < 0.5 && p.kinds.x >= 0) p.colour = fields(p.colour, p.bright, lean, p.detail.b, n.high, ground, at, form, given.size, 3.0);
+	if (given.bare < 0.5 && given.coast >= 0) p.colour = remembered_place(p.colour, lean, p.detail.b, n.high, ground, given.size, given.coast, given.place);
 	// A breath of noise hides the steps of 8 bits.
 	float noise = (fract(52.9829189 * fract(dot(vec2(point), vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
 	imageStore(page_colour, ivec3(point, given.page), vec4(sqrt(clamp(p.colour * 0.5, 0.0, 1.0)) + noise, clamp(p.specks * 0.5 + 0.5, 0.0, 1.0)));

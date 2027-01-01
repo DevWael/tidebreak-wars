@@ -91,7 +91,7 @@ public sealed class Planting
         Add(kind, Flora.Shape(x, z, PlantShapes.Of(kind).Count), IsSmall(thing), new Transform3D(basis, new Vector3(x, _land.HeightAt(x, z) - thing.Sink, z)), 0.84f + 0.30f * Flora.Luck(x, z, 7), warm);
     }
 
-    public static bool IsSmall(in Landscape.Thing thing) => thing.Size < 0.45f;
+    public static bool IsSmall(in Landscape.Thing thing) => thing.Size < 0.45f || thing.Sink == LandPlan.Bush;
 
     /// <summary>Driftwood and seaweed along the line that the highest water reaches.</summary>
     private void WashAshore()

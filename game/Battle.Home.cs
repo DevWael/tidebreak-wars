@@ -11,6 +11,7 @@ public partial class Battle
 
     private void DrawHome(float delta)
     {
+        foreach (Vector3 spring in _terrain.Land.Worked.Springs) if (_zoom < 260 && OnView(spring, 8) && (Fog == null || Fog.Bares(spring))) _effects.Breathe(spring, 2 * delta);
         IReadOnlyList<Vector3> fires = _terrain.Land.Worked.Fires;
         if (fires.Count == 0) return;
         _closed ??= new bool[fires.Count];
