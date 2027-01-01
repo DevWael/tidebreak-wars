@@ -38,3 +38,7 @@ Everything that came into 0.34 is played together, by eye, with [`tools/hand.py`
 ![Flooded rice plots, before and now](../design/shots/fourth-evening-rice.jpg)
 ![A base at dusk on Northern Fjords, before and now](../design/shots/fourth-evening-dusk.jpg)
 ![Fog at dusk, before and now](../design/shots/fourth-evening-fog.jpg)
+
+## Matches of before
+
+Recordings of 0.34 with a person in them can run differently, for three reasons, and all three are mistakes that were repaired in the rules: the truck of a person goes back to the gold at home (1), a mission shows the giant that its goal marks (2), and no wood hides a giant (3). Matches between computers alone change only when a giant walks through a wood.
