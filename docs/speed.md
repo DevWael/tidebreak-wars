@@ -436,4 +436,4 @@ January 1, 2027, in the cloud, without a graphics card. Version 0.32 and the joi
 - **The base did not get quicker.** Its average is the same (2.52 and 2.49 ms), and runs differ by more than that.
 - **Where it goes:** units 0.10 to 0.17 ms (weight, springs, feet that stand), at night 0.22 ms for effects. Of these 0.12 ms are the lamps of machines, and the beams in the air next to nothing.
 - **Tried and thrown away:** to look up ring, turn and colours once for a machine and not for each lamp. Four runs each in turns showed no gain that one could tell from chance.
-- **For the next version:** 0.3 to 0.4 ms more in each version would be too much in the long run. What comes next should bring some back.
+- **For the next version:** 0.3 to 0.4 ms more in each version would be too much in the long run. What comes next should bring some back. Version 0.34 did: [lighter.md](lighter.md).
