@@ -51,6 +51,7 @@ public partial class Battle
         _effects.Barrels = Now.Kind[unit] == Mover.Foot ? _units.Barrels : null; // what a man holds is no gun of a tank
         _effects.Naval = Now.Kind[unit] == Mover.Ship;
         _effects.Aloft = flies;
+        _effects.Rear = Now.Kind[unit] is Mover.Tank or Mover.Hover ? Math.Clamp(new Vector2(from.X - Now.Place[unit].X, from.Z - Now.Place[unit].Z).Length() + 2.6f, 2, 9) : 0;
         if (flies) _effects.Nose = _units.On(unit, Vector3.Back) - _units.On(unit, Vector3.Zero);
         _effects.Shot(gun, dress, from, to, rounds[..found]);
         _effects.Naval = _effects.Aloft = false;
