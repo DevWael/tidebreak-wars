@@ -30,15 +30,16 @@ public sealed partial class LandPlan
         HomeStyle style = HomeStyle.Of(_land.Id);
         BaseGround = new byte[_wide * _high * 4];
         (Vector2 At, float Reach)[] bases = [.. _plan.Starts.Select(s => (new Vector2(s.Land[0], s.Land[1]) / 1000, BaseOf(s)))];
+        bool green = style.Number is 0 or 6 or 9 or 11 or 12; // GREEN in ground_home.gdshaderinc: there more of it would grow over yards and beaches
         Parallel.For(0, _high, z =>
         {
             for (int c = z * _wide; c < (z + 1) * _wide; c++)
             {
-                // Everywhere a breath of it, or the base would be a disc.
+                // Three quarters of it lie everywhere, more here and less there: with less, the land between the bases was blurred and bare beside them, and one saw where a base ends.
                 float into = -999; // asked for each cell of the map, so it makes nothing
                 foreach ((Vector2 at, float reach) in bases) into = Math.Max(into, reach - (at - Middle(c)).Length());
-                float much = 0.42f + 0.58f * Mathf.SmoothStep(-26, 8, into);
-                if (_kind[c] is "road" && !(into > -20 && Broad(c))) much = Mathf.SmoothStep(4, 30, into + 7 * Landscape.Noise(Middle(c).X, Middle(c).Y, 13, 85)); // a road loses itself among the wheel ways
+                float around = green && !IsGreen(_kind[c]) ? 0.42f : Math.Clamp(0.74f + 0.22f * Landscape.Noise(Middle(c).X, Middle(c).Y, 90, 86), 0.5f, 0.85f), much = around + (1 - around) * Mathf.SmoothStep(-26, 8, into);
+                if (_kind[c] is "road" && !(into > -20 && Broad(c))) much = Math.Max(style.Number == 12 ? EndOfRoad(c) : 0, Mathf.SmoothStep(-22, 40, into + 9 * Landscape.Noise(Middle(c).X, Middle(c).Y, 13, 85))); // a road loses itself among the wheel ways
                 else if (_kind[c] is "wall" or "block" or "house" or "ruin") much = 0;
                 BaseGround[c * 4] = (byte)(much * 255);
                 if (Paint[c * 4] < 16) Paint[c * 4 + 1] = (byte)(255 * Mathf.SmoothStep(-4, 6, into)); // for Undergrowth: nobody sows in a base
@@ -56,6 +57,23 @@ public sealed partial class LandPlan
             Lay(mine);
             Strew(start, style, mine);
         }
+    }
+
+    /// <summary>1 where a road ends on open land, and 0 where it goes on, if only into a yard. In the snow such an end was round and blunt: snow has blown over it.</summary>
+    private float EndOfRoad(int cell)
+    {
+        const int Far = 11; // cells
+        int x = cell % _wide, z = cell / _wide, sumX = 0, sumZ = 0, count = 0;
+        for (int dz = -Far; dz <= Far; dz++)
+            for (int dx = -Far; dx <= Far; dx++)
+            {
+                if (dx * dx + dz * dz > Far * Far) continue;
+                int px = x + dx, pz = z + dz;
+                if (px < 0 || pz < 0 || px >= _wide || pz >= _high) return 0; // the edge of the map is no end
+                if (_kind[pz * _wide + px] is not ("road" or "block" or "wall" or "house" or "gate" or "bridge")) continue;
+                (sumX, sumZ, count) = (sumX + dx, sumZ + dz, count + 1);
+            }
+        return Mathf.SmoothStep(0.16f, 0.42f, new Vector2(sumX, sumZ).Length() / Math.Max(count, 1) / Far);
     }
 
     /// <summary>A yard as wide as this is ground to build on, and no way.</summary>
