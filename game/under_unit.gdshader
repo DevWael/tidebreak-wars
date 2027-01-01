@@ -29,10 +29,10 @@ void fragment() {
 	float near = clamp(1.0 - length(max(abs(at) - body.xy, 0.0)) / body.z, 0.0, 1.0), soft = near * near * (3.0 - 2.0 * near);
 	if (sea) {
 		// Pale like the shallows, with a few flecks of foam. Of a hull that is under one sees the roof through the water, in the colour of its side.
-		vec2 off = smoothstep(body.xy * 1.06, body.xy * 0.72, abs(at));
+		vec2 off = smoothstep(body.xy * 1.20, body.xy * 0.45, abs(at) + 0.5 * (texture(sea_foam, on_map.yx / 14.0 - TIME * vec2(0.006, 0.011)).r - 0.4));
 		float foam = texture(sea_foam, on_map / 9.0 + TIME * vec2(0.010, 0.007)).r, white = 0.40 * smoothstep(0.62, 1.0, foam + 0.10 * soft), roof = side.a * off.x * off.y;
 		ALBEDO = dusked(mix(mix(vec3(0.105, 0.345, 0.345), vec3(0.62, 0.72, 0.73), white), side.rgb * clamp(0.20 / max(dot(side.rgb, vec3(0.3, 0.6, 0.1)), 0.01), 0.8, 3.0) * (0.75 + 0.5 * foam) + 0.02, roof * 0.85));
-		ALPHA = body.w * max(soft * (0.55 + 0.45 * white) * (1.0 - 0.45 * side.a), 0.90 * roof);
+		ALPHA = body.w * max(soft * (0.55 + 0.45 * white) * (1.0 - 0.45 * side.a), 0.72 * roof);
 	} else {
 		ALBEDO = vec3(0.010, 0.012, 0.018);
 		ALPHA = body.w * soft;
