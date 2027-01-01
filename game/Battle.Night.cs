@@ -153,6 +153,7 @@ public partial class Battle
                 night.Glow(place, half * 1.25f + 5, Warm * 0.42f);
                 if (night.HasRoom) LightShip(night, type, place, way, half);
                 if (night.HasRoom) LightLamps(night, i, type, now);
+                if (type.Model == "lamplighter") Turn(night, place + Vector3.Up * 9, now * 0.55f + i, 70, _terrain.Land.HeightAt(place.X, place.Z) > WaterLevel ? place.Y : WaterLevel); // it is a lighthouse that sails
                 night.Cone(place + way * half * 0.8f, heading + 0.25f * Mathf.Sin(now * 0.5f + i), 34, 17, Cool * 0.75f);
                 break;
             case Mover.Air:

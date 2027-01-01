@@ -52,6 +52,7 @@ public partial class Inspect
         }
         if (!wanted.Contains("lamp")) return;
         _battle.ForceNight(true);
+        if (still) GD.Print($"lamps of {type.Id}: lit {_battle.Now.Lamps[one]}, asleep {_battle.Now.Asleep[one]}, rising {_battle.Buildings.IsRising(one)}");
         see(front, 16, 1.5f, 0, size * 0.3f); await Wait(1.5f); await Shot("lamp-1");
         see(front + 80, 30, 1.9f, 4, size * 0.5f); await Wait(0.3f); await Shot("lamp-2");
         above(); await Wait(0.3f); await Shot("lamp-3");

@@ -33,7 +33,7 @@ public static class UnitLamps
             var way = new Vector3(N(5), 0, N(7));
             (float red, float green, float blue, float area) = (N(8), N(9), N(10), N(11));
             bool pale = Math.Min(green, blue) > 0.45f, warning = red > 0.9f && green < 0.25f && blue < 0.25f;
-            Kind kind = warning ? Kind.Tail : way.Length() > 0.7f ? pale && area < 0.15f ? Kind.Head : area > 0.25f ? Kind.Great : Kind.Shine : Kind.Shine;
+            Kind kind = warning ? Kind.Tail : way.Length() > 0.7f ? pale && area < 0.15f ? Kind.Head : area > 0.25f && N(1) is 1 or 2 && way.Z > 0.6f ? Kind.Great : Kind.Shine : Kind.Shine; // a window only shines; what throws a beam is aimed, or looks ahead
             return new Lamp((int)N(1), new Vector3(N(2), N(3), N(4)), way, new Color(red, green, blue), area, kind, !warning && red > 2.0f * green && blue < 0.3f);
         }).ToArray());
     }

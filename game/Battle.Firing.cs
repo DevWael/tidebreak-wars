@@ -106,7 +106,7 @@ public partial class Battle
                 flying.Twin = _effects.Fly(gun, flying.Dress, flying.Twin, other, way, flying.Muzzle.DistanceTo(at), flying.Seed * 0.7f, delta, Wing.Pair, between: true);
             }
         flying.Part = part;
-        if (flying.Wing is Wing.Pair or Wing.Stick) DrawBeside(flying, gun, end, carry, part, here, way, shot.Team == Sides.Own, delta);
+        if (flying.Wing is Wing.Pair or Wing.Stick or Wing.Hand or Wing.Silent) DrawBeside(flying, gun, end, carry, part, here, way, shot.Team == Sides.Own, delta);
         flying.Last = dives ? here : _effects.Fly(gun, flying.Dress, flying.Last, here, way, flying.Gone, flying.Seed, delta, flying.Wing);
         flying.Gone = flying.Muzzle.DistanceTo(here);
         if (gun.Flight != Flight.Torpedo) return;
@@ -143,6 +143,13 @@ public partial class Battle
     /// <summary>The second of two missiles, which left the other wing, or the other bombs of a row. Only for the eye: the one in the middle is the one that counts.</summary>
     private void DrawBeside(Flying flying, Weapon gun, Vector3 end, Vector3 carry, float part, Vector3 here, Vector3 way, bool ours, float delta)
     {
+        if (flying.Wing == Wing.Silent) { _missiles.Silk(here, way, part); return; }
+        if (flying.Wing == Wing.Hand)
+        {
+            Vector3 right = new(flying.Along.Z, 0, -flying.Along.X);
+            foreach (float far in (ReadOnlySpan<float>)[-1, 1]) _missiles.Draw(gun, here + (flying.Along * 2.6f + right * 1.6f) * far * part + Vector3.Up * 0.5f * Mathf.Sin(part * 9 + far * 2), (way + Vector3.Up * 1.3f * Mathf.Sin(part * 14 + far)).Normalized(), ours, Wing.Hand);
+            return;
+        }
         if (flying.Wing == Wing.Stick)
         {
             foreach (float far in (ReadOnlySpan<float>)[-4.6f, 4.6f]) _missiles.Draw(gun, here + flying.Along * far * part + Vector3.Up * far * 0.16f, way, ours, Wing.Stick);

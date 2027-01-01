@@ -23,28 +23,38 @@ public partial class Battle
             UnitLamps.Lamp lamp = lamps[n];
             Vector3 at = where * UnitModels.Moved(type, moves, lamp.Part, lamp.Place);
             Vector3 way = where.Basis * (lamp.Part is 1 or 2 ? new Basis(Vector3.Up, moves.R) * lamp.Way : lamp.Way);
-            thrown |= Throws(night, lamp, at, way, where.Basis.Scale.X, moving, now, i * 1.7f + n * 2.4f);
+            if (type.Model == "refractor" && lamp.Kind != UnitLamps.Kind.Tail) { lamp = lamp with { Colour = Broken[n % Broken.Length] }; at += way with { Y = 0 } * 2.5f; }
+            thrown |= Throws(night, lamp, at, way, where.Basis.Scale.X, moving, now, i * 1.7f + n * 2.4f, _zoom < 240);
         }
         return thrown;
     }
 
-    private static bool Throws(NightView night, in UnitLamps.Lamp lamp, Vector3 at, Vector3 way, float scale, bool moving, float now, float own)
+    /// <summary>What a prism makes of white light.</summary>
+    private static readonly Color[] Broken = [new(0.35f, 0.75f, 1), new(1, 0.30f, 0.40f), new(0.35f, 1, 0.45f), new(1, 0.80f, 0.25f), new(0.70f, 0.40f, 1)];
+
+    private static bool Throws(NightView night, in UnitLamps.Lamp lamp, Vector3 at, Vector3 way, float scale, bool moving, float now, float own, bool beam)
     {
         float heading = Mathf.Atan2(way.X, way.Z), size = Mathf.Sqrt(lamp.Area) * scale, bright = lamp.Fire ? Breathing(now, own) : 1;
         switch (lamp.Kind)
         {
             case UnitLamps.Kind.Head:
                 float far = moving ? 27 : 21;
-                night.Cone(at, heading, far, far * 0.42f, lamp.Colour.Lerp(White, 0.5f) * (moving ? 0.95f : 0.72f));
-                night.Glow(at, 2.4f, lamp.Colour * 0.55f); // the hull around it
+                night.Cone(at, heading, far, far * 0.42f, lamp.Colour.Lerp(White, 0.5f) * (moving ? 1.45f : 1.15f));
+                night.Glow(at + way.Normalized() * far * 0.40f, far * 0.24f, lamp.Colour.Lerp(White, 0.5f) * 0.40f); // the pool where its light meets the ground
+                night.Glow(at, 2.6f, lamp.Colour * 0.65f); // the hull around it
                 return true;
             case UnitLamps.Kind.Great:
                 float reach = 18 + 14 * Math.Min(size, 1.6f);
-                night.Cone(at, heading, reach, reach * 0.55f, lamp.Colour * (1.15f * bright));
-                night.Glow(at, 2.6f + 1.6f * size, lamp.Colour * (0.55f * bright));
+                // Blue light on green grass would be nearly nothing, so what it throws is paler than the glass.
+                Color thrown = lamp.Colour.Lerp(Colors.White, 0.40f);
+                night.Cone(at, heading, reach, reach * 0.55f, thrown * (1.9f * bright));
+                night.Glow(at + way.Normalized() * reach * 0.48f, reach * 0.30f, thrown * (1.1f * bright));
+                night.Glow(at, 2.8f + 1.8f * size, thrown * (0.60f * bright));
+                if (beam && lamp.Area * scale * scale > 0.5f) night.Beam(at, at + new Vector3(way.X, 0, way.Z).Normalized() * reach * 0.62f + Vector3.Down * 1.6f, 0.35f * size, reach * 0.11f, thrown * 0.20f);
                 return true;
             case UnitLamps.Kind.Shine:
-                night.Glow(at, 3.4f + 5.5f * Math.Min(size, 1.8f), lamp.Colour * ((0.45f + 0.45f * Math.Min(size, 1.2f)) * bright));
+                // The paint of a fire is red; its light is gold.
+                night.Glow(at, 4.4f + 6.5f * Math.Min(size, 1.8f), (lamp.Fire ? lamp.Colour.Lerp(new Color(1, 0.72f, 0.30f), 0.5f) : lamp.Colour.Lerp(Colors.White, 0.12f)) * ((0.65f + 0.65f * Math.Min(size, 1.2f)) * bright));
                 return false;
             default:
                 night.Glow(at, 2.2f + 2.4f * Math.Min(size, 1), lamp.Colour * 0.40f);
@@ -78,7 +88,7 @@ public partial class Battle
         foreach (UnitLamps.Lamp lamp in lamps) { all += lamp.Colour * lamp.Area; much += lamp.Area; fire |= lamp.Fire; ahead |= lamp.Way.Z > 0.7f; }
         all = (all / much) with { A = 1 };
         float bright = fire ? Breathing(now, i) : 1, size = Math.Min(Mathf.Sqrt(much), 0.5f);
-        night.Glow(place, 5.5f + 4 * size, all * ((0.42f + 0.5f * size) * bright));
-        if (ahead) night.Cone(place + way * 0.6f, heading, 15, 8.5f, all.Lerp(White, fire ? 0 : 0.35f) * (0.80f * bright));
+        night.Glow(place, 5.5f + 4 * size, all * ((0.55f + 0.6f * size) * bright));
+        if (ahead) night.Cone(place + way * 0.6f, heading, 15, 8.5f, all.Lerp(White, fire ? 0.1f : 0.35f) * (1.25f * bright));
     }
 }

@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>What an aircraft lets go: each has one of its own, so one knows from below who has fired. docs/light-and-fire.md</summary>
-public enum Wing : byte { None, Dart, Brute, Pair, Bee, Stick, Glider, Spear, Silent, Crystal, Hand, Breath, Feathers }
+public enum Wing : byte { None, Dart, Brute, Pair, Bee, Stick, Glider, Spear, Silent, Crystal, Hand, Breath, Feathers, Deck, Gunship }
 
 // Missiles and bombs of jets. They fall free of the wing, light up, and draw a line that stays longer than they fly.
 public partial class Effects
@@ -17,7 +17,7 @@ public partial class Effects
     {
         "kestrel" => Wing.Dart, "comet" => Wing.Brute, "swallow" => Wing.Pair, "wren" => Wing.Bee,
         "nightjar" => Wing.Stick, "ghost" => Wing.Glider, "arrow" => Wing.Spear, "night-owl" => Wing.Silent, "blizzard" => Wing.Crystal, "night-crane" => Wing.Hand,
-        "dragon-kite" => Wing.Breath, "simurgh" => Wing.Feathers,
+        "dragon-kite" => Wing.Breath, "simurgh" => Wing.Feathers, "sky-carrier" => Wing.Deck, "cloudbreaker" => Wing.Gunship,
         _ => Wing.None,
     };
 
@@ -50,6 +50,8 @@ public partial class Effects
                 return true;
             case Wing.Breath: Breathes(dress, from, way, side, rounds); return true;
             case Wing.Feathers: Feathers(from, way, side, rounds); return true;
+            case Wing.Deck: DeckGuns(dress, from, way, rounds); return true;
+            case Wing.Gunship: SideGuns(dress, from, way, side, rounds); return true;
         }
         return false;
     }
@@ -149,6 +151,20 @@ public partial class Effects
                     for (int n = 0, all = Some(4); n < all; n++) Add(Kind.Smoke, at, Vector3.Up * Any(8, 15) + Around(3), 0.6f, 1.5f, Any(0.8f, 1.4f), DustOf(at).Lerp(Clod, 0.5f) with { A = 0.85f }, wait, at.Y, 2.8f, 0.1f);
                 }
                 break;
+            case Wing.Hand:
+                // The others of the handful.
+                foreach (float far in (ReadOnlySpan<float>)[-2.6f, 2.6f])
+                {
+                    Vector3 at = Beside(far) + new Vector3(along.Z, 0, -along.X) * far * 0.6f;
+                    if (Wet(at)) { Jet(at, 1, 4); continue; }
+                    Glares(Glare.Petals, at, 2.0f, Warm * 1.6f, far > 0 ? 0.10f : 0.04f);
+                    Blow(at, 2.4f, 0.8f, 0.7f, far > 0 ? 0.10f : 0.04f, Vector3.Up * 2);
+                }
+                break;
+            case Wing.Silent:
+                // Nobody heard it come: first a wide dark front over the ground, and only then the fire.
+                Add(Kind.Ring, place + Vector3.Up * 0.4f, Vector3.Zero, 2, 30, 0.6f, new Color(0.05f, 0.05f, 0.08f, 0.55f), more: 0.5f, brake: 2.4f);
+                break;
             case Wing.Glider: if (on != Struck.Water) Add(Kind.Ring, place, Vector3.Zero, 1, 26, 0.5f, new Color(0.35f, 0.75f, 1.5f, 0.10f) * 0.8f, more: 0.3f, brake: 2.2f); break;
             case Wing.Spear:
                 // It goes into the ground: one jet of fire straight up, and light that stands over it for a moment.
@@ -165,11 +181,15 @@ public partial class Effects
         float length = rounds.Length > 0 ? rounds[0].To.DistanceTo(from) : 30, flies = 0.30f;
         Glares(Glare.Petals, from + way, 2.6f, red, life: 0.3f);
         Add(Kind.Light, from + way, Vector3.Zero, 4.5f, 0, 0.4f, red * 0.35f);
-        // Each ball of it slows down where the target is, and is wider there.
-        for (int n = 0; n < 13; n++)
+        // The first ones stand on the way already, so the tongue is closed from the first moment. Each slows down where the target is, and is wider there.
+        const float life = 0.55f;
+        float speed = length * 1.8f / (1 - Mathf.Exp(-1.8f * life));
+        Add(Kind.Flash, from, way * length * 0.45f, 0.9f, 0, 0.35f, red);
+        for (int n = -8; n < 12; n++)
         {
-            float wait = n * 0.028f;
-            Add(Kind.Fire, from + way * 0.6f, way * (length * 3.4f + 2.4f * n) + Around(1.6f), 0.55f, 3.6f, Any(0.5f, 0.68f), Colors.White, wait, brake: 3);
+            Vector3 aim = (way + Around(0.035f)) * speed * Any(0.85f, 1.02f);
+            float ahead = n < 0 ? -n / 9f : 0;
+            Add(Kind.Fire, from + way * (length * ahead * 0.8f + Any(0.4f, 1.4f)), aim * (1 - ahead * 0.75f), 0.75f + 1.6f * ahead, 4.4f, life * Any(0.85f, 1.15f), Colors.White, Math.Max(0, n) * 0.026f, brake: 1.8f);
         }
         for (int n = 0; n < rounds.Length; n++) Add(Kind.Tracer, from, rounds[n].To - from, 0.22f, 0, rounds[n].Flies + 0.03f, dress.Shot, rounds[n].Wait, fly: rounds[n].Flies, more: 5);
         for (int n = 0, all = Some(4); n < all; n++) Add(Kind.Smoke, from + way * length * (0.4f + 0.18f * n), way * 4 + Vector3.Up * 2, 0.9f, 1.9f, Any(1.1f, 1.8f), Soot with { A = 0.5f }, 0.3f + 0.05f * n, brake: 1.4f);
@@ -185,11 +205,48 @@ public partial class Effects
         for (int n = 0; n < rounds.Length; n++)
             for (int f = -2; f <= 2; f++)
             {
-                Vector3 start = from + side * f * 1.9f - way * Math.Abs(f) * 1.3f;
+                Vector3 start = from + side * f * 3.0f - way * Math.Abs(f) * 1.8f;
                 float wait = rounds[n].Wait + Math.Abs(f) * 0.025f, flies = Math.Max(rounds[n].Flies, 0.16f);
                 Color light = (f + n) % 2 == 0 ? Gleam : Turquoise;
                 Add(Kind.Tracer, start, rounds[n].To - start, 0.50f, 0, flies + 0.04f, light with { A = Spindle }, wait, fly: flies, more: 5.5f);
-                Add(Kind.Beam, start, rounds[n].To - start, 0.14f, 0, 0.45f, light * 0.45f, wait + flies * 0.6f);
+                Add(Kind.Beam, start, rounds[n].To - start, 0.10f, 0, 0.32f, light * 0.30f, wait + flies * 0.6f);
             }
+    }
+
+    /// <summary>The guns along the deck of a flying ship: one after the other, each with its fire, its smoke and a shell that one can follow up to its flower.</summary>
+    private void DeckGuns(in Dress dress, Vector3 from, Vector3 way, ReadOnlySpan<Round> rounds)
+    {
+        for (int n = 0; n < rounds.Length; n++)
+        {
+            Vector3 end = rounds[n].From ?? from, there = rounds[n].To + Around(2) - end, to = there.Normalized();
+            float wait = rounds[n].Wait;
+            Add(Kind.Flash, end, to * 7.5f, 2.3f, 0, 0.13f, dress.Hot, wait);
+            Add(Kind.Light, end + to, Vector3.Zero, 4.4f, 0, 0.14f, dress.Hot * 0.4f, wait);
+            Add(Kind.Tracer, end, there, 0.70f, 0, rounds[n].Flies + 0.05f, dress.Shot with { A = Slug }, wait, fly: rounds[n].Flies, more: 9);
+            Add(Kind.Ribbon, end, there, 0.16f, 0.6f, 0.9f, new Color(0.88f, 0.90f, 0.93f, 0.5f), wait + rounds[n].Flies * 0.6f, brake: _random.NextSingle());
+            for (int k = 0, all = Some(3); k < all; k++) Add(Kind.Smoke, end + to * k, to * (7 + 5 * k) + Around(1), 0.7f, 2.2f, Any(0.9f, 1.5f), dress.Smoke with { A = 0.5f }, wait + 0.02f, brake: 3.4f);
+        }
+    }
+
+    /// <summary>Four heavy guns in the side of a great aircraft: a row of fires from the nose to the tail, and cases that rain down.</summary>
+    private void SideGuns(in Dress dress, Vector3 from, Vector3 way, Vector3 side, ReadOnlySpan<Round> rounds)
+    {
+        Vector3 along = (Nose with { Y = 0 }).Normalized();
+        for (int n = 0; n < rounds.Length; n++)
+            for (int gun = 0; gun < 4; gun++)
+            {
+                Vector3 end = (rounds[n].From ?? from) + along * (gun - 1.5f) * 1.7f, aim = rounds[n].To + (gun == 1 ? Vector3.Zero : Around(1.6f)), there = aim - end, to = there.Normalized();
+                float wait = rounds[n].Wait + gun * 0.035f;
+                Add(Kind.Flash, end, to * Any(3.4f, 4.4f), 1.0f, 0, 0.09f, dress.Hot, wait);
+                Add(Kind.Tracer, end, there, 0.34f, 0, rounds[n].Flies + 0.04f, dress.Shot, wait, fly: rounds[n].Flies, more: 6.5f);
+                if (gun % 2 == 0) Add(Kind.Smoke, end + to, to * 6 + Vector3.Up, 0.6f, 2.0f, Any(0.8f, 1.3f), dress.Smoke with { A = 0.48f }, wait + 0.03f, brake: 3);
+                if (_far < 230) Add(Kind.Chip, end - to, -along * 2 + Around(1.5f), 0.14f, 0, 1.5f, new Color(0.95f, 0.66f, 0.24f), wait + 0.04f, Bottom(end) + 0.1f, 0.3f, more: 2.4f);
+                if (gun % 2 != 0) continue;
+                // Where they strike the earth jumps in a row.
+                Vector3 at = aim with { Y = Bottom(aim) + 0.1f };
+                if (Wet(at)) Add(Kind.Spray, at, Vector3.Up * Any(5, 8), 0.45f, 0.8f, 0.6f, Foam, wait + rounds[n].Flies);
+                else if (aim.Y < at.Y + 7) Add(Kind.Smoke, at, Vector3.Up * Any(5, 8), 0.45f, 1.5f, Any(0.6f, 0.9f), DustOf(at).Lerp(Colors.White, 0.15f) with { A = 0.78f }, wait + rounds[n].Flies, at.Y, 3.2f, 0.1f);
+            }
+        Add(Kind.Light, from, Vector3.Zero, 4.2f, 0, 0.3f, dress.Hot * 0.28f);
     }
 }
