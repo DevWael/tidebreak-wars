@@ -11,7 +11,7 @@ public partial class UnitModels
     private readonly Dictionary<int, float> _curled = [];
 
     /// <summary>How high the deck of an aircraft is over its middle, in m.</summary>
-    public static float DeckOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Deck : 1;
+    public static float DeckOf(UnitType type) => Find(type, out int m) ? Models[m].Deck : 1;
 
     /// <summary>A chain: the head goes ahead, and each of the others flies where it was a moment ago. On its field it curls up.</summary>
     private void PutChain(int unit, int m, Vector3 place, Basis turn, float heading, Color colour, int links, float speed, float burnt)

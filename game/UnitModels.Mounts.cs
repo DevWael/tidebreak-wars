@@ -24,7 +24,7 @@ public partial class UnitModels
     public static Mount MountOf(UnitType type)
     {
         if (_mounts.TryGetValue(type.Model, out Mount known)) return known;
-        if (!_models.TryGetValue(type.Model, out int m)) return new Mount(1.5f, 4, -4, new(1, 2, -3), new(1, 2, 3), new(1, 2, 0), 1.5f, 1);
+        if (!Find(type, out int m)) return new Mount(1.5f, 4, -4, new(1, 2, -3), new(1, 2, 3), new(1, 2, 0), 1.5f, 1);
         Godot.Collections.Array parts = ((ArrayMesh)LoadLevels($"res://assets/units/{type.Model}.glb")[2]).SurfaceGetArrays(0);
         Vector3[] points = [.. parts[(int)Mesh.ArrayType.Vertex].AsVector3Array().Select(p => p * Models[m].Scale)];
         int[] corners = parts[(int)Mesh.ArrayType.Index].AsInt32Array();
@@ -74,7 +74,7 @@ public partial class UnitModels
     /// <summary>How each one of a unit stands, as it was last drawn: one place for a vehicle, and one for every soldier of a squad.</summary>
     public IEnumerable<Transform3D> PosesOf(int unit, UnitType type, int figures, Func<float, float, float>? ground)
     {
-        if (!_models.TryGetValue(type.Model, out int m)) yield break;
+        if (!Find(type, out int m)) yield break;
         if (Models[m].Style != "") { foreach (Transform3D chest in ChestsOf(unit, type, m, figures)) yield return chest; yield break; }
         Transform3D pose = _pose[unit];
         if (type.Figures == 1 && !Models[m].Walks) { yield return pose; yield break; }
@@ -83,5 +83,5 @@ public partial class UnitModels
     }
 
     /// <summary>How much larger than life a soldier is drawn.</summary>
-    public static float ScaleOf(UnitType type) => _models.TryGetValue(type.Model, out int m) ? Models[m].Scale : 1;
+    public static float ScaleOf(UnitType type) => Find(type, out int m) ? Models[m].Scale : 1;
 }

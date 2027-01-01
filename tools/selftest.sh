@@ -13,7 +13,7 @@ for part in ${PARTS:-orders controls pad padmenus news menus,settings bases rebu
     { XDG_DATA_HOME="$work/$part" xvfb-run -a -s "-screen 0 ${size}x24" timeout -k 5 "${LIMIT:-240}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$(dirname "$0")/../game" \
         --fixed-fps 20 --audio-driver Dummy --rendering-method "${METHOD:-gl_compatibility}" --windowed --resolution "$size" -- --selftest "--only=$part" "$@" > "$work/$part.txt" 2>&1; echo $? > "$work/$part.code"; } &
 done
-[ -n "$PARTS" ] || timeout -k 5 "${LIMIT:-240}" "$GODOT" --headless --path "$(dirname "$0")/../game" -- --budget > "$work/budget.txt" 2>&1 & # what the graphics card may be asked for: docs/speed.md
+[ -n "$PARTS" ] || timeout -k 5 "${LIMIT:-240}" "$GODOT" --headless --fixed-fps 60 --path "$(dirname "$0")/../game" -- --budget --battle > "$work/budget.txt" 2>&1 & # what the graphics card may be asked for: docs/speed.md
 wait
 failed=0
 for part in ${PARTS:-orders controls pad padmenus news menus,settings bases rebuild fast gameplay record saves loading replays film photo armoury scenes story size forts places houses transports teams allies plans planstogether players wishes coast own own-match together friends duo race signs survival shared missions firsthour eleven twelve sharp conquest alliance evening ends rivals harbour isle isle2 daily breaking lightfire rising weight nature land firepower units arsenal upgrades warriors ships vehicle gold alarms newplayer boons giants mines vehicles flyers guide kit languages languages2 languages3 languages4 commanders narrator powers patrol life walls powerbar spies weather wild sea under wrecks night weapons-nato weapons-soviet hands cleanup hurry kinds mixed starts ways wander homeways last-battle alive companions}; do

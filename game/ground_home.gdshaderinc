@@ -157,7 +157,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 
 	// The colours: dry on the rises, moist in the hollows, with an edge of tufts.
 	// Outside of the bases the large patches are weaker than the grain: armies stand there, and the eye has to find them and no brown spots.
-	float broad = much * mix(0.55, 1.0, smoothstep(0.84, 1.0, is_home)), drift = high + 0.9 * (small - 0.5) + 0.8 * (fine - 0.5);
+	float broad = much * mix(0.55, coast == 3 ? 0.62 : 1.0 /* between leaves of three colours the dry and the moist looked like camouflage, and no yellow tank was found on it */, smoothstep(0.84, 1.0, is_home)), drift = high + 0.9 * (small - 0.5) + 0.8 * (fine - 0.5);
 	vec3 own = mix(MEAN[coast], HIGH[coast], smoothstep(0.10, 0.55, drift));
 	own = mix(own, DEEP[coast], smoothstep(-0.12, -0.60, drift));
 	float light = dot(colour, vec3(0.30, 0.59, 0.11)), is = dot(own, vec3(0.30, 0.59, 0.11));
@@ -259,7 +259,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		// From above it is a breath of colour that has gathered in drifts.
 		float lies = smoothstep(0.50, 0.68, paper_at(ground.yx + 13.0, 31.0, size) + 0.5 * (fine - 0.5) + 0.3 * (grit - 0.5));
 		vec3 leaf = coast == 3 ? mix(vec3(0.42, 0.20, 0.035), vec3(0.46, 0.33, 0.06), small) : coast == 5 ? vec3(0.40, 0.33, 0.17) : coast == 1 ? vec3(0.52, 0.47, 0.37) : vec3(0.26, 0.19, 0.09);
-		colour = mix(colour, leaf * (0.8 + 0.8 * (grit - 0.2)), 0.42 * loose * lies);
+		colour = mix(colour, leaf * (0.8 + 0.8 * (grit - 0.2)), (coast == 3 ? 0.20 : 0.42) * loose * lies);
 	}
 
 	// Water that stands in the hollows, and mud around it.

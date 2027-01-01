@@ -23,6 +23,7 @@ public static class Sides
     /// <summary>For the screen, for paint on hulls and walls, and for beams and rings of light.</summary>
     private static readonly Color[] Flat = [new("5aa9ee"), new("ef6b57"), new("e9d11a"), new("7b57e6"), new("42e6b5"), new("2b6b48"), new("cc2979"), new("956709"), new("6fe08a")];
     private static readonly Color[] Coats = [new("1c56b4"), new("b02a1a"), new("f0e005"), new("431758"), new("18f1bc"), new("398e6a"), new("ff75f3"), new("b38221"), new("4fd84a")];
+    private static readonly Color[] CoatsAsLight = [.. Coats.Select(c => c.SrgbToLinear())]; // asked for each unit in each picture
     private static readonly Color[] Lights = [new("2480ff"), new("ff3a1e"), new("fff025"), new("5d248c"), new("19f9bd"), new("1b5b46"), new("e695cf"), new("8c3300"), new("30ff50")];
 
     private static MatchSetup _setup = MatchSetup.Duel(0);
@@ -73,6 +74,8 @@ public static class Sides
     public static Color ColourOf(int player) => Flat[Look(player)];
     public static Color LightOf(int player) => Lights[Look(player)];
     public static Color CoatOf(int side, int player) => Coats[player < _setup.Players.Length && SideOf(player) == side ? Look(player) : LookOf(side)];
+    /// <summary>The same as light, for the shaders.</summary>
+    public static Color CoatLight(int side, int player) => CoatsAsLight[player < _setup.Players.Length && SideOf(player) == side ? Look(player) : LookOf(side)];
     /// <summary>The paint of a colour, whoever plays with it.</summary>
     public static Color CoatOf(int colour) => Coats[colour];
     /// <summary>One of the colours that can be chosen, or the green of <see cref="Colours"/>, for menus. Whatever comes out of a file is no fault.</summary>

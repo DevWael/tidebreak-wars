@@ -30,7 +30,7 @@ public static class Paint
 
     /// <summary>The colour of an instance for the unit and building shaders: the colour of the side as light, and in A who painted it.</summary>
     /// <param name="team">0 for the side of the player at the screen.</param>
-    public static Color Of(int team, int player) => player >= World.MostPlayers ? Shown(player - World.MostPlayers) : team < 0 ? Free : Sides.CoatOf(team, player).SrgbToLinear() with { A = 2 * _country[player] + (team == Sides.Own || Calm ? 0 : 1) };
+    public static Color Of(int team, int player) => player >= World.MostPlayers ? Shown(player - World.MostPlayers) : team < 0 ? Free : Sides.CoatLight(team, player) with { A = 2 * _country[player] + (team == Sides.Own || Calm ? 0 : 1) };
 
     /// <summary>What stands in the armoury belongs to no player: the number of its country, and 16 more for the red of the Soviet Union.</summary>
     private static Color Shown(int coat) => Sides.CoatOf(coat / 16).SrgbToLinear() with { A = 2 * (coat % 16) };

@@ -14,7 +14,7 @@ public sealed partial class LifeView
         public Errand Errand;
         public int Home = -1, HomeId, To = -1, ToId;    // slots of buildings, and who they were
         public LifeWay? Way;
-        public float Far, Pace, Timer, Roll, Turned, Stuck, Shown;
+        public float Far, Pace, Timer, Roll, Turned, Stuck, Shown, Aside; // Aside: how far it has pulled over to its left for somebody of the army, in m
         public Task<LifeWay?>? Search;
         public int Last = -1;                           // where it went the last time, so that it goes somewhere else
         public int Seed;
@@ -41,14 +41,18 @@ public sealed partial class LifeView
     private bool Is(int slot, int id) => slot >= 0 && slot < _moment.Now.Count && _moment.Now.Alive[slot] && _moment.Now.Id[slot] == id && _moment.Now.Unfolded[slot] >= 1;
 
     /// <summary>A place before the front of a building.</summary>
-    private Vector3 Before(int slot, float ahead)
+    /// <param name="aside">To the left of who looks out of it.</param>
+    private Vector3 Before(int slot, float ahead, float aside = 0)
     {
         Snapshot now = _moment.Now;
         UnitType type = _battle.Match.World.Types[now.Type[slot]];
-        Vector3 at = now.Place[slot] + new Basis(Vector3.Up, now.Heading[slot]) * (BuildingLife.GateOf(type) + new Vector3(0, 0, ahead));
+        Vector3 at = now.Place[slot] + new Basis(Vector3.Up, now.Heading[slot]) * (BuildingLife.GateOf(type) + new Vector3(aside, 0, ahead));
         at.Y = _land.HeightAt(at.X, at.Z);
         return at;
     }
+
+    /// <summary>What is made in a hall drives out of the middle of its gate, so the lorry stands beside that way. Right of it: on the other side is the forklift.</summary>
+    private float GateSide(int slot) => _battle.Match.World.Types[_moment.Now.Type[slot]] is { Role: Role.Factory or Role.GiantDock } type ? -Math.Min(type.Wide * Map.CellSize / 2000f - 1.5f, 8) : 0;
 
     private void ShowLorries(float delta)
     {
@@ -117,8 +121,10 @@ public sealed partial class LifeView
         if (it.Way == null) return; // it is still in the yard
         Vector3 place = it.Way.At(it.Far, out float heading);
         heading = Smooth(it.Way, it.Far, heading) + it.Turned * Mathf.Pi;
+        it.Aside = Mathf.MoveToward(it.Aside, GivesWay(it, place, heading), delta * 4.5f);
+        place += new Vector3(Mathf.Cos(heading), 0, -Mathf.Sin(heading)) * it.Aside;
         // Who builds in its way: it is gone from there, and begins again at home.
-        if (Inside(place)) { LorriesWrong++; (it.Way, it.Errand, it.Timer, it.Shown, it.Turned) = (null, Errand.Waits, 20, 0, 1); return; }
+        if (Inside(place)) { LorriesWrong++; (it.Way, it.Errand, it.Timer, it.Shown, it.Turned, it.Aside) = (null, Errand.Waits, 20, 0, 1, 0); return; }
         it.Shown = Mathf.MoveToward(it.Shown, hides && it.Errand == Errand.Waits ? 0 : 1, delta * 0.8f);
         if (it.Shown <= 0.02f || !_crowd.Sees(place, 6) || place.Y < _moment.Level + 0.05f || !IsSeen(place)) return;
         var ahead = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
@@ -131,7 +137,7 @@ public sealed partial class LifeView
         if (lamp > 0 && it.Pace > 0.3f) Cone(place + ahead * LorryHalf, heading, 20, 8, new Color(1f, 0.88f, 0.66f) * 0.7f);
         if (it.Errand != Errand.Unloads || hides || !Is(it.To, it.ToId) || _moment.Zoom > 200) return;
         // Two men bring its crates to the gate.
-        Vector3 door = Before(it.To, 0.3f), side = new(ahead.Z, 0, -ahead.X), tail = place - ahead * (LorryHalf + 0.4f) + side * (side.Dot(door - place) < 0 ? -1.7f : 1.7f); // beside it, and not through it
+        Vector3 door = Before(it.To, 0.3f, GateSide(it.To) * 0.35f), side = new(ahead.Z, 0, -ahead.X), tail = place - ahead * (LorryHalf + 0.4f) + side * (side.Dot(door - place) < 0 ? -1.7f : 1.7f); // beside it, and not through it
         for (int n = 0; n < 2; n++)
         {
             float round = 2 * tail.DistanceTo(door) / 1.6f, at = (_time + n * round / 2) % round / round;
@@ -143,6 +149,26 @@ public sealed partial class LifeView
             AtWork++;
             Unloading++;
         }
+    }
+
+    /// <summary>An army does not see it and would drive through it. So it pulls over, to the side on which there is more room, as long as no wall is there.</summary>
+    private float GivesWay(Lorry it, Vector3 place, float heading)
+    {
+        const float half = 2.4f, most = 6;
+        var left = new Vector3(Mathf.Cos(heading), 0, -Mathf.Sin(heading));
+        float wanted = 0;
+        foreach ((int unit, float wide) in _near.Around(place, 12))
+        {
+            if (_moment.Now.Kind[unit] is Mover.Fixed or Mover.Air || !_moment.Now.Moving[unit]) continue;
+            Vector3 gap = place - _moment.Now.Place[unit];
+            float room = wide + half, across = gap.X * left.X + gap.Z * left.Z;
+            if (new Vector2(gap.X, gap.Z).Length() > room + 3) continue;
+            float aside = across >= 0 ? room - across : -room - across;
+            if (Math.Abs(aside) > Math.Abs(wanted) && Math.Sign(aside) == Math.Sign(across >= 0 ? 1 : -1)) wanted = aside;
+        }
+        wanted = Math.Clamp(wanted, -most, most);
+        if (wanted != 0 && Inside(place + left * (wanted + Math.Sign(wanted) * 1.5f))) wanted = Inside(place - left * (wanted + Math.Sign(wanted) * 1.5f)) ? 0 : -wanted;
+        return wanted;
     }
 
     /// <summary>Whether somebody of the army stands in the way.</summary>
@@ -186,7 +212,7 @@ public sealed partial class LifeView
         }
         if (to < 0) { it.Timer = 15; return; }
         (it.To, it.ToId) = (to, now.Id[to]);
-        Vector3 from = Before(it.Home, Gate + it.Seed % MostLorries * 3.4f), goal = Before(to, Gate - 1);
+        Vector3 from = Before(it.Home, Gate + it.Seed % MostLorries * 3.4f), goal = Before(to, Gate - 1, GateSide(to));
         int low = (int)(_moment.Level * 1000) + 300;
         _searches = it.Search = Beside.Run(() => WayFor(from, goal, stand, low));
     }

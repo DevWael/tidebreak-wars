@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// Development only: the same moments of the same matches again and again, as a player sees them, to judge the look of the battle: tools/twelve.sh.
 /// --twelve=FOLDER --moments=FILE --tapes=FOLDER [--which=NAME,NAME]. A line of the file is "NAME of=MATCH tick=N at=X,Z [zoom=M] [turn=DEGREES] [eyes=TEAM]": -1 are the eyes of all.
 /// With "army=MAP" there is no match: a hundred units of two countries are on the way from at= in the direction of face=. With clash=TICKS both countries have up to 120 each and meet at at=,
-/// so many ticks before the picture; colours=0,2 paints them. The panels are not shown, but everything over the units is.
+/// so many ticks before the picture, each=250 for more or fewer of them, rows=TYPE,TYPE for others; colours=0,2 paints them. The panels are not shown, but everything over the units is.
 /// </summary>
 public sealed partial class Twelve(Main main, string folder) : Node
 {
@@ -68,7 +68,7 @@ public sealed partial class Twelve(Main main, string folder) : Node
             show.Eyes = (int)Number("eyes", 0);
             battle = main.WatchForPhotos(state!, show, projector!);
         }
-        else battle = March(Of("army")!, Of("countries")?.Split(',') ?? ["france", "germany"], middle, Mathf.DegToRad(Number("face", 0)), tick, (int)Number("clash", 0), Of("colours")?.Split(','));
+        else battle = March(Of("army")!, Of("countries")?.Split(',') ?? ["france", "germany"], middle, Mathf.DegToRad(Number("face", 0)), tick, (int)Number("clash", 0), Of("colours")?.Split(','), (int)Number("each", 120), Of("rows")?.Split(','));
         foreach (Node part in main.Hud!.GetChildren()) if (part is Control panel and not (UnitBars or VentLabels or PlaceLabels or HouseLabels or TransportLabels or SideMarks or GunEdges)) (panel.Visible, panel.ProcessMode) = (false, ProcessModeEnum.Disabled);
         Tell("the world stands");
         battle.LookFrom(middle, Number("zoom", 205), Mathf.DegToRad(Number("turn", 0)));
@@ -120,7 +120,7 @@ public sealed partial class Twelve(Main main, string folder) : Node
     }
 
     // A hundred units of one side in a column, a few tanks wide, soldiers behind them.
-    private Battle March(string map, string[] countries, Vector2 from, float face, int tick, int clash, string[]? colours)
+    private Battle March(string map, string[] countries, Vector2 from, float face, int tick, int clash, string[]? colours, int each, string[]? rows)
     {
         MatchSetup setup = (MatchSetup.Bases(3, null, null) with { Map = map.Replace('_', ' ') }).With(countries[0], countries[1]);
         for (int n = 0; colours != null && n < 2; n++) setup.Players[n] = setup.Players[n] with { Colour = colours[n].ToInt() };
@@ -132,10 +132,10 @@ public sealed partial class Twelve(Main main, string folder) : Node
         if (clash > 0)
         {
             battle.SkipTo(tick);
-            Meet(battle, from, way);
+            Meet(battle, from, way, each, rows);
             return battle;
         }
-        string[] rows = ["halberd", "halberd", "lightkeeper", "halberd", "riflemen", "riflemen", "riflemen", "riflemen"];
+        rows ??= ["halberd", "halberd", "lightkeeper", "halberd", "riflemen", "riflemen", "riflemen", "riflemen"];
         battle.SkipTo(tick);
         for (int n = 0; units.Count < 100 && n < 400; n++)
         {
@@ -152,18 +152,19 @@ public sealed partial class Twelve(Main main, string folder) : Node
     }
 
     // Two armies in ten rows, 40 m from each other, and both attack.
-    private static void Meet(Battle battle, Vector2 middle, Vector2 way)
+    private static void Meet(Battle battle, Vector2 middle, Vector2 way, int each, string[]? rows)
     {
         World world = battle.Match.World;
-        string[] rows = ["halberd", "missile-team", "halberd", "thunderhead", "halberd", "missile-team", "bulwark", "gun-truck", "bulwark", "thunderhead"];
+        int wide = each > 120 ? 20 : each > 40 ? 12 : 7;
+        rows ??= ["halberd", "missile-team", "halberd", "thunderhead", "halberd", "missile-team", "bulwark", "gun-truck", "bulwark", "thunderhead"];
         for (int player = 0; player < 2; player++)
         {
             Vector2 to = player == 0 ? way : -way, side = new(-to.Y, to.X);
             var units = new List<int>();
-            for (int n = 0; n < 120; n++)
+            for (int n = 0; n < each; n++)
             {
-                Vector2 spot = middle - to * (20 + n / 12 * 8) + side * ((n % 12 - 5.5f) * 9);
-                int type = world.Types.Find(rows[n / 12]), cell = world.Map.CellAt((int)(spot.X * 1000), (int)(spot.Y * 1000));
+                Vector2 spot = middle - to * (20 + n / wide * 8) + side * ((n % wide - (wide - 1) / 2f) * 9);
+                int type = world.Types.Find(rows[n / wide % rows.Length]), cell = world.Map.CellAt((int)(spot.X * 1000), (int)(spot.Y * 1000));
                 if (cell < 0 || !world.Map.Has(cell) || !world.CanPlace(type, cell)) continue;
                 int unit = world.Add(type, (byte)player, cell);
                 (world.FaceX[unit], world.FaceY[unit]) = ((int)(to.X * 1000), (int)(to.Y * 1000));

@@ -20,6 +20,7 @@ uniform vec3 plain : source_color = vec3(0.56, 0.60, 0.65); // his cloth when he
 uniform vec4 sign_ = vec4(0.30, 0.42, 0.0, 0.0); // how much larger is seen from afar: his head, what he holds, what stands on his back. The last: 1, what turns belongs to what he holds; 2, all that he carries on his back grows and not only what stands above it
 uniform float dark_below; // from the usual height the coat of the Soviet Union is one broad dark block below the belt, and legs of NATO stay pale
 uniform float own_head; // 1: from the usual height his head keeps its own colour, because it tells what he is: a white helmet, a yellow one, a tall black hat. A judge found the others easier to know in the colour of the side
+uniform float sides; // what would look the same on both sides from the usual height: 1, the tube in his hands gets a broad band of his side; 2, his shoulders and his back get its colour though their own is strong, as that of fired clay
 uniform float warm; // how much of that is left under the coat of a country
 
 varying flat vec3 team;
@@ -183,12 +184,18 @@ void fragment() {
 	// From the usual height one sees his back, his shoulders and his helmet. What is pale or grey there takes the colour of his side, so that one knows at once whose
 	// he is. What has a strong colour of its own (brass, lamps, a red cape) keeps it, and so does what he holds.
 	float high = smoothstep(0.0, 0.30, far);
+	if (sides > 0.5) high = max(high, smoothstep(60.0, 125.0, length(VERTEX))); // sooner than the others: there is nothing else to tell them by
 	if (high > 0.0 && stuff > -0.5 && stuff < 2.5 && mark < 0.5) {
 		float most = max(max(colour.r, colour.g), colour.b), strong = most > 0.001 ? (most - min(min(colour.r, colour.g), colour.b)) / most : 0.0;
 		float seen_ = max(smoothstep(-0.1, 0.4, facing.y), smoothstep(0.1, 0.5, -facing.z)) * smoothstep(0.50, 0.85, body.y);
-		float covers = high * seen_ * (0.85 - 0.85 * head) * (stuff > 1.5 ? 1.0 : 1.0 - smoothstep(0.35, 0.60, strong)) * (1.0 - colour.a);
+		float covers = high * seen_ * (0.85 - 0.85 * head) * (stuff > 1.5 || sides > 1.5 ? 1.0 : 1.0 - smoothstep(0.35, 0.60, strong)) * (1.0 - colour.a);
 		painted = mix(painted, side_mark(team, enemy, body, 0.34, far) * (0.55 + 0.9 * bright), covers);
 		mark = 0.7 * covers;
+	}
+	if (high > 0.0 && sides > 0.5 && sides < 1.5 && stuff < -0.5 && body.z > 2.0) { // what is in his hands was made around z = 3
+		float band = 0.92 * high * smoothstep(-0.44, -0.40, body.z - 3.0) * smoothstep(0.22, 0.18, body.z - 3.0); // its front stays white: that is the missile
+		painted = mix(painted, side_mark(team, enemy, body, 0.34, far) * (0.55 + 0.9 * bright), band);
+		mark = 0.7 * band;
 	}
 	// And his colours are stronger there: each is only a few points on the screen.
 	painted = max(mix(vec3(dot(painted, vec3(0.3, 0.6, 0.1))), painted, 1.0 + 0.35 * far), 0.0) * (1.0 + 0.45 * far) + 0.012 * far;

@@ -67,9 +67,9 @@ public sealed partial class Companions : Node3D
             new Color(phase, -0.01f - 0.9f * stride, stride > 0.1f ? 0 : 0.22f * Mathf.Sin(clock * 0.7f) * Mathf.SmoothStep(0.2f, 0.8f, Mathf.Sin(clock * 0.23f)), 0));
 
     /// <summary>The basket hangs at the place.</summary>
-    public void Balloon(Vector3 from, Vector3 place, float clock, float size)
+    public void Balloon(Vector3 from, Vector3 place, Color side, float clock, float size)
     {
-        Put(Shape.Balloon, new Transform3D(new Basis(Vector3.Up, 0.25f * Mathf.Sin(clock * 0.3f)).Scaled(Vector3.One * size), place), Colors.White, new Color(0, 0.7f + 0.3f * Mathf.Sin(clock * 5), 0, 0));
+        Put(Shape.Balloon, new Transform3D(new Basis(Vector3.Up, 0.25f * Mathf.Sin(clock * 0.3f)).Scaled(Vector3.One * size), place), side, new Color(0, 0.7f + 0.3f * Mathf.Sin(clock * 5), 0, 0));
         Line(from, place);
     }
 
@@ -85,7 +85,7 @@ public sealed partial class Companions : Node3D
     public void Snow(in Transform3D unit, Vector3 spot, float wide, float turn) =>
         Put(Shape.Snow, new Transform3D(unit.Basis.Orthonormalized() * new Basis(Vector3.Up, turn).Scaled(new Vector3(wide, wide * 0.8f, wide)), unit * spot), Colors.White);
 
-    public void Dragon(Vector3 from, Vector3 head, float clock, float size)
+    public void Dragon(Vector3 from, Vector3 head, Color side, float clock, float size)
     {
         Vector3 last = Curve(-1);
         Line(from, Curve(0) - Wind * 1.3f * size);
@@ -95,19 +95,19 @@ public sealed partial class Companions : Node3D
             last = here;
             // +Z is ahead, against the wind.
             Basis turn = Basis.LookingAt(back, Vector3.Up).Scaled(Vector3.One * size * (n == 0 ? 1.8f : 1.65f - 0.07f * n));
-            Put(n == 0 ? Shape.DragonHead : Shape.DragonRing, new Transform3D(turn, here), n % 2 == 0 ? new Color("a82a20") : new Color("bd8a34"));
+            Put(n == 0 ? Shape.DragonHead : Shape.DragonRing, new Transform3D(turn, here), n % 2 == 0 ? side : new Color("bd8a34"));
         }
 
         Vector3 Curve(int n) => head + (Wind * (n * 1.15f) + Vector3.Up * (0.16f * n * Mathf.Sin(clock * 2.6f - n * 0.75f)) + Wind.Cross(Vector3.Up) * (0.13f * n * Mathf.Sin(clock * 1.7f - n * 0.6f))) * size;
     }
 
     /// <summary>It glides, and beats its wings now and then.</summary>
-    public void Falcon(Vector3 middle, float clock, float size)
+    public void Falcon(Vector3 middle, Color side, float clock, float size)
     {
         float round = clock * 0.85f, beats = Mathf.SmoothStep(0.1f, 0.5f, Mathf.Sin(clock * 0.9f));
         Vector3 place = middle + new Vector3(Mathf.Sin(round) * 4.6f, 0.8f * Mathf.Sin(clock * 0.6f), Mathf.Cos(round) * 4.6f);
         Basis turn = new Basis(Vector3.Up, round + Mathf.Pi / 2) * new Basis(Vector3.Back, -0.45f);
-        Put(Shape.Falcon, new Transform3D(turn.Scaled(Vector3.One * 1.35f * size), place), Colors.White, new Color(clock * 9, 0, 0.12f, 0.55f * beats));
+        Put(Shape.Falcon, new Transform3D(turn.Scaled(Vector3.One * 1.35f * size), place), side, new Color(clock * 9, 0, 0.12f, 0.55f * beats));
     }
 
     private static LifeShape Make(Shape shape)
@@ -130,7 +130,7 @@ public sealed partial class Companions : Node3D
         return s;
     }
 
-    /// <summary>5 m wide, blue and gold like the first ones that flew. y = 0 is the bottom of its basket.</summary>
+    /// <summary>5 m wide, in the colour of its side and gold: a blue one over the red tanks of an enemy looked like a friend. y = 0 is the bottom of its basket.</summary>
     private static void Balloon(LifeShape s)
     {
         const int gores = 12;
@@ -139,7 +139,8 @@ public sealed partial class Companions : Node3D
         for (int n = 0; n < gores; n++)
             for (int r = 0; r < rings.Length - 1; r++)
             {
-                s.Paint(r is 3 ? "f2c23c" : r is 0 or 6 ? "f2c23c" : n % 2 == 0 ? "2f63c8" : "f4ecd6", 0, 7);
+                bool own = r is not (0 or 3 or 6) && n % 2 == 0;
+                s.Paint(own ? "f0f0f0" : r is 0 or 3 or 6 ? "f2c23c" : "f4ecd6", own ? 1 : 0, 7);
                 // Painted on both sides by the shader; its light needs the outside.
                 s.Quad(At(n, r + 1), At(n + 1, r + 1), At(n + 1, r), At(n, r));
             }
@@ -153,14 +154,14 @@ public sealed partial class Companions : Node3D
     {
         s.Paint("c98a3a", 0, 5).Tube([(new(0, 0, -0.55f), 0.08f, 0.07f), (new(0, 0, -0.1f), 0.21f, 0.19f), (new(0, 0.03f, 0.3f), 0.19f, 0.18f), (new(0, 0.09f, 0.52f), 0.12f, 0.12f)], 8, 3);
         s.Paint("e8b45c", 0, 5).Ball(new(0, 0.13f, 0.60f), new(0.14f, 0.13f, 0.17f), 4, 8).Paint("30363b", 0, 5).Bar(new(0, 0.12f, 0.74f), new(0, 0.02f, 0.88f), 0.05f, 0.008f, 1, 4);
-        s.Paint("c98a3a", 0, 5).Quad(new(-0.08f, 0, -0.45f), new(0.08f, 0, -0.45f), new(0.32f, 0, -1.10f), new(-0.32f, 0, -1.10f)).Paint("2bb3b0").Quad(new(-0.32f, 0, -1.10f), new(0.32f, 0, -1.10f), new(0.36f, 0, -1.24f), new(-0.36f, 0, -1.24f));
+        s.Paint("c98a3a", 0, 5).Quad(new(-0.08f, 0, -0.45f), new(0.08f, 0, -0.45f), new(0.32f, 0, -1.10f), new(-0.32f, 0, -1.10f)).Paint("f0f0f0", 1).Quad(new(-0.32f, 0, -1.10f), new(0.32f, 0, -1.10f), new(0.36f, 0, -1.24f), new(-0.36f, 0, -1.24f));
         for (int side = -1; side <= 1; side += 2)
         {
             s.Part(side > 0 ? LeftWing : RightWing, new(side * 0.15f, 0.06f, 0));
             Vector3 At(float x, float z) => new(side * x, 0.06f, z);
             s.Paint("e8b45c", 0, 5).Quad(At(0.12f, 0.34f), At(0.85f, 0.52f), At(0.85f, 0.22f), At(0.12f, 0.02f)).Quad(At(0.85f, 0.52f), At(1.8f, 0.02f), At(1.6f, -0.02f), At(0.85f, 0.22f));
             s.Paint("a86a28", 0, 5).Quad(At(0.12f, 0.02f), At(0.85f, 0.22f), At(0.85f, -0.22f), At(0.12f, -0.34f)).Quad(At(0.85f, 0.22f), At(1.6f, -0.02f), At(1.5f, -0.24f), At(0.85f, -0.22f));
-            s.Paint("2bb3b0").Quad(At(0.12f, -0.34f), At(0.85f, -0.22f), At(0.85f, -0.38f), At(0.12f, -0.50f)).Quad(At(0.85f, -0.22f), At(1.5f, -0.24f), At(1.42f, -0.36f), At(0.85f, -0.38f));
+            s.Paint("f0f0f0", 1).Quad(At(0.12f, -0.34f), At(0.85f, -0.22f), At(0.85f, -0.38f), At(0.12f, -0.50f)).Quad(At(0.85f, -0.22f), At(1.5f, -0.24f), At(1.42f, -0.36f), At(0.85f, -0.38f));
         }
         s.Part(Still);
     }
