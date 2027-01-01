@@ -127,6 +127,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		earth = mix(earth, MEAN[coast] * (0.70 + 0.6 * crumb), 0.60 * GREEN[coast] * rocky * smoothstep(0.50, 0.60, 0.6 * lump + 0.4 * here.y));
 		earth *= 1.0 - 0.16 * smoothstep(0.35, 0.0, abs(form.x - flood + 0.15 + 0.5 * (lump - 0.5))) - 0.07 * smoothstep(flood, flood - 0.5, form.x); // the sea reaches so far: a dark line
 		float own_earth = EARTH[coast] * steep * mix(0.94, 0.80, foot);
+		if (coast == 7) own_earth *= mix(1.0, smoothstep(0.10, 0.21, (colour.r - colour.g) / max(colour.r, 0.02)), plain); // along the river and the fields the banks are green and moist: desert earth lay on them in spots
 		// Where a bank is rock in the map it keeps that, with the same large shape.
 		colour *= mix(1.0, 1.0 + (0.34 * BEDS[coast] * (here.y - 0.5) + 0.40 * GULLIES[coast] * (here.z - 0.5)) * hard, steep * (1.0 - EARTH[coast]));
 		colour = mix(colour, earth, own_earth);
@@ -261,12 +262,12 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	float strong = clamp(line.z, 0.0, 1.0) * smoothstep(flood - 0.1, flood + 0.3, form.x), side = 0.0;
 	if (line.y == 3.0) {
 		// A creek: long grass at its edge, low banks and a little water. Everybody drives through it, and one has to see that: so it is as flat as a puddle, one sees its
-		// floor, and every some steps there is a ford, trodden wide, where the water is only a shine on the mud.
-		float ford = smoothstep(0.47, 0.55, paper_at(ground.yx + 11.0, 47.0, 1.0) + 0.10 * (small - 0.5));
+		// floor, and every some steps there is a ford, trodden wide, where the water is only a shine on the mud. But it goes on, or the creek would be in pieces.
+		float ford = smoothstep(0.53, 0.63, paper_at(ground.yx + 11.0, 47.0, 1.0) + 0.10 * (small - 0.5));
 		float d = (line.x + 0.5 * (small - 0.5) + 0.35 * (fine - 0.5)) / max(strong * (0.8 + 0.5 * small), 0.1); // it begins and ends narrow
-		float bed = smoothstep(0.90, 0.35, d) * step(0.04, strong) * mix(0.66, 0.16, ford), bank = smoothstep(1.9, 0.7, d) * min(1.0, strong * 2.0);
+		float bed = smoothstep(0.90, 0.35, d) * step(0.04, strong) * mix(0.66, 0.40, ford), bank = smoothstep(1.9, 0.7, d) * min(1.0, strong * 2.0);
 		colour = mix(colour, TUFT[coast] * vec3(0.72, 0.78, 0.70), 0.50 * smoothstep(3.0, 1.5, d) * strong * (1.0 - ford));
-		colour = mix(colour, mix(vec3(0.090, 0.080, 0.052), vec3(0.205, 0.170, 0.112) * (0.80 + 0.8 * (grit - 0.25)), ford), mix(0.46, 0.80, ford) * max(bank, ford * smoothstep(3.4, 1.6, d) * min(1.0, strong * 2.0)));
+		colour = mix(colour, mix(vec3(0.090, 0.080, 0.052), vec3(0.205, 0.170, 0.112) * (0.80 + 0.8 * (grit - 0.25)), ford), mix(0.46, 0.66, ford) * max(bank, ford * smoothstep(3.4, 1.6, d) * min(1.0, strong * 2.0)));
 		n.cover *= 1.0 - bank;
 		water = max(water * (1.0 - bank), bed);
 		mud = max(mud, bank * mix(0.7, 0.2, ford));
