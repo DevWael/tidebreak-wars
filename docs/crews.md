@@ -46,3 +46,10 @@ On a ship that burns nobody stands calmly on deck any more.
 - **In each squad of Riflemen and Engineers one man had no hands.** Which man of the squad has a part was added twice for the hands (`fist` in `body.py`). Both are made anew.
 - **Faces were white as chalk** in the sun, those of all soldiers. Skin is painted darker now, and one sees from which country somebody comes.
 - **Hornets and Night Cranes flew through each other.**
+- **Half of the crews stood in something:** in a wall, on a parapet, in the air or where the gun turns. `tools/crew_places.py` measures it for everybody, and `--repair` finds the nearest good place. Who stands on a tower with a turning gun goes round with it now.
+- **Balls of light hung in the air.** Each searchlight was set by one rule for all guns, and each lamp of a building in the middle between its windows. Now both lie on the metal or on the glass (`BuildingModels.Watch.cs`, `tools/building_lamps.py`).
+- **The workers of a base and their boxes were there from one picture to the next** when a house was finished or damaged. They go in, and come out again with their things.
+- **The flames of both oil refineries** were hard bodies. They lick and lean, like the one of the Oil Rig.
+- **Skin in the shade was almost black,** with holes in place of the eyes, and so were black trousers.
+
+In [found.md](long-run/found.md) and [life.md](long-run/life.md) what is repaired is crossed out. Much of it had been repaired by other work since: no flame of a damaged machine hangs in the air any more (the test `lightfire` measures 12,216 of them), and dirt that is thrown up is torn lumps.
