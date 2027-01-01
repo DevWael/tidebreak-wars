@@ -52,7 +52,22 @@ So a player who builds tanks and puts guns behind them does the right thing. **T
 - **A main tank is not punished any more for being slow on a large coast.** The army waits for it.
 - It is a weight and no quota. Who has enough in front builds what he would have built before.
 
-The march itself is not new: tanks go first and guns stay behind (`RankOf` in `World.March.cs`). Now there are tanks to go first.
+## Tanks in front when they arrive
+
+`World.March.cs` wanted tanks first and guns behind, but it mostly did not happen. `fronts arrive` looks at every attack with two tanks and two long guns or more in the moment in which it meets the enemy. Hard, 14 matches each on Storm Coast and Great Delta:
+
+| | Attacks | Tanks ahead of the guns | by 8 m and more |
+| --- | --- | --- | --- |
+| Before | 53 | 26 (49 %) | 17 (32 %) |
+| Only guns let them pass | 52 | 34 (65 %) | 28 (54 %) |
+| **Everybody lets them pass, guns the most** | 64 | 47 (73 %) | 42 (66 %) |
+
+**The reason:** on the march nobody was made slower than the slowest of the group, and the slowest is usually the tank. Guns that set out before it arrived before it. Now whoever is ahead of the tanks goes at 80 % of that speed, and long guns and helpers at 55 %, until the tanks are past. Who was just hit does not wait. It is the habit `Passes` in `World.Wits.cs`, for people and computers; the missions are laid out by hand and stay as they were.
+
+**It costs nothing:** the new march against the old one, 60 matches each: Storm Coast 50.0, Great Delta 47.5, Wadden Sea 55.0 and Nile Delta 53.3 %, together 51.5 % of 240.
+
+![An attack of Egypt on the Nile Delta: two Bulwarks at the bridge, Thunderheads and Sun Chariots behind them](../design/shots/main-tanks-nile.jpg)
+![An attack of Egypt on Storm Coast: five Bulwarks on the road, Thunderheads behind them](../design/shots/main-tanks-storm.jpg)
 
 **Tried first and not kept:** two thirds of the price of everybody, quick vehicles too. On Wadden Sea it won 45.0 % of 60 matches against the old computer, the finer rule 51.7 % of the same 60.
 
@@ -108,11 +123,35 @@ Hard, four coasts, before and after. None of their numbers was changed.
 
 ## Not reached, not proven
 
-- **Nile Delta on Hard is not fair to NATO,** 36 of 100, and it was not before either (35 of 100). The goal was 42 to 58 %. Main tanks neither made it nor mend it.
 - **NATO Admirals on Nile Delta** have the Halberd in 9 of 16 matches, 56 %, where 60 were wanted.
 - **Medium on the large coasts** won 35 of the first 80 and 98 of 200 on fresh seeds, together 47.5 %. That is inside the goal, near its lower end.
 - On near coasts there are about two main tanks each. Matches are short there.
-- White Sea and Salt Coast, teams, and Easy were not counted. Nobody looked at pictures of it: this was work on the rules.
+- White Sea and Salt Coast, teams, and Easy were not counted.
+- In a quarter of the attacks the guns are still level with the tanks or ahead of them.
+
+## The Nile Delta
+
+NATO won 157 of 400 matches there on Hard (39 %), before the main tanks and after them. Nobody can choose this coast in the game any more; counts and tests use it.
+
+**What it is not:** the seats (34 and 37 of 100 for NATO), or one unit. Of 100 matches NATO won 42 without the Groundswell, 38 without the Domna, 45 with a Bulwark of 1,450 health, 45 with a Mule of 560 and 41 with a Thunderhead for 1,600.
+
+**What was seen:** both take the Lagoon Vent in the middle as their second one, 84 m from that of the enemy, and meet there before the third minute is over. NATO lost the extractor there 66 times in 100 matches, the other side 29 times. When only NATO lost one before minute 4 it won 6 of 53 matches, when only the other side did 14 of 15.
+
+**What was tried:**
+
+| | NATO wins |
+| --- | --- |
+| The Lagoon Vents 106, 121 and 120 m apart | 40, 29 and 15 of 100 |
+| The quiet Field Vents nearer to the bases, so that they come second | 126 of 181, and one match in ten had no end |
+| The same, and the Lagoon Vents further apart | 67 of 96 and 74 of 97 |
+| A rule for the computer: of two vents that are about as near it takes the one further from the enemy | 82 of 199, without it 86 of 200 on the same seeds |
+| **The Field Vents have two places, and the seed draws one** | **208 of 391 (53 %)** |
+
+The rule did what it should: NATO lost 38 extractors in the middle before minute 4 and not 116. But it did not win more, so the lost fight in the middle is **not the whole reason**, and the rule went out again. What helps NATO is a quiet vent that is near. Why it helps NATO so much more than the other side was not found.
+
+**What is there now:** the second place of the Field Vents is at (148, 480) and (516, 470). The seats win 185 and 206 of 391, and 9 of 400 matches had no end after an hour. **A single match still leans:** it is the sum of two kinds that is even, not each of them.
+
+No tree stands within 15 m of a vent any more, on any coast: both new places lie in groves (`OffVents` in `Landscape.cs`).
 
 ## Tests
 
@@ -123,6 +162,7 @@ All 3,122 rules tests passed on January 1, 2027. With eight computers the worst 
 ```
 dotnet run -c Release --project src/SpeedTest -- armies 1v1 50 Hard map="Storm Coast" from=720000 judge=FILE table=FILE
 dotnet run -c Release --project src/SpeedTest -- clever duel map="Storm Coast" matches=30 from=5000 level=Hard with=521983 without=259839
+dotnet run -c Release --project src/SpeedTest -- fronts arrive 14 Hard map="Storm Coast" from=3 minutes=20 [before]
 dotnet run -c Release --project src/SpeedTest -- fronts 15000 "bulwark:40 thunderhead:60" "thunderhead:100"
 ```
 
