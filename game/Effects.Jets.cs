@@ -41,6 +41,7 @@ public partial class Effects
         {
             case Wing.Dart or Wing.Brute or Wing.Pair or Wing.Bee:
                 // The bolts that hold it are blown off.
+                Add(Kind.Light, from, Vector3.Zero, 0.9f, 0, 0.07f, dress.Hot * 0.8f);
                 for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, from, Vector3.Down * Any(1, 3) + Around(1), 0.35f, 1.3f, Any(0.5f, 0.8f), new Color(0.86f, 0.88f, 0.90f, 0.45f), brake: 3);
                 return true;
             case Wing.Stick or Wing.Glider or Wing.Spear or Wing.Silent or Wing.Crystal or Wing.Hand:
