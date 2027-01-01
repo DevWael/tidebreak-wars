@@ -84,6 +84,10 @@ void fragment() {
 	METALLIC = detail.a * 0.7;
 	AO = around.a;
 	EMISSION = colour.rgb * colour.a * glow * mix(0.3, 1.0, sight) * (1.0 - 0.5 * mist) + mist_colour.rgb * mist * mix(0.62, 1.0, sight) + skin * around.rgb * under_cloud * max(sight, 0.25);
+	if (weather.x > 0.0) { // wet roofs and the tops of walls mirror the grey sky, and the sides that stand away from the eye: so they stand out from dark ground in the rain
+		float looks_up = smoothstep(0.35, 0.90, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y), edge_on = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		EMISSION += (vec3(0.17, 0.20, 0.23) * (0.20 * looks_up + 0.45 * edge_on * edge_on * edge_on) + 0.55 * skin * looks_up) * mix(0.25, 1.0, smoothstep(0.24, 0.08, dot(skin, vec3(0.3, 0.6, 0.1)))) /* pale stone is seen anyway */ * weather.x * around.a * (1.0 - burnt) * (1.0 - 0.8 * night.x) * mix(0.3, 1.0, sight) * (1.0 - mist);
+	}
 	float lamp_hour = max(night.x, 0.75 * weather_falls.x); // people light their lamps in the rain too
 	if (lamp_hour > 0.0) {
 		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
