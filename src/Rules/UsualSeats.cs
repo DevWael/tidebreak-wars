@@ -12,7 +12,7 @@ public static class UsualSeats
         ["Storm Coast"] = [(1, 2), (3, 4), (4, 5), (5, 6)],
         ["Salt Coast"] = [(1, 2), (5, 6), (6, 7)],
         ["Great Delta"] = [(3, 4), (4, 5)],
-        ["Northern Fjords"] = [(1, 2), (2, 3), (7, 8)],
+        ["Northern Fjords"] = [(1, 2), (7, 8)],
         ["Coral Isles"] = [(1, 2), (2, 3), (3, 4), (1, 8)],
         ["Amber Estuary"] = [(1, 2), (2, 3), (4, 5), (5, 6), (6, 7), (1, 8)],
         ["Ember Island"] = [(2, 3), (3, 4), (4, 5), (5, 6), (7, 8), (1, 8)],
