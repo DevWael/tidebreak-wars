@@ -127,6 +127,10 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		earth = mix(earth, MEAN[coast] * (0.70 + 0.6 * crumb), 0.60 * GREEN[coast] * rocky * smoothstep(0.50, 0.60, 0.6 * lump + 0.4 * here.y));
 		earth *= 1.0 - 0.16 * smoothstep(0.35, 0.0, abs(form.x - flood + 0.15 + 0.5 * (lump - 0.5))) - 0.07 * smoothstep(flood, flood - 0.5, form.x); // the sea reaches so far: a dark line
 		float own_earth = EARTH[coast] * steep * mix(0.94, 0.80, foot);
+		if (coast == 1) { // Coral Isles: a foot of clean sand that the sea has washed, and above it dry grass
+			earth = mix(earth, mix(DEEP[coast], MEAN[coast], lump) * (0.75 + 0.9 * crumb) * vec3(1.20, 1.05, 0.85), 0.62 * smoothstep(0.38, 0.62, 0.6 * lump + 0.5 * crumb));
+			own_earth *= smoothstep(flood - 0.3, flood + 0.5, form.x + 0.8 * (lump - 0.5));
+		}
 		if (coast == 7) own_earth *= mix(1.0, smoothstep(0.10, 0.21, (colour.r - colour.g) / max(colour.r, 0.02)), plain); // along the river and the fields the banks are green and moist: desert earth lay on them in spots
 		// Where a bank is rock in the map it keeps that, with the same large shape.
 		colour *= mix(1.0, 1.0 + (0.34 * BEDS[coast] * (here.y - 0.5) + 0.40 * GULLIES[coast] * (here.z - 0.5)) * hard, steep * (1.0 - EARTH[coast]));
