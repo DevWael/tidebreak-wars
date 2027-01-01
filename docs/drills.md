@@ -349,6 +349,8 @@ Somebody played with the new places and saw what no drill had shown ([whole-even
 
 `rest` counts how ships lie in whole matches of the computer against itself. 48 matches on Hard, 20 minutes each, before and now: ships closer than 1.5 m to another 5.8 and 2.4 % (Storm Coast), 5.8 and 3.0 % (Amber Estuary). Of those with a neighbour within 12 m, the bow points another way for 29 and 22 % on Storm Coast. On Amber Estuary it did not get better: 49 and 48 %, and 0.6 % and not 0.2 % lie in another hull. Aground are 2.6 and 2.6 % on Storm Coast, 3.4 and 2.6 % on Amber Estuary. What is left are mostly empty ferries that wait for the water.
 
+**Ships in another hull on Amber Estuary** (0.2 and 0.6 %) were looked at one by one. 104 of the 183 looks came from 3 of 24 matches: a few pairs in narrow water, most of them on their way and waiting for the tide. In 48 other matches it was 0.4 % before and 0.4 % now, so the first number was mostly chance; there the bows got better too (34 and 28 %), and ships closer than 1.5 m fell from 6.0 to 3.1 %. Tried and left out: a ship that waits does not turn its bow while another hull touches it. With it 0.7 % lay in another, and 4.2 % were closer than 1.5 m.
+
 ## The drills
 
 | Drill | How many | What happens |
