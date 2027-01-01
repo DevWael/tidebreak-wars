@@ -261,7 +261,9 @@ void fragment() {
 		ALBEDO = (paint.rgb * clamp(lit, 0.3, 1.8) + lit_by) * cover;
 		ALPHA = cover;
 	} else if (is(CHIP)) {
-		float there = smoothstep(1.0, 0.6, abs(p.x)) * smoothstep(1.0, 0.85, abs(p.y)) * smoothstep(1.0, 0.85, age);
+		// A torn lump, each one its own: a square would show that it is a picture.
+		float round_ = atan(p.y, p.x) + puff.z * 40.0, rim = 0.78 + 0.14 * sin(round_ * 3.0) + 0.08 * sin(round_ * 5.0 + puff.z * 9.0);
+		float there = smoothstep(rim, rim - 0.16, length(p)) * smoothstep(1.0, 0.85, age);
 		ALBEDO = (paint.rgb * (0.7 + 0.8 * p.x * p.x) + lit_by) * there;
 		ALPHA = there * paint.a;
 	} else if (is(SLASH)) {
