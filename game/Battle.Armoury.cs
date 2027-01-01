@@ -58,6 +58,7 @@ public partial class Battle
         }
         else stands = new Basis(Vector3.Up, piece.Heading);
         _units.Rests(i, false);
+        _units.Fired(i, type, type.Ammo);
         _units.Draw(i, type, 0, coat, place, stands, piece.Heading, piece.Aim, piece.Speed, 0, type.Figures, type.Mover == Mover.Foot ? (x, z) => Math.Abs(x - piece.Home.X) < 3 && Math.Abs(z - piece.Home.Z) < 3 ? piece.Home.Y : ArmouryPlan.Deck : null);
         if (type.Mover != Mover.Foot && piece.Hurt > 0.3f) _effects.Burn(_units.PlaceOn(i, UnitModels.SmokeOf(type)), piece.Hurt - 0.2f, delta, seat: SeatOf(i, type));
         if (type.Mover == Mover.Air && piece.Speed > 0) foreach (Vector3 jet in UnitModels.JetsOf(type)) _effects.Jet(_units.PlaceOn(i, jet), new Vector3(Mathf.Sin(piece.Heading), 0, Mathf.Cos(piece.Heading)), false, _zoom, delta);

@@ -341,6 +341,21 @@ public partial class UnitModels : Node3D
         (_soon, _slowly, _steers) = (1 - Mathf.Exp(-dt / 0.07f), 1 - Mathf.Exp(-dt / 0.42f), 1 - Mathf.Exp(-9 * dt));
     }
 
+    private readonly byte[] _spent = new byte[Snapshot.Capacity];
+
+    /// <summary>How many shots of a jet are gone: so many missiles are missing under its wings, until it has loaded again. It stays so for one that falls.</summary>
+    public void Fired(int unit, UnitType type, int left) => _spent[unit] = (byte)(type.Jet && type.Ammo > 0 ? Math.Clamp(type.Ammo - left, 0, type.Ammo) : 0);
+
+    internal int Gone(int unit) => _spent[unit];
+
+    /// <summary>How many missiles hang under it, 0 when they are inside or it has none.</summary>
+    internal static int StoresOf(UnitType type) => type.Jet && _models.TryGetValue(type.Model, out int m) && _stores.TryGetValue(Models[m].File, out Vector3[]? all) ? all.Length : 0;
+
+    /// <summary>Where the missile hung that leaves now, or null when nothing hangs under this one.</summary>
+    /// <param name="left">How many shots it has after this one.</param>
+    public Vector3? StoreOf(int unit, UnitType type, int left) =>
+        Dressing.Shows && type.Figures == 1 && _models.TryGetValue(type.Model, out int m) && _stores.TryGetValue(Models[m].File, out Vector3[]? all) ? _pose[unit] * (all[Math.Clamp(type.Ammo - left - 1, 0, all.Length - 1)] * Models[m].Scale) : null;
+
     /// <param name="player">Whose paint it wears.</param>
     /// <param name="aim">Direction the turret should point, in the world. Without a target it points ahead.</param>
     /// <param name="speed">0 at rest, 1 at full speed.</param>
@@ -379,6 +394,7 @@ public partial class UnitModels : Node3D
 
         _lists[unit] = hurt > 0.8f && burnt == 0 && type.Mover == Mover.Tank ? (unit % 2 == 0 ? 0.045f : -0.045f) : 0;
         if (hurt > 0 && burnt == 0) burnt = MarksOf(unit, hurt); // see the head of unit.gdshader
+        if (_spent[unit] > 0 && type.Jet && _stores.ContainsKey(model.File)) colour.B += 2 * _spent[unit]; // what hung under its wings: see the head of unit.gdshader
         if (type.Chain) { PutChain(unit, m, place, turn, heading, colour, figures, speed, burnt); return; }
         if (type.Figures == 1)
         {

@@ -10,7 +10,7 @@ Each model had one height for its smoke, and the flames flew around it at that h
 - **Each flame** asks for the height where it is born (`Pyre` in `Hull.cs`). Where there is only air it goes to the nearest place that has a top. It turns with the turret, and leans with the aircraft.
 - **In a building** the fire stands on what is left beside the hole: on a floor, a wall, the edge of the roof. Neither on the roof above it nor at the foot of the tower.
 - **What still stands around a hole** keeps the fire in it: it burns inside and comes out. Its smoke leaves through the hole above, so the building can still be seen.
-- **Embers** glow along the torn edges, bright beside the flames and dark further away. Before, they were orange spots of equal size over the whole hull, like paint. The two looks are the same as before.
+- **Embers** glow along the torn edges, bright beside the flames and dark further away, and on giants bright in some places. Before, they were orange spots of equal size over the whole hull, like paint. The two looks are the same as before.
 - **What moves fast turns away under its flames.** So they are shorter there and come more often, and there are as many at a time as before.
 
 | 142 models, 12,216 flames | Before | Now |
@@ -32,10 +32,10 @@ Each model had one height for its smoke, and the flames flew around it at that h
 | --- | --- |
 | Kestrel | A slim missile, a white line that stays two seconds |
 | Comet | A heavy rocket with a long orange flame that screws through the air, thick warm smoke, a great hit |
-| Swallow | Two missiles, one from each wing, that fly around each other, violet |
+| Swallow | A missile that splits into two, which fly around each other, violet |
 | Wren | A small one with a beaded line |
 | Nightjar | Three bombs in a row, three blasts |
-| Ghost Bomber | One bomb with a blue lamp by which it is steered |
+| Ghost Bomber | One bomb with a blue lamp. It drops like a stone, then opens its wings and glides in flat |
 | Arrow | A white-hot spear with rings of air, and a jet of fire straight up |
 | Night Owl | A dark bomb under a parachute |
 | Blizzard | Blocks of ice that lose snow |
@@ -45,6 +45,17 @@ Each model had one height for its smoke, and the flames flew around it at that h
 | Sky Carrier | Guns along the deck, one after the other, with shells that one can follow |
 | Cloudbreaker | Four side guns in a row, falling cases |
 
+- **What was fired is gone from under the wing,** and is back when the jet has loaded again. So one sees how many shots it has left, its enemy too. Each missile leaves from its own place.
+
+![What hangs there, and what is gone](long-run/light-and-fire-stores.jpg)
+
+| | |
+| --- | --- |
+| One for each shot | Kestrel 6, Comet 5, Swallow 5, Wren 2, Arrow 1 |
+| A pair under each aircraft for each shot | Night Crane 2 |
+| Nothing to see, the bombs are inside | Ghost Bomber, Nightjar, Night Owl, Blizzard |
+
+- **`tools/blender/stores.py`** writes into the finished models what leaves with which shot, and hangs the fifth missile under the Comet, which had only four. **Run it again after `make.py` has made one of them.** It stops when a jet has more or fewer shots in `units.csv` than missiles.
 - **A missile falls free of its wing** for about two metres, then its engine lights and it goes faster and faster. It lands in the same tick as before.
 - **Two missiles, three bombs, a handful:** one of them is the one that counts, and lands where the rules say. The others land within its blast.
 - **Smoke in curves:** a missile goes five metres from one picture to the next, so its smoke gets points in between, and each piece begins where the last one ends.
@@ -105,11 +116,9 @@ Old and new as A and B, drawn by lot for each sheet, without a word about which 
 
 - **No real graphics card** has shown this. The costs are counted, and the pictures come from the software renderer.
 - **In motion** nobody but the counts has seen it: judges had pictures in a row, no film.
+- **The missing missiles, the bomb of the Ghost Bomber, the Swallow's missile that splits and the embers of giants** came after the judges. Only their maker looked at them.
 - **The two sheets in rain** of the Sun Chariot and the Refractor were judged before their light became softer and plainer.
 
 ## For later
 
-- The missiles that are painted under the wings stay there after the shot. One falls from the wing, but none is missing.
-- The Ghost Bomber drops its bomb out of sight below its wing, so the first half of its shot shows nothing. Same mark as before.
 - Stoker, Siege Mortar and Windmill Coil have pale balls at their lamps, as before.
-- Burning giants (`giant.gdshader`) still glow in spots, as vehicles did.

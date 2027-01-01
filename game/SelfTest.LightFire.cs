@@ -35,6 +35,22 @@ public partial class SelfTest
         Wing[] wings = [.. jets.Select(j => world.Types[world.Types.Find(j)]).Select(t => Effects.WingOf(t, t.Guns[0]))];
         Check("each jet has a shot of its own", wings.All(w => w != Wing.None) && wings.Distinct().Count() == jets.Length);
 
+        // Under each wing hang as many as the jet has shots, and the model knows which one leaves with which.
+        var wrong = new List<string>();
+        foreach (UnitType type in world.Types.All.Where(t => UnitModels.StoresOf(t) > 0))
+        {
+            Vector2[] uv = UnitModels.LoadLevels($"res://assets/units/{type.Model}.glb")[0].SurfaceGetArrays(0)[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+            int[] told = [.. uv.Where(u => u.X > 129.5f).Select(u => Mathf.RoundToInt(u.X) - 130).Distinct().Order()];
+            if (UnitModels.StoresOf(type) != type.Ammo || !told.SequenceEqual(Enumerable.Range(0, type.Ammo))) wrong.Add($"{type.Id}: {type.Ammo} shots, {string.Join(" ", told)}");
+        }
+        int home = world.Map.Home(0, Mover.Land), jet = world.Add(world.Types.Find("kestrel"), 0, home);
+        world.Ammo[jet] = 2;
+        battle.LookFrom(new Vector2(world.Map.CentreX(home) / 1000f, world.Map.CentreY(home) / 1000f), 120, 0);
+        battle.ReadForShow();
+        await Frames(3);
+        Check("what it has fired is gone from under its wing", battle.MissilesGone(jet) == world.TypeOf(jet).Ammo - 2, $"{battle.MissilesGone(jet)}");
+        Check("a jet carries as many missiles as it has shots", world.Types.All.Count(t => UnitModels.StoresOf(t) > 0) >= 6 && wrong.Count == 0, string.Join("; ", wrong));
+
         string[] lit = ["lightkeeper", "sun-chariot", "mule", "lamplighter", "engineers", "sappers", "stoker", "hush", "refractor", "coil-crawler"];
         string[] dark = [.. lit.Where(u => UnitLamps.Of(world.Types[world.Types.Find(u)].Model).Length == 0)];
         Check("the lamps of the models are found", dark.Length == 0 && UnitLamps.TurningOn("lens-tower").Length > 0, string.Join(" ", dark));

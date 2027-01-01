@@ -4,8 +4,8 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// --parts=fire,shot,lamp: only these of the pictures of a piece, for whoever works on them (docs/light-and-fire.md). fire: half broken and nearly gone, from two sides.
-/// shot: eight moments from the barrel to the hit. lamp: at night from near, from the side and from 205 m. tools/light_fire.py puts two states of the game side by side.
+/// --parts=fire,shot,lamp,stores: only these of the pictures of a piece, for whoever works on them (docs/light-and-fire.md). fire: half broken and nearly gone, from two sides.
+/// shot: eight moments from the barrel to the hit. stores: a jet from below with all its shots, half of them and none. lamp: at night from near, from the side and from 205 m. tools/light_fire.py puts two states of the game side by side.
 /// </summary>
 public partial class Inspect
 {
@@ -39,6 +39,7 @@ public partial class Inspect
             await Wait(0.6f);
             if (flies) { see(heads - 118, 22, type.Mover == Mover.Air ? Math.Max(2.2f, 42 / size) : 2, 16, away * 0.30f); whom = foe(prey); while (whom >= _battle.Now.Count || !_battle.Now.Alive[whom]) await Frame(); }
             World.Health[whom] = World.TypeOf(whom).Health * 100;
+            if (flies && type.Ammo > 0) { World.Ammo[one] = type.Ammo - 1; while (_battle.Now.Ammo[one] != type.Ammo - 1) await Frame(); } // as the rules do with a shot
             _battle.FireForShow(gun, one, whom);
             float age = 0;
             int part = 0;
@@ -50,6 +51,13 @@ public partial class Inspect
             }
             await Remove(whom);
         }
+        if (wanted.Contains("stores"))
+            foreach ((string name, int left) in new[] { ("stores-1", type.Ammo), ("stores-2", type.Ammo / 2), ("stores-3", 0) })
+            {
+                World.Ammo[one] = left;
+                see(front + 20, -14, 1.05f, 0, 0);
+                await Wait(0.3f); await Shot(name);
+            }
         if (!wanted.Contains("lamp")) return;
         _battle.ForceNight(true);
         if (still) GD.Print($"lamps of {type.Id}: lit {_battle.Now.Lamps[one]}, asleep {_battle.Now.Asleep[one]}, rising {_battle.Buildings.IsRising(one)}");

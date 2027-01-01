@@ -109,7 +109,8 @@ public partial class MissileModels : Node3D
 
     public void Begin() => _next = _silk = 0;
 
-    public void Draw(Weapon gun, Vector3 place, Vector3 way, bool own, Wing wing = Wing.None)
+    /// <param name="part">How much of its way it has gone. What leaves a wing is as large there as it hung, and then grows, or nobody would see it from above.</param>
+    public void Draw(Weapon gun, Vector3 place, Vector3 way, bool own, Wing wing = Wing.None, float part = 1)
     {
         if (way.LengthSquared() < 0.0001f) return;
         float size = Math.Clamp(gun.Damage / 60f, gun.Flight == Flight.Drone ? 3.4f : 1.4f, 3.8f);
@@ -118,7 +119,7 @@ public partial class MissileModels : Node3D
         Basis turn = Basis.LookingAt(way.Normalized(), Math.Abs(way.Normalized().Y) > 0.98f ? Vector3.Back : Vector3.Up, true);
         if (thrown) turn *= new Basis(Vector3.Right, (place.X + place.Z) * 1.3f); // it turns over and over
         Crowds.MakeRoom(_bodies, _next);
-        _bodies.SetInstanceTransform(_next, new Transform3D(turn * Basis.FromScale(wing != Wing.None ? Effects.BodyOf(wing) : new Vector3(size, size, size)), place));
+        _bodies.SetInstanceTransform(_next, new Transform3D(turn * Basis.FromScale(wing != Wing.None ? Effects.BodyOf(wing) * (0.6f + 0.4f * Mathf.SmoothStep(0, 0.16f, part)) : new Vector3(size, size, size)), place));
         Color paint = (wing != Wing.None && Effects.CoatOf(wing) is { } coat ? coat : thrown ? new Color("4a4038") : own ? new Color("e8eef2") : new Color("8c3a28")).SrgbToLinear();
         _bodies.SetInstanceColor(_next++, paint);
         if (gun.Flight != Flight.Drone) return;
