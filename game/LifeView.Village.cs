@@ -50,6 +50,10 @@ public sealed partial class LifeView
         _crowd.Put(LifeKind.Broom, new Transform3D(Turned(he.Heading + 0.45f * Mathf.Sin(phase), Tall), on), Colors.White);
     }
 
+    /// <summary>For the tests: how many sweep in a village, and how many of its doors stand open.</summary>
+    internal int Sweeping(int village) => Enumerable.Range(0, _people.Length).Count(n => _plan!.People[n] is { Task: LifeTask.Sweep } who && who.Village == village && _people[n].Doing == Doing.There);
+    internal int DoorsOpen(int village) => Enumerable.Range(0, _ajar.Length).Count(n => _ajar[n] > 0 && _plan!.Homes[_plan.Doorways[n].Home].Village == village);
+
     private static readonly Color[] _leaves = [new("6e5138"), new("45627a"), new("3f5f4a"), new("7c3b30")];
     private float[] _ajar = []; // how far each door stands open
     private (Vector3 Place, int Home, int Village, float Luck)[] _flues = [];

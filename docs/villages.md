@@ -30,11 +30,17 @@ Everything here is for the eye. No rule knows of it and no map file has changed:
 
 **When the war comes** open doors fall shut, people run in, and the lamps go out one after the other. When it has been quiet for a while, the first who come out have brooms.
 
-## Three coasts, before and now
+## Before and now
 
-![Nile Delta, Northern Fjords and Strait of Malacca, before on the left and now on the right](long-run/villages-first.jpg)
+![Six villages from 60 m, before on the left and now on the right](long-run/villages-before-now.jpg)
 
-From 60 m and from 205 m, in the same second of the same match. The village of Malacca stands beyond the edge of the map, so the camera cannot come closer than this.
+![Evening on Storm Coast, the same street 15 seconds after a shot, evening on the Nile, and the signs of a bakery and a grocer](long-run/villages-evening.jpg)
+
+![All 13 villages on one sheet](long-run/villages-all.jpg)
+
+![Six villages from 205 m](long-run/villages-high.jpg)
+
+Each in the same second of the same match, made with `tools/village_views.py`.
 
 ## Decided
 
@@ -76,4 +82,28 @@ What the judge disliked, and what was done after the verdict. Nobody has judged 
 
 - Ditch and beds on the Nile lay there like carpets: now the ditch bends, the banks are wider and of mud, and the beds differ in size and are less green.
 - Paths ended like stains: their edges are softer.
-- A brown ball in the street, a round stack of firewood, is now two rows of logs. Red nets that stood in the grass like a wall are green.
+- A brown ball in the street, a round stack of firewood, is now two rows of logs. Nets on lines are green and no longer red. The red panel in the Great Delta that the judge named is older than this work, and it stays.
+
+Left as it is: the houses of White Sea stand so close that roofs touch, for the map puts them there. Strait of Malacca has no landing stage and no boats of its own. The court of the Bay is wide and empty, because there is an ether spring in it that armies fight for.
+
+## Costs
+
+`--weigh=village` on Storm Coast, 640 x 360, the state before this work against the state that the judge saw:
+
+| | Before | Now |
+| --- | --- | --- |
+| Triangles of the picture, High | 239,702 | 238,609 (-0.5 %) |
+| Triangles of the picture, Low | 208,958 | 208,509 (-0.2 %) |
+| Triangles of the shadows, High | 301,577 | 302,071 (+0.2 %) |
+| Drawings, picture and shadows, High | 258 and 374 | 264 and 379 |
+| Pictures in the memory of the card, High | 996 MB | 1005 MB |
+
+The new models and their pictures are 13.4 MB together. A match loads those of its own coast and the things of the street, 1.7 MB.
+
+## Not proven
+
+- **Looks for each point** were not counted for a view of a village: the counting ran out of memory on this machine.
+- **No real graphics card** has shown this, only the software renderer.
+- **Triangles were counted on Storm Coast only.** The Nile has more cloths, palms and beds.
+- **Boats and the tide** are as they were; nothing was added to them.
+- **Lamps one after the other** were seen in pictures of single moments, never as a film.
