@@ -236,6 +236,7 @@ public sealed partial class LandPlan
                 break;
             case 3:
                 Tree("lone", 0, 0, 1.25f);
+                Tree("lone", 2.6f, 0.75f, 0.8f);
                 Put_("bench", 0.9f, 0.34f, 1.15f, 0);
                 break;
             case 4: // the two ends of the ship are its highest stones
@@ -260,7 +261,7 @@ public sealed partial class LandPlan
                 Tree("palm", -2.1f, 0.9f, 1);
                 break;
             case 8:
-                for (int n = 0; n < 8; n++) Put_("salt", 0.3f + n * 0.36f, 0.86f + 0.10f * (n % 2), Some(0.9f, 1.3f), n);
+                for (int n = 0; n < 6; n++) Put_("salt", Some(0.2f, 2.9f), Some(0.72f, 1.15f), Some(0.6f, 1.4f), n); // in no order: an even row looked like a field to harvest
                 Put_("cart", 3.6f, 0.9f, 1.05f, 0.4f);
                 break;
             case 9:
@@ -269,7 +270,7 @@ public sealed partial class LandPlan
                 for (int n = 0; n < 4; n++) Tree("shrub", 2.3f + n * 0.5f, Some(0.55f, 0.95f), Some(0.5f, 0.8f));
                 break;
             case 10:
-                for (int n = 0; n < 6; n++) if (n != 2) Column(n * Mathf.Tau / 6 + Some(-0.2f, 0.2f), Some(0.95f, 1.15f), n % 2 == 0 ? 0.36f : 0.22f);
+                foreach ((float side, float far, float tall) in new[] { (0.57f, 0.95f, 0.36f), (2.57f, 0.95f, 0.20f), (-0.57f, 0.93f, 0.24f), (1.57f, 0.52f, 0.16f) }) Column(side, far, tall); // at the corners of the room
                 break;
             case 11:
                 Put_("ribs", 0, 0, 1.55f, Mathf.Pi / 2 - turn);
@@ -277,7 +278,6 @@ public sealed partial class LandPlan
                 Put_("drift", -1.2f, 0.72f, 1.1f, 0.2f);
                 break;
             case 12:
-                Stone(0, 0, 0.26f);
                 Put_("cairn", 0.12f, 1.16f, 1.3f, 0);
                 Put_("cairn", -0.12f, 1.16f, 1.2f, 1);
                 break;
