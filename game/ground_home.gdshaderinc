@@ -34,6 +34,18 @@ float rolling(vec2 at) {
 	return 0.62 * paper_at(mat2(0.80, 0.60, -0.60, 0.80) * at + 31.0, 233.0, 9.0) + 0.38 * paper_at(mat2(0.28, 0.96, -0.96, 0.28) * at, 131.0, 5.0);
 }
 
+// On a steep bank a picture that is laid on from above is drawn out long. So it is laid on from the two sides, and where they meet they melt together.
+float side_at(vec3 spot, float east, float wide, float size) {
+	vec2 high = vec2(0.0, spot.y * 1.3);
+	return mix(paper_at(vec2(spot.x, 3.0) + high, wide, size), paper_at(vec2(spot.z, 41.0) + high, wide, size), east);
+}
+// How far a bank stands out, 0 to 1: beds of different thickness that bend a little, the hard ones as ledges, and crumbs on them. y: the bed alone.
+vec2 bank_at(vec3 spot, float east, float size) {
+	float bed = textureLod(paper_map, vec2(0.37, (spot.y + 5.0 * side_at(spot, east, 31.0, size)) / 9.0), max(log2(size * 28.0), 0.0)).r;
+	bed = smoothstep(0.38, 0.60, bed);
+	return vec2(0.30 * bed + 0.9 * side_at(spot, east, 5.3, size) + 0.5 * side_at(spot, east, 1.7, size), bed);
+}
+
 // Clumps of grass or scrub, or low bushes: round, ragged, dark at the foot and light on top. wide: of the field that holds one, in m.
 void clumps(inout Near n, vec2 at, float wide, float much, float size, vec3 own, vec3 land, int kind) {
 	float see = shows(wide * 0.30, size);
@@ -80,14 +92,21 @@ vec4 line_at(vec2 at, vec2 ground) {
 vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout float stands, vec2 ground, vec2 at, vec4 form, vec3 up, float size, int coast, float flood) {
 	float is_home = textureLod(home_map, at, 0.0).r;
 	float much = is_home * smoothstep(flood - 0.15, flood + 0.35, form.x) * smoothstep(0.80, 0.93, up.y);
-	// On a steep bank the grains of the ground are drawn out long: there it is earth in layers, with rills.
-	float steep = smoothstep(0.95, 0.85, up.y) * smoothstep(flood - 0.6, flood + 0.3, form.x) * EARTH[coast];
+	// A steep bank is earth in beds, with ledges and crumbs, and its upper edge is torn.
+	float torn_edge = up.y > 0.97 ? 0.0 : 0.30 * (paper_at(ground + 17.0, 2.7, size) - 0.5) + 0.25 * (paper_at(ground.yx, 9.0, size) - 0.5);
+	float steep = smoothstep(0.95, 0.87, up.y + torn_edge) * smoothstep(-2.5, -1.0, form.x) * EARTH[coast], washed = smoothstep(flood + 0.3, flood - 0.8, form.x); // the sea washes the lower part pale
 	if (steep > 0.0) {
-		float lump = paper_at(ground + 17.0, 7.0, size), crumb = paper_at(ground.yx + 7.0, 2.1, size), layer = 0.5 + 0.5 * sin(form.x * 7.0 + 9.0 * paper_at(ground, 23.0, 0.2));
+		vec3 spot = vec3(ground.x, form.x, ground.y);
+		vec2 falls = -up.xz / up.y; // how the ground rises to the east and to the south
+		float east = smoothstep(0.30, 0.70, up.x * up.x / max(up.x * up.x + up.z * up.z, 0.0001)), step_ = max(0.10, 1.5 * size);
+		vec2 here = bank_at(spot, east, size);
+		vec2 rise = vec2(bank_at(spot + vec3(step_, falls.x * step_, 0.0), east, size).x, bank_at(spot + vec3(0.0, falls.y * step_, step_), east, size).x) - here.x;
+		float lump = side_at(spot, east, 7.0, size), crumb = side_at(spot + 7.0, east, 2.1, size), broad = paper_at(ground, 47.0, size);
 		// Often it lies in the shade, where only the blue of the sky gets: so its own colour is warm.
-		vec3 earth = mix(DEEP[coast], HIGH[coast], clamp(0.30 + 0.35 * layer + 1.1 * (lump - 0.5), 0.0, 1.0)) * (0.55 + 0.9 * crumb) * vec3(1.55, 1.24, 0.90);
-		colour = mix(colour, earth, 0.94 * steep);
-		lean *= 1.0 - 0.8 * steep;
+		vec3 earth = mix(DEEP[coast], HIGH[coast], clamp(0.16 + 0.50 * here.y + 1.6 * (lump - 0.5) + 1.0 * (broad - 0.5), 0.0, 1.0)) * clamp(0.95 + 1.5 * (crumb - 0.5) + 1.1 * (lump - 0.5), 0.45, 1.4) * vec3(1.50, 1.24, 0.93);
+		colour = mix(colour, mix(earth, dot(earth, vec3(0.30, 0.59, 0.11)) * vec3(1.16, 1.02, 0.80), 0.5 * washed), mix(0.94, 0.72, washed) * steep);
+		lean = mix(lean, vec2(-rise.x, rise.y) * 0.33 / step_, steep);
+		rough = mix(rough, 0.95, steep);
 	}
 	if (much <= 0.004) return colour;
 	// Each is two pictures of different size, turned against each other: one alone comes back every few m, and from above that is a weave or a grid of dots.
