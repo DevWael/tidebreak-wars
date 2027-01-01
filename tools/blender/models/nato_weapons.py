@@ -180,6 +180,7 @@ TUBES = (2.55, -0.65, -3.85)    # where the three missiles come out: see game/Mi
 def submarine_pen():
     """A submarine like a whale lies in its harbour, under a gate of white arches. Two long lids on its back slide apart, and three missiles look out."""
     m = Forge(2048, 402)
+    m.lighter = True
     # The harbour: two quays, and a wall behind.
     for s in (-1, 1):
         q = cut(5.6, 14.9, -12.0, 12.0, 0.6, 0.3, 0.3, 1.6)
@@ -274,7 +275,92 @@ def submarine_pen():
         for x, z in ((-7.4, 11.0), (7.4, 11.0)):
             with m.same("lamp of the harbour"):
                 m.lathe([x, 1.5, z], [(0.62, 0), (0.42, 0.5), (0.36, 2.0), (0.62, 2.15), (0.62, 2.9), (0.2, 3.3)], ["enamel", "enamel", "enamel", "beam", "team"], 10)
+    _pen_works(m, hull)
     return m
+
+
+def weedline(s):
+    """Weed and shells on a hull, where the water stands."""
+    spots = noise(s.P, 0.22, 417)[..., None]
+    colour = np.array([0.13, 0.17, 0.05]) * (0.6 + 0.9 * spots)
+    shell = smooth(0.62, 0.72, spots)
+    return colour * (1 - shell) + np.array([0.50, 0.50, 0.42]) * shell, 0.4, 0.0, 0, 0.02 * spots[..., 0]
+
+
+setattr(paints.Paint, "weedline", staticmethod(weedline))
+
+
+def _pen_works(m, hull):
+    """The submarine has been at sea: plates, hatches, holes where water runs out, rust, weed where the water stands. And on the quays is what one needs to let it go again."""
+    z_, wide, high, mid = [np.array([row[k] for row in hull]) for k in range(4)]
+    def skin(z, a, out=0.0):
+        """A place on the hull. a: the angle from its top."""
+        w, h, y = (np.interp(z, z_, q) for q in (wide, high, mid))
+        way = np.array([np.sin(a) / w, np.cos(a) / h, 0])
+        return np.array([w * np.sign(np.sin(a)) * abs(np.sin(a)) ** 0.88, y + h * np.cos(a), z]) + way / np.linalg.norm(way) * out
+    ways = lambda a: [np.sin(a), np.cos(a), 0]
+    for z in np.arange(-9.6, 11.0, 1.55):    # the joints of its plates, with bolts
+        for s in (-1, 1):
+            angles = np.linspace(0.25, 1.75, 7) * s
+            for a, b in zip(angles[:-1], angles[1:]): m.gap([skin(z, a, 0.01), skin(z, b, 0.01)], ways((a + b) / 2), 0.055)
+            for a in np.linspace(0.3, 1.6, 9) * s: m.bolts([skin(z + 0.12, a), skin(z - 0.12, a)], ways(a), 0.045, "gun")
+            m.stain("rust", skin(z, 0.95 * s), 1.5, 0.5)
+    for s in (-1, 1):
+        for a in (0.72, 1.22): m.gap([skin(z, a * s, 0.01) for z in np.arange(-9.5, 10.6, 1.5)], ways(a * s), 0.05)
+        # Holes in a row, and a rail of steel below them that is scratched by the quay.
+        with m.only(0, 2):
+            m.hose([skin(z, 1.20 * s, 0.03) for z in np.linspace(-9.4, 10.9, 12)], 0.07, "enamel", 5)    # the line to which she may be loaded
+            with m.whole(): m.sheet([[skin(z, a * s, 0.035) for a in ((1.30, 1.55, 1.85) if s > 0 else (1.85, 1.55, 1.30))] for z in np.linspace(-9.8, 11.2, 12)][::-1], "weedline", crease=60)
+        for z in np.arange(-7.6, 9.2, 0.85):
+            p = skin(z, 1.02 * s, 0.012)
+            with m.only(0, 1): m.face([p + [0, dy, dz] for dy, dz in (((-0.13, 0.22), (-0.13, -0.22), (0.13, -0.22), (0.13, 0.22)) if s > 0 else ((-0.13, -0.22), (-0.13, 0.22), (0.13, 0.22), (0.13, -0.22)))], "black")
+            m.stain("water", p, 0.9, 0.4)
+    # On its back: hatches, cleats, a rail, ropes to the quays.
+    d.hatch(m, 0, 3.04, -6.25, 0.40, 0.0, "deck hatch", 0, "pale")
+    for s in (-1, 1):
+        for z in (-5.9, -2.2, 1.0, 4.4):
+            with m.only(0, 1):
+                for q in (-0.16, 0.16): m.lathe([s * 2.62, 3.0, z + q], [(0.09, 0), (0.08, 0.20), (0.12, 0.26)], "steel", 7, cap="steel")
+        y_.railing(m, [[s * 2.78, 3.03, -6.6], [s * 2.78, 3.03, -5.5]], 0.8, "gun", 0.9, 2), y_.railing(m, [[s * 2.1, 3.03, 5.0], [s * 1.2, 3.03, 5.3]], 0.8, "gun", 0.9, 2)
+        for a, b in (((2.62, 3.15, 1.0), (6.2, 2.1, 3.0)), ((2.62, 3.15, -5.9), (6.2, 2.1, -7.5))):
+            pts = [np.array(a) + (np.array(b) - np.array(a)) * u - [0, 0.9 * 4 * u * (1 - u) * 0.5, 0] for u in np.linspace(0, 1, 6)]
+            with m.only(0, 2): m.hose([[s * p[0], p[1], p[2]] for p in pts], 0.07, "rope", 5)
+            with m.only(0, 2): m.lathe([s * b[0], 1.52, b[2]], [(0.30, 0), (0.22, 0.12), (0.20, 0.50), (0.32, 0.60), (0.30, 0.74)], "gun", 9, cap="gun")
+    # The tower: windows for the one who steers, more masts, a platform with a rail, and steps.
+    with m.only(0, 2):
+        m.sheet([[[x, y, z] for x, z in ((1.02, 8.05), (0.66, 8.62), (0, 8.92), (-0.66, 8.62), (-1.02, 8.05))] for y in (5.55, 5.98)], "homely", crease=60)
+        for z, h, r in ((7.9, 1.6, 0.10), (6.9, 2.9, 0.08), (6.1, 1.3, 0.14)): m.tube([0.34 if z > 7 else -0.30, 6.6, z], [0.34 if z > 7 else -0.30, 6.7 + h, z], r, "steel", 7)
+        m.box([-0.30, 9.55, 6.9], [1.5, 0.14, 0.22], "gun", bottom=True, bevel=0.03)
+    for s in (-1, 1):
+        for y in np.arange(3.5, 6.2, 0.42): gear.rung(m, [s * (1.40 - 0.10 * (y - 3.2)), y, 6.4], [s, 0.1, 0], (0, 0, 1), 0.42, 0.14)
+        for z in (5.9, 7.0, 8.0): m.stain("rust", [s * 1.1, 5.9, z], 2.4, 0.45), m.stain("water", [s * 1.2, 6.2, z + 0.4], 3.0, 0.5)
+    # What was one white plate behind: pillars, a great fan, a ladder, a door to the quay. And things on the flat roofs.
+    for x, h in ((-4.3, 9.3), (-1.45, 11.1), (1.45, 11.1), (4.3, 9.3)):
+        m.box([x, (1.5 + h) / 2, -11.78], [0.55, h - 1.5, 0.34], "enamel", bottom=True, bevel=0.06)
+        m.stain("water", [x + 0.4, h - 0.3, -11.7], 4.0, 0.9)
+    with m.only(0, 2):
+        m.tube([0, 7.6, -11.6], [0, 7.6, -12.0], 1.05, "pale", 20), m.disc([0, 7.6, -12.01], [0, 0, -1], 0.88, "black", 20)
+        for u in np.arange(6) * PI / 3: m.solid([[[0.12 * np.sin(u), 7.6 + 0.12 * np.cos(u), -12.05], [0.84 * np.sin(u - 0.18), 7.6 + 0.84 * np.cos(u - 0.18), -12.05], [0.84 * np.sin(u + 0.3), 7.6 + 0.84 * np.cos(u + 0.3), -12.02]]], "steel")
+        m.box([0, 4.6, -11.74], [8.2, 0.34, 0.30], "team", bottom=True, bevel=0.04)
+    y_.ladder(m, (2.9, -11.66), (0, 0, -1), 1.6, 9.6, 0.55, True), y_.cooler(m, [-2.9, 3.3, -11.68], [0, 0, -1], 1.3, 0.9), y_.vent_box(m, [-3.1, 6.0, -11.68], [0, 0, -1], 1.2, 0.8)
+    for x, z in ((11.4, 2.6), (-11.4, -3.2), (-11.4, -8.2)):
+        fan(m, x, 4.0, z, 0.55, 0.34, "roof fan")
+        with m.only(0, 2): m.box([x + 1.2, 4.3, z - 1.6], [0.9, 0.6, 1.1], "pale", bevel=0.04), m.hose([[x + 1.2, 4.3, z - 2.1], [x + 1.2, 4.16, z - 2.6], [x - 1.2, 4.16, z - 2.6], [x - 1.2, 3.9, z - 2.6]], 0.11, "steel", 6)
+    # A bridge from the left quay to its back.
+    with m.only(0, 2):
+        m.solid(y_.outwards([[[-6.3, 2.05, 5.3], [-2.4, 3.18, 5.3], [-2.4, 3.18, 4.2], [-6.3, 2.05, 4.2]], [[-6.3, 1.88, 5.3], [-2.4, 3.02, 5.3], [-2.4, 3.18, 5.3], [-6.3, 2.05, 5.3]], [[-6.3, 1.88, 4.2], [-2.4, 3.02, 4.2], [-2.4, 3.18, 4.2], [-6.3, 2.05, 4.2]]]), ["plank", "gun", "gun"], 0.02)
+    for z in (4.25, 5.25): y_.railing(m, [[-6.2, 2.05, z], [-2.5, 3.15, z]], 0.85, "orange", 1.3, 2)
+    # On the quays: a crane that turns over the boat, nets, cable, crates, cans, hoses, a hut for the watch.
+    import naval as n_
+    n_.crane(m, 8.6, 1.5, 7.9, -2.0, 5.2, 0.55, 2.6, "enamel", "orange", "team", 1.8, 0.42, "pen crane")
+    gear.net(m, -7.4, 1.5, -3.2, 1.9, 0.9, 0.45, 0.2, "pen net"), gear.net(m, 7.5, 1.5, -4.6, 1.6, 0.8, 0.4, -0.3, "pen net two")
+    for x, z in ((-7.3, 8.3), (7.3, -1.2), (-7.2, 1.2)): gear.coil(m, x, 1.5, z, 0.42, 4, 0.06, f"quay rope {x}")
+    y_.drum(m, -8.3, 1.5, 9.8, 0.75, 0.8, 0.5), y_.drum(m, 12.6, 1.5, 9.9, 0.7, 0.7, -0.4)
+    y_.barrels(m, -13.0, 1.5, 9.9, "drum_blue", 0.3, 5), y_.barrels(m, 13.6, 1.5, -4.2, "drum_ochre", 0.1, 4)
+    y_.pipe_run(m, [[7.9, 1.66, -8.8], [7.9, 1.66, 1.6], [6.5, 1.66, 2.4], [6.1, 1.3, 2.4]], 0.14, "steel"), y_.pipe_run(m, [[8.25, 1.66, -8.8], [8.25, 1.66, 0.6], [6.5, 1.66, 1.4], [6.1, 1.3, 1.4]], 0.11, "orange")
+    for s in (-1, 1):
+        for z in (-9.5, -4.5, 0.2, 5.6): m.stain("rust", [s * 5.58, 1.5, z], 1.7, 0.6), m.stain("tar", [s * 5.58, 0.5, z + 1.4], 1.0, 1.0)
+    for z in (4.5, 10.0): y_.gear.ladder(m, [5.58, -0.8, z], [5.58, 1.6, z], [-1, 0, 0], 0.5, 6, 0.14)
 
 
 def tar_black(s):
