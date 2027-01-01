@@ -67,7 +67,7 @@ public static class BuildingLife
         ["ash-mast"] = [new(Breath.Ember, new(0, 16.4f, 0), Up * 6, 0.34f, 1, 16, Wide: 5), new(Breath.Ash, new(0, 16.9f, 0), Up * 4.4f, 2.4f, 0.5f, 7, Wide: 3.4f)],
         ["bomber-base"] = [new(Breath.Steam, new(-8.7f, 3.8f, 5.2f), new(0.4f, 0.9f, 0), 0.5f, 0.3f, 2.4f, Wide: 0.5f)],
         ["thunder-gun"] = [new(Breath.Spark, new(7.75f, 4.9f, -5.9f), Up * 2, 0.09f, 0.3f, 4, Wide: 0.7f), new(Breath.Spark, new(-7.75f, 4.9f, -8.9f), Up * 2, 0.09f, 0.3f, 4, Wide: 0.7f)],
-        ["crystal-spire"] = [new(Breath.Ember, new(0, 2.1f, 0), Up * 2.6f, 0.10f, 3, 3, Wide: 1.9f)],
+        ["crystal-spire"] = [new(Breath.Ember, new(0, 2.1f, 0), Up * 2.6f, 0.12f, 5, 5, Wide: 1.9f), new(Breath.Ember, new(0.9f, 9.3f, 0.2f), Up * 1.6f, 0.16f, 2.5f, 2.5f, Wide: 0.5f)],
         ["casting-pit"] = [new(Breath.Ember, new(0, 0.8f, 0), Up * 4.5f, 0.15f, 3, 10, Wide: 7), new(Breath.Smoke, new(-9.4f, 6.3f, -4.2f), Up * 2, 0.7f, 0.7f, 1.6f), new(Breath.Smoke, new(9.4f, 6.3f, -4.2f), Up * 2, 0.7f, 0.7f, 1.6f)],
         ["deep-cradle"] = [new(Breath.Foam, new(0, 0.7f, 0), Up * 0.8f, 0.45f, 1.2f, 5, Wide: 7), new(Breath.Steam, new(-13.2f, 2.6f, 7), Up * 1.4f, 0.5f, 0.3f, 1)],
     };

@@ -162,8 +162,9 @@ float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
 	else if (lives == 13) {
 		if (at.y > 2.4 && colour.r > 2.2 * colour.b && length(at.xz) < 2.6) {
 			float runs = band(at.y * 0.16 - TIME * 0.13 + 0.05 * sin(at.x * 3.0 + at.z * 2.0)), vein = smoothstep(0.86, 1.0, veins(vec2(at.x + at.z, at.y) * 0.9, 0.25));
-			colour.a = max(min(colour.a, 0.30), 0.03 + 0.20 * runs + 0.20 * vein * (0.3 + runs));
-			colour.rgb = mix(colour.rgb, vec3(1.0, 0.36, 0.12), 0.30 * vein + 0.25 * runs);
+			runs *= runs; // a wave of light with dark salt before and behind it, so that one sees it climb from the height of play too
+			colour.a = max(min(colour.a, 0.22), 0.02 + 0.80 * runs + 0.16 * vein * (0.3 + runs));
+			colour.rgb = mix(colour.rgb * (0.30 + 0.80 * runs), vec3(1.0, 0.44, 0.15), 0.22 * vein + 0.50 * runs);
 		}
 	} else if (lives == 14 || lives == 15) {
 		if (up.y > 0.6 && at.y < 1.0 && length(at.xz) < 10.6 && (lives == 14 ? colour.r > 2.0 * colour.b && colour.a > 0.02 : colour.b > 1.15 * colour.r)) {
