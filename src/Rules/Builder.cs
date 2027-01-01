@@ -547,6 +547,7 @@ public sealed partial class Builder
             if (unit.Mover == Mover.Ship && (_mine.Where(i => _world.Kind[i] == Mover.Ship && !_world.TypeOf(i).OnlySinks).Sum(i => _world.TypeOf(i).Cost) * 10 > army * FleetShare || IsFleetFull(unit))) continue;
             // Somebody has to hear the submarines that it knows of.
             if (hunts && !hears && unit.Sonar > 0) score = score * 2;
+            Weighed?.Invoke(_match, _player, unit, Worth(unit), _presses && unit.Mover != Mover.Ship ? Arrives(unit) : 100, 10_000 / (100 + 120 * _have[type] / army), score, Liking(type));
             // A little taste of its own, that only changes when it has made one more: a quick thinker must not change its mind more often.
             best = Better(best, type, score * (92 + (type * 7919 + count * 104_729 + _taste) % 17) / 100 * Liking(type) / 100);
         }

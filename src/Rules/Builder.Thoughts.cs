@@ -46,6 +46,9 @@ public sealed partial class Builder
     /// <summary>For the match tool: the thoughts that a player has. In the game nobody sets it.</summary>
     internal static Func<Match, byte, Thought?>? ThinksOf;
 
+    /// <summary>For the match tool: what a factory that is free thinks of a unit: its worth, how well it gets there, how many of the kind it has, the sum of it all, and how much its commander likes it.</summary>
+    internal static Action<Match, byte, UnitType, int, int, int, int, int>? Weighed;
+
     private readonly Thought _thoughts;
 
     // Missions were weighed without them.
