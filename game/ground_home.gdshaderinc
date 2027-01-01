@@ -14,7 +14,7 @@ const float LITTER[13]  = float[13](      0.00, 0.35, 0.00, 1.00, 0.00, 0.80, 0.
 const float TINT[13]    = float[13](      0.45, 0.74, 0.72, 0.58, 0.74, 0.60, 0.45, 0.82, 0.72, 0.42, 0.72, 0.42, 0.35); // how much of the colours below
 const float EARTH[13]   = float[13](      0.70, 0.90, 0.00, 0.70, 0.00, 0.80, 1.00, 1.00, 0.90, 0.00, 1.00, 0.70, 0.00); // steep banks are earth and no rock
 const float BEDS[13]    = float[13](      0.45, 0.35, 0.60, 0.45, 0.55, 0.22, 0.50, 1.00, 0.90, 0.60, 0.90, 0.25, 0.50); // how plainly one sees the layers of a bank: sandstone much, clay hardly
-const float GULLIES[13] = float[13](      0.70, 0.50, 0.55, 0.80, 0.50, 1.00, 0.80, 0.55, 0.60, 0.55, 0.50, 0.55, 0.40); // and where rain has run down it
+const float GULLIES[13] = float[13](      0.60, 0.18, 0.55, 0.40, 0.50, 0.60, 0.60, 0.55, 0.60, 0.55, 0.50, 0.55, 0.40); // and where rain has run down it
 const float ROOTS[13]   = float[13](      0.60, 0.40, 0.00, 0.50, 0.00, 1.00, 0.80, 0.00, 0.00, 0.30, 0.00, 0.50, 0.00); // what hangs out of its upper edge
 const float GREEN[13]   = float[13](      1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 1.00, 0.00, 0.00, 1.00, 0.00, 1.00, 1.00); // the ground is green or white, and what is bare in it goes back to that
 // What grows in broad drifts: long grass and flowers, sea grass, heather, dry grass.
@@ -129,7 +129,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		colour *= mix(1.0, 1.0 + (0.34 * BEDS[coast] * (here.y - 0.5) + 0.40 * GULLIES[coast] * (here.z - 0.5)) * hard, steep * (1.0 - EARTH[coast]));
 		colour = mix(colour, earth, own_earth);
 		vec2 shape = vec2(-rise.x, rise.y) * 0.85 / step_ * hard * mix(1.0, 0.6, from_high);
-		shape /= 1.0 + 0.7 * length(shape); // no gully is a black crack
+		shape *= mix(0.4, 1.0, smoothstep(0.92, 0.78, up.y)) / (1.0 + 0.7 * length(shape)); // no gully is a black crack, and a gentle slope in low sun has hardly any
 		lean = mix(lean + shape * steep * 0.7, shape + 0.25 * lean, own_earth);
 		rough = mix(rough, 0.95, own_earth);
 	}
@@ -190,7 +190,7 @@ vec3 home(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 			vec3 crack = cracks(folds, 4.6, 0.20, size, 731);
 			n.dark *= 1.0 - 0.5 * crack.x * skin;
 			rise += crack.yz * 0.6 * skin;
-			float fire = 0.55 * smoothstep(0.35, 0.8, crack.x) * skin * smoothstep(0.62, 0.68, tongue + 0.05 * (small - 0.5)) * smoothstep(0.42, 0.56, paper_at(ground + 9.0, 39.0, size));
+			float fire = 0.55 * mix(0.25, 1.0, smoothstep(0.84, 1.0, is_home)) /* fire only in a base: elsewhere it looks like ground that burns */ * smoothstep(0.35, 0.8, crack.x) * skin * smoothstep(0.62, 0.68, tongue + 0.05 * (small - 0.5)) * smoothstep(0.42, 0.56, paper_at(ground + 9.0, 39.0, size));
 			colour = mix(colour, mix(vec3(0.62, 0.17, 0.02), vec3(1.35, 0.46, 0.06), smoothstep(0.6, 1.0, crack.x)), fire);
 		}
 	}
