@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from rolls import ROOT, UNITS, pieces, read  # noqa: E402
 
 TABLE = ROOT / "game/UnitModels.Limbs.cs"
-HATCH, TURN, TOOL = 0, 1, 2
+HATCH, TURN, TOOL, HEAD = 0, 1, 2, 3
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 # name: [([(box from, box to), ...], hinge, around, how far in degrees, what moves it), ...], where somebody looks out or None (without a lid that opens, Crew.cs puts one there), where the engine breathes out: [(place, way), ...]
 UP, BACK, OUT = (0, 1, -0.15), (0, 0.25, -1), (-0.8, 0.1, -0.5)
@@ -53,21 +53,24 @@ LIMBS = {
     "furnace": hatch(-0.82, 1.61, 1.03, -0.28, 1.73, 1.57, stacks(1.30, 2.64, -3.42)),
     "crossing-rig": ([([((-1.55, 3.38, -5.10), (-0.34, 4.65, 2.02)), ((-1.40, 2.64, 0.15), (-0.95, 4.10, 1.40))], (-1.20, 3.40, 1.62), Y, -34, TOOL)], None, []),
     "carrier-hunter": ([], None, stacks(1.36, 2.64, 3.10)),
-    "drone-truck": ([], None, stacks(1.10, 2.88, 0.46)),
+    "drone-truck": ([([((-1.34, 3.10, -4.26), (1.34, 3.90, -1.90))], (0, 3.14, -4.10), X, -17, TOOL)], (0.45, 2.44, 1.20), stacks(1.10, 2.88, 0.46)),
     "indus": hatch(0.03, 2.99, -1.13, 0.57, 3.11, -0.59),
     "longhorn": hatch(0.19, 2.58, -1.57, 0.73, 2.69, -1.03),
     "refractor": hatch(0.09, 2.38, 1.83, 0.63, 2.49, 2.37),
     "mirror-tank": ([], None, stacks(1.44, 2.48, -3.62)),
     "icebreaker": ([], None, [((0, 5.46, -2.12), UP)]),
     "colossus": ([], None, [((0, 7.32, -4.1), UP), ((0, 7.32, -2.7), UP)]),
-    "workshop-walker": ([], None, [((0.98, 4.78, -1.9), UP)]),
+    "workshop-walker": ([([((-0.50, 4.50, 1.00), (0.50, 6.30, 3.80))], (0, 6.0, 1.34), X, 27, TOOL)], None, [((0.98, 4.78, -1.9), UP)]),
+    "wagon-fort": hatch(-0.06, 4.64, 0.00, 0.38, 4.74, 0.43, [((0.98, 4.34, -1.30), UP)]),
+    "cuirassier": hatch(0.20, 2.78, -0.58, 0.70, 2.90, -0.10),
+    "turtle": ([([((-1.10, 0.90, 3.52), (1.10, 2.46, 5.60))], (0, 1.5, 3.45), Y, 24, HEAD)], None, [((0, 1.50, 5.30), (0, 0.25, 1))]),
 }
 
 
 def tag(name):
     blob, levels = read(UNITS / f"{name}.glb")
     limbs = LIMBS[name][0]
-    count = [[0] * 4 for _ in limbs]
+    count = [[0] * len(levels) for _ in limbs]
     for level, (place, extra, faces) in enumerate(levels):
         old = extra[:, 0] > 109.5
         extra[old, 0] = np.where(extra[old, 0] < 119.5, 0, 1)     # as it was before this tool
