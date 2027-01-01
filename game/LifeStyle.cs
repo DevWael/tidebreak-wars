@@ -27,7 +27,10 @@ public sealed record LifeStyle(LifeKind[] People, Color[] Cloth, (LifeKind With,
         Muted = Of("8f8a6d", "a9764f", "6f7f68", "b9a987", "7c6a58", "c2b79c", "94705e", "5f6b6a", "b58f56"),
         Warm = Of("d9a441", "c97b4a", "e3d3b0", "8f9b57", "b7693f", "f0e6cf", "6f8f7a", "caa27a", "9a6c86"),
         Light = Of("efe6d2", "d8c7a3", "c9ae7f", "e9dcc4", "a98d62", "b9a58a", "8c8f6e", "d3b07a"),
-        Wool = Of("8a5a44", "6d7a5e", "a78a5c", "5c6468", "b8a184", "7b5d6b", "9a7f4f", "c7bda8");
+        Wool = Of("8a5a44", "6d7a5e", "a78a5c", "5c6468", "b8a184", "7b5d6b", "9a7f4f", "c7bda8", "b06a3c", "4f6e66"),
+        Nile = Of("e9dfc8", "6f8f8a", "b9714c", "8d6c88", "cfa54a", "7f8a5a", "dccdb0", "5d7480", "a98d62", "c98f7a"), // long shirts in many quiet colours
+        Batik = Of("c98a3c", "8a5a3a", "5f8577", "b5654a", "e0c98f", "7a5f86", "a3a055", "d3a48a", "4f7379", "efe2c4"),
+        Gulf = Of("efe8d8", "d9cdb2", "9a7a56", "6c6f5c", "b98a5a", "7c6470", "e6dcc4", "8aa09a");
     private static readonly Color[] Brown = Of("9a5f3c", "b07a48", "d9cba9", "7d5138"), Cream = Of("e8dcc0", "d9c49a", "f1ead8");
 
     private static readonly (LifeKind, LifeKind)[]
@@ -46,7 +49,7 @@ public sealed record LifeStyle(LifeKind[] People, Color[] Cloth, (LifeKind With,
 
     public static LifeStyle Of(string map) => Rules.MapFile.Alike(map) switch
     {
-        "fjords" => Cold with { Ropeway = true, Deep = LifeKind.Whale }, "white-sea" => Cold with { Deep = LifeKind.Whale }, "great-delta" => Delta with { Weddings = true }, "nile-delta" or "sunken" => Delta with { Animals = [LifeKind.Buffalo, LifeKind.Goat, LifeKind.Donkey], Weddings = true }, "coral" or "malacca" => Tropic with { Weddings = true, Deep = LifeKind.Dolphin }, "salt-coast" => Desert with { Wagons = [LifeKind.Wagon, LifeKind.Wagon, LifeKind.Wagon], Deep = LifeKind.Dolphin }, // salt
+        "fjords" => Cold with { Ropeway = true, Deep = LifeKind.Whale }, "white-sea" => Cold with { Deep = LifeKind.Whale }, "great-delta" => Delta with { Weddings = true, Cloth = Batik }, "nile-delta" or "sunken" => Delta with { Cloth = Nile, Animals = [LifeKind.Buffalo, LifeKind.Goat, LifeKind.Donkey], Weddings = true }, "coral" or "malacca" => Tropic with { Cloth = Batik, Weddings = true, Deep = LifeKind.Dolphin }, "salt-coast" => Desert with { Cloth = Gulf, Wagons = [LifeKind.Wagon, LifeKind.Wagon, LifeKind.Wagon], Deep = LifeKind.Dolphin }, // salt
         "estuary" => Coast with { Wagons = [LifeKind.Coach, LifeKind.Wagon, LifeKind.Wagon] },
         "ember" => Cold with { People = [LifeKind.Winter, LifeKind.Man, LifeKind.Woman, LifeKind.Fisher], Animals = [LifeKind.Sheep, LifeKind.Goat, LifeKind.Goose], Deep = LifeKind.Whale },
         "wadden-sea" => Coast with { Shore = Haul },

@@ -40,7 +40,8 @@ void vertex() {
 	under_cloud = cloud_shadow(MODEL_MATRIX[3].xz);
 	shade = COLOR.r;
 	land = coast > 0.0 ? textureLod(land_colour, (MODEL_MATRIX[3].xz - world.xy) / world.zw, 3.5).rgb : vec3(0.0);
-	lit = COLOR.a;
+	float own = fract(sin(dot(floor(MODEL_MATRIX[3].xz), vec2(12.99, 78.23))) * 437.58); // one house after the other lights its lamps in the evening
+	lit = COLOR.a * (windows > 0.0 ? smoothstep(0.42 * own, 0.42 * own + 0.10, max(night.x, 0.75 * weather_falls.x)) : 1.0);
 	burnt = COLOR.g * (1.0 - COLOR.b); // what is no tree of a wood is white
 	ruin = COLOR.b * (1.0 - COLOR.g);
 	if (ruin > 0.0) VERTEX *= vec3(1.0, 0.15 + 1.1 * patches(VERTEX.xz * 0.45 + MODEL_MATRIX[3].xz), 1.0); // the roof lies in its walls, higher here and lower there

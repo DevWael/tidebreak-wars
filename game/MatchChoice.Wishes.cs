@@ -107,7 +107,7 @@ public static partial class MatchChoice
         // The waves are red, and blue when the player is red. A friend gets something else.
         if (Survival || Isle) players[^1] = players[^1] with { Colour = Colour == 1 ? 0 : 1 };
         ulong dice = match.Seed * 0x9E3779B97F4A7C15UL + 3208;
-        var free = new Queue<int>(Enumerable.Range(0, Sides.Colours).Where(c => players.All(p => p.Colour != c)).OrderBy(c => Mixed(dice + (ulong)c)));
+        var free = new Queue<int>(Enumerable.Range(0, Sides.Colours).Where(c => players.All(p => p.Colour != c)).OrderBy(c => Sides.IsLikeTheSea(c)).ThenBy(c => Mixed(dice + (ulong)c))); // shallow water is mint: nobody gets that by chance while another one is free
         for (int p = 0; p < players.Length; p++) if (players[p].Colour == null) players[p] = players[p] with { Colour = free.Dequeue() };
         if (players.Select(p => p.Side).Distinct().Count() < players.Length) TellTeamsApart(players, [.. seats.Select(s => s.Colour == null)]);
         return match with { Players = players };
@@ -131,7 +131,7 @@ public static partial class MatchChoice
                 for (int c = 0; c < Sides.Colours; c++)
                 {
                     int has = Array.FindIndex(players, q => q.Colour == c);
-                    if (has == p || has >= 0 && !Changes(has)) continue;
+                    if (has == p || has >= 0 && !Changes(has) || Sides.IsLikeTheSea(c)) continue;
                     Give(p, c, has, own);
                     if (Nearest() is var now && now > best + 0.001) (best, one, other, colour) = (now, p, has, c);
                     Give(p, own, has, c);

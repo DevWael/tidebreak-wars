@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>What somebody of the land does when he goes out.</summary>
-public enum LifeTask { Visit, Fish, Farm, Wash, Pick, Play, Market, Road, Kite, Paint, Fire }
+public enum LifeTask { Visit, Fish, Farm, Wash, Pick, Play, Market, Road, Kite, Paint, Fire, Sweep }
 
 /// <summary>
 /// Who lives on a map and where: villages, their people, boats, animals, cars and small things. It follows from the map alone, so it is
@@ -92,6 +92,7 @@ public sealed partial class LifePlan
         (_onFoot, _onSand, _onRoad, _onSea) = (LifeSearch.Blank(ref _old[2], map.Cells), LifeSearch.Blank(ref _old[3], map.Cells), LifeSearch.Blank(ref _old[4], map.Cells), LifeSearch.Blank(ref _old[5], map.Cells));
         for (int c = 0; c < map.Cells; c++) if (map.Has(c)) (_onFoot[c], _onSand[c], _onRoad[c], _onSea[c]) = (LifeSearch.Price(WorkOutFoot(c)), LifeSearch.Price(WorkOutSand(c)), LifeSearch.Price(WorkOutRoad(c)), LifeSearch.Price(WorkOutSea(c)));
         FindHomes();
+        KeepStreets(); // LifePlan.Village.cs
         SetMarkets();
         GiveWork();
         MoorBoats();
@@ -103,6 +104,7 @@ public sealed partial class LifePlan
         PutThings();
         FindBirds();
         SetScenes();
+        LiveInStreets();
     }
 
     // ---- The ground ----
@@ -275,16 +277,17 @@ public sealed partial class LifePlan
             for (int m = 0; m < markets; m++)
             {
                 Vector3 near = m == 0 ? v.Middle : Homes[One(v.Homes)].Door;
-                if ((FreeSpot(new Vector2(near.X, near.Z), 0, 14, 2, tries: 60) ?? FreeSpot(new Vector2(near.X, near.Z), 0, 26, 1, tries: 60)) is not { } square) continue;
+                Vector2? well = m == 0 ? WellOf(v) : null; // the land has dug one
+                if ((well ?? FreeSpot(new Vector2(near.X, near.Z), 0, 14, 2, tries: 60) ?? FreeSpot(new Vector2(near.X, near.Z), 0, 26, 1, tries: 60)) is not { } square) continue;
                 float turn = Any(0, Mathf.Tau);
-                Put(LifeKind.Well, 0, 1);
-                for (int n = 0; n < Math.Min(5, 1 + v.Homes.Length / 4); n++) Put(LifeKind.Stall, 4, 10);
+                if (well == null) Put(LifeKind.Well, 0, 1);
+                for (int n = 0; n < Math.Min(5, 1 + v.Homes.Length / 4); n++) Put(LifeKind.Stall, 5, 15);
                 for (int n = 0; n < 2; n++) Put(LifeKind.Bench, 3, 10);
                 Put(LifeKind.Baskets, 3, 9);
 
                 void Put(LifeKind kind, float from, float to)
                 {
-                    if (FreeSpot(square, from, to, kind == LifeKind.Stall ? 1 : 0, tries: 30) is not { } at) return;
+                    if (FreeSpot(square, from, to, kind == LifeKind.Stall ? 1 : 0, tries: 70) is not { } at) return;
                     Take(at, kind == LifeKind.Stall ? 1 : 0);
                     Vector2 way = square - at;
                     Props.Add(new Prop(kind, Stand(at), kind == LifeKind.Well ? turn : Mathf.Atan2(way.X, way.Y), 1, One(Style.Cloth), v.Number));

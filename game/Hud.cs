@@ -73,7 +73,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SignMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new GiftSigns(this), new TransportLabels(this), new PlacementWords(this), new GoalPanel(this), new SteelConsole(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new WaveMoment(this), new DownfallMoment(this), new IslePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new PowerBar(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), new WatchPanel(this), new RacePanel(this), messages, new SignWheel(this), new PlanPen(this), new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
+        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SignMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new GoalMarks(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new GiftSigns(this), new TransportLabels(this), new PlacementWords(this), new GoalPanel(this), new SteelConsole(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new WaveMoment(this), new DownfallMoment(this), new IslePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new PowerBar(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), new WatchPanel(this), new RacePanel(this), messages, new SignWheel(this), new PlanPen(this), new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);
@@ -124,7 +124,7 @@ public sealed partial class Hud : Control
     private Vector3 _view;
     private Vector2? _rested;
     private bool _touched;
-    private Rect2? _clicked; // a beginner has done what the card is about: it goes until the mouse has been elsewhere
+    private Rect2? _clicked; // who has pressed a picture has done what its card is about, and looks at the battle behind it: it goes until the mouse has been elsewhere
     private int _stirred = 3;
     private bool _wasHidden;
 
@@ -141,7 +141,7 @@ public sealed partial class Hud : Control
                 if (_parts[n].Wheel(press.ButtonIndex == MouseButton.WheelDown ? 1 : -1)) GetViewport().SetInputAsHandled();
                 return;
             }
-            if (Newcomer.IsEased(Battle.Match.Setup)) _clicked = _parts[n].TipAt(press.Position)?.Box ?? _clicked;
+            if (_parts[n] is BuildMenu || Newcomer.IsEased(Battle.Match.Setup)) _clicked = _parts[n].TipAt(press.Position)?.Box ?? _clicked;
             _parts[n].Press(press);
             GetViewport().SetInputAsHandled();
             return;

@@ -18,7 +18,7 @@ public enum LifeKind
     Engine, Wagon, Coach, CableCar, Pylon, Halt,
     // Things.
     Washing, Stall, Nets, FishRack, Woodpile, Hay, Baskets, CrabPots, Well, Bench, Hive, FieldKitchen, ToolCart, WeldSet, CrateStack,
-    Easel, Campfire, LampPost, Fence, Scarecrow, Kite, KiteLine,
+    Easel, Campfire, LampPost, Fence, Scarecrow, Doorway, DoorLeaf, Lantern, Kite, KiteLine, Broom,
 }
 
 /// <summary>
