@@ -7,8 +7,36 @@ namespace TidebreakWars.Game;
 // a match is drawn on the set-up with a controller: an arrow, a ring, a cross in two strokes, and it lies on the ground when the match begins.
 public partial class SelfTest
 {
+    /// <summary>Matches begin and end quickly, each in another colour: what paints the pictures beside the game is stopped in the middle again and again, and the clean-up of C# comes in between.</summary>
+    private async Task CheckCoats()
+    {
+        string[] blue = [.. TidebreakWars.Rules.Catalogue.Standard.All.Select(t => $"res://assets/portraits/{t.Model}.webp").Distinct().Where(f => ResourceLoader.Exists(f)).Where(f => { using Image? image = CoatPictures.Blue(f); return image?.GetWidth() is not > 300; })]; // no text
+        Check("every picture of the build menu can take another colour", blue.Length == 0, string.Join(" ", blue.Take(5)));
+        // --coats=400 goes on for a minute, each time with other dice: that is how the crash was found (docs/hunt.md).
+        string? more = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--coats="))?[8..]; // no text
+        int rounds = int.Parse(more ?? "60");
+        var dice = new Random(more == null ? 5 : System.Environment.ProcessId);
+        TidebreakWars.Rules.UnitType[] all = [.. TidebreakWars.Rules.Catalogue.Standard.All];
+        for (int n = 0; n < rounds; n++)
+        {
+            CoatPictures.Paint(new Color(0.9f, n % 9 * 0.1f, 0.1f), false, all);
+            for (int k = dice.Next(1, n % 4 == 0 ? 60 : 12); k > 0; k--)
+            {
+                await Frames(1);
+                for (int look = 0; look < 6; look++) _ = Look.Portrait(all[dice.Next(all.Length)])?.GetWidth();
+                GC.Collect(k % 3, GCCollectionMode.Forced, k % 2 == 0);
+            }
+            if (n % 3 == 0) CoatPictures.Leave();
+        }
+        await Until(() => Beside.Busy == 0, 600);
+        CoatPictures.Leave();
+        Check("the pictures take another colour again and again", Beside.Busy == 0);
+    }
+
     private async Task CheckStarts()
     {
+        await CheckCoats();
+        if (OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--coats="))) return;
         SampleRecord.Use();
         SampleSaves.Use(0);
         CheckCounted();
