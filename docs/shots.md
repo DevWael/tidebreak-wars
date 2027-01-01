@@ -745,7 +745,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [flag-usa.webp](../wiki/images/flag-usa.webp) | [Home](../wiki/Home.md) and 2 more | United States | stays | a flag |
 | [first.jpg](../wiki/images/first.jpg) | a tool or a folder |  | stays | the first drafts of the wiki, for whoever works on it |
 | [plan-airfield.webp](../wiki/images/plan-airfield.webp) | [Airfield](../wiki/Airfield.md) | Airfield from the side, the front and above | today | `python3` |
-| [plan-arrow.webp](../wiki/images/plan-arrow.webp) | [Arrow](../wiki/Arrow.md) | Arrow from the side, the front and above | old | `python3` |
+| [plan-arrow.webp](../wiki/images/plan-arrow.webp) | [Arrow](../wiki/Arrow.md) | Arrow from the side, the front and above | today | `python3` |
 | [plan-ash-storm.webp](../wiki/images/plan-ash-storm.webp) | [Ash-Mast](../wiki/Ash-Mast.md) | Ash Mast from the side, the front and above | today | `python3` |
 | [plan-barracks.webp](../wiki/images/plan-barracks.webp) | [Barracks](../wiki/Barracks.md) | Barracks from the side, the front and above | today | `python3` |
 | [plan-base-carrier.webp](../wiki/images/plan-base-carrier.webp) | [Base-Carrier](../wiki/Base-Carrier.md) | Base Carrier from the side, the front and above | today | `python3` |
@@ -767,13 +767,13 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [plan-codebreaker.webp](../wiki/images/plan-codebreaker.webp) | [Codebreaker](../wiki/Codebreaker.md) | Codebreaker from the side, the front and above | today | `python3` |
 | [plan-coil-crawler.webp](../wiki/images/plan-coil-crawler.webp) | [Coil-Crawler](../wiki/Coil-Crawler.md) | Coil Crawler from the side, the front and above | today | `python3` |
 | [plan-colossus.webp](../wiki/images/plan-colossus.webp) | [Colossus](../wiki/Colossus.md) | Colossus from the side, the front and above | today | `python3` |
-| [plan-comet.webp](../wiki/images/plan-comet.webp) | [Comet](../wiki/Comet.md) | Comet from the side, the front and above | old | `python3` |
+| [plan-comet.webp](../wiki/images/plan-comet.webp) | [Comet](../wiki/Comet.md) | Comet from the side, the front and above | today | `python3` |
 | [plan-conscripts.webp](../wiki/images/plan-conscripts.webp) | [Conscripts](../wiki/Conscripts.md) | Conscripts from the side, the front and above | today | `python3` |
 | [plan-coxswain.webp](../wiki/images/plan-coxswain.webp) | [Coxswain](../wiki/Coxswain.md) | Coxswain from the side, the front and above | today | `python3` |
 | [plan-crawling-bastion.webp](../wiki/images/plan-crawling-bastion.webp) | [Crawling-Bastion](../wiki/Crawling-Bastion.md) | Crawling Bastion from the side, the front and above | today | `python3` |
 | [plan-crossing-rig.webp](../wiki/images/plan-crossing-rig.webp) | [Crossing-Rig](../wiki/Crossing-Rig.md) | Crossing Rig from the side, the front and above | today | `python3` |
 | [plan-crystal-spire.webp](../wiki/images/plan-crystal-spire.webp) | [Crystal-Spire](../wiki/Crystal-Spire.md) | Crystal Spire from the side, the front and above | today | `python3` |
-| [plan-cuirassier.webp](../wiki/images/plan-cuirassier.webp) | [Cuirassier](../wiki/Cuirassier.md) | Cuirassier from the side, the front and above | old | `python3` |
+| [plan-cuirassier.webp](../wiki/images/plan-cuirassier.webp) | [Cuirassier](../wiki/Cuirassier.md) | Cuirassier from the side, the front and above | today | `python3` |
 | [plan-deep-cradle.webp](../wiki/images/plan-deep-cradle.webp) | [Deep-Cradle](../wiki/Deep-Cradle.md) | Deep Cradle from the side, the front and above | today | `python3` |
 | [plan-domna.webp](../wiki/images/plan-domna.webp) | [Domna](../wiki/Domna.md) | Domna from the side, the front and above | today | `python3` |
 | [plan-dovecote.webp](../wiki/images/plan-dovecote.webp) | [Dovecote](../wiki/Dovecote.md) | Dovecote from the side, the front and above | today | `python3` |
@@ -781,7 +781,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [plan-dragon-rain.webp](../wiki/images/plan-dragon-rain.webp) | [Dragon-Battery](../wiki/Dragon-Battery.md) | Dragon Battery from the side, the front and above | today | `python3` |
 | [plan-drawbridge.webp](../wiki/images/plan-drawbridge.webp) | [Drawbridge](../wiki/Drawbridge.md) | Drawbridge from the side, the front and above | today | `python3` |
 | [plan-drill-hall.webp](../wiki/images/plan-drill-hall.webp) | [Drill-Hall](../wiki/Drill-Hall.md) | Drill Hall from the side, the front and above | today | `python3` |
-| [plan-drone-truck.webp](../wiki/images/plan-drone-truck.webp) | [Drone-Truck](../wiki/Drone-Truck.md) | Drone Truck from the side, the front and above | old | `python3` |
+| [plan-drone-truck.webp](../wiki/images/plan-drone-truck.webp) | [Drone-Truck](../wiki/Drone-Truck.md) | Drone Truck from the side, the front and above | today | `python3` |
 | [plan-dry-dock.webp](../wiki/images/plan-dry-dock.webp) | [Dry-Dock](../wiki/Dry-Dock.md) | Dry Dock from the side, the front and above | today | `python3` |
 | [plan-engineers.webp](../wiki/images/plan-engineers.webp) | [Engineers](../wiki/Engineers.md) | Engineers from the side, the front and above | today | `python3` |
 | [plan-exo-ranger.webp](../wiki/images/plan-exo-ranger.webp) | [Exo-Ranger](../wiki/Exo-Ranger.md) | Exo Ranger from the side, the front and above | today | `python3` |
@@ -822,7 +822,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [plan-illusionist.webp](../wiki/images/plan-illusionist.webp) | [Illusionist](../wiki/Illusionist.md) | Illusionist from the side, the front and above | today | `python3` |
 | [plan-indus.webp](../wiki/images/plan-indus.webp) | [Indus](../wiki/Indus.md) | Indus from the side, the front and above | today | `python3` |
 | [plan-iron-watch.webp](../wiki/images/plan-iron-watch.webp) | [Iron-Watch](../wiki/Iron-Watch.md) | Iron Watch from the side, the front and above | today | `python3` |
-| [plan-kestrel.webp](../wiki/images/plan-kestrel.webp) | [Kestrel](../wiki/Kestrel.md) | Kestrel from the side, the front and above | old | `python3` |
+| [plan-kestrel.webp](../wiki/images/plan-kestrel.webp) | [Kestrel](../wiki/Kestrel.md) | Kestrel from the side, the front and above | today | `python3` |
 | [plan-lammergeier.webp](../wiki/images/plan-lammergeier.webp) | [Lammergeier](../wiki/Lammergeier.md) | Lammergeier from the side, the front and above | today | `python3` |
 | [plan-lamplighter.webp](../wiki/images/plan-lamplighter.webp) | [Lamplighter](../wiki/Lamplighter.md) | Lamplighter from the side, the front and above | today | `python3` |
 | [plan-lenj.webp](../wiki/images/plan-lenj.webp) | [Lenj](../wiki/Lenj.md) | Lenj from the side, the front and above | today | `python3` |
@@ -844,7 +844,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [plan-moray.webp](../wiki/images/plan-moray.webp) | [Moray](../wiki/Moray.md) | Moray from the side, the front and above | today | `python3` |
 | [plan-mule.webp](../wiki/images/plan-mule.webp) | [Mule](../wiki/Mule.md) | Mule from the side, the front and above | today | `python3` |
 | [plan-naval-yard.webp](../wiki/images/plan-naval-yard.webp) | [Naval-Yard](../wiki/Naval-Yard.md) | Naval Yard from the side, the front and above | today | `python3` |
-| [plan-night-crane.webp](../wiki/images/plan-night-crane.webp) | [Night-Crane](../wiki/Night-Crane.md) | Night Crane from the side, the front and above | old | `python3` |
+| [plan-night-crane.webp](../wiki/images/plan-night-crane.webp) | [Night-Crane](../wiki/Night-Crane.md) | Night Crane from the side, the front and above | today | `python3` |
 | [plan-night-net.webp](../wiki/images/plan-night-net.webp) | [Night-Net](../wiki/Night-Net.md) | Night Net from the side, the front and above | today | `python3` |
 | [plan-night-owl.webp](../wiki/images/plan-night-owl.webp) | [Night-Owl](../wiki/Night-Owl.md) | Night Owl from the side, the front and above | today | `python3` |
 | [plan-nightjar.webp](../wiki/images/plan-nightjar.webp) | [Nightjar](../wiki/Nightjar.md) | Nightjar from the side, the front and above | today | `python3` |
@@ -895,7 +895,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [plan-summit-guard.webp](../wiki/images/plan-summit-guard.webp) | [Summit-Guard](../wiki/Summit-Guard.md) | Summit Guard from the side, the front and above | today | `python3` |
 | [plan-sun-chariot.webp](../wiki/images/plan-sun-chariot.webp) | [Sun-Chariot](../wiki/Sun-Chariot.md) | Sun Chariot from the side, the front and above | today | `python3` |
 | [plan-sunflower.webp](../wiki/images/plan-sunflower.webp) | [Sunflower-Array](../wiki/Sunflower-Array.md) | Sunflower Array from the side, the front and above | today | `python3` |
-| [plan-swallow.webp](../wiki/images/plan-swallow.webp) | [Swallow](../wiki/Swallow.md) | Swallow from the side, the front and above | old | `python3` |
+| [plan-swallow.webp](../wiki/images/plan-swallow.webp) | [Swallow](../wiki/Swallow.md) | Swallow from the side, the front and above | today | `python3` |
 | [plan-tech-works.webp](../wiki/images/plan-tech-works.webp) | [Tech-Works](../wiki/Tech-Works.md) | Tech Works from the side, the front and above | today | `python3` |
 | [plan-thousand-wings.webp](../wiki/images/plan-thousand-wings.webp) | [Drone-Hive](../wiki/Drone-Hive.md) | Drone Hive from the side, the front and above | today | `python3` |
 | [plan-thunder-drummer.webp](../wiki/images/plan-thunder-drummer.webp) | [Thunder-Drummer](../wiki/Thunder-Drummer.md) | Thunder Drummer from the side, the front and above | today | `python3` |
@@ -903,16 +903,16 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [plan-thunderhead.webp](../wiki/images/plan-thunderhead.webp) | [Thunderhead](../wiki/Thunderhead.md) | Thunderhead from the side, the front and above | today | `python3` |
 | [plan-tsar-bomb.webp](../wiki/images/plan-tsar-bomb.webp) | [Bomber-Base](../wiki/Bomber-Base.md) | Bomber Base from the side, the front and above | today | `python3` |
 | [plan-tunnel-gun.webp](../wiki/images/plan-tunnel-gun.webp) | [Tunnel-Gun](../wiki/Tunnel-Gun.md) | Tunnel Gun from the side, the front and above | today | `python3` |
-| [plan-turtle.webp](../wiki/images/plan-turtle.webp) | [Turtle](../wiki/Turtle.md) | Turtle from the side, the front and above | old | `python3` |
+| [plan-turtle.webp](../wiki/images/plan-turtle.webp) | [Turtle](../wiki/Turtle.md) | Turtle from the side, the front and above | today | `python3` |
 | [plan-understudy.webp](../wiki/images/plan-understudy.webp) | [Understudy](../wiki/Understudy.md) | Understudy from the side, the front and above | today | `python3` |
 | [plan-vanishing-gun.webp](../wiki/images/plan-vanishing-gun.webp) | [Vanishing-Gun](../wiki/Vanishing-Gun.md) | Vanishing Gun from the side, the front and above | today | `python3` |
 | [plan-volt-trooper.webp](../wiki/images/plan-volt-trooper.webp) | [Volt-Trooper](../wiki/Volt-Trooper.md) | Volt Trooper from the side, the front and above | today | `python3` |
-| [plan-wagon-fort.webp](../wiki/images/plan-wagon-fort.webp) | [Wagon-Fort](../wiki/Wagon-Fort.md) | Wagon Fort from the side, the front and above | old | `python3` |
+| [plan-wagon-fort.webp](../wiki/images/plan-wagon-fort.webp) | [Wagon-Fort](../wiki/Wagon-Fort.md) | Wagon Fort from the side, the front and above | today | `python3` |
 | [plan-war-hangar.webp](../wiki/images/plan-war-hangar.webp) | [War-Hangar](../wiki/War-Hangar.md) | War Hangar from the side, the front and above | today | `python3` |
 | [plan-wind-rider.webp](../wiki/images/plan-wind-rider.webp) | [Wind-Rider](../wiki/Wind-Rider.md) | Wind Rider from the side, the front and above | today | `python3` |
 | [plan-windmill-coil.webp](../wiki/images/plan-windmill-coil.webp) | [Windmill-Coil](../wiki/Windmill-Coil.md) | Windmill Coil from the side, the front and above | today | `python3` |
 | [plan-winter-tower.webp](../wiki/images/plan-winter-tower.webp) | [Winter-Tower](../wiki/Winter-Tower.md) | Winter Tower from the side, the front and above | today | `python3` |
-| [plan-workshop-walker.webp](../wiki/images/plan-workshop-walker.webp) | [Workshop-Walker](../wiki/Workshop-Walker.md) | Workshop Walker from the side, the front and above | old | `python3` |
+| [plan-workshop-walker.webp](../wiki/images/plan-workshop-walker.webp) | [Workshop-Walker](../wiki/Workshop-Walker.md) | Workshop Walker from the side, the front and above | today | `python3` |
 | [plan-zeppelin.webp](../wiki/images/plan-zeppelin.webp) | [Iron-Zeppelin](../wiki/Iron-Zeppelin.md) | Iron Zeppelin from the side, the front and above | today | `python3` |
 | [near-airfield.webp](../wiki/images/near-airfield.webp) | [Airfield](../wiki/Airfield.md) | Airfield up close | today | `python3` |
 | [near-arrow.webp](../wiki/images/near-arrow.webp) | [Arrow](../wiki/Arrow.md) | Arrow up close | old | `python3` |
