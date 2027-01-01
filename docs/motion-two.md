@@ -72,7 +72,7 @@ Battle of 300 on Storm Coast, before and now, without what other threads have ma
 - **Nobody has seen it move.** All of this was judged from rows of single pictures, on a computer without a graphics card.
 - **Sky Trooper:** in the rows of the turn and the stop he only stands. After a leap the rules let him wait for the next one. His leap itself was seen.
 - **From the usual height** knees, hatches and heads are too small to see. The ring of wind and the lean are made larger there, but no judge has looked from there.
-- **Water:** spray under rotors and skirts is built and was not photographed.
+- **Water:** the mist under rotors was looked at in two pictures, without a judge. The spray of a hovercraft that brakes on water was not.
 - **Not done:** the bag in the beak of the Stork does not swing by itself, the two guns on the Iron Zeppelin stand still, and the feet of the Turtle do not paddle.
 
 ## For whoever joins the threads

@@ -34,8 +34,9 @@ public partial class Effects
         at.Y = Bottom(at);
         if (water)
         {
-            Add(Kind.Spray, at + Vector3.Up * 0.15f, way * pace * 1.1f + Vector3.Up * Any(0.6f, 1.8f), 0.28f * power * wide, 1.5f * power * wide, Any(0.5f, 0.85f), Foam with { A = 0.34f * force }, low: at.Y);
-            if (_random.NextSingle() < 0.16f) Add(Kind.Ring, middle with { Y = at.Y + 0.12f }, Vector3.Zero, reach * 0.35f, 5.5f * (0.6f + 0.4f * power), 1.0f, new Color(0.72f, 0.82f, 0.86f, 0.17f * force), more: 0.35f, brake: 0.9f);
+            // Mist runs out low over the waves, with a few drops in it. The sea itself shows the ring that is pressed into it.
+            Add(Kind.Smoke, at + Vector3.Up * 0.2f, way * pace * 1.1f + Vector3.Up * Any(0.1f, 0.5f), (0.5f + 0.4f * power) * wide, (1.8f + 1.4f * power) * wide, Any(0.7f, 1.2f), Foam with { A = 0.20f * force }, low: at.Y, brake: 1.3f, fly: 0.08f);
+            if (_random.NextSingle() < 0.35f) Add(Kind.Spray, at + Vector3.Up * 0.15f, way * pace * 1.2f + Vector3.Up * Any(0.6f, 1.8f), 0.16f * power * wide, 0.9f * power * wide, Any(0.4f, 0.7f), Foam with { A = 0.22f * force }, low: at.Y);
             return;
         }
         (Color dust, float loose) = Stirs(at);
