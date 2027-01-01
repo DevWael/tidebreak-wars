@@ -300,4 +300,3 @@ wiki/images/coast-*.webp | coastmap | own | python3 tools/wiki_maps.py
 wiki/images/strike-*.webp | fire units | own | python3 tools/wiki_moments.py {name} --jobs=1
 wiki/images/giant-*.webp | fire units | own | python3 tools/wiki_moments.py {name} --jobs=1
 wiki/images/scene-*.webp | fire units | own | python3 tools/wiki_moments.py {name} --jobs=1
-docs/open-mistakes/*.jpg | stays | each mistake before and after its repair
