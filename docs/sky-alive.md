@@ -84,7 +84,7 @@ A second fresh eye saw the last four again after the repair, in the same way: tw
 
 ## Not done, or not proven
 
-- **Crews** at a field do what they did before. They do not wave, and they do not roll back with the aircraft.
+- **Crews** run to an aircraft with fuel, go back before it leaves and wave after it: that was there, and nothing is new in it. On a field on sea legs and on a deck there are still none.
 - **Hot air** is steam and light behind the jets. The ground behind them does not shimmer: that needs one more look into the picture.
 - **A look for each coast and hour:** the birds and the colour of rays and haze are of each coast. The clouds and their shade are as they were.
 - **Decks:** how high an aircraft is over the deck of its mother ship is counted now, and nobody has looked at a picture of it.
@@ -92,3 +92,4 @@ A second fresh eye saw the last four again after the repair, in the same way: tw
 - **Simurgh** looks nearly as before. What moves is small.
 - **Rays at the edge of a storm** are very faint.
 - **No graphics card** was there: pictures come from a processor, and what it costs a graphics card is only counted by `--budget`.
+- **Tests:** after the newest shared state was joined, weight, breaking, flyers, units, night, weather, nature, life, replays, saves, lightfire, land and budget pass. The rules were not touched, so their tests were not run, nor was the full test. Costs and strips were taken just before that.
