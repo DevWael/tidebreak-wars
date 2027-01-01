@@ -1,0 +1,128 @@
+{
+ "barracks": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "No soldier goes in or out and nothing moves behind the windows.",
+  "odd": "is put up 4: roof plates hang in the air."
+ },
+ "deep-cradle": {
+  "rest": 2,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The crane never turns and the water makes no waves.",
+  "odd": "is put up 1: the pool is full of water before anything else stands."
+ },
+ "firework-battery": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "The lanterns do not swing and the fan hardly turns.",
+  "odd": "is put up 4 to 5: the whole fan is there from one picture to the next; does nothing 1 to 6: a white ball of light floats over the fan."
+ },
+ "hacker": {
+  "rest": 3,
+  "start": 3,
+  "curve": 4,
+  "stop": 4,
+  "up": null,
+  "dead": "His hands do not type and his body does not lean.",
+  "odd": ""
+ },
+ "high-dam": {
+  "rest": 2,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "The water does not foam or splash and the wheels do not turn.",
+  "odd": "is put up 1 and 2: the two red flowers stand in the air before their columns are there."
+ },
+ "lammergeier": {
+  "rest": 5,
+  "start": 8,
+  "curve": 8,
+  "stop": 2,
+  "up": null,
+  "dead": "The bird does not rear up or swing when it stops.",
+  "odd": "does nothing 1 to 4: thick black smoke hides it although nothing burns; stops 1 to 6: all pictures look the same."
+ },
+ "night-owl": {
+  "rest": 7,
+  "start": 7,
+  "curve": 8,
+  "stop": 5,
+  "up": null,
+  "dead": "The wings never beat and the feathers never spread.",
+  "odd": "stops 1 to 6: it does not stop but goes on to circle, steep on one wing."
+ },
+ "ninelink": {
+  "rest": 6,
+  "start": 6,
+  "curve": 8,
+  "stop": 5,
+  "up": null,
+  "dead": "The dragon head never turns, its jaw and feet never move.",
+  "odd": ""
+ },
+ "oil-rig": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The drill does not turn and no pump works.",
+  "odd": "is put up 4 and 5: the flame is there as a dark solid lump before it burns."
+ },
+ "panther": {
+  "rest": 6,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The turret does not turn to look around.",
+  "odd": ""
+ },
+ "saltkeep": {
+  "rest": 8,
+  "start": 6,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "No smoke or foam shows that the engine starts.",
+  "odd": ""
+ },
+ "shrike": {
+  "rest": 6,
+  "start": 8,
+  "curve": 8,
+  "stop": 5,
+  "up": null,
+  "dead": "No grass or dust is blown away under the fans.",
+  "odd": ""
+ },
+ "steppe-raider": {
+  "rest": 5,
+  "start": 7,
+  "curve": 8,
+  "stop": 5,
+  "up": null,
+  "dead": "The nose does not dip when it brakes.",
+  "odd": "turns 1 to 6 and stops 1 to 4: the dirt thrown up is hard dark squares."
+ },
+ "thousand-wings": {
+  "rest": 1,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "No drone flies in or out of the tubes.",
+  "odd": ""
+ }
+}
