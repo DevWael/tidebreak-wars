@@ -109,14 +109,17 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 	across = sharp > 0.02 ? across / sharp : vec2(0.0, 1.0);
 
 	// On some coasts the map calls all of the land earth, and the home has painted it green: there only a way is bare.
-	float naked = GREEN[coast] > 0.5 ? bare : bare * smoothstep(0.04, 0.20, sharp);
+	float swallowed = GREEN[coast] * smoothstep(0.80, 0.97, textureLod(home_map, at, 0.0).r); // a base has swallowed the yards and ways in it
+	float naked = GREEN[coast] > 0.5 ? bare * (1.0 - swallowed) : bare * smoothstep(0.04, 0.20, sharp);
 	// Long grass and short turf between it. The edge has a height: light on the side of the sun, and a dark foot on the other.
-	float stands_long = LONG[coast] * free_ * gentle * (1.0 - naked) * (1.0 - 0.45 * smoothstep(0.10, 0.22, size));
+	float stands_long = LONG[coast] * free_ * gentle * (1.0 - naked) * (1.0 - 0.25 * smoothstep(0.10, 0.30, size));
 	if (stands_long > 0.01) {
-		float here = long_grass(ground, size), tall = smoothstep(0.495, 0.535, here), blade_ = combed(ground, normalize(vec2(0.8, 0.45)), 1.3, size);
+		float here = long_grass(ground, size), frayed = 0.045 * from_high, tall = smoothstep(0.495 - frayed, 0.535 + frayed, here + 1.2 * frayed * (fine + grit - 1.0)), blade_ = combed(ground, normalize(vec2(0.8, 0.45)), 1.3, size);
 		vec2 to = vec2(long_grass(ground + vec2(0.5, 0.0), size), long_grass(ground + vec2(0.0, 0.5), size)) - here;
-		float rim = smoothstep(0.045, 0.010, abs(here - 0.500)) * smoothstep(0.24, 0.09, size);
-		colour = mix(colour, mix(TUFT[coast] * (coast == 3 ? 1.1 : 0.92), colour, 0.22) * (0.70 + 0.50 * blade_ + 0.25 * (broad - 0.5)), 0.86 * stands_long * tall);
+		float rim = smoothstep(0.045, 0.010, abs(here - 0.500)) * smoothstep(0.40, 0.12, size);
+		// From the height of play it is the ripe heads that one sees, lighter and drier than the turf, and thin where the patch ends.
+		vec3 ripe = mix(TUFT[coast], HIGH[coast], coast == 3 ? 0.0 : 0.55 * from_high * smoothstep(0.52, 0.60, here + 0.10 * (fine - 0.5)));
+		colour = mix(colour, mix(ripe * (coast == 3 ? 1.1 : 0.92), colour, 0.22) * (0.70 + 0.50 * blade_ + 0.25 * (broad - 0.5)), 0.86 * stands_long * tall);
 		colour *= 1.0 + stands_long * (0.14 * (1.0 - tall) - 0.26 * rim * (1.0 - tall));
 		lean += clamp(vec2(-to.x, to.y) * 5.0, -0.16, 0.16) * rim * stands_long;
 		// Flowers come up where the grass is short, in drifts.
@@ -169,7 +172,7 @@ vec3 worn(vec3 colour, float bare, inout vec2 lean, inout float rough, inout flo
 		lean += vec2(down.x, -down.y) * 0.34 * tread * riser;
 	}
 
-	float edge = smoothstep(0.12, 0.60, sharp) * free_ * gentle, road = bare * free_ * gentle * (1.0 - GREEN[coast] * smoothstep(0.80, 0.97, textureLod(home_map, at, 0.0).r)); // a base has swallowed the yards and ways in it
+	float edge = smoothstep(0.12, 0.60, sharp) * free_ * gentle, road = bare * free_ * gentle * (1.0 - swallowed);
 	vec2 along = vec2(-across.y, across.x);
 	Near n = Near(0.0, vec2(0.0), colour, 0.0, 1.0);
 	if (road > 0.02) {
