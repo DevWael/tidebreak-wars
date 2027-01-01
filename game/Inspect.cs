@@ -257,6 +257,7 @@ public partial class Inspect(Main main, string folder) : Node
         World.Health[one] = type.Health * 42;
         See(front, 12); await Wait(2.5f); await Shot("broken");
         World.Health[one] = type.Health * 100;
+        await Wait(1.5f); Clean(); // or it would still burn when it starts
         if (!still)
         {
             World.Give(new Command(player, OrderKind.Move, CellBy(ahead_ * 26 + aside * 14), -1, [World.IdOf(one)]));
