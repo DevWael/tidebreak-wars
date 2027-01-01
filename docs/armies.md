@@ -452,7 +452,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Pike** | 1,100 | 18 s | 1,400 hull | 7.6 m/s | 95 m | Dry Dock | Tech Works |
 | **Splinter** | 480 | 10 s | 460 hull | 13 m/s | 95 m | Dry Dock | — |
 | **Bristler** | 1,200 | 17 s | 1,300 hull | 8 m/s | 115 m | Dry Dock | Drill Hall |
-| **Groundswell** | 3,000 | 32 s | 3,300 hull | 5.2 m/s | 90 m | Dry Dock | Tech Works |
+| **Groundswell** | 2,700 | 32 s | 3,300 hull | 5.2 m/s | 90 m | Dry Dock | Tech Works |
 | **Oxcart** | 1,000 | 16 s | 2,700 hull | 12.5 m/s | 85 m | Dry Dock | — |
 
 - **Pike.** Submarine. Enemies cannot see it under water. It also has a gun for targets on land.
