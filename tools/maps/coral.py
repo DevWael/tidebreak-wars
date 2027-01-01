@@ -433,10 +433,10 @@ WEAK = ["The wall fell towards the reef in the south-east. At Ebb a bar leads up
 
 
 def plan(w, r, h, kind):
-    out = {"title": "Coral Isles", "about": "Green islands around a coral sea. In low water tanks cross on the reefs.",
+    out = {"title": "Coral Isles", "about": "Green islands around a coral sea. At low water tanks cross on the reefs.",
            "wet": True, "starts": [{k: s[k] for k in ("land", "sea", "harbour", "front")} | {"landReach": 42, "seaReach": 24} for s in STARTS], "vents": [], "salvage": [], "bridges": [],
            "forts": [{k: v for k, v in f.items() if k != "breaches"} | {"breaches": f["breaches"], "weak": {"place": f["breaches"][0], "opens": "Ebb", "how": how}} for f, how in zip(r["forts"], WEAK)],
-           "lands": [["Coral reef", "Dry in low water, slow for tanks. Ships only in high water."], ["Deep pools", "They never fall dry. Ships in them wait for high water."], ["Mangrove", "Hides units. No tanks and no ships."], ["Jungle", "Hides units. Very slow, and no hovercraft."], ["Hills and limestone", "Nobody gets up there."], ["Fortresses", "Each has a gap in its wall that opens in low water."]]}
+           "lands": [["Coral reef", "Dry at low water, slow for tanks. Ships only at high water."], ["Deep pools", "They never dry out. Ships in them wait for high water."], ["Mangrove", "Hides units. No tanks and no ships."], ["Jungle", "Hides units. Very slow, and no hovercraft."], ["Hills and limestone", "Nobody can climb them."], ["Fortresses", "Each has a gap in its wall that opens at low water."]]}
     find = Finder(w, r, h, kind, out, STARTS, soft=("mangrove", "jungle"))
     find.vents("home", "Home", 9, 36)
     find.vents("sea", "Sea", 16, 50, choices=2, lead=0.70)

@@ -44,6 +44,7 @@ On the field of a battle 16 is allowed too (`Kit.Mark`), at units and places. In
 | Side | A name above its bands: green YOUR TEAM, red ENEMIES. Only enemy teams of several have a number: TEAM 2. No signs |
 | Fact that can be copied | A flat field with a small sign at its end. It does not look like a key |
 | Disc | Colour and start place in one, as on the map. What is left to chance is always the same sign: a question mark in a ring, which has the colour when that one is known |
+| Text of several lines | Never one word alone on the last line: `Look.Together` |
 | Tile with a picture | The name lies on the picture. One size of letters for all of them |
 | Panel | Plain steel without a pattern, also its corners: `Kit.Corner`, 5f7d8c. Its heading is white. Panels beside each other are equally high |
 | Map | Its frame is the same for every coast and on every page before a match. Where it has another shape it goes on inside the frame, darker and out of focus |

@@ -1,28 +1,15 @@
-A pickup with two missiles on the roof. It was here a moment ago.
+This pickup carries guided missiles on its roof. It costs {steppe-raider.cost}, needs no radar and takes nine seconds to build.
 
-## What it is
+## Keeping your distance
 
-A car that carried cabbages, new paint, a cage in front, and a box with guided missiles that turns on the roof. One drives, one aims, both know every road, also those that are none.
+Its missiles reach {steppe-raider.range} and lose no accuracy while it drives. A [[Bulwark]] reaches {bulwark.range} and can't catch it, so four Raiders that keep moving can take a lone tank apart and lose nothing. Send them past the target with move orders instead of attack orders, or they'll stop to shoot.
 
-It repairs itself when nobody shoots at it. The crew stops behind a hill, there is some hammering, and it comes back.
+It does less well once there are rifles about. {steppe-raider.health} health doesn't last against [[Conscripts]], and missiles are wasted on people. They also do about a third less damage to buildings, and one Raider needs about two and a half minutes for an [[Extractor Bunker]]. A [[Pillbox]] or a [[Storm Coil]] outranges it by a few metres. And if your missiles keep missing, look for a [[Static]] nearby and kill that first.
 
-## How to use it
+Surge Boost makes it 60% faster for four seconds. The crew uses it on its own unless you tell it not to, so check that it's ready before you go in deep.
 
-- Shoot from as far as it can, {steppe-raider.range}, and drive away.
-- Come in groups of four and hit one tank after the other.
-- Never fight for a place. Take it when it is empty, leave when it is full.
-- The ability is for the way out.
+## Between raids
 
-## What beats it and what it beats
+After ten seconds without a hit it starts to repair itself, and it is good as new in about a minute and a half. You don't need to drive home, only out of sight. Rotating two groups of four works well: one bothers the vents while the other recovers behind a hill.
 
-Tanks, vehicles and ships, from far. Rifles make holes in it quickly, and turrets hit it on the way in.
-
-## At low and at high water
-
-At low water the whole ground of the sea is one wide road, and only the [[Sun Chariot]] is faster on it. Watch the clock: it cannot swim.
-
-## Good together with
-
-- [[Wind Rider]] against soldiers.
-- [[Stork]], a workshop that lands anywhere.
-- [[Windmill Coil]] at home, while everybody is out.
+Later in the match they're still useful for hunting [[Thunderhead|Thunderheads]], which can't hit anything closer than 38 m.

@@ -1,55 +1,84 @@
-**Short answers.**
+Things people get stuck on, roughly in the order they come up.
 
 ## The game
 
-**Do I need the internet?** No. You play alone, or with friends in the same network. Nothing goes to a server of ours.
+**Do I need an internet connection?**
+No. You can play alone or with friends on the same network, and there's no server involved.
 
-**How long does a match take?** Most take 20 to 35 minutes. [[Ways to play|Vents only]] takes 5 to 10.
+**How long is a match?**
+One against one usually takes 20 to 35 minutes, and two against two a little longer. With eight players it can go on for over an hour. If you have less time, [[Ways to play|Vents only]] takes 5 to 10 minutes.
 
-**Is there a limit for the army?** No.
+**Which difficulty should I start on?**
+Easy, until you've won a couple of times. From Medium upwards the computer plays better and also gets help:
 
-**Can I save in the middle?** Yes. Ctrl + S saves, Ctrl + O loads. The game menu has more places.
+| | Income | Building speed | Damage it takes | Damage it does |
+| --- | --- | --- | --- | --- |
+| **Medium** | +15% | +10% | | |
+| **Hard** | +30% | +30% | 35% less | 10% more |
+| **Admiral** | +50% | +50% | 50% less | 20% more |
 
-**Can I make the game slower?** Yes, with the comma. The full stop makes it faster. P stops it, and you can still give orders.
+**Can I save in the middle of a match?**
+Yes. **Ctrl + S** saves and **Ctrl + O** loads. The game menu has more slots.
 
-**Which level should I take?** Easy, until you win twice. Then Medium. Above Easy the computer leads better, and it also gets help. Medium: 15% more income, and it builds 10% faster. Hard: 30% and 30%. Admiral: 50% and 50%. On Hard and Admiral its units also take less damage and do a little more.
+**Can I slow it down?**
+The comma key slows the game and the full stop speeds it up. **P** pauses it, and you can still give orders.
 
-**In which languages does it speak?** Settings has the list.
+**Is there a unit limit?**
+Only in Vents only, where it's 36. In matches with bases you can build as much as you can pay for, apart from a few units you can only have one of.
 
-## In the match
+## During a match
 
-**Why can I not build there?** The game says it at the mouse. Mostly it is too far from a base building, too steep, too near to a vent, or under water. A turret does not make the place where you can build larger. A main building and a base vehicle do.
+**Why can't I build here?**
+The reason is shown next to the mouse. Most often you're more than 120 m from your main building. Turrets and other buildings don't extend that area, only another main building does.
 
-**Why can I not build on the vent?** It is not yours yet. Let one of your units stand there for six seconds, without an enemy beside it.
+**Why can't I build on this vent?**
+It isn't yours yet. Leave a soldier or a vehicle on it for six seconds with no enemy nearby, or twelve if the enemy holds it. An enemy extractor has to be destroyed first.
 
-**Why does my turret not shoot?** Too little power, or the sea has it. Look at the number beside the lightning, and at the ground.
+**My turret isn't shooting.**
+Most turrets need power. Check the number next to the lightning symbol. If that's fine, look at the ground: a turret on low ground without sea legs stops working at high water.
 
-**Why does my ship not move?** It lies on dry ground. Wait for the water. Until then it can shoot.
+**My ship won't move.**
+It has run aground. It can still shoot, but you'll have to wait for the water.
 
-**Why did my tanks drown?** They had an order to stand there, or the way back was closed. The clock turns red before that happens. Press B.
+**Why did my tanks drown?**
+Usually because they'd been told to hold their ground, or because their way back had already flooded. [[The sea]] explains how to avoid it.
 
-**Where is the enemy?** On the other side of the clouds. The start places are on the map before the match. Send something fast.
+**I can't find the enemy.**
+Look at the start positions on the map before the match. Then send something fast, because everything stays hidden until you've been there.
 
-**I have lost my main building. Is it over?** No. As long as you have a factory, barracks or a yard, you can order a new one, near what is left of your base.
+**My income has dropped.**
+You may have lost an extractor or a gold truck. Gold fields also get thinner as you mine them and only grow back slowly.
 
-**What does the ring on the small map mean?** Somebody attacks you there. Space takes you to it.
+**I've lost my main building. Is that it?**
+Not if you still have a factory, a barracks or a dock. You can order a new one near what's left of your base.
 
-**Why do I get less money than before?** Gold fields become thin, and somebody may have broken an extractor or hunted your truck.
+**What's a base vehicle?**
+A main building on wheels: the [[Base Carrier]] or the [[Crawling Bastion]]. As long as someone has one, they aren't beaten.
 
-**How do I get soldiers out of a vehicle?** X.
+**How do I get soldiers out of a vehicle?**
+Select it and press **X**.
 
-**How do I open my own wall?** Click it: it becomes a gate. It opens for you and your friends.
+**How do I get through my own wall?**
+Press **Alt + W** and click a straight piece of it. For 75 it becomes a gate, which opens for you and your allies.
 
-## With friends
+## Playing with friends
 
-**How do we play together?** All in the same network. One presses PLAY TOGETHER and OPEN A MATCH, the others press PLAY TOGETHER and JOIN. More: [[Ways to play]].
+**How do we join the same match?**
+One person chooses PLAY TOGETHER and OPEN A MATCH, and the others choose PLAY TOGETHER and JOIN. If you're all on the same network, that's all you need to do.
 
-**The list is empty.** Your friend types the address that stands at the foot of your table. On a Mac the game must be allowed to look for devices in the network.
+**The match doesn't show up in the list.**
+Type in the address shown at the bottom of the host's screen. On a Mac, also check that the game is allowed to find devices on your local network.
 
-**Can somebody come later?** They can watch, and they can take over the army of a computer when all agree.
+**Can we play over the internet?**
+Yes, with a bit of work. The host has to forward UDP port 47816 on their router, or you all use the same VPN. Then join by address.
 
-## The wiki
+**Can someone join late?**
+They can watch after about half a minute of loading. If everybody agrees, they can also take over one of the computer's armies.
 
-**Where do the numbers come from?** Out of the tables of the game itself. A tool writes them into these pages, so they are those of the version that stands at the foot of each page.
+## This wiki
 
-**Something is wrong here.** Then it is a mistake in our text, not in the numbers. Tell us.
+**Where do the numbers come from?**
+The tables are made from the game's own data, for the version named at the bottom of the page.
+
+**I've found a mistake.**
+Please tell us. It's more likely to be in the text than in the tables.

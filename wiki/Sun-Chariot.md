@@ -4,60 +4,44 @@
 <tr><th colspan="2">Sun Chariot</th></tr>
 <tr><td colspan="2"><img src="images/card-sun-chariot.webp" width="310" alt="Sun Chariot"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Egypt">Egypt</a></td></tr>
-<tr><td><b>Price</b></td><td>750</td></tr>
-<tr><td><b>Time</b></td><td>12 s</td></tr>
-<tr><td><b>Strength</b></td><td>660, light</td></tr>
+<tr><td><b>Cost</b></td><td>750</td></tr>
+<tr><td><b>Build time</b></td><td>12 s</td></tr>
+<tr><td><b>Health</b></td><td>660, light</td></tr>
 <tr><td><b>Speed</b></td><td>16 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>100 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Beam of the sun<br>reaches 40 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Beam of the sun<br>range 40 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
 </table>
 
-**Two gold wheels, one mirror, and a burning line in the sand.**
+Nothing on the ground is faster than a Sun Chariot, and it's available as soon as you have a [Foundry](Foundry). In the first ten minutes that makes it Egypt's best way to bother somebody.
 
-## What it is
+It fires while driving and never stops for a fight. With an attack-move it carries on to where you sent it and burns whatever it passes, so pick a point beyond the target and turn round there. Trucks, [Engineers](Engineers) and lone extractors are what you're after.
 
-Very light, very fast. The great sun on the back is a mirror, and the beam comes out of its middle. Where it touches the ground, the ground burns for a while.
+## How long it lasts
 
-It shoots while it drives, so it never has a reason to stop.
+The beam reaches 40 m. Every NATO tank and turret reaches further, and with 660 health you won't cross that ground many times. The beam does hurt tanks more than you'd think, about 70 damage a second, so three Chariots can finish off a damaged [Halberd](Halberd) that's driving home. Don't take on a healthy group.
 
-- Shoots while it drives past
+The burning ground it leaves is mostly for show. It does about 20 damage a second for four seconds, and people walk out of it.
+
+In test matches between computers, Chariots destroyed about 80 for every 100 spent on them, which is average. Stop making them once you have [Tech Works](Tech-Works) and the money for [Bulwarks](Bulwark), and keep the ones you have for hunting artillery.
+
+It can't swim, but at this speed you can leave the flats later than anyone else.
 
 <br clear="right">
 
-![Sun Chariot from near](images/near-sun-chariot.webp)
-
-## The plan
-
-![Sun Chariot from the side, the front and above](images/plan-sun-chariot.webp)
-
-## How to use it
-
-- Drive past the enemy, not at him.
-- Draw a line of fire across the road, and he has to go around.
-- Hunt trucks and soldiers.
-- Stay away from turrets.
+![Sun Chariot up close](images/near-sun-chariot.webp)
 
 ![Sun Chariot in battle](images/battle-sun-chariot.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, vehicles | Turrets, tanks |
+**Strong against:** soldiers, vehicles  
+**Weak against:** turrets, tanks
 
-Soldiers and vehicles. A [Sentinel Turret](Sentinel-Turret) needs four hits, a [Halberd](Halberd) six.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Beam of the sun | 44 | 58 | **73** | 58 | 58 |
+| Beam of the sun | 44 | 58 | **73** | 58 | **73** |
 
-## At low and at high water
+- Can shoot on the move
 
-At low water the whole seabed is its race track. It cannot swim, but it is always the last one out.
-
-## Good together with
-
-- [Sand Conjurer](Sand-Conjurer): out of the storm, and back into it.
-- [Pharos](Pharos) at home.
-- [Bulwark](Bulwark), for what does not burn.
+![Sun Chariot from the side, the front and above](images/plan-sun-chariot.webp)

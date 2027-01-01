@@ -14,8 +14,9 @@ public sealed record Tip(string Title, string Text, Act? Act = null, TipCard? Ca
 /// <param name="State">What matters now: why it cannot be ordered, or whether it will be in time.</param>
 /// <param name="Foot">What the mouse buttons do.</param>
 /// <param name="Drowns">Which of the lines gets the sign that the sea is in the way, or -1.</param>
+/// <param name="Makes">What comes out of a building, as pictures: a list of names is a wall that nobody reads.</param>
 /// <param name="Opens">The building that is missing: then the state stands large beside its picture, before all else.</param>
-public sealed record TipCard((string Icon, string Text, Color Colour)[] Facts, (string Name, string Text, Color Colour)[] Lines, string State, Color StateColour, string Foot, int Drowns = -1, UnitType? Opens = null);
+public sealed record TipCard((string Icon, string Text, Color Colour)[] Facts, (string Name, string Text, Color Colour)[] Lines, string State, Color StateColour, string Foot, int Drowns = -1, UnitType? Opens = null, UnitType[]? Makes = null);
 
 /// <summary>A small panel next to the button under the mouse.</summary>
 public sealed partial class Tooltip(Hud hud) : HudPart(hud)
@@ -108,6 +109,20 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
                 if (draws) Plain(this, new Vector2(x, top + 15), name, Shrunk(name, Kit.Small, names - 6, Title), colour, font: Title);
                 if (draws && n == card.Drowns) Icon(this, "drowns", new Vector2(x + names - 16, top + 10), 18, colour);
                 top = Words(new Vector2(x + names, top), says, room - names, Kit.Small, Ink, draws) + 5;
+            }
+            if (card.Makes is { Length: > 0 } makes)
+            {
+                // Rows that are as full as each other: seven stand as four and three.
+                const float between = 6;
+                int rows = (makes.Length + 4) / 5, many = Math.Max(4, (makes.Length + rows - 1) / rows);
+                var tile = new Vector2((room - (many - 1) * between) / many, (room - (many - 1) * between) / many * 0.66f);
+                for (int n = 0; n < makes.Length && draws; n++)
+                {
+                    var photo = new Rect2(new Vector2(x, top + 4) + new Vector2(n % many, n / many) * (tile + new Vector2(between, between)), tile);
+                    Photo(this, makes[n], photo, Colors.White);
+                    DrawRect(photo, new Color(Line, 0.6f), false, 1);
+                }
+                top += 4 + rows * (tile.Y + between) + 4;
             }
             if (card.State != "" && card.Opens == null)
             {

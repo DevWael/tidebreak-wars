@@ -1,29 +1,25 @@
-**What you do yourself, without a unit. Every battle gives points, and points buy help from the sky.**
+Powers are things you do yourself, without a unit: lay smoke, drop repairs, call in paratroops. You pay for them with points from fighting, and in a match you'll own two of the seven.
 
 <<own scene-powers|Smoke in front of the turrets, and a repair drop behind it>>
 
 ## Points
 
-- What you destroy gives points: one for each 200 money. A building counts half.
-- What you lose gives points, too, but only a third of that. Whoever is behind is not without help.
-- Your own units give nothing when you shoot at them yourself.
+You get a point for every 200 money of enemy units you destroy. Buildings count half. You also get a third of that for your own losses, which keeps powers within reach when you're behind.
 
-## Choices
+At 10 points you choose your first power, at 100 the second. That's around minute 6 and minute 10. Choosing is free and each use costs points. A whole match brings in something like 490, so there's no reason to save them up.
 
-You choose twice in a match, and both choices are free. The first one opens at 10 points, the second at 100. That is about minute 6 and minute 10. Each use then costs points.
-
-In the first choice all three are offered. In the second, Hold the tide is always there, with two of the other three. Which two is the same for everybody in the match.
+The first choice is between smoke, the repair drop and the air photo. Hold the tide is always among the second three, along with two of the remaining powers. Everyone in the match is offered the same ones.
 
 <<boons>>
 
-## When to use them
+To use one, click its picture and then the place. A right-click puts it away again. If you don't want powers at all, there's a switch in the rules of the match.
 
-- **Smoke** in front of turrets, just before your tanks drive on. Not over your own artillery.
-- **Repair drop** in the middle of a fight that is nearly won. It does not save anybody who is already burning.
-- **Air photo** on a wood or a harbour before you go there. Units in it take more damage, so shoot while it lasts.
-- **Hold the tide** when your army is still on low ground, or when the ships of the enemy are about to sail in. It holds the sea for him, too.
-- **Paratroops** behind the front, at an extractor. Not into turrets.
-- **Full speed** for the last hundred metres, or for the way home.
-- **Power cut** on turrets, two seconds before you arrive.
+## Which to take
 
-To use one, click its picture, then the place. A right-click puts it away. The powers can be switched off in the rules of the match.
+If you don't know, take the **repair drop** first. Among computers it was the only power that clearly helped the side that had it. It brings back 60% of everyone's health over 10 seconds, soldiers included, and works best in a fight that could still go either way. A tank with its last bit of health will probably still die.
+
+**Smoke** pays off if you attack turrets a lot. Put it right in front of them just before your tanks drive in, and leave gaps for your own artillery, which can't see through it either. The **air photo** finds units hiding in a wood and makes them take more damage for 15 seconds, so have something ready to shoot.
+
+For the second choice, **Hold the tide** is the strange one. It stops the sea for 30 seconds for both sides. Use it to get an army home over the flats, or to keep a fleet stuck outside a little longer. Check first that it doesn't help the other side more.
+
+**Power cut** switches off turrets for 12 seconds, and it takes two seconds to start working. Click when your tanks are almost in range. **Full speed** also doubles the rate of fire, so it's as good at the start of a fight as for getting away from one. **Paratroops** are two rifle squads and two with rockets. They're too few for a base, but plenty for an extractor nobody is guarding.

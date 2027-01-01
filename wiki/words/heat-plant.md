@@ -1,15 +1,5 @@
-Three chimneys, three boilers. The Soviet Union runs on it.
+The Soviet power plant gives 50 power, the same as NATO's [[Fusion Plant]]. It has {heat-plant.health} health to the other's {fusion-plant.health}, and takes up a good deal more ground.
 
-## What it is
+A shortage slows your factories to half speed and switches off [[Flak Tower|Flak Towers]], so aircraft are what you have to fear while it lasts. The [[Pillbox]], [[Fire Gate]] and [[Siege Mortar]] carry on, and so does a [[Storm Coil]] with [[Sappers]] beside it.
 
-It makes the power of the base. It is of brick, it is warm, and the cats know that. Without enough power everything works at half speed and some defences stop. The [[Pillbox]] does not care.
-
-## How to use it
-
-- First building, and always one more than you need.
-- Spread them. One bomb should not find two.
-- In the middle of the base, not at the shore.
-
-## What beats it and what it beats
-
-Fast vehicles, bombers, artillery. It has a little more strength than the one of NATO, and that is one more bomb.
+Keep oil works well away from your plants. When one explodes, a Heat Plant next door loses almost half its health.

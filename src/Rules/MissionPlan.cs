@@ -178,11 +178,12 @@ public sealed record MissionIsle(string At, ByLevel Harm, ByLevel Money);
 /// <param name="Of">A mission for two: the id of the one that it is made from. See MissionPlan.Two.cs.</param>
 /// <param name="Friend">The player whom the second person leads, or 0.</param>
 /// <param name="Parts">What each of the two does, in a few words for the table.</param>
+/// <param name="Tight">It is laid out so closely that vehicles stand where they are sent, and do not find themselves room (Wit.Parks).</param>
 /// <param name="Lasts">Minutes that two need on each level, for the table. Left out: Minutes.</param>
 public sealed partial record MissionPlan(string Id, string Campaign, int Number, string Title, string Map, int Minutes, MissionLine[] Briefing, MissionPlayer[] Players, Dictionary<string, int[]> Places, MissionGoal[] Goals, MissionEvent[] Events,
     MissionGroup[]? Units = null, SeaSpeed Sea = SeaSpeed.Slow, DayChoice Hour = DayChoice.Day, WeatherChoice Weather = WeatherChoice.None, bool Known = true, bool Landmarks = false, ByLevel? Money = null, MassWeapons Weapons = MassWeapons.None, string[]? Forbidden = null, int Seed = 1, MissionLock? Lock = null, MissionThing[]? Things = null,
     int SeaFrom = 0, MissionAim? Aim = null, MissionStar[]? Stars = null, int[]? Look = null, string? Of = null, int Friend = 0, string[]? Parts = null, ByLevel? Lasts = null,
-    MissionQuiet? Quiet = null, MissionTruce? Truce = null, MissionIsle? Isle = null)
+    MissionQuiet? Quiet = null, MissionTruce? Truce = null, MissionIsle? Isle = null, bool Tight = false)
 {
     /// <summary>All missions, campaign by campaign and in their order.</summary>
     public static readonly MissionPlan[] All = [.. typeof(MissionPlan).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("missions/") && n.EndsWith(".json")).Order(StringComparer.Ordinal)

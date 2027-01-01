@@ -126,7 +126,7 @@ public partial class SelfTest
         Check("then the other one counts, and nobody holds it", battle.HarbourStates is ["", "counts"] && battle.Now.Harbour is { Next: -1, Holder: -1 } && panel.Moves == "", string.Join(",", battle.HarbourStates));
         await Tap(Key.Escape);
         await Frames(4);
-        Check("the menu names the kind of match and the goal", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Hold the harbour for 10 minutes") && Fits() && Inside());
+        Check("the menu names the kind of match and the goal", Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l) == "Hold the harbour for 10 minutes") && Fits() && Inside());
         Shoot("harbour-pause");
         await Tap(Key.Escape);
         await Frames(2);
@@ -137,7 +137,7 @@ public partial class SelfTest
         await Until(() => main.HasScreen, 300);
         await Frames(4);
         Check("ten minutes win, and the record has the kind", battle.Now.Winner == 0 && Records.Book.Matches.SingleOrDefault() is { Won: true, Kind: PlayedMatch.Harbour }, $"{battle.Now.Winner}");
-        Check("the result fits", Fits() && Inside() && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Contains("10:00")));
+        Check("the result fits", Fits() && Inside() && Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l).Contains("10:00")));
         Shoot("harbour-won");
         battle = main.StartMatch(MatchSetup.Teams(Seed, "Great Delta", "1v1v1v1v1v1v1v1", BotLevel.Easy, person: true) with { Harbour = true, Sea = SeaSpeed.Slow });
         await Until(() => battle.Now.Harbour != null && battle.Now.Tick > 3, 300);

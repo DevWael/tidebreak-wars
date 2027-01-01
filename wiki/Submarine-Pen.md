@@ -4,42 +4,33 @@
 <tr><th colspan="2">Submarine Pen</th></tr>
 <tr><td colspan="2"><img src="images/card-strike-submarine.webp" width="310" alt="Submarine Pen"></td></tr>
 <tr><td><b>Army</b></td><td><a href="France">France</a></td></tr>
-<tr><td><b>Price</b></td><td>3,500</td></tr>
-<tr><td><b>Time</b></td><td>60 s</td></tr>
-<tr><td><b>Strength</b></td><td>3,000</td></tr>
+<tr><td><b>Cost</b></td><td>3,500</td></tr>
+<tr><td><b>Build time</b></td><td>60 s</td></tr>
+<tr><td><b>Health</b></td><td>3,000</td></tr>
 <tr><td><b>Sight</b></td><td>60 m</td></tr>
 <tr><td><b>Power</b></td><td>needs 50</td></tr>
-<tr><td><b>Stands</b></td><td>in the water at the shore</td></tr>
+<tr><td><b>Built</b></td><td>in the water at the shore</td></tr>
 <tr><td><b>Built by</b></td><td><a href="Harbour-Command">Harbour Command</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**A cave at the shore. The submarine inside has three missiles.**
+France keeps its big weapon in a submarine, and the Submarine Pen is the dock for it. It needs water that stays deep at low tide. Everybody is shown where it is once it's finished, so tuck it in behind your fleet.
 
-## What it is
+It fires three missiles, and you choose a target for each. They land 14 seconds after the order. A direct hit destroys a [Fusion Plant](Fusion-Plant) or a [Flak Tower](Flak-Tower), so three of those in three different corners can go at once. A [Heat Plant](Heat-Plant) or a [Pillbox](Pillbox) survives one missile and needs two, and a [Foundry](Foundry) takes all three.
 
-France hides its big weapon in the water. You choose three places, one for each missile. Three smaller blasts, and no ground that stays dangerous.
+A Flak Tower near the target stops about one missile in three. The ground isn't dangerous afterwards.
+
+When you're up against one, send ships or submarines before the countdown runs out.
 
 <br clear="right">
 
-![Submarine Pen from near](images/near-strike-submarine.webp)
-
-## The plan
-
-![Submarine Pen from the side, the front and above](images/plan-strike-submarine.webp)
-
-## How to use it
-
-- Build it in deep water, behind your fleet.
-- Three power plants, or a silo, a radar and a refinery: three different things.
-- All three on one place, when it must be gone.
+![Submarine Pen up close](images/near-strike-submarine.webp)
 
 ![Submarine Pen at work](images/strike-strike-submarine.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Buildings | Ships |
+**Strong against:** buildings  
+**Weak against:** ships
 
-Buildings far apart from each other. Ships of the enemy come for it, so guard the water in front.
+![Submarine Pen from the side, the front and above](images/plan-strike-submarine.webp)

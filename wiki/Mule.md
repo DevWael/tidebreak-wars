@@ -4,64 +4,44 @@
 <tr><th colspan="2">Mule</th></tr>
 <tr><td colspan="2"><img src="images/card-mule.webp" width="310" alt="Mule"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>790</td></tr>
-<tr><td><b>Time</b></td><td>11 s</td></tr>
-<tr><td><b>Strength</b></td><td>700, light</td></tr>
+<tr><td><b>Cost</b></td><td>790</td></tr>
+<tr><td><b>Build time</b></td><td>11 s</td></tr>
+<tr><td><b>Health</b></td><td>700, light</td></tr>
 <tr><td><b>Speed</b></td><td>11.2 m/s, on land and water</td></tr>
 <tr><td><b>Sight</b></td><td>90 m</td></tr>
-<tr><td><b>Weapon</b></td><td>30 mm autocannon<br>reaches 46 m</td></tr>
+<tr><td><b>Weapon</b></td><td>30 mm autocannon<br>range 46 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a> or <a href="Dry-Dock">Dry Dock</a></td></tr>
 </table>
 
-**Eight wheels, one machine cannon, and it swims.**
+For most of the match the low ground is under water, and the Mule is one of the few Soviet vehicles that can cross it. It drives into the sea on one side and out on the other, so it can take vents while the tanks on both sides are waiting. Both the [Foundry](Foundry) and the [Dry Dock](Dry-Dock) make it.
 
-## What it is
+NATO's version is the [Skiff Lancer](Skiff-Lancer), which is faster and reaches four metres further but has 420 health to your 700.
 
-Brown, square, with two lamps like eyes and flat tubes at the back. Soldiers call it Mule because it goes everywhere and does not hurry when somebody shouts.
+## Raiding
 
-It is tougher than the [Skiff Lancer](Skiff-Lancer) of the other side and a little slower. The cannon shoots at people, at vehicles and at drones.
-
-## Its special ability
-
-**Surge Boost** (key **F**). 60% faster for 4 seconds.
-
-Lasts 4 s; ready again after 20 s.
+Three Mules destroy a [Brine Extractor](Brine-Extractor) in a little over 20 seconds and can swim away before the tanks arrive. Stay clear of turrets while you do it, because a [Pillbox](Pillbox) or a [Sentinel Turret](Sentinel-Turret) hits from well outside 46 m. Surge Boost is for the way out, or for catching a gold truck.
 
 <br clear="right">
 
-![Mule from near](images/near-mule.webp)
+![Mule up close](images/near-mule.webp)
 
-## The plan
+## With the main army
 
-![Mule from the side, the front and above](images/plan-mule.webp)
-
-## How to use it
-
-- Take vents with it, right at the beginning.
-- Two Mules beside a column of tanks keep soldiers and drones away.
-- Go over the water where the enemy has only looked at the bridge.
-- The ability is good for the last part of a chase.
+Two Mules beside a column of [Bulwarks](Bulwark) cover what Bulwarks are bad at. They shoot rocket soldiers, and they can hit drones and low helicopters such as the [Hammerhead](Hammerhead) when it pops up. Jets and airships fly too high for them. Against a real tank a Mule loses badly, so let it hang back once those turn up.
 
 ![Mule in battle](images/battle-mule.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers, vehicles | Tanks, turrets |
+**Surge Boost** (key **F**): 60% faster for 4 seconds. Lasts 4 s; can be used again after 20 s.
 
-Soldiers, vehicles, small drones. Tanks and turrets stop it.
+**Strong against:** soldiers, vehicles  
+**Weak against:** tanks, turrets
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 30 mm autocannon | 74 | 56 | 37 | 56 | 44 | **111** |
+| 30 mm autocannon | **74** | 56 | 37 | 56 | 44 | 28 |
 
-## At low and at high water
+- 30 mm autocannon: only 50% damage to buildings
 
-It drives on land and on water. When the sea comes it is one of the few that stay.
-
-## Good together with
-
-- [Bulwark](Bulwark): it clears away the people who carry rockets.
-- [Splinter](Splinter), on the same water.
-- [Sappers](Sappers).
+![Mule from the side, the front and above](images/plan-mule.webp)

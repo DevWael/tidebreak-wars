@@ -23,6 +23,7 @@ public partial class Main
     {
         SampleRecord.Use(name == "rivals-new" ? [] : SampleRecord.SomeRivals());
         if (name == "home-rivals") { ShowHome(); return; }
+        if (name == "rivals-revenge") MatchChoice.SetCountry("usa"); // whom one points at is somebody else
         if (name.StartsWith("loading"))
         {
             string[] enemies = ["france", "egypt", "russia"];

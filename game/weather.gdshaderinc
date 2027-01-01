@@ -22,10 +22,16 @@ float weather_here(vec2 at, float bulge) {
 	return smoothstep(mist_front.z, mist_front.z - 130.0, along) * smoothstep(mist_front.w - 130.0, mist_front.w, along);
 }
 
+// The face of bad weather is a roll of cloud, dark and thick, 60 m deep, with holes: so one sees it come.
+float face_at(vec2 at, float bulge) {
+	float behind = mist_front.z - dot(at, mist_front.xy) - 70.0 * bulge;
+	return smoothstep(-8.0, 16.0, behind) * smoothstep(105.0, 30.0, behind) * min(weather_falls.y, 1.0);
+}
+
 // How much of the mist lies over the ground: thick over the sea and low ground, thin on the hills. bank: how high its clouds stand here.
 float mist_over(vec2 at, float height, float bank) {
 	float body = weather_falls.y > 1.5 ? smoothstep(0.12, 0.88, bank) : mix(1.0, 0.34 + 0.84 * smoothstep(0.0, 0.95, bank), weather_falls.y);
-	return clamp(mist_colour.a * body * weather_here(at, bank - 0.4) * mix(1.0, 0.62, smoothstep(3.0, 16.0, height)), 0.0, 0.92);
+	return clamp((mist_colour.a * body * weather_here(at, bank - 0.4) + 0.62 * smoothstep(0.05, 0.75, bank + 0.15) * face_at(at, bank - 0.4)) * mix(1.0, 0.62, smoothstep(3.0, 16.0, height)), 0.0, 0.92);
 }
 
 // Its colour, brighter where a bank stands high.

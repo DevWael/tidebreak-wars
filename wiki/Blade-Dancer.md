@@ -4,65 +4,47 @@
 <tr><th colspan="2">Blade Dancer</th></tr>
 <tr><td colspan="2"><img src="images/card-blade-dancer.webp" width="310" alt="Blade Dancer"></td></tr>
 <tr><td><b>Army</b></td><td><a href="France">France</a></td></tr>
-<tr><td><b>Price</b></td><td>500</td></tr>
-<tr><td><b>Time</b></td><td>12 s</td></tr>
-<tr><td><b>Strength</b></td><td>760, soldier</td></tr>
+<tr><td><b>Cost</b></td><td>500</td></tr>
+<tr><td><b>Build time</b></td><td>12 s</td></tr>
+<tr><td><b>Health</b></td><td>760, soldier</td></tr>
 <tr><td><b>Speed</b></td><td>5.4 m/s, on foot</td></tr>
 <tr><td><b>Sight</b></td><td>75 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Blade of light<br>reaches 5 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Blade of light<br>range 5 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Barracks">Barracks</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-**A fencer with a blade of light. Do not let her come near.**
+A soldier with a sword who hunts tanks sounds like a joke until you see the numbers. For 500 the Blade Dancer does over 230 damage a second to a tank, about four times what a [Halberd](Halberd) manages, and a [Bulwark](Bulwark) is dead in some eight seconds. She has to be within 5 m to do it, though.
 
-## What it is
+## Getting there
 
-White armour, a mask, a plume, a cape. Bringing a sword to a tank battle was a joke at the academy, until the first tank came home in two halves.
+Lunge carries her about 35 m in two and a half seconds, and for that time she takes only a quarter of the damage. Tanks shoot from more than 50 m, so using it at the start leaves her standing in the open. Walk her up behind a house or a ridge, wait until the enemy drives past, then lunge.
 
-She has to be close, only a few steps. So she runs, and she is the fastest on foot. With the ability she dashes forward, and for a moment bullets hardly touch her.
+She can lunge again nine seconds after she set off, which is often in time for the next tank or for the way out.
 
-## Its special ability
-
-**Lunge** (key **F**). Fast attack. Bullets do little for 2.5 seconds.
-
-Lasts 2.5 s; ready again after 9 s.
+Tank guns do very little to her. Tracks do: she can be run over like any ordinary soldier, so strike from the side or from behind.
 
 <br clear="right">
 
-![Blade Dancer from near](images/near-blade-dancer.webp)
+![Blade Dancer up close](images/near-blade-dancer.webp)
 
-## The plan
+## What to send her at
 
-![Blade Dancer from the side, the front and above](images/plan-blade-dancer.webp)
+Artillery is the best target, since it stands still and can't fight back up close. A single tank or the last one in a column is good too. If you find buildings with nobody guarding them, she cuts through a [Heat Plant](Heat-Plant) in eight or nine seconds.
 
-## How to use it
-
-- Wait behind a hill, a house, a wood. Then go.
-- Use the ability for the last part of the way, not for the first.
-- Pick single tanks, artillery and trucks.
-- Two at once are much better than one after the other.
+Groups of [Conscripts](Conscripts) shoot her down before she arrives, and a [Stoker](Stoker) or [Fire Gate](Fire-Gate) is worse still. Turrets have plenty of time on open ground. Send two at once and at least one tends to get through.
 
 ![Blade Dancer in battle](images/battle-blade-dancer.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Tanks, vehicles | Fire, turrets, groups of soldiers |
+**Lunge** (key **F**): fast attack. Bullets do little for 2.5 seconds. Lasts 2.5 s; can be used again after 9 s.
 
-She cuts tanks and vehicles open. Fire does not care about swords, turrets have time while she runs, and many rifles together are too much.
+**Strong against:** tanks, vehicles  
+**Weak against:** fire, turrets, groups of soldiers
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Blade of light | 143 | 191 | **239** | 191 | 191 |
+| Blade of light | 143 | 191 | **239** | 191 | **239** |
 
-## At low and at high water
-
-She swims, and the blade is out. Dry ground with corners is her place.
-
-## Good together with
-
-- [Gun Truck](Gun-Truck): it opens the door from far, she walks in.
-- [Swallow](Swallow), against what hangs in the air.
-- [Riflemen](Riflemen), who shoot at people while she looks for tanks.
+![Blade Dancer from the side, the front and above](images/plan-blade-dancer.webp)

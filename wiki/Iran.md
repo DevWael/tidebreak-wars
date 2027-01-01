@@ -10,21 +10,19 @@
 <tr><td><b>Upgrade</b></td><td>Wing Drones<br><sub>A small drone flies beside each vehicle and shoots too</sub></td></tr>
 </table>
 
-**How many birds do you see? Look again.**
+Iran's army comes in small pieces from several directions. [Drone Trucks](Drone-Truck) and [Hornets](Hornets) cost it 15% less than the list price and hovercraft 8% less. For the front it has the [Mirror Tank](Mirror-Tank), which throws laser fire back at the shooter. It's a good choice against NATO and an awkward one if you'd rather look after a single army.
 
-Iran sends many small things at the same time. Drones cost less here, and hovercraft too. A truck lets four of them go, a tower keeps five, and a great bird carries her young ones across the front.
-
-On the ground drives a tank covered with mirrors, and light that is meant for it goes back to where it came from.
+You start as an ordinary Soviet player. The [Falcon Loft](Falcon-Loft), a turret with a very long reach, only needs a [Foundry](Foundry), but the rest takes [Tech Works](Tech-Works), usually some time after minute eight.
 
 <br clear="right">
 
 ![The army of Iran](images/army-iran.webp)
 
-## Only here
+## Only in Iran
 
 <table>
 <tr>
-<td align="center" width="25%"><a href="Drone-Truck"><img src="images/card-drone-truck.webp" width="150" alt="Drone Truck"></a><br><a href="Drone-Truck">Drone Truck</a><br><sub>Its own vehicle</sub></td>
+<td align="center" width="25%"><a href="Drone-Truck"><img src="images/card-drone-truck.webp" width="150" alt="Drone Truck"></a><br><a href="Drone-Truck">Drone Truck</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Falconer"><img src="images/card-falconer.webp" width="150" alt="Falconer"></a><br><a href="Falconer">Falconer</a><br><sub>Soldiers</sub></td>
 <td align="center" width="25%"><a href="Mirror-Tank"><img src="images/card-mirror-tank.webp" width="150" alt="Mirror Tank"></a><br><a href="Mirror-Tank">Mirror Tank</a><br><sub>Vehicle</sub></td>
 <td align="center" width="25%"><a href="Simurgh"><img src="images/card-simurgh.webp" width="150" alt="Simurgh"></a><br><a href="Simurgh">Simurgh</a><br><sub>Aircraft</sub></td>
@@ -36,33 +34,30 @@ On the ground drives a tank covered with mirrors, and light that is meant for it
 </tr>
 </table>
 
-## The commander
+Everything else comes from the [Soviet Union list](Soviet-Union).
+
+## Golnar Karvandi
 
 <img align="left" src="images/commander-iran.webp" width="220" alt="Golnar Karvandi">
 
-### Golnar Karvandi
+Golnar Karvandi wears a white feather on her coat and speaks in riddles. She raids several vents at once and splits her attacks into as many as three groups. From Hard upwards she raids in bigger groups and flies an extra scout drone.
 
-She keeps pigeons, and one white feather is at her coat. She likes riddles, and she likes it when you solve them. Then she has another one.
-
-She prefers many small attacks from all sides to a single large one: raids on several vents, attacks in three groups, and drones over everything.
-
-*"Good evening, Commander. How many birds do you see? Look again."*
+*"My father kept pigeons. He says this is the same, with more paperwork."*
 
 <br clear="left">
 
-## How to play it
+## Playing Iran
 
-- Three small groups at three places. The other side has only one eye.
-- [Drone Trucks](Drone-Truck) behind the cliffs, a [Mirror Tank](Mirror-Tank) in front.
-- Break lasers and jammers first. After that nothing stops you.
-- The [Falconer](Falconer) takes the drones of others and adds them to yours.
-- [Drone Hive](Drone-Hive): wait until many units stand together.
+Drone Trucks shoot over cliffs and houses, so park them where tanks can't get at them and put Mirror Tanks on the road in between. Give several trucks the same target, since a single [Lightkeeper](Lightkeeper) can burn all four drones from one of them.
 
-## How to play against it
+Hunt lasers and jammers before you commit to a [Simurgh](Simurgh). The [Drone Hive](Drone-Hive) isn't bothered by jammers, so clear the anti-air around its target instead.
 
-- Each attack is small, and her army is never together. A guard at every vent, and one strong army at her base.
-- A [Lightkeeper](Lightkeeper) or a [Static](Static) in every group.
-- [Riflemen](Riflemen). They are cheap and they can look up.
-- Shells against mirrors, not light.
+A handful of [Mules](Mule) can keep two distant vents busy while the trucks work on the base.
 
-Everything else it shares with its union: [Soviet Union](Soviet-Union).
+## Playing against Iran
+
+Leave a couple of units at every vent and keep the rest together. None of her groups is strong. One solid army going for her base while they're out is hard for her to stop.
+
+Every group you send should have a Lightkeeper with it, or a [Static](Static) if you're on the Soviet side. If half your army is [Halberds](Halberd), bring rockets or artillery for the Mirror Tanks.
+
+Expect big birds later on. Computers playing Iran built Simurghs in about nine matches out of ten, and it takes fighters to get rid of them.

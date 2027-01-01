@@ -102,8 +102,22 @@ public partial class Effects
                 // The line of hot air behind the shell of a great gun shows where it went.
                 if (great) Add(Kind.Ribbon, barrel, there, (Naval ? 0.24f : 0.14f) * might, 0.7f, Naval ? 1.1f : 0.75f, new Color(0.86f, 0.88f, 0.9f, Naval ? 0.5f : 0.34f), wait + flies * 0.6f, brake: _random.NextSingle(), more: 0);
                 Muzzle(dress, barrel, way, side, might, wait, low);
+                if (Naval) Salvo(dress, barrel, way, side, might, wait, n);
             }
         }
+    }
+
+    /// <summary>What a gun at sea does besides: its light runs over the deck and the water, the water under the barrel is pressed flat, and a bank of smoke stands beside the ship until the wind has it.</summary>
+    private void Salvo(in Dress dress, Vector3 end, Vector3 way, Vector3 side, float might, float wait, int number)
+    {
+        might = Math.Clamp(might, 0.7f, 1.8f);
+        Add(Kind.Light, end - way * 3.5f * might, Vector3.Zero, 8.5f * might, 0, 0.24f, dress.Hot * 0.30f, wait);
+        if (number % 2 != 0) return; // two barrels share their smoke
+        Vector3 sea = (end + way * 4 * might) with { Y = _level + 0.2f };
+        Add(Kind.Glow, sea, Vector3.Zero, 15 * might, 0, 0.30f, dress.Hot * 0.30f, wait);
+        Add(Kind.Ring, sea, Vector3.Zero, 1, 11 * might, 0.8f, Foam with { A = 0.30f }, wait + 0.03f, more: 0.5f, brake: 2.4f);
+        for (int n = 0, all = Some(5); n < all; n++) Add(Kind.Spray, sea + side * Any(-2, 2) * might, way * Any(5, 11) + Vector3.Up * Any(1, 2.6f) + Around(2), 0.35f * might, 1.2f * might, Any(0.45f, 0.8f), Foam with { A = 0.5f }, wait + 0.04f);
+        for (int n = 0, all = Some(5); n < all; n++) Add(Kind.Smoke, end + way * (1 + n) * might, way * (9 - 1.3f * n) * might + Around(1.6f), 1.0f * might, (3.2f + 0.4f * n) * might, Any(2.2f, 3.6f), dress.Smoke with { A = 0.42f }, wait + 0.06f, brake: 2.6f);
     }
 
     /// <summary>The fire, smoke and dust in front of a gun.</summary>

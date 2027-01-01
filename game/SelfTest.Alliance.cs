@@ -19,7 +19,7 @@ public partial class SelfTest
         Wars.Clear();
         CoastScreen Coastal() => Find<CoastScreen>(main).Last(s => !s.IsQueuedForDeletion());
         Button? Seen(string name) => Find<Button>(main).LastOrDefault(b => b.Name == name && b.IsVisibleInTree() && !b.IsQueuedForDeletion());
-        bool Reads(string text) => Find<Label>(main).Any(l => l.Text == text && l.IsVisibleInTree() && !l.IsQueuedForDeletion());
+        bool Reads(string text) => Find<Label>(main).Any(l => Plain(l) == text && l.IsVisibleInTree() && !l.IsQueuedForDeletion());
         async Task Hit(string name) { await Click(Seen(name)!.GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(5); }
         async Task<bool> Soon(Func<bool> done, int seconds = 20)
         {

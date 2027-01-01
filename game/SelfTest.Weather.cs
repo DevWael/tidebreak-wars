@@ -18,7 +18,7 @@ public partial class SelfTest
         await Press("Done");
         await Frames(3);
         Shoot("weather-setup");
-        Check("the choice stands on the set-up screen, and it fits", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Contains("Weather often")) && Fits());
+        Check("the choice stands on the set-up screen, and it fits", Find<Label>(main).Any(l => l.IsVisibleInTree() && Plain(l).Contains("Weather often")) && Fits());
         MatchChoice.LoadAgain();
         Check("the choice is kept, and the match gets it", MatchChoice.Weather == WeatherChoice.Often && MatchChoice.Setup(5) is { Weather: WeatherChoice.Often } && MatchChoice.Setup(5).Survival == false);
         MatchChoice.SetWeather(WeatherChoice.Sometimes);

@@ -1,32 +1,27 @@
-It hits from far away and is somewhere else when you look.
+France fights from a distance. Every gun that reaches 70 m or more shoots 5% further in French hands, ships and turrets included, and the [[Gun Truck]] and [[Vanishing Gun]] are built around that.
 
-## The country
-
-France likes distance. Its long guns reach further than others, its truck shoots and leaves, and its gun at home lies under the ground until it is needed.
-
-When something does come close, there is the [[Blade Dancer]], who has been waiting for exactly that. At sea the [[Ricochet]] never stops, and in the air one light jet does the work of two.
-
-Brown and green paint, a feather here and there, and a certain opinion about how a thing should look.
+It's good at close range as well. A [[Blade Dancer]] cuts up tanks faster than any NATO tank can, and the [[Cuirassier]] is a quick car with the punch of a [[Halberd]].
 
 ## The commander
 
-She has drawn every coast of this war herself, and the pencil is still behind her ear. One eyebrow stands higher than the other. She is polite, exact and never in a hurry.
+Solène Courvallon leans towards long guns and doesn't like risks. She goes for vents and outer buildings and wants an army twice the usual size before she'll try the middle of a base. Her units turn for home when they're down to 45% of their health, where most commanders wait until 30%.
 
-She keeps her distance and lets the long guns talk. She takes what lies in front, long before she tries the middle of a base, and she goes home early when it does not go well.
+*"Distance is a form of good manners."*
 
-*"Good evening, Commander. Shall we begin on time?"*
+## Playing France
 
-## How to play it
+Artillery sees less far than it shoots. Fly a [[Gull Drone]] over the target or the guns won't fire at their full range.
 
-- Two or three [[Gun Truck|Gun Trucks]] behind a hill, a [[Gull Drone]] in the air. That is the beginning of every plan.
-- Put [[Blade Dancer|Blade Dancers]] beside the trucks, for visitors.
-- Give your turrets long guns: France reaches further with them.
-- [[Cuirassier|Cuirassiers]] go around the side when all look at the shells.
-- The [[Submarine Pen]] takes three things at once.
+Two or three Gun Trucks are plenty at first. Put the rest into Cuirassiers, and add a pair of Blade Dancers to stand near the trucks, since fast raiders will come for them. All of these need a [[Radar Uplink]], so get it early.
 
-## How to play against it
+The French one of the [[Upgrades]] is Marker Shells. Any soldier, vehicle or ship hit by one of your vehicles takes 25% more damage for six seconds.
 
-- Come close, and come quickly. Long guns are helpless there.
-- Shoot her drones down. Without eyes her artillery is blind.
-- She gives way. Hold the outer places, and she has less each time.
-- Drones on a sweep find the [[Vanishing Gun]].
+## Playing against France
+
+Get in close. A Gun Truck can't fire at anything nearer than 26 m, and it has {gun-truck.health} health. [[Mule|Mules]] coming round the side do more good than a line of [[Bulwark|Bulwarks]] crawling through the shells.
+
+If you've nothing fast, shoot down the drone that's spotting for the guns.
+
+Against Courvallon herself, defend your outer vents properly. She'll go for those long before she tries your base, and she breaks off early when it goes badly.
+
+Late in the match, look for the [[Submarine Pen]] in deep water. Ships or submarines can sink it before it fires.

@@ -1,16 +1,7 @@
-The door with the number two. Tanks come out of it.
+Tanks and vehicles come from here. With only the War Hangar you get [[Skiff Lancer|Skiff Lancers]] and little else, and the [[Halberd]] has to wait for a [[Radar Uplink]], so order that as soon as the hangar stands.
 
-## What it is
+Vehicles parked within 28 m are repaired for free once nobody has hit them for five seconds. Leave some open ground in front of the door for that, or damaged tanks and new ones will get in each other's way. If the ground outside is under water, finished tanks stay inside until it dries.
 
-A white hall with blue ribs, a crane at the door, black and yellow lines on the ground. It makes tanks and vehicles and repairs those that stand near it.
+A second hangar is worth its {war-hangar.cost} when money piles up although the first one never stops.
 
-## How to use it
-
-- Build it early, and look which way the door goes. Tanks need room.
-- Set the meeting point behind a turret, not in front.
-- Send hurt tanks home to its door.
-- A second one makes sense when money lies around.
-
-## What beats it and what it beats
-
-Engineers like it: whoever takes it builds the tanks of the other side. Bombers and artillery break it.
+[[Sappers]] who capture it can't build Halberds, but you've still lost your factory. [[Engineers]] from another NATO country can use it as if it were theirs.

@@ -4,60 +4,39 @@
 <tr><th colspan="2">Gold Crawler</th></tr>
 <tr><td colspan="2"><img src="images/card-gold-crawler.webp" width="310" alt="Gold Crawler"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Price</b></td><td>750</td></tr>
-<tr><td><b>Time</b></td><td>15 s</td></tr>
-<tr><td><b>Strength</b></td><td>1,300, heavy</td></tr>
+<tr><td><b>Cost</b></td><td>750</td></tr>
+<tr><td><b>Build time</b></td><td>15 s</td></tr>
+<tr><td><b>Health</b></td><td>1,300, heavy</td></tr>
 <tr><td><b>Speed</b></td><td>7.2 m/s, on land</td></tr>
 <tr><td><b>Sight</b></td><td>55 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Machine gun<br>reaches 38 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Machine gun<br>range 38 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Foundry">Foundry</a></td></tr>
 <tr><td><b>Needs</b></td><td><a href="Gold-Smelter">Gold Smelter</a></td></tr>
 </table>
 
-**Slow, thick, with a drum full of teeth. It bites gold off the ground.**
+This is the Soviet gold truck, though it looks more like a tank with a drum of teeth on the front. One comes free with every [Gold Smelter](Gold-Smelter). It finds the gold, brings 700 home at a time and goes back for more without any orders from you.
 
-## What it is
+Filling up takes about half a minute and unloading four seconds. Everything else is driving, at 7.2 m/s, so build the smelter as close to the gold as you can. A second Crawler for 750 pays for itself soon enough if the field is large. On the small fields next to your start the gold runs thin, and two trucks only empty it sooner.
 
-A tank that became a miner. The drum in front tears the gold loose, the back carries 700. A small machine gun on the roof keeps curious people away.
+NATO's [Gold Runner](Gold-Runner) is much quicker but carries less and has about half the health. Yours has tank armour, so rifles barely scratch it, and the machine gun on the roof deals with a stray squad or a drone.
 
-It drives by itself like the truck of the other side. It is slower and brings more each time.
-
-- Carries 700 gold
+Against tanks or aircraft it can only turn round and drive home, which it does by itself as soon as it's hit. It won't get there on its own against anything fast. Keep a [Mule](Mule) or two near the field if the enemy raids. If you do lose a truck, send something to the wreck, because half of what it was carrying is still in there and the enemy can pick it up too.
 
 <br clear="right">
 
-![Gold Crawler from near](images/near-gold-crawler.webp)
-
-## The plan
-
-![Gold Crawler from the side, the front and above](images/plan-gold-crawler.webp)
-
-## How to use it
-
-- One comes with each [Gold Smelter](Gold-Smelter). A second one is worth its price.
-- The way is what costs time, so build close to the gold.
-- It holds out until help comes. Send help.
+![Gold Crawler up close](images/near-gold-crawler.webp)
 
 ![Gold Crawler in battle](images/battle-gold-crawler.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Soldiers | Tanks, missile soldiers, aircraft |
+**Strong against:** soldiers  
+**Weak against:** tanks, missile soldiers, aircraft
 
-Single soldiers. Tanks, missiles and aircraft are too much for it.
-
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Machine gun | **23** | 14 | 6 | 6 | **23** | 6 |
+| Machine gun | **23** | 14 | 6 | 6 | **23** | 1 |
 
-## At low and at high water
+- Carries 700 gold
 
-It leaves low ground before the sea comes, and it leaves early, because it knows its speed.
-
-## Good together with
-
-- [Gold Smelter](Gold-Smelter).
-- [Mule](Mule) as a guard.
-- [Pillbox](Pillbox) beside the field.
+![Gold Crawler from the side, the front and above](images/plan-gold-crawler.webp)

@@ -137,8 +137,13 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
         Button(new Rect2(line.Position.X - 8, line.Position.Y - 12, line.Size.X + 16, 36), press => { if (press.ButtonIndex == MouseButton.Left) show.Pulled = PartAt(press.Position); });
         PaintMarks(line, At);
         var handle = new Vector2(At(there), line.GetCenter().Y);
-        DrawCircle(handle, 10, Dark, true, -1, true);
-        DrawCircle(handle, 7, going() ? Gold : Ink, true, -1, true);
+        // On a mark the handle is a ring around it, so that one still sees what happens there: at the end of a match it always stands on one.
+        if (_marks.Any(m => Math.Abs(m.Box.GetCenter().X - Seen(new Rect2(handle, Vector2.Zero)).Position.X) < 14)) DrawArc(handle, 16, 0, Mathf.Tau, 40, going() ? Gold : Ink, 3.5f, true);
+        else
+        {
+            DrawCircle(handle, 10, Dark, true, -1, true);
+            DrawCircle(handle, 7, going() ? Gold : Ink, true, -1, true);
+        }
 
         bool going() => show.Pulled != null || show.Target >= 0;
     }

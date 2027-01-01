@@ -1,32 +1,27 @@
-The best tanks, and somebody who repairs them.
+Any German vehicle that hasn't been hit for ten seconds starts to repair itself, slowly, wherever it happens to be standing, and a [[Workshop Walker]] does it much faster in the middle of a fight. If you hate losing units, this is the country for you.
 
-## The country
-
-Germany builds few things and builds them well. Its [[Panther]] beats a [[Halberd]] in a duel. Against a [[Bulwark]] it needs its longer reach: from near, the Bulwark wins. When it does not win, it drives home, and tomorrow it is there again.
-
-Vehicles repair themselves here when nobody shoots at them, and repairs go faster than elsewhere. With the upgrade they do it even in a fight.
-
-What does not drive stands in front with a shield, or watches with an eye as large as a door.
+The [[Panther]] takes the place of the [[Halberd]], costs a bit more and shoots a bit further.
 
 ## The commander
 
-Glasses, a folding rule in the pocket, a pencil beside it. He measures things that others guess. The hall where his tanks are repaired is his favourite place, and he knows all people there by name.
+About a quarter of Henning Brinkwerth's army is heavy tanks. He pulls damaged ones out and calls the rest back before the tide cuts them off, unless he's winning.
 
-A quarter of his army is heavy tanks. Those that are hurt drive home, and the others turn back before the sea closes the way, unless they are winning.
+*"I had a boat once. It drowned as well."*
 
-*"Brinkwerth. My tanks are ready. Are yours?"*
+## Playing Germany
 
-## How to play it
+Panthers do little against soldiers, less even than Halberds. Bring [[Riflemen]] and a squad or two of [[Shield Bearer|Shield Bearers]] to walk in front of them.
 
-- Build [[Panther|Panthers]] and do not lose them. Drive home at half strength.
-- A [[Workshop Walker]] for every five tanks.
-- [[Shield Bearer|Shield Bearers]] in front, [[Missile Team|missile teams]] behind them.
-- One [[Iron Watch]] where it hurts most.
-- Let the [[Night Owl]] break the artillery of the other side.
+Pull a tank back at about half health. Left in peace it needs around four minutes to mend that by itself, and next to a Workshop Walker about half a minute. The upgrade Repair Arms lets vehicles go on repairing under fire.
 
-## How to play against it
+None of these units can shoot at a jet. Take a [[Lightkeeper]] along for the missiles and keep a [[Kestrel]] or two for the bombers.
 
-- Half of what he sends drives home hurt. Cut it off there, or follow it.
-- Many cheap soldiers with rockets are better than your best tank.
-- Artillery and lightning against the [[Iron Watch]].
-- He wants dry ground. High water is your time.
+The [[Night Owl]] is for the turret or the siege gun that your tanks can't approach.
+
+## Playing against Germany
+
+Chase what you've damaged. A Panther that gets away with a sliver of health is back a few minutes later, and in test matches about half of what Brinkwerth sent out went home hurt. A few fast vehicles on the road back will catch a lot of them.
+
+[[Grenadiers]] are the cheap answer. The tubes on a Panther stop guided missiles, but not their rocket grenades. Kill the Workshop Walker early if you can reach it: it has {workshop-walker.health} health and no gun.
+
+At high water his tanks are stuck at home. That's when to bring ships or aircraft, or land behind him.

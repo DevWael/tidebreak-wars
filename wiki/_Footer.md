@@ -1,1 +1,1 @@
-Tidebreak Wars, version 0.31. All numbers come from the game itself.
+Tidebreak Wars, version 0.32. The numbers are taken from the game's own data.

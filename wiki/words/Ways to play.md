@@ -1,127 +1,123 @@
-**A match, a war, a row of small riddles, or an evening with friends.**
+Most people start with an ordinary match against the computer. There's quite a lot beside that, from three-minute puzzles to a war that takes several evenings.
 
-| | For how many | How long | In short |
+| | Players | How long | What it is |
 | --- | --- | --- | --- |
-| **[A match](#a-match)** | 1 to 8 | 20 to 35 minutes | Build a base and destroy the other one |
-| **[Vents only](#vents-only)** | 1 to 8 | 5 to 10 minutes | No base. Hold the vents |
-| **[King of the harbour](#king-of-the-harbour)** | 1 to 8 | As a match | One place, ten minutes in all |
-| **[Survival](#survival)** | 1 to 4 | Long | Twenty waves come for you |
-| **[The walking island](#the-walking-island)** | 1 to 4 | 15 to 25 minutes | One enemy as large as a coast |
-| **[Missions](#missions)** | 1 or 2 | 8 to 25 minutes | Four stories with five parts each |
-| **[Sharp battles](#sharp-battles)** | 1 | 3 to 8 minutes | Twelve riddles with stars |
-| **[Conquest](#conquest)** | 1 or more | Many evenings | 18 regions, a battle for each |
-| **[Rivals](#rivals)** | 1 | A match | Enemies who remember you |
-| **[Daily challenge](#daily-challenge)** | 1 | One match | The same one for everybody |
-| **[Armoury](#armoury)** | 1 | As you like | Look at everything and try it |
+| **[A match](#a-match)** | 1 to 8 | 20 to 35 minutes | Build a base, destroy the others |
+| **[Vents only](#vents-only)** | 1 to 8 | 5 to 10 minutes | A race for the vents without bases |
+| **[King of the harbour](#king-of-the-harbour)** | 1 to 8 | 20 to 35 minutes | Hold one place for ten minutes in all |
+| **[Survival](#survival)** | 1 to 4 | Over 40 minutes | Hold a base against twenty waves |
+| **[The walking island](#the-walking-island)** | 1 to 4 | 15 to 40 minutes | Bring down one enormous enemy |
+| **[Missions](#missions)** | 1 or 2 | 8 to 25 minutes each | Four stories in five parts |
+| **[Sharp battles](#sharp-battles)** | 1 | 3 to 8 minutes each | Twelve puzzles with stars |
+| **[Conquest](#conquest)** | 1 to 4 | Several evenings | A war over 18 regions |
+| **[Rivals](#rivals)** | 1 | One match | Opponents who remember how you play |
+| **[Daily challenge](#daily-challenge)** | 1 | One match | The same match for everybody that day |
+| **[Armoury](#armoury)** | 1 | As long as you like | Look at every unit and try it out |
 
 ## A match
 
-Two to eight sides on one coast, in teams or everybody alone, against computers or friends. Empty places can be filled with computers.
+Two to eight players fight on one coast, in teams or each for themselves. Empty places can be filled with computers on Easy, Medium, Hard or Admiral.
 
-You choose the country, the coast, the start place and the level: Easy, Medium, Hard or Admiral. The rules have more: how fast the sea is, how much money, big weapons, giants, powers, [[Places to capture]], [[Wild land]], [[Weather]], day or night.
+You choose the country, the coast and the start position. The rules have switches for nearly everything else: the speed of the sea, starting money, big weapons, giants, powers, [[Places to capture]], [[Wild land]], [[Weather]] and the time of day. Leave them alone for the first few matches, because the usual settings work well together.
 
-When a player of your team is out, you get what is left.
-
-**You win** when no enemy has a building that makes something, or a base vehicle.
+You've won when no enemy has a building left that produces something, or a base vehicle to start again with. If a teammate is knocked out, you take over what he had left.
 
 ## Vents only
 
-A race. No base and nothing to build. Both sides get the same units again and again. Vents bring points, and who has enough first wins. It is short, and the best way to learn how units move.
+Nobody has a base here. Both sides get the same units in regular waves, holding vents earns points, and the first to reach the target wins. It's a good way to practise moving units around without having to look after money at the same time.
 
 ## King of the harbour
 
-In the middle lies a harbour in a ring of buoys. Whoever has held it for ten minutes in all wins.
+This is a match with bases, but there's a second way to win. Somewhere between the bases lies a harbour in a ring of buoys, and the first team to have held it for ten minutes in all wins.
 
-- Bring somebody with a weapon into the ring for six seconds, without an enemy in it. Then it is yours, also when you leave.
-- Your clock runs as long as no enemy stands in the ring.
-- When the first side has four minutes, the harbour says where it will go. Two minutes later it moves. It moves only once.
-- Aircraft and submarines under water do not count.
+To take it, put something with a weapon in the ring for six seconds while no enemy is there. Aircraft and submarines under water don't count. The harbour then stays yours after you leave, and your clock runs until an enemy turns up in the ring.
 
-Tanks get there at low water, ships at high water. Have both.
+When the first team reaches four minutes, the harbour announces where it will move to, and two minutes later it's there. If you're behind, forget the old place and be waiting at the new one.
+
+Tanks get to it at low water and ships at high water, so you'll want some of each.
 
 ## Survival
 
-<<menu defeat|When a base falls>>
+<<menu defeat|A base falls>>
 
-You hold a base against waves that grow. After twenty waves you have won, and you may go on.
+You defend a base against waves that keep getting bigger. After twenty you've won, and you can carry on for as long as you last. The first ones are small enough that you should be building your economy, with a few turrets to cover you.
 
-- The panel at the left says what comes, when, and from which side. Arrows show it on the small map.
-- At low water tanks and soldiers come over the dry ground. At high water boats land, and later there are warships. Aircraft come now and then from wave 5 on.
-- Every fifth wave is a large one, over land and sea at once.
-- **Enter** calls the next wave at once and pays for the time you give away.
-- With friends, click an arrow to say: this side is mine.
+The panel on the left tells you what's coming, when, and from which side. At low water that means tanks and soldiers over the flats. At high water boats land troops, and later on warships join them. Aircraft show up from wave 5. Every fifth wave is much larger and comes by land and sea at once.
+
+**Enter** calls the next wave early and pays you for the time you give up. It's worth doing in the first few waves, which a couple of turrets can handle.
+
+Up to four people can defend together, each with a base. Click an arrow on the small map to tell the others that you're looking after that side.
 
 ## The walking island
 
-<<shot isle-rises|It stands up>>
+<<shot isle-rises|The island stands up>>
 
-An island lies in front of your shore, with a wood, a village and a lighthouse. When the sea comes, it stands up.
+A quiet island with a village and a lighthouse lies off your shore. When the sea rises for the first time, it stands up and comes for you.
 
-- At high water it walks. Ships, aircraft and long guns reach it.
-- At low water it kneels in the mud and lets ramps down. Tanks and soldiers can drive up into the village. Be off again before it stands up.
-- Destroy its parts: guns, hangar, yard, shield, legs. Under all of them is its heart.
-- At the end it waits for no tide and walks straight to the nearest base.
+At high water it walks, and only ships, aircraft and long-range guns can reach it. At low water it kneels in the mud and lowers its ramps. Its shield is off then, and tanks and soldiers can drive right up into the village. They need to be off again before it gets up.
 
-You win when the heart is out. You lose when it has trampled the last base.
+You take it apart piece by piece: guns, hangar, yard, shield, legs. Taking out the hangar or the yard stops the aircraft or boats that come from there. Once enough is gone its heart lies open, and at that point it stops waiting for the tide and heads straight for the nearest base. Destroy the heart to win. You lose when it has trampled the last base.
+
+With three or four players on the higher levels it can take 40 minutes.
 
 ## Missions
 
-Stories with people who talk, a goal at a time, and an arrow that shows the place. All of them stand on their own page: [[Missions]].
+Each mission has a story, a fixed set-up and one goal at a time. They have [[Missions|a page of their own]].
 
 ## Sharp battles
 
 <<menu mission-bridge|The Last Bridge>>
 
-Twelve small battles. You get an army, one problem, and no base. There is always a trick, and mostly the sea is part of it. Each has three stars. **R** begins again at once. The time starts with your first order, so look first.
+In a sharp battle you get a small army, one problem and no base. The obvious plan will earn you a star if you play it well. For all three you have to find something better, and often the sea has a part in it.
 
-They stand on the page of the missions. We tell no tricks here.
+The clock doesn't start until your first order, so take your time and look around. **R** starts the battle again at once. All twelve are open from the beginning, on the same page as the missions.
 
 ## Conquest
 
 <<shot evenings-war|The map of the war>>
 
-The war for the coast, on a map of 18 regions, against two to four others. In each round you attack a neighbour or defend a region, and that is a real match, on the coast, with the sea and at the hour of that region.
+You and two to four computer powers fight over a coast of 18 regions. Every round is a real match: you attack a neighbour, or defend a region that's being attacked. Each region has its own land and tide, and two storms wander over the map and bring bad weather to wherever they are.
 
-- Each region gives you something for the next battles: a tank, a ship, aircraft, money, turrets, or a look at the map.
-- When you win, regions beside it can fall with it.
-- When you lose an attack, you lose nothing but the round. Your last region is never lost.
-- The level follows you: it rises when you win and falls when you lose.
-- With twelve regions the last battle begins. It is about everything.
+Regions give you something to start the next battles with, such as a tank, a warship, aircraft, money or turrets. When choosing a target, look at the golden number beside it. It shows how many regions you'd win, since cut-off neighbours fall along with the one you attack.
+
+Losing an attack costs you only the round. Losing a defence costs the region, though never your last one. The difficulty follows how you're doing, up after a win and down after a loss.
+
+When you hold twelve regions, everybody who's left joins forces for one last battle that decides the war. Up to four friends can fight a war together on one side.
 
 ## Rivals
 
-A computer enemy has a name and a face, and remembers how **you** play: whether you come by air, by sea, very early, or sit behind walls. After a match you can meet them again. They say a word about it, and from Medium on they prepare for it.
+After a match the enemy commander remembers a few things about you, for example that you attacked early, came by sea or sat behind walls. When you next meet he'll mention it, and from Medium upwards he prepares for it as well.
 
-Do something else than last time. Then what they have built stands there for nothing. **Rivals** in the menu shows what each of them knows about you.
+He learns from your last three matches, so doing something different catches him with the wrong defences. If you usually open with aircraft, he'll have anti-air up after three minutes, and that's money he didn't spend on tanks. The page **Rivals** shows what each commander thinks he knows about you.
 
 ## Daily challenge
 
-Every day one match, the same for everybody who has the game: a country, a coast, an enemy, and one or two rules of its own, such as no aircraft, a fast sea, or little money.
+Every day there's one match that's the same for everyone who has the game, with one or two special rules such as no aircraft, a fast sea or little money. It's Easy on Monday and Tuesday and gets harder through the week, up to Admiral on Sunday.
 
-It goes from Easy on Monday to Admiral on Sunday. A day that you have won is gold in the calendar. Old days can still be played.
+Win and the day turns gold in the calendar. You can go back and play older days, and they count just the same.
 
 ## Armoury
 
 <<shot ARMOURY-hall|The hall>>
 
-Everything that can be built stands in one hall by the sea. Turn it, let it shoot, give it the paint of another country, and then take it to the range and drive it. Nothing is locked.
+Everything you can build stands in a hall by the sea. You can turn each piece around, let it fire and paint it in another country's colours. Then take it out to the range, where you can send the sea in and out and see what the unit does. The pictures of what it beats and what it fears are worth a look: click one and it comes to the range and fights back.
 
 ## With friends
 
-All of you need the same version and the same network.
+You all need the same version of the game, and it's easiest on the same network.
 
-1. One presses **PLAY TOGETHER**, then **OPEN A MATCH**, and chooses the coast.
-2. The others press **PLAY TOGETHER**. The match stands in their list. **JOIN**, choose a country, **READY**.
+1. One of you presses **PLAY TOGETHER**, then **OPEN A MATCH**, and chooses the coast.
+2. The others press **PLAY TOGETHER**, find the match in the list and press **JOIN**. Then they choose a country and press **READY**.
 3. The first one presses **START**.
 
-Is the list empty? Then type the address that stands at the foot of the table of the first one. A Mac asks whether the game may look for devices in the network: allow it on both.
+If the list stays empty or somebody isn't in the house, see [[Questions]].
 
-A friend in another house needs more: pass on UDP port 47816 in your router and give them your public address. We have not tried this on real computers yet.
-
-**An evening.** After a match all of you are back at the table. A cup counts who has won how often. There are a revenge, other teams, a tournament for three to eight, and a sharp battle that everybody plays at the same time. Whoever comes late can watch, or take over the army of a computer.
+After a match you all end up back at the table, where each player has a cup with the number of matches won that evening. From there you can start a revenge, mix the teams, play a tournament for three to eight, or all try the same sharp battle at once. Latecomers can watch, or take over a computer's army if everyone agrees.
 
 ## After the match
 
-- **Replays.** The last 20 matches are kept. Watch them faster, slower, or through the eyes of the other side. Lock one to keep it.
-- **The story** shows a whole match in one picture. **Film** makes a film of one or two minutes out of it.
-- **Your record** counts what you have won. There are 24 **medals**, from bronze to pearl, and many of them are about the sea.
+The last 20 matches are kept as replays. You can speed them up, jump around in them, or watch through the other side's eyes, which is the quickest way to find out why you lost. Lock one if you want to keep it for longer.
+
+The story runs through the whole match on its map in about twenty seconds and stops at the moment it turned. From that page you can also let the game cut a film of a minute or two.
+
+Finished matches against the computer count towards your record and the 24 medals, which go from bronze to pearl.

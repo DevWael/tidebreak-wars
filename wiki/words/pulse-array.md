@@ -1,15 +1,7 @@
-It switches you off.
+A Pulse Array switches things off. Every seven seconds it sends a pulse out to {pulse-array.range}, and any vehicle, ship or building near the hit does nothing for four seconds.
 
-## What it is
+It barely scratches a tank, so it's only worth {pulse-array.cost} next to turrets that can use the pause. Put it behind two [[Sentinel Turret|Sentinels]] on the road your enemy likes best. A second array covering the same spot adds little: once something starts up again, it can't be switched off for another eight seconds.
 
-Six corners of blue metal, one in the other. The pulse goes out, and vehicles, ships, drones and buildings do nothing for four seconds. It hurts very little.
+Drones and low helicopters drop out of the sky while they're switched off, which makes it a surprisingly good guard against a [[Humpback]]. Most jets fly too high for it.
 
-## How to use it
-
-- Build guns beside it. Alone it only annoys.
-- Where tanks come in one group.
-- Four seconds are enough for two [[Sentinel Turret|Sentinels]].
-
-## What beats it and what it beats
-
-Everything with a cable in it. Soldiers walk past and are surprised.
+Soldiers don't notice it at all, so have some [[Riflemen]] nearby.

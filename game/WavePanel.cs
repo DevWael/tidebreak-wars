@@ -11,17 +11,16 @@ namespace TidebreakWars.Game;
 public sealed partial class WavePanel(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.05;
-    private const float Top = 12, WideBox = 430, Row = 46, Head = 62, Button_ = 46;
+    private const float Top = 12, WideBox = 400, Row = 42, Head = 62, Button_ = 46;
     private int MostRows => Battle.Now.Wave?.Shared != null ? 6 : 5;
 
     /// <summary>Where it ends, or 0 when there are no waves.</summary>
-    public float Bottom => Battle.Now.Wave is not { } wave ? 0 : Top + Head + Math.Min(MostRows, wave.Groups.Length) * RowHigh + (wave.Groups.Length > MostRows ? 20 : 0) + (wave.Shared == null ? 0 : AheadRow) + (wave.Fights || Battle.Replay != null ? 8 : Button_);
+    public float Bottom => Battle.Now.Wave is not { } wave ? 0 : Top + Head + Math.Min(MostRows, wave.Groups.Length) * RowHigh + (wave.Groups.Length > MostRows ? 20 : 0) + AheadHigh(wave) + (wave.Fights || Battle.Replay != null ? 8 : Button_);
     /// <summary>The button that calls the next wave, for the self-test. Null while one is there.</summary>
     public Rect2? CallKey { get; private set; }
     /// <summary>The flags with which a part of the wave is taken, for the self-test.</summary>
     public IReadOnlyDictionary<int, Rect2> SideKeys => _sides;
     private readonly Dictionary<int, Rect2> _sides = [];
-    private const float AheadRow = 58;
     /// <summary>What it says, for the self-test.</summary>
     public IReadOnlyList<string> Said => _said;
     private readonly List<string> _said = [];
@@ -75,13 +74,9 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
             string[] parts = [.. group.Units.Append(group.Squads).OfType<WavePart>().Select(u => T(Battle.Match.World.Types[u.Type].Name) is var name && Language.IsEnglish ? $"{u.Count} {name}" : $"{name} ×{u.Count}")];
             string units = string.Join(T(", ", "list"), parts);
             if (group.Squads != null) units = T($"{units} on board");
-            float room = right - row.Position.X - 42;
-            int size = Kit.Small, small = Kit.Small;
-            while (size > Least && Wide(title, size, Strong) > room - 30) size--;
-            while (small > Least && Wide(units, small) > room) small--;
-            Plain(this, new Vector2(row.Position.X + 40, y + 18), title, size, Ink, font: Strong);
-            Plain(this, new Vector2(right, y + 18), $"{group.Count}", Kit.Small, colour, HorizontalAlignment.Right, Title);
-            Plain(this, new Vector2(row.Position.X + 40, y + 37), Shortened(units, parts, small, room), small, Kit.Quiet);
+            // One line: what, from where, how strong. Which units these are is in the card at the mouse.
+            Plain(this, new Vector2(row.Position.X + 40, y + 27), title, Menu.Letters(title, Kit.Text, right - row.Position.X - 58 - Wide($"{group.Count}", Kit.Title, Title), Strong, true), Ink, font: Strong);
+            Plain(this, new Vector2(right, y + 29), $"{group.Count}", Kit.Title, colour, HorizontalAlignment.Right, Title);
             _said.Add($"{title}: {units}");
             Vector2 place = new Vector2(Map.CentreX(group.From), Map.CentreY(group.From)) / 1000;
             Button(row, _ => Battle.LookAt(place), new Tip(title, $"{units}. {T("Click to see where.")}"));
@@ -94,8 +89,8 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         }
         if (wave.Shared is { } plan)
         {
-            PaintAhead(plan, new Rect2(box.Position.X + 8, y + 2, box.Size.X - 16, AheadRow - 6));
-            y += AheadRow;
+            PaintAhead(plan, new Vector2(box.Position.X + 8, y + 2), box.Size.X - 16);
+            y += AheadHigh(wave);
         }
         if (wave.Fights || Battle.Replay != null) return;
         var key = new Rect2(box.Position.X + 8, y + 1, box.Size.X - 16, 36);
@@ -120,13 +115,5 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         Button(key, _ => Battle.CallWave(), new Tip(T("Call the wave now"), Battle.Match.UnlimitedMoney
             ? T("Starts now. Repairs everything 1% for each second left.")
             : T("Starts now. You get money for the time left.")));
-    }
-
-    /// <param name="parts">The same without the last word. The last ones are left out until the rest fits.</param>
-    private static string Shortened(string text, string[] parts, int size, float room)
-    {
-        if (Wide(text, size) <= room) return text;
-        for (int n = parts.Length - 1; n > 0 && Wide(text + " ...", size) > room; n--) text = string.Join(T(", ", "list"), parts[..n]);
-        return text + " ...";
     }
 }

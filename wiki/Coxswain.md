@@ -4,69 +4,43 @@
 <tr><th colspan="2">Coxswain</th></tr>
 <tr><td colspan="2"><img src="images/card-coxswain.webp" width="310" alt="Coxswain"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>500</td></tr>
-<tr><td><b>Time</b></td><td>9 s</td></tr>
-<tr><td><b>Strength</b></td><td>560, ship</td></tr>
+<tr><td><b>Cost</b></td><td>500</td></tr>
+<tr><td><b>Build time</b></td><td>9 s</td></tr>
+<tr><td><b>Health</b></td><td>560, ship</td></tr>
 <tr><td><b>Speed</b></td><td>13 m/s, on water</td></tr>
 <tr><td><b>Sight</b></td><td>100 m</td></tr>
-<tr><td><b>Weapon</b></td><td>35 mm gun<br>reaches 50 m</td></tr>
-<tr><td><b>Second weapon</b></td><td>Rocket charges<br>reaches 54 m</td></tr>
+<tr><td><b>Weapon</b></td><td>35 mm gun<br>range 50 m</td></tr>
+<tr><td><b>Second weapon</b></td><td>Rocket charges<br>range 54 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Naval-Yard">Naval Yard</a></td></tr>
 </table>
 
-**A small boat with an orange belt. Submarines do not like it.**
+The cheapest cure for submarines is this little boat with the orange collar. It costs 500, needs nothing but a [Naval Yard](Naval-Yard), and its rocket charges do double damage to anything that dives.
 
-## What it is
+Two are enough to start with if you've seen a [Dry Dock](Dry-Dock) go up. Let them sail in front of your big ships. They hear a [Pike](Pike) at 50 m and can fire at it straight away, and three of them cost less than a pair of Pikes. A Coxswain survives one Pike salvo by a hair. The torpedoes of a [Moray](Moray) sink it outright, and since a Moray is quieter you'll need Sonar Ping to find it in time.
 
-White, sturdy, a ring of orange rubber, a boat hook at the back. It was a rescue boat, and the crew still counts how many they brought home.
+The gun at the front looks after everything small: soldiers on the beach, scout drones, and [Splinters](Splinter) if you can get near them. A Splinter fires from 74 m and is just as fast, so catch it while it's busy with somebody else.
 
-It hears submarines up to 50 m away and throws charges at them. A quick gun looks after small boats, soldiers and drones.
-
-- Finds submarines up to 50 m away
-- At high water its weapons reach 25% further
-
-## Its special ability
-
-**Sonar Ping** (key **F**). Finds hidden submarines and boats within 60 m for 8 seconds.
-
-Lasts 8 s; ready again after 35 s; works 60 m around.
+Don't build a whole fleet of these. The gun reaches 50 m, almost no base is that close to the water, and most tanks shoot a little further than that.
 
 <br clear="right">
 
-![Coxswain from near](images/near-coxswain.webp)
-
-## The plan
-
-![Coxswain from the side, the front and above](images/plan-coxswain.webp)
-
-## How to use it
-
-- Build two first of all when the other side has a dock.
-- Let them sail in front of the large ships.
-- Hunt [Splinters](Splinter).
-- With the ability they find what hides.
+![Coxswain up close](images/near-coxswain.webp)
 
 ![Coxswain in battle](images/battle-coxswain.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Submarines, soldiers, drones | Lamplighter, tanks |
+**Sonar Ping** (key **F**): finds hidden submarines and boats within 60 m for 8 seconds. Lasts 8 s; can be used again after 35 s; reaches 60 m around the unit.
 
-Submarines, small boats, soldiers, drones. A large gun beats it with two shots.
+**Strong against:** submarines, soldiers, drones  
+**Weak against:** lamplighter, tanks
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 35 mm gun | 72 | 54 | 36 | 54 | 43 | **108** |
-| Rocket charges | — | — | — | **32** | — | 24 |
+| 35 mm gun | **72** | 54 | 36 | 54 | 43 | 54 |
+| Rocket charges | — | — | — | **32** | — | — |
 
-## At low and at high water
+- Its sonar finds submarines within 50 m
+- At high water its weapons have 25% more range
 
-It stops when the water is gone. It is small, so there is always a channel for it.
-
-## Good together with
-
-- [Lamplighter](Lamplighter) and [Dovecote](Dovecote).
-- [Skiff Lancer](Skiff-Lancer) on the same shore.
-- [Drawbridge](Drawbridge) on the way to a beach.
+![Coxswain from the side, the front and above](images/plan-coxswain.webp)

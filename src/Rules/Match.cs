@@ -63,16 +63,17 @@ public sealed partial class Match
         if (MissionPlan is { } laid)
         {
             // Whom the story moves goes right to where the story says, and so does everybody in a sharp battle. Where something has to be brought to a
-            // place, ships of people do not spread out either: The Last One Home counts the boats within 38 m of its quay. docs/drills.md
+            // place, ships of people do not spread out either: The Last One Home counts the boats within 38 m of its quay. In The Stove for two
+            // (Tight) faultless pilots lost 4 of 24 plays on Medium when vehicles found themselves room, and none before. docs/drills.md
             bool brings = laid.Goals.Any(g => g.Need != null || g.Carry != null);
             for (int p = 0; p < Players.Length; p++)
             {
                 bool person = !laid.IsSharp && (p == 0 || p == laid.Friend);
                 if (!person || brings) World.Wits[p] &= ~Wit.Berths;
-                if (!person) World.Wits[p] &= ~Wit.Parks;
+                if (!person || laid.Tight) World.Wits[p] &= ~Wit.Parks;
             }
         }
-        for (int p = 0; p < Players.Length; p++) if (setup.Players[p].Computer != null) (World.Wits[p], Players[p].Purse) = (World.Wits[p] & ~Wit.Closes, Purse.Everybody); // both rules cost computers matches on Storm Coast: docs/arrive-together.md
+        for (int p = 0; p < Players.Length; p++) if (setup.Players[p].Computer != null) (World.Wits[p], Players[p].Purse) = (World.Wits[p] & ~(Wit.Closes | Wit.Insists), Purse.Everybody); // both rules cost computers matches on Storm Coast: docs/arrive-together.md
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);

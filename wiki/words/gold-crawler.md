@@ -1,27 +1,7 @@
-Slow, thick, with a drum full of teeth. It bites gold off the ground.
+This is the Soviet gold truck, though it looks more like a tank with a drum of teeth on the front. One comes free with every [[Gold Smelter]]. It finds the gold, brings {gold-crawler.holds} home at a time and goes back for more without any orders from you.
 
-## What it is
+Filling up takes about half a minute and unloading four seconds. Everything else is driving, at {gold-crawler.speed}, so build the smelter as close to the gold as you can. A second Crawler for {gold-crawler.cost} pays for itself soon enough if the field is large. On the small fields next to your start the gold runs thin, and two trucks only empty it sooner.
 
-A tank that became a miner. The drum in front tears the gold loose, the back carries {gold-crawler.holds}. A small machine gun on the roof keeps curious people away.
+NATO's [[Gold Runner]] is much quicker but carries less and has about half the health. Yours has tank armour, so rifles barely scratch it, and the machine gun on the roof deals with a stray squad or a drone.
 
-It drives by itself like the truck of the other side. It is slower and brings more each time.
-
-## How to use it
-
-- One comes with each [[Gold Smelter]]. A second one is worth its price.
-- The way is what costs time, so build close to the gold.
-- It holds out until help comes. Send help.
-
-## What beats it and what it beats
-
-Single soldiers. Tanks, missiles and aircraft are too much for it.
-
-## At low and at high water
-
-It leaves low ground before the sea comes, and it leaves early, because it knows its speed.
-
-## Good together with
-
-- [[Gold Smelter]].
-- [[Mule]] as a guard.
-- [[Pillbox]] beside the field.
+Against tanks or aircraft it can only turn round and drive home, which it does by itself as soon as it's hit. It won't get there on its own against anything fast. Keep a [[Mule]] or two near the field if the enemy raids. If you do lose a truck, send something to the wreck, because half of what it was carrying is still in there and the enemy can pick it up too.

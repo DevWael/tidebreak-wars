@@ -4,64 +4,44 @@
 <tr><th colspan="2">Skiff Lancer</th></tr>
 <tr><td colspan="2"><img src="images/card-skiff-lancer.webp" width="310" alt="Skiff Lancer"></td></tr>
 <tr><td><b>Army</b></td><td><a href="NATO">NATO</a></td></tr>
-<tr><td><b>Price</b></td><td>750</td></tr>
-<tr><td><b>Time</b></td><td>10 s</td></tr>
-<tr><td><b>Strength</b></td><td>420, light</td></tr>
+<tr><td><b>Cost</b></td><td>750</td></tr>
+<tr><td><b>Build time</b></td><td>10 s</td></tr>
+<tr><td><b>Health</b></td><td>420, light</td></tr>
 <tr><td><b>Speed</b></td><td>13 m/s, on land and water</td></tr>
 <tr><td><b>Sight</b></td><td>100 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Twin lance guns<br>reaches 50 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Twin lance guns<br>range 50 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="War-Hangar">War Hangar</a> or <a href="Naval-Yard">Naval Yard</a></td></tr>
 </table>
 
-**A fast hovercraft with two guns. It is where the enemy is not looking.**
+You can build this hovercraft as soon as you have a [War Hangar](War-Hangar) or a [Naval Yard](Naval-Yard), long before the first [Halberd](Halberd). At 13 m/s it gets to a free vent well ahead of anything on tracks, and one Skiff parked there will hold the vent until your extractor is up.
 
-## What it is
+## Raiding
 
-A rubber skirt, a great blue fan at the back, and two short guns that shoot bolts of light. The Skiff Lancer drives over sand, over water and over the edge between them without noticing.
+Send two or three together. They can chase down a [Gold Runner](Gold-Runner) or take on a tank that has wandered off alone. Their guns do less than half their usual damage to buildings. Three of them need over half a minute for an [Extractor Bunker](Extractor-Bunker), which is only worth it when nobody is coming to defend it.
 
-It needs neither radar nor patience. It is the first real vehicle of a NATO army and stays useful to the end.
-
-## Its special ability
-
-**Surge Boost** (key **F**). 60% faster for 4 seconds.
-
-Lasts 4 s; ready again after 20 s.
+Be choosy, because the Skiff has only 420 health. One [Mule](Mule) beats one Skiff if they simply stop and shoot at each other, and so do three squads of [Riflemen](Riflemen), who are cheaper. You're faster than either. Surge Boost adds to that for four seconds, and it's worth more on the way out than on the way in.
 
 <br clear="right">
 
-![Skiff Lancer from near](images/near-skiff-lancer.webp)
+![Skiff Lancer up close](images/near-skiff-lancer.webp)
 
-## The plan
+## Over the water
 
-![Skiff Lancer from the side, the front and above](images/plan-skiff-lancer.webp)
-
-## How to use it
-
-- Send two or three at once to the free vents. Whoever is there first builds first.
-- Hunt gold trucks and lonely extractors.
-- The ability makes it much faster for four seconds. Use it to leave, not to arrive.
-- Do not stop. A moving Skiff is hard to hit, a standing one is thin.
+High water is a good time to raid, since enemy tanks can't follow you across the bay. Torpedoes and sea mines can't hurt a hovercraft either. Enemy gunboats can, so look where the ships are before you set off.
 
 ![Skiff Lancer in battle](images/battle-skiff-lancer.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Vehicles, single tanks, ships | Turrets, groups of tanks, groups of soldiers |
+**Surge Boost** (key **F**): 60% faster for 4 seconds. Lasts 4 s; can be used again after 20 s.
 
-It beats vehicles, single tanks and ships that are alone. Turrets, groups of tanks and squads with rifles are too much for its thin skin.
+**Strong against:** vehicles, single tanks, ships  
+**Weak against:** turrets, groups of tanks, groups of soldiers
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Twin lance guns | 40 | 53 | **67** | 53 | 53 |
+| Twin lance guns | 40 | 53 | **67** | 53 | 30 |
 
-## At low and at high water
+- Twin lance guns: only 45% damage to buildings
 
-The sea does not matter to it, and that is its whole secret. While the tanks of the other side drive home from the rising water, it drives on.
-
-## Good together with
-
-- [Coxswain](Coxswain) at high water.
-- [Gull Drone](Gull-Drone), which finds the empty corner of the enemy.
-- [Sky Trooper](Sky-Trooper), for a vent on the other side of a cliff.
+![Skiff Lancer from the side, the front and above](images/plan-skiff-lancer.webp)

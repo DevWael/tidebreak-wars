@@ -1,31 +1,33 @@
-**Four stories, five missions each. You can begin with any of the four.**
+There are four campaigns with five missions each, and you can start with any of them. The first mission of each is open from the beginning, and winning one opens the next.
 
-A mission has a coast, people who talk, and one goal at a time. An arrow and a ring show where. The next one opens when the one before it is won. You choose the level each time. Many can be played by two people together.
+You're given one goal at a time, with an arrow and a ring to show the place. In most missions you have no base, so you have to manage with the units you're given. You pick the difficulty each time you start one.
 
-We say here what waits for you, but not how it ends.
+Many of them can be played by two people, each with a different job. Set that up at the table of [[Ways to play|PLAY TOGETHER]].
+
+The lines below tell you what kind of mission to expect and leave the ending alone.
 
 ## Station Nine
 
-You lead [[France]]. Every spring both unions play for a town on a rock, and the loser gets a postcard. Then something wakes up under the sea. It is a machine from 1961, it looks after the sea, and nobody ever told it that its shift is over. It is very polite.
+Every spring both unions fight for a town on a rock, and the loser gets a postcard. You lead [[France]] in this year's round. It gets interrupted by something under the sea that has been running since 1961.
 
 <<missions nine>>
 
 ## Station Ten
 
-You lead [[China]]. Two old rivals have waited for a parcel since 1962. In it is the new machine that should have taken over from the old one. It is young and wants to do well, but it has read only half of the handbook.
+This time you lead [[China]]. A parcel from 1962 turns up at the bottom of a salt lake, and two old rivals both have a receipt for it.
 
 <<missions ten>>
 
 ## Station Eleven
 
-You lead [[Egypt]]. Somewhere at sea there is a light that stands on no map.
+You lead [[Egypt]], and there's a light at sea that isn't on any map. Three of the five missions are at night.
 
 <<missions xi>>
 
 ## Station Twelve
 
-You lead [[Egypt]] again, on the shore of a village. The sea goes out further than ever, and there is a door. Everybody believes that a terrible weapon lies behind it. A grandmother of 82 says from the first day what it really is.
+Egypt again, on the shore of a fishing village. The sea goes out further than it ever has, and there's a door in the sea bed. Everyone is sure there's a weapon behind it, except for a grandmother of 82. All five missions are on [[Sunken Harbour]].
 
 <<missions xii>>
 
-Twelve short battles with stars wait on the same page of the game: [[Ways to play|sharp battles]].
+If you like the missions without a base, try the twelve sharp battles as well. They're on the same page of the game and described under [[Ways to play]].

@@ -14,7 +14,7 @@ public sealed partial class World
 
     private readonly int[] _yields;                 // the last tick in which it stood because somebody else goes first
 
-    private bool Queues(int i) => _yields[i] >= Tick - 2 && _yields[i] > 0 && Has(i, Wit.Queues);
+    private bool Queues(int i) => (_yields[i] >= Tick - 2 && _yields[i] > 0 || Tick <= _banks[i] && _banks[i] > 0) && Has(i, Wit.Queues);
 
     /// <summary>Soldiers slip past each other, and nobody queues who runs from the sea or stands where it comes soon.</summary>
     private bool IsPolite(int i) => _queuesUp[i];
@@ -92,6 +92,49 @@ public sealed partial class World
 
     private readonly int[] _headX, _headY;          // where to each one wants to drive in this tick, 1000 long: worked out before all look at each other
 
+    private readonly int[] _banks;                   // until this tick it waits on dry ground, because too many are still in front of it in the river bed
+    private readonly int[] _dares;                   // 1: its player has given this order twice, and it does not wait on the bank
+    private const int BankLooks = 10, BankNear = 3;  // ticks between two looks, and stops before the first cell that the sea takes
+    private const int EachAhead = 24;                // ticks that each one in front costs at a narrow place
+    private const int BankSpare = 15 * Tide.TicksPerSecond;
+
+    /// <summary>
+    /// The way itself would be quick enough, but there is a jam on it: then nobody drives down into a river bed that the sea takes soon. About
+    /// ten vehicles once stood there for twenty seconds with the water coming, because the gap behind the river was narrow.
+    /// </summary>
+    private bool StaysOnTheBank(int i)
+    {
+        if (_dares[i] != 0) return false;
+        if (Tick < _banks[i]) return true;
+        if ((Tick + i) % BankLooks != 0 || _step[i] >= 0 || Map.Shore(Kind[i]) != Mover.Land || !Map.NeverCloses(Mover.Land, CellOf(i)) || Order[i] is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol)) return false;
+        List<PathFinder.Stop> path = _path[i];
+        int first = _next[i], last = path.Count - 1;
+        while (first <= last && first < _next[i] + BankNear && Map.NeverCloses(Mover.Land, path[first].Cell)) first++;
+        if (first > last || first == _next[i] + BankNear || Map.IsClosed(Mover.Land, path[first].Cell, Tick) || path[first].NotBefore > Tick) return false;
+        // How long until the first cell of this stretch is under water, and where the stretch ends.
+        int open = int.MaxValue, end = first;
+        for (; end <= last && end < first + 100 && !Map.NeverCloses(Mover.Land, path[end].Cell); end++) open = Math.Min(open, Map.UntilClosed(Mover.Land, path[end].Cell, Tick));
+        int beyond = path[Math.Min(last, end + 6)].Cell, travel = (end - _next[i] + 6) * 2400 / Math.Max(1, TravelSpeed(i));
+        if (open > travel + BankSpare + EachAhead * 60) return false; // time enough for any jam
+        long reach = Numbers.Sqrt(Map.Between(path[first].Cell, beyond)) + 8000L, mine = Distance(i, beyond);
+        int ahead = 0;
+        for (int o = 0; o < Count; o++)
+            if (o != i && Alive[o] && Team[o] == Team[i] && Kind[o] is Mover.Land or Mover.Hover && IsMoving(o) && Tick >= _banks[o] && Distance(o, beyond) is var his && his < reach * reach && his < mine) ahead++;
+        if (ahead < 5 || open > travel + BankSpare + EachAhead * ahead) return false;
+        _banks[i] = Tick + BankLooks;
+        return true;
+    }
+
+    /// <summary>Somebody of them waits on the bank, and is sent to the same place again: whoever says it twice means it.</summary>
+    private bool IsSaidAgain(int[] units, Command command)
+    {
+        if (command.Kind is not (OrderKind.Move or OrderKind.AttackMove) || !Map.InGrid(command.Cell)) return false;
+        foreach (int i in units) if (_banks[i] > 0 && Tick < _banks[i] + 2 * Tide.TicksPerSecond && _goal[i] >= 0 && IsThere(_goal[i], command.Cell) && Has(i, Wit.Insists)) return true;
+        return false;
+
+        bool IsThere(int goal, int cell) => Map.Between(goal, cell) < 60_000L * 60_000; // each has a place of its own around the goal
+    }
+
     private void FindHeads()
     {
         if (Map.Bridges.Length > 0)
@@ -103,6 +146,7 @@ public sealed partial class World
         for (int i = 0; i < Count; i++)
         {
             _queuesUp[i] = false;
+            if (Alive[i] && Kind[i] == Mover.Land && IsMoving(i) && Has(i, Wit.Parks)) StaysOnTheBank(i);
             if (!Alive[i] || Kind[i] is Mover.Air or Mover.Fixed or Mover.Foot || !IsMoving(i) || _goal[i] <= PathFinder.Safety || !Has(i, Wit.Queues) || Hurries(i)) continue;
             (_headX[i], _headY[i]) = WayOf(i);
             _queuesUp[i] = true;
@@ -176,6 +220,11 @@ public sealed partial class World
         WaitsInSafety(i);
         return true;
     }
+
+    private const int WetFeet = 300;                 // mm of water
+
+    /// <summary>The sea rises around a vehicle that has nothing to do there and will take the place: it does not stand in it until the last moment.</summary>
+    private bool HasWetFeet(int i, int cell) => Settings.Combat && Kind[i] == Mover.Land && Order[i] == OrderKind.None && Aim[i] < 0 && Has(i, Wit.Parks) && !Map.NeverCloses(Mover.Land, cell) && Map.Clock.Phase(Tick) == TidePhase.Rising && Map.Clock.Level(Tick) > Map.Ground[cell] + WetFeet;
 
     private bool IsUnderWay(int i) => _goal[i] >= 0 && _step[i] < 0 && Order[i] is OrderKind.Move or OrderKind.AttackMove or OrderKind.Patrol && Has(i, Wit.Queues);
 

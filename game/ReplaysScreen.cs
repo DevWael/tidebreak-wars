@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <param name="first">The file that is chosen at first, or nothing for the newest.</param>
 public sealed partial class ReplaysScreen(string? first = null) : Control
 {
-    public event Action? Closed;
+    public event Action? Closed, Play;
     public event Action<Kept>? Page;
     /// <summary>The name of a file.</summary>
     public event Action<string>? Watch, Film, Story;
@@ -47,32 +47,30 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
     private void Build()
     {
         foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
-        _question = null;
+        (_question, _about, _foot, _watch) = (null, null, null, null);
         _rows.Clear();
         _tight = Menu.Tight;
         _all = Replays.Shelf.List();
         if (Chosen == null) _chosen = _all.FirstOrDefault()?.File;
-        (Control root, VBoxContainer body) = Menu.Screen("above", T("Your matches"), false, 0.58f);
+        (Control root, VBoxContainer body) = Menu.Screen(_all.Length == 0 ? "flood" : "above", T("Your matches"), false, _all.Length == 0 ? KeptPages.Bright : 0.58f);
         AddChild(root);
         KeptPages.Keys(body, Kept.Replays, page => Page?.Invoke(page));
+        if (_all.Length == 0)
+        {
+            KeptPages.Nothing(body, T("No matches yet", "replays"));
+            SlabFoot.Under(body, () => Closed?.Invoke()).Begin(T("Play"), () => Play?.Invoke());
+            return;
+        }
         HBoxContainer both = Menu.Row(body, _tight ? 12 : 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
         VBoxContainer panel = Menu.Panel(both, _tight ? 8 : 12, 0, true, 24, _tight ? 16 : 22);
-        if (_all.Length == 0) AddNothing(panel); else AddList(panel);
+        AddList(panel);
         _about = Menu.Panel(both, _tight ? 10 : 14, _tight ? 600 : 700, false, 26, _tight ? 18 : 26);
-        _about.GetParent<Control>().Visible = _all.Length > 0;
         SlabFoot steel = SlabFoot.Under(body, () => Closed?.Invoke());
         HBoxContainer foot = steel.Keys;
         _foot = RecordScreen.Cut(Menu.Words(foot, _said, Kit.Small, Kit.Warning));
-        _watch = _all.Length == 0 ? null : steel.Begin(T("Watch"), WatchChosen);
+        _watch = steel.Begin(T("Watch"), WatchChosen);
         ShowChosen();
-    }
-
-    private static void AddNothing(VBoxContainer into)
-    {
-        Menu.Gap(into);
-        Menu.Heading(into, T("No matches yet", "replays"), Kit.Page).HorizontalAlignment = HorizontalAlignment.Center;
-        Menu.Gap(into);
     }
 
     private void AddList(VBoxContainer into)

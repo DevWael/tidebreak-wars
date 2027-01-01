@@ -4,68 +4,48 @@
 <tr><th colspan="2">Swallow</th></tr>
 <tr><td colspan="2"><img src="images/card-swallow.webp" width="310" alt="Swallow"></td></tr>
 <tr><td><b>Army</b></td><td><a href="France">France</a></td></tr>
-<tr><td><b>Price</b></td><td>1,350</td></tr>
-<tr><td><b>Time</b></td><td>22 s</td></tr>
-<tr><td><b>Strength</b></td><td>500, aircraft</td></tr>
+<tr><td><b>Cost</b></td><td>1,350</td></tr>
+<tr><td><b>Build time</b></td><td>22 s</td></tr>
+<tr><td><b>Health</b></td><td>500, aircraft</td></tr>
 <tr><td><b>Speed</b></td><td>42 m/s, in the air</td></tr>
 <tr><td><b>Sight</b></td><td>100 m</td></tr>
-<tr><td><b>Weapon</b></td><td>Swallow missiles<br>reaches 62 m</td></tr>
+<tr><td><b>Weapon</b></td><td>Swallow missiles<br>range 62 m</td></tr>
 <tr><td><b>Made in</b></td><td><a href="Airfield">Airfield</a></td></tr>
 </table>
 
-**A light jet that takes both: aircraft and tanks.**
+France's own jet fights both aircraft and tanks. It carries five missiles for either job and it loads again in 12 seconds.
 
-## What it is
+For 1,350 you give up some reach compared with a [Kestrel](Kestrel) (62 m instead of 75 m) and a little health. If you only have one [Airfield](Airfield) with its three places, being able to switch from jets to tanks is worth more than that. With two airfields a mix is better.
 
-Thin wings like a bow, a red throat, small tails. It turns more quickly than others and carries decoys: one missile every 5 seconds flies into nothing.
+Against tanks, all five missiles take off about 700 health. Two Swallows kill a damaged [Bulwark](Bulwark) in one pass, three a fresh one. Don't send them at soldiers, where a missile does a quarter of its damage.
 
-- Flies 17 m above the ground
-- A jet: it needs a free place on an airfield
-- Attacks 5 times, then flies home
-- Needs 12 s to load again at home
-- Shoots down one missile every 5 s
+## Decoys
 
-## Its special ability
+Every 5 seconds one missile that would have hit it goes astray. That's often enough to beat a lone Kestrel. A [Comet](Comet) has 840 health, which is more than five missiles take off, so don't duel one without a second Swallow. Two enemy fighters together get through the decoys.
 
-**Afterburner** (key **F**). 60% faster for 5 seconds.
-
-Lasts 5 s; ready again after 30 s.
+Decoys do nothing against shells. A [Flak Tower](Flak-Tower) or a [Bristler](Bristler) shoots it down like any other jet, and both reach much further than its missiles. Look where the flak is before you go after tanks beside it, and use Afterburner to leave.
 
 <br clear="right">
 
-![Swallow from near](images/near-swallow.webp)
-
-## The plan
-
-![Swallow from the side, the front and above](images/plan-swallow.webp)
-
-## How to use it
-
-- One kind of jet for everything, so you need only one [Airfield](Airfield).
-- Shoot down a drone on the way to a tank.
-- Come from the side and leave to the other.
-- Do not fly over ships with flak.
+![Swallow up close](images/near-swallow.webp)
 
 ![Swallow in battle](images/battle-swallow.webp)
 
-## What beats it and what it beats
+## Numbers
 
-| Strong against | Weak against |
-| --- | --- |
-| Aircraft, tanks, vehicles | Two fighters at once, guns of ships |
+**Afterburner** (key **F**): 60% faster for 5 seconds. Lasts 5 s; can be used again after 30 s.
 
-Aircraft, tanks, vehicles. Two fighters at once are more than its decoys can take, and the many barrels of a [Bristler](Bristler) do not care about decoys.
+**Strong against:** aircraft, tanks, vehicles  
+**Weak against:** two fighters at once, guns of ships
 
-| Damage a second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
+| Damage per second | Soldiers | Light vehicles | Tanks | Ships | Aircraft | Buildings |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Swallow missiles | 36 | **145** | **145** | **145** | **145** | 109 |
 
-## At low and at high water
+- Flies 17 m above the ground
+- Needs a free place on an airfield
+- Has ammunition for 5 attacks, then flies home to reload
+- Takes 12 s to reload at home
+- Shoots down a missile every 5 s
 
-It flies at every water.
-
-## Good together with
-
-- [Cuirassier](Cuirassier) and [Blade Dancer](Blade-Dancer) below it.
-- [Ricochet](Ricochet) at sea.
-- [Skyguard Battery](Skyguard-Battery) at home.
+![Swallow from the side, the front and above](images/plan-swallow.webp)
