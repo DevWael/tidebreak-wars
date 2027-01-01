@@ -16,4 +16,16 @@ Fifteen pieces were photographed again in the game of the first inspection. Thes
 - **The layout is the same on both sides:** each old and each new sheet has two pictures for doing nothing and two for movement. The rows of six pictures are judged apart, and there too the old state lies among the new one.
 - **What differs besides the game:** the place on Storm Coast, because fields and walls stand on the old one now, and for buildings the two moments while they are put up, because that takes longer than before.
 
+The same fifteen in rows of six pictures, old state and new state mixed in the same way:
+
+| | Then | Now |
+| --- | --- | --- |
+| Doing nothing, 4 seconds | 2.6 | 5.4 |
+| Starts, 1 second | 5.4 | 6.7 |
+| Turns, 1 second | 5.6 | 6.7 |
+| Stops, 1 second | 4.7 | 5.6 |
+| Is put up | 1.3 | 7.5 |
+
+**Counted, without any judge:** of the points of the Foundry, the Flak Tower, the Skyguard Battery and the Fort Gun not one changed in four seconds then. Now it is 18, 10, 52 and 42 %. Halberd 0.3 and 5.5 %, Command Bastion 1 and 11 %.
+
 ![Fifteen pieces then and now](second-first.jpg)

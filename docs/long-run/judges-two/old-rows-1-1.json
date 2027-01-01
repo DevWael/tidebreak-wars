@@ -1,0 +1,65 @@
+{
+ "foundry": {
+  "rest": 1,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 2,
+  "dead": "The big chimneys give no smoke and the coal lift stands still.",
+  "odd": "up 1 to 4: the finished building comes down from the sky in one piece"
+ },
+ "wind-rider": {
+  "rest": 3,
+  "start": 2,
+  "curve": 3,
+  "stop": 2,
+  "up": null,
+  "dead": "The bikes do not lean, dip or throw any dust.",
+  "odd": "start 1 to 2: both bikes swing round on the spot like a toy"
+ },
+ "skiff-lancer": {
+  "rest": 3,
+  "start": 7,
+  "curve": 6,
+  "stop": 6,
+  "up": null,
+  "dead": "At rest the guns stand still and no air blows below the skirt.",
+  "odd": ""
+ },
+ "lamplighter": {
+  "rest": 5,
+  "start": 7,
+  "curve": 6,
+  "stop": 6,
+  "up": null,
+  "dead": "No sailor walks on the deck.",
+  "odd": "curve 5 and 6: puffs of foam lie loose in a line away from the hull"
+ },
+ "skyguard": {
+  "rest": 0,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 1,
+  "dead": "The radar dish and the launchers do not turn.",
+  "odd": "up 1 to 5: the finished building falls from the sky, nobody builds it"
+ },
+ "harbour-command": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 2,
+  "dead": "No people walk around the building at rest.",
+  "odd": "up 2 to 4: the finished building comes down from the sky over the workers"
+ },
+ "gull": {
+  "rest": 4,
+  "start": 8,
+  "curve": 8,
+  "stop": 3,
+  "up": null,
+  "dead": "It does not lift its nose to brake when it stops.",
+  "odd": ""
+ }
+}
