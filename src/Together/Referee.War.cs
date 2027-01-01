@@ -39,6 +39,7 @@ internal sealed partial class Referee
     private void Seat(Alliance war, Member[] here, Func<int, Chair> before)
     {
         Chair[] old = [.. here.Select((_, n) => before(n))];
+        if (war.WithoutThese([.. old.Select(c => c.Country)]) is var other && other != war) WarNow = war = other;
         Table = Together.Table.OfWar(war, new Chair(ChairKind.Open, 0));
         for (int n = 0; n < here.Length; n++) (here[n].Chair, here[n].Mark) = (n, new(n, -1, -1, -1)); // all of them first: a chair of before is perhaps no more
         foreach (int n in Enumerable.Range(0, here.Length).OrderBy(n => war.Known(here[n].Print) != null ? 0 : 1)) // whoever has a colour in this war chooses before the others

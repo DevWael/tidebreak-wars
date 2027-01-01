@@ -330,7 +330,11 @@ internal sealed partial class Referee
         Table.Chairs[chair] = new Chair(ChairKind.Person, Table.Chairs[chair].Team, chair == 0 ? Table.Chairs[0].Country : Country.Find(country)?.Id ?? Together.Table.Any, chair == 0 ? Table.Chairs[0].Colour : -1, chair == 0 ? Table.Chairs[0].Start : -1, Name: name, Ready: chair == 0);
         if (_before != null && chair < _before.Length) _before[chair] = Table.Chairs[chair]; // his own country comes back when the host leaves the mission
         if (Table.Story is { } story) Table.Chairs[chair] = story.Dress(chair, Table.Chairs[chair]);
-        if (Table.War is { } war) Table.Chairs[chair] = Dress(war, Table.Chairs[chair], null, print);
+        if (Table.War is { } war)
+        {
+            if (war.WithoutThese([.. Table.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Country)]) is var other && other != war) Table = Table with { War = WarNow = war = other };
+            Table.Chairs[chair] = Dress(war, Table.Chairs[chair], null, print);
+        }
         TakePlace(_members[^1]);
         TellTable();
 
