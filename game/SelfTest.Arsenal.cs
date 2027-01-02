@@ -151,6 +151,17 @@ public partial class SelfTest
         await Frames(4);
         Check("the signs are there from far away too", signs.Count >= 2, $"{signs.Count}");
         Shoot("power-off-far");
+        await Add("halberd", 0, 1, near + 12 * Map.Width);
+        await Settle();
+        int tank = Enumerable.Range(0, world.Count).Last(i => world.Alive[i] && world.Type[i] == Type("halberd") && world.Player[i] == 0);
+        battle.Paused = true;
+        await Frames(3);
+        battle.Rest().Wait();
+        var again = new Snapshot(battle.Match);
+        (again.Unpowered[tank], again.Asleep[tank], again.Works[tank], again.Legs[tank]) = (true, true, true, true);
+        again.Read(battle.Match);
+        battle.Paused = false;
+        Check("a tank that gets the number of a lost gun has nothing of it: no sign of power flickers over it", again.Alive[tank] && !again.Unpowered[tank] && !again.Asleep[tank] && !again.Works[tank] && !again.Legs[tank] && again.Unpowered[gun]);
         // A plant that is ordered now goes before what was ordered earlier, and the menu shows it.
         battle.CancelJob(Type("crystal-spire"));
         battle.Build(Type("war-hangar"));
