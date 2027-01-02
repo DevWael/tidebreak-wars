@@ -14,6 +14,7 @@ public partial class Broom : Node
     private const long Soon = 2 << 20;          // bytes: from then on a gap is looked for. At 4 MB it happens by itself
     private const long Kept = 1 << 20;          // bytes that outlived one sweep: then the deeper one takes them along, before they are many
     private const double Room = 0.8;            // of the time of a picture that work and sweeping may take together
+    private const double Usual = 2;             // ms
     private const double Spare = 1;             // ms for what takes longer than the last time
 
     /// <summary>For comparing: --no-broom.</summary>
@@ -63,11 +64,15 @@ public partial class Broom : Node
         if (times != _times) { (_times, _asked) = (times, asked); return; } // it has just happened by itself
         if (asked - _asked < Soon) return;
         int depth = GC.GetGCMemoryInfo(GCKind.Ephemeral) is { GenerationInfo.Length: > 1 } last && last.GenerationInfo[1].SizeAfterBytes > Kept ? 1 : 0;
-        if (_clock.Work + _took[depth] + Spare > _picture * Room) return;
+        if (_clock.Work + _took[depth] + Spare > _picture * Room)
+        {
+            _took[depth] = Math.Max(Usual, _took[depth] * 0.98); // one that took long, in a moment when the computer was busy, must not be the last one
+            return;
+        }
         long from = Stopwatch.GetTimestamp();
         GC.Collect(depth, GCCollectionMode.Forced, blocking: true, compacting: false);
         double took = Stopwatch.GetElapsedTime(from).TotalMilliseconds;
-        _took[depth] = Math.Max(took, _took[depth] * 0.9 + took * 0.1);
+        _took[depth] = Math.Max(Math.Min(took, _picture), _took[depth] * 0.9 + took * 0.1);
         Swept = (Swept.Times + 1, Swept.Sum + took, Math.Max(Swept.Most, took));
         (_times, _asked) = (GC.CollectionCount(0), GC.GetTotalAllocatedBytes());
     }
