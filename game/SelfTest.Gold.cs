@@ -116,6 +116,17 @@ public partial class SelfTest
         await Until(() => bars.Idle.Count > 0 && own.Lack[runner] == Lack.None, 200);
         world.Stances[raider] = Stance.HoldFire;
         Check("when it is lost the truck stands over the refinery as a sign", bars.Idle.Count == 1 && bars.Idle[0].Refinery == house, $"{bars.Idle.Count}");
+        // An upgrade in the queue is a type behind all units: once the sign did not know it, and nothing was painted over the battle until the upgrade was ready.
+        battle.Paused = true;
+        await Frames(3);
+        match.Players[Battle.Player].Queue.Add(new Job(world.Types.Upgrades.First().Type.Index, world.IdOf(house)));
+        own.Read();
+        await Frames(3);
+        Check("the sign is there while an upgrade is made too", bars.Idle.Count == 1 && own.Jobs.Any(j => world.Types[j.Type].Upgrade != null), $"{bars.Idle.Count}");
+        match.Players[Battle.Player].Queue.RemoveAll(j => world.Types[j.Type].Upgrade != null);
+        own.Read();
+        battle.Paused = false;
+        await Frames(3);
         Shoot("gold-no-truck");
         if (bars.Idle.Count > 0) await Click(bars.Idle[0].Box.GetCenter(), MouseButton.Left);
         await Until(() => own.Jobs.Any(j => j.Type == runner), 200);

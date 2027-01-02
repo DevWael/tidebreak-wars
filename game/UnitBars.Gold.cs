@@ -17,7 +17,7 @@ public sealed partial class UnitBars
         _idle.Clear();
         PaintShutGates(now);
         if (Battle.Base is not { } own || Battle.Watching) return;
-        IReadOnlyList<UnitType> types = Battle.Match.World.Types.All;
+        IReadOnlyList<UnitType> types = Battle.Match.World.Types.Kinds; // not All: an upgrade can be in the queue too
         int missing = -own.Jobs.Count(j => types[j.Type].Role == Role.GoldTruck);
         for (int i = 0; i < now.Count; i++)
             if (now.Alive[i] && now.Player[i] == Battle.Player) missing += types[now.Type[i]].Role switch { Role.GoldRefinery => 1, Role.GoldTruck => -1, _ => 0 };
