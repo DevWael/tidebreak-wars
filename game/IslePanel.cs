@@ -57,6 +57,7 @@ public sealed partial class IslePanel(Hud hud) : HudPart(hud)
         // The way it goes.
         Vector2 nose = At(0, IslePlan.Long / 1000f + 21);
         if (isle.State is IsleState.Walks or IsleState.Tramples) DrawColoredPolygon([nose, nose - ahead * 13 + side * 10, nose - ahead * 13 - side * 10], new Color(Danger, 0.6f + 0.4f * Mathf.Sin((float)Clock * 4)));
+        _aim = ToHit(isle);
         for (int n = 0; n < IslePlan.Parts.Length; n++)
         {
             IslePart kind = IslePlan.Parts[n].Kind;
@@ -64,6 +65,26 @@ public sealed partial class IslePanel(Hud hud) : HudPart(hud)
             Part(isle, n, kind, at);
         }
         Turn(this, box);
+    }
+
+    private int _aim = -1;
+
+    /// <summary>The one part to hit now: the open heart, or the shield while it kneels and has none, or what is nearly done, or a gun. One thing stands out, so nobody has to choose among fourteen.</summary>
+    internal static int ToHit(IsleView isle)
+    {
+        if (isle.State == IsleState.Sleeps || isle.FellAt != 0) return -1;
+        if (isle.Act == 3) return IslePlan.Heart;
+        bool down = isle.State is not (IsleState.Walks or IsleState.Tramples);
+        int best = -1;
+        float least = float.MaxValue;
+        for (int n = 0; n < IslePlan.Parts.Length; n++)
+        {
+            IslePart kind = IslePlan.Parts[n].Kind;
+            if (kind == IslePart.Heart || isle.Lost[n] != 0) continue;
+            float worth = isle.Health[n] + kind switch { IslePart.Shield => down ? -2 : 1, IslePart.Gun => 0, IslePart.Leg => down ? 0.4f : 0.1f, _ => 0.2f };
+            if (worth < least) (least, best) = (worth, n);
+        }
+        return best;
     }
 
     private void Part(IsleView isle, int n, IslePart kind, Vector2 at)
@@ -78,12 +99,14 @@ public sealed partial class IslePanel(Hud hud) : HudPart(hud)
         }
         var key = new Rect2(at - Vector2.One * (half + 2), Vector2.One * (half + 2) * 2);
         bool hot = key.HasPoint(Hud.Mouse), chosen = isle.Slots[n] >= 0 && Battle.HoverUnit == isle.Slots[n];
-        float beat = heart && !safe ? 0.5f + 0.5f * Mathf.Sin((float)Clock * 6) : 0, health = isle.Health[n];
-        DrawCircle(at, half + (hot || chosen ? 3 : 1.5f) + beat * 3, heart && !safe ? new Color("ff7a4d") : new Color(Dark, 0.9f), true, -1, true);
+        bool aim = n == _aim;
+        float beat = aim ? 0.5f + 0.5f * Mathf.Sin((float)Clock * 6) : 0, health = isle.Health[n], dim = aim || hot || chosen ? 1 : 0.5f;
+        if (aim && !heart) half += 2;
+        DrawCircle(at, half + (hot || chosen ? 3 : 1.5f) + beat * 3, heart && !safe ? new Color("ff7a4d") : aim ? Gold : new Color(Dark, 0.9f), true, -1, true);
         DrawCircle(at, half, hot || chosen ? Dark.Lerp(Ink, 0.25f) : Dark, true, -1, true);
         // What is left, from the top round. The heart in its rock has none: nothing can hurt it yet.
-        if (!safe) DrawArc(at, half - 2, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * Math.Clamp(health, 0.03f, 1), 32, OfHealth(health), 3.4f, true);
-        Icon(this, safe ? "lock" : IconOf(kind), at, half * 1.15f, safe ? Quiet : heart ? new Color("ff9d78") : Ink);
+        if (!safe && (health < 0.99f || aim)) DrawArc(at, half - 2, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * Math.Clamp(health, 0.03f, 1), 32, OfHealth(health), 3.4f, true);
+        Icon(this, safe ? "lock" : IconOf(kind), at, half * 1.15f, safe ? new Color(Quiet, 0.5f) : heart ? new Color("ff9d78") : new Color(Ink, dim));
         _keys[n] = key;
         string name = T(Battle.Match.World.Types.Find(IslePlan.Parts[n].Type) is var type ? Battle.Match.World.Types[type].Name : "");
         int slot = isle.Slots[n];
