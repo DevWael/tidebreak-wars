@@ -354,7 +354,7 @@ public sealed partial class UnsavedQuestion(string wrong) : Control
         Menu.Words(body, Shown(wrong) + "\n" + T("If you go on, this match is lost."), 21, wrap: 740);
         Menu.Line(body);
         HBoxContainer row = Menu.Row(body, 14);
-        Menu.Key(row, T("Go on without it"), () => Say(true), 330, 58, Menu.Kind.Danger, 24);
+        Menu.Key(row, T("Go on without it"), () => Say(true), 330, 58, Menu.Kind.Danger, 24).Name = "Unsaved"; // no text
         Menu.Gap(row);
         Menu.Key(row, T("Back to the match"), () => Say(false), 330, 58, Menu.Kind.Main, 24, "back");
     }

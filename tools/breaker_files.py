@@ -205,7 +205,8 @@ def played(first):
             if not small:
                 call = ['setpriv', '--reuid=65534', '--regid=65534', '--clear-groups', readable(), *call[1:]]
             game = subprocess.run(call, env={**os.environ, 'XDG_DATA_HOME': home, 'HOME': home}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', timeout=400)
-            wrong = [l[:200] for l in game.stdout.splitlines() if ('xception' in l or l.startswith('ERROR') or ' FAIL' in l) and not re.search('Clipboard|still in use|ObjectDB|leaked', l)]
+            # the engine says that it cannot write its own report, and it is right
+            wrong = [l[:200] for l in game.stdout.splitlines() if ('xception' in l or l.startswith('ERROR') or ' FAIL' in l) and not re.search('Clipboard|still in use|ObjectDB|leaked|user://logs/', l)]
             end = ' END pages' in game.stdout
             open(f'{here}/build/played-{how}.txt', 'w').write(game.stdout)
             say(f'played with {"a full disk" if small else "no right to write"}', sorted(set(wrong))[:5] + ([] if end and not game.returncode else [f'it ended with {game.returncode}']))
