@@ -24,6 +24,18 @@ public sealed partial class Spot : MeshInstance3D
 
     private void Set(string name, Variant value) => _paint.SetShaderParameter(Telling.Name(name), value);
 
+    /// <summary>The sign of the weapon that will come down here, and how long that takes still. Call it after Show.</summary>
+    /// <param name="size">Half its width in m, 0 for none.</param>
+    /// <param name="yaw">How far the view is turned.</param>
+    /// <param name="left">From 1 to 0 until the first hit, or -1.</param>
+    public void Sign(Texture2D? icon, Vector3 at, float size, float yaw, float left)
+    {
+        if (!Visible) return;
+        if (icon != null) Set("sign_map", icon);
+        Set("sign_lies", new Vector4(at.X, at.Z, icon == null ? 0 : size, yaw));
+        Set("time_left", left);
+    }
+
     /// <param name="turn">How far the marks have turned, or how far the shock has run, in m.</param>
     /// <param name="washed">Fallout: how high the sea has been.</param>
     public void Show(Vector3 middle, float inner, float outer, float level, float strength, float turn = 0, float washed = -100)
