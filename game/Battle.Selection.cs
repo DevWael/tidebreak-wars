@@ -99,7 +99,9 @@ public partial class Battle
             if (IsGiant(Match.World.Types[Now.Type[i]]))
             {
                 Vector2 foot = Camera.UnprojectPosition(PlaceOf(i)), head = Camera.UnprojectPosition(PlaceOf(i) + Vector3.Up * 0.85f * GiantModels.HeightOf(Match.World.Types[Now.Type[i]].Model));
-                (distance, reach) = (Geometry2D.GetClosestPointToSegment(screen, foot, head).DistanceTo(screen), 1500f / _zoom * 2.6f);
+                // Its body and its legs reach far to both sides. While it walked, a click on it went past it into the water.
+                float side = (Camera.UnprojectPosition(PlaceOf(i) + Camera.GlobalBasis.X * Match.World.Types[Now.Type[i]].Radius / 1000f * 0.8f) - foot).Length();
+                (distance, reach) = (Geometry2D.GetClosestPointToSegment(screen, foot, head).DistanceTo(screen), Math.Max(1500f / _zoom * 2.6f, side));
             }
             if (wanted != null && OnSpySign(i, screen)) distance = 0; // only for a click that chooses: the mouse over an enemy building still tells about the building
             if (distance > Math.Max(16, reach) || distance >= nearest) continue;
