@@ -29,6 +29,27 @@ Everything here is only for the eye. No rule and no number is changed, so matche
 | Ash Mast | Volcano | A dark roll that wanders | Everything grey |
 | Drone Hive | Wings | A flock that circles and dives | Drones on their noses, small fires |
 
+## The weakest thing of each
+
+| | Still the weakest |
+| --- | --- |
+| Domna | Its drops burn as many small separate flames |
+| Longlight | It walks so calmly that its weight is felt less than that of Domna |
+| Walking island | Its guns look alike from above |
+| Missile Silo | The missile is small until it is quite near |
+| Orbital Uplink | The rods that stand in the furrow are seen only from near |
+| Submarine Pen | Three equal blows, the smallest balls of fire of all |
+| Thunder Gun | Its dust hides the base between two shells |
+| Sunflower Array | The cut is narrow among ruins |
+| Monsoon Tower | The rain is the same everywhere; its puddles are faint |
+| Bomber Base | The bomber itself is rarely in the view |
+| Dragon Battery | The cases in the ground are seen only from near |
+| High Dam Sluice | The edge of its mud is too straight on one side |
+| Ash Mast | Inside the roll one sees nothing of what it breaks |
+| Drone Hive | Its blows are small; the drones on their noses are seen only from near |
+
+Sound is not marked: nobody has listened to it.
+
 ## When do they come?
 
 Measured with the usual match and a changing pair of countries: `dotnet run -c Release --project src/SpeedTest -- largest MATCHES LEVEL [teams=4v4] [map=...] [story]`. Minutes are those of the middle match; in brackets how many matches had none.
