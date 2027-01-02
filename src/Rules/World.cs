@@ -242,7 +242,7 @@ public sealed partial class World
         foreach (PathFinder finder in _finders) (finder.ReservedBy, finder.Spots) = (_reservedBy, _spot);
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();
-        _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); _dodged = Fights<int>(); _beat = Fights<int>(); _stood = Fights<int>();
+        _wayX = Fights<int>(); _wayY = Fights<int>(); _work = Fights<int>(); (_wallX, _wallY) = (Fights<int>(), Fights<int>()); _dodged = Fights<int>(); _beat = Fights<int>(); _stood = Fights<int>();
         _upUntil = Fights<int>(); _hackedUntil = Fights<int>(); _hackedBy = Fights<int>(); _passwords = Fights<int>(); Rank = Fights<int>(); _deeds = Fights<int>(); Ammo = Fights<int>(); Air = Fights<AirState>(); AirSince = Fights<int>(); _field = Fights<int>(); _pad = Fights<byte>();
         Auto = Each<bool>(); Nerve = Each<int>(); _character = Each<int>(); _ownLock = Each<bool>();
         _march = Each<int>(); _step = Each<int>(); _contact = Each<int>(); _lastSeen = Each<int>();
@@ -483,7 +483,7 @@ public sealed partial class World
             if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i] || _within[i] != 0 && IsStormed(_within[i] - 1)) Aim[i] = -1; else Fight(i);
         }
         Steps.To("mines, abilities and hits"); // no text
-        if (Settings.Combat) { RunMines(); Land(); RunAbilities(); Resolve(); SpendDrones(); SinkDrones(); HoldLinks(); RunSpies(); }
+        if (Settings.Combat) { RunMines(); Land(); RunAbilities(); if (_hasWalls) RunFireWalls(); Resolve(); SpendDrones(); SinkDrones(); HoldLinks(); RunSpies(); }
         Steps.To("searching ways"); // no text
         FindPaths();
         Steps.To("moving"); // no text

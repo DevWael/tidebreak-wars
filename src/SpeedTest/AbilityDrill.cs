@@ -117,7 +117,7 @@ internal static class AbilityDrill
     private static void Card(Ability art, Action<string, string, string, bool> say)
     {
         void Number(string pattern, double is_, string what) { if (Regex.Match(art.Text, pattern) is { Success: true } m) say("card: " + what, m.Value.Trim(), $"{is_:0.#}", Math.Abs(double.Parse(m.Groups[1].Value) - is_) < 0.51); }
-        Number(@"for (\d+(?:\.\d+)?) seconds", (art.Effect == Effect.Crate ? 30 * Second : art.Effect == Effect.Raise ? 50 * Second : art.Lasts) / (double)Second, "seconds");
+        Number(@"for (\d+(?:\.\d+)?) seconds", (art.Effect == Effect.Crate ? 30 * Second : art.Effect == Effect.FireWall ? 12 * Second : art.Effect == Effect.Raise ? 50 * Second : art.Lasts) / (double)Second, "seconds");
         Number(@"(\d+)% faster", art.Effect == Effect.Crate ? art.Amount : art.Speed - 100, "speed");
         Number(@"\+(\d+)% range", art.Range - 100, "range");
         Number(@"\+(\d+)% further", art.Range - 100, "range");
@@ -282,6 +282,13 @@ internal static class AbilityDrill
                 w.Stances[s.Me] = Stance.HoldFire; s.Run(2 * Second); long all = crowd.Sum(c => (long)w.Health[c]); s.Use(); s.Run(art.Lasts + 3 * Second);
                 long left = crowd.Sum(c => w.Alive[c] ? (long)w.Health[c] : 0);
                 say("burns", "enemies at 80 m", $"{100 - left * 100 / all}% of five tanks", left < all * 9 / 10);
+                break;
+            case Effect.FireWall:
+                int[] line = [.. Enumerable.Range(0, 5).Select(n => s.Put("halberd", s.X + 20, s.Y - 8 + n * 4, 1, stance: Stance.HoldFire))];
+                int own = s.Put("bulwark", s.X + 20, s.Y + 1); w.Stances[own] = w.Stances[s.Me] = Stance.HoldFire; foreach (int i in line) w.Stances[i] = Stance.HoldGround;
+                s.Run(2 * Second); long whole = line.Sum(c => (long)w.Health[c]); s.Use(); s.Run(16 * Second);
+                long rest = line.Sum(c => w.Alive[c] ? (long)w.Health[c] : 0);
+                say("burns", "a row, no friend", $"{100 - rest * 100 / whole}% of five tanks, own {100 - w.Health[own] * 100L / (w.TypeOf(own).Health * 100)}%", rest < whole * 9 / 10 && w.Embers.Count == 0);
                 break;
             case Effect.Magazine: break;            // counted as reload
         }
