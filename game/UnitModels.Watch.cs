@@ -18,10 +18,23 @@ public partial class UnitModels
     public static float Watches(int who, double clock, float wide)
     {
         static float Luck(int seed) { float s = Mathf.Sin(seed * 78.233f) * 43758.547f; return s - MathF.Floor(s); }
-        double now = clock / 5.5 + who * 0.377;
+        double now = clock / 4.0 + who * 0.377;
         int turn = (int)now;
         // Now and then it looks ahead and rests.
-        return Luck(who * 31 + turn) < 0.25f ? 0 : (Luck(who * 17 + turn) * 2 - 1) * wide;
+        return Luck(who * 31 + turn) < 0.12f ? 0 : (0.35f + 0.65f * Luck(who * 17 + turn)) * ((turn + who) % 2 == 0 ? wide : -wide);
+    }
+
+    private readonly (float Turn, float Dip)[] _glances = new (float, float)[Snapshot.Capacity];
+
+    /// <summary>What hovers and has nothing to do turns its nose and its eye over the land, and dips to look down. A small drone does it quickly, a helicopter slowly and less.</summary>
+    private Basis Glances(int unit, Model model, bool idle)
+    {
+        ref (float Turn, float Dip) it = ref _glances[unit];
+        float small = Math.Clamp(1.5f - model.Long * 0.08f, 0.35f, 1);
+        (float turn, float dip) = idle ? (Watches(unit, _clock * (0.7f + 0.9f * small), 0.62f * small), 0.11f * small * Mathf.Sin((float)(_clock % 1000) * 0.83f + unit * 1.7f)) : (0, 0);
+        float part = 1 - Mathf.Exp(-(1.1f + 1.3f * small) * _delta);
+        it = (Mathf.Lerp(it.Turn, turn, part), Mathf.Lerp(it.Dip, dip, part));
+        return it is { Turn: 0, Dip: 0 } ? Basis.Identity : new Basis(Vector3.Up, it.Turn) * new Basis(Vector3.Right, it.Dip) * new Basis(Vector3.Back, -0.25f * (turn - it.Turn));
     }
 
     /// <summary>Where the gun of a ship points when it has nobody to shoot at. Behind a high bow it can only look ahead, or its barrel would go through the planks.</summary>

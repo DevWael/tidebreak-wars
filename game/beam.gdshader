@@ -14,6 +14,8 @@ void fragment() {
 	float height = 1.0 - 2.0 * UV.y; // the wall of the engine's cylinder has the upper half of the picture
 	float climb = 0.8 + 0.2 * sin(height * 34.0 - TIME * 4.0);
 	float light = strength * middle * climb * pow(clamp(1.0 - height, 0.0, 1.0), 1.7) * smoothstep(0.0, 0.05, height);
+	// From near one wants to see what stands in it: there it is only a breath of light.
+	light *= mix(0.30, 1.0, smoothstep(45.0, 140.0, distance(CAMERA_POSITION_WORLD, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz)));
 	ALBEDO = mix(colour, vec3(1.0), 0.18 * pow(middle, 6.0)) * light * 1.6 * (1.0 + 1.8 * over_white * middle);
 	ALPHA = light * 0.9;
 }

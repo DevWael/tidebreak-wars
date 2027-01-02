@@ -28,7 +28,7 @@ public static class BuildingLife
     {
         ["concord-extractor"] = new(1), ["ironward-extractor"] = new(2), ["ironward-bastion"] = new(3, 0.20f, 0.30f), ["ironward-mast"] = new(4, 0.32f, 0.5f),
         ["concord-halo"] = new(5, 0.16f, 0.5f), ["dragon-battery"] = new(6, 0.55f, 1.05f), ["high-dam"] = new(7, 0.18f, 0.7f), ["ash-mast"] = new(8, 0.35f, 1.9f), ["bomber-base"] = new(9, 1.1f, 2.4f),
-        ["thunder-gun"] = new(11, 0.5f, 1.4f), ["orbital-uplink"] = new(12, 0.35f, 1.3f), ["crystal-spire"] = new(13), ["casting-pit"] = new(14), ["deep-cradle"] = new(15), ["missile-silo"] = new(18), ["oil-rig"] = new(16, 0.55f, 0.8f), ["concord-airfield"] = new(17, 0.13f, 0.2f), ["concord-oilworks"] = new(20), ["ironward-oilworks"] = new(21),
+        ["thunder-gun"] = new(11, 0.5f, 1.4f), ["orbital-uplink"] = new(12, 0.35f, 1.3f), ["crystal-spire"] = new(13), ["casting-pit"] = new(14), ["deep-cradle"] = new(15), ["missile-silo"] = new(18), ["oil-rig"] = new(16, 0.55f, 0.8f), ["concord-airfield"] = new(17, 0.13f, 0.2f), ["concord-oilworks"] = new(20), ["concord-power"] = new(22), ["ironward-oilworks"] = new(21),
     };
 
     public static Pace PaceOf(string model) => Shows && Paces.TryGetValue(model, out Pace pace) ? pace : Usual;

@@ -164,6 +164,13 @@ float flow(vec3 at, vec3 up, float load, inout vec4 colour) {
 			}
 		}
 	}
+	else if (lives == 22) { // Fusion Plant: what burns in its glass rises in rings, with threads of light that wind around each other
+		if (colour.b > 1.15 * colour.r && colour.a > 0.03) {
+			float around = at.x * 1.1 + at.z * 1.3, rises = band(at.y * 0.16 - TIME * (0.22 + 0.10 * load)), thread = pow(veins(vec2(around, at.y * 0.9 - TIME * 1.6), 0.5), 5.0);
+			colour.rgb = mix(colour.rgb * vec3(0.30, 0.52, 0.72), vec3(0.72, 0.98, 1.0), clamp(0.85 * rises + 0.55 * thread, 0.0, 1.0));
+			colour.a *= 0.55 + 1.7 * rises + 0.9 * thread;
+		}
+	}
 	else if (lives == 11) { if (colour.b > 1.3 * colour.r) colour.a *= 0.45 + (0.5 + 1.2 * load) * band(at.y * 0.35 - TIME * (0.12 + 0.6 * load) + at.x * 0.05); }
 	else if (lives == 12) { if (colour.b > 1.15 * colour.r) colour.a *= 0.40 + (0.5 + 1.2 * load) * band(length(at.xz) * 0.14 + at.y * 0.08 + TIME * (0.10 + 0.5 * load)); }
 	else if (lives == 13) {

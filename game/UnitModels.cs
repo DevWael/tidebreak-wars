@@ -400,6 +400,13 @@ public partial class UnitModels : Node3D
             return;
         }
         bool rides = Weighs && (type.Mover is Mover.Tank or Mover.Hover) && !type.Chain && type.Figures == 1; // on springs: UnitModels.Weight.cs
+        float larger = 1;
+        if (type.Mover == Mover.Air && Weighs)
+        {
+            if (!type.Jet) turn *= Glances(unit, model, aim == null && speed < 0.05f && burnt == 0); // UnitModels.Watch.cs
+            // As soldiers: what is small is drawn larger from the usual height, or it would be a speck.
+            if (model.Long * (type.Figures > 1 ? 1 : 1.4f) < 7.5f) larger = 1 + (model.File == "fledgling" ? 0.75f : 0.35f) * Mathf.SmoothStep(110, 200, (place - _eye).Length());
+        }
         Transform3D stands = _pose[unit] = rides ? Ride(unit, type, model, place, turn, heading, burnt) : new Transform3D(turn, place);
         float runs = Weighs ? 0.42f + 0.03f * model.Long : 0.5f, kick = since < runs ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / runs, Weighs ? 0.27f : 0.35f)) : 0; // back at once, and slowly forward again
         if (model.Lifts > 0) kick = _opened[unit] = Mathf.MoveToward(_opened[unit], aim != null || since < 1.2f ? 1 : 0, _delta * 2.5f);
@@ -419,7 +426,7 @@ public partial class UnitModels : Node3D
             if (rides) (colour, pose) = Told(unit, colour, pose);
             else if (type.Mover == Mover.Air) (colour, pose) = Steered(unit, type, colour, pose);
             if (_tells && Lacks(unit, type) is > 0 and int gone) colour.B += 2 * 8192 * gone;
-            Put(m, new Transform3D(stands.Basis * Basis.FromScale(Vector3.One * model.Scale), stands.Origin), colour, pose);
+            Put(m, new Transform3D(stands.Basis * Basis.FromScale(Vector3.One * model.Scale * larger), stands.Origin), colour, pose);
             return;
         }
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
@@ -438,7 +445,7 @@ public partial class UnitModels : Node3D
                 own = turn * new Basis(Vector3.Back, -0.26f * Mathf.Cos(t * 1.15f) * (model.Long > 6 ? 0.5f : 1)) * new Basis(Vector3.Right, -0.14f * Mathf.Sin(t * 0.93f));
             }
             (Color tint, Color parts) = type.Mover == Mover.Air ? Steered(unit, type, colour, new Color(0, 0, _spin[unit] + n, burnt)) : (colour, new Color(0, 0, _spin[unit] + n, burnt));
-            Put(m, new Transform3D(own * Basis.FromScale(Vector3.One * model.Scale), flies), tint, parts);
+            Put(m, new Transform3D(own * Basis.FromScale(Vector3.One * model.Scale * larger), flies), tint, parts);
         }
     }
 

@@ -218,8 +218,8 @@ public sealed partial class Alive : Node3D
         {
             // From one side to the other, and back ahead every now and then. So slowly that nobody may think that it has found somebody: what aims is there in half a second.
             float from = it.Look;
-            it.Look = _luck.Next(4) == 0 ? 0.001f : Any(0.34f, 0.74f) * (it.Look > 0.01f ? -1 : it.Look < -0.01f ? 1 : _luck.Next(2) * 2 - 1);
-            it.NextLook = _clock + Math.Abs(it.Look - from) / 0.34 + Any(1.2f, 4);
+            it.Look = _luck.Next(4) == 0 ? 0.001f : Any(0.40f, 0.95f) * (it.Look > 0.01f ? -1 : it.Look < -0.01f ? 1 : _luck.Next(2) * 2 - 1);
+            it.NextLook = _clock + Math.Abs(it.Look - from) / 0.34 + Any(0.6f, 2.2f);
         }
         if (away < NearLife && now.Health > 0) Breathes(ref it, unit, kind, now, way);
         float shakes = away > 60 ? 0 : (it.Stood > 0.4f ? 0.0042f : 0.0025f) * Mathf.SmoothStep(60, 35, away) * Math.Clamp(9 / kind.Long, 0.6f, 1.3f);
@@ -227,7 +227,7 @@ public sealed partial class Alive : Node3D
         if (kind.Head)
         {
             // It looks where the crew would turn a turret, and at once at whoever it has found.
-            float to = now.Aims || now.Moving ? 0 : it.Look / 0.74f;
+            float to = now.Aims || now.Moving ? 0 : Math.Clamp(it.Look / 0.74f, -1, 1);
             it.Nods = Mathf.Lerp(it.Nods, to, 1 - Mathf.Exp(-(now.Aims ? 7 : 1.4f) * _delta));
             it.Tool = Mathf.PosMod(0.49f * it.Nods, 1);
             return;
@@ -270,7 +270,7 @@ public sealed partial class Alive : Node3D
         it.Pace = Mathf.Lerp(it.Pace, speed, 1 - Mathf.Exp(-1.7f * _delta));
         Pipe[] pipes = kind.Pipes;
         // It breathes in strokes, each engine in its own time.
-        float stroke = 0.55f + 0.45f * Mathf.Sin((float)_clock * 2.1f + unit * 1.9f), rate = (speed > 0.5f ? 3.5f : 3.6f * stroke) + 26 * pulls;
+        float stroke = 0.55f + 0.45f * Mathf.Sin((float)_clock * 2.1f + unit * 1.9f), rate = (speed > 0.5f ? 3.5f : 6.5f * stroke) + 26 * pulls;
         if (_luck.NextSingle() > rate * _delta) return;
         Pipe pipe = pipes[_luck.Next(pipes.Length)];
         _effects.Breath(_units.PlaceOn(unit, pipe.Place), _units.TurnOf(unit) * pipe.Way.Normalized(), Math.Clamp(kind.Long / 9.5f, 0.6f, 1.5f), pulls, _winter || _snows > 0);
