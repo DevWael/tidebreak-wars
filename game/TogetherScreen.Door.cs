@@ -43,12 +43,12 @@ public sealed partial class TogetherScreen
         Conquest.Alliance? war = Wars.Newest;
         Button coast = _foot.Small(war == null ? T("CONQUEST") : Menu.Facts(T("CONQUEST"), T($"Round {war.War.Round}")), "flag", OpenWar);
         coast.Name = "OpenWar"; // no text
-        Button join = _foot.Small(T("JOIN"), "door", JoinTyped); // no text
-        (join.Name, join.Disabled) = ("JoinTyped", typed.Trim() == ""); // no text
+        Button join = _foot.Small(T("JOIN"), "door", () => { if (Pad.InUse) OpenLetters(); else JoinTyped(); }); // no text
+        (join.Name, join.Disabled) = ("JoinTyped", typed.Trim() == "" && !Pad.InUse); // no text
         _address = Letters(_foot.Keys, "AddressField", typed, 60, T("Code"), Kit.Text); // no text
         _foot.Keys.MoveChild(_address, join.GetIndex());
         _address.TextSubmitted += _ => JoinTyped();
-        _address.TextChanged += text => join.Disabled = text.Trim() == "" || _session != null;
+        _address.TextChanged += text => join.Disabled = text.Trim() == "" && !Pad.InUse || _session != null;
         Button open = _foot.Begin(T("OPEN A MATCH"), OpenMatch);
         open.Name = "OpenMatch"; // no text
         _ways.AddRange([coast, join, open]);
@@ -202,6 +202,8 @@ public sealed partial class TogetherScreen
     {
         public float Room, Slant, Foot;
         public bool Looks { get; set { field = value; QueueRedraw(); } }
+        /// <summary>What happens now with the table that somebody goes to. Empty: it is looked for matches near by.</summary>
+        public string Now { get; set { field = value; QueueRedraw(); } } = "";
         private readonly Texture2D _sea = Handed.Picture("victory"); // no text
         /// <summary>So much of its height is covered by the matches. The picture begins below them.</summary>
         public float Taken { get; set { field = value; QueueRedraw(); } }
@@ -229,7 +231,7 @@ public sealed partial class TogetherScreen
                 Color deep = new(Kit.Ground, 0.86f), clear = new(Kit.Ground, 0);
                 DrawPolygon([new(Room, foot - 190), new(Size.X, foot - 190), new(Size.X, foot - 70), new(Room, foot - 70)], [clear, clear, deep, deep]);
                 DrawRect(new Rect2(Room, foot - 70, Size.X - Room, 200), deep);
-                string says = T("Looking for matches").Caps();
+                string says = (Now != "" ? Now : T("Looking for matches")).Caps();
                 Look.Plain(this, new Vector2(middle, foot - 54), says, Menu.Letters(says, Kit.Great, Size.X - Room - 80, Look.Title, true), Kit.Rest, HorizontalAlignment.Center, Look.Title);
                 // One after the other: it goes on.
                 int now = (int)(Time.GetTicksMsec() / 400 % 4);
@@ -242,21 +244,25 @@ public sealed partial class TogetherScreen
     private void ShowFoot()
     {
         bool knocks = _session is { Stage: Phase.Knocking };
-        foreach (Button way in _ways.Where(IsInstanceValid)) way.Disabled = knocks || _finds || way.Name == "JoinTyped" && _address?.Text.Trim() == ""; // no text
+        foreach (Button way in _ways.Where(IsInstanceValid)) way.Disabled = knocks || _finds || way.Name == "JoinTyped" && _address?.Text.Trim() == "" && !Pad.InUse; // no text
         if (_message == null) return;
         _message.Text = _awaits > SaysWhy && HostNow is { Length: > 0 } host ? T($"{host} is loading the match") : knocks || _finds ? _session is { Code: not null, FarStage: FarStage.Asks } ? T("Looking for the table") : T("Connecting") : _said;
+        _shore?.Now = knocks || _finds ? _message.Text : "";
         _message.AddThemeColorOverride("font_color", knocks || _finds || _awaits > 0 ? Kit.Quiet : Kit.Warning);
     }
 
     // The host opens his save: his friend has pressed, and would else read for half a minute that it connects.
     private const double SaysWhy = 1.5;
     private double _awaits;
+    private bool _asks, _padded;
     private string HostNow => _hostName != "" ? _hostName : _session?.PersonOf(_session.HostNumber)?.Name ?? "";
 
     private void FollowHost(double delta)
     {
         double before = _awaits;
         _awaits = _session is { AwaitsHost: true } ? before + delta : 0;
-        if (before <= SaysWhy != _awaits <= SaysWhy && IsInstanceValid(_message)) ShowFoot();
+        (bool asked, bool pad) = (_asks, _padded);
+        (_asks, _padded) = (_session is { Stage: Phase.Knocking, FarStage: FarStage.Asks }, Pad.InUse);
+        if ((before <= SaysWhy != _awaits <= SaysWhy || asked != _asks || pad != _padded) && IsInstanceValid(_message)) ShowFoot();
     }
 }

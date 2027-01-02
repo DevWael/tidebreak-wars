@@ -107,7 +107,7 @@ public sealed partial class TogetherScreen : SidesScreen
         string focused = Focused, typed = _address?.Text ?? "";
         LeaveCoasts();
         foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
-        (_window, _leave, _list, _address, _houses, _shore, _message, _late, _stands) = (null, null, null, null, null, null, null, false, false);
+        (_window, _letters, _leave, _list, _address, _houses, _shore, _message, _late, _stands) = (null, null, null, null, null, null, null, null, false, false);
         _ways.Clear();
         _tight = Menu.Tight;
         _warMap = null;

@@ -9,6 +9,7 @@ public partial class Main
 {
     /// <summary>How long it is looked for a friend who has opened his save already, in ms.</summary>
     private const int LooksForFriend = 1500;
+    private const int LooksFar = 7000;                              // the same, when he was in another house
 
     private async Task GoOnTogether(MatchState state, SavedBattle saved, Action<string> fail)
     {
@@ -31,6 +32,26 @@ public partial class Main
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                     if (!IsInstanceValid(this) || !IsInsideTree()) return;
                 }
+            // Friends far away had the same code. Whoever of them was quicker has the table open already.
+            if (TableCode.Read(saved.Head.Code) is { } code)
+            {
+                Session far = FarDoor.Join(FarDoor.To(code));
+                for (ulong until = Time.GetTicksMsec() + LooksFar; Time.GetTicksMsec() < until && far.Stage == Together.Stage.Knocking;)
+                {
+                    far.Look();
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    if (!IsInstanceValid(this) || !IsInsideTree()) { far.Dispose(); return; }
+                }
+                if (far.Stage is not (Together.Stage.Knocking or Together.Stage.Refused))
+                {
+                    _loading = false;
+                    var page = new TogetherScreen();
+                    ShowTogether(page);
+                    page.GoTo(() => far);
+                    return;
+                }
+                far.Dispose();
+            }
             try { session = TogetherScreen.Ready(Session.GoOn(FarDoor.Table(UdpCarrier.AtUsualPort(), TableCode.Read(saved.Head.Code)), Identity.Passport, state.Match.Setup, saved.Head.Me, saved.Head.Friends!.Select(f => new Person(f.Player, f.Name, f.Print, Presence.Led, 0)), state.Match.World.Tick, clock: HandClock, version: Version)); }
             catch (System.Net.Sockets.SocketException) { _loading = false; fail(T("No network")); return; }
             session.Count(Evenings.Now, Evenings.All.FirstOrDefault());
