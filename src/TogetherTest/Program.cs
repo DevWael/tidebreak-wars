@@ -10,6 +10,7 @@ using TidebreakWars.TogetherTest;
 //   join --at=127.0.0.1:47816 [...]
 //   ... --do="400:pause;900:speed=400;1500:again;2000:leave" [--again=2] [--tick=70] [--builds=4000] [--stranger] [--longest=300]     what this person does at which tick, how many matches in a row, ms for each tick and to build the world,
 //                                                    rules that nobody else has, seconds of the clock at most. tools/breaker.py uses it
+//   routers [--times=3]                                two friends behind every two kinds of router: who meets. pair --one=usual --other=each: one of them, with its notes. docs/far-friends.md
 //   prints FILE FILE                                  two replays of one match, one of each computer: did both have the same match? tools/friends.py prints
 //   village --people=2 --computers=2 --matches=50     all of them in one program, on a clock of its own
 //   war --people=3 --rounds=6 --wars=5 --minutes=2          the war for the coast together: rounds of so many minutes, and the table between them. --last: only its last battle
@@ -38,8 +39,18 @@ return args.FirstOrDefault() switch
     "village" => Villages.Run(people, computers, Number("matches", 1), until, Number("seed", 1), Text("map", "Storm Coast"), weather, speed, Text("story", "")),
     "prints" => SameMatch.Compare(args[1], args[2]),
     "war" => WarVillages.Run(people, Number("rounds", 4), until, Number("wars", 1), Number("seed", 1), weather, speed, Text("story", ""), args.Contains("--last")),
+    "routers" => FarPairs.Run(Number("times", 3)),
+    "pair" => Pair(),
     _ => Usage(),
 };
+
+int Pair()
+{
+    (string, RouterKind, bool) House(string name) => FarPairs.Houses.First(h => h.Name == name);
+    (long after, string[] notes, long letters) = FarPairs.Meet(House(Text("one", "usual")), House(Text("other", "usual")), Number("seed", 1));
+    Console.WriteLine($"{after} ms, {letters} letters to the phone book\n{string.Join("\n", notes)}");
+    return after >= 0 ? 0 : 1;
+}
 
 int Usage() { Console.WriteLine("host, join or village: see the head of src/TogetherTest/Program.cs"); return 2; }
 
