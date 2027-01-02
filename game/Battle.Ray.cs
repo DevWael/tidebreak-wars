@@ -16,7 +16,7 @@ public partial class Battle
         way = way.Normalized();
         Vector3 begin = On(to - way * Before), end = On(to + way * Behind);
         float now = Now.Tick / (float)Tide.TicksPerSecond;
-        if (BedAt(to.X, to.Z) > WaterLevel - 0.3f) Strikes.Marks.Tear(begin, end, 5.5f, now, 0.6f, 15);
+        if (BedAt(to.X, to.Z) > WaterLevel - 0.3f) Strikes.Marks.Tear(begin, end, 4.2f, now, 0.6f, 16);
         for (int n = 0; n < 9; n++)
         {
             float far = n / 8f;

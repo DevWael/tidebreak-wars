@@ -76,9 +76,10 @@ void fragment() {
 	} else if (mark.x > 9.5) {
 		// Torn open from one end to the other: a deep line of melted ground between two banks of burnt earth. Its middle stays hot for longest.
 		float along = at.x * size, since = age - (at.x * 0.5 + 0.5) * mark.w * 10.0;
-		float off = abs(at.y * broad + 2.6 * (lumps.x - 0.5) + 1.2 * sin(along * 0.19) + 0.8 * (fine.x - 0.5)), end = smoothstep(size, size - 7.0, abs(along) + 5.0 * (lumps.y - 0.5));
-		float core = smoothstep(3.6, 1.4, off + 1.6 * (fine.x - 0.5)), burnt = smoothstep(broad * 0.95, broad * 0.35, off + 5.0 * (lumps.y - 0.5));
-		float heat = core * (0.55 * exp(-since / 5.0) + 0.42 * exp(-since / 38.0)) + 0.75 * cracks * burnt * exp(-since / 26.0);
+		float thin = clamp(broad / 9.0, 0.35, 1.0); // a narrow one is cut by a ray: its melted line is thin too, and cools sooner
+		float off = abs(at.y * broad + thin * (2.6 * (lumps.x - 0.5) + 1.2 * sin(along * 0.19) + 0.8 * (fine.x - 0.5))), end = smoothstep(size, size - 7.0, abs(along) + 5.0 * (lumps.y - 0.5));
+		float core = smoothstep(3.6 * thin, 1.4 * thin, off + 1.6 * thin * (fine.x - 0.5)), burnt = smoothstep(broad * 0.95, broad * 0.35, off + 5.0 * (lumps.y - 0.5));
+		float heat = core * (0.55 * exp(-since / (5.0 * thin)) + 0.42 * exp(-since / (38.0 * thin))) + 0.75 * cracks * burnt * exp(-since / (26.0 * thin));
 		colour = mix(vec3(0.085, 0.060, 0.036), vec3(0.016, 0.014, 0.013), max(burnt * 0.8, core)) * (0.6 + 0.8 * fine.x) * mix(vec3(1.0), LEFT, night.x) + hot(clamp(heat, 0.0, 1.0));
 		cover = max(core * 0.97, burnt * 0.86) * end * smoothstep(0.0, 0.25, since);
 	} else if (mark.x > 8.5) {
