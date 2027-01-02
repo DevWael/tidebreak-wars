@@ -65,13 +65,13 @@ internal sealed partial class OwnPaper : Control
     /// <summary>The open sea around the sheet, as on a chart: so the sheet lies in one large picture, and not between two dark holes.</summary>
     public override void _Draw()
     {
-        DrawRect(new Rect2(Vector2.Zero, Size), new Color("0b2a40"));
+        DrawRect(new Rect2(Vector2.Zero, Size), new Color("082238"));
         float step = _sheet.Size.X / 8;
         if (step < 20) return;
         var line = new Color(Kit.Chosen, 0.08f);
         for (float x = _sheet.Position.X % step; x < Size.X; x += step) DrawLine(new Vector2(x, 0), new Vector2(x, Size.Y), line, 1);
         for (float y = _sheet.Position.Y % step; y < Size.Y; y += step) DrawLine(new Vector2(0, y), new Vector2(Size.X, y), line, 1);
-        DrawRect(new Rect2(_sheet.Position, _sheet.Size).Grow(1.5f), new Color(Kit.Chosen, 0.35f), false, 2);
+        DrawRect(new Rect2(_sheet.Position, _sheet.Size).Grow(1.5f), new Color(Kit.Chosen, 0.16f), false, 2);
         DrawRect(new Rect2(Vector2.Zero, Size), Kit.Corner, false, 2);
     }
 
