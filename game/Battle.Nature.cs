@@ -41,6 +41,8 @@ public partial class Battle
             if ((i + _asks) % turns == 0 && Now.Moving[i] && Now.Kind[i] != Mover.Foot && Now.Crosses[i] != Crossing.Leap) _terrain.Scenery?.DriveOver(PlaceOf(i), UnitModels.CircleOf(type) * 0.45f);
         }
         grass?.End();
+        bool storm = _weather.Now.Kind is not (WeatherKind.Clear or WeatherKind.Fog) && _weather.Now.Strength > 0.3f;
+        _terrain.Scenery?.Blow(_focus, _zoom, storm ? _weather.Now.Strength : 0, storm ? _weather.Way : Effects.Wind.Normalized(), (float)(GetProcessDeltaTime() * Math.Min(Speed, 1)), _effects);
         if (_rotors.Count == 0 && !_washed) return;
         _rotors.Sort((a, b) => a.Far.CompareTo(b.Far));
         Vector4 At(int n) => n < _rotors.Count ? _rotors[n].Rotor : Vector4.Zero;

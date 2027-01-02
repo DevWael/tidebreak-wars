@@ -27,7 +27,7 @@ def heaps(dice, count, radius, base, tall, flat, size=(0.40, 0.54), top=0.58, sp
     return found
 
 
-def crown(plant, level, all_, tile, count, size, outline="broad", hull=0.76, hull_tile=None, droop=0.35, luck=(0, 1), core=True, bend=0.25, light=0.55, sway=1.0):
+def crown(plant, level, all_, tile, count, size, outline="broad", hull=0.76, hull_tile=None, droop=0.35, luck=(0, 1), core=True, bend=0.25, light=0.55, sway=1.0, gaps=0.14):
     """Leaves on heaps. The same luck for every level, so that they show the same tree."""
     dice = np.random.default_rng(plant.dice.integers(1 << 30))
     middle = np.mean([h.middle for h in all_], 0)
@@ -66,7 +66,7 @@ def crown(plant, level, all_, tile, count, size, outline="broad", hull=0.76, hul
     elif core:
         for h in all_:
             times = 1 if level == 0 else 0
-            plant.blob(h.middle, h.radii * hull * (1 if times else 1.10), times, tile if hull_tile is None else hull_tile, lambda p, h=h: 0.32 * sky(p, h, unit(p - h.middle)), luck=0.15 + 0.25 * dice.random(),
+            plant.blob(h.middle, h.radii * (hull - 0.10) * (1 if times else 1.10), times, tile if hull_tile is None else hull_tile, lambda p, h=h: 0.36 * sky(p, h, unit(p - h.middle)), luck=0.15 + 0.25 * dice.random(),
                        soft=lambda p, h=h: unit(0.65 * unit((p - h.middle) / h.radii) + light * lit(p)))
     # Even points all over each heap, larger heaps get more of them.
     area = np.array([h.radii[0] * h.radii[2] + 2 * h.radii[0] * h.radii[1] for h in all_])
@@ -86,6 +86,11 @@ def crown(plant, level, all_, tile, count, size, outline="broad", hull=0.76, hul
                 free &= other.depth(p) > 0.86
         dark = sky(p, h, normal)
         feet += [(p[k], normal[k], dark[k]) for k in range(n) if free[k]]
+    # A crown has gaps: where no bough grows one looks in, and sees wood and the dark inside. The same gaps at every level.
+    if gaps and len(feet) > 40:
+        way = dice.normal(0, 2.6, (3, 3))
+        open_ = np.array([np.sin(unit(p - middle) @ way + [0.3, 1.7, 4.1]).sum() for p, _, _ in feet])
+        feet = [f for f, o in zip(feet, open_) if o < np.quantile(open_, 1 - gaps)]
     order, luck_ = dice.permutation(len(feet)), dice.uniform(*luck, len(feet))
     turns, lengths, tilts = dice.uniform(-.8, .8, len(feet)), dice.uniform(0.82, 1.22, len(feet)), dice.uniform(-.25, .35, (len(feet), 3))
     for rank, k in enumerate(order):

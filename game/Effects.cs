@@ -10,7 +10,7 @@ public partial class Effects : Node3D
 
     private static readonly Color Soot = new(0.030f, 0.027f, 0.025f, 0.85f), Dust = new(0.40f, 0.31f, 0.20f, 0.5f), Foam = new(0.80f, 0.88f, 0.90f, 0.9f), Steam = new(0.62f, 0.62f, 0.60f, 0.22f), Haze = new(0.34f, 0.33f, 0.32f, 0.45f);
     private static readonly Color Warm = new(1f, 0.46f, 0.12f), Ember = new(1f, 0.50f, 0.13f);
-    private static readonly Vector3 Wind = new(1.9f, 0, 0.7f); // smoke drifts with it and rises: see shots.gdshader
+    internal static readonly Vector3 Wind = new(1.9f, 0, 0.7f); // smoke drifts with it and rises: see shots.gdshader. Leaves and corn bend the same way: wind.gdshaderinc
     private readonly Random _random = new(7);
     private double _clock;
 

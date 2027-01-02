@@ -15,6 +15,7 @@ import struct
 import numpy as np
 
 UP = np.array([0.0, 1.0, 0.0])
+INSIDE = 4.0  # this much is added to the second number of the picture where it is the inside of a crown: plant.gdshader makes its leaves smaller there
 
 
 def unit(v):
@@ -104,7 +105,7 @@ class Plant:
         bump = 1 + lumps * np.sin(shape @ self.dice.normal(0, 3.4, (3, 3))).sum(1) / 1.7
         place = np.asarray(centre) + shape * bump[:, None] * radii
         normal = unit(shape / np.asarray(radii)) if soft is None else soft(place)
-        uv = np.stack([tile + 0.5 + 0.44 * shape[:, 0], 0.5 + 0.44 * shape[:, 2]], 1)
+        uv = np.stack([tile + 0.5 + 0.44 * shape[:, 0], INSIDE + 0.5 + 0.44 * shape[:, 2]], 1)
         colour = np.stack([sky(place), np.full(len(place), luck), np.full(len(place), sway), np.ones(len(place))], 1)
         self.add(place, normal, uv, colour, [*centre, w], faces)
 
@@ -113,7 +114,7 @@ class Plant:
         shape, faces = ball(1)
         place = np.asarray(middle) + shape * reach(shape)[:, None]
         faces = faces[(shape[faces].mean(1)[:, 1] > -0.45)]  # nobody sees it from below
-        uv = np.stack([tile + 0.5 + 0.44 * shape[:, 0], 0.5 + 0.44 * shape[:, 2]], 1)
+        uv = np.stack([tile + 0.5 + 0.44 * shape[:, 0], INSIDE + 0.5 + 0.44 * shape[:, 2]], 1)
         colour = np.stack([sky(place), np.full(len(place), luck), np.full(len(place), sway), np.ones(len(place))], 1)
         self.add(place, soft(place), uv, colour, [*middle, 1], faces)
 
