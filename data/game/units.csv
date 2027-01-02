@@ -30,7 +30,7 @@ high-dam,High Dam Sluice,egypt,national-weapon,fixed,heavy,,high-dam,,,,3500,300
 ash-storm,Ash Mast,north-korea,national-weapon,fixed,heavy,,ash-mast,,,,3500,3000,0,0,60,7200,0,8000,16,16,-50,defences,60000,0,harbour-command,radar-uplink,0,0,ground
 thousand-wings,Drone Hive,iran,national-weapon,fixed,heavy,,drone-hive,,,,3500,3000,0,0,60,8100,0,9000,18,18,-50,defences,60000,0,harbour-command,radar-uplink,0,0,ground
 panther,Panther,germany,tank,land,heavy,lock-down,panther,panther-cannon,,crushes shield=9,1260,1300,6500,55,90,2900,-2300 2300,5300,0,0,0,vehicles,21000,3,war-hangar,radar-uplink,0,0,none
-steppe-raider,Steppe Raider,ukraine,raider,land,light,surge-boost,steppe-raider,raider-missiles,,mends=120,640,385,14500,130,105,2000,-900 900,2900,0,0,0,vehicles,9000,1,war-hangar,,0,0,none
+steppe-raider,Steppe Raider,ukraine,raider,land,light,surge-boost,steppe-raider,raider-missiles,,mends=120,720,385,14500,130,105,2000,-900 900,2900,0,0,0,vehicles,9000,1,war-hangar,,0,0,none
 ghost,Ghost Bomber,usa,bomber,air,air,wide-drop,ghost,guided-bombs,,flies=22 jet ammo=2 rearm=15 stealth=38,1300,600,36000,90,90,5600,0,8000,0,0,0,aircraft,27000,2,airfield,,0,0,none
 gun-truck,Gun Truck,france,artillery,land,light,surge-boost,gun-truck,guided-shells,,,1100,620,9500,70,80,2300,-1800 1800,4500,0,0,0,vehicles,18000,2,war-hangar,radar-uplink,0,0,none
 markhor,Markhor,pakistan,flak,land,light,,markhor,shield-missiles,,guards=42 shield=4,1260,620,8500,65,110,2400,-2000 2000,4700,0,0,0,vehicles,17000,2,war-hangar,radar-uplink,0,0,none
@@ -44,7 +44,7 @@ lightkeeper,Lightkeeper,nato,flak,land,light,overcharge,lightkeeper,defence-lase
 hush,Hush,nato,support,air,air,full-power,hush,,,flies=14 jams=48,900,320,16000,120,90,2600,0,3200,0,0,0,aircraft,15000,2,airfield,,0,0,none
 bastion,Command Bastion,soviet,command,fixed,heavy,,ironward-bastion,,,,3500,6000,0,0,140,13000,0,13000,26,26,20,structures,65000,0,bastion,foundry,120,150,ground
 heat-plant,Heat Plant,soviet,power,fixed,heavy,,ironward-furnace,,,,650,2000,0,0,60,7000,0,8000,16,12,50,structures,16000,0,bastion,,0,0,ground
-bunker-extractor,Extractor Bunker,soviet,extractor,fixed,heavy,,ironward-extractor,,,,1450,3200,0,0,60,5000,0,5000,10,10,-5,structures,22000,0,bastion,,0,720,vent
+bunker-extractor,Extractor Bunker,soviet,extractor,fixed,heavy,,ironward-extractor,,,,1350,3200,0,0,60,5000,0,5000,10,10,-5,structures,22000,0,bastion,,0,720,vent
 drill-hall,Drill Hall,soviet,barracks,fixed,heavy,,ironward-hall,,,,450,2200,0,0,60,8000,0,10000,20,12,-5,structures,15000,0,bastion,heat-plant,0,0,ground
 foundry,Foundry,soviet,factory,fixed,heavy,,ironward-foundry,,,,1750,3700,0,0,60,12000,0,14000,28,22,-15,structures,32000,0,bastion,heat-plant,0,0,ground
 dry-dock,Dry Dock,soviet,yard,fixed,hull,,ironward-drydock,,,sonar=45,1550,3500,0,0,60,13000,0,15000,30,26,-15,structures,30000,0,bastion,heat-plant,0,0,water
@@ -131,7 +131,7 @@ oil-refinery,Oil Refinery,nato,oilrefinery,fixed,heavy,,concord-oilworks,,,,1300
 oil-works,Oil Works,soviet,oilrefinery,fixed,heavy,,ironward-oilworks,,,,1300,1900,0,0,60,8500,0,10000,20,14,-5,structures,26000,0,bastion,heat-plant,0,420,ground
 splinter,Splinter,soviet,vessel,ship,hull,surge-boost,splinter,splinter-missiles,,,480,460,13000,90,95,2300,-4800 0 4800,7400,0,0,0,ships,10000,1,dry-dock,,0,0,none
 bristler,Bristler,soviet,vessel,ship,hull,,bristler,bristle-guns,,guards=48 shield_ms=900,1200,1300,8000,45,115,3600,-6600 0 6600,10600,0,0,0,ships,17000,2,dry-dock,drill-hall,0,0,none
-groundswell,Groundswell,soviet,vessel,ship,hull,star-shell,groundswell,swell-guns,,,2700,3300,5200,22,90,4300,-11200 -3700 3700 11200,15800,0,0,0,ships,32000,5,dry-dock,tech-works,0,0,none
+groundswell,Groundswell,soviet,vessel,ship,hull,star-shell,groundswell,swell-guns,,,3000,3300,5200,22,90,4300,-11200 -3700 3700 11200,15800,0,0,0,ships,32000,5,dry-dock,tech-works,0,0,none
 coxswain,Coxswain,nato,vessel,ship,hull,sonar-ping,coxswain,coxswain-gun,depth-charges,sonar=50,500,560,13000,90,100,2300,-4600 0 4600,7200,0,0,0,ships,9000,1,naval-yard,,0,0,none
 dovecote,Dovecote,nato,vessel,ship,hull,lead-drone,dovecote,dovecote-drones,,,2400,1700,6400,30,115,4300,-8800 0 8800,13400,0,0,0,ships,27000,4,naval-yard,radar-uplink,0,0,none
 hammerhead,Hammerhead,nato,flyer,air,air,rapid-salvo,hammerhead,cliff-missiles,,flies=9 pops,1180,520,17000,110,95,2600,0,4600,0,0,0,aircraft,17000,2,airfield,,0,0,none

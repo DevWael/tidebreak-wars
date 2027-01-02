@@ -28,13 +28,13 @@
     {"names": ["Black Cone Vent"], "places": [[[761000, 1191000]]]},
     {"names": ["Gorge Beach Vent"], "places": [[[505000, 995000]]]},
     {"names": ["Valley Vent"], "places": [[[1525000, 997000]]]},
-    {"names": ["Battery Vent"], "places": [[[649000, 637000]]]},
+    {"names": ["Quarry Vent"], "places": [[[637000, 1093000]]]},
     {"names": ["Tower Vent"], "places": [[[1285000, 739000]]]},
     {"names": ["Cinder Vent"], "places": [[[1311000, 1313000]]]},
     {"names": ["Bathhouse Vent"], "places": [[[703000, 1259000]]]},
     {"names": ["Fell Vent"], "places": [[[1357000, 685000]]]},
-    {"names": ["Steam Floor Vent"], "places": [[[1085000, 1139000]]]},
-    {"names": ["Gorge Mouth Vent"], "places": [[[855000, 1021000]]]}
+    {"names": ["Village Vent"], "places": [[[1477000, 709000]]]},
+    {"names": ["Headland Vent"], "places": [[[1309000, 469000]]]}
   ],
   "salvage": [
     [[[291000, 905000], [747000, 199000], [1057000, 283000], [1649000, 979000], [1731000, 1135000], [1113000, 1761000], [945000, 1635000], [239000, 1105000]]],

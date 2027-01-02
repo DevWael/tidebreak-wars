@@ -21,7 +21,7 @@
     {"names": ["Heron Island Shore Vent", "Sunbird Shore Vent", "Green Mountain Shore Vent", "Lantern Island Shore Vent", "Clove Island Shore Vent", "Turtle Island Shore Vent", "Palm Island Shore Vent", "Mangrove Island Shore Vent"], "places": [[[531000, 491000], [587000, 541000], [1323000, 527000], [1403000, 487000], [1609000, 877000], [1531000, 1341000], [1037000, 1523000], [537000, 1393000]]]},
     {"names": ["Reef Road Vent"], "places": [[[711000, 745000]]]},
     {"names": ["Mirror Reef Vent"], "places": [[[945000, 769000]]]},
-    {"names": ["Lantern Gap Vent"], "places": [[[1273000, 683000]]]},
+    {"names": ["Hill Vent"], "places": [[[757000, 469000]]]},
     {"names": ["Karst Vent"], "places": [[[1503000, 839000]]]},
     {"names": ["Clove Gap Vent"], "places": [[[1337000, 1169000]]]},
     {"names": ["Turtle Bar Vent"], "places": [[[1081000, 1387000]]]},
