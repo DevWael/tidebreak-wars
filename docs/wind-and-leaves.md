@@ -72,9 +72,9 @@ Counted with `tools/costs.py`, Storm Coast, the best pictures, both states of th
 | Storm at night | 30 (0%) | 3.41 (+1%) | 1,773 (0%) | 885 (0%) | 342 (-1%) |
 | Village | 18.52 (0%) | 1.46 (-1%) | 861 (-9%) | 506 (-6%) | 668 (+2%) |
 | In the middle of a field of corn, from 60 m | 18.35 (-13%) | 1.34 (-11%) | 2,343 (-2%) | 1,196 (-6%) | 301 (-7%) |
-| The same from 20 m | 15.13 (-12%) | 1.44 (-13%) | 3,030 (+5%) | 1,748 (-1%) | 174 (0%) |
+| The same from 20 m | 15.63 (-9%) | 1.46 (-12%) | 2,961 (+3%) | 1,725 (-2%) | 174 (0%) |
 
-**One thing is new:** the cards have holes, so points are worked out and thrown away: THROWN. Before there were none. From the height of play, and where no field is, there are none now either. `--budget` passes.
+**One thing is new:** the cards have holes, so points are worked out and thrown away: from 20 m in the middle of a field 7.6 for each point of the picture. That was 11.7 before the cards were thinned out. From 60 m it was 1.6 before that, and was not counted again; the line for 60 m is from then too. The old corn had none. From the height of play, and where no field is, there are none now either. `--budget` passes.
 
 **Units stand out from 205 m as before.** `tools/land_contrast.py` in fields of Storm Coast, Great Delta, Amber Estuary and Sunken Harbour: the colour of a unit is 33.4 steps from its ground, before 33.5. The ground itself is a little more restless, 12.0 against 11.7.
 
