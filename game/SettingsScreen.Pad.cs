@@ -32,19 +32,17 @@ public partial class SettingsScreen
         ShowPicture("pad"); // no text
     }
 
-    /// <summary>The controller large in the middle, and at both its sides what its buttons do: each is said once, and a press on it changes it.</summary>
+    /// <summary>What each button does, said once, and a press on it changes it. Below the lines the controller, with the button of the line under the mouse lit.</summary>
     private void AddPadKeys(VBoxContainer right)
     {
         _padKeys.Clear();
         PadKey[] all = Enum.GetValues<PadKey>();
-        HBoxContainer three = Menu.Row(right, 24);
-        three.SizeFlagsVertical = SizeFlags.ExpandFill;
-        VBoxContainer first = Menu.Column(three, 0), middle = Menu.Column(three, 0, true), last = Menu.Column(three, 0);
-        middle.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(240, Menu.Tight ? 300 : 440) });
-        foreach (VBoxContainer side in (ReadOnlySpan<VBoxContainer>)[first, last]) side.CustomMinimumSize = new Vector2(Menu.Tight ? 430 : 490, 0);
+        // The lines above and the picture below, as on the pages of the keys: between two lists it was small in a tall empty frame.
+        VBoxContainer[] sides = Columns(right);
+        right.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 200) });
         foreach (PadKey key in all)
         {
-            _rows = (int)key < all.Length / 2 ? first : last;
+            _rows = sides[(int)key < all.Length / 2 ? 0 : 1];
             HBoxContainer row = Line(Pad.NameOf(key), out PanelContainer back, () => !Pad.IsStandard(key));
             back.MouseEntered += () => { if (!PadHand.Asks) ShowPicture("pad@" + key); }; // no text
             Button button = _padKeys[key] = Menu.Key(row, "", () => AskPad(key), 104, Kit.Low, size: Kit.Text, option: true);
@@ -89,14 +87,19 @@ public partial class SettingsScreen
             if (n == half) _rows = columns[1];
             var act = (Act)n;
             HBoxContainer row = Line(PadWheel.LongName(act), out PanelContainer back, () => !Pad.IsStandard(act));
-            back.MouseEntered += () => { if (_question == null) ShowPicture($"pad#{(Pad.SpotOf(act) is { } spot ? Pad.ButtonOf(spot.Place) : PadWheel.IsBuild(act) ? Pad.Get(PadKey.Build) : Pad.Get(PadKey.Orders))}"); }; // no text
+            back.MouseEntered += () => { if (_question == null) ShowPicture(PictureOf(act)); };
             Button button = _padDeeds[act] = Menu.Key(row, "", () => AskDeed(act), KeyWide + 60, Kit.Low, size: Kit.Text, option: true);
             button.Name = $"Deed{act}";
             button.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }) { Pad.Take(act); ShowPadKeys(); } };
         }
         ShowPadKeys();
-        ShowPicture("pad"); // no text
+        // At rest the first one that stands on the wheel: so everybody sees what the signs in the lines mean.
+        ShowPicture(PictureOf(Enumerable.Range((int)first, end - (int)first).Select(n => (Act)n).FirstOrDefault(OnWheel, first)));
     }
+
+    private static bool OnWheel(Act act) => Pad.SpotOf(act) == null && PadWheel.IsOrder(act);
+    /// <summary>Where it is: the button lit, or the page of the wheel.</summary>
+    private static string PictureOf(Act act) => OnWheel(act) ? $"pad!{act}" : $"pad#{(Pad.SpotOf(act) is { } spot ? Pad.ButtonOf(spot.Place) : PadWheel.IsBuild(act) ? Pad.Get(PadKey.Build) : Pad.Get(PadKey.Orders))}"; // no text
 
     /// <summary>A window with the controller and the wheels: one press gives the action its place.</summary>
     internal void AskDeed(Act act)

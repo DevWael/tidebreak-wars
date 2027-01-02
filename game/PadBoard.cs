@@ -167,34 +167,41 @@ public sealed partial class PadBoard(Act act, Action done) : HBoxContainer
             Look.Plain(_wheel, _wheel.Size / 2 + new Vector2(0, 40), Pad.PlaceIn(act), 110, Kit.Quiet, HorizontalAlignment.Center);
             return;
         }
-        Vector2 middle = _wheel.Size / 2;
-        float outer = Outer, inner = outer * 0.42f, step = Mathf.Tau / Slots;
-        _wheel.DrawCircle(middle, outer, new Color(Look.Dark, 0.9f), true, -1, true);
-        for (int n = 0; n < PadWheel.Sheets[_page].Size; n++)
+        PaintWheel(_wheel, _wheel.Size / 2, Outer, _page, act, _slot);
+    }
+
+    /// <summary>One page of the wheel, with the place of an action lit. The settings show it too.</summary>
+    /// <param name="slot">The place that is pointed at, or -1.</param>
+    internal static void PaintWheel(CanvasItem on, Vector2 middle, float outer, int page, Act act, int slot)
+    {
+        int slots = (PadWheel.Sheets[page].Size + 3) / 4 * 4;
+        float inner = outer * 0.42f, step = Mathf.Tau / slots;
+        on.DrawCircle(middle, outer, new Color(Look.Dark, 0.9f), true, -1, true);
+        for (int n = 0; n < PadWheel.Sheets[page].Size; n++)
         {
-            Act there = PadWheel.At_(PadWheel.Start(_page) + n);
-            bool mine = there == act, hot = n == _slot;
+            Act there = PadWheel.At_(PadWheel.Start(page) + n);
+            bool mine = there == act, hot = n == slot;
             if (mine || hot) Sector(n * step - Mathf.Pi / 2, step, hot ? new Color("24506f") : new Color(Menu.Gold, 0.22f), hot ? Kit.Chosen : Menu.Gold);
             Vector2 at = middle + Vector2.Up.Rotated(n * step) * (outer + inner) / 2;
-            PadWheel.PaintSign(_wheel, PadWheel.IconOf(there), at - new Vector2(0, 16), outer * 0.14f, mine ? Menu.Gold : Look.Brass.Lightened(0.3f));
+            PadWheel.PaintSign(on, PadWheel.IconOf(there), at - new Vector2(0, 16), outer * 0.14f, mine ? Menu.Gold : Look.Brass.Lightened(0.3f));
             string name = PadWheel.NameOf(there);
-            float room = outer * (Slots > 8 ? 0.33f : 0.42f);
+            float room = outer * (slots > 8 ? 0.33f : 0.42f);
             string[] lines = Look.TwoLines(name, room, 17, Look.Title);
             int size = lines.Min(l => Menu.Letters(l, 17, room, Look.Title));
-            for (int l = 0; l < lines.Length; l++) Look.Plain(_wheel, at + new Vector2(0, outer * 0.075f + 10 + l * 19), lines[l], size, mine ? Menu.Gold : hot ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Title);
+            for (int l = 0; l < lines.Length; l++) Look.Plain(on, at + new Vector2(0, outer * 0.075f + 10 + l * 19), lines[l], size, mine ? Menu.Gold : hot ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Title);
         }
-        _wheel.DrawCircle(middle, inner, new Color(Look.Dark, 0.96f), true, -1, true);
-        foreach (float r in (ReadOnlySpan<float>)[inner, outer]) _wheel.DrawArc(middle, r, 0, Mathf.Tau, 96, Look.Brass, 2, true);
-        Look.Plain(_wheel, middle + new Vector2(0, 4), Pad.Sign(PadKey.Orders), 44, Kit.Rest, HorizontalAlignment.Center);
-        Look.Plain(_wheel, middle + new Vector2(0, 40), $"{_page + 1} / {PadWheel.Sheets.Length}", Kit.Text, Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
+        on.DrawCircle(middle, inner, new Color(Look.Dark, 0.96f), true, -1, true);
+        foreach (float r in (ReadOnlySpan<float>)[inner, outer]) on.DrawArc(middle, r, 0, Mathf.Tau, 96, Look.Brass, 2, true);
+        Look.Plain(on, middle + new Vector2(0, 4), Pad.Sign(PadKey.Orders), 44, Kit.Rest, HorizontalAlignment.Center);
+        Look.Plain(on, middle + new Vector2(0, 40), $"{page + 1} / {PadWheel.Sheets.Length}", Kit.Text, Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
 
         void Sector(float at, float wide, Color fill, Color edge)
         {
             var shape = new List<Vector2>();
             for (int n = 0; n <= 10; n++) shape.Add(middle + Vector2.FromAngle(at - wide / 2 + wide * n / 10) * outer);
             for (int n = 10; n >= 0; n--) shape.Add(middle + Vector2.FromAngle(at - wide / 2 + wide * n / 10) * inner);
-            _wheel.DrawColoredPolygon([.. shape], fill);
-            _wheel.DrawPolyline([.. shape, shape[0]], edge, 2, true);
+            on.DrawColoredPolygon([.. shape], fill);
+            on.DrawPolyline([.. shape, shape[0]], edge, 2, true);
         }
     }
 }
