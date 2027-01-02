@@ -12,7 +12,7 @@ case "$1" in --ways) ways="now round gather"; shift;; --play=*) play=${1#--play=
 wrong=$(dotnet build game/TidebreakWars.csproj -v q 2>&1 | grep " error ")
 [ -z "$wrong" ] || { echo "$wrong"; echo "The game does not build."; exit 1; }
 "$GODOT" --headless --path game --import > /dev/null 2>&1
-export DOTNET_TC_QuickJit=0 DOTNET_GCGen0MaxBudget=400000
+export DOTNET_TC_QuickJit=0 DOTNET_GCGen0MaxBudget=400000 DOTNET_GCHighMemPercent=61
 of() { case "$1" in round) method=mobile; more=;; gather) method=forward_plus; more=--gather;; *) method=forward_plus; more=;; esac; }
 if [ -n "$play" ]; then of "$play"; exec "$GODOT" --path game --rendering-method $method "$@" -- $more; fi
 case "$(uname)" in
