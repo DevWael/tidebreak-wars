@@ -46,12 +46,27 @@ public partial class Main
         finally { _staysTogether = _jumping = false; }
     }
 
+    private Session? _offered;
+
+    // Whoever comes into a match that runs chooses his army before he sees anything of it.
+    private void OfferArmies(Battle battle, Session session)
+    {
+        if (_offered == session || !battle.LooksOn || !session.Watches || _screen != null) return;
+        _offered = session;
+        if (session.Code == null || !session.FreeArmies.Any() || battle.Now.Winner >= 0) return;
+        var page = new ArmyChoice(battle, session);
+        page.Closed += () => { if (_screen == page) Close(); };
+        Show(page, Close);
+    }
+
     /// <summary>In every picture: somebody may have got the army that he has asked for.</summary>
     private void FollowWatching(Session session)
     {
         if (_battle is not { CanHandOn: true } battle) return;
+        OfferArmies(battle, session);
         if (_wantsEyes is >= 0 and var eyes) { _wantsEyes = -1; if (battle.LooksOn && battle.Eyes.Contains(eyes)) { LookThrough(eyes); return; } }
         if (session.TakeArmy() is not (>= 0 and var army)) return;
+        if (_screen is ArmyChoice) Close();
         if (army != Battle.Player) LookThrough(army);
         Sides.Persons = session.Persons.ToDictionary(p => p.Player, p => p.Name);
         _battle.TakeArmy();

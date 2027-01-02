@@ -25,6 +25,7 @@ public partial class Main
 
     private void LeaveTogether()
     {
+        FarDoor.Write(Friends);
         Friends?.Dispose();
         (Friends, _atResult) = (null, false);
     }

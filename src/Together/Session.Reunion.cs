@@ -27,7 +27,7 @@ public sealed partial class Session
     public void PretendReunion(Reunion there) => (_reunion, _reunionAt) = (there, _clock());
 
     /// <summary>The way to them. He is the same person there, so his army is his again. This match goes on without him, or ends.</summary>
-    public Session GoTo(Reunion there, string version = "") => Join(new UdpCarrier(), there.At, _me, version: version);
+    public Session GoTo(Reunion there, string version = "") => Far is { } far ? Join(far.Again(new UdpCarrier(), there.At), _me, version: version) : Join(new UdpCarrier(), there.At, _me, version: version);
 
     /// <summary>The same for all who are in a match, and it tells a stranger nothing.</summary>
     private ulong MarkOfMatch => BitConverter.ToUInt64(SHA256.HashData(BitConverter.GetBytes(Setup!.Seed ^ 0x5745414C4C574552UL)));
@@ -42,6 +42,8 @@ public sealed partial class Session
         foreach ((int player, IPEndPoint at) in _referee!.Places()) NoteWhere(player, at);
         if (now - _askedWhere < AsksEvery) return;
         _askedWhere = now;
+        // Each has opened his own save, or the addresses are others now: who leads a match at this table is asked whether it is the same one.
+        foreach (IPEndPoint other in Far?.OtherHosts.ToArray() ?? []) _carrier.Send(other, new Parcel().Raw(Link.Mark).Byte((byte)Letter.Where).Long(MarkOfMatch).Written);
         foreach (Person lost in Persons)
             if (lost.Presence == Presence.Led && !_saidBye.Contains(lost.Player) && !_referee.HasLeft(lost.Player) && _lastAt.TryGetValue(lost.Player, out IPEndPoint? at))
                 _carrier.Send(at, new Parcel().Raw(Link.Mark).Byte((byte)Letter.Where).Long(MarkOfMatch).Written);

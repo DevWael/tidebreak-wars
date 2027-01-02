@@ -33,7 +33,7 @@ public partial class SelfTest
         await HitKey("OpenMatch");
         await SoonIs(() => SeenKey("Go") != null);
         Session host = Find<TogetherScreen>(main).Single(p => !p.IsQueuedForDeletion()).Session!;
-        var friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New(name, country), version: Main.Version));
+        var friend = new Mate(FarDoor.Visit(host, Passport.New(name, country)));
         friend.Session.Breathe(); // one picture can take ten seconds here
         AddChild(friend);
         await SoonIs(() => friend.Session.Stage == Phase.Table && !SeenKey("Go")!.Disabled);

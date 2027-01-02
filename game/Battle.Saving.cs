@@ -81,7 +81,7 @@ public partial class Battle
         WorkClock clock = WorkClock.Start();
         SaveHead? head = null;
         byte[] screen = [];
-        try { (head, screen) = (SaveHead.Of(Match, Player) with { Match = Id, WentBack = WentBack, Friends = Together is { Persons.Count: > 1 } friends ? [.. friends.Persons.Select(p => new SavedFriend(p.Player, p.Name, p.Key))] : null }, Things.Write(Remember())); }
+        try { (head, screen) = (SaveHead.Of(Match, Player) with { Match = Id, WentBack = WentBack, Code = Together is { HasFar: true } far ? far.Code!.Text : "", Friends = Together is { Persons.Count: > 1 } friends ? [.. friends.Persons.Select(p => new SavedFriend(p.Player, p.Name, p.Key))] : null }, Things.Write(Remember())); }
         catch (Exception problem) { wanted.SetException(problem); }
         _step = Beside.Run(() =>
         {

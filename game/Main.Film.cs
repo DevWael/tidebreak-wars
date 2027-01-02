@@ -10,7 +10,7 @@ public partial class Main
 {
     private FilmWork? _filmWork;
     private FilmShow? _film;
-    private bool Filming => _film != null;
+    internal bool Filming => _film != null;
     private (ReplayHead Head, Tape Tape)? _matchFilm; // the match whose result is on the screen
 
     /// <summary>The match is over: its film is worked out while the player reads the result.</summary>

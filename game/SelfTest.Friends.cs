@@ -30,7 +30,7 @@ public partial class SelfTest
         await Soon(() => Seen("Go") != null);
         Session host = Find<TogetherScreen>(main).Single(p => !p.IsQueuedForDeletion()).Session!;
         Passport sami = Passport.New("Sami", "france");
-        var friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), sami, version: Main.Version));
+        var friend = new Mate(FarDoor.Visit(host, sami));
         AddChild(friend);
         await Soon(() => friend.Session.Stage == Phase.Table);
         await Soon(() => !Seen("Go")!.Disabled);
@@ -124,7 +124,7 @@ public partial class SelfTest
         Check("and it goes when they are away again", await Soon(() => panel.WayBack == null, 15));
         friend.QueueFree();
         await Soon(() => battle.Now.Tick > 11 * Tide.TicksPerSecond, 30); // before that he would get the few turns from the start
-        friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), sami, version: Main.Version));
+        friend = new Mate(FarDoor.Visit(host, sami));
         AddChild(friend);
         Check("he comes back with the state of the match", await Soon(() => friend.CameWith != null, 40));
         Check("and gets his army again", await Soon(() => !battle.Match.IsLed(his) && host.PersonOf(his)!.Presence == Presence.Here));
@@ -179,7 +179,7 @@ public partial class SelfTest
         await Hit("OpenMatch");
         await Soon(() => Seen("Go") != null);
         host = Find<TogetherScreen>(main).Single(p => !p.IsQueuedForDeletion()).Session!;
-        friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), sami, version: Main.Version));
+        friend = new Mate(FarDoor.Visit(host, sami));
         AddChild(friend);
         await Soon(() => friend.Session.Stage == Phase.Table && !Seen("Go")!.Disabled);
         await Frames(6);
@@ -204,7 +204,7 @@ public partial class SelfTest
         HideWorld(battle);
         host = battle.Together!;
         Check("no computer touches his army before it goes on", !battle.Match.IsLed(1) && host.PersonOf(1) is { Name: "Sami", Presence: Presence.Led });
-        friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), sami, version: Main.Version));
+        friend = new Mate(FarDoor.Visit(host, sami));
         AddChild(friend);
         Check("he comes back to his army", await Soon(() => friend.Session is { Stage: Phase.Playing, Player: 1, Watches: false } && host.PersonOf(1)!.Presence == Presence.Here, 60) && friend.CameWith != null);
         Shoot("friends-went-on");

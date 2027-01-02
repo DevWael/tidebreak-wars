@@ -24,6 +24,13 @@ public sealed partial class PauseScreen(Battle battle) : Control
         HBoxContainer head = Menu.Row(all, 16);
         head.AddChild(new Emblem { CustomMinimumSize = new Vector2(58, 58) });
         Menu.Heading(head, battle.Together != null ? T("Menu") : T("Paused"), Kit.Great).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        // A friend who fell out, or who has not come yet, needs it again.
+        if (battle.Together?.Code is { } code)
+        {
+            Button copy = null!;
+            copy = Menu.Key(head, code.Text, () => FarDoor.Copy(copy, code.Text), 0, Kit.High, icon: "copy");
+            (copy.Name, copy.TooltipText, copy.SizeFlagsVertical, copy.TextDirection) = ("Code", T("Code"), SizeFlags.ShrinkCenter, TextDirection.Ltr); // no text
+        }
         if (battle.CanPhoto)
         {
             Button shot = Menu.Key(head, "", () => Photo?.Invoke(), Kit.High, Kit.High, icon: "camera");

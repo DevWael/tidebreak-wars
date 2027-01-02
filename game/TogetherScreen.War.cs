@@ -23,7 +23,7 @@ public sealed partial class TogetherScreen
     {
         if (_session != null || _finds) return;
         (_said, _sat) = ("", true);
-        try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, WarTable(Wars.Newest ?? NewWar(MatchChoice.Level)), clock: Main.HandClock, version: Main.Version)); }
+        try { TakeSession(Session.Host(FarDoor.Table(UdpCarrier.AtUsualPort()), Identity.Passport, WarTable(Wars.Newest ?? NewWar(MatchChoice.Level)), clock: Main.HandClock, version: Main.Version)); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); ShowFoot(); return; }
         Callable.From(Rebuild).CallDeferred();
     }
@@ -48,7 +48,7 @@ public sealed partial class TogetherScreen
         _shown = _session!.Table;
         _onMap = _session.War;
         Wars.Keep(_written = _onMap!); // also when the host had counted the round and this computer had not
-        AddChild(_warMap = CoastScreen.Of(_session, OwnAddress()));
+        AddChild(_warMap = CoastScreen.Of(_session, () => CodeShown));
         _warMap.Closed += Leave;
         _warMap.Triumph += () => Triumph?.Invoke();
         _warMap.CountryWanted += _ => PickCountry(T("Your country"), false, Mine.Country, id => { Wish(_session!.Mine with { Country = id }); MatchChoice.SetCountry(id); Close(); }, _onMap!.IsEnemy);

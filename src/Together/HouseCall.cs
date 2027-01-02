@@ -12,7 +12,8 @@ namespace TidebreakWars.Together;
 /// <param name="Rules">As <see cref="Pack.Rules"/>.</param>
 /// <param name="Runs">It has begun already.</param>
 /// <param name="Mine">I was in it, and can come back.</param>
-public sealed record Invitation(IPEndPoint At, ulong Id, string Host, string Map, int People, int Places, ulong Rules, string Version, bool Runs, bool Mine);
+/// <param name="Coded">Its host tells the code to whoever wants to come in: <see cref="HouseCall.AskCode"/>.</param>
+public sealed record Invitation(IPEndPoint At, ulong Id, string Host, string Map, int People, int Places, ulong Rules, string Version, bool Runs, bool Mine, bool Coded = false);
 
 /// <summary>
 /// How matches in the same house find each other. Who looks for one calls into the house, and who has one open answers.
@@ -26,7 +27,7 @@ public static class HouseCall
     public const string Coast = "coast/"; // no map has such a name
     internal const int MostLetter = 512, MostVersion = 40, MostMap = 60;
     internal static ReadOnlySpan<byte> Mark => "TBWH"u8;
-    internal enum Kind : byte { Question, Answer }
+    internal enum Kind : byte { Question, Answer, WithCode, ThatIsMe, AskCode, Code }
 
     /// <summary>Tells a host that I was in his match, without telling anybody else who I am: with another number each time it looks different.</summary>
     internal static ulong Sign(ulong print, ulong question)
@@ -100,6 +101,87 @@ public static class HouseCall
     /// <summary>The address of this computer in the house, or null without a network: what a host tells his friends.</summary>
     public static IPAddress? Own() => Ways().OrderBy(w => w.Leads ? 0 : 1).ThenBy(w => IsOfHouse(w.Address.Address) && w.Address.Address.GetAddressBytes()[0] != 169 ? 0 : 1).FirstOrDefault().Address?.Address;
 
+    /// <summary>
+    /// Somebody at a cable or a radio of this computer itself. That an address looks like one of a house is not enough: behind a provider who shares one address, strangers
+    /// have such addresses too, and a door that the router has opened lets them come. A private network between friends (100.64, one address for each) counts as the house.
+    /// </summary>
+    public static bool IsBeside(IPAddress address)
+    {
+        if (IPAddress.IsLoopback(address)) return true;
+        if (address.AddressFamily != AddressFamily.InterNetwork) return false;
+        byte[] a = address.GetAddressBytes();
+        foreach ((byte[] own, byte[] mask) in Here().Nets)
+        {
+            if (own[0] == 100 && own[1] is >= 64 and < 128) { if (mask.All(m => m == 255) && a[0] == 100 && a[1] is >= 64 and < 128) return true; continue; }
+            if (mask[0] != 0 && IsOfHouse(address) && Enumerable.Range(0, 4).All(n => (own[n] & mask[n]) == (a[n] & mask[n]))) return true;
+        }
+        return false;
+    }
+
+    private sealed record Place(IPAddress[] Own, (byte[] Own, byte[] Mask)[] Nets);
+    private static Place? _here;
+    private static long _hereAt;
+    private static Task? _looks;
+
+    // To ask the system for its networks can take longer than a picture, so it is asked beside the game, every five seconds at most.
+    private static Place Here()
+    {
+        if (_here == null) { (_hereAt, _here) = (Environment.TickCount64, Ask()); return _here; }
+        if (Environment.TickCount64 - Volatile.Read(ref _hereAt) > 5000 && _looks is null or { IsCompleted: true })
+        {
+            Volatile.Write(ref _hereAt, Environment.TickCount64);
+            _looks = Task.Run(() => Volatile.Write(ref _here, Ask()));
+            FarSettings.Usual.Works?.Invoke(_looks);
+        }
+        return _here;
+
+        static Place Ask()
+        {
+            try { return new Place([.. AllOwn()], [.. Ways().Select(w => { try { return (w.Address.Address.GetAddressBytes(), w.Address.IPv4Mask.GetAddressBytes()); } catch (PlatformNotSupportedException) { return ([0, 0, 0, 0], [0, 0, 0, 0]); } })]); }
+            catch (NetworkInformationException) { return new Place([], []); }
+        }
+    }
+
+    /// <summary>The addresses of this computer, as they were a moment ago.</summary>
+    internal static IPAddress[] OwnNow() => Here().Own;
+
+    /// <summary>All addresses under which this computer may be reached: those of the house, of a private network, and the long ones that count everywhere.</summary>
+    private static IEnumerable<IPAddress> AllOwn()
+    {
+        foreach (NetworkInterface one in NetworkInterface.GetAllNetworkInterfaces())
+        {
+            if (one.OperationalStatus != OperationalStatus.Up || one.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
+            foreach (UnicastIPAddressInformation way in one.GetIPProperties().UnicastAddresses)
+                if (way.Address.AddressFamily == AddressFamily.InterNetwork ? way.Address.GetAddressBytes() is not [169, 254, ..] : !way.Address.IsIPv6LinkLocal && !way.Address.IsIPv6SiteLocal && !way.Address.IsIPv6Multicast && !IPAddress.IPv6Loopback.Equals(way.Address)) yield return way.Address;
+        }
+    }
+
+    /// <summary>Somebody has typed the address of a friend: his computer is asked for the code of its table. Null when nobody there tells it.</summary>
+    public static async Task<TableCode?> AskCode(IPEndPoint at)
+    {
+        ulong question = Draw();
+        try
+        {
+            using var way = new UdpClient(at.AddressFamily);
+            way.Connect(at);
+            for (int n = 0; n < 4; n++)
+            {
+                using var late = new CancellationTokenSource(300);
+                await way.SendAsync(FarCarrier.AskForCode(question).ToArray()).ConfigureAwait(false);
+                try { if (Code((await way.ReceiveAsync(late.Token).ConfigureAwait(false)).Buffer) is { } code) return code; }
+                catch (OperationCanceledException) { }
+            }
+        }
+        catch (SocketException) { }
+        return null;
+
+        TableCode? Code(byte[] bytes)
+        {
+            try { var letter = new Unpacking(bytes); return letter.Raw(4).SequenceEqual(Mark) && letter.One<Kind>() == Kind.Code && letter.Long() == question ? TableCode.Read(letter.Text(20)) : null; }
+            catch (BadParcelException) { return null; }
+        }
+    }
+
     internal static IPAddress[] Everybody()
     {
         List<IPAddress> all = [IPAddress.Broadcast, IPAddress.Loopback, new([127, 255, 255, 255])];
@@ -146,6 +228,7 @@ public sealed class HouseDoor(Session session, int port = HouseCall.Port) : IDis
     private Socket? _socket;
     private long _triedAt = -100_000, _second;
     private int _answers;
+    private readonly HashSet<ulong> _shown = [];
     public bool IsOpen => _socket != null;
     /// <summary>What stands as <see cref="Invitation.Id"/> in its answers.</summary>
     public ulong Id => _id;
@@ -170,17 +253,37 @@ public sealed class HouseDoor(Session session, int port = HouseCall.Port) : IDis
     private void Answer(ReadOnlySpan<byte> bytes, IPEndPoint from, long now)
     {
         var letter = new Unpacking(bytes);
-        if (!HouseCall.IsOfHouse(from.Address) || !letter.Raw(4).SequenceEqual(HouseCall.Mark) || letter.One<HouseCall.Kind>() != HouseCall.Kind.Question) return;
-        ulong question = letter.Long(), sign = letter.Long();
+        if (!HouseCall.IsOfHouse(from.Address) || !letter.Raw(4).SequenceEqual(HouseCall.Mark)) return;
+        HouseCall.Kind kind = letter.One<HouseCall.Kind>();
+        if (kind is not (HouseCall.Kind.Question or HouseCall.Kind.WithCode)) return;
+        ulong question = letter.Long();
+        if (kind == HouseCall.Kind.WithCode)
+        {
+            // He has typed the code. Nobody else hears that a match is open here.
+            ReadOnlySpan<byte> shown = letter.Raw(32);
+            letter.End();
+            if (Enough(now) || !_shown.Add(question)) return;       // the same one again is from somebody who has only listened
+            if (_shown.Count > 5000) _shown.Clear();
+            if (session.IsSign(question, shown)) HouseCall.Send(_socket!, from, new Parcel().Raw(HouseCall.Mark).Byte((byte)HouseCall.Kind.ThatIsMe).Long(question).Num(session.Port));
+            return;
+        }
+        ulong sign = letter.Long();
         letter.End();
-        if (now / 1000 != _second) (_second, _answers) = (now / 1000, 0);
-        if (++_answers > MostAnswers) return;
+        if (Enough(now)) return;
         bool runs = session.Setup != null;
         Chair[] chairs = session.Table?.Chairs ?? [];
         int people = runs ? session.Persons.Count(p => p.Presence != Presence.Led) : chairs.Count(c => c.Kind == ChairKind.Person), places = runs ? session.Persons.Count : people + chairs.Count(c => c.Kind == ChairKind.Open);
         string host = (runs ? session.PersonOf(session.HostNumber)?.Name : chairs.FirstOrDefault()?.Name) ?? "", map = session.War != null ? $"{HouseCall.Coast}{session.War.War.Round}" : NewCoast.OwnCoast.Short(session.Setup?.Map ?? session.Table?.Frame.Map ?? ""); // a letter to the house is short
         bool mine = runs && session.Persons.Any(p => HouseCall.Sign(p.Key, question) == sign);
-        HouseCall.Send(_socket!, from, new Parcel().Raw(HouseCall.Mark).Byte((byte)HouseCall.Kind.Answer).Long(question).Long(_id).Num(session.Port).Text(host).Text(map).Num(people).Num(places).Long(session.Rules).Text(session.Version).Yes(runs).Yes(mine));
+        if (!session.Near && !mine) return;                         // only with the code. Who was in it has kept it
+        HouseCall.Send(_socket!, from, new Parcel().Raw(HouseCall.Mark).Byte((byte)HouseCall.Kind.Answer).Long(question).Long(_id).Num(session.Port).Text(host).Text(map).Num(people).Num(places).Long(session.Rules).Text(session.Version).Yes(runs).Yes(mine).Yes(session.Near && session.Code != null));
+    }
+
+    // Only whole questions count: nonsense keeps nobody from his answer.
+    private bool Enough(long now)
+    {
+        if (now / 1000 != _second) (_second, _answers) = (now / 1000, 0);
+        return ++_answers > MostAnswers;
     }
 
     public void Dispose() { _socket?.Dispose(); _socket = null; }
@@ -229,7 +332,7 @@ public sealed class HouseSearch(Passport me, int port = HouseCall.Port) : IDispo
         if (!letter.Raw(4).SequenceEqual(HouseCall.Mark) || letter.One<HouseCall.Kind>() != HouseCall.Kind.Answer || !_questions.Contains(letter.Long())) return;
         ulong id = letter.Long();
         var at = new IPEndPoint(from.Address, letter.Num(1, 65535));
-        var invitation = new Invitation(at, id, letter.Text(Post.MostName), letter.Text(HouseCall.MostMap), letter.Num(0, 8), letter.Num(0, 8), letter.Long(), letter.Text(HouseCall.MostVersion), letter.Yes(), letter.Yes());
+        var invitation = new Invitation(at, id, letter.Text(Post.MostName), letter.Text(HouseCall.MostMap), letter.Num(0, 8), letter.Num(0, 8), letter.Long(), letter.Text(HouseCall.MostVersion), letter.Yes(), letter.Yes(), letter.Yes());
         letter.End();
         // The same match can answer on two ways. The first one stays, or the list would twitch.
         if (_found.TryGetValue(id, out var known)) invitation = invitation with { At = known.Invitation.At };

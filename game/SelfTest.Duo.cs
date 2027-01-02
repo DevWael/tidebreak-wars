@@ -45,7 +45,7 @@ public partial class SelfTest
         Check("one that is not open cannot be chosen", all.All(m => Campaign.IsOpenForTwo(m) != Seen($"Tale-{m.Of}")!.Disabled) && Fits() && Inside());
         await Hit($"Tale-{plan.Of}");
         Check("and which one, from the pictures", await Soon(() => host.Table!.Story!.Mission == plan.Id) && Says(plan.Title.ToUpperInvariant()));
-        var friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New("Sami", "russia"), version: Main.Version));
+        var friend = new Mate(FarDoor.Visit(host, Passport.New("Sami", "russia")));
         AddChild(friend);
         Check("a friend sits down as the partner of the story", await Soon(() => friend.Session.Table?.Chairs[1] is { Kind: ChairKind.Person, Country: "usa" } && !Seen("Go")!.Disabled));
         await Frames(6);

@@ -46,6 +46,8 @@ public partial class Main : Node
         AddChild(_layer = new CanvasLayer { Layer = 2 });
         PadHand.Serve(this);
         string[] arguments = OS.GetCmdlineUserArgs();
+        FarDoor.Begin(arguments);
+        AddChild(new FarBell(this));
         // The speed test has begun the game again for its next part. After that it is a game like every other.
         bool part = !_begun && arguments.Length == 0 && SpeedTest.GoesOn();
         if (!part && !_begun && arguments.Length == 0) SpeedTest.TidyParts();
@@ -166,6 +168,7 @@ public partial class Main : Node
         LeaveTogether();
         LeaveRace();
         DropPeak();
+        TidebreakWars.Together.FarCarrier.LastWords(); // a door that the router has opened is closed again
         GetTree().AutoAcceptQuit = true; // the speed test has nothing to save
     }
 
