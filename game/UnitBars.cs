@@ -64,10 +64,10 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     }
 
     /// <summary>The name of a unit. When it is not the player's, it says whose it is: "France: Halberd".</summary>
-    private static string NameOf(Snapshot now, int i, string name)
+    private string NameOf(Snapshot now, int i, string name)
     {
         if (now.Player[i] == Battle.Player) return T(name);
-        string? owner = Sides.NationOf(now.Player[i])?.Name ?? (now.Team[i] == Sides.Own ? T("Ally") : Sides.Many ? Sides.FullName(now.Team[i]) : null);
+        string? owner = (Flags.FliesOn(Battle.Match.World.Types[now.Type[i]]) ? Persons.Of(now.Player[i]) : null) ?? Sides.NationOf(now.Player[i])?.Name ?? (now.Team[i] == Sides.Own ? T("Ally") : Sides.Many ? Sides.FullName(now.Team[i]) : null);
         return owner == null ? T($"Enemy {name}") : $"{T(owner)}: {T(name)}";
     }
 

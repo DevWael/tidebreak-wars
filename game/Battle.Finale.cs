@@ -436,10 +436,10 @@ public partial class Battle
 
     // ---- A flag that comes down ----
 
-    private readonly List<(Nation? Nation, Vector3 Place, double Born)> _lowered = [];
+    private readonly List<(int Player, Vector3 Place, double Born)> _lowered = [];
 
     /// <summary>A building is as good as lost: its flag comes down before it falls. One that goes at a single blow has none any more.</summary>
-    private void LowerFlag(int slot, UnitType type, Vector3 spot) => _lowered.Add((Nation.Find(Match.Setup.Players[Now.Player[slot]].Country), spot + new Basis(Vector3.Up, Now.Heading[slot]) * Flags.PlaceOn(type), _clock));
+    private void LowerFlag(int slot, UnitType type, Vector3 spot) => _lowered.Add((Now.Player[slot], spot + new Basis(Vector3.Up, Now.Heading[slot]) * Flags.PlaceOn(type), _clock));
     private readonly HashSet<int> _flagged = []; // slots of the buildings with a flag
 
     private const double Lowers = 1.1;
@@ -448,6 +448,6 @@ public partial class Battle
     {
         // Down its pole, whole and quickly: a flag is gone before its building falls (docs/countries.md, Respect).
         _lowered.RemoveAll(f => _clock - f.Born > Lowers);
-        foreach ((Nation? nation, Vector3 place, double born) in _lowered) _flags.Draw(nation, place, 1, 1 - Mathf.SmoothStep(0, 0.9f, (float)((_clock - born) / Lowers)));
+        foreach ((int player, Vector3 place, double born) in _lowered) FlyFlag(player, place, 1 - Mathf.SmoothStep(0, 0.9f, (float)((_clock - born) / Lowers)));
     }
 }

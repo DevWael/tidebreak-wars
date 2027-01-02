@@ -70,7 +70,7 @@ public partial class SelfTest
             battle.Match.Points[0] = battle.Match.PointsToWin * Tide.TicksPerSecond;
             await Soon(() => main.ScreenNow is ResultScreen, 60);
             await Frames(6);
-            Check("the page has both names, and only the last one the cup", await Soon(() => Find<Control>(main).Count(c => c.Name == "Champion" && c.IsVisibleInTree()) == (n == 2 ? 1 : 0)) && battle.Match.Setup.Players.Select((_, p) => Sides.PersonOf(p)).All(name => name != null && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Equals(name, StringComparison.CurrentCultureIgnoreCase))));
+            Check("the page has both names, and only the last one the cup", await Soon(() => Find<Control>(main).Count(c => c.Name == "Champion" && c.IsVisibleInTree()) == (n == 2 ? 1 : 0)) && battle.Match.Setup.Players.Select((_, p) => Sides.PersonOf(p)).All(name => name != null && Find<Label>(main).Any(l => l.IsVisibleInTree() && Called.NameOf(l.Text).Equals(Called.NameOf(name), StringComparison.CurrentCultureIgnoreCase))));
             Check($"and its result fits", Fits() && Inside());
             Shoot($"ends-duel{n + 1}");
             if (n == 2) break;

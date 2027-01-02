@@ -89,9 +89,7 @@ public ref struct Unpacking(ReadOnlySpan<byte> bytes)
     /// <summary>A text on one line. Signs that nobody can see are left out: they could turn the words around it.</summary>
     public string Text(int most)
     {
-        string text = Encoding.UTF8.GetString(Bytes(most * 4));
-        text = string.Concat(text.EnumerateRunes().Where(r => System.Text.Rune.GetUnicodeCategory(r) is not (System.Globalization.UnicodeCategory.Control or System.Globalization.UnicodeCategory.Format or System.Globalization.UnicodeCategory.Surrogate or System.Globalization.UnicodeCategory.PrivateUse or System.Globalization.UnicodeCategory.LineSeparator or System.Globalization.UnicodeCategory.ParagraphSeparator)).Take(most).Select(r => r.ToString()));
-        return text.Trim();
+        return Called.Clean(Encoding.UTF8.GetString(Bytes(most * 4)), most);
     }
 
     public readonly void End() { if (_rest.Length != 0) throw new BadParcelException($"{_rest.Length} bytes are too many"); }
