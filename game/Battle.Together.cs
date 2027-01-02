@@ -33,6 +33,7 @@ public partial class Battle
     private void FollowTogether()
     {
         if (Together == null) return;
+        if (_step.IsFaulted && IsGuestOfAll) { Together.BreakOff(); return; } // the match of a stranger may be a broken one
         // A tick is told as soon as it is over. It must not wait for the turn behind it, for the referee may wait for this word.
         if (_turn != null && _step.IsCompleted) { CheckStep(); EndTurn(); }
         if (Now.GaveUp && !Watching && !Now.Out[Side] && Now.Winner < 0) LookOn(); // also when he has been away since then

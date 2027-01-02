@@ -105,6 +105,9 @@ public sealed partial class Session
         BoundTo = from.Num(-1, World.MostPlayers - 1);
     }
 
+    /// <summary>The match that a stranger has given cannot be played on. Nobody plays it, and the page says that there is no answer.</summary>
+    public void BreakOff() { lock (_door) if (Open && !IsHost) { _up?.Send(new Parcel(Word.Bye)); (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer); } }
+
     private void TendOpenDoor(FarCarrier far)
     {
         long now = _clock();

@@ -134,10 +134,10 @@ public static partial class Crowds
                     if (dice.Next(20) == 0) seat.Shout(dice.Next(2) == 0 ? FarCarrier.SaysHeLeads() : word.ToArray());
                 }
             }
-            long began = Stopwatch.GetTimestamp();
+            (long began, TimeSpan paused) = (Stopwatch.GetTimestamp(), GC.GetTotalPauseDuration());
             try { honest[0].Listen(now); }
             catch (Exception problem) { if (thrown.Count < 5) thrown.Add(problem.ToString()); bad = true; }
-            double took = Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+            double took = (Stopwatch.GetElapsedTime(began) - (GC.GetTotalPauseDuration() - paused)).TotalMilliseconds; // the collector tidies up the matches of all of them here
             if (played >= 0) (longest, sum, looks) = (Math.Max(longest, took), sum + took, looks + 1);
             foreach (Participant guest in honest.Skip(1))
                 try { guest.Listen(now); }
