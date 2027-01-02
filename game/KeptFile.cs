@@ -107,11 +107,11 @@ public static class KeptFile
         return false;
 
         // A file that is empty or full of zeros can be parsed too. The game never writes one.
-        bool Good(string of) { file.Clear(); return !of.Contains('\0') && (!of.StartsWith(Sum[0]) || of.StartsWith(Sum) && of.IndexOf('\n') is var end && SumOf(of[(end + 1)..]) == of[..(end + 1)]) && file.Parse(of) == Error.Ok && file.GetSections().Length > 0; }
+        bool Good(string of) { file.Clear(); return !of.Contains('\0') && (of.StartsWith('[') || of.StartsWith(Sum) && of.IndexOf('\n') is var end && SumOf(of[(end + 1)..]) == of[..(end + 1)]) && file.Parse(of) == Error.Ok && file.GetSections().Length > 0; }
     }
 
     // The first line of a file that is kept twice, a remark for the engine. Without it a number that the disk has changed looks like every other. Files of older versions have none,
-    // and no remark either: a first line that is one and not this one was damaged itself.
+    // and begin with the name of a part. Whatever begins in another way was damaged in its first line.
     private const string Sum = "; sum "; // no text
     private static string SumOf(string text) => $"{Sum}{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16]}\n";
 
