@@ -1,0 +1,128 @@
+{
+ "lighthouse": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No keeper walks on the high balcony.",
+  "odd": "up 4: roof and rail pieces float above the lamp"
+ },
+ "hornets": {
+  "rest": 8,
+  "start": 9,
+  "curve": 8,
+  "stop": 9,
+  "up": null,
+  "dead": "The wings are stiff and do not beat.",
+  "odd": "rest 2 and 5, turns 3 and 4: the drones fly through each other"
+ },
+ "firework-battery": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The lanterns do not sway and the rockets do not turn.",
+  "odd": "up 3: the whole fan with rockets is there at once"
+ },
+ "stoker": {
+  "rest": 4,
+  "start": 6,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "The sitting man does not move at all.",
+  "odd": "turns 1 to 6: both men walk almost inside each other"
+ },
+ "understudy": {
+  "rest": 5,
+  "start": 9,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The coat hangs still in the wind.",
+  "odd": ""
+ },
+ "halberd": {
+  "rest": 8,
+  "start": 9,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "Engine gives no smoke or heat while it waits.",
+  "odd": ""
+ },
+ "dovecote": {
+  "rest": 6,
+  "start": 6,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "No drone leaves or comes back to the holes.",
+  "odd": ""
+ },
+ "wagon-fort": {
+  "rest": 5,
+  "start": 9,
+  "curve": 9,
+  "stop": 8,
+  "up": null,
+  "dead": "The stove pipe does not smoke and lanterns hang still.",
+  "odd": ""
+ },
+ "field-turret": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 5,
+  "dead": "No soldier loads or serves the gun.",
+  "odd": "up 2 to 6: nobody builds; the gun grows out of the ground alone"
+ },
+ "splinter": {
+  "rest": 7,
+  "start": 8,
+  "curve": 8,
+  "stop": 4,
+  "up": null,
+  "dead": "The boat does not slow down or sink at the bow.",
+  "odd": "stops 4 to 6: the boat runs on and leaves the picture"
+ },
+ "mule": {
+  "rest": 7,
+  "start": 9,
+  "curve": 9,
+  "stop": 8,
+  "up": null,
+  "dead": "The two chimneys give no smoke while it waits.",
+  "odd": ""
+ },
+ "barracks": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "No soldiers walk in or out of the door.",
+  "odd": "up 6: crates fade like ghosts"
+ },
+ "sunflower": {
+  "rest": 1,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "The flower petals never open, close or turn.",
+  "odd": "up 4: the flower is far too big and hangs around the tower, then shrinks"
+ },
+ "swallow": {
+  "rest": 8,
+  "start": 8,
+  "curve": 9,
+  "stop": 6,
+  "up": null,
+  "dead": "The plane does not slow down or show air brakes.",
+  "odd": ""
+ }
+}

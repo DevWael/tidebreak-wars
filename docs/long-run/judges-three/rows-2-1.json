@@ -1,0 +1,110 @@
+{
+ "gun-truck": {
+  "rest": 3,
+  "start": 7,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "The crew and the loading of shells.",
+  "odd": "start 1-6: gun points sideways at first, then swings back over the cab while driving"
+ },
+ "brine-extractor": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "A turning valve or swaying pipes.",
+  "odd": "rest 1-6: workers' white welding puffs hide the men fully"
+ },
+ "icebreaker": {
+  "rest": 2,
+  "start": 5,
+  "curve": 5,
+  "stop": 3,
+  "up": null,
+  "dead": "Chimney smoke and a man in the crow's nest.",
+  "odd": "start 2-6: no dust or earth at the tracks"
+ },
+ "crystal-spire": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "Sparks or small crystals circling the big one.",
+  "odd": "up 4: open crystal shows blue-grey hollow inside"
+ },
+ "sky-trooper": {
+  "rest": 3,
+  "start": 7,
+  "curve": 3,
+  "stop": 2,
+  "up": null,
+  "dead": "The men hold the same pose; heads and hands.",
+  "odd": "start 1: one flame ball stands beside the men, not at the packs; curve 1-6: they only turn on the spot"
+ },
+ "ninelink-part": {
+  "rest": 7,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The dragon's beard and the sailor's arms.",
+  "odd": "curve 3-5: open gap in the bow stem shows light water; stop 1-6: it does not stop, it keeps sailing"
+ },
+ "mole": {
+  "rest": 7,
+  "start": 3,
+  "curve": 2,
+  "stop": 5,
+  "up": null,
+  "dead": "A wandering mound of earth above the digging men.",
+  "odd": "start 4-6 and curve 1-6: the unit cannot be seen, only faint dust"
+ },
+ "arrow": {
+  "rest": 6,
+  "start": 5,
+  "curve": 8,
+  "stop": 4,
+  "up": null,
+  "dead": "Flaps, rudders and a stronger jet flame.",
+  "odd": "rest 1, 4: engine flame floats apart from the nozzles; stop 1-6: it never slows, it turns"
+ },
+ "static": {
+  "rest": 8,
+  "start": 8,
+  "curve": 8,
+  "stop": 5,
+  "up": null,
+  "dead": "Arcs and sparks between the coil rings.",
+  "odd": ""
+ },
+ "solar-ibis": {
+  "rest": 6,
+  "start": 4,
+  "curve": 4,
+  "stop": 4,
+  "up": null,
+  "dead": "Wing beats or bending wing tips and a moving neck.",
+  "odd": "start 3, curve 2: beams jump on and off and end in the air"
+ },
+ "bristler": {
+  "rest": 7,
+  "start": 7,
+  "curve": 6,
+  "stop": 6,
+  "up": null,
+  "dead": "The sailors hold their pose; the gun domes do not turn.",
+  "odd": "curve 1-6: hull hardly leans; stop 1-6: the ship sails on and does not stop"
+ },
+ "iron-watch": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "The big eye: it should look around and blink.",
+  "odd": "up 3: eye pushes up through closed roof plates; up 4: gun barrel lies in the body"
+ }
+}

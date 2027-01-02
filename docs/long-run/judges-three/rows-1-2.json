@@ -1,0 +1,110 @@
+{
+ "wind-rider": {
+  "rest": 4,
+  "start": 9,
+  "curve": 9,
+  "stop": 8,
+  "up": null,
+  "dead": "The engines should shake and smoke while they wait.",
+  "odd": ""
+ },
+ "seawall": {
+  "rest": 6,
+  "start": 5,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The bow gun and shield plates never move.",
+  "odd": ""
+ },
+ "zeppelin": {
+  "rest": 3,
+  "start": 4,
+  "curve": 5,
+  "stop": 5,
+  "up": null,
+  "dead": "The gun towers on top do not turn.",
+  "odd": ""
+ },
+ "radar-uplink": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The men at the foot do hardly any work.",
+  "odd": ""
+ },
+ "lightkeeper": {
+  "rest": 7,
+  "start": 8,
+  "curve": 9,
+  "stop": 8,
+  "up": null,
+  "dead": "The man behind the lamp stands stiff all the time.",
+  "odd": ""
+ },
+ "flak-tower": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The men on the ground hardly carry or load shells.",
+  "odd": "up 4: red wall pieces float beside the tower"
+ },
+ "volt-trooper": {
+  "rest": 6,
+  "start": 5,
+  "curve": 4,
+  "stop": 5,
+  "up": null,
+  "dead": "His heavy boots raise no dust.",
+  "odd": "starts 2, turns 1 and 3: the spark hangs in the air beside the coils"
+ },
+ "strike-submarine": {
+  "rest": 2,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 5,
+  "dead": "No crew, crane, boat or radar moves.",
+  "odd": "up 1 and 2: almost nothing to see, then suddenly much stands in 3"
+ },
+ "noonday": {
+  "rest": 7,
+  "start": 5,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The oars at the stern never row.",
+  "odd": ""
+ },
+ "falcon-loft": {
+  "rest": 2,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The great falcon never moves its head or wings.",
+  "odd": ""
+ },
+ "longhorn": {
+  "rest": 7,
+  "start": 9,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "Hull hardly rocks when the heavy tank stops.",
+  "odd": ""
+ },
+ "gull": {
+  "rest": 4,
+  "start": 9,
+  "curve": 9,
+  "stop": 9,
+  "up": null,
+  "dead": "The camera eye never looks around.",
+  "odd": ""
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "pike": {
+  "rest": 8,
+  "start": 7,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The sailors hardly move arms or heads.",
+  "odd": "stop 2-3: white spray ball stands alone in front of the bow"
+ },
+ "halberd": {
+  "rest": 5,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The turret: it should look around while it waits.",
+  "odd": ""
+ },
+ "riflemen": {
+  "rest": 5,
+  "start": 5,
+  "curve": 6,
+  "stop": 5,
+  "up": null,
+  "dead": "Talk, a look at each other, hands on the gear.",
+  "odd": "start 1-2: sitting man stands up in one picture; curve 1-6: two men run almost inside one another"
+ }
+}

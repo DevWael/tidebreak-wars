@@ -1,0 +1,119 @@
+{
+ "ghost": {
+  "rest": 7,
+  "start": 5,
+  "curve": 6,
+  "stop": 5,
+  "up": null,
+  "dead": "Flaps on the wing edge and trails from wing tips.",
+  "odd": "start 1-6: no more flame or speed is seen; its shade lies far to the side"
+ },
+ "codebreaker": {
+  "rest": 4,
+  "start": 6,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The ring aerial should turn and his hands turn knobs.",
+  "odd": "start 2: he tips sideways before the first step; stop 3-4: feet vanish in the dust"
+ },
+ "gold-runner": {
+  "rest": 7,
+  "start": 9,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "The gold bars: none slips or jumps.",
+  "odd": "stop 1-5: man on the roof is gone, then only half is seen"
+ },
+ "crossing-rig": {
+  "rest": 7,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "A hook or rope that swings from the crane.",
+  "odd": "start 2-4: shade and dark ground lie apart from the wheels, it seems to float"
+ },
+ "fort-gun": {
+  "rest": 7,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The big gun turns hardly at all.",
+  "odd": "up 4: barrel comes half out of the carriage at a wrong height; up 4-6: mouth of the barrel is closed by a grey disc"
+ },
+ "fire-gate": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "Flames change height but not shape; no smoke or sparks.",
+  "odd": "up 3: brick pieces hang in the air"
+ },
+ "sun-chariot": {
+  "rest": 7,
+  "start": 9,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The driver sits stiff; he should hold on and lean.",
+  "odd": "stop 1-6: front wheels stand inside a stone"
+ },
+ "dry-dock": {
+  "rest": 7,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The big crane house and its hook do not travel.",
+  "odd": "up 1: chimneys and leg ends stand alone on the open sea; up 4: beams and roof strips fly loose"
+ },
+ "windmill-coil": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "Sparks at the ball and copper ring.",
+  "odd": "up 3: the wheel hangs in the air far beside the mill"
+ },
+ "harbour-command": {
+  "rest": 8,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "Men on the roof and at the doors hardly move.",
+  "odd": "up 3-4: roof and dome pieces hang loose in the air"
+ },
+ "lenj": {
+  "rest": 8,
+  "start": 6,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The sails: no flap, no filling in the wind.",
+  "odd": "stop 1-3: white wake is gone at once"
+ },
+ "coxswain": {
+  "rest": 9,
+  "start": 9,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "The bow gun and search lamp do not turn.",
+  "odd": "rest 1-6, start 6: the small steering wheel floats before the gunner"
+ },
+ "lammergeier": {
+  "rest": 8,
+  "start": 8,
+  "curve": 9,
+  "stop": 9,
+  "up": null,
+  "dead": "The wing feathers and tail stay stiff.",
+  "odd": "rest 1-4: black smoke clouds hide much of the bird"
+ }
+}

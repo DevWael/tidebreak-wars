@@ -1,0 +1,14 @@
+{
+ "wind-rider": {
+  "near": 8,
+  "above": 6,
+  "idle": 6,
+  "move": 6,
+  "world": 5,
+  "shot": 7,
+  "card": 9,
+  "worst": "Headlights glow but throw no light; tyres are spotless.",
+  "change": "Give the headlights a beam and put mud on the wheels.",
+  "broken": "\"at night\": rims shine blue without light; \"shot, 0.05 s\": bottle flies steeply up, not towards the tank"
+ }
+}

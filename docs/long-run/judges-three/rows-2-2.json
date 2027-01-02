@@ -1,0 +1,137 @@
+{
+ "steppe-raider": {
+  "rest": 7,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The antennas: they should whip when it brakes.",
+  "odd": "stop 1-5: the gunner is gone into the hatch"
+ },
+ "illusionist": {
+  "rest": 2,
+  "start": 6,
+  "curve": 5,
+  "stop": 6,
+  "up": null,
+  "dead": "The cape in the wind and the lamps on the staff.",
+  "odd": "start 2: he leans sideways and jumps; stop 3: legs are missing under the cape"
+ },
+ "skiff-lancer": {
+  "rest": 6,
+  "start": 8,
+  "curve": 7,
+  "stop": 8,
+  "up": null,
+  "dead": "A swelling rubber skirt and turning rudders.",
+  "odd": "curve 3: the bow hangs clear in the air, hull stands apart from its shade"
+ },
+ "magnet-crane": {
+  "rest": 7,
+  "start": 7,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "Smoke from the two chimneys while it waits.",
+  "odd": ""
+ },
+ "blizzard": {
+  "rest": 6,
+  "start": 4,
+  "curve": 6,
+  "stop": 4,
+  "up": null,
+  "dead": "Frost mist streaming from the ice balls.",
+  "odd": "start 6, curve 6, 4-6: a thin white ring lies on the ground below"
+ },
+ "sand-conjurer": {
+  "rest": 2,
+  "start": 5,
+  "curve": 4,
+  "stop": 6,
+  "up": null,
+  "dead": "Sand and wind around him; the coat hangs stiff.",
+  "odd": "start 2-4: he leans sideways with the staff before the first step"
+ },
+ "storm-coil": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "Arcs running down the gold rings; the claws.",
+  "odd": "up 4: claws hang apart from the tower in the air"
+ },
+ "airfield": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "A helicopter or plane on the pads; the wind sock.",
+  "odd": "rest 1-6: washing line across landing pad; up 1: painted landing signs come first, before the floor is done"
+ },
+ "comet": {
+  "rest": 7,
+  "start": 5,
+  "curve": 8,
+  "stop": 5,
+  "up": null,
+  "dead": "The pilot's head and a stronger flame at full power.",
+  "odd": "start 5-6: wing trail breaks off and starts anew"
+ },
+ "night-net": {
+  "rest": 6,
+  "start": 7,
+  "curve": 8,
+  "stop": 4,
+  "up": null,
+  "dead": "The nets and their frame: they should sway and fold.",
+  "odd": "stop 1-6: the boat sails on at full speed, no stop is seen"
+ },
+ "night-crane": {
+  "rest": 7,
+  "start": 7,
+  "curve": 8,
+  "stop": 4,
+  "up": null,
+  "dead": "Pilots who look around, and the tail rudders.",
+  "odd": "start 5-6: both planes nearly cut through each other"
+ },
+ "sentinel-turret": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "The turret and its two guns.",
+  "odd": "up 4: guns come out of the ground apart from the tower"
+ },
+ "oxcart": {
+  "rest": 7,
+  "start": 7,
+  "curve": 6,
+  "stop": 6,
+  "up": null,
+  "dead": "The flag is hidden; the bow doors and ring do not swing.",
+  "odd": "stop 1-3: side wake jumps away from the hull at once"
+ },
+ "fusion-plant": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "Light running up inside the glass towers.",
+  "odd": ""
+ },
+ "oil-rig": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "The crane, the drill and the men on deck.",
+  "odd": "up 1: three beams stand at once in a bundle; flame is lit before the tower is done (up 4)"
+ }
+}

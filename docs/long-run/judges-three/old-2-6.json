@@ -1,0 +1,14 @@
+{
+ "hammerhead": {
+  "near": 9,
+  "above": 8,
+  "idle": 7,
+  "move": 8,
+  "world": 7,
+  "shot": 9,
+  "card": 8,
+  "worst": "The big nose wing is a plain blue tube without detail.",
+  "change": "Put panel lines, scratches and a shark mouth on the wing.",
+  "broken": "\"shot, 0.05 s\": first rocket comes from behind the rotor"
+ }
+}

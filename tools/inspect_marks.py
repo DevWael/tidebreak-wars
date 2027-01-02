@@ -21,6 +21,8 @@ COLUMN = {'near': 1, 'above': 2, 'idle': 3, 'move': 4, 'world': 5, 'shot': 6, 'c
 # From the height of play one sees the shape, the shot and the movement. Near and the menu come less often.
 SHARE = {'near': 1.5, 'above': 2, 'idle': 1, 'move': 1, 'world': 1, 'shot': 1.5, 'card': 0.5}
 
+GOAL = 8 # what 1.0 wants of every piece that a player often sees
+
 ROWS = ['rest', 'start', 'curve', 'stop', 'up']
 now, then, first = (pathlib.Path(sys.argv[n]) if len(sys.argv) > n else docs / usual for n, usual in ((1, 'judges-three'), (2, 'judges-two'), (3, 'judges')))
 DAYS = 'January 2, 2027, in brackets those of December 31, 2026 and January 1, 2027 ([inspection.md](inspection.md), [second.md](second.md), [third.md](third.md))'
@@ -99,10 +101,10 @@ for tab, name in [('structures', 'Buildings'), ('defences', 'Defences'), ('vehic
 life += ['## What looks like a mistake in the rows', ''] + [f"- **{title(i)}:** {clean(w['odd'])}" for i in units for w in rows.get(i, []) if w.get('odd')]
 (docs / 'life.md').write_text('\n'.join(life) + '\n')
 
-order = sorted(whole, key=lambda i: -(10 - order_by[i]) * seen(i))
-out = ['# The worst fifty', '', 'Written by `tools/inspect_marks.py`. **First** is December 31, 2026, **second** January 1, **now** January 2, 2027, all from the same questions. **With six pictures**: rest and movement as in [life.md](life.md), everything else as in the column before it. The order comes from that: what is missing to 10, times how often a player sees it. How often: how many of it one player builds in a match, counted in matches of computers. The pieces that the brief names (Skiff, Halberd, Bastion, Pike, Riflemen, Harbour Command) count full.', '',
+order = sorted(whole, key=lambda i: -max(0, GOAL - order_by[i]) * seen(i))
+out = ['# The worst fifty', '', 'Written by `tools/inspect_marks.py`. **First** is December 31, 2026, **second** January 1, **now** January 2, 2027, all from the same questions. **With six pictures**: rest and movement as in [life.md](life.md), everything else as in the column before it. The order comes from that: what is missing to 8, times how often a player sees it. How often: how many of it one player builds in a match, counted in matches of computers. The pieces that the brief names (Skiff, Halberd, Bastion, Pike, Riflemen, Harbour Command) count full.', '',
        '| | Piece | First | Second | Now | With six pictures | Weakest | For each player and match | Place before | The worst | What would help most |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |']
-place = {i: n for n, i in enumerate(sorted(whole_was, key=lambda i: -(10 - whole_was[i]) * seen(i)), 1)}
+place = {i: n for n, i in enumerate(sorted(whole_was, key=lambda i: -max(0, GOAL - whole_was[i]) * seen(i)), 1)}
 word = {'near': 'near', 'above': 'from above', 'idle': 'idle', 'move': 'movement', 'world': 'world', 'shot': 'shot', 'card': 'card'}
 for n, i in enumerate(order[:50], 1):
     low = sorted(marks[i], key=marks[i].get)[:2]
@@ -135,3 +137,9 @@ for tab in ('structures', 'defences', 'vehicles', 'infantry', 'aircraft', 'ships
     its = [i for i in whole if units[i]['tab'] == tab]
     print(tab, len(its), ' | '.join(f'{q} ' + ' '.join(f'{statistics.mean(v):.1f}' if (v := [m[i][q] for i in its if q in m.get(i, {})]) else '-' for m in (very_first, before, marks)) for q in QUESTIONS), '| all', ' '.join(f'{statistics.mean(v):.1f}' if (v := [m[i] for i in its if i in m]) else '-' for m in (whole_first, whole_was, whole)))
 print('at 8 or more now:', sum(v >= 8 for v in whole.values()), 'of', len(whole))
+
+# Where the points to 8 are missing, each piece times how often it is seen: what many share stands first.
+missing = collections.Counter()
+for i in whole:
+    for q, m in marks[i].items(): missing[units[i]['tab'], q] += max(0, GOAL - m) * seen(i) * SHARE[q]
+print('missing most:', ', '.join(f'{tab} {q} {v:.0f}' for (tab, q), v in missing.most_common(14)))

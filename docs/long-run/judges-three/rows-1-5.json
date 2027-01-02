@@ -1,0 +1,119 @@
+{
+ "lens-tower": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The crew stands still and the lens does not pulse.",
+  "odd": "up 5: the big lens hangs in front of its fork without hold"
+ },
+ "oil-refinery": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No worker walks between tanks and pipes.",
+  "odd": "up 1 and 2: bent pipes stand in the air without tanks"
+ },
+ "sparrow": {
+  "rest": 3,
+  "start": 9,
+  "curve": 8,
+  "stop": 9,
+  "up": null,
+  "dead": "The camera eye never turns to look around.",
+  "odd": ""
+ },
+ "sky-carrier": {
+  "rest": 5,
+  "start": 4,
+  "curve": 5,
+  "stop": 5,
+  "up": null,
+  "dead": "No plane rolls or starts from the deck.",
+  "odd": ""
+ },
+ "bristler": {
+  "rest": 7,
+  "start": 8,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "The gun domes never turn.",
+  "odd": "stops 4 to 6: the wake grows again while it should stop"
+ },
+ "mirror-tank": {
+  "rest": 5,
+  "start": 8,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "No crew shows and the chimneys do not smoke at rest.",
+  "odd": ""
+ },
+ "pulse-array": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The copper coils give no spark or glow.",
+  "odd": "up 4 to 6: no builders are left while it is still built"
+ },
+ "clay-guard": {
+  "rest": 4,
+  "start": 6,
+  "curve": 6,
+  "stop": 8,
+  "up": null,
+  "dead": "Nobody shifts weight or moves the feet.",
+  "odd": "rest 1 to 6: bare skin shows as a hole in the back of the head"
+ },
+ "strider": {
+  "rest": 3,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The cabin hardly breathes or looks around on its legs.",
+  "odd": ""
+ },
+ "casting-pit": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "The lava does not flow and the cranes lift nothing.",
+  "odd": "up 5: crane heads float above the unfinished towers"
+ },
+ "groundswell": {
+  "rest": 7,
+  "start": 6,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "The big gun turret hardly turns.",
+  "odd": "all rows: a man stands between the gun barrels"
+ },
+ "tunnel-gun": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "The gun turret does not look around.",
+  "odd": ""
+ },
+ "shield-bearer": {
+  "rest": 4,
+  "start": 7,
+  "curve": 5,
+  "stop": 6,
+  "up": null,
+  "dead": "The lamp on the shield does not move or blink.",
+  "odd": "starts 4 to 6: both men walk almost inside each other"
+ }
+}

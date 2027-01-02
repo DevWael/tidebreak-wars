@@ -1,56 +1,56 @@
 # The worst fifty
 
-Written by `tools/inspect_marks.py`. **Before** is December 31, 2026, **now** January 1, 2027, both from the same questions. **With six pictures**: rest and movement as in [life.md](life.md), everything else as in the column before it. The order comes from that: what is missing to 10, times how often a player sees it. How often: how many of it one player builds in a match, counted in matches of computers. The pieces that the brief names (Skiff, Halberd, Bastion, Pike, Riflemen, Harbour Command) count full.
+Written by `tools/inspect_marks.py`. **First** is December 31, 2026, **second** January 1, **now** January 2, 2027, all from the same questions. **With six pictures**: rest and movement as in [life.md](life.md), everything else as in the column before it. The order comes from that: what is missing to 8, times how often a player sees it. How often: how many of it one player builds in a match, counted in matches of computers. The pieces that the brief names (Skiff, Halberd, Bastion, Pike, Riflemen, Harbour Command) count full.
 
-| | Piece | Before | Now | With six pictures | Weakest | For each player and match | Place before | The worst | What would help most |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Wind Rider (Ukraine) | 4.1 | 5.1 | 5.2 | idle 3, movement 3 | 7.7 | 4 | Riders sit stiff and upright, without lean or dust in the curve | Lean bikes and riders into the curve and spray dirt behind them |
-| 2 | Fledgling (nobody) | 4.8 | 5.4 | 5.5 | from above 3, world 4 | 21.5 | 7 | From above it is a tiny dark speck that nobody finds | Make it bigger from above and let the gold shine |
-| 3 | Conscripts (Soviet Union) | 4.7 | 5.6 | 5.5 | movement 4, world 4 | 10.3 | 5 | The shots are hardly seen: one spark and no tracer | Give all rifles flashes, tracers, smoke and hits in the dirt |
-| 4 | Longshot (NATO) | 4.9 | 4.4 | 4.4 | idle 1, from above 3 | 3.7 | 23 | From above he is a dark speck that nobody finds | Give him a broad blue mark on cloak and hat, seen from above |
-| 5 | Riflemen (NATO) | 4.8 | 5.7 | 5.7 | from above 5, movement 5 | 6.2 | 6 | The shots are tiny sparks with no tracer and no smoke | Give the rifles bright tracers, bigger flashes and hits in the dirt |
-| 6 | Wagon Fort (Ukraine) | 4.0 | 6.1 | 5.8 | idle 3, shot 5 | 8.2 | 3 | Almost nothing moves at rest, though the wagon is made for crew | Show men at the slits, swing the lanterns and smoke the pipe |
-| 7 | Brine Extractor (NATO) | 5.8 | 6.2 | 6.1 | idle 4, near 6 | 8.1 | 19 | Nothing seems to pump; the tower only stands over the crystals | Move the pump up and down and let brine run through pipes |
-| 8 | Pike (Soviet Union) | 3.1 | 6.3 | 6.2 | near 5, idle 6 | 0.6 | 1 | The crew are stiff block dolls, and the tower is flat and bare | Give the crew better bodies and put rust and water streaks on the tower |
-| 9 | Grenadiers (Soviet Union) | 4.5 | 5.9 | 5.6 | from above 4, movement 4 | 4.1 | 11 | They walk upright and light in spite of the heavy rockets | Bend them under the load and let coats swing and boots lift dust |
-| 10 | Mesmer (Soviet Union) | 4.2 | 4.4 | 4.3 | from above 3, movement 3 | 1.1 | 42 | From above the spiral is only a thin red edge | Tilt the spiral disc up, so that the player sees it from above |
-| 11 | Fort Gun (nobody) | 3.9 | 6.1 | 6.4 | from above 5, idle 5 | 7.8 | 2 | The crew are stiff block dolls beside a well made gun | Give the crew better bodies and let them load, ram and light the gun |
-| 12 | Hacker (NATO) | 4.2 | 4.7 | 4.8 | idle 3, movement 3 | 1.8 | 26 | He walks and stands stiff, always with the same bent arms | Let him type, turn the dish and light his face with the screen |
-| 13 | Chameleon (NATO) | 4.6 | 6.9 | 6.3 | world 5, movement 6 | 6.6 | 9 | While it is a rock, the shot comes out of the empty air | Push the gun out of the rock for each shot |
-| 14 | Illusionist (NATO) | 4.5 | 4.3 | 4.3 | from above 3, idle 3 | 1.0 | 46 | From above he is a small dark dot without a sign | Let his lamps throw moving coloured light on the ground |
-| 15 | Sparrow Drone (Soviet Union) | 5.6 | 6.4 | 6.5 | idle 5, world 5 | 7.4 | 15 | It hangs low over the grass but the four fans move nothing | Bend the grass and blow dust away under the four fans |
-| 16 | Codebreaker (Soviet Union) | 4.3 | 5.3 | 5.0 | world 3, idle 4 | 1.8 | 31 | The long coat stays stiff and only one lamp blinks at rest | Let him turn the ring, press keys and listen to his headphones |
-| 17 | Strider (NATO) | 5.8 | 6.1 | 6.0 | idle 2, shot 5 | 4.2 | 44 | It stands like a statue; nothing visible changes in four seconds | Let the body sway, shift a leg and turn the guns around |
-| 18 | Blade Dancer (France) | 4.2 | 5.4 | 5.6 | idle 4, world 4 | 2.5 | 14 | At rest he stands like a statue; cape and plume hang stiff | Let the wind move cape and plume and let him swing the blade |
-| 19 | Gold Crawler (Soviet Union) | 5.1 | 5.9 | 5.9 | shot 3, idle 5 | 3.1 | 39 | The shot is a tiny flash behind the chimney, without tracers | Give the gun a big muzzle flash, tracers and hits on the target |
-| 20 | Sappers (Soviet Union) | 4.5 | 6.0 | 5.5 | world 4, from above 5 | 2.1 | 34 | At night their lamps stay dark and light nothing | Switch the lamps on at night and light the ground before them |
-| 21 | Engineers (NATO) | 4.4 | 5.8 | 5.4 | movement 4, world 4 | 1.8 | 38 | They walk stiff and upright, without leaning or kicking up dust | Lean the men into the walk and let the head lamps shine |
-| 22 | Halberd (NATO) | 5.9 | 7.2 | 6.9 | movement 6, from above 7 | 0.6 | 18 | The heavy tank starts and turns flat, with little dust | Rock the hull at the start and throw dirt from both tracks |
-| 23 | Mule (Soviet Union) | 4.8 | 6.9 | 6.9 | movement 6, shot 6 | 20.3 | 8 | The shot is thin, with little smoke and no kick | Give the twin guns a bigger flash, smoke and a kick of the turret |
-| 24 | Wren (nobody) | 3.6 | 5.4 | 5.3 | shot 2, from above 5 | 1.5 | 16 | The shot is a white blur behind the plane; no missile is seen | Let a missile leave the wing with flame and a long trail |
-| 25 | Flak Tower (Soviet Union) | 4.6 | 6.1 | 5.8 | shot 5, near 6 | 2.3 | 32 | The shot is small: a short flash and hardly any smoke | Give each barrel a big flash, recoil, smoke and falling shells |
-| 26 | Boar (Soviet Union) | 5.5 | 6.1 | 6.0 | movement 3, idle 5 | 2.9 | 45 | It stays level at the start and in the curve, like a model | Drop its nose at the start and roll it into the curve |
-| 27 | Missile Team (NATO) | 5.2 | 6.3 | 6.3 | movement 4, world 4 | 3.7 | 36 | They walk stiff and upright as if the tubes had no weight | Bend the men under the tubes and lean them into each step |
-| 28 | Hammerhead (NATO) | 6.0 | 6.9 | 7.1 | idle 6, world 6 | 8.6 | 24 | The rotor blows hardly any sand or snow so close to the ground | Blow a ring of dust or snow and bend the grass below the rotor |
-| 29 | Command Bastion (Soviet Union) | 6.1 | 7.3 | 7.1 | idle 5, near 7 | 0.3 | 28 | Only the flag and thin smoke move; no people are seen | Put guards on the walls and thick smoke on the big chimneys |
-| 30 | Sky Trooper (NATO) | 5.5 | 5.6 | 5.2 | world 4, shot 4 | 1.0 | 78 | The shot is a tiny spark and one short line | Give the rifles bright bolts, smoke and a kick in the shoulder |
-| 31 | Skiff Lancer (NATO) | 5.7 | 6.9 | 7.2 | movement 5, idle 6 | 17.1 | 12 | The air cushion throws up almost no dust when it drives | Blow a wide ring of dust, snow or spray from under the skirt |
-| 32 | Field Turret (Germany) | 4.9 | 5.2 | 5.5 | idle 4, world 4 | 1.2 | 52 | Big smooth simple shapes look like a plastic toy | Put bolts, cables, an ammunition belt and dirt on it |
-| 33 | Thunderhead (Soviet Union) | 5.1 | 7.5 | 7.2 | from above 7, idle 7 | 8.6 | 10 | The rocket flame is one smooth white blade, like plastic | Make the flame ragged, with sparks and thick smoke behind |
-| 34 | Skyguard Battery (NATO) | 5.0 | 5.9 | 6.3 | near 5, movement 5 | 3.2 | 33 | The big launcher boxes are blank white slabs without seams or dirt | Put panels, bolts, soot and rain streaks on the launcher boxes |
-| 35 | Lenj boat (Iran) | 4.6 | 5.9 | 5.9 | near 5, from above 5 | 1.8 | 41 | Two stiff block dolls are far too big for the boat | Make the crew smaller, seat them and give them real bodies |
-| 36 | Cuirassier (France) | 4.4 | 6.2 | 6.3 | idle 2, world 5 | 2.7 | 17 | At rest nothing moves, it looks like a parked model | Let a man look out of the hatch and the turret turn |
-| 37 | Gull Drone (NATO) | 6.0 | 6.6 | 6.7 | idle 5, world 5 | 4.3 | 48 | It hangs low over the ground but moves no grass or dust | Blow dust, sand and snow away under the four fans |
-| 38 | Sun Chariot (Egypt) | 5.4 | 6.9 | 6.9 | idle 5, world 5 | 4.9 | 27 | The golden sun gives no light on the ground at night | Let the sun disc glow gold and light the ground at night |
-| 39 | Extractor Bunker (Soviet Union) | 5.8 | 7.4 | 7.3 | idle 5, movement 7 | 7.7 | 20 | One does not see the drill pull anything out of the ground | Let the drill go up and down and throw glowing stones |
-| 40 | Snare (North Korea) | 3.1 | 5.0 | 5.3 | movement 2, idle 3 | 0.6 | 35 | It hangs in the air above the sea instead of swimming in it | Set the glass balls into the water, with foam around each |
-| 41 | Exo Ranger (United States) | 5.6 | 5.6 | 5.4 | idle 4, world 4 | 0.6 | 99 | The heavy machine legs stand like thin sticks, without weight | Bend the knees, press the feet into the ground and throw dust |
-| 42 | Rusalka (Soviet Union) | 4.1 | 5.9 | 6.1 | movement 4, world 4 | 1.7 | 25 | She walks with one hand stuck at her forehead | Let both arms swing and the bag and flippers bounce as she walks |
-| 43 | Kestrel (NATO) | 5.8 | 6.3 | 6.3 | shot 3.5, world 5 | 2.0 | 68 | One sees a white flash but no missile and no hit | Show the missile leave the wing with a long smoke trail |
-| 44 | Lightkeeper (NATO) | 5.1 | 7.1 | 7.0 | from above 6, world 6 | 5.0 | 13 | At night the giant lamp throws no light on the ground | Let the big lamp throw a blue cone of light at night |
-| 45 | Hornets (Soviet Union) | 5.5 | 6.5 | 6.3 | world 5, near 6 | 1.8 | 59 | The bodies are smooth toy shapes with simple stick legs | Put panels, joints, rivets and glass eyes on the bodies |
-| 46 | Understudy (NATO) | 4.2 | 6.0 | 6.3 | movement 4, world 4 | 1.8 | 29 | The long coat hangs stiff like wood when he walks | Let coat and scarf swing with each step and in the wind |
-| 47 | Sand Conjurer (Egypt) | 4.1 | 5.0 | 5.0 | movement 3, idle 4 | 0.2 | 69 | A sand magician without any sand around him | Let sand swirl around his feet and around the wheel |
-| 48 | Sea Tigers (North Korea) | 4.6 | 6.7 | 6.7 | world 4, idle 5 | 2.8 | 22 | A boat with a keel floats over dry land, nothing carries it | Give it a skirt or wheels on land, and lamps at night |
-| 49 | Lamplighter (NATO) | 6.0 | 6.9 | 7.0 | world 6, shot 6 | 4.2 | 47 | The lighthouse lamp throws no clear beam at night | Give the lighthouse lamp a strong turning beam over the water |
-| 50 | Mirror Tank (Iran) | 5.3 | 6.3 | 6.4 | idle 3, from above 6 | 1.8 | 53 | The mirrors are flat blue paint and show no sky or ground | Make the dome mirrors reflect sky, ground and sun glints |
+| | Piece | First | Second | Now | With six pictures | Weakest | For each player and match | Place before | The worst | What would help most |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Riflemen (NATO) | 4.8 | 5.7 | 5.5 | 5.4 | from above 5, movement 5 | 6.2 | 5 | From above they are tiny pale specks without a clear weapon | Put mud on boots and knees and make muzzle flash bigger |
+| 2 | Brine Extractor (NATO) | 5.8 | 6.2 | 5.0 | 5.4 | idle 4, near 5 | 8.1 | 13 | Pale beam washes out the tower; white legs look bare and plain | Put bolts, ladders, rust and salt stains on the white legs |
+| 3 | Illusionist (NATO) | 4.5 | 4.3 | 3.8 | 4.2 | idle 2, movement 3 | 1.0 | 6 | A plain man in a hat; no magic is seen anywhere | Give him glowing ghost pictures and light play from the staff |
+| 4 | Sky Trooper (NATO) | 5.5 | 5.6 | 4.8 | 4.4 | from above 4, idle 4 | 1.0 | 24 | The shot is a thin line with a tiny flash | Give the rifle a bright bolt, smoke and a clear recoil |
+| 5 | Conscripts (Soviet Union) | 4.7 | 5.6 | 6.1 | 5.9 | shot 4, from above 6 | 10.3 | 4 | Only one tiny flash is seen for four rifles | Give every rifle a clear flash, smoke and recoil |
+| 6 | Moray (NATO) | 3.1 | 6.3 | 4.5 | 4.4 | idle 3, near 4 | 0.8 | 52 | Under water the hull is a flat green shape without any detail | Keep hull plates, lights and foam line visible through the water |
+| 7 | Fledgling (nobody) | 4.8 | 5.4 | 5.7 | 5.9 | from above 4, world 4 | 21.5 | 3 | From above it is a tiny speck, hard to know | Make it bigger and brighter from above, with glowing wing tips |
+| 8 | Blade Dancer (France) | 4.2 | 5.4 | 5.2 | 5.1 | idle 3, from above 4 | 2.5 | 10 | The cape is a stiff board and hangs off the body | Give the cape folds and let it blow in the wind |
+| 9 | Wind Rider (Ukraine) | 4.1 | 5.1 | 5.7 | 5.9 | idle 4, world 5 | 7.7 | 2 | The thrown bottle is not seen on its way to the tank | Show the burning bottle flying with a flame trail |
+| 10 | Pike (Soviet Union) | 3.1 | 6.3 | 6.1 | 6.2 | idle 4, world 5 | 0.6 | 15 | The hull under water looks like a flat green ghost | Show foam and wet steel where the hull cuts the water |
+| 11 | Sand Conjurer (Egypt) | 4.1 | 5.0 | 4.1 | 4.4 | idle 2, movement 3 | 0.2 | 25 | He only stands there; no sand or wind moves around him | Let sand swirl around his feet and the spinning wheel |
+| 12 | Hacker (NATO) | 4.2 | 4.7 | 5.6 | 5.6 | idle 4, world 4 | 1.8 | 7 | At night the screen gives no light on him | Let the screen light his face and blink with data |
+| 13 | Exo Ranger (United States) | 5.6 | 5.6 | 5.5 | 5.3 | idle 4, from above 5 | 0.6 | 31 | Faces and hands vanish behind a plain white box gun | Give the shoulder gun panels, cables, scratches and a kick when it fires |
+| 14 | Engineers (NATO) | 4.4 | 5.8 | 6.4 | 5.8 | world 5, from above 6 | 1.8 | 23 | They do not leave footprints on sand or snow | Let boots leave prints and small dust puffs on sand and snow |
+| 15 | Hammerhead (NATO) | 6.0 | 6.9 | 6.4 | 6.6 | idle 4, world 6 | 8.6 | 49 | Big flat white panels look like painted plastic | Show the missiles leaving the nose tubes with flash and smoke |
+| 16 | Field Turret (Germany) | 4.9 | 5.2 | 5.6 | 5.8 | idle 4, from above 5 | 1.2 | 14 | Big plain yellow rings and paper box look like toys | Give the ammo drums bolts, belts, scratches and metal shine |
+| 17 | Longshot (NATO) | 4.9 | 4.4 | 6.2 | 6.3 | idle 3, from above 5 | 3.7 | 1 | He lies like a dead log; nothing moves while he waits | Let his cloak stir, his head look and the scope glint |
+| 18 | Fusion Plant (NATO) | 5.7 | 7.4 | 6.3 | 6.4 | idle 4, near 6 | 5.3 | 110 | The blue glass is flat and dead; no energy is seen inside | Let bright plasma rise and pulse inside the glass towers |
+| 19 | Snare (North Korea) | 3.1 | 5.0 | 5.8 | 5.5 | from above 4, movement 4 | 0.6 | 18 | No foam or wet edge where buoys meet the water | Let it ride the waves as one, with foam at each buoy |
+| 20 | Gun Truck (France) | 4.7 | 6.8 | 5.3 | 5.7 | idle 1, from above 5 | 0.8 | 84 | Nothing at all changes while it waits; no crew is seen | Put a loader on the bed who handles the shells |
+| 21 | Sparrow Drone (Soviet Union) | 5.6 | 6.4 | 6.6 | 6.6 | idle 4, world 6 | 7.4 | 22 | It is the same white plastic drone with other paint | Give it its own Soviet parts: brass, rivets and soot |
+| 22 | Crystal Spire (Pakistan) | 5.4 | 5.8 | 5.1 | 5.2 | card 4, near 5 | 0.1 | 47 | The crystal looks like painted flames, not like a stone with depth | Give the crystal inner depth, sharp facets and clear reflections |
+| 23 | Iron Zeppelin (Soviet Union) | 6.1 | 6.9 | 6.0 | 5.6 | shot 4, idle 5 | 0.5 | 103 | The huge bag is a flat striped balloon without rivets or plates | Put plates, seams, rust and soot on the iron hull |
+| 24 | Chameleon (NATO) | 4.6 | 6.9 | 7.2 | 6.6 | world 6, shot 6 | 6.6 | 55 | As a tree it stands stiff; the change is not seen | Show the change with a shimmer, and let the leaves sway |
+| 25 | Wren (nobody) | 3.6 | 5.4 | 6.1 | 6.1 | shot 2, from above 6 | 1.5 | 17 | At the shot one sees only a puff behind the plane | Show the missile leaving the wing with flame and long smoke |
+| 26 | Flak Tower (Soviet Union) | 4.6 | 6.1 | 6.1 | 6.3 | shot 4, near 6 | 2.3 | 34 | The flak fire is hardly seen; only a tiny flash | Give the four guns big flashes, tracers and smoke |
+| 27 | Mole (North Korea) | 4.9 | 5.8 | 5.0 | 5.0 | shot 2, movement 4 | 0.0 | 67 | The attack shows only a tiny spark; the drills do no work | Throw a fountain of earth and sparks from the drill at each hit |
+| 28 | Codebreaker (Soviet Union) | 4.3 | 5.3 | 6.1 | 6.3 | idle 4, movement 5 | 1.8 | 11 | At night his tubes and screen give no light | Let the tubes and dials glow on his coat at night |
+| 29 | Rusalka (Soviet Union) | 4.1 | 5.9 | 6.3 | 6.2 | from above 5, idle 6 | 1.7 | 30 | From above she is only a tiny red and brown spot | Make fins and pipe brighter so she shows from above |
+| 30 | Skiff Lancer (NATO) | 5.7 | 6.9 | 6.6 | 6.8 | idle 5, from above 6 | 17.1 | 45 | White beam is very thin and leaves no mark on the target | Let the beam glow wide and melt the target with sparks |
+| 31 | Lenj boat (Iran) | 4.6 | 5.9 | 6.2 | 6.4 | from above 5, idle 6 | 1.8 | 26 | The crew is far too big for the tiny boat | Make the crew smaller and let them hold on or sit |
+| 32 | Strider (NATO) | 5.8 | 6.1 | 6.8 | 6.6 | idle 5, shot 5 | 4.2 | 21 | Two guns fire only tiny pale drops | Give the guns a bright flash and a beam or tracer |
+| 33 | Blizzard (Russia) | 5.6 | 5.8 | 5.6 | 5.5 | shot 1.5, world 5 | 0.0 | 57 | Nothing visible is fired; the tank just stands there unharmed | Show frost bombs or an ice beam fall from the blue globes |
+| 34 | Sappers (Soviet Union) | 4.5 | 6.0 | 6.4 | 6.4 | world 5, from above 6 | 2.1 | 29 | Both men fall in the same star pose, arms and legs spread | Give each man his own fall with bent arms and roll |
+| 35 | Arrow (United States) | 4.5 | 5.8 | 5.6 | 5.6 | shot 2, idle 5 | 0.1 | 54 | The bomb is hardly seen and no hit is shown | Show the yellow bomb drop clearly, with trail and big blast |
+| 36 | Grenadiers (Soviet Union) | 4.5 | 5.9 | 6.8 | 6.7 | world 5.5, from above 6 | 4.1 | 16 | From above the three men melt into one red spot | Spread the men wider and give them lighter coats |
+| 37 | Falconer (Iran) | 4.2 | 4.7 | 5.8 | 5.5 | idle 5, world 5 | 0.0 | 27 | He sends a rocket plane while the falcon stays with him | Let the falcon itself fly from the glove at the target |
+| 38 | Night Owl (Germany) | 5.2 | 5.9 | 5.9 | 5.7 | shot 2, from above 6 | 0.1 | 60 | The shot is not seen: no bomb, only fire later behind | Show the bomb fall from the claws and hit the tank |
+| 39 | Falcon Loft (Iran) | 5.4 | 5.7 | 5.9 | 5.9 | idle 3, shot 4 | 0.2 | 42 | The great falcon on top is stiff as a statue | Let the falcon turn its head, beat its wings and scream |
+| 40 | Gull Drone (NATO) | 6.0 | 6.6 | 6.6 | 6.8 | idle 4, world 6 | 4.3 | 38 | At rest only the propellers and a small bob move | Let the camera eye turn and lamps blink while it waits |
+| 41 | Wagon Fort (Ukraine) | 4.0 | 6.1 | 6.9 | 7.0 | idle 6, shot 6 | 8.2 | 9 | The inside is a black hole with a floating wood beam | Show seats, crew and lamp light inside the wagon |
+| 42 | Link (China) | 5.4 | 6.8 | 5.8 | 6.2 | from above 5, idle 5 | 0.5 | 95 | From above it is a red blob; the dragon is not readable | Make the dragon head and claws bigger and clear from above |
+| 43 | Comet (Soviet Union) | 6.3 | 6.4 | 6.5 | 6.5 | shot 4, idle 6 | 0.9 | 58 | The shot starts as weak puffs; no rocket flash at the wing | Show a rocket leaving the wing with flame and a clear trail |
+| 44 | Missile Team (NATO) | 5.2 | 6.3 | 7.2 | 6.8 | from above 6, movement 6 | 3.7 | 32 | Clean white tubes look like new plastic toys | Put scratches, letters, straps and dirt on the tubes |
+| 45 | Drone Hive (Iran) | 4.0 | 5.6 | 6.0 | 6.1 | idle 2, movement 6 | 0.2 | 41 | The hive sleeps; no drone moves or leaves it | Let drones lift, circle and land at the open cells |
+| 46 | Ghost Bomber (United States) | 4.8 | 5.5 | 6.1 | 5.9 | shot 3, world 6 | 0.0 | 46 | No bomb is seen falling; fire just appears behind the plane | Open the bomb doors and show bombs falling to the target |
+| 47 | Sentinel Turret (NATO) | 4.4 | 6.8 | 6.5 | 6.4 | idle 5, from above 6 | 0.5 | 96 | The gun stays fixed while it waits; the turret looks asleep | Let the dome turn slowly and search with its lamps |
+| 48 | Boar (Soviet Union) | 5.5 | 6.1 | 6.9 | 6.8 | idle 5, from above 6 | 2.9 | 28 | The side in shade is black and hides all details | Lift the light in the dark parts and brighten edges |
+| 49 | Shield Bearer (Germany) | 4.6 | 5.4 | 6.4 | 6.2 | from above 5, idle 5 | 0.2 | 35 | From above they are two dark spots, not shield men | Make the shield top bright so it shows from above |
+| 50 | Ash Mast (North Korea) | 5.0 | 5.9 | 6.0 | 6.0 | idle 3, near 6 | 0.0 | 63 | The lava skin looks like a flat painted pattern | Give the lava depth, and turn the roof blades while it rests |

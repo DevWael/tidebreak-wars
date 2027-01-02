@@ -1,0 +1,11 @@
+{
+ "flak-tower": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The gun crew and a wide search turn of the gun.",
+  "odd": "up 4: red plates hang in the air around the tower; no builders are seen"
+ }
+}

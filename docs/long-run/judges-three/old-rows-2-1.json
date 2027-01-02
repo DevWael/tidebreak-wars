@@ -1,0 +1,29 @@
+{
+ "foundry": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The conveyor belt and the ladle with hot metal.",
+  "odd": "up 3-4: black plates hang in the air without crane or men"
+ },
+ "gull": {
+  "rest": 4,
+  "start": 8,
+  "curve": 8,
+  "stop": 3,
+  "up": null,
+  "dead": "A nose-up sway when it brakes.",
+  "odd": ""
+ },
+ "bastion": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "Guards on the wall and the gun turrets.",
+  "odd": "up 4-6: green tower roofs hang in the air without towers below"
+ }
+}

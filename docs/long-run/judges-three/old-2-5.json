@@ -1,0 +1,38 @@
+{
+ "pike": {
+  "near": 7,
+  "above": 6,
+  "idle": 6,
+  "move": 7,
+  "world": 7,
+  "shot": 6,
+  "card": 7,
+  "worst": "Sailors are stiff simple dolls with one pose.",
+  "change": "Give the sailors real poses, arms and faces.",
+  "broken": "\"behind, 15 m\": red tail fin floats apart from the hull; \"shot, 0.05 s\": gun points at the target but a torpedo runs"
+ },
+ "halberd": {
+  "near": 10,
+  "above": 8,
+  "idle": 6,
+  "move": 7,
+  "world": 7,
+  "shot": 9,
+  "card": 9,
+  "worst": "Even at night the headlights are dark and the tank looks empty.",
+  "change": "Light the headlights and hatches at night.",
+  "broken": "\"shot, 0.5 s\": barrels of the hit tank float in the burning hull"
+ },
+ "riflemen": {
+  "near": 9,
+  "above": 7,
+  "idle": 8,
+  "move": 6,
+  "world": 5,
+  "shot": 5,
+  "card": 9,
+  "worst": "Only one man shoots, and the flash is tiny.",
+  "change": "Let all three fire in turn with bright tracers.",
+  "broken": ""
+ }
+}

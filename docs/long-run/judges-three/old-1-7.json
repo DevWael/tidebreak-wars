@@ -1,0 +1,14 @@
+{
+ "fort-gun": {
+  "near": 8,
+  "above": 6,
+  "idle": 7,
+  "move": 6,
+  "world": 6,
+  "shot": 8,
+  "card": 8,
+  "worst": "The gunners are smooth dolls with faces like wood.",
+  "change": "Give the gunners folds, faces, belts and real gun work.",
+  "broken": "front, 15 m: a builder stands under the gun mouth; on sand and snow: a builder is stuck in the gun; is put up: dark pieces float in the air"
+ }
+}

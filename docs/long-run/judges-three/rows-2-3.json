@@ -1,0 +1,128 @@
+{
+ "moray": {
+  "rest": 3,
+  "start": 4,
+  "curve": 4,
+  "stop": 3,
+  "up": null,
+  "dead": "A bow wave, a turning periscope and men on the tower.",
+  "odd": "rest 1-6: hull edge wobbles jagged where the water cuts it; start 5-6: deck jumps from green to clear colour"
+ },
+ "oil-works": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The pump beam: it does not go up and down.",
+  "odd": "up 5: flame hangs in the air above its pipe; up 1-4: pump head stands alone on the ground"
+ },
+ "simurgh": {
+  "rest": 8,
+  "start": 7,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The tail feathers stay stiff.",
+  "odd": "rest 1-6, curve 3-5: small birds fly through the big wing; rest 2, 4, 6: white glare burns on the wing"
+ },
+ "fledgling": {
+  "rest": 8,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The tail: it should spread and steer in the curve.",
+  "odd": "start 1: whole bird burns out white for one picture"
+ },
+ "blade-dancer": {
+  "rest": 2,
+  "start": 7,
+  "curve": 6,
+  "stop": 7,
+  "up": null,
+  "dead": "The cape and the plume in the wind.",
+  "odd": "stop 3: legs are hardly seen in the dust, body sinks"
+ },
+ "coil-crawler": {
+  "rest": 7,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The body should dip forward when it brakes.",
+  "odd": ""
+ },
+ "pillbox": {
+  "rest": 7,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The gun slits: no muzzle moves behind them.",
+  "odd": "up 3-4: roof plates float loose in the air"
+ },
+ "bunker-extractor": {
+  "rest": 7,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "Workers at the wheel and the barrels.",
+  "odd": "up 3: barrels hang upside down with lids at the bottom"
+ },
+ "sappers": {
+  "rest": 5,
+  "start": 7,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "Hands that do something: a drink, a talk, a tool.",
+  "odd": "rest 2-6: one man sits half inside the other's place"
+ },
+ "lamplighter": {
+  "rest": 7,
+  "start": 7,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "The lamp in the lighthouse does not sweep round.",
+  "odd": "stop 1-3: white wake is gone at once"
+ },
+ "dragon-kite": {
+  "rest": 8,
+  "start": 7,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "The whisker wires are stiff; they should trail in the wind.",
+  "odd": "rest 4, start 5: wide open gap between head and first body part"
+ },
+ "engineers": {
+  "rest": 3,
+  "start": 6,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The sitting man holds his arms out and does nothing.",
+  "odd": "curve 1-6: both men run almost inside one another"
+ },
+ "gold-smelter": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "Gold on the belt and in the kettle.",
+  "odd": "up 5-6: roof beams lie across before the posts stand; rest 1-6: crane's crate dips into the floor edge"
+ },
+ "base-carrier": {
+  "rest": 7,
+  "start": 7,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The crane and the big dish at the back.",
+  "odd": ""
+ }
+}

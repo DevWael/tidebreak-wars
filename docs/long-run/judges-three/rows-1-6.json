@@ -1,0 +1,119 @@
+{
+ "longshot": {
+  "rest": 2,
+  "start": 8,
+  "curve": 9,
+  "stop": 8,
+  "up": null,
+  "dead": "Cloak, head and hands stay still as stone.",
+  "odd": "start 1 to 2: he is up from the ground in one moment"
+ },
+ "humpback": {
+  "rest": 6,
+  "start": 7,
+  "curve": 9,
+  "stop": 9,
+  "up": null,
+  "dead": "The side fins and the tail fins stay stiff.",
+  "odd": ""
+ },
+ "missile-silo": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The round lid and its yellow arms never move.",
+  "odd": "up 3: yellow arms and plates hang in the air"
+ },
+ "saltkeep": {
+  "rest": 6,
+  "start": 5,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "No guards walk on the castle walls.",
+  "odd": ""
+ },
+ "pharos": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "The gold dish stands still; nobody walks on the tower.",
+  "odd": "up 4: flat roof pieces float over the tower"
+ },
+ "snare": {
+  "rest": 6,
+  "start": 2,
+  "curve": 4,
+  "stop": 3,
+  "up": null,
+  "dead": "No foam or wake shows that it moves at all.",
+  "odd": "rest 1 and turns 1 to 6: it hangs over the water; rest 5: only the tops of the buoys show"
+ },
+ "panther": {
+  "rest": 6,
+  "start": 9,
+  "curve": 9,
+  "stop": 8,
+  "up": null,
+  "dead": "The engine fans and smoke at the back stay still.",
+  "odd": ""
+ },
+ "siege-mortar": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "The crew does not load or carry shells.",
+  "odd": "up 6: the last builders are half clear like ghosts"
+ },
+ "field-hospital": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No nurses or wounded men come and go.",
+  "odd": "up 2 to 6: no builders are left, it grows alone"
+ },
+ "rusalka": {
+  "rest": 4,
+  "start": 9,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "Her braid, skirt and pipe do not sway at rest.",
+  "odd": ""
+ },
+ "vanishing-gun": {
+  "rest": 7,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The blue dome never lifts or turns to look.",
+  "odd": "up 2 to 6: no builders are left, it grows alone"
+ },
+ "nightjar": {
+  "rest": 8,
+  "start": 8,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "Flaps and rudders do not move in the turns.",
+  "odd": ""
+ },
+ "crawling-bastion": {
+  "rest": 6,
+  "start": 8,
+  "curve": 8,
+  "stop": 8,
+  "up": null,
+  "dead": "The chimneys do not smoke while it waits.",
+  "odd": ""
+ }
+}

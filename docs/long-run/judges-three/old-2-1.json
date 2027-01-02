@@ -1,0 +1,38 @@
+{
+ "foundry": {
+  "near": 7,
+  "above": 7,
+  "idle": 4,
+  "move": 6,
+  "world": 7,
+  "shot": null,
+  "card": 8,
+  "worst": "Nothing but thin smoke moves; the conveyor and ladle stand still.",
+  "change": "Run the conveyor and pour glowing metal from the ladle.",
+  "broken": "\"is put up, 1 s later\": black chimney pieces hang in the air; \"falls, 1.8 s\": flat pink untextured debris"
+ },
+ "gull": {
+  "near": 6,
+  "above": 5,
+  "idle": 2,
+  "move": 5,
+  "world": 3,
+  "shot": null,
+  "card": 7,
+  "worst": "It hangs almost stiff and leaves no mark on ground or air.",
+  "change": "Blow the grass and dust under the four fans.",
+  "broken": "\"falls, 1.8 s\": plain white blocks as debris and no wreck in the picture"
+ },
+ "bastion": {
+  "near": 8,
+  "above": 8,
+  "idle": 5,
+  "move": 6,
+  "world": 8,
+  "shot": null,
+  "card": 8,
+  "worst": "No people and no movement except flag and thin smoke.",
+  "change": "Put guards on the walls and let the turrets look around.",
+  "broken": "\"is put up, 1 s later\": roof pieces hang in the air; \"falls, 1.8 s\" and \"half broken\": flat pink untextured debris"
+ }
+}

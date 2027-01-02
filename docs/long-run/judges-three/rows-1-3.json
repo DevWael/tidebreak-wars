@@ -1,0 +1,128 @@
+{
+ "foundry": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "No worker moves at the belt or the pot.",
+  "odd": ""
+ },
+ "lenj-boat": {
+  "rest": 6,
+  "start": 8,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "The crew does not bend or hold on in the waves.",
+  "odd": "rest 3 to 5: the steering wheel floats in the air away from its post"
+ },
+ "stork": {
+  "rest": 3,
+  "start": 6,
+  "curve": 9,
+  "stop": 9,
+  "up": null,
+  "dead": "Head, feathers and hanging bundle stay stiff.",
+  "odd": ""
+ },
+ "bastion": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "The gun towers on the walls never turn.",
+  "odd": "up 6: some green tower roofs hang in the air without towers"
+ },
+ "workshop-walker": {
+  "rest": 8,
+  "start": 7,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "No mechanic is seen at work.",
+  "odd": ""
+ },
+ "tsar-bomb": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The propellers never turn, not even slowly.",
+  "odd": "up 4: pieces of the tower roof fly above it; up 5: bomber floats without its ramp"
+ },
+ "monsoon": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The lightning ball does not flash or strike.",
+  "odd": "up 3: pieces of the ball hang in the air"
+ },
+ "mesmer": {
+  "rest": 4,
+  "start": 5,
+  "curve": 6,
+  "stop": 7,
+  "up": null,
+  "dead": "The coat does not sway while he rests.",
+  "odd": ""
+ },
+ "carrier-hunter": {
+  "rest": 1,
+  "start": 9,
+  "curve": 9,
+  "stop": 8,
+  "up": null,
+  "dead": "No engine smoke, no driver, no shaking while it waits.",
+  "odd": ""
+ },
+ "conscripts": {
+  "rest": 5,
+  "start": 7,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The sitting man and the waver repeat almost nothing.",
+  "odd": "start 1 to 4: the man sitting on the ground is up in a moment"
+ },
+ "pike": {
+  "rest": 6,
+  "start": 5,
+  "curve": 5,
+  "stop": 4,
+  "up": null,
+  "dead": "No crew comes up on deck or tower.",
+  "odd": "all rows: almost no foam where the hull meets the water"
+ },
+ "turtle": {
+  "rest": 5,
+  "start": 8,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "The feet and plates on the shell never move.",
+  "odd": ""
+ },
+ "boar": {
+  "rest": 4,
+  "start": 8,
+  "curve": 8,
+  "stop": 9,
+  "up": null,
+  "dead": "The tusks, guns and pilot stay still.",
+  "odd": ""
+ },
+ "drill-hall": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "Soldiers should train here; only two walk by late.",
+  "odd": "up 4: wall pieces float in the air"
+ }
+}

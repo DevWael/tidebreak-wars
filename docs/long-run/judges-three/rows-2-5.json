@@ -1,0 +1,101 @@
+{
+ "dragon-rain": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "Smoke from the mouth, a swaying head, swinging lanterns.",
+  "odd": "up 3: body ring hangs above the base with a see-through gap"
+ },
+ "mast": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The big lamp arm and the lift in the shaft.",
+  "odd": "rest 1-6: two small plates circle above the roof without any arm"
+ },
+ "shrike": {
+  "rest": 7,
+  "start": 8,
+  "curve": 9,
+  "stop": 9,
+  "up": null,
+  "dead": "Dust under the fans while it waits.",
+  "odd": ""
+ },
+ "cuirassier": {
+  "rest": 6,
+  "start": 8,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "The soft plume on the turret stays stiff.",
+  "odd": "stop 1-3: man in the hatch is gone, then back"
+ },
+ "high-dam": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 4,
+  "dead": "The gears on top and workers on the dam.",
+  "odd": "up 1-2: lotus flowers hang in the air without pillars; up 3: each flower is seen twice, water lies on broken floor"
+ },
+ "drone-truck": {
+  "rest": 6,
+  "start": 8,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "The small kite at the back and the mast stay stiff.",
+  "odd": "stop 1-5: man on the roof is gone"
+ },
+ "kestrel": {
+  "rest": 8,
+  "start": 7,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "Rudders and flaps do not move.",
+  "odd": "turns 3-4, stop 2-4: it rolls from side to side within a moment"
+ },
+ "pulse-array": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The ring lights in the dish should run in a wave.",
+  "odd": "up 4: the dish is complete while the floor below is still loose plates"
+ },
+ "deep-cradle": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "Something rising or glowing in the pool.",
+  "odd": "up 1: full pool comes first, shines before anything is built; up 1-2: tower top lies beside it on the ground"
+ },
+ "longlight": {
+  "rest": 9,
+  "start": 7,
+  "curve": 7,
+  "stop": 8,
+  "up": null,
+  "dead": "",
+  "odd": "rest 4-6, start, curve, stop 1-6: head is cut off by the picture; blue cracks look like flat paint"
+ },
+ "falconer": {
+  "rest": 3,
+  "start": 5,
+  "curve": 6,
+  "stop": 6,
+  "up": null,
+  "dead": "The falcon: it should flap, turn its head or fly up.",
+  "odd": "start 2: he tips sideways before the first step"
+ }
+}

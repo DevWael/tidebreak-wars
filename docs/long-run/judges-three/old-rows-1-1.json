@@ -1,0 +1,20 @@
+{
+ "skyguard": {
+  "rest": 7,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "No men are seen building it.",
+  "odd": ""
+ },
+ "lamplighter": {
+  "rest": 7,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The bow gun stays still and looks nowhere.",
+  "odd": "turns 2 to 6: the ship turns like a light toy"
+ }
+}

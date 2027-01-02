@@ -1,0 +1,14 @@
+{
+ "flak-tower": {
+  "near": 7,
+  "above": 7,
+  "idle": 6,
+  "move": 7,
+  "world": 7,
+  "shot": 5,
+  "card": 7,
+  "worst": "The flash is short and small; one hardly sees four barrels fire.",
+  "change": "Fire the barrels in turn with big flashes and smoke.",
+  "broken": "\"in the menu\": windows and pillars are not the same as in the field; \"is put up, 1 s later\": red parts hang in the air"
+ }
+}

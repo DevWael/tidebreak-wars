@@ -1,0 +1,14 @@
+{
+ "mule": {
+  "near": 9,
+  "above": 7,
+  "idle": 7,
+  "move": 7,
+  "world": 7,
+  "shot": 8,
+  "card": 8,
+  "worst": "At night it is only dark red; no windows or headlights glow.",
+  "change": "Light the windows and headlights at night.",
+  "broken": "\"curve\": front wheels hardly turn in"
+ }
+}

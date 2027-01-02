@@ -1,0 +1,110 @@
+{
+ "cloudbreaker": {
+  "rest": 5,
+  "start": 4,
+  "curve": 5,
+  "stop": 3,
+  "up": null,
+  "dead": "The side guns never turn and no crew shows.",
+  "odd": ""
+ },
+ "exo-ranger": {
+  "rest": 3,
+  "start": 5,
+  "curve": 8,
+  "stop": 4,
+  "up": null,
+  "dead": "The heads and shoulder guns hardly look around.",
+  "odd": ""
+ },
+ "ash-storm": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "The roof blades should open, turn or flap.",
+  "odd": "up 2 to 4: wall pieces float without any holder"
+ },
+ "riflemen": {
+  "rest": 5,
+  "start": 6,
+  "curve": 5,
+  "stop": 6,
+  "up": null,
+  "dead": "The sitting man hardly moves at all.",
+  "odd": "start 2 to 3: the sitting man is on his feet at once"
+ },
+ "gold-refinery": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "No workers walk about; the gold belt looks still.",
+  "odd": "up 4: roof pieces float free above the tower"
+ },
+ "hammerhead": {
+  "rest": 4,
+  "start": 8,
+  "curve": 9,
+  "stop": 8,
+  "up": null,
+  "dead": "The pilot and the tail fan seem still.",
+  "odd": ""
+ },
+ "blizzard": {
+  "rest": 7,
+  "start": 5,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "Ice globes and icicles give no cold mist.",
+  "odd": ""
+ },
+ "thousand-wings": {
+  "rest": 2,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "Not one drone leaves or enters the hive.",
+  "odd": "up 2: wall pieces float over the ground"
+ },
+ "domna": {
+  "rest": 7,
+  "start": 7,
+  "curve": 5,
+  "stop": 5,
+  "up": null,
+  "dead": "The hammer arm hardly moves or swings.",
+  "odd": "rest and turns: legs and arm are cut off by the picture"
+ },
+ "thunderhead": {
+  "rest": 7,
+  "start": 9,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "Nose hardly dips when the truck brakes.",
+  "odd": ""
+ },
+ "bulwark": {
+  "rest": 7,
+  "start": 9,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "Hull hardly rocks forward when the heavy tank brakes.",
+  "odd": ""
+ },
+ "ricochet": {
+  "rest": 6,
+  "start": 9,
+  "curve": 8,
+  "stop": 3,
+  "up": null,
+  "dead": "The boat should sink down and slow; it keeps its speed.",
+  "odd": "stops 1 to 6: the boat runs on and leaves the picture"
+ }
+}

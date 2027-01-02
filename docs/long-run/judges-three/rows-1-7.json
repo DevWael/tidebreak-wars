@@ -1,0 +1,110 @@
+{
+ "radio-mast": {
+  "rest": 7,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "No worker climbs or serves the mast.",
+  "odd": "up 3: the blue arcs are up before the mast under them is built"
+ },
+ "sea-tigers": {
+  "rest": 6,
+  "start": 8,
+  "curve": 9,
+  "stop": 8,
+  "up": null,
+  "dead": "The three engines at the back show no fire or heat.",
+  "odd": "rest 1 to 6: the heavy boat floats over the grass with almost no dust"
+ },
+ "grenadiers": {
+  "rest": 4,
+  "start": 8,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "The two sitting men do not move their heads or hands.",
+  "odd": "start 2 to 3: the left man is up from the ground at once"
+ },
+ "hush": {
+  "rest": 5,
+  "start": 8,
+  "curve": 9,
+  "stop": 9,
+  "up": null,
+  "dead": "The camera under the nose does not look around.",
+  "odd": "starts 1 and 4: a pale square flashes on the cabin glass"
+ },
+ "shield-dome": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The shield itself is not seen and does not shimmer.",
+  "odd": "up 4: the whole roof is there at once"
+ },
+ "wren": {
+  "rest": 8,
+  "start": 6,
+  "curve": 9,
+  "stop": 8,
+  "up": null,
+  "dead": "The small front wings and rudders do not move.",
+  "odd": "rest 2 to 5: two wheels hang in the air under the body without legs"
+ },
+ "hearthlight": {
+  "rest": 6,
+  "start": 5,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The two crane arms hardly move or grab.",
+  "odd": "rest 3 to 6: small sparks fall into the water away from the ship"
+ },
+ "missile-team": {
+  "rest": 4,
+  "start": 7,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "The lamps on the tubes and the kneeling legs stay still.",
+  "odd": "start 2 to 3: the sitting man is up at once; turns: both men run almost inside each other"
+ },
+ "black-ice": {
+  "rest": 6,
+  "start": 6,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "The ice gun never turns and the ice gives no mist.",
+  "odd": "all rows: a man stands right before the gun mouth"
+ },
+ "markhor": {
+  "rest": 8,
+  "start": 9,
+  "curve": 9,
+  "stop": 8,
+  "up": null,
+  "dead": "Nobody is seen behind the dark glass of the cab.",
+  "odd": ""
+ },
+ "tech-works": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "No workers are seen; the big coil gives no sparks.",
+  "odd": "up 1 to 2: the chimney stands first and is then gone; up 4 and 5: roof pieces float"
+ },
+ "chameleon": {
+  "rest": 1,
+  "start": 9,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "The leaves of the tree do not sway.",
+  "odd": "rest 1 to 6: the tree throws the shade of a tank"
+ }
+}

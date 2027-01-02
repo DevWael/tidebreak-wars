@@ -1,0 +1,11 @@
+{
+ "hammerhead": {
+  "rest": 7,
+  "start": 9,
+  "curve": 9,
+  "stop": 7,
+  "up": null,
+  "dead": "The chin gun and the pilot's head.",
+  "odd": "start 3-5: nose dips so deep that it nearly touches the ground"
+ }
+}

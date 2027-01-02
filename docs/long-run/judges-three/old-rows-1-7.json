@@ -1,0 +1,11 @@
+{
+ "fort-gun": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 5,
+  "dead": "No men carry powder or balls to the gun.",
+  "odd": "up 1 to 6: nobody builds; up 3: dark plates fly in the air; up 5: the gun rises out of the floor"
+ }
+}

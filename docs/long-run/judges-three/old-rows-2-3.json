@@ -1,0 +1,11 @@
+{
+ "mule": {
+  "rest": 6,
+  "start": 7,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "Smoke from the two chimneys while it waits.",
+  "odd": "stop 1-5: the man in the hatch is gone"
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "storm-glider": {
+  "rest": 7,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "Dust and bent grass under the two big fans.",
+  "odd": ""
+ },
+ "workshop-walker": {
+  "rest": 8,
+  "start": 7,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "A workman at the door or window.",
+  "odd": ""
+ },
+ "frost-walker": {
+  "rest": 8,
+  "start": 6,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "The hose between tank and gun stays stiff.",
+  "odd": "start 2: he drops into the running pose at once"
+ },
+ "night-owl": {
+  "rest": 6,
+  "start": 5,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "The wings: they should beat now and then.",
+  "odd": "rest 6, curve 3-5: eyes overlap each other like flat discs"
+ },
+ "grenadiers": {
+  "rest": 6,
+  "start": 8,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "The sitting men do not move their hands or heads.",
+  "odd": "start 1-3: sitting men stand and run within one picture"
+ },
+ "heat-plant": {
+  "rest": 4,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "Flames in the boilers and men with coal.",
+  "odd": "up 1: three chimneys stand first, up 4: they are gone, up 5: they come out of the roof"
+ },
+ "orbital-hammer": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "The dish and needle: no turning, no light running up.",
+  "odd": "up 3: blue ring hangs in the air without legs"
+ },
+ "harpoon-pier": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 2,
+  "dead": "The harpoon bow: it should turn and search the sea.",
+  "odd": "up 1-2: nothing at all is seen; up 3: bow floats over the water before any base"
+ },
+ "refractor": {
+  "rest": 8,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "Light moving inside the glass prism by itself.",
+  "odd": ""
+ },
+ "naval-yard": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "The big crane's hook and trolley.",
+  "odd": "up 2: quay walls lie loose on the sea; up 4-5: crane beam is see-through scraps"
+ },
+ "hacker": {
+  "rest": 3,
+  "start": 5,
+  "curve": 6,
+  "stop": 6,
+  "up": null,
+  "dead": "The dish on his back and the typing hands.",
+  "odd": "stop 3: dish tips flat all at once"
+ },
+ "colossus": {
+  "rest": 7,
+  "start": 6,
+  "curve": 7,
+  "stop": 6,
+  "up": null,
+  "dead": "Thick smoke from the chimneys and turning side guns.",
+  "odd": ""
+ },
+ "beeline": {
+  "rest": 6,
+  "start": 6,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "The gun and its rings: no turn, no running light.",
+  "odd": "start 4-6: bow comes high out of the water without spray"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "wind-rider": {
+  "rest": 5,
+  "start": 4,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "Dust from the back wheel and a foot on the ground.",
+  "odd": "start 1-3: both bikes turn on the spot like on a plate; rest 1-6: bikes stand upright without a stand"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "skyguard": {
+  "near": 6,
+  "above": 6,
+  "idle": 7,
+  "move": 5,
+  "world": 6,
+  "shot": 8,
+  "card": 8,
+  "worst": "Missile boxes are big blank white blocks without detail.",
+  "change": "Give the boxes ribs, hinges, warning marks and burnt edges.",
+  "broken": ""
+ },
+ "lamplighter": {
+  "near": 7,
+  "above": 7,
+  "idle": 6,
+  "move": 7,
+  "world": 6,
+  "shot": 7,
+  "card": 8,
+  "worst": "Crew figures look like stiff blue dolls.",
+  "change": "Give sailors real uniforms, faces and work to do on deck.",
+  "broken": ""
+ }
+}

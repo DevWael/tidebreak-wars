@@ -1,0 +1,119 @@
+{
+ "gold-refinery": {
+  "rest": 6,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 7,
+  "dead": "Gold on the belt and in the boxes does not move.",
+  "odd": "up 4: roof pieces fly loose around the tower top"
+ },
+ "haversack": {
+  "rest": 8,
+  "start": 8,
+  "curve": 8,
+  "stop": 9,
+  "up": null,
+  "dead": "The bags and bed rolls hang stiff, they should swing.",
+  "odd": "start 1-3: ground is flat brown up to a hard straight line"
+ },
+ "indus": {
+  "rest": 6,
+  "start": 7,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The two fans at the back and the horn bells.",
+  "odd": ""
+ },
+ "summit-guard": {
+  "rest": 6,
+  "start": 5,
+  "curve": 5,
+  "stop": 6,
+  "up": null,
+  "dead": "The sitting man does not move at all.",
+  "odd": "start 4-6, curve 1-6, stop 3, 6: both men run inside one another"
+ },
+ "thunder-gun": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 5,
+  "dead": "The gun: it should turn slowly and its tanks pulse.",
+  "odd": "up 4-5: the whole gun comes at once from the pit, no parts are put together"
+ },
+ "ninelink": {
+  "rest": 8,
+  "start": 6,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "The claws: they should paddle; the jaw should open.",
+  "odd": "start 4-6: head lifts out of the water without spray"
+ },
+ "gold-crawler": {
+  "rest": 6,
+  "start": 8,
+  "curve": 8,
+  "stop": 7,
+  "up": null,
+  "dead": "Smoke from the chimney and a man in the cab.",
+  "odd": ""
+ },
+ "furnace": {
+  "rest": 8,
+  "start": 8,
+  "curve": 8,
+  "stop": 6,
+  "up": null,
+  "dead": "Smoke from the chimneys while it waits.",
+  "odd": "stop 1-6: the man at the front hatch is gone"
+ },
+ "winter-tower": {
+  "rest": 5,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 6,
+  "dead": "Cold mist falling from the horn and ice.",
+  "odd": "up 1-2: ice teeth stand on the ground before tower and floor; up 3: horn ring lies beside the base"
+ },
+ "war-hangar": {
+  "rest": 3,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 9,
+  "dead": "The gate, a fan or a worker at the long side.",
+  "odd": "up 4: roof plates fly loose in the air"
+ },
+ "skyguard": {
+  "rest": 7,
+  "start": null,
+  "curve": null,
+  "stop": null,
+  "up": 8,
+  "dead": "The launcher itself turns only a little.",
+  "odd": "up 3: blue ring piece hangs through a builder"
+ },
+ "thunder-drummer": {
+  "rest": 7,
+  "start": 5,
+  "curve": 7,
+  "stop": 7,
+  "up": null,
+  "dead": "The ribbons at the back hang stiff.",
+  "odd": "start 2-4: body drops, legs are hidden behind the drum; stop 5: ring starts at drum height, not at the ground"
+ },
+ "drawbridge": {
+  "rest": 9,
+  "start": 7,
+  "curve": 7,
+  "stop": 5,
+  "up": null,
+  "dead": "The ramp and its wheels.",
+  "odd": "stop 3-6: ship speeds up again and does not stop"
+ }
+}

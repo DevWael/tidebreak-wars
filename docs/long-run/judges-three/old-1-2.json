@@ -1,0 +1,26 @@
+{
+ "skiff-lancer": {
+  "near": 8,
+  "above": 6,
+  "idle": 6,
+  "move": 7,
+  "world": 7,
+  "shot": 9,
+  "card": 9,
+  "worst": "From above it is a small pale blob.",
+  "change": "Make guns and fan stand out from above with stronger colours.",
+  "broken": ""
+ },
+ "harbour-command": {
+  "near": 8,
+  "above": 9,
+  "idle": 7,
+  "move": 7,
+  "world": 7,
+  "shot": null,
+  "card": 7,
+  "worst": "Crew and workers stand like stiff dolls on the edge.",
+  "change": "Let people walk in and out and cars use the yard.",
+  "broken": "half broken: a large torn wall slab leans in the air at the right"
+ }
+}
