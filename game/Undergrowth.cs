@@ -151,8 +151,8 @@ public partial class Undergrowth : Node3D
             Vector3 foot = new((dice.NextSingle() - 0.5f) * 0.72f, 0, (dice.NextSingle() - 0.5f) * 0.72f), side = new(Mathf.Cos(turn), 0, Mathf.Sin(turn)), over = new(-side.Z, 0, side.X);
             Vector3 neck = foot + over * 0.07f + Vector3.Up * high * 0.84f, tip = neck + over * 0.19f + Vector3.Up * 0.15f, belly = neck + over * 0.06f + Vector3.Up * 0.14f;
             Three(foot - side * 0.022f, 0, foot + side * 0.022f, 0, neck, 0.45f, Vector3.Up, luck);
-            Three(neck, 0.82f, belly + side * 0.055f, 0.95f, tip, 1, side + Vector3.Up, luck);
-            Three(neck, 0.82f, tip, 1, belly - side * 0.055f, 0.90f, Vector3.Up - side, luck);
+            Three(neck, 0.66f, belly + side * 0.036f, 0.95f, tip, 1, side + Vector3.Up, luck);
+            Three(neck, 0.66f, tip, 1, belly - side * 0.036f, 0.90f, Vector3.Up - side, luck);
             if (n % 2 == 0) Three(foot + Vector3.Up * high * 0.30f, 0.25f, foot + Vector3.Up * high * 0.38f, 0.35f, foot - over * 0.24f + side * 0.05f + Vector3.Up * high * 0.52f, 0.55f, Vector3.Up, luck);
         }
         var data = new Godot.Collections.Array();
