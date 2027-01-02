@@ -200,7 +200,8 @@ void fragment() {
 	vec3 colour = sown > 0.5 ? tone : min(texture(leaves, vec3(fract(UV.x), UV.y, floor(UV.x))).rgb * tone, vec3(0.85));
 #endif
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-	colour *= vec3(0.50, 0.54, 0.46); // the sun is stronger there, and the grass would be paler than its ground
+	// The sun is stronger there, and the grass would be paler than its ground. But dark is darker too, and a field would be a black hole in the meadow.
+	colour = sown > 0.5 ? mix(colour, vec3(dot(colour, vec3(0.30, 0.59, 0.11))), 0.12) * 1.45 + 0.03 : colour * vec3(0.50, 0.54, 0.46);
 #endif
 	colour = mix(colour, dot(colour, vec3(0.30, 0.59, 0.11)) * vec3(1.08, 0.90, 0.56), straw * (1.0 - sown));
 	colour = mix(colour, vec3(dot(colour, vec3(0.30, 0.59, 0.11))) * vec3(1.02, 1.05, 0.72), 0.34 * (1.0 - sown)) * mix(0.86, 1.0, sown); // no leaf is greener than the meadow it stands in

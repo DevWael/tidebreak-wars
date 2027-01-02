@@ -43,6 +43,7 @@ For 0.36. Trees, grass and fields come alive. For the eye only: where a tree sta
 ## Decided
 
 - **Clouds went against the wind.** Their shadows too. Both go with it now.
+- **Corn was black on the simple renderer** for old computers. It is golden there too now.
 - **No sign of any faith** is on the church of Amber Estuary, as [countries.md](countries.md) asks. It has a tower with a lamp.
 - **Beds only beside houses,** and their ditches are broken, narrow and quiet: from the height of play a drawn grid was louder than a tank.
 
@@ -71,5 +72,5 @@ COSTS
 - **Dense corn hides the feet of men from near.** What the rules hide has not changed.
 - **Thin cards show their straight lower edge** at the border of a field when one looks along it from 15 m.
 - The crowns of planes look a little large and pale from 60 m; the judge saw it too.
-- Not looked at: the simple renderer for old computers, and the coasts Bay of the Mount, Ember Island, Strait of Malacca and Wadden Sea from near.
+- The simple renderer for old computers was looked at on Storm Coast only. Not looked at from near: the coasts Bay of the Mount, Ember Island, Strait of Malacca and Wadden Sea.
 - Tracks in corn, boughs on the ground and brown crowns begin anew in a loaded match, as craters do.
