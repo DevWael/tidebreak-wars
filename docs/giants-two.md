@@ -178,3 +178,31 @@ Without any names the judge told most weapons apart. Two pairs were near to each
 - Nearly all long pictures are as long as what .NET translated in them. The game does that beside its menu (`Rehearsal.cs`), this tool does not. The very first picture after the jump to minute 11 counts here too.
 - One was real work, before as now: 15 ms, 4.6 seconds before the flood of the High Dam. Its way is worked out a little in each picture now.
 - How a graphics card takes it was not measured. There is none here.
+- A tick of the rules costs what it did: nothing in `src/Rules` is changed.
+
+## Tested
+
+- The parts PARTS pass. `tools/check.py` has 0 problems. SHADERS The full test was not run.
+- New in the part `giants`: a save in the middle of a fight of two giants with a missile on its way. The loaded match and the one that goes on have the same fingerprint 500 ticks later, and the loaded one is drawn all the way.
+- The rules tests of giants (35), big weapons (52) and the walking island (23) pass.
+
+## Decisions
+
+- **No message and no text is new.** The warning is a sign, a ring and a light, so there was nothing to translate.
+- **The foretelling dust comes only for a giant outside the view.** In the first version it also fell around one in the view and hid it.
+- **Dust of steps is gone in two seconds.** Longer it looked heavier and hid what fights at the feet.
+- **The clock of the sea stays where it is.** Instead the view centres on the body of whatever is tall.
+- **Only 75 to 95 seconds of smoke.** It has 900 places of its own; when they are full the oldest goes.
+
+## Not reached, not proven
+
+- Nobody has played with it, and nobody has listened to it. The sounds are those of before.
+- No graphics card has drawn it. All pictures come from a computer without one, at 640 x 360.
+- After the repairs that the judge asked for only the maker has looked.
+- The Sunflower and the Thunder Gun are still alike from far away, apart from sign and colour.
+- The computers of China and France hardly ever fire their own weapon, see above.
+- The pictures from near and from the side that fires were only looked at in passing: no marks for them.
+
+## Where it is
+
+`game/Battle.Slag.cs`, `SlagView.cs`, `molten.gdshader`, `Battle.Ray.cs`, `Battle.Stride.cs`, `Battle.Wakers.cs`, `TargetArea.cs`, `Spot.cs`, `spot.gdshaderinc`, `BlastLook.cs`, `NuclearBlast.cs`, the eleven `*Strike.cs`, `IslePanel.cs`, `strike_mark.gdshader`, `src/SpeedTest/Largest.cs`, `tools/great.txt`.

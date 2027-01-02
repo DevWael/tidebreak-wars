@@ -60,6 +60,7 @@ A hit counts for the part and for the whole. A part that is gone falls down, doe
 - Whoever breaks a dock sees the unfinished giant fall with it (`Half` in `GiantModels.cs`): its legs give way, it comes down between them as far as it was built, one leg breaks off, and what the cranes had set on it drops. After 48 s it goes into the ground with the ruin. It is only for the eye: no cover and no money.
 - Trees near a foot lean away and swing back (`treads` in `plant.gdshader`).
 - At night the lantern of the Longlight sweeps over the land, and the Domna lights the ground around it like a furnace.
+- `Battle.Slag.cs` and `SlagView.cs` have what the Domna throws, `Battle.Ray.cs` the cut of the Longlight, and `Battle.Stride.cs` the weight of their steps. How it looks and what it costs: [giants-two.md](giants-two.md).
 - A click anywhere on the body takes it. There is no new button: orders are those of every unit, and F is its ability.
 
 For pictures: `tools/stage.sh FOLDER "longlight,0,240,260;domna,1,330,260" "14,285,262,150,a"`. For a dock add `--giants --grown=PERCENT`.
