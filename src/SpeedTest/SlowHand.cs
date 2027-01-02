@@ -146,8 +146,8 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
     private bool IsDry(int[] units)
     {
         if (Map.Clock.Still || match.Road(_world.StartOf(own), _world.StartOf(foe)) >= 0) return true;
-        long way = Numbers.Sqrt(Far(_home, _goal)) * 3L / 2;
-        return Map.Clock.Phase(_world.Tick) == TidePhase.Ebb && Map.Clock.TicksToNextPhase(_world.Tick) > way / units.Min(i => Math.Max(1, _world.TypeOf(i).Speed)) + 20 * Second;
+        long way = Numbers.Sqrt(Far(_home, _goal)) * 5L / 4;
+        return Map.Clock.Phase(_world.Tick) == TidePhase.Ebb && Map.Clock.TicksToNextPhase(_world.Tick) > way / Math.Max(1, (long)units.Average(i => _world.TypeOf(i).Speed));
     }
 
     private bool Unit(int[] mine)

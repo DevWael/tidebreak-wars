@@ -30,6 +30,7 @@ public sealed partial class Builder
     internal static int CalmUntil = 14 * Minute;      // from then on it is the Medium of always
     internal static int CalmVents = 2, CalmTrucks = 2;
     internal static int CalmArmy = 6, CalmGrows = 1;  // strength of its army at minute 3, and what comes on top in each minute
+    internal static int CalmSteel = 75;             // in percent: what the Soviet side has of that. Its tanks stand a third longer for the same money, and somebody slow who came straight on won 1 of 31 against them
     internal static int CalmAttack = 11 * Minute;
 
     private readonly Calm _calm;
@@ -42,5 +43,5 @@ public sealed partial class Builder
     private bool Holds(Calm part) => (_calm & part) != 0 && _world.Tick < CalmUntil;
 
     /// <summary>The strength of its army at most.</summary>
-    private int CalmStrength => Holds(Calm.Army) ? CalmArmy + Math.Max(0, _world.Tick - 3 * Minute) * CalmGrows / Minute : int.MaxValue;
+    private int CalmStrength => Holds(Calm.Army) ? (CalmArmy + Math.Max(0, _world.Tick - 3 * Minute) * CalmGrows / Minute) * (_match.Setup.Players[_player].Union == Union.Soviet ? CalmSteel : 100) / 100 : int.MaxValue;
 }
