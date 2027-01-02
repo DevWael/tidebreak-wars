@@ -15,7 +15,9 @@ Beside the code stands who may join. One press changes it, and it stays for the 
 - **Everybody near me:** the match stands in the list of the house, and whoever has the code can come too.
 - **Only with the code:** it stands in no list. Two groups in one house do not see each other.
 
-Who fell out of a match finds the last code still in the field, for 20 hours.
+![A controller spells the code](../design/shots/far-letters.jpg)
+
+With a controller JOIN opens the letters. Who fell out of a match finds the last code still in the field, for 20 hours.
 
 ## To try it: the owner and a friend in another house
 
@@ -35,7 +37,7 @@ Both have the same version and are in their own network, no cable, no VPN.
 
 - **The code** has twelve letters from 32 (no 0 and O, no 1 and I). Eleven are chance: 55 bits. The twelfth shows at once that one was typed wrong. From the code 600,000 rounds of PBKDF2 make the keys, about a third of a second beside the game, so trying out codes is hopeless.
 - **The phone book is the Mainline DHT** of the torrents (BEP 5, and BEP 32 for IPv6). The host stands there under one name and his guests under another, both made from the code. A name leads back to nothing. `PhoneBook.cs` is a small reader and writer of our own, through the same socket as the match, so what stands there is the door that the router has opened for the match.
-- **It asks little:** about 30 letters to find the place, then one every two seconds while somebody is missing. It says that it only asks (BEP 43), so nobody counts on it. It ends when no chair is open, and it runs again when somebody is missing in a match.
+- **It asks little:** about 30 to 60 letters to find the place, then one every two seconds while somebody is missing. It says that it only asks (BEP 43), so nobody counts on it. Joining a match out of the list of the house asks nobody outside. It ends when no chair is open, and it runs again when somebody is missing in a match.
 - **No locked content in the book (BEP 44).** That would need signatures (Ed25519) that .NET does not have. What stands there is only an address under a name of 160 bits that nobody can guess, so there is nothing to lock.
 - **Then both call each other,** every quarter of a second at first. A letter that leaves opens the own router for the answer. All ways are tried at once: the house, IPv6, the door that the router opens when it is asked (PCP, NAT-PMP, UPnP), and the address that others see.
 - **The quickest way that works is taken,** and a better one later without a stop. When it is silent for a second the next one is taken.
@@ -74,14 +76,22 @@ Within 20 seconds the page says **Nobody is at this table**, or **No way to this
 
 ## Safe
 
-The door is open to the whole internet, so every letter is suspicious.
+The door is open to the whole internet, so every letter is suspicious. A fresh judge read the code as somebody who wants to break in and found 15 things; all but the two named under "What stays open" are repaired.
 
-- **Who does not have the code hears nothing.** Every letter is locked with AES-GCM. The first one with a key made from the code, all others with a key for these two (ECDH on P-256, drawn anew for each table). Who learns the code later cannot read what was said before, and no friend can speak in the name of another.
-- **No answer is longer than its question** before the code was shown, and each address gets at most six in a second. So nobody can use a player against somebody else.
-- **No memory for strangers.** A letter that does not open leaves nothing behind.
-- **Sent again does nothing:** each letter has a number that counts once.
-- **The phone book is not believed.** Only answers to own questions are read, from whom was asked. An address from it gets at most about 30 short letters, and never one inside the own house or below port 1024.
-- **The list of the house** tells the code to everybody in the house while the switch stands on "Everybody near me". That is what it says. On "Only with the code" it is told to nobody.
+- **Who does not have the code hears nothing** from outside. Every letter is locked with AES-GCM. The first ones with a key made from the code, all others with a key for these two (ECDH on P-256, drawn anew for each table). Who learns the code later cannot read what was said before.
+- **No answer is longer than its question,** and each address gets at most six in a second. So nobody can use a player against somebody else.
+- **No memory for strangers.** Somebody is known only after the third letter, which shows that he reads what is sent to his address. A recorded knock that is sent again gets one short answer and leaves nothing behind.
+- **Sent again does nothing:** each letter between two friends has a number that counts once.
+- **The phone book is not believed.** Only answers to own questions are read, from whom was asked. What one of them says alone about my own address does not count. Each of them can name six addresses at most. An address that is named gets about 37 letters of 130 bytes in 25 seconds, then one every three seconds while it is still named; never one in the own house or below port 1024. All addresses together get at most 90 letters a second.
+- **A friend can send nobody far:** at most 40 new addresses a minute count, and those of a house only when this computer is in that house.
+- **The router** is the only one in the house that is asked for a door, and it is closed again when the table is left.
+
+**The switch.** On "Everybody near me" the host tells the code to whoever in the house presses JOIN. "In the house" means at the same cable or radio as this computer: neighbours at the same provider are not meant. Switched to "Only with the code" before anybody sits there, the table draws a new code when the old one was told to somebody. When friends sit there already the code stays.
+
+**What stays open.**
+
+- **Who has the code is trusted.** A friend with a changed program can pretend to be the host and so learn the number by which another friend is known, and take his chair later. Nobody can do it from outside.
+- **Somebody sent away** can come again with a changed program, as long as he has the code. A new table has a new one.
 
 **What others can see.** Friends see each other's internet address: without it they could not call. The phone book sees that somebody at an address looks for a name, but not that it is this game's match, with whom, or what is said. Somebody on the way sees that two addresses send each other locked letters.
 
@@ -90,7 +100,7 @@ The door is open to the whole internet, so every letter is suspicious.
 - **A table with an open chair stands in the phone book at once,** also on "Everybody near me", because whoever has the code can come. Whoever wants nobody from outside closes the chairs: then nobody outside is asked.
 - **The phone book is closed while a match runs and nobody is missing.** So somebody from outside who only wants to watch has to come before the start, or the host's router has opened a door (UPnP). A friend who was in the match and left is missed, and finds back.
 - **The host leaves:** the one goes on who reaches the most of the others himself, and among those the one with the lowest number. The order is told beforehand.
-- **A saved match** keeps the code of its table when somebody far away was there. Each opens his own save, or types the code.
+- **A saved match** keeps the code of its table when somebody far away was there. Each opens his own save, or types the code. When two have opened it at the same moment the smaller side is told and can go over with one key.
 - **An address can still be typed:** in the house or in a private network (VPN). The computer there is asked for its code. The address stands under the mouse at the code.
 
 ## Measured
