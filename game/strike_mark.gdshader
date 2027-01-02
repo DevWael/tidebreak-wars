@@ -108,10 +108,10 @@ void fragment() {
 		cover = smoothstep(1.0, 0.3, far + 0.6 * (lumps.x - 0.5)) * mix(0.30, 0.88, drift) * smoothstep(0.0, 5.0, age);
 	} else if (mark.x > 4.5) {
 		// What a flood leaves: brown mud with puddles that shine, and it dries up from its edge.
-		float edge = smoothstep(1.0, 0.45, far + 1.0 * (lumps.x - 0.5) + 0.4 * (fine.x - 0.5) + 0.35 * mark.z), puddle = smoothstep(0.53, 0.58, 0.72 * texture(paper_map, place.zx / 74.0).r + 0.20 * lumps.y + 0.08 * fine.y) * smoothstep(0.8, 0.2, mark.z); // few and wide, not a speckle
+		float edge = smoothstep(1.0, 0.45, far + 1.0 * (lumps.x - 0.5) + 0.4 * (fine.x - 0.5) + 0.35 * mark.z), puddle = smoothstep(0.545, 0.63, 0.72 * texture(paper_map, place.zx / 74.0).r + 0.20 * lumps.y + 0.08 * fine.y) * smoothstep(0.8, 0.2, mark.z); // few and wide, not a speckle
 		vec3 half_way = normalize(normalize(CAMERA_POSITION_WORLD - place) + vec3(0.45, 0.74, 0.50));
 		float shine = pow(max(0.0, dot(normalize(vec3(0.25 * (fine.x - 0.5), 1.0, 0.25 * (lumps.x - 0.5))), half_way)), 24.0);
-		colour = mix(vec3(0.078, 0.053, 0.030), vec3(0.135, 0.190, 0.215), puddle) * (0.7 + 0.6 * fine.x) + vec3(0.30, 0.34, 0.36) * shine * (0.15 + puddle) * (1.0 - night.x);
+		colour = mix(vec3(0.078, 0.053, 0.030), vec3(0.080, 0.118, 0.135), puddle) * (0.7 + 0.6 * fine.x) + vec3(0.30, 0.34, 0.36) * shine * (0.15 + puddle) * (1.0 - night.x);
 		colour *= mix(vec3(1.0), LEFT, night.x);
 		cover = edge * mix(0.78, 0.9, puddle) * smoothstep(0.5, 4.0, age);
 	} else if (mark.x > 3.5) {
