@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Puts what the judges of the inspection said into docs/long-run: marks into pieces.md, words into found.md, life and movement into life.md, the order of the work into worst.md.
 
-  tools/inspect_marks.py [FOLDER] [BEFORE]     docs/long-run/judges-two and docs/long-run/judges without a word
+  tools/inspect_marks.py [FOLDER] [BEFORE] [FIRST]     docs/long-run/judges-three, judges-two and judges without a word
 
 FOLDER and BEFORE have a JSON file of each judge, see docs/long-run/judge.md. Files called rows-* are about rows of six pictures (judge-rows.md), files
 called old-* about sheets of the time of BEFORE that were put among the new ones: what differs there is the error of the measure and not the game.
@@ -22,7 +22,8 @@ COLUMN = {'near': 1, 'above': 2, 'idle': 3, 'move': 4, 'world': 5, 'shot': 6, 'c
 SHARE = {'near': 1.5, 'above': 2, 'idle': 1, 'move': 1, 'world': 1, 'shot': 1.5, 'card': 0.5}
 
 ROWS = ['rest', 'start', 'curve', 'stop', 'up']
-now, then = (pathlib.Path(sys.argv[n]) if len(sys.argv) > n else docs / usual for n, usual in ((1, 'judges-two'), (2, 'judges')))
+now, then, first = (pathlib.Path(sys.argv[n]) if len(sys.argv) > n else docs / usual for n, usual in ((1, 'judges-three'), (2, 'judges-two'), (3, 'judges')))
+DAYS = 'January 2, 2027, in brackets those of December 31, 2026 and January 1, 2027 ([inspection.md](inspection.md), [second.md](second.md), [third.md](third.md))'
 
 
 def read(folder, start=''):
@@ -41,8 +42,9 @@ def together(of): return sum(SHARE[q] * m for q, m in of.items()) / sum(SHARE[q]
 
 
 said, rows, was, again, rows_again = read(now), read(now, 'rows-'), read(then), read(now, 'old-'), read(now, 'old-rows-')
+very_first = means(read(first), QUESTIONS)
 marks, before, old, alive, alive_old = means(said, QUESTIONS), means(was, QUESTIONS), means(again, QUESTIONS), means(rows, ROWS), means(rows_again, ROWS)
-whole, whole_was = ({i: together(of) for i, of in m.items() if of} for m in (marks, before))
+whole, whole_was, whole_first = ({i: together(of) for i, of in m.items() if of} for m in (marks, before, very_first))
 counted, counted_old = ({r['type']: float(r['percent']) for r in csv.DictReader(open(f)) if r['points'] != '0'} if (f := now / name).exists() else {} for name in ('counted.csv', 'old-counted.csv'))
 
 
@@ -74,15 +76,15 @@ plain = lambda m: f'{m:.1f}'.rstrip('0').rstrip('.')
 for n, line in enumerate(lines):
     cells = [c.strip() for c in line.strip('|').split('|')]
     if not line.startswith('| ') or len(cells) != 11 or (i := names.get(cells[0])) not in marks: continue
-    for q, c in COLUMN.items(): cells[c] = plain(marks[i][q]) + (f" ({plain(before[i][q])})" if q in before.get(i, {}) else '') if q in marks[i] else '—' if q == 'shot' and not units[i]['weapon'] else cells[c]
+    for q, c in COLUMN.items(): cells[c] = plain(marks[i][q]) + (f" ({', '.join(earlier)})" if (earlier := [plain(m[i][q]) for m in (very_first, before) if q in m.get(i, {})]) else '') if q in marks[i] else '—' if q == 'shot' and not units[i]['weapon'] else cells[c]
     lines[n] = '| ' + ' | '.join(cells) + ' |'
-page.write_text('\n'.join(lines).replace('Marks are 0 to 10, empty', 'Marks are 0 to 10: those of January 1, 2027, in brackets those of December 31, 2026 ([second.md](second.md)). Empty', 1) + '\n')
+page.write_text('\n'.join(lines).replace('Marks are 0 to 10, empty', f'Marks are 0 to 10: those of {DAYS}. Empty', 1) + '\n')
 
-was_ = lambda i: f'{whole_was[i]:.1f}' if i in whole_was else ''
+was_ = lambda i: ' | '.join(f'{m[i]:.1f}' if i in m else '' for m in (whole_first, whole_was))
 clean = lambda s: ' '.join(str(s).replace('|', '/').split()).rstrip('.')
-out = ['# What the judges found', '', 'Written by `tools/inspect_marks.py` from what fresh judges said about the sheets of `tools/inspect.sh` ([inspection.md](inspection.md), [second.md](second.md)). For each piece the worst thing, and the one change that would help most. The marks are in [pieces.md](pieces.md).', '']
+out = ['# What the judges found', '', 'Written by `tools/inspect_marks.py` from what fresh judges said about the sheets of `tools/inspect.sh` ([inspection.md](inspection.md), [second.md](second.md), [third.md](third.md)). For each piece the worst thing, and the one change that would help most. The marks are in [pieces.md](pieces.md).', '']
 for tab, name in [('structures', 'Buildings'), ('defences', 'Defences'), ('vehicles', 'Vehicles'), ('infantry', 'Soldiers'), ('aircraft', 'Aircraft'), ('ships', 'Ships'), ('none', 'Places, parts and what is not built')]:
-    out += [f'## {name}', '', '| Piece | Before | Now | The worst | What would help most |', '| --- | --- | --- | --- | --- |']
+    out += [f'## {name}', '', '| Piece | First | Second | Now | The worst | What would help most |', '| --- | --- | --- | --- | --- | --- |']
     out += [f"| {title(i)} | {was_(i)} | {whole[i]:.1f} | " + ' — '.join(clean(w['worst']) for w in said[i]) + ' | ' + ' — '.join(clean(w['change']) for w in said[i]) + ' |' for i in units if units[i]['tab'] == tab and i in whole]
     out.append('')
 out += ['## What looks like a mistake', '', 'Said by judges who do not know the game, so some of it may be meant. What comes back in many pieces is put together in [inspection.md](inspection.md). A dead man who lies beside living ones, and aircraft that show their tail in the picture called front, come from the tool and not from the game.', '']
@@ -98,8 +100,8 @@ life += ['## What looks like a mistake in the rows', ''] + [f"- **{title(i)}:** 
 (docs / 'life.md').write_text('\n'.join(life) + '\n')
 
 order = sorted(whole, key=lambda i: -(10 - order_by[i]) * seen(i))
-out = ['# The worst fifty', '', 'Written by `tools/inspect_marks.py`. **Before** is December 31, 2026, **now** January 1, 2027, both from the same questions. **With six pictures**: rest and movement as in [life.md](life.md), everything else as in the column before it. The order comes from that: what is missing to 10, times how often a player sees it. How often: how many of it one player builds in a match, counted in matches of computers. The pieces that the brief names (Skiff, Halberd, Bastion, Pike, Riflemen, Harbour Command) count full.', '',
-       '| | Piece | Before | Now | With six pictures | Weakest | For each player and match | Place before | The worst | What would help most |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |']
+out = ['# The worst fifty', '', 'Written by `tools/inspect_marks.py`. **First** is December 31, 2026, **second** January 1, **now** January 2, 2027, all from the same questions. **With six pictures**: rest and movement as in [life.md](life.md), everything else as in the column before it. The order comes from that: what is missing to 10, times how often a player sees it. How often: how many of it one player builds in a match, counted in matches of computers. The pieces that the brief names (Skiff, Halberd, Bastion, Pike, Riflemen, Harbour Command) count full.', '',
+       '| | Piece | First | Second | Now | With six pictures | Weakest | For each player and match | Place before | The worst | What would help most |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |']
 place = {i: n for n, i in enumerate(sorted(whole_was, key=lambda i: -(10 - whole_was[i]) * seen(i)), 1)}
 word = {'near': 'near', 'above': 'from above', 'idle': 'idle', 'move': 'movement', 'world': 'world', 'shot': 'shot', 'card': 'card'}
 for n, i in enumerate(order[:50], 1):
@@ -127,3 +129,9 @@ tell('all pieces, now against then:', gaps(before, marks, QUESTIONS))
 print('rows:', ', '.join(f'{q} {statistics.mean(v):.1f}' for q in ROWS if (v := [m[q] for m in alive.values() if q in m])))
 if both := [i for i in counted_old if i in counted]: print('points that change:', ' '.join(f'{i} {counted_old[i]:.0f}>{counted[i]:.0f}' for i in both))
 print('worst:', ' '.join(order[:12]))
+
+print('by kind, first, second, now:')
+for tab in ('structures', 'defences', 'vehicles', 'infantry', 'aircraft', 'ships', 'none'):
+    its = [i for i in whole if units[i]['tab'] == tab]
+    print(tab, len(its), ' | '.join(f'{q} ' + ' '.join(f'{statistics.mean(v):.1f}' if (v := [m[i][q] for i in its if q in m.get(i, {})]) else '-' for m in (very_first, before, marks)) for q in QUESTIONS), '| all', ' '.join(f'{statistics.mean(v):.1f}' if (v := [m[i] for i in its if i in m]) else '-' for m in (whole_first, whole_was, whole)))
+print('at 8 or more now:', sum(v >= 8 for v in whole.values()), 'of', len(whole))

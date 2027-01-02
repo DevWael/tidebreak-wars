@@ -248,9 +248,17 @@ public partial class Inspect(Main main, string folder) : Node
             Weapon gun = type.Guns[0];
             string prey = type.Mover == Mover.Ship || wet ? "pike" : gun.Prefers[(int)Armour.Air] > 0 && gun.Prefers[(int)Armour.Heavy] == 0 ? "boar" : gun.Prefers[(int)Armour.Infantry] > gun.Prefers[(int)Armour.Heavy] + 30 ? "conscripts" : "bulwark";
             float away = Math.Clamp(gun.Range / 1000f * 0.9f, 3 + size / 2, 34 + size / 2);
-            int foe = Put(World.Types.All[World.Types.Find(prey)], (byte)(1 - player), CellBy(ahead_ * away));
-            See(heads - 148, 16, 1.7f, 8, Math.Min(away / 3, size * 0.45f));
+            int foe = flies ? -1 : Put(World.Types.All[World.Types.Find(prey)], (byte)(1 - player), CellBy(ahead_ * away));
+            See(heads - 148, 16, flies ? Math.Max(2, 30 / size) : 1.7f, 8, flies ? away * 0.3f : Math.Min(away / 3, size * 0.45f));
             await Wait(0.6f);
+            if (flies)
+            {
+                // A jet flies on while one waits, so its target comes last, before its nose: otherwise the missile leaves the picture backwards.
+                See(heads - 148, 16, Math.Max(2, 30 / size), 8, away * 0.3f);
+                foe = Put(World.Types.All[World.Types.Find(prey)], (byte)(1 - player), CellBy(ahead_ * away));
+                while (foe >= _battle.Now.Count || !_battle.Now.Alive[foe]) await Frame();
+                if (type.Ammo > 0) { World.Ammo[one] = type.Ammo - 1; while (_battle.Now.Ammo[one] != type.Ammo - 1) await Frame(); } // as the rules do with a shot
+            }
             World.Health[foe] = World.TypeOf(foe).Health * 100;
             _battle.FireForShow(gun, one, foe);
             float age = 0;
