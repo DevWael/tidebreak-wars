@@ -201,7 +201,7 @@ Without any names the judge told most weapons apart. Two pairs were near to each
 - After the repairs that the judge asked for only the maker has looked.
 - The Sunflower and the Thunder Gun are still alike from far away, apart from sign and colour.
 - The computers of China and France hardly ever fire their own weapon, see above.
-- The pictures from near and from the side that fires were only looked at in passing: no marks for them.
+- From near (six weapons) and from the side that fires (all eleven) only the maker has looked, and there are no marks for that.
 
 ## Where it is
 
