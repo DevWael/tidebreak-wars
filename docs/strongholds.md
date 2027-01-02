@@ -71,3 +71,24 @@ What he disliked, in both versions, and what became of it after him. No judge ha
 4. The Firework Battery looked ready to shoot while it only followed. Its fan stays flat now and comes up last.
 5. Blue guns are only darker when they are nearly gone. Not changed.
 6. The Field Turret is too small for a crew. Not changed.
+
+## What it costs
+
+Without a picture, the version of the shared branch and this one in turns, nothing beside them:
+
+| | Before | Now |
+| --- | --- | --- |
+| **A base with 30 guns and its walls,** script of a picture, five runs (`--stage ... --clock`) | 1.06 to 1.27 ms, middle 1.10 | 1.07 to 1.32 ms, middle 1.17 |
+| **A town of 40 buildings,** four runs (`--weigh=town`) | 1.97 to 2.44 ms | 2.00 to 2.81 ms |
+
+The runs lie farther apart than the two versions. If there is a difference, it is below 0.1 ms: the men at the guns and the walls. The size of what each picture asks for is the same in the town: 210 KB.
+
+## Not proven
+
+- **No graphics card.** Everything was drawn by the processor. So the time of a picture on a real card, with its finer walls, is not known.
+- **Nobody has played with it,** and the judge saw pictures that stand still. Whether the movement feels heavy is not judged.
+- **Nobody has listened.** The sounds are those from before.
+- **Mine fields are as they were.** They have no crew and nothing that aims.
+- **The Harpoon Pier** was only tried in the test, not in these pictures.
+- **Walls of sand and snow** are seen in pictures of this version only, without one from before and without the judge.
+
