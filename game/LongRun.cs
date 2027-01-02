@@ -65,7 +65,7 @@ internal sealed partial class LongRun(Main main, string kind) : Node
         while (battle.Match.Survival!.Survived < most && battle.Match.Winner < 0)
         {
             await Goes(battle, 1);
-            if (battle.Match.Survival.Survived is var now && now / 4 != last / 4) Tell($"wave {last = now}, minute {battle.Now.Tick / 1200}"); // no text
+            if (battle.Match.Survival.Survived is var now && now / 4 != last / 4) Tell($"wave {last = now}, minute {battle.Now.Tick / 1200}, {_given} bases given"); // no text
         }
         Tell($"wave {battle.Match.Survival!.Survived}, minute {battle.Now.Tick / 1200}, winner {battle.Match.Winner}"); // no text
         if (battle.Match.Survival.Survived < most) throw new InvalidOperationException($"it ended at wave {battle.Match.Survival.Survived}"); // no text
@@ -158,12 +158,12 @@ internal sealed partial class LongRun(Main main, string kind) : Node
             World world = battle.Match.World;
             for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.TypeOf(i) is { KeepsAlive: true, IsBuilding: true } type) world.Health[i] = Math.Max(world.Health[i], type.Health);
             // A single great blow takes a base all the same. Who has few left gets another one: a match with sides that are out is no match of eight.
-            if (kind != "eight" || world.Tick % 60 > 20) return; // no text
+            if (world.Tick % 60 > 20) return; // no text
             for (int player = 0; player < battle.Match.Setup.Players.Length; player++)
             {
-                if (battle.Match.Players[player].Out) continue;
+                if (battle.Match.Players[player].Out || kind == "waves" && battle.Match.Setup.Players[player].Side != battle.Match.Setup.Players[0].Side) continue; // no text
                 int own = player, has = Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Player[i] == own && world.TypeOf(i) is { KeepsAlive: true, IsBuilding: true });
-                if (has >= 3) continue;
+                if (has >= (kind == "waves" ? 6 : 3)) continue; // no text
                 int home = world.Map.Home(own, Mover.Land), type = battle.Match.Own(own, Role.Command);
                 int free = Enumerable.Range(0, world.Map.Cells).Where(c => c % 7 == 0).OrderBy(c => world.Map.Between(c, home)).FirstOrDefault(c => battle.Match.CheckPlace(own, type, c, false) == Site.Fine, -1); // it would drown on the flats
                 if (free >= 0) { world.Add(type, (byte)own, free); _given++; }
