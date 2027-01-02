@@ -75,7 +75,7 @@ public sealed partial class Builder
         _character = CharacterFor?.Invoke(match, player) ?? Character.Of(match.Setup, player);
         _gentle = IsGentle(match.Setup, player);
         _calm = CalmOf?.Invoke(match, player) ?? (IsCalm(match.Setup, player) ? Calm.All : Calm.None);
-        if (_gentle) _habits = _habits with { Attack = FirstParty, Most = SmallArmy, Idle = Slowly };
+        if (_gentle) _habits = _habits with { Reaction = 4 * Second, Attack = FirstParty, Most = SmallArmy, Idle = Slowly };
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
         (_pumpsSince, _shuns) = (new int[_world.Map.Vents.Length], new int[_world.Map.Vents.Length]);
         Array.Fill(_pumpsSince, -1);

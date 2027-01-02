@@ -6,9 +6,9 @@ namespace TidebreakWars.Rules;
 // survival and the walking island were weighed with the Easy of before and keep it.
 public sealed partial class Builder
 {
-    private const int SmallArmy = 7, FirstParty = 4;                    // strength of its whole army, and of what it sends out: a visit of two or three vehicles is news, and no end
+    private const int SmallArmy = 5, FirstParty = 3;                    // strength of its whole army, and of what it sends out: a visit of two or three vehicles is news, and no end
     private const int Slowly = 30 * Second;                             // a factory rests after each unit: what falls in an attack is not there again at once
-    private const int FewUntil = 9 * Minute, OneMoreEach = 2 * Minute; // so long its army stays small, and how fast it grows then: whoever does nothing has to lose in the end
+    private const int FewUntil = 12 * Minute, OneMoreEach = 2 * Minute; // so long its army stays small, and how fast it grows then: whoever does nothing has to lose in the end
     private const int FirstAircraft = 18 * Minute, FirstFarAircraft = 30 * Minute; // a beginner has nothing against them, and one airship took a whole army. On a large coast his army is on the way for minutes, and they catch it there
     private const long LargeCoast = 500_000;                            // mm from base to base
     /// <summary>From when it thinks of a giant and of a weapon of mass destruction: only to end a match that does not end.</summary>
