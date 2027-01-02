@@ -73,6 +73,7 @@ public sealed partial class Session
         if (Far is not { Quiet: false } far || _hostAt != null) return now - _knocksSince > 8000;
         if (far.IsRefused) { Refusal = Refusal.NotLetIn; return true; }
         if (far.AtDoor != null || far.Choices.Length > 0) { _knocksSince = now; return false; } // a person is asked
+        if (!far.IsReady) _knocksSince = now;
         // Who is reached and builds his match answers later.
         if (now - _knocksSince <= FarPatience) return false;
         Note($"no way after {(now - _knocksSince) / 1000} s");

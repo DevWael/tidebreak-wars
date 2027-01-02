@@ -148,6 +148,7 @@ public sealed partial class FarCarrier
     private void Change(TableCode code)
     {
         Code = code;
+        _others = null;
         (_making, _keys, _taken, _checkedAt) = (code.Keys(Day), null, false, _clock());
         _settings.Works?.Invoke(_making);
         _knock?.Dispose();

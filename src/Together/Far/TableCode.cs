@@ -90,9 +90,16 @@ public sealed class TableCode
 
         async Task<FarKeys> Make()
         {
-            byte[][] roots = await Task.WhenAll(new[] { "every day", $"{day}", $"{day - 1}", $"{day + 1}" }.Select(when => Task.Run(() => Slowly(when)))).ConfigureAwait(false); // no text
-            return new FarKeys(roots[0], [.. roots[1..].Select(r => new FarNames(r))]);
+            byte[][] roots = await Task.WhenAll(new[] { "every day", $"{day}" }.Select(when => Task.Run(() => Slowly(when)))).ConfigureAwait(false); // no text
+            return new FarKeys(roots[0], new FarNames(roots[1]));
         }
+    }
+
+    /// <summary>The names of yesterday and tomorrow: not every clock is right, and evenings go on after midnight. They are made only when nobody was found under those of today.</summary>
+    internal async Task<FarNames[]> Others(int day)
+    {
+        if (_secret != null) return FarKeys.OthersOfCircle(_secret, day);
+        return [.. (await Task.WhenAll(new[] { day - 1, day + 1 }.Select(when => Task.Run(() => Slowly($"{when}")))).ConfigureAwait(false)).Select(r => new FarNames(r))]; // no text
     }
 
     /// <summary>Friends who know each other need no digits: the host has a secret that he has given to those whom he has let in. It is long and nobody can guess it.</summary>
@@ -119,16 +126,18 @@ internal sealed class FarNames(byte[] root)
 }
 
 /// <summary>What follows from a code. None of it leads to another one of these.</summary>
-internal sealed class FarKeys(byte[] root, FarNames[] names)
+internal sealed class FarKeys(byte[] root, FarNames names)
 {
-    /// <summary>Of today, yesterday and tomorrow: not every clock is right, and evenings go on after midnight.</summary>
-    public readonly FarNames[] Names = names;
+    /// <summary>Those of today.</summary>
+    public readonly FarNames Names = names;
     /// <summary>Locks the first letter, before two know each other.</summary>
     public readonly byte[] Knock = From(root, "knock", 32);
     /// <summary>Shows in the house that somebody has the code.</summary>
     public readonly byte[] House = From(root, "house", 32);
 
-    public static FarKeys OfCircle(byte[] secret, int day) => new(secret, [.. new[] { day, day - 1, day + 1 }.Select(d => new FarNames(From(secret, $"day {d}", 32)))]); // no text
+    public static FarKeys OfCircle(byte[] secret, int day) => new(secret, NamesOfCircle(secret, day));
+    public static FarNames[] OthersOfCircle(byte[] secret, int day) => [NamesOfCircle(secret, day - 1), NamesOfCircle(secret, day + 1)];
+    private static FarNames NamesOfCircle(byte[] secret, int day) => new(From(secret, $"day {day}", 32)); // no text
 
     internal static byte[] From(byte[] root, string what, int length) => HKDF.Expand(HashAlgorithmName.SHA256, root, length, Encoding.ASCII.GetBytes(what));
 }

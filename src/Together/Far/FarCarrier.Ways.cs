@@ -139,7 +139,7 @@ public sealed partial class FarCarrier
         if (!_settings.Everywhere && at.AddressFamily == AddressFamily.InterNetworkV6 && _here.Any(h => h.AddressFamily == AddressFamily.InterNetworkV6 && h.GetAddressBytes().AsSpan(0, 8).SequenceEqual(at.Address.GetAddressBytes().AsSpan(0, 8)))) return; // into the own house nobody is sent by a stranger
         if (!_calls.ContainsKey(at) && _doors.GetValueOrDefault(at.Address)?.Contains(at.Port) != true) Note($"the phone book names {Mask(at)}");
         Found = true;
-        bool circle = _circle != null && _circle.Names.Any(n => n.Guest.AsSpan().SequenceEqual(name));
+        bool circle = _circle != null && _circleOthers.Prepend(_circle.Names).Any(n => n.Guest.AsSpan().SequenceEqual(name));
         if (!KnockAt(at, teller, circle)) return;
         // Some routers open a new door for everybody, and count: the next ones are the numbers behind the last one.
         if (!_doors.TryGetValue(at.Address, out var doors)) { if (_doors.Count > 50) _doors.Clear(); _doors[at.Address] = doors = []; }
@@ -191,6 +191,9 @@ public sealed partial class FarCarrier
     }
 
     private int _role;
+    private bool _asksOthers;
+    private Task<FarNames[]>? _others;
+    private FarNames[] _circleOthers = [];
     private FarKeys? _circle;
     private AesGcm? _circleKnock;
     private const int HelpsOn = 180_000;                            // so long letters are passed on for somebody at the door: the host may be slow with his answer
@@ -215,15 +218,16 @@ public sealed partial class FarCarrier
         if (wants && !_book.Runs)
         {
             bool six = _here.Any(a => a.AddressFamily == AddressFamily.InterNetworkV6);
-            FarNames today = _keys!.Names[0];
+            FarNames today = _keys!.Names;
             (_checkedAt, _taken) = (now, false);
             // Those whom I know already look for me under a name of their own.
-            FarNames? friends = role is 1 or 2 && Leads ? (_circle = FarKeys.OfCircle(_guests.OwnCircle, Day)).Names[0] : null;
+            FarNames? friends = role is 1 or 2 && Leads ? (_circle = FarKeys.OfCircle(_guests.OwnCircle, Day)).Names : null;
             _circleKnock?.Dispose();
             _circleKnock = friends == null ? null : new AesGcm(_circle!.Knock, FarLock.TagLength);
             _book.Begin([.. role switch { 3 => [today.Guest], 4 => [], _ => new[] { today.Host } }, .. friends != null ? [friends.Host] : Array.Empty<byte[]>()],
                 [.. role switch { 1 => [today.Guest], 2 => [today.Guest, today.Host], _ => new[] { today.Host } }, .. friends != null ? [friends.Guest] : Array.Empty<byte[]>()],
-                [.. role == 4 ? [] : _keys.Names[1..].Select(n => role == 3 ? n.Host : n.Guest)], six, now);
+                six, now);
+            _asksOthers = false;
         }
         else if (!wants && _book.Runs) _book.End();
         if (wants && _settings.AsksRouter && !_doorAsked) { _doorAsked = true; _door = new HomeDoor(Port, NoteLater); }
@@ -231,6 +235,17 @@ public sealed partial class FarCarrier
         if (_door?.Outside is { } outside && !_doorKnown) { _doorKnown = true; _book.Door = outside.Port; _book.SayAgain(); }
         // Somebody of the house whom a friend far away cannot reach: for that one he has to know how he looks from outside.
         if (!_book.Runs && !_seenAs.Keys.Concat(_book.Seen).Any() && (_settings.Roots.Length > 0 || _settings.Good.Length > 0) && _friends.Values.Any(f => f.Best is not { Direct: true } && f.Ways.Any(w => w.Tries > 6 && w.At != null && _settings.MayBeOutside(w.At)))) _book.Greet(now);
+        // Nobody is found: perhaps a clock is wrong, or the evening began yesterday.
+        if (role is 1 or 2 or 3 && _book.Runs && !_asksOthers && _book.Since(now) > 6000)
+        {
+            if (_others == null) { _others = Code.Others(Day); _settings.Works?.Invoke(_others); }
+            if (_others.IsCompletedSuccessfully)
+            {
+                _asksOthers = true;
+                _circleOthers = role == 3 || _circle == null ? [] : FarKeys.OthersOfCircle(_guests.OwnCircle, Day);
+                _book.Also([.. _others.Result.Select(n => role == 3 ? n.Host : n.Guest), .. _circleOthers.Select(n => n.Guest)], now);
+            }
+        }
         _book.Look(now);
         if (_checks) Check(now, wants);
     }

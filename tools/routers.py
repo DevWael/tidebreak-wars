@@ -198,7 +198,7 @@ if __name__ == "__main__":
         case ["meet", one, other]: print(meet(one, other, 1))
         case ["meet"]:
             pairs = list(itertools.product(KINDS, KINDS))
-            with ThreadPoolExecutor(12) as pool: found = dict(zip(pairs, pool.map(lambda p: meet(*p[1], p[0], False), enumerate(pairs))))
+            with ThreadPoolExecutor(int(os.environ.get("AT_ONCE", 4))) as pool: found = dict(zip(pairs, pool.map(lambda p: meet(*p[1], p[0], False), enumerate(pairs))))
             print("| host \\ friend | " + " | ".join(KINDS) + " |\n|" + " --- |" * (len(KINDS) + 1))
             for one in KINDS: print(f"| {one} | " + " | ".join(found[one, other] for other in KINDS) + " |", flush=True)
         case _: print(__doc__)

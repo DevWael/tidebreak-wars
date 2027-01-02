@@ -453,7 +453,7 @@ public class FarFriendsTests
         Go(6000, one);
         Session two = Session.Host(Way(_town.Build(RouterKind.Usual), code, lena, checks: true), lena.Pass, Villages.Table(4, 0, "Storm Coast"), clock: () => _now, rules: 1);
         Assert.False(two.IsCodeReady);
-        for (int n = 0; n < 2000 && !two.IsCodeReady; n++) { Go(5, one, two); Thread.Sleep(1); } // the keys are made on the clock of the wall
+        for (int n = 0; n < 9000 && !two.IsCodeReady; n++) { Go(5, one, two); Thread.Sleep(1); } // the keys are made on the clock of the wall
         Assert.True(two.IsCodeReady);
         Assert.False(code.Is(two.Code));
         two.Code!.Make();
@@ -463,7 +463,7 @@ public class FarFriendsTests
         Go(2000, one, two, guest);
         two.NewCode();
         two.Code!.Make();
-        for (int n = 0; n < 2000 && !two.IsCodeReady; n++) { Go(5, one, two, guest); Thread.Sleep(1); }
+        for (int n = 0; n < 9000 && !two.IsCodeReady; n++) { Go(5, one, two, guest); Thread.Sleep(1); }
         Go(2500, one, two, guest);
         Assert.True(two.Code!.Is(guest.Code));
         Assert.Equal(["Lena", "Sami"], Names(guest));
@@ -538,7 +538,10 @@ public class FarFriendsTests
     {
         TableCode code = TableCode.Draw();
         Session host = Host(_town.Build(RouterKind.Usual), code, new Player("Nour")), guest = Guest(_town.Build(RouterKind.Usual), code, new Player("Sami"), day);
-        Go(18_000, host, guest);
+        Go(7000, host, guest);
+        code.Others(TableCode.Today).Wait();                        // the names of the other days are made on the clock of the wall
+        code.Others(TableCode.Today + day).Wait();
+        for (int n = 0; n < 40 && host.Knocks.Length == 0; n++) { Go(400, host, guest); Thread.Sleep(50); }
         Assert.Single(host.Knocks);
         host.Dispose(); guest.Dispose();
     }

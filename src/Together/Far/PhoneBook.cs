@@ -14,7 +14,7 @@ namespace TidebreakWars.Together;
 /// one of them in turn is asked every two seconds: nothing else is needed to see a friend come.</remarks>
 internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoint, IPEndPoint, byte[]> found, Action<string> note, FarSettings settings)
 {
-    private const int LaterAfter = 6000, Beside = 4, Nearest = 8, MostAsked = 90, MostKnown = 400, AnswersIn = 1500, SlowAfter = 500, AsksEvery = 2000, SaysEvery = 12 * 60_000, LooksAnew = 6 * 60_000;
+    private const int Beside = 4, Nearest = 8, MostAsked = 90, MostKnown = 400, AnswersIn = 1500, SlowAfter = 500, AsksEvery = 2000, SaysEvery = 12 * 60_000, LooksAnew = 6 * 60_000;
 
     private sealed class Node(IPEndPoint at)
     {
@@ -67,8 +67,7 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
     public bool HasLooked => Runs && _all.Where(a => !a.Later && !a.Six).All(a => a.DoneAt >= 0);
 
     /// <summary>Writes me down under one name and looks who stands under the others.</summary>
-    /// <param name="later">Names that are hardly ever needed. They are looked up when nobody was found in a moment, and less often.</param>
-    public void Begin(byte[][] says, byte[][] reads, byte[][] later, bool six, long now)
+    public void Begin(byte[][] says, byte[][] reads, bool six, long now)
     {
         if (Runs) return;
         _began = now;
@@ -76,12 +75,14 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
         foreach (bool way in six ? new[] { false, true } : [false])
         {
             foreach (byte[] name in reads) _all.Add(new Search(name, false, way) { Began = now });
-            foreach (byte[] name in later) _all.Add(new Search(name, false, way, true) { Began = now });
             foreach (byte[] name in says) _all.Add(new Search(name, true, way) { Began = now });
         }
         if (!_rootsAsked) { _rootsAsked = true; Task roots = AskRoots(); settings.Works?.Invoke(roots); }
         note("the phone book is asked");
     }
+
+    /// <summary>More names to look up, which are hardly ever needed: they are asked for less often.</summary>
+    public void Also(byte[][] reads, long now) { foreach (bool six in _all.Select(a => a.Six).Distinct().ToArray()) foreach (byte[] name in reads) _all.Add(new Search(name, false, six, true) { Began = now }); }
 
     public void End() { if (Runs) note($"the phone book is closed after {Letters} letters"); _all.Clear(); _asked.Clear(); _began = -1; }
 
@@ -135,7 +136,6 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
 
     private void Go(Search one, long now)
     {
-        if (one.Later && now - _began < LaterAfter) return;
         foreach (IPEndPoint root in _first) Learn(one, root, []);
         if (one.DoneAt < 0)
         {

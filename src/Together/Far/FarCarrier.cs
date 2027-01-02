@@ -125,6 +125,8 @@ public sealed partial class FarCarrier : ICarrier
         foreach (IPEndPoint at in knocks ?? []) KnockAt(at);
     }
 
+    /// <summary>The keys of the code are made. Before that nobody can be looked for.</summary>
+    public bool IsReady => _keys != null;
     private int Day => _settings.Today ?? TableCode.Today;
 
     /// <summary>The address that stands for a friend: one that nobody has in a real network. All have the same for him.</summary>
