@@ -58,7 +58,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         if (Opens && strike.Source is { } dam && at.World.Alive[strike.From]) Pour(dam, BuildingModels.HeadingOf(strike.Turned), at.Delta);
         if (since < -Swells - 2) return true;
         Vector3 from = strike.Places[0], way = ((strike.Places[1] - from) with { Y = 0 }).Normalized(), side = new(-way.Z, 0, way.X);
-        if (since < -Swells) { Measure(strike, from, way, side, length, _measured + 2); return true; } // before one sees anything of it, a little in each picture
+        if (since < -Swells) { Prepare(strike, from, way, side, length); return true; } // before one sees anything of it, a little in each picture
         if (_wave == null) Begin(strike, from, way, side, length);
         float run = Math.Clamp(since * power.Speed * Tide.TicksPerSecond / 1000f, 0, length);
         float high = Match.HeightOfWave(power, (int)(run * 1000)) / 1000f;
@@ -97,15 +97,33 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         }
     }
 
+    /// <summary>One thing in each picture: the water, what it carries, and then the ground that stops it, strip by strip.</summary>
+    private void Prepare(StrikeState strike, Vector3 from, Vector3 way, Vector3 side, float length)
+    {
+        if (_water == null) Paint();
+        else if (_drift == null) Drift(strike, length);
+        else Measure(strike, from, way, side, length, _measured + 2);
+    }
+
+    private void Paint()
+    {
+        if (_water != null) return;
+        Terrain.Teach(_water = new ShaderMaterial { Shader = _look.Shader, RenderPriority = 1 });
+    }
+
+    private void Drift(StrikeState strike, float length)
+    {
+        if (_drift == null) AddChild(_drift = new WaveDrift(Terrain, strike.Start, length, strike.Power.Outer / 1000f));
+    }
+
     private void Begin(StrikeState strike, Vector3 from, Vector3 way, Vector3 side, float length)
     {
         Power power = strike.Power;
         Measure(strike, from, way, side, length, Columns);
         var picture = Image.CreateEmpty(Columns, 1, false, Image.Format.Rf);
         for (int c = 0; c < Columns; c++) picture.SetPixel(c, 0, new Color(_stops[c], 0, 0));
-        _water = new ShaderMaterial { Shader = _look.Shader, RenderPriority = 1 };
-        Terrain.Teach(_water);
-        _water.Tell("stops", Handed.Texture(picture));
+        Paint();
+        _water!.Tell("stops", Handed.Texture(picture));
         _water.Tell("foam_map", _look.Foam);
         _water.Tell("waves", _look.Waves);
         _water.Tell("start", from);
@@ -113,7 +131,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         _water.Tell("wall", 8.5f);
         _water.Tell("ahead", new Vector2(way.X, way.Z));
         _water.Tell("half_wide", power.Outer / 1000f);
-        AddChild(_drift = new WaveDrift(Terrain, strike.Start, length, power.Outer / 1000f));
+        Drift(strike, length);
         AddChild(_wave = new MeshInstance3D { Mesh = _sheet, MaterialOverride = _water, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-100, -20, -100), new Vector3(Terrain.Land.MapWide + 200, 60, Terrain.Land.MapHigh + 200)) });
     }
 
