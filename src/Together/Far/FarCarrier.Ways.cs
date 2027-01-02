@@ -25,12 +25,12 @@ public sealed partial class FarCarrier
             if (_friends.Values.Where(f => f.Best == null).MinBy(f => f.HeardAt) is not { } silent) return null;
             Forget(silent);
         }
-        if (_own.With(key, _keys!.Pair) is not { } two) return null;
+        if (_keys == null || _own.With(key, _keys.Pair) is not { } two) return null;
         friend = new Friend(id, key.ToArray(), two.Out, two.In);
         if (_former.Remove(id, out Heard heard)) friend.Heard = heard;
         _friends.Add(id, friend);
         friend.LostAt = now;
-        Note($"{Short(id)} is somebody with the code");
+        Note($"{Short(id)} comes");
         return friend;
     }
 
@@ -122,6 +122,7 @@ public sealed partial class FarCarrier
 
     private void FoundInBook(IPEndPoint at, IPEndPoint teller)
     {
+        if (_role == 4) { _taken = true; return; }
         if (!_settings.Everywhere && at.AddressFamily == AddressFamily.InterNetworkV6 && _here.Any(h => h.AddressFamily == AddressFamily.InterNetworkV6 && h.GetAddressBytes().AsSpan(0, 8).SequenceEqual(at.Address.GetAddressBytes().AsSpan(0, 8)))) return; // into the own house nobody is sent by a stranger
         if (!_calls.ContainsKey(at) && _doors.GetValueOrDefault(at.Address)?.Contains(at.Port) != true) Note($"the phone book names {Mask(at)}");
         Found = true;
@@ -143,9 +144,14 @@ public sealed partial class FarCarrier
         if (now - _tended < 15) return;
         _tended = now;
         if (_began < 0) _began = now;
+        // While the keys of another code are made the friends at the table go on.
+        if (_keys == null && !_making.IsCompletedSuccessfully)
+        {
+            foreach (Friend friend in _friends.Values.ToArray()) TendFriend(friend, now);
+            return;
+        }
         if (_keys == null)
         {
-            if (!_making.IsCompletedSuccessfully) return;
             _keys = _making.Result;
             _knock = new AesGcm(_keys.Knock, FarLock.TagLength);
             Note("the key of the code is made");
@@ -164,7 +170,7 @@ public sealed partial class FarCarrier
             call.SentAt = now;
             SendKnock(at, false, call.Token, call.Cookie);
         }
-        foreach (Friend friend in _friends.Values.ToArray()) TendFriend(friend, now);
+        foreach (Friend friend in _friends.Values.ToArray()) { TendFriend(friend, now); TendDoor(friend, now); }
         if (now - _told1 >= 200) { _told1 = now; Introduce(now); }
     }
 
@@ -175,21 +181,25 @@ public sealed partial class FarCarrier
     {
         bool wants = Seeks && (Leads || Host == null) && (!Quiet || HasFar) && (_settings.Roots.Length > 0 || _settings.Good.Length > 0);
         // The host cannot reach somebody who stands in the book. Perhaps another friend can: he writes himself down beside the host, and the letters go through him.
-        if (Leads && wants && now - _askedHelp > 5000 && _calls.Values.Any(c => now - c.Since is > 3000 and < CallsFor))
+        // Then whoever wants to come sees his address, so the host is asked first.
+        if (Leads && wants && now - _askedHelp > 5000 && (now < _mayHelpUntil || _settings.LetsAllIn && NeedsHelp(now)))
         {
             _askedHelp = now;
-            foreach (Friend friend in _friends.Values) if (friend.Best is { } way) Tell(friend, way, Inside.Help, []);
+            foreach (Friend friend in _friends.Values) if (friend is { IsIn: true, Best: { } way }) Tell(friend, way, Inside.Help, []);
         }
         bool helps = !Leads && !wants && now < _helpsUntil && (_settings.Roots.Length > 0 || _settings.Good.Length > 0);
         wants |= helps;
         // Who becomes the host stands under another name from then on. And who misses somebody in the middle of a match looks for another host too: perhaps the match goes on there.
-        int role = !wants ? 0 : Leads ? MissesHost ? 2 : 1 : helps ? 1 : 3;
+        int role = !wants ? 0 : Leads ? MissesHost ? 2 : _checks ? 4 : 1 : helps ? 1 : 3;
         if (role != _role && _book.Runs) _book.End();
         _role = role;
         if (wants && !_book.Runs)
         {
             bool six = _here.Any(a => a.AddressFamily == AddressFamily.InterNetworkV6);
-            _book.Begin(role == 3 ? _keys!.GuestName : _keys!.HostName, role switch { 1 => [_keys.GuestName], 2 => [_keys.GuestName, _keys.HostName], _ => [_keys.HostName] }, six, now);
+            FarNames today = _keys!.Names[0];
+            (_checkedAt, _taken) = (now, false);
+            _book.Begin(role switch { 3 => today.Guest, 4 => null, _ => today.Host }, role switch { 1 => [today.Guest], 2 => [today.Guest, today.Host], _ => [today.Host] },
+                [.. role == 4 ? [] : _keys.Names[1..].Select(n => role == 3 ? n.Host : n.Guest)], six, now);
         }
         else if (!wants && _book.Runs) _book.End();
         if (wants && _settings.AsksRouter && !_doorAsked) { _doorAsked = true; _door = new HomeDoor(Port, NoteLater); }
@@ -198,6 +208,7 @@ public sealed partial class FarCarrier
         // Somebody of the house whom a friend far away cannot reach: for that one he has to know how he looks from outside.
         if (!_book.Runs && !_seenAs.Keys.Concat(_book.Seen).Any() && (_settings.Roots.Length > 0 || _settings.Good.Length > 0) && _friends.Values.Any(f => f.Best is not { Direct: true } && f.Ways.Any(w => w.Tries > 6 && w.At != null && _settings.MayBeOutside(w.At)))) _book.Greet(now);
         _book.Look(now);
+        if (_checks) Check(now, wants);
     }
 
     // So many letters leave in a second at most for addresses where nobody has answered yet, whoever has named them.
@@ -238,7 +249,7 @@ public sealed partial class FarCarrier
         foreach (Friend one in here)
             foreach (Friend other in here)
             {
-                if (one.Id >= other.Id || one.Near.Contains(other.Id) && other.Near.Contains(one.Id)) continue;
+                if (one.Id >= other.Id || !(one.IsIn && other.IsIn || one.IsIn && one.Leads || other.IsIn && other.Leads) || (one.IsIn && other.IsIn ? one.NearIn.Contains(other.Id) && other.NearIn.Contains(one.Id) : one.Near.Contains(other.Id) && other.Near.Contains(one.Id))) continue;
                 var told = _told.GetValueOrDefault((one.Id, other.Id));
                 if (now < told.Next) continue;
                 if (_told.Count > 500) _told.Clear();
@@ -250,11 +261,11 @@ public sealed partial class FarCarrier
 
     private void TellOf(Friend to, Friend about)
     {
-        IEnumerable<IPEndPoint> all = about.Places.Prepend(about.Best!.At!);
+        IEnumerable<IPEndPoint> all = (to.IsIn ? about.Places : []).Prepend(about.Best!.At!);
         // Somebody in my house whom nobody outside has seen yet: most routers keep the number of the door.
         if (HouseCall.IsOfHouse(about.Best!.At!.Address)) all = all.Concat(_seenAs.Keys.Concat(_book.Seen).Where(s => s.AddressFamily == AddressFamily.InterNetwork).Select(s => s.Address).Distinct().Take(1).Select(a => new IPEndPoint(a, about.Best.At.Port)));
         IPEndPoint[] places = [.. all.Distinct().Take(MostPlaces + 1)];
-        var parcel = new Parcel().Raw(about.Key).Yes(about.Leads).Num(places.Length);
+        var parcel = new Parcel().Raw(about.Key).Yes(about.Leads).Yes(about.IsIn).Raw(about.Print == "" ? new byte[FarSelf.PrintLength] : Convert.FromHexString(about.Print)).Text(to.IsIn ? about.Called : "").Num(places.Length);
         foreach (IPEndPoint place in places) parcel.Put(place);
         Tell(to, to.Best!, Inside.Tell, parcel.Written);
     }

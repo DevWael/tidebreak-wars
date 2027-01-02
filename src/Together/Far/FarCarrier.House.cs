@@ -41,25 +41,6 @@ public sealed partial class FarCarrier
     /// <summary>The question is as long as the answer, so that nobody can make me shout at somebody else.</summary>
     internal static Parcel AskForCode(ulong question) => new Parcel().Raw(HouseCall.Mark).Byte((byte)HouseCall.Kind.AskCode).Long(question).Raw(new byte[16]);
 
-    private bool _told2House;
-
-    /// <summary>From now on only the code opens this table. When somebody in the house was told it and nobody sits here yet, another one is drawn: else he would still have it.</summary>
-    /// <returns>Whether there is another code now.</returns>
-    public bool Shut()
-    {
-        Near = false;
-        if (!_told2House || _friends.Count > 0) return false;
-        _told2House = false;
-        Code = TableCode.Draw();
-        (_making, _keys) = (Code.Keys, null);
-        _settings.Works?.Invoke(_making);
-        _knock?.Dispose();
-        _knock = null;
-        _book.End();
-        _calls.Clear();
-        return true;
-    }
-
     // Somebody has typed the address of this computer, as one did before there were codes.
     private void AnswerHouse(ReadOnlySpan<byte> letter, IPEndPoint from, long now)
     {
@@ -69,7 +50,6 @@ public sealed partial class FarCarrier
         int count = _answered.GetValueOrDefault(from.Address);
         if (count >= 6 || _answered.Count >= 40) return;
         _answered[from.Address] = count + 1;
-        _told2House = true;
         _inner.Send(from, new Parcel().Raw(HouseCall.Mark).Byte((byte)HouseCall.Kind.Code).Long(question.Long()).Text(Code.Text).Written);
     }
 }

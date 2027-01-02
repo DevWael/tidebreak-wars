@@ -14,7 +14,7 @@ namespace TidebreakWars.Together;
 /// one of them in turn is asked every two seconds: nothing else is needed to see a friend come.</remarks>
 internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoint, IPEndPoint> found, Action<string> note, FarSettings settings)
 {
-    private const int Beside = 4, Nearest = 8, MostAsked = 90, MostKnown = 400, AnswersIn = 1500, SlowAfter = 500, AsksEvery = 2000, SaysEvery = 12 * 60_000, LooksAnew = 6 * 60_000;
+    private const int LaterAfter = 6000, Beside = 4, Nearest = 8, MostAsked = 90, MostKnown = 400, AnswersIn = 1500, SlowAfter = 500, AsksEvery = 2000, SaysEvery = 12 * 60_000, LooksAnew = 6 * 60_000;
 
     private sealed class Node(IPEndPoint at)
     {
@@ -26,10 +26,10 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
         public int Silent;
     }
 
-    private sealed class Search(byte[] name, bool says, bool six)
+    private sealed class Search(byte[] name, bool says, bool six, bool later = false)
     {
         public readonly byte[] Name = name;
-        public readonly bool Says = says, Six = six;
+        public readonly bool Says = says, Six = six, Later = later;
         public readonly List<Node> Nodes = [];                      // the nearest first
         public readonly HashSet<IPAddress> Known = [];              // one for each house: nobody can be all eight of them
         public int Asked, Turn;
@@ -63,8 +63,12 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
     /// <summary>Everybody sees me at another door: the router opens a new one for each.</summary>
     public bool? EachAnotherDoor => _seen.Count(s => s.Key.AddressFamily == AddressFamily.InterNetwork) < 3 ? null : _seen.Where(s => s.Key.AddressFamily == AddressFamily.InterNetwork).Select(s => s.Value.Port).Distinct().Count() > 2;
 
-    /// <summary>Writes me down under one name and looks who stands under the other.</summary>
-    public void Begin(byte[] says, byte[][] reads, bool six, long now)
+    /// <summary>What was looked up has been found, or nobody knows it.</summary>
+    public bool HasLooked => Runs && _all.Where(a => !a.Later && !a.Six).All(a => a.DoneAt >= 0);
+
+    /// <summary>Writes me down under one name and looks who stands under the others.</summary>
+    /// <param name="later">Names that are hardly ever needed. They are looked up when nobody was found in a moment, and less often.</param>
+    public void Begin(byte[]? says, byte[][] reads, byte[][] later, bool six, long now)
     {
         if (Runs) return;
         _began = now;
@@ -72,7 +76,8 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
         foreach (bool way in six ? new[] { false, true } : [false])
         {
             foreach (byte[] name in reads) _all.Add(new Search(name, false, way) { Began = now });
-            _all.Add(new Search(says, true, way) { Began = now });
+            foreach (byte[] name in later) _all.Add(new Search(name, false, way, true) { Began = now });
+            if (says != null) _all.Add(new Search(says, true, way) { Began = now });
         }
         if (!_rootsAsked) { _rootsAsked = true; Task roots = AskRoots(); settings.Works?.Invoke(roots); }
         note("the phone book is asked");
@@ -130,6 +135,7 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
 
     private void Go(Search one, long now)
     {
+        if (one.Later && now - _began < LaterAfter) return;
         foreach (IPEndPoint root in _first) Learn(one, root, []);
         if (one.DoneAt < 0)
         {
@@ -158,7 +164,7 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
             for (int n = 0; n < keepers.Length; n++)
                 if (keepers[n] is { Token: not null } keeper && (keeper.SaidAt < 0 || now - keeper.SaidAt > SaysEvery)) Say(one, keeper, n % 2 == 1 && Door > 0, now);
         }
-        else if (keepers.Length > 0 && now - one.PolledAt >= AsksEvery) { one.PolledAt = now; Ask(one, keepers[one.Turn++ % keepers.Length], now); }
+        else if (keepers.Length > 0 && now - one.PolledAt >= (one.Later ? 4 * AsksEvery : AsksEvery)) { one.PolledAt = now; Ask(one, keepers[one.Turn++ % keepers.Length], now); }
         if (keepers.Length < 3 && now - one.DoneAt > 15_000 || now - one.DoneAt > LooksAnew) Anew(one, now);
     }
 

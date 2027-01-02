@@ -4,76 +4,117 @@ using System.Text;
 namespace TidebreakWars.Together;
 
 /// <summary>
-/// What a friend types to come to a table: twelve letters like KXQ7-M4TR-9WBA, drawn by chance for each table. Eleven of them are chance (55 bits), the
-/// last one tells at once whether one was typed wrong. docs/far-friends.md
+/// What a friend types to come to a table: six digits that one can say on the telephone and keep in the ear, like 772 234. Each group of three has a pair, a mirror,
+/// three alike or a run. There are 87,616 of them, so a code only finds a table. What protects it is the host, who lets somebody in. docs/far-friends.md
 /// </summary>
 public sealed class TableCode
 {
-    /// <summary>No 0 and O, no 1 and I.</summary>
-    public const string Letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    public const int Length = 12;
-    private const int Turns = 600_000; // about a third of a second, once for each table. Whoever wants to try codes pays it for every one
+    public const int Length = 6;
+    private const int Turns = 600_000; // about a third of a second
 
     private readonly string _plain;
     private TableCode(string plain) => _plain = plain;
 
-    /// <summary>As it is shown and copied.</summary>
-    public string Text => $"{_plain[..4]}-{_plain[4..8]}-{_plain[8..]}";
+    /// <summary>As it is shown, said and copied.</summary>
+    public string Text => $"{_plain[..3]} {_plain[3..]}";
     public override string ToString() => "a code"; // it never gets into a report by mistake
     public bool Is(TableCode? other) => other?._plain == _plain;
 
-    public static TableCode Draw()
+    /// <summary>Of several that chance has drawn it is the one that is the easiest to say.</summary>
+    public static TableCode Draw() => new(Enumerable.Range(0, 4).Select(_ => Group() + Group()).MinBy(Trouble)!);
+
+    private static string Group()
     {
-        var all = new char[Length];
-        for (int n = 0; n < Length - 1; n++) all[n] = Letters[RandomNumberGenerator.GetInt32(Letters.Length)];
-        all[^1] = Check(all);
-        return new TableCode(new string(all));
+        string group;
+        do group = $"{RandomNumberGenerator.GetInt32(1000):000}"; while (!HasRhythm(group)); // no text
+        return group;
     }
 
-    // Odd weights: one wrong letter always gives another sum.
-    private static char Check(ReadOnlySpan<char> all)
-    {
-        int sum = 7;
-        for (int n = 0; n < Length - 1; n++) sum += (2 * n + 1) * Letters.IndexOf(all[n]);
-        return Letters[sum % Letters.Length];
-    }
+    // Few different digits, and two groups of the same kind.
+    private static int Trouble(string all) => 2 * all.Distinct().Count() + (Kind(all[..3]) == Kind(all[3..]) ? 0 : 1);
+    private static int Kind(string g) => g[0] == g[1] ? g[1] == g[2] ? 1 : 2 : g[1] == g[2] ? 3 : g[0] == g[2] ? 4 : g[1] - g[0] == g[2] - g[1] && Math.Abs(g[1] - g[0]) == 1 ? 5 : 0;
 
-    /// <summary>What somebody typed or pasted: small letters, missing lines and a whole message around it are fine. Null when no right code is in it.</summary>
+    /// <summary>Whether three digits can be a group of a code. Most typing mistakes are seen by it.</summary>
+    public static bool HasRhythm(string group) => group.Length == 3 && Kind(group) != 0;
+
+    /// <summary>The digits in a text, whichever signs its language has for them.</summary>
+    public static string Digits(string text) => string.Concat(text.Select(Digit).Where(d => d >= 0));
+    private static int Digit(char c) => char.IsDigit(c) ? (int)char.GetNumericValue(c) : -1;
+
+    /// <summary>A text of digits and gaps alone, so somebody means a code with it and not an address.</summary>
+    public static bool IsMeant(string text) => text.Any(c => Digit(c) >= 0) && text.All(c => Digit(c) >= 0 || char.IsWhiteSpace(c) || c == '-' || IsHidden(c));
+
+    private static bool IsHidden(char c) => char.GetUnicodeCategory(c) is System.Globalization.UnicodeCategory.Format or System.Globalization.UnicodeCategory.Control && c is not ('\n' or '\r' or '\t');
+
+    /// <summary>What somebody has typed, or a whole message with the code in it. A telephone number or a day in it is none. Null when there is no code.</summary>
     public static TableCode? Read(string? text)
     {
-        if (text == null || text.Length > 2000) return null;
-        string all = text.ToUpperInvariant();
-        if (Right(Only(all)) is { } whole) return whole;
-        for (int from = 0; from < all.Length; from++)
+        if (text == null || text.Length > 4000) return null;
+        string all = string.Concat(text.Where(c => !IsHidden(c)).Select(c => Digit(c) is >= 0 and var d ? (char)('0' + d) : c));
+        if (IsMeant(all) && Right(Digits(all)) is { } whole) return whole;
+        // The numbers of the text, and whether only one sign stands between two of them: then they belong together.
+        var numbers = new List<(int From, int To, bool Joined)>();
+        for (int at = 0; at < all.Length; at++)
         {
-            if (!char.IsAsciiLetterOrDigit(all[from]) || from > 0 && char.IsAsciiLetterOrDigit(all[from - 1])) continue;
-            // From here on letters in groups of four, with at most one sign between two groups.
-            var found = new StringBuilder();
-            int at = from;
-            for (; at < all.Length && found.Length < Length; at++)
-                if (char.IsAsciiLetterOrDigit(all[at])) found.Append(all[at]);
-                else if (found.Length % 4 != 0 || at > from && !char.IsAsciiLetterOrDigit(all[at - 1])) break;
-            if (found.Length == Length && (at == all.Length || !char.IsAsciiLetterOrDigit(all[at])) && Right(found.ToString()) is { } inside) return inside;
+            if (!char.IsAsciiDigit(all[at])) continue;
+            int from = at;
+            while (at < all.Length && char.IsAsciiDigit(all[at])) at++;
+            numbers.Add((from, at, numbers.Count > 0 && from - numbers[^1].To == 1 && IsGap(all[from - 1])));
+        }
+        for (int n = 0; n < numbers.Count; n++)
+        {
+            (int from, int to, _) = numbers[n];
+            int last = to - from == Length ? n : to - from == 3 && n + 1 < numbers.Count && numbers[n + 1] is { Joined: true } next && next.To - next.From == 3 ? n + 1 : -1;
+            if (last < 0) continue;
+            // A longer number goes on before it or behind it. One digit alone is a word of the sentence: "come at 8 772 234".
+            bool goesOn = numbers[n].Joined && !(numbers[n - 1].From > 0 && all[numbers[n - 1].From - 1] == ':') && (numbers[n - 1].To - numbers[n - 1].From > 1 || numbers[n - 1].From > 0 && all[numbers[n - 1].From - 1] == '+')
+                || from > 0 && (all[from - 1] is '+' or '.' or ',' or ':' && from > 1 && char.IsAsciiDigit(all[from - 2]) || all[from - 1] == '+' || char.IsAsciiLetter(all[from - 1]))
+                || last + 1 < numbers.Count && numbers[last + 1] is { Joined: true } more && more.To - more.From > 1
+                || numbers[last].To < all.Length && char.IsAsciiLetter(all[numbers[last].To]);
+            if (!goesOn && Right(Digits(all[from..numbers[last].To])) is { } inside) return inside;
         }
         return null;
 
-        static string Only(string all) => string.Concat(all.Where(c => !char.IsWhiteSpace(c) && c is not ('-' or '–' or '—' or '_' or '\u200e' or '\u200f')));
-        static TableCode? Right(string plain) => plain.Length == Length && plain.All(c => Letters.Contains(c)) && Check(plain) == plain[^1] ? new TableCode(plain) : null;
+        static bool IsGap(char c) => c is ' ' or '-' or '\u00a0' or '\u202f' or '\u2009' or '–' or '.' or '/' or '(' or ')';
+        static TableCode? Right(string plain) => plain.Length == Length && HasRhythm(plain[..3]) && HasRhythm(plain[3..]) ? new TableCode(plain) : null;
     }
 
-    /// <summary>It is as long as a code and has no dots: so it is meant as one, also when a letter is wrong.</summary>
-    public static bool LooksLikeOne(string text) => text.Count(char.IsAsciiLetterOrDigit) is >= Length - 2 and <= Length + 2 && !text.Contains('.') && !text.Contains(':') && text.Any(c => char.IsAsciiLetter(c));
-
     private Task<FarKeys>? _keys;
-    /// <summary>Everything that follows from the code. It is made once, beside the game.</summary>
-    internal Task<FarKeys> Keys => _keys ??= Task.Run(() => new FarKeys(Rfc2898DeriveBytes.Pbkdf2(Encoding.ASCII.GetBytes(_plain), "Tidebreak Wars, a table of friends, 1"u8, Turns, HashAlgorithmName.SHA512, 64)));
+    private int _keysOf;
+    /// <summary>Everything that follows from the code on a day. It is made once, beside the game.</summary>
+    internal Task<FarKeys> Keys(int day)
+    {
+        if (_keys != null && _keysOf == day) return _keys;
+        _keysOf = day;
+        return _keys = Make();
+
+        async Task<FarKeys> Make()
+        {
+            byte[][] roots = await Task.WhenAll(new[] { "every day", $"{day}", $"{day - 1}", $"{day + 1}" }.Select(when => Task.Run(() => Slowly(when)))).ConfigureAwait(false); // no text
+            return new FarKeys(roots[0], [.. roots[1..].Select(r => new FarNames(r))]);
+        }
+    }
+
+    private byte[] Slowly(string when) => Rfc2898DeriveBytes.Pbkdf2(Encoding.ASCII.GetBytes(_plain), Encoding.ASCII.GetBytes($"Tidebreak Wars, a table of friends, 2, {when}"), Turns, HashAlgorithmName.SHA512, 64); // no text
+
+    /// <summary>Waits for the keys of today: for tests, which have a clock of their own.</summary>
+    internal void Make() => Keys(Today).Wait();
+
+    /// <summary>The day of a clock, the same all over the world.</summary>
+    internal static int Today => (int)(DateTime.UtcNow - DateTime.UnixEpoch).TotalDays;
 }
 
-/// <summary>What follows from a code. None of it leads back to the code, and none of it to another one of these.</summary>
-internal sealed class FarKeys(byte[] root)
+/// <summary>Under these names host and guests stand in the phone book. Each day has others, so nobody can keep a list of all codes for ever.</summary>
+internal sealed class FarNames(byte[] root)
 {
-    /// <summary>Under these names host and guests stand in the phone book.</summary>
-    public readonly byte[] HostName = From(root, "book host", 20), GuestName = From(root, "book guest", 20);
+    public readonly byte[] Host = FarKeys.From(root, "book host", 20), Guest = FarKeys.From(root, "book guest", 20);
+}
+
+/// <summary>What follows from a code. None of it leads to another one of these.</summary>
+internal sealed class FarKeys(byte[] root, FarNames[] names)
+{
+    /// <summary>Of today, yesterday and tomorrow: not every clock is right, and evenings go on after midnight.</summary>
+    public readonly FarNames[] Names = names;
     /// <summary>Locks the first letter, before two know each other.</summary>
     public readonly byte[] Knock = From(root, "knock", 32);
     /// <summary>Goes into the key of every two.</summary>
@@ -81,5 +122,5 @@ internal sealed class FarKeys(byte[] root)
     /// <summary>Shows in the house that somebody has the code.</summary>
     public readonly byte[] House = From(root, "house", 32);
 
-    private static byte[] From(byte[] root, string what, int length) => HKDF.Expand(HashAlgorithmName.SHA256, root, length, Encoding.ASCII.GetBytes(what));
+    internal static byte[] From(byte[] root, string what, int length) => HKDF.Expand(HashAlgorithmName.SHA256, root, length, Encoding.ASCII.GetBytes(what));
 }

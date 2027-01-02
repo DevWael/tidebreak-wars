@@ -90,7 +90,7 @@ public sealed class Town(Func<long> clock, int seed = 1, int delay = 25, int wob
             byte[] six = _six64.GetAddressBytes();
             six[15] = (byte)_next++;
             if (_six) all.Add(new IPAddress(six));
-            settings = new FarSettings { Own = () => all, Everywhere = true, Roots = roots };
+            settings = new FarSettings { LetsAllIn = true, Own = () => all, Everywhere = true, Roots = roots };
             return new Home(this, all, 47816);
         }
 

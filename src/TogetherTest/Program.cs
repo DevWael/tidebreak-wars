@@ -77,7 +77,7 @@ int One(bool host)
     var clock = Stopwatch.StartNew();
     long Now() => clock.ElapsedMilliseconds;
     ICarrier way = new BadCarrier(new UdpCarrier(host || Text("code", "") != "" && args.Contains("--usual-port") ? Number("port", UdpCarrier.UsualPort) : 0, onlyHere: args.Contains("--here")), weather, Environment.ProcessId, Now), carrier = way;
-    if (TableCode.Read(Text("code", "")) is { } code) carrier = new FarCarrier(way, code, Now, new FarSettings { Roots = Text("roots", "").Split(',', StringSplitOptions.RemoveEmptyEntries), AsksRouter = args.Contains("--router"), CallsHouse = true }) { Near = args.Contains("--near") };
+    if (TableCode.Read(Text("code", "")) is { } code) carrier = new FarCarrier(way, code, Now, new FarSettings { LetsAllIn = true, Roots = Text("roots", "").Split(',', StringSplitOptions.RemoveEmptyEntries), AsksRouter = args.Contains("--router"), CallsHouse = true }) { Near = args.Contains("--near") };
     Passport me = Passport.New(Text("name", host ? "Host" : $"Guest {Environment.ProcessId}"));
     if (Text("key", "") is { Length: > 0 } key) me = me with { Key = ulong.Parse(key) }; // who begins his program anew is the same person
     ulong? rules = args.Contains("--stranger") ? 1 : null;

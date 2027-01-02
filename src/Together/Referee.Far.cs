@@ -7,6 +7,8 @@ internal sealed partial class Referee
 {
     /// <summary>How many of the others somebody does not reach by himself. Null where everybody reaches everybody.</summary>
     public Func<IPEndPoint, IEnumerable<IPEndPoint>, int>? Misses { get; set; }
+    /// <summary>The host has sent somebody away: he does not come in by the door again.</summary>
+    public Action<IPEndPoint>? Expels { get; set; }
     private long _orderAt;
     private string _order = "";
 

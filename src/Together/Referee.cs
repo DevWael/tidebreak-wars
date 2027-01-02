@@ -165,7 +165,7 @@ internal sealed partial class Referee
         if (old.Kind == ChairKind.Person)
         {
             Member member = _members.First(m => m.Chair == n);
-            if (chair.Kind != ChairKind.Person) { if (n == 0) return; _sentAway.Add(member.Print); SendAway(member, Refusal.SentAway); Table.Chairs[n] = chair with { Name = "", Ready = false }; TellTable(); return; }
+            if (chair.Kind != ChairKind.Person) { if (n == 0) return; _sentAway.Add(member.Print); SendAway(member, Refusal.SentAway); if (member.Pipe is Link link) Expels?.Invoke(link.There); Table.Chairs[n] = chair with { Name = "", Ready = false }; TellTable(); return; }
             chair = old with { Team = chair.Team, Extra = Math.Clamp(chair.Extra, 0, PlayerSetup.MostExtra), Ready = n == 0 || old.Ready }; // country, colour and place are his own wish: the page may still show those of a mission
         }
         else if (chair.Kind == ChairKind.Person) return;

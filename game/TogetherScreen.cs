@@ -19,7 +19,7 @@ internal static class Identity
     /// <summary>The person has never typed a name.</summary>
     public static bool IsNew { get { Load(); return string.IsNullOrWhiteSpace(_name); } }
 
-    public static Passport Passport { get { Load(); return new Passport(Name, _key, MatchChoice.Country); } }
+    public static Passport Passport { get { Load(); return new Passport(Name, _key, MatchChoice.Country) { Named = !IsNew }; } }
 
     public static void SetName(string name)
     {

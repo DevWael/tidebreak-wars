@@ -18,7 +18,7 @@ public static class FarPairs
         var town = new Town(() => now, seed);
         (string[] roots, BookNode[] book) = BookNode.In(town, seed: seed);
         TableCode code = TableCode.Draw();
-        code.Keys.Wait();
+        code.Make();
         FarCarrier Way(RouterKind kind, bool six) { ICarrier inner = town.Build(kind, six).Computer(out FarSettings settings, roots); return new FarCarrier(inner, code, () => now, settings); }
         using Session host = Session.Host(Way(one.Kind, one.Six), Passport.New("Host"), Villages.Table(2, 0, "Storm Coast"), clock: () => now, rules: 1);
         void Step() { now += 5; town.Look(); host.Look(); }

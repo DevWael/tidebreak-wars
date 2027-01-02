@@ -66,7 +66,7 @@ internal static class Villages
         string[] roots = town == null ? [] : BookNode.In(town, seed: seed % 1000).Roots;
         Town.House[] built = [.. homes.Select(h => town!.Build(h.Kind))];
         TableCode code = TableCode.Draw();
-        if (town != null) code.Keys.Wait();
+        if (town != null) code.Make();
         FarCarrier Away(int who)
         {
             Town.House house = built[Array.FindIndex(homes, h => h.Who.Contains(who))];

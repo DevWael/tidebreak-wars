@@ -12,29 +12,46 @@ public class FarFriendsTests
     // --- The code ---
 
     [Fact]
-    public void A_code_is_read_however_somebody_types_it()
+    public void A_code_has_six_digits_with_a_rhythm()
     {
-        for (int n = 0; n < 200; n++)
-        {
-            TableCode code = TableCode.Draw();
-            string text = code.Text;
-            foreach (string typed in new[] { text, text.ToLowerInvariant(), text.Replace("-", ""), text.Replace('-', ' '), $"  {text} ", $"Come and play: {text}!", $"تعالى نلعب {text}", $"the code is\n{text.ToLowerInvariant()}\nhurry up" })
-                Assert.True(code.Is(TableCode.Read(typed)), typed);
-        }
+        Assert.Equal(296, Enumerable.Range(0, 1000).Count(n => TableCode.HasRhythm($"{n:000}")));
+        foreach (string group in new[] { "772", "288", "474", "555", "234", "876", "012", "000" }) Assert.True(TableCode.HasRhythm(group), group);
+        foreach (string group in new[] { "135", "902", "790", "241", "77", "7722", "" }) Assert.False(TableCode.HasRhythm(group), group);
+        var drawn = new HashSet<string>();
+        for (int n = 0; n < 2000; n++) { string text = TableCode.Draw().Text; Assert.Matches(@"^\d{3} \d{3}$", text); Assert.True(TableCode.HasRhythm(text[..3]) && TableCode.HasRhythm(text[4..])); drawn.Add(text); }
+        Assert.True(drawn.Count > 1800, $"{drawn.Count}");
+        Assert.DoesNotContain(TableCode.Draw().Text, $"{TableCode.Draw()}");
     }
 
-    [Fact]
-    public void One_wrong_letter_is_seen_at_once()
-    {
-        TableCode code = TableCode.Draw();
-        string plain = code.Text.Replace("-", "");
-        for (int at = 0; at < plain.Length; at++)
-            foreach (char other in TableCode.Letters)
-                if (other != plain[at]) Assert.Null(TableCode.Read(plain[..at] + other + plain[(at + 1)..]));
-        Assert.True(TableCode.LooksLikeOne("KXQ7-M4TR-9WBO"));
-        foreach (string other in new[] { "192.168.1.20", "192.168.1.20:47816", "2001:db8::1", "", "nour.example.org" }) { Assert.Null(TableCode.Read(other)); Assert.False(TableCode.LooksLikeOne(other)); }
-        Assert.DoesNotContain(code.Text, $"{code}");
-    }
+    [Theory]
+    [InlineData("772 234")]
+    [InlineData("772234")]
+    [InlineData(" 772-234 ")]
+    [InlineData("77 22 34")]
+    [InlineData("٧٧٢ ٢٣٤")]
+    [InlineData("۷۷۲۲۳۴")]
+    [InlineData("come and play: 772 234!")]
+    [InlineData("come at 8 772 234")]
+    [InlineData("at 20:30 772 234")]
+    [InlineData("تعالى نلعب \u200f772\u00a0234\u200e بسرعة")]
+    [InlineData("call me +20 100 772 2341 or\n772 234\nhurry up")]
+    [InlineData("\u2066772 234\u2069")]
+    public void A_code_is_read_however_somebody_sends_it(string text) => Assert.Equal("772 234", TableCode.Read(text)?.Text);
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("772 23")]
+    [InlineData("772 2345")]
+    [InlineData("772 235")]                                         // a group without a rhythm is a typing mistake
+    [InlineData("call +20 100 772 234")]
+    [InlineData("+1 772 234 5566")]
+    [InlineData("0100 772 234")]
+    [InlineData("772 234 788")]
+    [InlineData("on 2027-01-02")]
+    [InlineData("192.168.1.20")]
+    [InlineData("192.168.1.20:47816")]
+    [InlineData("order no. AB772234")]
+    public void This_is_no_code(string text) => Assert.Null(TableCode.Read(text));
 
     [Fact]
     public void No_letter_is_heard_twice()
@@ -95,7 +112,7 @@ public class FarFriendsTests
     private readonly string[] _roots;
     public FarFriendsTests() { _town = new Town(() => _now, 9); _roots = BookNode.In(_town, seed: 9).Roots; }
 
-    private FarCarrier Way(Town.House house, TableCode code) { code.Keys.Wait(); ICarrier inner = house.Computer(out FarSettings settings, _roots); return new FarCarrier(inner, code, () => _now, settings); }
+    private FarCarrier Way(Town.House house, TableCode code) { code.Make(); ICarrier inner = house.Computer(out FarSettings settings, _roots); return new FarCarrier(inner, code, () => _now, settings); }
     private Session Host(Town.House house, TableCode code, string name) => Session.Host(Way(house, code), Passport.New(name), Villages.Table(3, 0, "Storm Coast"), clock: () => _now, rules: 1);
     private Session Guest(Town.House house, TableCode code, string name) => Session.Join(Way(house, code), Passport.New(name), clock: () => _now, rules: 1);
     private void Go(int milliseconds, params Session[] all) { for (long end = _now + milliseconds; _now < end; _now += 5) { _town.Look(); foreach (Session one in all) one.Look(); } }
@@ -175,15 +192,15 @@ public class FarFriendsTests
     public void Letters_that_are_sent_again_or_changed_do_nothing()
     {
         TableCode code = TableCode.Draw();
-        code.Keys.Wait();
+        code.Make();
         var village = new Village();
         var thief = new Thief(village.House());
-        using var one = new FarCarrier(thief, code, () => _now, new FarSettings());
+        using var one = new FarCarrier(thief, code, () => _now, new FarSettings { LetsAllIn = true }) { Leads = true };
         ICarrier house = village.House();
-        using var other = new FarCarrier(house, code, () => _now, new FarSettings(), [new IPEndPoint(IPAddress.Loopback, one.Port)]);
+        using var other = new FarCarrier(house, code, () => _now, new FarSettings { LetsAllIn = true }, [new IPEndPoint(IPAddress.Loopback, one.Port)]);
         var box = new byte[2048];
         void Pass(int milliseconds) { for (long end = _now + milliseconds; _now < end; _now += 5) { while (one.Receive(box, out _) >= 0) { } while (other.Receive(box, out _) >= 0) { } } }
-        Pass(1000);
+        Pass(3000);
         Assert.True(one.IsReached(other.Me) && other.IsReached(one.Me));
         thief.Taken.Clear();
         one.Send(other.Me, "first"u8);
@@ -228,16 +245,16 @@ public class FarFriendsTests
     public void A_recorded_knock_gets_one_answer_and_leaves_nothing()
     {
         TableCode code = TableCode.Draw();
-        code.Keys.Wait();
+        code.Make();
         var village = new Village();
         var thief = new Thief(village.House());
-        using var one = new FarCarrier(thief, code, () => _now, new FarSettings(), [new IPEndPoint(IPAddress.Loopback, 2)]);
+        using var one = new FarCarrier(thief, code, () => _now, new FarSettings { LetsAllIn = true }, [new IPEndPoint(IPAddress.Loopback, 2)]);
         var box = new byte[2048];
         ICarrier house = village.House();
         _now += 100;
         one.Receive(box, out _);                                    // the first knock, and nobody is there yet
         byte[] knock = Assert.Single(thief.Taken).Letter;
-        using var other = new FarCarrier(house, code, () => _now, new FarSettings());
+        using var other = new FarCarrier(house, code, () => _now, new FarSettings { LetsAllIn = true });
         using ICarrier spy = village.House();
         other.Receive(box, out _);
         for (int n = 0; n < 50; n++) { spy.Send(new IPEndPoint(IPAddress.Loopback, 2), knock); other.Receive(box, out _); _now += 100; }
@@ -270,6 +287,221 @@ public class FarFriendsTests
         Assert.Contains(guest.Me, second.OtherHosts);
     }
 
+    // --- The door ---
+
+    private sealed record Player(string Name) { public readonly FarSelf Self = FarSelf.New(); public readonly FarGuests Guests = new(); public readonly Passport Pass = Passport.New(Name); }
+    private FarCarrier Way(Town.House house, TableCode code, Player who, int day = 0, bool checks = false)
+    {
+        int today = TableCode.Today + day;
+        code.Keys(today).Wait();
+        ICarrier inner = house.Computer(out FarSettings settings, _roots);
+        return new FarCarrier(inner, code, () => _now, settings with { LetsAllIn = false, Self = who.Self, Guests = who.Guests, Today = today }) { Checks = checks };
+    }
+    private Session Host(Town.House house, TableCode code, Player who, int day = 0) => Session.Host(Way(house, code, who, day), who.Pass, Villages.Table(4, 0, "Storm Coast"), clock: () => _now, rules: 1);
+    private Session Guest(Town.House house, TableCode code, Player who, int day = 0) => Session.Join(Way(house, code, who, day), who.Pass, clock: () => _now, rules: 1);
+
+    [Fact]
+    public void Whoever_is_new_knocks_and_comes_in_by_himself_the_next_time()
+    {
+        Town.House home = _town.Build(RouterKind.Usual), far = _town.Build(RouterKind.Usual), third = _town.Build(RouterKind.Usual);
+        TableCode code = TableCode.Draw();
+        Player nour = new("Nour"), sami = new("Sami"), lena = new("Lena");
+        Session host = Host(home, code, nour), guest = Guest(far, code, sami);
+        Go(8000, host, guest);
+        FarKnock knock = Assert.Single(host.Knocks);
+        Assert.Equal(("Sami", KnockKind.New), (knock.Name, knock.Kind));
+        Assert.Equal(("Nour", false), (guest.AtDoor?.Host, guest.AtDoor?.OtherKey));
+        Go(60_000, host, guest);                                    // the host is in no hurry
+        Assert.Equal(Stage.Knocking, guest.Stage);
+        Assert.Equal(["Nour"], Names(host));
+        host.Answer(knock, true);
+        Go(1500, host, guest);
+        Assert.Equal(["Nour", "Sami"], Names(guest));
+        Assert.Empty(host.Knocks);
+        // Somebody else knocks: he hears of nobody but the host, and nobody hears of him.
+        Session other = Guest(third, code, lena);
+        Go(10_000, host, guest, other);
+        Assert.Equal("Lena", Assert.Single(host.Knocks).Name);
+        Assert.Single(other.FarReport(), line => line.StartsWith("friend") && !line.Contains("through"));
+        Assert.Single(guest.FarReport(), line => line.StartsWith("friend") && !line.Contains("through"));
+        host.Answer(host.Knocks[0], true);
+        Go(4000, host, guest, other);
+        Assert.Equal(["Nour", "Sami", "Lena"], Names(other));
+        Assert.Equal(2, other.FarReport().Count(line => line.StartsWith("friend") && line.Contains("is reached"))); // and now everybody has a way to everybody
+        foreach (Session one in new[] { host, guest, other }) one.Dispose();
+        // The next evening, with another code, and the other way round.
+        TableCode next = TableCode.Draw();
+        host = Host(home, next, nour); guest = Guest(far, next, sami);
+        Go(8000, host, guest);
+        Assert.Equal(["Nour", "Sami"], Names(host));
+        host.Dispose(); guest.Dispose();
+        TableCode last = TableCode.Draw();
+        host = Host(far, last, sami); guest = Guest(home, last, nour);
+        Go(8000, host, guest);
+        Assert.Equal(["Sami", "Nour"], Names(host));
+        host.Dispose(); guest.Dispose();
+    }
+
+    [Fact]
+    public void A_no_holds_for_the_evening_and_many_of_them_shut_the_door()
+    {
+        Town.House home = _town.Build(RouterKind.Open), far = _town.Build(RouterKind.Usual);
+        TableCode code = TableCode.Draw();
+        Player nour = new("Nour"), sami = new("Sami");
+        Session host = Host(home, code, nour), guest = Guest(far, code, sami);
+        Go(6000, host, guest);
+        host.Answer(Assert.Single(host.Knocks), false);
+        Go(1500, host, guest);
+        Assert.Equal((Stage.Refused, Refusal.NotLetIn), (guest.Stage, guest.Refusal));
+        guest.Dispose();
+        // The same one again, and another name and key from the same address: the host is not asked.
+        foreach (Player who in new[] { sami, new Player("Samir") })
+        {
+            guest = Guest(far, code, who);
+            for (int n = 0; n < 20; n++) { Go(400, host, guest); Assert.Empty(host.Knocks); }
+            Assert.Equal(Refusal.NotLetIn, guest.Refusal);
+            guest.Dispose();
+        }
+        for (int n = 0; n < 4; n++)
+        {
+            Assert.False(host.OnlyKnown);
+            guest = Guest(_town.Build(RouterKind.Open), code, new Player($"Guest {n}"));
+            Go(6000, host, guest);
+            host.Answer(Assert.Single(host.Knocks), false);
+            Go(1000, host, guest);
+            guest.Dispose();
+        }
+        Assert.True(host.OnlyKnown);
+        guest = Guest(_town.Build(RouterKind.Open), code, new Player("Mei"));
+        Go(6000, host, guest);
+        Assert.Empty(host.Knocks);
+        Assert.Equal(Refusal.NotLetIn, guest.Refusal);
+        guest.Dispose();
+        host.OpenAgain();
+        guest = Guest(_town.Build(RouterKind.Open), code, new Player("Mei"));
+        Go(6000, host, guest);
+        Assert.Single(host.Knocks);
+        guest.Dispose(); host.Dispose();
+    }
+
+    [Fact]
+    public void At_most_three_wait_at_the_door()
+    {
+        TableCode code = TableCode.Draw();
+        Session host = Host(_town.Build(RouterKind.Open), code, new Player("Nour"));
+        Session[] all = [.. Enumerable.Range(0, 5).Select(n => Guest(_town.Build(RouterKind.Open), code, new Player($"Guest {n}")))];
+        Go(8000, [host, .. all]);
+        Assert.Equal(3, host.Knocks.Length);
+        host.Answer(host.Knocks[0], true);
+        Go(1000, [host, .. all]);
+        Assert.Equal(3, host.Knocks.Length);
+        foreach (Session one in all) one.Dispose();
+        Go(4000, host);
+        Assert.Empty(host.Knocks);                                  // they have gone
+        host.Dispose();
+    }
+
+    [Fact]
+    public void A_known_name_with_another_key_is_told()
+    {
+        Town.House home = _town.Build(RouterKind.Open), far = _town.Build(RouterKind.Open);
+        TableCode code = TableCode.Draw();
+        Player nour = new("Nour"), sami = new("Sami"), liar = new("sami");
+        nour.Guests.Keep(sami.Self.Print, "Sami", true);
+        Session host = Host(home, code, nour), guest = Guest(far, code, liar);
+        Go(6000, host, guest);
+        Assert.Equal(KnockKind.OtherKey, Assert.Single(host.Knocks).Kind);
+        host.Dispose(); guest.Dispose();
+        // What is kept can be read again, and nothing else can.
+        var again = new FarGuests { Kept = [.. nour.Guests.Kept, "x", "", "0 in Name", $"{new string('Z', 32)} in Name"] };
+        Assert.Equal(nour.Guests.Kept, again.Kept);
+        Assert.True(again.MayCome(sami.Self.Print));
+        Assert.Equal(sami.Self.Print, FarSelf.From(sami.Self.Kept)!.Print);
+        Assert.Null(FarSelf.From("nonsense"));
+    }
+
+    [Fact]
+    public void Two_tables_with_one_code_and_the_guest_says_which()
+    {
+        TableCode code = TableCode.Draw();
+        Player nour = new("Nour"), lena = new("Lena"), sami = new("Sami");
+        Session one = Host(_town.Build(RouterKind.Usual), code, nour), two = Host(_town.Build(RouterKind.Usual), code, lena), guest = Guest(_town.Build(RouterKind.Usual), code, sami);
+        Go(9000, one, two, guest);
+        if (guest.AtDoor == null)
+        {
+            Assert.Equal(["Lena", "Nour"], guest.Choices.Select(c => c.Host).Order());
+            Assert.Empty(one.Knocks.Concat(two.Knocks));            // he has not said his name to anybody yet
+            guest.Choose(guest.Choices.Single(c => c.Host == "Lena"));
+            Go(1500, one, two, guest);
+            Assert.Empty(one.Knocks);
+            two.Answer(Assert.Single(two.Knocks), true);
+            Go(1500, one, two, guest);
+            Assert.Equal(["Lena", "Sami"], Names(guest));
+            Assert.Equal(["Nour"], Names(one));
+        }
+        foreach (Session session in new[] { one, two, guest }) session.Dispose();
+    }
+
+    [Fact]
+    public void A_code_that_somebody_else_has_is_drawn_anew_and_a_new_one_reaches_the_guests()
+    {
+        TableCode code = TableCode.Draw();
+        Player nour = new("Nour"), lena = new("Lena"), sami = new("Sami");
+        Session one = Host(_town.Build(RouterKind.Usual), code, nour);
+        Go(6000, one);
+        Session two = Session.Host(Way(_town.Build(RouterKind.Usual), code, lena, checks: true), lena.Pass, Villages.Table(4, 0, "Storm Coast"), clock: () => _now, rules: 1);
+        Assert.False(two.IsCodeReady);
+        for (int n = 0; n < 2000 && !two.IsCodeReady; n++) { Go(5, one, two); Thread.Sleep(1); } // the keys are made on the clock of the wall
+        Assert.True(two.IsCodeReady);
+        Assert.False(code.Is(two.Code));
+        two.Code!.Make();
+        Session guest = Guest(_town.Build(RouterKind.Usual), two.Code!, sami);
+        Go(8000, one, two, guest);
+        two.Answer(Assert.Single(two.Knocks), true);
+        Go(2000, one, two, guest);
+        two.NewCode();
+        two.Code!.Make();
+        for (int n = 0; n < 2000 && !two.IsCodeReady; n++) { Go(5, one, two, guest); Thread.Sleep(1); }
+        Go(2500, one, two, guest);
+        Assert.True(two.Code!.Is(guest.Code));
+        Assert.Equal(["Lena", "Sami"], Names(guest));
+        foreach (Session session in new[] { one, two, guest }) session.Dispose();
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void A_clock_that_is_a_day_wrong_keeps_nobody_out(int day)
+    {
+        TableCode code = TableCode.Draw();
+        Session host = Host(_town.Build(RouterKind.Usual), code, new Player("Nour")), guest = Guest(_town.Build(RouterKind.Usual), code, new Player("Sami"), day);
+        Go(18_000, host, guest);
+        Assert.Single(host.Knocks);
+        host.Dispose(); guest.Dispose();
+    }
+
+    [Fact]
+    public void Whoever_does_not_get_through_is_helped_only_when_the_host_agrees()
+    {
+        TableCode code = TableCode.Draw();
+        Player nour = new("Nour"), lena = new("Lena"), sami = new("Sami");
+        nour.Guests.Keep(lena.Self.Print, "Lena", true);
+        Session host = Host(_town.Build(RouterKind.Usual), code, nour), helper = Guest(_town.Build(RouterKind.Open), code, lena);
+        Go(8000, host, helper);
+        Assert.Equal(["Nour", "Lena"], Names(host));
+        Session guest = Guest(_town.Build(RouterKind.Each), code, sami);
+        for (int n = 0; n < 40 && host.Knocks.Length == 0; n++) Go(500, host, helper, guest);
+        Assert.Equal(KnockKind.NoWay, Assert.Single(host.Knocks).Kind);
+        Assert.DoesNotContain(guest.FarReport(), line => line.StartsWith("friend"));
+        host.Answer(host.Knocks[0], true);
+        for (int n = 0; n < 40 && host.Knocks.Length == 0; n++) Go(500, host, helper, guest);
+        Assert.Equal(("Sami", KnockKind.New), (Assert.Single(host.Knocks).Name, host.Knocks[0].Kind));
+        host.Answer(host.Knocks[0], true);
+        Go(5000, host, helper, guest);
+        Assert.Equal(["Nour", "Lena", "Sami"], Names(guest));
+        foreach (Session session in new[] { host, helper, guest }) session.Dispose();
+    }
+
     // --- In the house ---
 
     [Fact]
@@ -277,14 +509,14 @@ public class FarFriendsTests
     {
         int port = 48_600 + Random.Shared.Next(300);
         TableCode code = TableCode.Draw();
-        code.Keys.Wait();
-        using Session host = Session.Host(new FarCarrier(new UdpCarrier(onlyHere: true), code, settings: new FarSettings()), Passport.New("Nour"), Villages.Table(2, 0, "Storm Coast"), rules: 7);
+        code.Make();
+        using Session host = Session.Host(new FarCarrier(new UdpCarrier(onlyHere: true), code, settings: new FarSettings { LetsAllIn = true }), Passport.New("Nour"), Villages.Table(2, 0, "Storm Coast"), rules: 7);
         using var door = new HouseDoor(host, port);
         using var search = new HouseSearch(Passport.New("Sami"), port);
         host.Near = false;
         for (int n = 0; n < 60; n++) { search.Look(); door.Look(); host.Look(); Thread.Sleep(10); }
         Assert.Empty(search.Found);
-        using (Session guest = Session.Join(new FarCarrier(new UdpCarrier(onlyHere: true), code, settings: new FarSettings { CallsHouse = true, HousePort = port }), Passport.New("Sami"), rules: 7))
+        using (Session guest = Session.Join(new FarCarrier(new UdpCarrier(onlyHere: true), code, settings: new FarSettings { LetsAllIn = true, CallsHouse = true, HousePort = port }), Passport.New("Sami"), rules: 7))
         {
             for (int n = 0; n < 500 && guest.Stage != Stage.Table; n++) { guest.Look(); door.Look(); host.Look(); Thread.Sleep(10); }
             Assert.Equal(Stage.Table, guest.Stage);
@@ -298,20 +530,13 @@ public class FarFriendsTests
     public async Task Whoever_types_an_address_in_the_house_is_told_the_code()
     {
         TableCode code = TableCode.Draw();
-        using Session host = Session.Host(new FarCarrier(new UdpCarrier(onlyHere: true), code, settings: new FarSettings()) { Near = true }, Passport.New("Nour"), Villages.Table(2, 0, "Storm Coast"), rules: 7);
-        await code.Keys;
+        using Session host = Session.Host(new FarCarrier(new UdpCarrier(onlyHere: true), code, settings: new FarSettings { LetsAllIn = true }) { Near = true }, Passport.New("Nour"), Villages.Table(2, 0, "Storm Coast"), rules: 7);
+        code.Make();
         host.Look();
         host.Breathe();
         var at = new IPEndPoint(IPAddress.Loopback, host.Port);
         Assert.True(code.Is(await HouseCall.AskCode(at)));
-        // Now only with the code: whoever was told the old one and does not sit here has nothing.
         host.Near = false;
-        Assert.False(code.Is(host.Code));
-        await host.Code!.Keys;
         Assert.Null(await HouseCall.AskCode(at));
-        TableCode now = host.Code;
-        host.Near = true;
-        host.Near = false;
-        Assert.True(now.Is(host.Code)); // nobody was told this one
     }
 }

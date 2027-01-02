@@ -25,9 +25,9 @@ public static class Nonsense
         UdpClient[] book = [.. Enumerable.Range(0, 12).Select(_ => new UdpClient(new IPEndPoint(IPAddress.Loopback, 0)))];
         BookNode[] nodes = [.. Enumerable.Range(0, 12).Select(n => new BookNode(n))];
         string roots = string.Join(",", book.Select(b => b.Client.LocalEndPoint!.ToString()));
-        var settings = new FarSettings { Roots = roots.Split(','), Everywhere = true, CallsHouse = false };
+        var settings = new FarSettings { LetsAllIn = true, Roots = roots.Split(','), Everywhere = true, CallsHouse = false };
         TableCode code = TableCode.Draw();
-        code.Keys.Wait();
+        code.Make();
         var ears = new Listens(new UdpCarrier(onlyHere: true));
         Table table = Villages.Table(4, 0, "Storm Coast");
         using Session host = Session.Host(new FarCarrier(ears, code, settings: settings) { Near = true }, Passport.New("Host"), table, rules: 1);

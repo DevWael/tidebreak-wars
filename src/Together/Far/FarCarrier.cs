@@ -11,16 +11,16 @@ public enum FarStage : byte { Asks, Calls, Here }
 /// <summary>
 /// Carries the letters of a match between friends who know the same code, wherever they are. To the match it looks like every other carrier, but its addresses are
 /// names: each friend has one (<see cref="NameOf"/>), the same for all, and below it the quickest way that works is taken, also when it changes in the middle.
-/// Every letter is locked. Whoever does not have the code gets no answer and leaves no trace. docs/far-friends.md
+/// Every letter is locked. The code only finds the table: who is new knocks, and the host lets him in or not. docs/far-friends.md
 /// </summary>
 /// <remarks>On the wire: 0xE1 is a knock, locked with the key of the table, for two who do not know each other yet. 0xE2 is everything else, locked with the key of
 /// these two: who sends it, its number, the letter. A letter that begins with "d" is from the phone book.</remarks>
 public sealed partial class FarCarrier : ICarrier
 {
-    private const byte KnockMark = 0xE1, DataMark = 0xE2, Version = 1;
+    private const byte KnockMark = 0xE1, DataMark = 0xE2, Version = 2;
     private const int DataHead = 17, KnockLength = 1 + 12 + 1 + 1 + FarLock.PublicLength + 8 + 8 + 18 + FarLock.TagLength;
     private const int MostFriends = 16, MostWays = 24, MostCalls = 60, MostPlaces = 14;
-    private enum Inside : byte { Letter, Ping, Pong, Tell, Carry, Carried, Farewell, Help }
+    private enum Inside : byte { Letter, Ping, Pong, Tell, Carry, Carried, Farewell, Help, Hello }
 
     private sealed class Way(IPEndPoint? at, ulong by)
     {
@@ -45,10 +45,16 @@ public sealed partial class FarCarrier : ICarrier
         public Way? Best;
         public bool Leads;
         public IPEndPoint[] Places = [];
-        public HashSet<ulong> Near = [];                            // whom he reaches himself
+        public HashSet<ulong> Near = [], NearIn = [];               // whom he reaches himself, and who of them belongs to the table for him
         public (long Minute, int Count) New;                         // addresses that somebody has told of him
         public long HeardAt, LostAt = -1, GoesAt = -1;
         public (long Second, int Bytes) Passed;                     // what I have passed on for him
+        public string Print = "", Called = "";                       // who he is, as he has shown or a friend has told
+        public bool IsIn, Hailed;                                   // he belongs to the table; he has said who he is
+        public DoorWord Word, Mine;                                 // what the host has said to me, and what I have said as the host
+        public long HelloAt = -100_000, HailedAt = -1;
+        public byte[]? Signed;                                      // my proof for him
+        public KnockKind Knocks;
         public void Dispose() { Out.Dispose(); In.Dispose(); }
     }
 
@@ -59,6 +65,8 @@ public sealed partial class FarCarrier : ICarrier
     private readonly FarSettings _settings;
     private Task<FarKeys> _making;
     private readonly FarLock _own = new();
+    private readonly FarSelf _self;
+    private readonly FarGuests _guests;
     private readonly Dictionary<ulong, Friend> _friends = [];
     private readonly Dictionary<ulong, Heard> _former = [];         // what was heard of those who are forgotten: an old letter stays an old one
     private readonly Dictionary<IPEndPoint, Call> _calls = [];
@@ -83,7 +91,9 @@ public sealed partial class FarCarrier : ICarrier
     public IPEndPoint Me { get; }
     /// <summary>I am the host of this table.</summary>
     public bool Leads { get; set; }
-    /// <summary>Everybody in the same house may come: whoever asks from there is told the code.</summary>
+    /// <summary>How I am called at the door. Empty when I have not chosen a name.</summary>
+    public string Called { get; set; } = "";
+    /// <summary>Everybody in the same house may come: whoever asks from there is told the code, and nobody from there has to knock.</summary>
     public bool Near { get; set; }
     /// <summary>Somebody is missing, so the phone book is asked. Only the one who leads, or who has nobody yet, needs that.</summary>
     public bool Seeks { get; set; }
@@ -94,19 +104,24 @@ public sealed partial class FarCarrier : ICarrier
     /// <summary>Somebody of this match is missing, and perhaps he leads it on without me.</summary>
     public bool MissesHost { get; set; }
     /// <summary>Others who lead a match at this table.</summary>
-    public IEnumerable<IPEndPoint> OtherHosts => _friends.Values.Where(f => f.Leads && f.GoesAt < 0 && f.Best != null).Select(f => f.Name);
+    public IEnumerable<IPEndPoint> OtherHosts => _friends.Values.Where(f => f.IsIn && f.Leads && f.GoesAt < 0 && f.Best != null).Select(f => f.Name);
     /// <summary>Somebody has answered a call, or stands in the phone book.</summary>
     public bool Found { get; private set; }
 
     /// <summary>The code opens nothing before its key is made, which takes a third of a second beside the game.</summary>
     public FarCarrier(ICarrier inner, TableCode code, Func<long>? clock = null, FarSettings? settings = null, IEnumerable<IPEndPoint>? knocks = null)
     {
-        (_inner, Code, _clock, _settings, _making) = (inner, code, clock ?? (() => Environment.TickCount64), (settings ?? FarSettings.Usual) with { Port = inner.Port }, code.Keys);
+        (_inner, Code, _clock, _settings) = (inner, code, clock ?? (() => Environment.TickCount64), (settings ?? FarSettings.Usual) with { Port = inner.Port });
+        (_self, _guests) = (_settings.Self ?? FarSelf.New(), _settings.Guests ?? new FarGuests());
+        _settings = _settings with { Self = _self, Guests = _guests }; // the same ones after a break
+        _making = code.Keys(Day);
         _settings.Works?.Invoke(_making);
         Me = NameOf(_own.Id);
         _book = new PhoneBook((to, letter) => _inner.Send(to, letter), FoundInBook, Note, _settings);
         foreach (IPEndPoint at in knocks ?? []) KnockAt(at);
     }
+
+    private int Day => _settings.Today ?? TableCode.Today;
 
     /// <summary>The address that stands for a friend: one that nobody has in a real network. All have the same for him.</summary>
     internal static IPEndPoint NameOf(ulong id)
@@ -122,7 +137,7 @@ public sealed partial class FarCarrier : ICarrier
     // --- What the match sees ---
 
     /// <summary>The name of the host, or null while nobody knows him.</summary>
-    public IPEndPoint? Host => Leads ? null : Prefers is { } first && (FriendAt(first) is { Leads: true, Best: not null } || _clock() - _began < 6000) ? FriendAt(first) is { Leads: true, Best: not null } ? first : null : _friends.Values.Where(f => f.Leads && f.GoesAt < 0 && f.Best != null).MaxBy(f => f.HeardAt)?.Name;
+    public IPEndPoint? Host => Leads ? null : Prefers is { } first && (FriendAt(first) is { IsIn: true, Leads: true, Best: not null } || _clock() - _began < 6000) ? FriendAt(first) is { IsIn: true, Leads: true, Best: not null } ? first : null : _friends.Values.Where(f => f.IsIn && f.Leads && f.GoesAt < 0 && f.Best != null).MaxBy(f => f.HeardAt)?.Name;
     public FarStage Stage => _friends.Values.Any(f => f.Best != null) ? FarStage.Here : Found || _friends.Count > 0 ? FarStage.Calls : FarStage.Asks;
     /// <summary>The phone book is silent: nobody far away can find this table.</summary>
     public bool BookIsSilent => _book.Runs && !_book.Answers && _book.Since(_clock()) > 8000 && !_friends.Values.Any(f => f.Best != null);
@@ -131,7 +146,7 @@ public sealed partial class FarCarrier : ICarrier
     /// <summary>How the way to a friend goes: for the page and the report.</summary>
     public bool IsThroughFriend(IPEndPoint name) => FriendAt(name)?.Best is { Direct: false };
     /// <summary>Somebody is reached who is not in this house.</summary>
-    public bool HasFar => _friends.Values.Any(f => f.Best is { } way && (way.At == null || !HouseCall.IsOfHouse(way.At.Address)));
+    public bool HasFar => _friends.Values.Any(f => f.IsIn && f.Best is { } way && (way.At == null || !HouseCall.IsOfHouse(way.At.Address)));
     public bool IsReached(IPEndPoint name) => FriendAt(name)?.Best != null;
 
     /// <summary>How many of these friends somebody cannot reach by himself. Who reaches all is the best next host.</summary>
@@ -140,7 +155,7 @@ public sealed partial class FarCarrier : ICarrier
     private static ulong IdOf(IPEndPoint name) => name.Address.GetAddressBytes() is { Length: 16 } all ? BinaryPrimitives.ReadUInt64LittleEndian(all.AsSpan(8)) : 0;
     private Friend? FriendAt(IPEndPoint name) => name.Port == 1 && _friends.TryGetValue(IdOf(name), out Friend? friend) && friend.Name.Equals(name) ? friend : null;
 
-    public void Send(IPEndPoint to, ReadOnlySpan<byte> letter) { if (FriendAt(to) is { Best: { } way } friend) Tell(friend, way, Inside.Letter, letter); }
+    public void Send(IPEndPoint to, ReadOnlySpan<byte> letter) { if (FriendAt(to) is { IsIn: true, Best: { } way } friend) Tell(friend, way, Inside.Letter, letter); }
 
     public int Receive(Span<byte> into, out IPEndPoint from)
     {
@@ -175,11 +190,11 @@ public sealed partial class FarCarrier : ICarrier
         _ = HouseCall.OwnNow();
         var village = new Village();
         TableCode code = TableCode.Draw();
-        code.Keys.Wait();
-        using var one = new FarCarrier(village.House(), code, settings: new FarSettings()) { Leads = true };
-        using var other = new FarCarrier(village.House(), code, settings: new FarSettings(), knocks: [new IPEndPoint(IPAddress.Loopback, 1)]);
+        code.Make();
+        using var one = new FarCarrier(village.House(), code, settings: new FarSettings { LetsAllIn = true }) { Leads = true };
+        using var other = new FarCarrier(village.House(), code, settings: new FarSettings { LetsAllIn = true }, knocks: [new IPEndPoint(IPAddress.Loopback, 1)]);
         var box = new byte[2048];
-        for (int n = 0; n < 100 && one.Stage != FarStage.Here; n++) { one.Receive(box, out _); other.Receive(box, out _); Thread.Sleep(20); }
+        for (int n = 0; n < 100 && other.Host == null; n++) { one.Receive(box, out _); other.Receive(box, out _); Thread.Sleep(20); }
         one.Send(other.Me, "x"u8);
         other.Receive(box, out _);
     }
@@ -220,12 +235,14 @@ public sealed partial class FarCarrier : ICarrier
         ulong token = Number();
         if (friend.Asked.Count > 200) foreach (ulong old in friend.Asked.Where(a => now - a.Value.At > 5000).Select(a => a.Key).ToArray()) friend.Asked.Remove(old);
         friend.Asked[token] = (way, now);
-        ulong[] near = [.. _friends.Values.Where(f => f.GoesAt < 0 && f.Best is { Direct: true }).Select(f => f.Id)];
-        IPEndPoint[] places = Places();
-        var parcel = new Parcel().Long(token).Yes(Leads).Num(near.Length);
+        // Who stands at the door hears of nobody. Only whoever passes letters on for him names the host, and him to the host.
+        ulong[] near = [.. _friends.Values.Where(f => f.GoesAt < 0 && f.Best is { Direct: true } && (friend.IsIn ? f.IsIn || friend.Leads : f.IsIn && f.Leads)).OrderBy(f => f.IsIn ? 0 : 1).Select(f => f.Id)];
+        IPEndPoint[] places = friend.IsIn ? Places() : [];
+        var parcel = new Parcel().Long(token).Yes(Leads).Num(near.Length).Num(near.Count(n => _friends[n].IsIn));
         foreach (ulong one in near) parcel.Long(one);
         parcel.Num(places.Length);
         foreach (IPEndPoint place in places) parcel.Put(place);
+        parcel.Text(Leads && friend.IsIn ? Code.Text : "");
         Tell(friend, way, Inside.Ping, parcel.Written);
     }
 
@@ -260,7 +277,7 @@ public sealed partial class FarCarrier : ICarrier
     private int Hear(ReadOnlySpan<byte> letter, IPEndPoint from, long now, Span<byte> into, out IPEndPoint name)
     {
         name = null!;
-        if (letter.Length < 2 || _keys == null) return -1;
+        if (letter.Length < 2 || _keys == null && letter[0] != DataMark) return -1;
         switch (letter[0])
         {
             case DataMark: return HearData(letter, from, null, now, into, out name);
@@ -324,7 +341,7 @@ public sealed partial class FarCarrier : ICarrier
         switch ((Inside)open[0])
         {
             case Inside.Letter:
-                if (what.Length > into.Length) return -1;
+                if (what.Length > into.Length || !friend.IsIn) return -1;
                 what.CopyTo(into);
                 name = friend.Name;
                 return what.Length;
@@ -336,13 +353,14 @@ public sealed partial class FarCarrier : ICarrier
                 // Some routers answer from another door than the one that was called: then that one is tried by itself.
                 if (asked.Way == way) Answered(friend, way, now - asked.At, now);
                 break;
-            case Inside.Tell: HearOf(new Unpacking(what), now); break;
+            case Inside.Tell: HearOf(friend, new Unpacking(what), now); break;
+            case Inside.Hello: HearHello(friend, from, new Unpacking(what), now); break;
             case Inside.Carry when by == null: PassOn(friend, what, now); break;
             case Inside.Carried when by == null && what.Length > 8:
                 byte[] inside = what.ToArray();                     // the box is needed for it
                 if (inside[0] != DataMark || BinaryPrimitives.ReadUInt64LittleEndian(inside.AsSpan(1)) == friend.Id) break;
                 return HearData(inside, null, friend, now, into, out name);
-            case Inside.Help: _helpsUntil = now + CallsFor; break;
+            case Inside.Help when friend is { IsIn: true, Leads: true }: _helpsUntil = now + CallsFor; break;
             case Inside.Farewell:                                   // his last words for the match may still be on their way behind it
                 if (friend.GoesAt < 0) { friend.GoesAt = now + 3000; Note($"{Short(friend.Id)} has gone"); }
                 break;
@@ -354,12 +372,14 @@ public sealed partial class FarCarrier : ICarrier
     {
         ulong token = from.Long();
         friend.Leads = from.Yes();
-        var near = new HashSet<ulong>();
-        for (int n = from.Num(0, MostFriends); n > 0; n--) near.Add(from.Long());
+        HashSet<ulong> near = [], nearIn = [];
+        for (int n = 0, all = from.Num(0, MostFriends), isIn = from.Num(0, MostFriends); n < all; n++) { ulong one = from.Long(); near.Add(one); if (n < isIn) nearIn.Add(one); }
         var places = new IPEndPoint[from.Num(0, MostPlaces)];
         for (int n = 0; n < places.Length; n++) places[n] = Post.ReadPoint(ref from);
+        string code = from.Text(20);
         from.End();
-        (friend.Near, friend.Places) = (near, places);
+        (friend.Near, friend.NearIn, friend.Places) = (near, nearIn, places);
+        if (!Leads && friend is { IsIn: true, Leads: true } && TableCode.Read(code) is { } other && !other.Is(Code)) Change(other); // the host has drawn another one
         foreach (IPEndPoint place in places) Learn(friend, place, now);
         var pong = new Parcel().Long(token).Yes(way.At != null);
         if (way.At != null) pong.Put(way.At);
@@ -367,22 +387,29 @@ public sealed partial class FarCarrier : ICarrier
     }
 
     /// <summary>A friend tells about another one whom I do not reach yet, and tells him about me at the same time: so both call at once, and both routers open.</summary>
-    private void HearOf(Unpacking from, long now)
+    private void HearOf(Friend teller, Unpacking from, long now)
     {
         ReadOnlySpan<byte> key = from.Raw(FarLock.PublicLength);
-        bool leads = from.Yes();
+        bool leads = from.Yes(), isIn = from.Yes();
+        string print = Convert.ToHexString(from.Raw(FarSelf.PrintLength)), called = from.Text(Post.MostName);
         var places = new IPEndPoint[from.Num(0, MostPlaces + 1)];
         for (int n = 0; n < places.Length; n++) places[n] = Post.ReadPoint(ref from);
         from.End();
-        if (FarLock.IdOf(key) == _own.Id || Know(key, now, false) is not { } friend) return;
+        // Who is not at the table yet hears only of the host, and nobody is let in by another one than the host.
+        if (FarLock.IdOf(key) == _own.Id || !teller.IsIn && !leads || Know(key, now, false) is not { } friend) return;
         if (friend.HeardAt == 0) friend.Leads = leads;
+        if (teller.IsIn && isIn && !Leads && !friend.IsIn)
+        {
+            (friend.IsIn, friend.Print, friend.Called) = (true, print, called);
+            _guests.Keep(print, called, false);                     // when I have to lead the match on he comes back to me
+        }
         foreach (IPEndPoint place in places) Learn(friend, place, now);
     }
 
     private const int MostPassed = 400_000;                         // bytes in a second for each friend: a whole state in a few seconds, and no more
     private void PassOn(Friend friend, ReadOnlySpan<byte> what, long now)
     {
-        if (what.Length < 8 + DataHead || !_friends.TryGetValue(BinaryPrimitives.ReadUInt64LittleEndian(what), out Friend? to) || to == friend || to.Best is not { Direct: true } way) return;
+        if (what.Length < 8 + DataHead || !_friends.TryGetValue(BinaryPrimitives.ReadUInt64LittleEndian(what), out Friend? to) || to == friend || to.Best is not { Direct: true } way || !(friend.IsIn ? to.IsIn || friend.Leads : to.IsIn && to.Leads)) return;
         what = what[8..];
         if (what[0] != DataMark || BinaryPrimitives.ReadUInt64LittleEndian(what[1..]) != friend.Id) return; // only what is his own
         if (friend.Passed.Second != now / 1000) friend.Passed = (now / 1000, 0);

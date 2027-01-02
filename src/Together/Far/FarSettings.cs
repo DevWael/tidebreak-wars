@@ -26,6 +26,13 @@ public sealed record FarSettings
     public int HousePort { get; init; } = HouseCall.Port;
     /// <summary>Hears of everything that goes on beside the game: the program may not end in the middle of it.</summary>
     public Action<Task>? Works { get; init; }
+    /// <summary>By this the friends know this game again. Without it a new one is drawn.</summary>
+    public FarSelf? Self { get; init; }
+    public FarGuests? Guests { get; init; }
+    /// <summary>For tests: whoever knocks is let in at once.</summary>
+    public bool LetsAllIn { get; init; }
+    /// <summary>For tests: what the clock of this computer takes for today.</summary>
+    public int? Today { get; init; }
     internal int Port { get; init; }
 
     internal IPAddress[] Here()
