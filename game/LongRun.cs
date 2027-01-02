@@ -120,7 +120,7 @@ internal sealed partial class LongRun(Main main, string kind) : Node
             while (battle.Now.Tick < to * 1200 && battle.Match.Winner < 0) await Goes(battle, 1);
             Tell($"minute {battle.Now.Tick / 1200}, {Enumerable.Range(0, battle.Now.Alive.Length).Count(i => battle.Now.Alive[i])} alive"); // no text
         }
-        if (battle.Match.Winner >= 0) throw new InvalidOperationException($"it ended at minute {battle.Now.Tick / 1200}"); // no text
+        if (battle.Match.Winner >= 0) throw new InvalidOperationException($"it ended at minute {battle.Now.Tick / 1200}, side {battle.Match.Winner} has won, out: {string.Join(' ', battle.Now.Out)}"); // no text
     }
 
     // So many minutes of the match, at the speed that was asked for. What holds up a match (a page, a pause) is a fault after two minutes of our time.
@@ -154,7 +154,7 @@ internal sealed partial class LongRun(Main main, string kind) : Node
         battle.BetweenTicks(() =>
         {
             World world = battle.Match.World;
-            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.TypeOf(i) is { KeepsAlive: true, IsBuilding: true } type) world.Health[i] = Math.Max(world.Health[i], type.Health);
+            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.TypeOf(i) is { KeepsAlive: true, IsBuilding: true } type) world.Health[i] = Math.Max(world.Health[i], type.Health * 50); // more than any single blow
         });
     }
 
