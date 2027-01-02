@@ -391,8 +391,9 @@ public sealed partial class World
         if (ability.Effect == Effect.Hide) { if (Aim[i] >= 0 && (HackerOf(Aim[i]) == i || _work[i] > BreakInTicks / 2)) UseAbility(i); return; }
         if (ability.Effect == Effect.Dive) { if (WouldEscape(i)) UseAbility(i); return; }
         if (ability.Effect == Effect.Flare) { if (WantsLight(i)) UseAbility(i); return; }
-        if (ability.Effect == Effect.Crate) { if (FightersBeside(i, ability.Radius) >= 3) UseAbility(i); return; }
-        if (_seenCount == 0) return;
+        if (ability.Effect == Effect.Crate) { if (FightersBeside(i, ability.Radius) >= (Has(i, Wit.Turns) ? 2 : 3)) UseAbility(i); return; }
+        // First the smoke, then the tanks: both are up before the first shot, and not when the enemy stands beside them.
+        if (_seenCount == 0 && !(ability.Effect is Effect.Decoys or Effect.Storm && Has(i, Wit.Turns) && MeetsSoon(i))) return;
         if (ability.Effect == Effect.FireWall) { if (Stances[i] != Stance.HoldFire && Aim[i] >= 0 && WallPlace(i).Worth >= 1100) UseAbility(i); return; }
         // Copies and a storm are for a fight that others have: there must be some near him, and an enemy who may shoot at them.
         if (ability.Effect == Effect.Decoys) { if (WorthCopying(i, ability.Radius) >= 900) UseAbility(i); return; }

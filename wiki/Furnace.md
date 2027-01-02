@@ -38,6 +38,8 @@ One or two in an army are enough. It costs 1,200 and is poor against tanks, so b
 
 ## Numbers
 
+**Wall of Fire** (key **F**): burns for 12 seconds. Your own units can cross it. Lasts 2 s; can be used again after 40 s; reaches 24 m around the unit.
+
 **Strong against:** soldiers, buildings  
 **Weak against:** artillery, missile soldiers
 

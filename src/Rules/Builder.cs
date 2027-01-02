@@ -620,7 +620,7 @@ public sealed partial class Builder
         return harm * to.Cost / to.Health * 10 / from.Cost * Math.Clamp(gun.Range * 100L / far, 40, 180) / 100;
     }
 
-    /// <summary>Easy forgets about abilities, Medium leaves them to the crews, and better players let units hold their ground too.</summary>
+    /// <summary>Easy forgets about abilities. Medium leaves them to the crews, all but the one that nails a tank to its place: that is for better players.</summary>
     private void PermitAbilities()
     {
         for (int on = 0; on < 2; on++)
@@ -628,7 +628,7 @@ public sealed partial class Builder
             int[] units = [.. _mine.Where(i => _world.TypeOf(i).Ability.Use != AbilityUse.None && _world.Auto[i] == (on == 0) && Wanted(_world.TypeOf(i).Ability) == (on == 1))];
             if (units.Length > 0) Give(OrderKind.SetAuto, on, units);
         }
-        bool Wanted(Ability ability) => ability.Auto ? _level > BotLevel.Easy : _level >= BotLevel.Hard;
+        bool Wanted(Ability ability) => ability.Auto || ability.Range == 100 ? _level > BotLevel.Easy : _level >= BotLevel.Hard;
     }
 
     /// <summary>Engineers go along behind an attack and take what it has shot half to pieces.</summary>

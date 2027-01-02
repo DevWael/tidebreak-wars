@@ -76,6 +76,15 @@ public sealed partial class World
         return false;
     }
 
+    private const long Soon = 85_000;
+
+    /// <summary>His side sees an armed enemy whom the friends around him will meet in a few seconds.</summary>
+    private bool MeetsSoon(int i)
+    {
+        foreach (int enemy in InSight(Team[i])) if (Alive[enemy] && TypeOf(enemy).Damage > 0 && !IsUp(enemy) && DistanceBetween(i, enemy) < Soon * Soon) return true;
+        return false;
+    }
+
     /// <summary>Missiles fly at friends whom a jammer covers only with full power.</summary>
     private bool WouldSpoil(int i)
     {
@@ -122,7 +131,43 @@ public sealed partial class World
         }
     }
 
-    private void RaiseWall(int i) => (_wallX[i], _wallY[i], _) = WallPlace(i);
+    /// <summary>For the screen: the places on which the ability of a unit would work now, each with its radius in mm.</summary>
+    public void WorksAt(int i, List<(int X, int Y, int Radius)> places)
+    {
+        Ability ability = TypeOf(i).Ability;
+        switch (ability.Effect)
+        {
+            case Effect.Flare: if (FlarePlace(i) is >= 0 and var lit) places.Add((X[lit], Y[lit], ability.Radius)); break;
+            case Effect.FireWall:
+                (int x, int y, _) = WallPlace(i);
+                long dx = x - X[i], dy = y - Y[i], length = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy));
+                for (int n = -3; n <= 3; n++) places.Add((InMap((int)(x - dy * n * ability.Radius / 3 / length), Map.Wide), InMap((int)(y + dx * n * ability.Radius / 3 / length), Map.High), EmberReach));
+                break;
+            case Effect.None when TypeOf(i).Jams > 0: places.Add((X[i], Y[i], TypeOf(i).Jams * ability.Range / 100)); break;
+            case Effect.Mend or Effect.Sweep or Effect.Decoys or Effect.Storm or Effect.Crate or Effect.GreatLight: places.Add((X[i], Y[i], ability.Radius)); break;
+        }
+    }
+
+    /// <summary>Where a wall of its side stands or grows already, the next one makes it longer: to one end, then to the other.</summary>
+    private void RaiseWall(int i)
+    {
+        (int x, int y, _) = WallPlace(i);
+        long dx = x - X[i], dy = y - Y[i], length = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy));
+        int wide = 2 * TypeOf(i).Ability.Radius;
+        (_wallX[i], _wallY[i]) = (x, y);
+        for (int n = 1; n < 6 && Walled(_wallX[i], _wallY[i]); n++)
+        {
+            long off = (n + 1) / 2 * (long)wide * (n % 2 == 1 ? 1 : -1);
+            (_wallX[i], _wallY[i]) = (InMap((int)(x - dy * off / length), Map.Wide), InMap((int)(y + dx * off / length), Map.High));
+        }
+
+        bool Walled(int atX, int atY)
+        {
+            for (int other = 0; other < Count; other++)
+                if (other != i && Alive[other] && Team[other] == Team[i] && TypeOf(other).Ability.Effect == Effect.FireWall && Tick < _boostUntil[other] + 8 * Tide.TicksPerSecond && _boostUntil[other] > 0 && Square(_wallX[other] - atX) + Square(_wallY[other] - atY) < Square(wide * 2 / 3)) return true;
+            return false;
+        }
+    }
 
     /// <summary>One rocket after the other, from the middle to both ends, so that one sees the wall grow.</summary>
     private void RunFireWalls()

@@ -807,6 +807,7 @@ What a country has besides that of its union, or instead of it. Where a building
 
 - **Furnace.** Fires 8 fire rockets at short range. It must stop to shoot.
   - Furnace rockets: 98 x 8 fire every 7 s, 12 to 50 m, 8 m blast. Damage a second: 168 to infantry, 84 to light vehicles, 39 to tanks, 45 to ships.
+  - F, Wall of Fire: Burns for 12 seconds. Your own units can cross it.
   - Strong against: Soldiers, buildings.
   - Weak against: Artillery, missile soldiers.
   - Sea: Drowns on low ground when the sea comes.
