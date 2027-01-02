@@ -15,6 +15,14 @@ longlight --moment=giant:longlight --ages=-3,0.5,1.5,2.5,3.5,5,6.5,8,8.9,14
 domna --moment=giant:domna --ages=-3,0.5,1.5,2.5,3.5,5,6.5,8,9,14
 longlight-falls --moment=felled:longlight --ages=-1,1,3,5,7,8.1,8.6,9.5,13,30
 domna-falls --moment=felled:domna --ages=-1,1,3,5,7,8.1,8.6,9.5,13,30
+domna-walks --moment=walk:domna --ages=0,0.5,1,1.5,2,2.5,3,3.5,4,4.5 --zoom=130
+longlight-walks --moment=walk:longlight --ages=0,0.5,1,1.5,2,2.5,3,3.5,4,4.5 --zoom=130
+domna-wades --moment=wade:domna --ages=0,0.5,1,1.5,2,2.5,3,3.5,4,4.5 --zoom=130
+longlight-wades --moment=wade:longlight --ages=0,0.5,1,1.5,2,2.5,3,3.5,4,4.5 --zoom=130
+domna-fires --moment=fires:domna --ages=-0.3,0.1,0.4,0.8,1.2,1.7,2.2,3,5,9
+longlight-fires --moment=fires:longlight --ages=-0.3,0.1,0.2,0.4,0.6,0.9,1.5,2.5,4,7
+domna-parts --moment=loses:domna --ages=-0.3,0.3,1,2.8,3.4,4.2,6.4,7,9.6,12 --zoom=130
+longlight-parts --moment=loses:longlight --ages=-0.3,0.3,1,2.8,3.4,4.2,6.4,7,9.6,12 --zoom=130
 main --moment=main --ages=-3,-0.3,0.15,0.5,1,1.8,3,6,14,35
 airship --moment=airship --beside=-58,38 --ages=-1,0.3,1,1.7,2.2,2.8,3.6,6,14,30
 ship --moment=wild:0 --minute=10 --blow=86 --ages=-40,-20,-8,-3,-0.5,0.5,1.5,4,12,30

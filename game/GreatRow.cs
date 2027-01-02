@@ -6,8 +6,8 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: the great moments of a match as one row (docs/great-moments.md, tools/great.sh). Each one happens in a match between two computers
 /// that has gone on for some minutes, and is seen from the usual height. --great=FOLDER --moment=KIND[:ID] with KIND strike, giant, felled, main, airship, wild, sea or
-/// victory, --ages=SECONDS,... around the blow, --minute=N when it begins, --map=NAME, --seed=N, --countries=ID,ID, --zoom=M, --aside=X,Z how far the view looks beside it.
-/// --hurt=25: a giant has only 25 % of its health before it falls. Use it with --fixed-fps 15. --preset=0 is Low. --cost=1 says how long our own work for one picture took at most, --hear=1 (headless, without --fixed-fps) how loud it is.
+/// victory, or walk, wade, fires or loses with a giant (GreatRow.Giants.cs), --ages=SECONDS,... around the blow, --minute=N when it begins, --map=NAME, --seed=N, --countries=ID,ID, --zoom=M, --aside=X,Z how far the view looks beside it, --aside=weapon at the building that fires, and the ages are counted from the order.
+/// --hurt=25: a giant has only 25 % of its health before it falls. Use it with --fixed-fps 15. --preset=0 is Low. --teams=1v1v1v1v1v1v1v1 fills the field with other computers. --cost=1 says how long our own work for one picture took at most, --hear=1 (headless, without --fixed-fps) how loud it is.
 /// </summary>
 public sealed partial class GreatRow(Main main, string folder) : Node
 {
@@ -22,6 +22,8 @@ public sealed partial class GreatRow(Main main, string folder) : Node
         catch (Exception problem) { GD.PrintErr(problem); }
         System.Environment.Exit(0); // it only takes pictures, so nothing has to be put away
     }
+
+    private Vector2 _weapon; // where the building stands that fires
 
     private int Type(string name) => World.Types.Find(name);
     private Vector2 Of(int unit) => new(World.X[unit] / 1000f, World.Y[unit] / 1000f);
@@ -50,6 +52,7 @@ public sealed partial class GreatRow(Main main, string folder) : Node
         string own = power?.Country is { Length: > 0 } of ? of : id is "domna" ? "russia" : "france";
         string[] countries = Option("countries")?.Split(',') ?? [own, own is "russia" or "china" or "egypt" ? "germany" : "russia"];
         MatchSetup setup = (MatchSetup.Bases(Option("seed")?.ToInt() is { } seed ? (ulong)seed : 7, BotLevel.Hard, BotLevel.Hard) with { Map = Main.WantedMap ?? "Storm Coast" }).With(countries); // no text
+        if (Option("teams") is { } teams) setup = (MatchSetup.Teams(setup.Seed, setup.Map, teams, BotLevel.Hard)).With([.. countries, .. Country.All.Select(c => c.Id).Except(countries).Concat(countries).Take(teams.Split('v').Sum(n => n.ToInt()) - 2)]); // the field is full of others, and the second player is still hit by the first
         if (MatchChoice.SeaOption is { } sea) setup = setup with { Sea = sea };
         _battle = main.StartMatch(setup, open: true);
         float[] ages = [.. (Option("ages") ?? "-8,-3,-0.7,0.15,0.5,1.2,3,6,14,35").Split(',').Select(a => a.ToFloat())];
@@ -75,17 +78,18 @@ public sealed partial class GreatRow(Main main, string folder) : Node
             {
                 case "strike":
                     int weapon = Put(id, 0, Of(MainOf(0)), 14);
+                    _weapon = Of(weapon);
                     World.Charge(weapon);
                     foreach (int _ in new int[3]) Put(own is "russia" or "china" or "iran" or "north-korea" or "egypt" ? "heat-plant" : "fusion-plant", 0, Of(MainOf(0)), 14);
                     _battle.SkipTo(World.Tick + 2);
                     typeof(PlayerState).GetProperty("Charge")!.SetValue(_battle.Match.Players[0], _battle.Match.ChargeNeeded(0)); // no text
-                    int to = CellAt(middle), side = CellAt(middle + new Vector2(-60, 25));
+                    int to = CellAt(middle), side = CellAt(middle + new Vector2(-60, 25)), steered = CellAt(middle + new Vector2(45, 20));
                     int before = _battle.Match.Strikes.Count;
                     blow = World.Tick + power!.Warning + 1;
                     _battle.Match.Give(new Command(0, OrderKind.Strike, power.Aim == Aim.Way ? side : to, -1, power.Aim == Aim.Places ? [to, to - 24, side] : [], CellEnd: power.Aim == Aim.Way ? to : side, Type: Type(id)));
                     _battle.SkipTo(World.Tick + 2);
                     if (_battle.Match.Strikes.Count == before) GD.Print("it did not start"); // no text
-                    if (power.Aim == Aim.Steered) act = () => { while (!_battle.CanHandOn) System.Threading.Thread.Yield(); if (World.Tick > blow + 40 && World.Tick % 10 == 0) _battle.Match.Give(new Command(0, OrderKind.Steer, CellAt(middle + new Vector2(45, 20)), -1, [])); };
+                    if (power.Aim == Aim.Steered) act = () => { while (!_battle.CanHandOn) System.Threading.Thread.Yield(); if (World.Tick > blow + 40 && World.Tick % 10 == 0) _battle.Match.Give(new Command(0, OrderKind.Steer, steered, -1, [])); };
                     break;
                 case "giant": // it gets up out of its dock
                     int dock = Put(id == "domna" ? "casting-pit" : "deep-cradle", 0, Of(MainOf(0)), 16);
@@ -113,6 +117,9 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                 case "sea":
                     Rises(ref middle, ref blow);
                     break;
+                case "walk" or "wade" or "fires" or "loses":
+                    act = Strides(kind, id, ref middle, ref blow);
+                    break;
                 case "victory":
                     // The army of the winner stands in what is left of the base.
                     string[] army = ["halberd", "halberd", "riflemen", "thunderhead", "riflemen", "halberd", "riflemen", "bulwark"];
@@ -122,7 +129,8 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                     break;
             }
         }
-        if (Option("aside")?.Split(',') is { Length: 2 } aside) middle += new Vector2(aside[0].ToFloat(), aside[1].ToFloat());
+        if (Option("aside") == "weapon") (middle, blow) = (_weapon, _battle.Match.Strikes[^1].Start); // the side that fires
+        else if (Option("aside")?.Split(',') is { Length: 2 } aside) middle += new Vector2(aside[0].ToFloat(), aside[1].ToFloat());
         GD.Print($"{Option("moment")}: at {middle}, {watch.Elapsed.TotalSeconds:F0} s to get there"); // no text
         if (blow >= 0) _battle.SkipTo(Math.Max(World.Tick, blow + (int)(ages[0] * 20) - 100));
         _battle.ReadForShow();
@@ -155,6 +163,8 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                     if (counts) { Spent.Rest(); Spent.Take(parts); costs.Add((parts[(int)Spent.Part.Effects] + parts[(int)Spent.Part.Buildings] + parts[(int)Spent.Part.Land], (World.Tick - blow) / 20f, $"{System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - translated:F1} of it translating, {System.GC.GetTotalPauseDuration().TotalMilliseconds - paused:F1} of it tidying memory; " + string.Join(", ", parts.Select((ms, k) => (ms, k)).Where(p => p.ms > 1).Select(p => $"{Spent.Names[p.k]} {p.ms:F1}")))); } // no text
                 }
                 act?.Invoke();
+                if (_follows >= 0) _battle.LookFrom(Seen(middle), zoom, 0);
+                if (blow < 0 && _fired > 0) blow = _fired;
                 if (++frames % 40 == 0 && Option("tell") != null) GD.Print($"{n}: tick {World.Tick} of {blow}, winner {_battle.Match.Winner}, ended {_battle.EndedFor:F1}, {watch.Elapsed.TotalSeconds:F1} s"); // no text
                 if (watch.Elapsed.TotalSeconds > 900) { GD.Print("too long"); return; } // no text
             }
@@ -172,6 +182,7 @@ public sealed partial class GreatRow(Main main, string folder) : Node
             RenderingServer.RenderLoopEnabled = false;
         }
         foreach ((double took, float when, string what) in costs.OrderByDescending(c => c.Took).Take(6)) GD.Print($"COST {took:F1} ms at {when:F1} s: {what}"); // no text
+        if (counts) GD.Print($"COST {costs.Count(c => c.Took > 10)} of {costs.Count} pictures over 10 ms, {costs.Count(c => c.Took > 5)} over 5, {costs.Average(c => c.Took):F2} on average"); // no text
         GD.Print($"{Option("moment")}: done in {watch.Elapsed.TotalSeconds:F0} s"); // no text
     }
 

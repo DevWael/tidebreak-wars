@@ -240,6 +240,7 @@ public partial class Battle
         _effects.Land(gun, dress, on, spot, way);
         if (flying is { Wing: not Wing.None }) _effects.Lands(flying.Wing, dress, on, spot, way, flying.Along);
         if (on == Struck.Stone && slot >= 0 && way != Vector3.Zero && IsNaval(gun)) _effects.Broadside(gun, spot, way);
+        SlagLands(gun, spot, wet);
         if (wet) GoesOff(gun, slot, spot);
         if (onWall) _walls.Strikes(place, way);
         Shakes(gun, slot, way);

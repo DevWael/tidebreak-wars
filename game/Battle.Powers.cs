@@ -21,6 +21,7 @@ public partial class Battle
     private void SetUpStrikes()
     {
         AddChild(Strikes = new StrikeView(_terrain, _effects, _plumes));
+        _ = Slag; // made now, and not in the picture in which the first slag flies
         Strikes.Digs = (place, size) => Scars.Crater(place, size);
         _ = Strikes.Marks; // made now, and not when the first one falls
         Strikes.Rehearse();

@@ -17,6 +17,8 @@ uniform float soft = 13.0;  // over how many m it gets lower towards its ends
 uniform float bow = 0.0;    // how far its ends hang back, in m
 uniform float level;    // of the sea
 uniform float height;   // of the crest above the sea, now
+uniform float flood = 0.42; // how deep the water is that follows it over land, in m
+uniform float wall = 5.0;    // how high it piles up over land, in m
 uniform float thin;     // 0 a whole wave, 1 nothing is left of it
 varying vec3 place;
 varying vec3 upward;
@@ -46,7 +48,7 @@ vec3 surface(vec2 p) {
 	// Over land it piles up in front, and leaves brown water behind that runs off slowly.
 	vec2 at = start.xz + ahead * (p.x + over) + vec2(-ahead.y, ahead.x) * p.y;
 	float ground = ground_at(at), room = smoothstep(0.5, -0.3, ground - level - height) * smoothstep(0.0, 1.0, height) * alive * edge;
-	float pile = (5.0 + 2.6 * lumps) * rise * smoothstep(15.0, 6.0, after) + 0.42 * smoothstep(0.0, 6.0, after) * smoothstep(80.0, 30.0, after);
+	float pile = (wall + 2.6 * lumps) * rise * smoothstep(15.0, 6.0, after) + flood * (1.0 + 0.8 * lumps) * smoothstep(0.0, 6.0, after) * smoothstep(84.0, 34.0, after);
 	if (ground > level - 0.5) y = max(y, ground + pile * room);
 	return vec3(p.x + over, y, p.y);
 }
@@ -80,7 +82,7 @@ void fragment() {
 	// Foam: the crest, threads that the wave pulls up its face, the roller at its foot, and lace on what follows.
 	float lace = texture(foam_map, place.xz / 17.0 + vec2(TIME * 0.03, 0.0)).r, fine = texture(foam_map, place.zx / 6.1 - vec2(0.0, TIME * 0.05)).r;
 	float threads = texture(foam_map, vec2(across / 9.0, place.y / 30.0 - TIME * 0.22)).r;
-	float crest = smoothstep(0.66, 0.98, high + 0.30 * (lace - 0.5)) * smoothstep(17.0, 5.0, behind);
+	float crest = smoothstep(0.66, 0.98, high + 0.30 * (lace - 0.5)) * smoothstep(mix(17.0, 11.0, step(1.0, flood)), 4.0, behind);
 	float face = smoothstep(0.42, 0.75, threads) * smoothstep(0.25, 0.7, steep) * 0.75 * smoothstep(20.0, 8.0, behind);
 	float foot = smoothstep(2.6, 0.2, deep + 1.6 * (lace - 0.5)) * smoothstep(9.0, 1.0, behind);
 	float wide = texture(foam_map, place.xz / 41.0 - vec2(0.0, TIME * 0.02)).r;
