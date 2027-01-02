@@ -67,11 +67,11 @@ internal sealed partial class HomeDoor
                 if (answer.Length >= 60 && answer[0] == 2 && answer[1] == 0x81 && answer[3] == 0 && answer.AsSpan(24, 12).SequenceEqual(_nonce))
                 {
                     Opened("PCP", UdpCarrier.Plain(new IPEndPoint(new IPAddress(answer.AsSpan(44, 16)), BinaryPrimitives.ReadUInt16BigEndian(answer.AsSpan(42)))));
-                    Closes(async () => await Said(way, Pcp(own, 0)).ConfigureAwait(false));
+                    Closes(() => Alone(router, Pcp(own, 0)));
                 }
-                else if (answer.Length >= 4 && answer[0] == 0) await ByOldWords(way).ConfigureAwait(false); // it speaks only the older one
+                else if (answer.Length >= 4 && answer[0] == 0) await ByOldWords(way, router).ConfigureAwait(false); // it speaks only the older one
             }
-            else await ByOldWords(way).ConfigureAwait(false);
+            else await ByOldWords(way, router).ConfigureAwait(false);
             if (Outside == null) return;
             await Task.Delay(Lasts / 2 * 1000, _end.Token).ConfigureAwait(false);
         }
@@ -91,12 +91,12 @@ internal sealed partial class HomeDoor
         return letter;
     }
 
-    private async Task ByOldWords(UdpClient way)
+    private async Task ByOldWords(UdpClient way, IPAddress router)
     {
         if (await Said(way, [0, 0]).ConfigureAwait(false) is not { Length: >= 12 } where || where[1] != 128 || where[3] != 0) return;
         if (await Said(way, Old(Lasts)).ConfigureAwait(false) is not { Length: >= 16 } door || door[1] != 129 || door[3] != 0) return;
         Opened("NAT-PMP", new IPEndPoint(new IPAddress(where.AsSpan(8, 4)), BinaryPrimitives.ReadUInt16BigEndian(door.AsSpan(10))));
-        Closes(async () => await Said(way, Old(0)).ConfigureAwait(false));
+        Closes(() => Alone(router, Old(0)));
 
         byte[] Old(int lasts)
         {
@@ -107,6 +107,14 @@ internal sealed partial class HomeDoor
             BinaryPrimitives.WriteInt32BigEndian(letter.AsSpan(8), lasts);
             return letter;
         }
+    }
+
+    // The way of before is closed by then.
+    private static async Task Alone(IPAddress router, byte[] letter)
+    {
+        using var way = new UdpClient(AddressFamily.InterNetwork);
+        way.Connect(router, 5351);
+        await Said(way, letter).ConfigureAwait(false);
     }
 
     private static async Task<byte[]?> Said(UdpClient way, byte[] letter)

@@ -18,18 +18,23 @@ internal static class FarDoor
     /// <summary>Only a game that somebody plays asks anybody outside. For a test the phone book is named: --book=ADDRESS:PORT,… --router</summary>
     public static void Begin(string[] arguments)
     {
+        _forgets = arguments.Length > 0 && !arguments.Any(a => a.StartsWith("--book=")); // no text
+        Load();
         string? book = arguments.FirstOrDefault(a => a.StartsWith("--book="))?[7..]; // no text
         bool plays = arguments.Length == 0;
-        _forgets = !plays && book == null;
         FarSettings.Usual = new FarSettings
         {
             Roots = book?.Split(',') ?? (plays ? FarSettings.Public : []),
-            Good = plays ? [.. _good.Select(g => IPEndPoint.TryParse(g, out IPEndPoint? at) ? at : null).OfType<IPEndPoint>()] : [],
+            Good = plays ? Kept : [],
             AsksRouter = plays || arguments.Contains("--router"), // no text
             CallsHouse = true,
             Works = work => Beside.Knows(work),
         };
+        _plays = plays;
     }
+
+    private static bool _plays;
+    private static IPEndPoint[] Kept => [.. _good.Select(g => IPEndPoint.TryParse(g, out IPEndPoint? at) ? at : null).OfType<IPEndPoint>()];
 
     /// <summary>Everybody in the house sees my table, or only who has the code comes in. Kept for the next time.</summary>
     public static bool Near { get { Load(); return _near; } set { Load(); _near = value; Save(); } }
@@ -55,11 +60,11 @@ internal static class FarDoor
     public static FarCarrier Table(UdpCarrier way, TableCode? code = null) => new(way, code ?? TableCode.Draw(), Main.HandClock) { Near = Near };
     public static FarCarrier To(TableCode code, params IPEndPoint[] at) => new(new UdpCarrier(), code, Main.HandClock, knocks: at);
 
-    /// <summary>Goes to a match of the house: with its code where it has one.</summary>
-    public static Session Join(Invitation match)
+    /// <summary>Goes to a match of the house: its host tells the code to whoever wants to come in.</summary>
+    public static async Task<Session> Join(Invitation match)
     {
-        TableCode? code = TableCode.Read(match.Code) ?? (match.Mine ? TableCode.Read(Last) : null);
-        return code == null ? Session.Join(new UdpCarrier(), match.At, Identity.Passport, clock: Main.HandClock, version: Main.Version) : Join(To(code, match.At));
+        TableCode? code = (match.Coded ? await HouseCall.AskCode(match.At) : null) ?? (match.Mine ? TableCode.Read(Last) : null);
+        return code == null ? Session.Join(new UdpCarrier(), match.At, Identity.Passport, clock: Main.HandClock, version: Main.Version) : Join(new FarCarrier(new UdpCarrier(), code, Main.HandClock, knocks: [match.At]) { Quiet = true });
     }
 
     public static Session Join(FarCarrier way) => Session.Join(way, Identity.Passport, clock: Main.HandClock, version: Main.Version);
@@ -74,7 +79,12 @@ internal static class FarDoor
     {
         if (session?.FarReport() is not { Length: > 0 } lines) return;
         string[] good = [.. session.FarGood().Select(g => g.ToString())];
-        if (good.Length > 5) { _good = [.. good.Take(40)]; Save(); }
+        if (good.Length > 5)
+        {
+            _good = [.. good.Take(40)];
+            if (_plays) FarSettings.Usual = FarSettings.Usual with { Good = Kept };
+            Save();
+        }
         using var file = Godot.FileAccess.Open(Notes, Godot.FileAccess.ModeFlags.Write);
         if (file == null) return;
         file.StoreLine($"version {Main.Version}, rules {Pack.Rules:x16}, {OS.GetName()}, {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC, {(session.IsHost ? "host" : "guest")}"); // no text

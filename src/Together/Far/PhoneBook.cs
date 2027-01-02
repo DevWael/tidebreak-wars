@@ -12,7 +12,7 @@ namespace TidebreakWars.Together;
 /// </summary>
 /// <remarks>A search goes from computer to computer, each time nearer to the name that is looked for. The eight nearest keep what stands under it. Afterwards
 /// one of them in turn is asked every two seconds: nothing else is needed to see a friend come.</remarks>
-internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoint> found, Action<string> note, FarSettings settings)
+internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoint, IPEndPoint> found, Action<string> note, FarSettings settings)
 {
     private const int Beside = 4, Nearest = 8, MostAsked = 90, MostKnown = 400, AnswersIn = 1500, SlowAfter = 500, AsksEvery = 2000, SaysEvery = 12 * 60_000, LooksAnew = 6 * 60_000;
 
@@ -58,20 +58,20 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
     public long Since(long now) => _began < 0 ? 0 : now - _began;
     /// <summary>Those who have answered: the next search begins with them.</summary>
     public IEnumerable<IPEndPoint> Good => _good.Values;
-    /// <summary>My address as the others see it, the most frequent first.</summary>
-    public IEnumerable<IPEndPoint> Seen => _seen.Values.GroupBy(p => p).OrderByDescending(g => g.Count()).Select(g => g.Key);
+    /// <summary>My address as the others see it, the most frequent first. One alone may be a liar.</summary>
+    public IEnumerable<IPEndPoint> Seen => _seen.Values.GroupBy(p => p).Where(g => g.Count() > 1).OrderByDescending(g => g.Count()).Select(g => g.Key);
     /// <summary>Everybody sees me at another door: the router opens a new one for each.</summary>
     public bool? EachAnotherDoor => _seen.Count(s => s.Key.AddressFamily == AddressFamily.InterNetwork) < 3 ? null : _seen.Where(s => s.Key.AddressFamily == AddressFamily.InterNetwork).Select(s => s.Value.Port).Distinct().Count() > 2;
 
     /// <summary>Writes me down under one name and looks who stands under the other.</summary>
-    public void Begin(byte[] says, byte[] reads, bool six, long now)
+    public void Begin(byte[] says, byte[][] reads, bool six, long now)
     {
         if (Runs) return;
         _began = now;
         (Written, _told) = (false, false);
         foreach (bool way in six ? new[] { false, true } : [false])
         {
-            _all.Add(new Search(reads, false, way) { Began = now });
+            foreach (byte[] name in reads) _all.Add(new Search(name, false, way) { Began = now });
             _all.Add(new Search(says, true, way) { Began = now });
         }
         if (!_rootsAsked) { _rootsAsked = true; Task roots = AskRoots(); settings.Works?.Invoke(roots); }
@@ -146,11 +146,12 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
             if (near.Length > 0 && near.All(n => n.Answered || now - n.AskedAt > SlowAfter && n.AskedAt >= 0) && near.Any(n => n.Answered) || one.Asked >= MostAsked && !_asked.Values.Any(a => a.Search == one))
             {
                 (one.DoneAt, one.PolledAt) = (now, now);
-                one.Nodes.RemoveAll(n => !n.Answered && n.AskedAt < 0);
             }
             else if (one.Nodes.Count == 0 && now - one.Began > 10_000) Anew(one, now); // the network was not there yet
         }
         if (one.DoneAt < 0) return;
+        // Somebody nearer may have been slow, or those who seemed the nearest were not there at all: the search goes on until the eight nearest have answered.
+        if (one.Asked < MostAsked && _asked.Values.Count(a => a.Search == one) < Beside && one.Nodes.Take(Nearest).FirstOrDefault(n => n.AskedAt < 0) is { } missing) { one.Asked++; Ask(one, missing, now); }
         Node[] keepers = [.. one.Nodes.Where(n => n.Answered).Take(Nearest)];
         if (one.Says)
         {
@@ -173,6 +174,8 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
     private void Learn(Search one, IPEndPoint at, byte[] id)
     {
         if (at.AddressFamily == AddressFamily.InterNetworkV6 != one.Six || one.Nodes.Count >= MostKnown || !settings.MayBeOutside(at) || !one.Known.Add(House(at.Address))) return;
+        // Who has rented a street of addresses is still one: two of it are enough.
+        if (!settings.Everywhere && id.Length > 0 && !one.Six && one.Nodes.Count(n => n.Id.Length > 0 && n.At.Address.GetAddressBytes().AsSpan(0, 3).SequenceEqual(at.Address.GetAddressBytes().AsSpan(0, 3))) >= 2) return;
         one.Nodes.Add(new Node(at) { Id = id });
         if (id.Length > 0) Sort(one);
     }
@@ -200,7 +203,7 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
     {
         node.AskedAt = now;
         byte[] key = BitConverter.GetBytes(Number(one, node, false, now));
-        (string, object)[] about = one.Six ? [("id", _me), ("info_hash", one.Name), ("want", new object[] { "n6" })] : [("id", _me), ("info_hash", one.Name), ("want", _all.Count > 2 ? ["n4", "n6"] : new object[] { "n4" })];
+        (string, object)[] about = one.Six ? [("id", _me), ("info_hash", one.Name), ("want", new object[] { "n6" })] : [("id", _me), ("info_hash", one.Name), ("want", _all.Any(a => a.Six) ? ["n4", "n6"] : new object[] { "n4" })];
         send(node.At, Ben.Write(new (string, object)[] { ("a", about), ("q", "get_peers"), ("ro", 1), ("t", key), ("y", "q") }));
     }
 
@@ -237,7 +240,7 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
             for (int n = 0; n + size <= near.Length && n < 16 * size; n += size) if (Point(near.AsSpan(n + 20, size - 20)) is { } at) Learn(other, at, near[n..(n + 20)]);
         }
         if (!one.Says && said.GetValueOrDefault("values") is List<object> values)
-            foreach (object value in values.Take(50)) if (value is byte[] there && Point(there) is { } at && settings.MayBeOutside(at)) found(at);
+            foreach (object value in values.Take(20)) if (value is byte[] there && Point(there) is { } at && settings.MayBeOutside(at)) found(at, from);
     }
 
     private static IPEndPoint? Point(ReadOnlySpan<byte> bytes) => bytes.Length is 6 or 18 && (bytes[^2] << 8 | bytes[^1]) is > 0 and var port ? UdpCarrier.Plain(new IPEndPoint(new IPAddress(bytes[..^2]), port)) : null;

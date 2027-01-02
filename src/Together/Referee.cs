@@ -320,6 +320,7 @@ internal sealed partial class Referee
         if (name.Length == 0) name = "?";
         if (_sentAway.Contains(print)) { Refuse(Refusal.SentAway); return; }
         Member? known = _members.Find(m => m.Print == print);
+        if (known is { Pipe: Link old } && Misses != null && pipe is Link his && !old.There.Equals(his.There) && old.Silence(now) < 1000 && !known.Left) { _note($"{known.Name} is here already"); Refuse(Refusal.Running); return; } // nobody takes the chair of somebody who sits on it
         if (Setup != null)
         {
             // Only who was in the match from the start comes back into it.

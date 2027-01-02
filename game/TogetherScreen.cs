@@ -151,12 +151,19 @@ public sealed partial class TogetherScreen : SidesScreen
         Join(() => FarDoor.Join(FarDoor.To(code)), "");
     }
 
-    private void JoinHouse(Invitation match)
+    private async void JoinHouse(Invitation match)
     {
         if (_session != null || _finds) return;
         // Without this the host would say the same, a moment later.
         if (match.Rules != Pack.Rules) { _said = Say(Refusal.OtherVersion, match.Version); ShowFoot(); return; }
-        Join(() => FarDoor.Join(match), match.Host);
+        (_finds, _said) = (true, "");
+        ShowFoot();
+        Session session;
+        try { session = await FarDoor.Join(match); }
+        catch (System.Net.Sockets.SocketException) { _finds = false; _said = T("No network"); ShowFoot(); return; }
+        if (!IsInstanceValid(this) || !IsInsideTree() || !_finds) { session.Dispose(); return; }
+        _finds = false;
+        Join(() => session, match.Host);
     }
 
     private void Join(Func<Session> way, string host)

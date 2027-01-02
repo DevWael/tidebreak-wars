@@ -224,6 +224,52 @@ public class FarFriendsTests
         _ = Ben.Read(System.Text.Encoding.ASCII.GetBytes("d" + string.Concat(Enumerable.Repeat("1:ai1e", 9000)) + "e"));
     }
 
+    [Fact]
+    public void A_recorded_knock_gets_one_answer_and_leaves_nothing()
+    {
+        TableCode code = TableCode.Draw();
+        code.Keys.Wait();
+        var village = new Village();
+        var thief = new Thief(village.House());
+        using var one = new FarCarrier(thief, code, () => _now, new FarSettings(), [new IPEndPoint(IPAddress.Loopback, 2)]);
+        var box = new byte[2048];
+        ICarrier house = village.House();
+        _now += 100;
+        one.Receive(box, out _);                                    // the first knock, and nobody is there yet
+        byte[] knock = Assert.Single(thief.Taken).Letter;
+        using var other = new FarCarrier(house, code, () => _now, new FarSettings());
+        using ICarrier spy = village.House();
+        other.Receive(box, out _);
+        for (int n = 0; n < 50; n++) { spy.Send(new IPEndPoint(IPAddress.Loopback, 2), knock); other.Receive(box, out _); _now += 100; }
+        int answers = 0;
+        while (spy.Receive(box, out _) is > 0 and var length) { answers++; Assert.True(length <= knock.Length); }
+        Assert.InRange(answers, 1, 50);
+        Assert.Equal(FarStage.Asks, other.Stage);                   // nobody is known by it
+    }
+
+    [Fact]
+    public void Whoever_has_become_the_host_is_found_by_the_one_who_comes_back()
+    {
+        Town.House home = _town.Build(RouterKind.Usual), far = _town.Build(RouterKind.Usual), other = _town.Build(RouterKind.Usual);
+        TableCode code = TableCode.Draw();
+        using FarCarrier guest = Way(far, code);
+        (guest.Seeks, guest.Leads) = (true, false);
+        var box = new byte[2048];
+        void Pass(int milliseconds, params FarCarrier[] all) { for (long end = _now + milliseconds; _now < end; _now += 5) { _town.Look(); foreach (FarCarrier one in all) while (one.Receive(box, out _) >= 0) { } } }
+        Pass(7000, guest);                                          // he looks for the host who has died
+        (guest.Leads, guest.MissesHost) = (true, true);             // and goes on in his place
+        Pass(3000, guest);
+        using FarCarrier back = Way(home, code);
+        back.Seeks = true;
+        Pass(15_000, guest, back);
+        Assert.Equal(guest.Me, back.Host);
+        // Two who both lead find each other too: each has opened his own save.
+        using FarCarrier second = Way(other, code);
+        (second.Seeks, second.Leads, second.MissesHost) = (true, true, true);
+        Pass(15_000, guest, second);
+        Assert.Contains(guest.Me, second.OtherHosts);
+    }
+
     // --- In the house ---
 
     [Fact]
@@ -245,7 +291,7 @@ public class FarFriendsTests
         }
         host.Near = true;
         for (int n = 0; n < 300 && search.Found.Count == 0; n++) { search.Look(); door.Look(); host.Look(); Thread.Sleep(10); }
-        Assert.Equal(code.Text, Assert.Single(search.Found).Code);
+        Assert.True(Assert.Single(search.Found).Coded);
     }
 
     [Fact]
@@ -258,7 +304,14 @@ public class FarFriendsTests
         host.Breathe();
         var at = new IPEndPoint(IPAddress.Loopback, host.Port);
         Assert.True(code.Is(await HouseCall.AskCode(at)));
+        // Now only with the code: whoever was told the old one and does not sit here has nothing.
         host.Near = false;
+        Assert.False(code.Is(host.Code));
+        await host.Code!.Keys;
         Assert.Null(await HouseCall.AskCode(at));
+        TableCode now = host.Code;
+        host.Near = true;
+        host.Near = false;
+        Assert.True(now.Is(host.Code)); // nobody was told this one
     }
 }

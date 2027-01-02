@@ -26,7 +26,8 @@ public partial class Main
                         _loading = false;
                         var page = new TogetherScreen();
                         ShowTogether(page);
-                        page.GoTo(() => FarDoor.Join(there));
+                        Session his = await FarDoor.Join(there);
+                        page.GoTo(() => his);
                         return;
                     }
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

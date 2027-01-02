@@ -12,7 +12,7 @@ public sealed partial class Session
     /// <summary>The code of this table, or null when it is one without.</summary>
     public TableCode? Code => Far?.Code;
     /// <summary>Everybody in the house sees this table and may come. Without it only who has the code.</summary>
-    public bool Near { get { lock (_door) return Far?.Near ?? true; } set { lock (_door) Far?.Near = value; } }
+    public bool Near { get { lock (_door) return Far?.Near ?? true; } set { lock (_door) if (value) Far?.Near = true; else Far?.Shut(); } }
     internal byte[]? HouseSign(ulong question) { lock (_door) return Far?.HouseSign(question); }
     /// <summary>Somebody of this match sits in another house.</summary>
     public bool HasFar { get { lock (_door) return Far?.HasFar ?? false; } }
@@ -41,6 +41,7 @@ public sealed partial class Session
         far.Seeks = _referee != null
             ? Setup == null ? Table?.Chairs.Any(c => c.Kind == ChairKind.Open) == true : !_over && Persons.Any(p => p.Player != Player && p.Presence is Presence.Led or Presence.Away)
             : Stage == Stage.Knocking || _lost >= 0 || _up?.Silence(_clock()) > _settings.Hiccup;
+        far.MissesHost = _referee != null && Setup != null && !_over && Persons.Any(p => p.Player != Player && p.Presence is Presence.Led or Presence.Away);
         _referee?.Misses = far.Misses;
     }
 
@@ -49,7 +50,7 @@ public sealed partial class Session
 
     private bool FarGivesUp(long now)
     {
-        if (Far is not { } far || _hostAt != null) return now - _knocksSince > 8000;
+        if (Far is not { Quiet: false } far || _hostAt != null) return now - _knocksSince > 8000;
         // Who is reached and builds his match answers later.
         if (now - _knocksSince <= FarPatience) return false;
         Note($"no way after {(now - _knocksSince) / 1000} s");
