@@ -486,6 +486,7 @@ internal sealed partial class Referee
         }
         else
         {
+            if (!MayHaveState(member, now)) return;
             (member.NeedsState, member.Loaded, _keep, _folkChanged) = (true, false, true, true);
             if (!led) CallComputer(member); // building the world takes him a while, and nobody waits for it
             Begin(member, true);

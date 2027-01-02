@@ -19,22 +19,26 @@ public sealed partial class FarCarrier
     private HashSet<IPAddress> _openNo = [];                        // who was sent away, by his address: a key is drawn anew in a moment
     private readonly Dictionary<IPAddress, List<long>> _visits = [];
     private readonly Dictionary<IPEndPoint, (long At, int Count)> _called = []; // and how often since he has asked last
-    private readonly Dictionary<IPAddress, (long Since, int Count)> _cards = [], _asks = [];
+    private readonly Dictionary<IPAddress, int> _unheard = [];      // letters to an address from which nobody has asked yet, whatever its doors are
+    private readonly Dictionary<IPAddress, (long Since, int Count)> _cards = [], _asks = [], _knocksOf = [];
     // The match comes first: so many letters a second go to all who look, however many they are.
-    private Measure _cardsLeft = new(25, 50), _callsLeft = new(12, 24), _knocksLeft = new(10, 20);
+    private Measure _cardsLeft = new(25, 50), _otherCards = new(10, 20), _callsLeft = new(12, 24), _knocksLeft = new(20, 40);
 
     /// <summary>Who of the friends below has a place in the match. The others are at its door still, and hear of nobody.</summary>
     public Func<IPEndPoint, bool>? Seated { get; set; }
     /// <summary>The one who leads this match, as the match itself knows it. Somebody who only says so leads nobody.</summary>
     public IPEndPoint? Follows { get; set; }
     /// <summary>He came by the open door, so nobody here knows him.</summary>
-    public bool IsStranger(IPEndPoint name) => FriendAt(name) is { Open: true };
+    /// <returns>Nothing when he is gone, and nobody knows any more.</returns>
+    public bool? IsStranger(IPEndPoint name) => FriendAt(name)?.Open;
     /// <summary>Where somebody is, whatever he says of himself: all of one address together.</summary>
     public IPAddress? HouseOf(IPEndPoint name) => FriendAt(name)?.Best?.At is { } at ? OpenLetter.HouseOf(at.Address) : null;
     /// <summary>The open match stands in the phone book.</summary>
     public bool IsListed => _openBook is { Written: true };
     /// <summary>For tests: letters that went to those who look.</summary>
     internal long OpenLetters { get; private set; }
+
+    internal const byte SaysFarewell = (byte)Inside.Farewell;
 
     /// <summary>For tests: a ping of somebody who says that he leads.</summary>
     internal static byte[] SaysHeLeads() => new Parcel().Byte((byte)Inside.Ping).Long(1).Yes(true).Yes(true).Num(0).Num(0).Num(0).Text("").Bytes(new byte[20]).ToArray();
@@ -70,8 +74,11 @@ public sealed partial class FarCarrier
 
     private void EndBook() { _openBook?.End(); _openBook = null; }
 
+    private long _leadsSince = -1;
+
     private void TendOpen(long now)
     {
+        if (!Leads) _leadsSince = -1; else if (_leadsSince < 0) _leadsSince = now;
         if (_card == null || _letter == null) return;
         if (_settings.Roots.Length + _settings.Good.Length > 0)
         {
@@ -88,16 +95,20 @@ public sealed partial class FarCarrier
             _openBook.Look(now);
         }
         // Whoever has come in and takes no place makes room for the next one.
-        foreach (Friend friend in _friends.Values.ToArray()) if (Leads && friend is { Open: true, IsIn: true, GoesAt: < 0 } && !Plays(friend) && now - friend.InAt > UnseatedFor) friend.GoesAt = now;
+        foreach (Friend friend in _friends.Values.ToArray()) if (Leads && friend is { Open: true, IsIn: true, GoesAt: < 0 } && !Plays(friend) && now - friend.InAt > UnseatedFor && now - _leadsSince > 25_000) friend.GoesAt = now; // after the host has left all of them have to find the new one first
         if (_cards.Count > 4000) _cards.Clear();
         if (_called.Count > 4000) _called.Clear();
+        if (_unheard.Count > 4000) _unheard.Clear();
+        if (_knocksOf.Count > 4000) _knocksOf.Clear();
+        if (Leads && _openNo.Count > 0 && now - _bansToldAt > 20_000) TellBans(now);
     }
 
     // Most routers let in only who was called. So whoever looks for a match writes himself down too, and gets one small letter: it opens the door for his question.
     private void CallWhoLooks(IPEndPoint at)
     {
         long now = _clock();
-        if (_letter == null || _openNo.Contains(OpenLetter.HouseOf(at.Address)) || _called.TryGetValue(at, out var last) && (now - last.At < 45_000 || last.Count >= 2) || !_callsLeft.Take(now)) return;
+        if (_letter == null || _openNo.Contains(OpenLetter.HouseOf(at.Address)) || _called.TryGetValue(at, out var last) && (now - last.At < 45_000 || last.Count >= 2) || _unheard.GetValueOrDefault(OpenLetter.HouseOf(at.Address)) >= 8 || !_callsLeft.Take(now)) return;
+        _unheard[OpenLetter.HouseOf(at.Address)] = _unheard.GetValueOrDefault(OpenLetter.HouseOf(at.Address)) + 1;
         _called[at] = (now, last.Count + 1);                        // whoever never asks is not somebody who looks
         OpenLetters++;
         _inner.Send(at, _letter.Call());
@@ -107,8 +118,12 @@ public sealed partial class FarCarrier
     {
         if (_card == null || _letter == null || letter.Length != OpenLetter.Length) return;
         IPAddress house = OpenLetter.HouseOf(from.Address);
-        if (_openNo.Contains(house) || Often(_cards, house, now, 6) || !_cardsLeft.Take(now) || _letter.Open(letter) is not { } plain || plain[0] != (byte)OpenLetter.Kind.Question) return;
-        if (_called.TryGetValue(from, out var called)) _called[from] = called with { Count = 0 };
+        if (_openNo.Contains(house) || _letter.Open(letter) is not { } plain || plain[0] != (byte)OpenLetter.Kind.Question || Often(_cards, house, now, 6)) return;
+        // Who stands in the phone book has a share of his own, so letters with invented senders do not take the place of those who really look.
+        bool stands = _called.TryGetValue(from, out var called);
+        if (stands ? !_cardsLeft.Take(now) : !_otherCards.Take(now)) return;
+        if (stands) _called[from] = called with { Count = 0 };
+        _unheard.Remove(house);
         OpenLetters++;
         _inner.Send(from, _letter.Answer(OpenLetter.TokenOf(plain), _card));
     }
@@ -123,14 +138,16 @@ public sealed partial class FarCarrier
         return false;
     }
 
-    private bool MayKnock(IPEndPoint from) => _openKnock != null && _card != null && !_openNo.Contains(OpenLetter.HouseOf(from.Address)) && _knocksLeft.Take(_clock());
+    private bool MayKnock(IPEndPoint from) => _openKnock != null && _card != null && !_openNo.Contains(OpenLetter.HouseOf(from.Address)) && !Often(_knocksOf, OpenLetter.HouseOf(from.Address), _clock(), 30) && _knocksLeft.Take(_clock());
 
-    /// <summary>To somebody of whom only a stranger has told go so many letters, in all.</summary>
+    /// <summary>To an address that has not shown that he is there go so many letters in a minute, and to so many of them.</summary>
     private bool MayAsk(IPAddress at)
     {
-        var known = _asks.GetValueOrDefault(OpenLetter.HouseOf(at));
-        if (known.Count >= MostAsks || known.Count == 0 && _asks.Count >= 16) return false;
-        _asks[OpenLetter.HouseOf(at)] = (0, known.Count + 1);
+        long now = _clock();
+        foreach ((IPAddress old, var asked) in _asks) if (now - asked.Since > 60_000) _asks.Remove(old);
+        var known = _asks.GetValueOrDefault(OpenLetter.HouseOf(at), (now, 0));
+        if (known.Item2 >= MostAsks || known.Item2 == 0 && _asks.Count >= 16) return false;
+        _asks[OpenLetter.HouseOf(at)] = (known.Item1, known.Item2 + 1);
         return true;
     }
 

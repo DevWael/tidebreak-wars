@@ -34,6 +34,7 @@ public sealed partial class Session
         MatchSetup setup = Post.Setup(ref from, true, _drawing);
         Person[] persons = Post.ReadPersons(ref from);
         (int percent, int paused) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1));
+        MustBePlain(setup, null);
         if (persons.Any(p => p.Player >= setup.Players.Length)) throw new BadParcelException("Nobody has this number");
         goesOn &= Setup != null && Stage is Stage.Playing or Stage.Loading && Setup.Seed == setup.Seed;
         (Setup, Player, Watches, Persons, Percent, _real, PausedBy, _windowSince, HostNumber, Asking) = (setup, -1, true, persons, percent, percent, paused, -1, host, null);

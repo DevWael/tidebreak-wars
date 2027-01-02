@@ -15,7 +15,7 @@ using TidebreakWars.TogetherTest;
 //                                                    rules that nobody else has, seconds of the clock at most. tools/breaker.py uses it
 //   routers [--times=3]                                two friends behind every two kinds of router: who meets. pair --one=usual --other=each: one of them, with its notes. docs/far-friends.md
 //   village --homes="usual:0,1;each:2;open:3"              the same matches from many houses with a code: who lives behind which router
-//   open --matches=20 --looks=100 --minutes=60             open matches, and people who look for one, come and go. open --list --matches=100 --looks=1000 --minutes=5 [--false=100]: only the list, and how busy the line of a host is. open --liars --minutes=30: nonsense at a match that runs. docs/open-matches.md
+//   open --matches=20 --looks=100 --minutes=60             open matches, and people who look for one, come and go. open --list --matches=100 --looks=1000 --minutes=5 [--false=100]: only the list, and how busy the line of a host is. --easy: without the routers that give everybody another door. --brief: the hosts leave after two minutes. open --liars --minutes=30: nonsense at a match that runs. docs/open-matches.md
 //   prints FILE FILE                                  two replays of one match, one of each computer: did both have the same match? tools/friends.py prints
 //   village --people=2 --computers=2 --matches=50     all of them in one program, on a clock of its own
 //   war --people=3 --rounds=6 --wars=5 --minutes=2          the war for the coast together: rounds of so many minutes, and the table between them. --last: only its last battle
@@ -36,6 +36,7 @@ Villages.Kind = Text("kind", "");
 Villages.Homes = Text("homes", "");
 Villages.Hurry = args.Contains("--hurry");
 var weather = new Weather(sky[0], sky[1], sky[2], sky[3]);
+if (args.Contains("--easy")) Crowds.Homes = [.. Crowds.Homes.Where(h => h != RouterKind.Each)]; // no house whose router gives everybody another door
 int until = Number("ticks", minutes * 60 * Tide.TicksPerSecond);
 
 return args.FirstOrDefault() switch
@@ -48,7 +49,7 @@ return args.FirstOrDefault() switch
     "routers" => FarPairs.Run(Number("times", 3)),
     "pair" => Pair(),
     "nonsense" => Nonsense.Run(double.Parse(Text("time", "1"), System.Globalization.CultureInfo.InvariantCulture), Number("each", 60)),
-    "open" => args.Contains("--liars") ? Crowds.Liars(minutes, Number("each", 4), Number("seed", 1), Text("map", "Sunken Harbour")) : args.Contains("--list") ? Crowds.List(Number("matches", 100), Number("looks", 1000), minutes, Number("false", 0), Number("seed", 1)) : Crowds.Hour(Number("matches", 20), Number("looks", 100), minutes, Number("seed", 1), Text("map", Map.PracticeEight)),
+    "open" => args.Contains("--liars") ? Crowds.Liars(minutes, Number("each", 4), Number("seed", 1), Text("map", "Sunken Harbour")) : args.Contains("--list") ? Crowds.List(Number("matches", 100), Number("looks", 1000), minutes, Number("false", 0), Number("seed", 1)) : Crowds.Hour(Number("matches", 20), Number("looks", 100), minutes, Number("seed", 1), Text("map", "Sunken Harbour"), args.Contains("--brief")),
     "book" => Book(),
     "check" => FarCheck.Run(Text("roots", "").Split(',', StringSplitOptions.RemoveEmptyEntries), Number("time", 50), Text("out", "together.txt")),
     _ => Usage(),

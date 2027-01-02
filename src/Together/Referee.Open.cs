@@ -20,11 +20,12 @@ internal sealed partial class Referee
     private sealed partial class Member
     {
         public bool Stranger;
+        public IPAddress? House;                            // kept also when his way is gone
         public OpenNews Held;                               // why a computer leads on although he is here
         public long OrderedAt = -1, HeldAt, BadSince = -1, GoodSince = -1, CameAt = -1;
         public int Falls, Wrongs;
         public readonly List<long> Sold = [];
-        public Measure Messages = new(50, 1500), OrdersLeft = new(15, 90), UnitsLeft = new(1500, 9000), SignsLeft = new(0.15, 4);
+        public Measure Messages = new(50, 1500), OrdersLeft = new(15, 90), UnitsLeft = new(1500, 9000), SignsLeft = new(0.15, 4), WishesLeft = new(4, 20);
     }
 
     /// <summary>So long an army may stand without any order.</summary>
@@ -39,10 +40,14 @@ internal sealed partial class Referee
     /// <summary>Who wants no army may look on.</summary>
     public bool MayWatch { get; private set; }
     /// <summary>He came by the open door, and not with the code.</summary>
-    public Func<IPEndPoint, bool>? IsStranger { get; set; }
+    public Func<IPEndPoint, bool?>? IsStranger { get; set; }
     /// <summary>What all at one address have in common, whatever they say of themselves.</summary>
     public Func<IPEndPoint, IPAddress?>? HouseOf { get; set; }
+    /// <summary>He is gone already, and this address is not let in again.</summary>
+    public Action<IPAddress>? Bans { get; set; }
     private readonly Dictionary<IPAddress, int> _sideOfHouse = [];
+    private readonly Dictionary<IPAddress, List<long>> _statesOf = [];
+    private const int MostStates = 8, StatesIn = 10 * 60_000;
     private long _hostLoadedAt = -1;
 
     public void SetOpen(bool open, bool mayWatch)
@@ -60,7 +65,7 @@ internal sealed partial class Referee
     /// <summary>All of them have come by the open door, as the new host knows it.</summary>
     public void GoesOnOpen(bool mayWatch) { (Open, MayWatch) = (true, mayWatch); foreach (Member member in Everybody) member.Stranger = member.Pipe is null or Link; }
 
-    private static IPAddress? At(Member member, Func<IPEndPoint, IPAddress?>? houseOf) => member.Pipe is Link link ? houseOf?.Invoke(link.There) : null;
+    private static IPAddress? At(Member member, Func<IPEndPoint, IPAddress?>? houseOf) => member.Pipe is Link link && houseOf?.Invoke(link.There) is { } house ? member.House = house : member.House;
 
     /// <summary>A door for everybody fits to this match at all.</summary>
     public bool MayOpen => !(Closed || Over || Table.War != null || Table.Story != null || Table.Race != null || Table.Running != null);
@@ -76,7 +81,7 @@ internal sealed partial class Referee
     {
         if (!Open || pipe is not Link link) return true;
         if (Everybody.Any(m => m.Print != print && m.Pipe is Link other && other != link && other.There.Equals(link.There))) return false;
-        if (IsStranger?.Invoke(link.There) != true) return true;
+        if (IsStranger?.Invoke(link.There) == false) return true;
         if (Setup != null && _watchers.Count(w => w.Stranger && w.Print != print && !(MayWatch && w.CameAt >= 0 && _now - w.CameAt > ChoosesFor)) >= MostUndecided) return false;
         if (Setup != null && !MayWatch && FreePlaces == 0 && !_watchers.Any(w => w.Print == print) && !_members.Any(m => m.Print == print)) return false;
         return HouseOf?.Invoke(link.There) is { } house && Everybody.Count(m => m.Print != print && house.Equals(At(m, HouseOf))) < MostOfHouse;
@@ -89,7 +94,9 @@ internal sealed partial class Referee
     {
         if (!Open || member.Pipe is not Link) return true;
         if (word is Word.SetPace or Word.Hand or Word.Turns or Word.War or Word.Mark or Word.Try or Word.Answer) return false; // pause and speed belong to the host, a drawing can be a word, and nobody makes turns but the referee
-        if (!member.Stranger || member.Messages.Take(now)) return true;
+        if (!member.Stranger) return true;
+        if (word is Word.Wish or Word.Land && Setup == null && !member.WishesLeft.Take(now)) return false; // each of them tells the whole table to everybody
+        if (member.Messages.Take(now)) return true;
         SendOut(member, Refusal.SentAway, true, now);
         return false;
     }
@@ -109,6 +116,22 @@ internal sealed partial class Referee
         for (int n = 0; n < order.Units.Length; n++) member.Sold.Add(now);
         return order;
     }
+
+    /// <summary>The whole match costs every computer a moment, and the host his line. So nobody gets it again and again.</summary>
+    private bool MayHaveState(Member member, long now)
+    {
+        if (!Open || member.Pipe is not Link link || IsStranger?.Invoke(link.There) == false || (At(member, HouseOf) ?? member.House) is not { } house) return true;
+        if (!_statesOf.TryGetValue(house, out List<long>? all)) { if (_statesOf.Count > 500) _statesOf.Clear(); _statesOf[house] = all = []; }
+        all.RemoveAll(s => now - s > StatesIn);
+        all.Add(now);
+        if (all.Count <= MostStates) return true;
+        member.Stranger = true;
+        SendOut(member, Refusal.SentAway, true, now);
+        return false;
+    }
+
+    /// <summary>Who leads this army now, if it is a stranger who came by the open door and no computer.</summary>
+    public ulong? StrangerAt(int player) => _members.Find(m => m.Player == player) is { Stranger: true, Pipe: not null, Presence: Presence.Here or Presence.Slow } one ? one.Print : null;
 
     private static Command Nothing(Command order) => new(order.Player, OrderKind.None, -1, -1, []);
 
@@ -130,7 +153,13 @@ internal sealed partial class Referee
     {
         foreach (Member member in Everybody)
         {
-            if (member.Pipe is Link link) { member.Stranger = Open && IsStranger?.Invoke(link.There) != false; if (member.Stranger) link.Share = _large; }
+            // Who has said good-bye to the way below may still speak: he stays what he was.
+            if (member.Pipe is Link link)
+            {
+                member.Stranger = Open && (IsStranger?.Invoke(link.There) ?? (member.CameAt < 0 || member.Stranger));
+                if (member.Stranger) { link.Share = _large; At(member, HouseOf); }
+            }
+            else if (member.Pipe != null) member.Stranger = false;  // the one at this computer leads the match
             if (member.CameAt < 0) member.CameAt = now;
         }
         if (!Open) return;
@@ -155,7 +184,9 @@ internal sealed partial class Referee
             Lose(member, now);
             if (member.Presence != Presence.Led) CallComputer(member);
         }
-        if (forGood && there != null) Expels?.Invoke(there);
+        if (!forGood) return;
+        if (there != null) Expels?.Invoke(there);
+        if (member.Stranger && member.House is { } house) Bans?.Invoke(house);
     }
 
     public bool IsStrange(int player) => Setup != null && _members.Any(m => m.Player == player && m is { Stranger: true, Pipe: not null });

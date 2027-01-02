@@ -271,7 +271,7 @@ public sealed partial class FarCarrier
         {
             bool known = way.AnsweredAt >= 0;
             if (!known && (!friend.IsIn || friend.Open) && way.Tries > 24) continue;
-            if (!known && friend.Open && way.At is { } unknown && way.Next <= now && !MayAsk(unknown.Address)) { way.Next = now + 5000; continue; }
+            if (!known && friend.Open && !way.Proven && way.At is { } unknown && way.Next <= now && !MayAsk(unknown.Address)) { way.Next = now + 5000; continue; }
             if (hurry && known && way.Next - now > 250) way.Next = now;
             if (now < way.Next || way.At == null && !(_friends.TryGetValue(way.By, out Friend? by) && by.Best is { Direct: true })) continue;
             if (!known && !MayTry(now)) break;

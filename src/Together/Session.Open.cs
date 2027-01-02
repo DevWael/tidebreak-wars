@@ -69,7 +69,7 @@ public sealed partial class Session
 
     private const int HarmAtOnce = 4, MostHarm = 10, HarmEvery = 10_000;
     private readonly System.Collections.Concurrent.ConcurrentQueue<(int Player, int Harm)> _harm = new();
-    private readonly Dictionary<int, (long Since, int Now, int All)> _harmOf = [];
+    private readonly Dictionary<ulong, (long Since, int Now, int All)> _harmOf = [];
 
     /// <summary>After each tick, on the thread of the match: the host sees who destroys what belongs to others of his own side. Once is an accident.</summary>
     public void Witness(Match match)
@@ -86,21 +86,31 @@ public sealed partial class Session
     {
         while (_harm.TryDequeue(out var one))
         {
-            var all = _harmOf.GetValueOrDefault(one.Player);
+            // It belongs to the person and not to the army, and what a computer does belongs to nobody.
+            if (_referee!.StrangerAt(one.Player) is not { } who) continue;
+            var all = _harmOf.GetValueOrDefault(who);
             if (now - all.Since > HarmEvery) all = (now, 0, all.All);
             int more = Math.Min(one.Harm, HarmAtOnce - all.Now);
-            _harmOf[one.Player] = all = (all.Since, all.Now + more, all.All + more);
-            if (all.All < MostHarm || !_referee!.IsStrange(one.Player)) continue;
-            _harmOf.Remove(one.Player);
+            _harmOf[who] = all = (all.Since, all.Now + more, all.All + more);
+            if (all.All < MostHarm) continue;
+            _harmOf.Remove(who);
             _referee.SendAway(one.Player);
         }
     }
 
     private void ForgetOpen() { (_orderedAt, Held, BoundTo) = (-1, OpenNews.None, -1); _sold.Clear(); _harmOf.Clear(); _harm.Clear(); }
 
+    private bool _byOpenDoor;
+    /// <summary>I came to somebody whom I do not know. Whatever belongs to friends is not heard from him: he would write into what this game keeps.</summary>
+    private bool IsForFriends(Word word) => _byOpenDoor && word is (Word.War or Word.Evening or Word.Race or Word.Drawing or Word.Mark or Word.Hand or Word.Ask or Word.Tourney or Word.Try);
+    private void MustBePlain(MatchSetup? setup, Table? table)
+    {
+        if (_byOpenDoor && (setup is { War: not 0 } or { Mission: not null } || table is { War: not null } or { Story: not null } or { Race: not null } or { Running: not null } or { Tourney: not null })) throw new BadParcelException("No such match is open for everybody");
+    }
+
     private void HearOpen(ref Unpacking from)
     {
-        (Open, MayWatch) = (from.Yes(), from.Yes());
+        (Open, MayWatch) = (from.Yes() | _byOpenDoor, from.Yes());
         Held = from.One<OpenNews>();
         BoundTo = from.Num(-1, World.MostPlayers - 1);
     }
@@ -135,15 +145,31 @@ public sealed partial class Session
 
     /// <summary>For tests: what somebody with a changed program says to the host, and to all others below the match.</summary>
     internal void Say(Parcel word) => _up?.Send(word);
+    /// <summary>For tests: he comes again by another link, and says that he has nothing of the match.</summary>
+    internal void KnocksAgain()
+    {
+        if (_up is not Link up) return;
+        _links.Clear();
+        (_up, _knock, _knockedAt, Stage, Setup, Persons) = (null, 0, -1000, Stage.Knocking, null, []);
+        Knock(up.There, _clock());
+    }
+    internal void TellAll(Parcel word) { lock (_door) _referee?.TellAll(word); }
     internal void Shout(byte[] inside) { lock (_door) Far?.Shout(inside); }
 
     /// <summary>Goes to an open match that was found. Its host gets a number of me that no other host has: so nobody can come in my name, and nobody sees that I was somewhere else before.</summary>
     public static Session Join(OpenSearch search, OpenMatch match, Passport me, Settings? settings = null, Func<long>? clock = null, string version = "", ulong? rules = null)
-        => Join(search.To(match), me.For(match.Card.Secret), settings, clock, version, rules);
+    {
+        Session session = Join(search.To(match), me.For(match.Card.Secret), settings, clock, version, rules);
+        (session._byOpenDoor, session.Open) = (true, true);
+        return session;
+    }
 }
 
 internal sealed partial class Referee
 {
+    /// <summary>For tests: what a host with a changed program says.</summary>
+    public void TellAll(Parcel word) { foreach (Member member in Everybody) if (member.Pipe is Link) member.Pipe.Send(word); }
+
     /// <summary>He has a place in this match, so the others have to know where he is.</summary>
     public bool IsSeated(System.Net.IPEndPoint at) => _members.Any(m => m.Pipe is Link link && link.There.Equals(at)) || MayWatch && _watchers.Any(m => m.Pipe is Link link && link.There.Equals(at)) || _watchers.Any(m => m.Pipe is Link link && link.There.Equals(at) && _now - m.CameAt < ChoosesFor * 3);
 }

@@ -398,6 +398,7 @@ public sealed partial class Session : IDisposable
     private void Hear(byte[] message, long now)
     {
         var from = new Unpacking(message);
+        if (message.Length > 0 && IsForFriends((Word)message[0])) return;
         switch ((Word)from.Byte())
         {
             case Word.War: HearWar(ref from); break;
@@ -414,6 +415,7 @@ public sealed partial class Session : IDisposable
                 if (Setup != null) ForgetMatch(); // the host wants one more
                 int chair = from.Num(0, World.MostPlayers - 1);
                 Table table = Post.ReadTable(ref from, _drawing, War);
+                MustBePlain(null, table);
                 (Table, Chair, Stage) = (table, chair < table.Chairs.Length ? chair : throw new BadParcelException("My chair is missing"), Stage.Table);
                 (_tableHeir, _tourney) = (-1, null);
                 if (_wished is { } wished && table.Chairs[Chair] is var own && (own.Country, own.Colour, own.Start, own.Team, own.Ready) == (wished.Country, wished.Colour, wished.Start, wished.Team, wished.Ready)) _wished = null; // it is so
@@ -440,7 +442,7 @@ public sealed partial class Session : IDisposable
                 for (int n = 0; n < count; n++)
                 {
                     Turn turn = Post.ReadTurn(ref from);
-                    if (turn.Orders.Any(o => o.Player >= Setup.Players.Length)) throw new BadParcelException("Nobody has this number");
+                    if (turn.Orders.Any(o => o.Player >= Setup.Players.Length) || turn.Changes.Any(c => c.Player >= Setup.Players.Length)) throw new BadParcelException("Nobody has this number");
                     if (!_wantsState && first + n == _first + _turns.Count) _turns.Add(turn);
                 }
                 if (!_wantsState && Stage == Stage.Playing) NoteArrival(first + count - 1, now);
@@ -515,6 +517,7 @@ public sealed partial class Session : IDisposable
         Person[] persons = Post.ReadPersons(ref from);
         (int percent, int paused) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1));
         int host = from.Num(-1, World.MostPlayers - 1);
+        MustBePlain(setup, null);
         if (player >= setup.Players.Length || persons.All(p => p.Player != player) || persons.Any(p => p.Player >= setup.Players.Length)) throw new BadParcelException("My number is missing");
         bool goesOn = Setup != null && CanGoOn && _lost >= 0 && !state;
         (Setup, Player, Percent, _real, PausedBy, _windowSince) = (setup, player, percent, percent, paused, -1);

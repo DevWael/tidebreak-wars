@@ -33,6 +33,7 @@ internal sealed partial class Referee
         if (known == null) _watchers.Add(known = new Member { Name = Apart(name), Print = print, Country = Country_(country) });
         known.Pipe = pipe;
         _note($"{known.Name} watches");
+        if (Playing && !MayHaveState(known, now)) return;
         BeginWatching(known, has);
         if (pipe is Link link) link.MostMessage = 4096;
     }

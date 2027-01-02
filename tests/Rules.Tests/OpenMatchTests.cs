@@ -131,6 +131,53 @@ public class OpenMatchTests
     }
 
     [Fact]
+    public void Who_says_good_bye_below_the_match_stays_a_stranger_and_stops_nobody()
+    {
+        (Participant host, Participant guest) = Begun();
+        Play(1000);
+        int before = Ticks(host), then = (Ticks(host) / 100 + 1) * 100;
+        long began = _now;
+        for (int n = 0; n < 4; n++) guest.Session.Say(new Parcel(Word.Print).Num(then + n * 100).Long(77));
+        guest.Shout([FarCarrier.SaysFarewell]);
+        Play(20_000);
+        Assert.InRange(Ticks(host) - before, (_now - began) / 50 - 20, (_now - began) / 50 + 20);
+        Assert.True(Led(host, 3));
+    }
+
+    [Fact]
+    public void Nobody_gets_the_whole_match_again_and_again()
+    {
+        (Participant host, Participant guest) = Begun();
+        for (int n = 0; n < 12 && guest.Session.Stage != Stage.Refused; n++) { guest.Session.KnocksAgain(); Play(4000); }
+        Assert.True(Led(host, 3) && guest.Session.Refusal == Refusal.SentAway, $"{guest.Session.Refusal} {string.Join("\n", host.Session.Log.TakeLast(20))}");
+    }
+
+    [Fact]
+    public void The_new_host_is_no_stranger_in_his_own_match()
+    {
+        (Participant host, Participant guest) = Begun();
+        _all.Remove(host);
+        host.Dispose();
+        Play(10_000);
+        Assert.True(guest.Session.IsHost && guest.Session.Open);
+        Assert.False(guest.Session.IsStranger(3));
+        Assert.Equal(int.MaxValue, guest.Session.MaySell);
+    }
+
+    [Fact]
+    public void A_host_cannot_say_that_his_match_is_not_open()
+    {
+        (Participant host, Participant guest) = Begun();
+        host.Session.TellAll(new Parcel(Word.Open).Yes(false).Yes(false).Byte(0).Num(-1));
+        host.Session.TellAll(new Parcel(Word.War).Num(7).Num(7));   // and what belongs to friends is not even read
+        Play(1000);
+        Assert.Equal((true, Stage.Playing), (guest.Session.Open, guest.Session.Stage));
+        host.Session.TellAll(new Parcel(Word.Turns).Num(Ticks(guest)).Num(1).Byte(2).Num(1).Byte(0).Num(7).Byte(0));
+        Play(3000);
+        Assert.NotEqual(Stage.Ended, guest.Session.Stage);
+    }
+
+    [Fact]
     public void Nobody_waits_for_a_stranger_who_is_gone_or_slow()
     {
         (Participant host, Participant guest) = Begun();

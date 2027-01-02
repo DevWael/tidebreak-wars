@@ -73,6 +73,18 @@ public sealed partial class FarCarrier
         }
     }
 
+    /// <summary>Somebody who was sent away and is gone already: at least his address stays out.</summary>
+    public void Ban(IPAddress house) { _openNo.Add(house); TellBans(_clock()); }
+
+    // Whoever sits here may lead the match one day, also who came after it. A letter can be lost, so it is told again and again.
+    private void TellBans(long now)
+    {
+        _bansToldAt = now;
+        foreach (Friend other in _friends.Values.Where(f => f is { IsIn: true, GoesAt: < 0, Best: not null } && Plays(f)))
+            foreach (IPAddress house in _openNo.TakeLast(20)) Tell(other, other.Best!, Inside.Forget, new Parcel().Raw(new byte[FarSelf.PrintLength]).Bytes(house.GetAddressBytes()).Written);
+    }
+    private long _bansToldAt;
+
     private void HearForget(Unpacking letter, long now)
     {
         string print = Convert.ToHexString(letter.Raw(FarSelf.PrintLength));

@@ -65,6 +65,7 @@ public sealed partial class Session
         far.MissesHost = !Open && _referee != null && Setup != null && !_over && Persons.Any(p => p.Player != Player && p.Presence is Presence.Led or Presence.Away);
         _referee?.Misses = far.Misses;
         _referee?.Expels = far.SendAway;
+        _referee?.Bans = far.Ban;
         _referee?.IsFriend = far.IsFriend;
     }
 

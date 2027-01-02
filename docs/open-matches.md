@@ -59,6 +59,12 @@ It was good enough for friends with a code, and not for everybody. I read `src/T
 | Pause, change the speed, give up for his whole side, write words with the drawing pen | None of it is possible in an open match |
 | Use up the line of the host or of the others | All who come in together share 130 KB a second, and what goes through somebody else for a stranger has 40 |
 | Hurt the one who joins, with a damaged match | It is refused. If it breaks later, the page comes back |
+| As a host, push out the saved wars and evenings of his guests by sending new ones | Nothing of that kind is heard from a stranger |
+| Say good-bye to the way below and talk on: he was no stranger any more, and everybody waited for him | Who came as a stranger stays one |
+| Ask for the whole match again and again, or change his chair a hundred times a second | Eight times in ten minutes for one address; four changes a second |
+| Shut the door with junk letters, or with sixteen addresses | Junk costs nothing, each address has its own limit, and old entries go after a minute |
+
+A second reader with fresh eyes found the last four, and some smaller ones. The crowd below found one more: a new host forgot his guests before they had found him, and the match went on in pieces. Now they stay together.
 
 Saving as a guest without a code crashed the game. That is repaired too.
 

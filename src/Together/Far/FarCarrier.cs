@@ -24,7 +24,7 @@ public sealed partial class FarCarrier : ICarrier
 
     private sealed class Way(IPEndPoint? at, ulong by)
     {
-        public readonly IPEndPoint? At = at;
+        public bool Proven; public readonly IPEndPoint? At = at;
         public readonly ulong By = by;                              // the friend who passes the letters on, or 0
         public long AnsweredAt = -1, HeardAt = -1, Next;
         public int Tries;
@@ -319,7 +319,7 @@ public sealed partial class FarCarrier : ICarrier
     {
         Span<byte> plain = stackalloc byte[KnockLength - 13 - FarLock.TagLength];
         Door door = Opens(_knock, letter, plain) ? Door.Code : Opens(_circleKnock, letter, plain) ? Door.Circle : Door.Open;
-        if (door == Door.Open && (!MayKnock(from) || !Opens(_openKnock, letter, plain))) return;                       // he has no key. He hears nothing
+        if (door == Door.Open && (!Opens(_openKnock, letter, plain) || !MayKnock(from))) return;                       // he has no key. He hears nothing
         if (plain[0] != Version) return;
         bool answer = (plain[1] & 1) != 0, leads = (plain[1] & 2) != 0;
         ReadOnlySpan<byte> key = plain.Slice(2, FarLock.PublicLength), rest = plain[(2 + FarLock.PublicLength)..];
@@ -333,7 +333,9 @@ public sealed partial class FarCarrier : ICarrier
             if (Know(key, now, from.Address, door == Door.Open) is not { } friend) return;
             (Found, friend.Leads) = (true, leads);
             if (!friend.Open && (friend.IsIn || !Leads && !_joined)) SawMe(new IPEndPoint(new IPAddress(rest.Slice(16, 16)), BinaryPrimitives.ReadUInt16LittleEndian(rest[32..])), now);
-            Answered(friend, WayTo(friend, from, 0, now), now - call.SentAt, now);
+            Way proven = WayTo(friend, from, 0, now);
+            proven.Proven = true;
+            Answered(friend, proven, now - call.SentAt, now);
             return;
         }
         // The answer is as long as the question, and nobody gets many: a wrong sender cannot use me against somebody else.
@@ -343,7 +345,7 @@ public sealed partial class FarCarrier : ICarrier
         // A knock that somebody has recorded and sends again gets this answer, and leaves nothing behind. Only who has read an answer of mine at this address is somebody.
         if (echo == 0 || echo != Cookie(from, key, now / 20_000) && echo != Cookie(from, key, now / 20_000 - 1) || Know(key, now, from.Address, door == Door.Open) is not { } known) return;
         (Found, known.Leads) = (true, leads);
-        WayTo(known, from, 0, now);
+        WayTo(known, from, 0, now).Proven = true;                   // he has read what was sent to this address
     }
 
     private static bool Opens(AesGcm? key, ReadOnlySpan<byte> letter, Span<byte> plain)
