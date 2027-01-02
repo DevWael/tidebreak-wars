@@ -183,7 +183,8 @@ public partial class Effects
         for (int n = 0; n < Some(4); n++) Add(Kind.Spark, barrel, way * Any(6, 14) + Around(4), 0.07f, 0, Any(0.15f, 0.3f), dress.Shot, wait);
         // The coils are hot after it: steam leaves the brake to both sides, and the way of the shot hangs in the air until the wind has it.
         Vector3 side = new Vector3(way.Z, 0, -way.X).Normalized();
-        foreach (int to in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Smoke, barrel - way * 0.3f * might + side * to * 0.35f * might, side * to * 4.2f * might + Vector3.Up * 1.4f, 0.24f * might, 1.5f * might, Any(0.8f, 1.2f), Steam with { A = 0.42f }, wait + 0.05f, brake: 3.4f);
+        foreach (int to in (ReadOnlySpan<int>)[-1, 1])
+            for (int n = 0; n < (Height < 0.5f ? 2 : 1); n++) Add(Kind.Smoke, barrel - way * (0.3f + 0.9f * n) * might + side * to * 0.35f * might, side * to * (5.5f - 2.5f * n) * might + Vector3.Up * 1.2f, 0.42f * might, 2.1f * might, Any(0.9f, 1.4f), Steam with { A = 0.6f }, wait + 0.03f + 0.06f * n, brake: 3.4f);
         Add(Kind.Ribbon, barrel, there, 0.06f * might, 0.42f * might, 0.65f, new Color(0.80f, 0.90f, 1.0f, 0.26f), wait + flies, brake: _random.NextSingle());
     }
 

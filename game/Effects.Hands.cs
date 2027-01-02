@@ -48,7 +48,7 @@ public partial class Effects
         if (gun.Puts?.Look == ConditionLook.Mark) Add(Kind.Beam, from, way * length, 0.02f, 0, 0.22f, dress.Shot * 0.8f); // a thin line of light tells what is marked
         ReadOnlySpan<(Vector3 Place, float Wait)> one = [(from, 0)];
         int men = Barrels is { Count: > 0 } ? Barrels.Count : 1, burst = Barrels != null && dress.Brass ? 1 : 3; // the long rifle of the East fires once, and larger
-        float size = burst == 1 ? 1.45f : Barrels == null ? 2.1f : 1;
+        float size = burst == 1 ? 1.9f : Barrels == null ? 2.1f : 1.45f;
         for (int m = 0; m < men; m++)
         {
             (Vector3 end, float wait) = Barrels is { Count: > 0 } ? Barrels[m] : one[0];
@@ -66,7 +66,7 @@ public partial class Effects
             Shell(end - ahead * 0.75f, side, burst == 1 ? 0.06f : 0.045f, wait + 0.05f);
             // A puff that stays longer than the flash, so that one still sees who has fired. The large round of the East makes more of it, and its way hangs in the air for a moment.
             bool large = burst == 1;
-            Add(Kind.Smoke, end + ahead * 0.25f, ahead * (large ? 2.6f : 1.8f) + Vector3.Up * 0.35f, large ? 0.16f : 0.11f, large ? 0.85f : 0.6f, Any(0.8f, 1.3f), dress.Smoke with { A = large ? 0.5f : 0.4f }, wait + (large ? 0.02f : burst * 0.07f), brake: 3);
+            Add(Kind.Smoke, end + ahead * 0.25f, ahead * (large ? 2.6f : 1.8f) + Vector3.Up * 0.35f, large ? 0.24f : 0.17f, large ? 1.3f : 0.9f, Any(0.9f, 1.4f), dress.Smoke with { A = large ? 0.62f : 0.5f }, wait + (large ? 0.02f : burst * 0.07f), brake: 3);
             if (large || m == 0) Add(Kind.Ribbon, end, there, 0.03f, 0.16f, 0.45f, new Color(0.88f, 0.90f, 0.93f, large ? 0.30f : 0.20f), wait + flies * 0.5f, brake: _random.NextSingle());
         }
         Add(Kind.Light, from + way * 0.3f, Vector3.Zero, 1.9f, 0, 0.14f, hot * 0.28f);
