@@ -118,7 +118,7 @@ internal sealed partial class LongRun(Main main, string kind) : Node
         for (double to = each; battle.Now.Tick < minutes * 1200 && battle.Match.Winner < 0; to += each)
         {
             while (battle.Now.Tick < to * 1200 && battle.Match.Winner < 0) await Goes(battle, 1);
-            Tell($"minute {battle.Now.Tick / 1200}, {Enumerable.Range(0, battle.Now.Alive.Length).Count(i => battle.Now.Alive[i])} alive, {_given} bases given"); // no text
+            Tell($"minute {battle.Now.Tick / 1200}, {Enumerable.Range(0, battle.Now.Alive.Length).Count(i => battle.Now.Alive[i])} alive, {_given} bases given, {battle.Now.Out.Count(o => o)} sides out"); // no text
         }
         if (battle.Match.Winner >= 0) throw new InvalidOperationException($"it ended at minute {battle.Now.Tick / 1200}, side {battle.Match.Winner} has won, out: {string.Join(' ', battle.Now.Out)}"); // no text
     }
@@ -158,15 +158,15 @@ internal sealed partial class LongRun(Main main, string kind) : Node
             World world = battle.Match.World;
             for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.TypeOf(i) is { KeepsAlive: true, IsBuilding: true } type) world.Health[i] = Math.Max(world.Health[i], type.Health);
             // A single great blow takes a base all the same. Who has few left gets another one: a match with sides that are out is no match of eight.
-            if (kind != "eight" || world.Tick % 200 > 20) return; // no text
+            if (kind != "eight" || world.Tick % 60 > 20) return; // no text
             for (int player = 0; player < battle.Match.Setup.Players.Length; player++)
             {
+                if (battle.Match.Players[player].Out) continue;
                 int own = player, has = Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Player[i] == own && world.TypeOf(i) is { KeepsAlive: true, IsBuilding: true });
                 if (has >= 3) continue;
                 int home = world.Map.Home(own, Mover.Land), type = battle.Match.Own(own, Role.Command);
-                int[] near = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.TypeOf(i).IsBuilding).Select(world.CellOf)];
-                int[] free = [.. Enumerable.Range(0, world.Map.Cells).Where(c => c % 7 == 0 && world.Map.CanPark(Mover.Land, c)).OrderBy(c => world.Map.Between(c, home)).Take(1500).Where(c => near.All(n => Math.Abs(n % world.Map.Width - c % world.Map.Width) > 16 || Math.Abs(n / world.Map.Width - c / world.Map.Width) > 16))];
-                if (free.Length > 0) { world.Add(type, (byte)own, free[0]); _given++; }
+                int free = Enumerable.Range(0, world.Map.Cells).Where(c => c % 7 == 0).OrderBy(c => world.Map.Between(c, home)).FirstOrDefault(c => battle.Match.CheckPlace(own, type, c, false) == Site.Fine, -1); // it would drown on the flats
+                if (free >= 0) { world.Add(type, (byte)own, free); _given++; }
             }
         });
     }

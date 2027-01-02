@@ -401,6 +401,7 @@ CLOSES = [
 ]
 if GAME:
     CASES[-1:-1] = CLOSES
+    CASES[:] = [c for c in CASES if not c.name.startswith('rematch')]  # the whole game plays only one match here
 
 
 def main():

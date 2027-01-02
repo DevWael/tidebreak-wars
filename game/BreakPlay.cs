@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only, for tools/breaker.py --game: the whole game in a match together, with the same words as src/TogetherTest, and what its person sees every second.
-///   --break-play=host:PORT or join:IP:PORT, --name, --people, --computers, --ticks, --speed, --seed, --longest, --out, --do, --again, --key
+///   --break-play=host:PORT or join:IP:PORT, --name, --people, --computers, --ticks, --speed, --seed, --longest, --out, --do, --key
 /// </summary>
 internal sealed partial class BreakPlay(Main main, string how) : Node
 {
