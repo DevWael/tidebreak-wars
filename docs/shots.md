@@ -82,8 +82,8 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [POINT-15-fight.jpg](../design/shots/POINT-15-fight.jpg) | [powers](powers.md) | Repair drop, smoke and a power cut | old | `stage.sh` |
 | [POINT-15-held.jpg](../design/shots/POINT-15-held.jpg) | [powers](powers.md) | The sea is held | old | `stage.sh` |
 | [abilities-before.jpg](../design/shots/abilities-before.jpg) | [abilities](abilities.md) | Six abilities before and now | stays | six abilities before and after the work of docs/abilities.md |
-| [abilities-day.jpg](../design/shots/abilities-day.jpg) | [abilities](abilities.md) | All abilities by day | today | `abilities.py` |
-| [abilities-night.jpg](../design/shots/abilities-night.jpg) | [abilities](abilities.md) | All abilities by night | today | `abilities.py` |
+| [abilities-day.jpg](../design/shots/abilities-day.jpg) | [abilities](abilities.md) | All abilities by day | old | `abilities.py` |
+| [abilities-night.jpg](../design/shots/abilities-night.jpg) | [abilities](abilities.md) | All abilities by night | old | `abilities.py` |
 | [POINT-33-asks.jpg](../design/shots/POINT-33-asks.jpg) | [teams](teams.md) | An ally who asks for help | old | `screens.sh` |
 | [POINT-33-coming.jpg](../design/shots/POINT-33-coming.jpg) | [teams](teams.md) | Two allies on their way | old | `screens.sh` |
 | [POINT-33-there.jpg](../design/shots/POINT-33-there.jpg) | [teams](teams.md) | An ally who is there | old | `screens.sh` |
@@ -1306,6 +1306,9 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [giant-domna.webp](../wiki/images/giant-domna.webp) | [Giants](../wiki/Giants.md) | Domna wakes up | old | `python3` |
 | [giant-longlight.webp](../wiki/images/giant-longlight.webp) | [Giants](../wiki/Giants.md) | Longlight gets up out of its dock | old | `python3` |
 | [scene-powers.webp](../wiki/images/scene-powers.webp) | [Powers](../wiki/Powers.md) | Smoke in front of the turrets, and a repair drop behind it | old | `python3` |
+| [far-armies.jpg](../design/shots/far-armies.jpg) | [far-friends](far-friends.md) | Who comes late chooses an army | today | no row |
+| [far-knock.jpg](../design/shots/far-knock.jpg) | [far-friends](far-friends.md) | Somebody knocks | today | no row |
+| [far-table.jpg](../design/shots/far-table.jpg) | [far-friends](far-friends.md) | The code at the table, and who may join | today | no row |
 | [before.jpg](night-and-colour/before.jpg) | [night-and-colour](night-and-colour.md) | Morning, noon, evening, night, storm and storm at night, before | today | no row |
 | [hours.jpg](night-and-colour/hours.jpg) | [night-and-colour](night-and-colour.md) | Eight steps on the Salt Coast | today | no row |
 | [night.jpg](night-and-colour/night.jpg) | [night-and-colour](night-and-colour.md) | Four nights, before on the left and now on the right | today | no row |
