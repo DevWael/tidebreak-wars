@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Development only: pictures of every special ability before, while and after it works, on the stage of game/AbilityStage.cs.
-  tools/abilities.py FOLDER [--only=ID,ID] [--unit] [--night] [--jobs=2] [--moments=-0.4,0.3,2] [--zoom=205] [--count=3] [--size=640x400] [--crop=480x300]
+  tools/abilities.py FOLDER [--only=ID,ID] [--unit] [--night] [--where] [--jobs=2] [--moments=-0.4,0.3,2] [--zoom=205] [--count=3] [--size=640x400] [--crop=480x300]
 --only takes abilities or units. Without --unit one unit stands for each ability. FOLDER gets a picture of each moment and sheet-N.jpg with six rows.
 It needs what tools/look.sh needs."""
 import csv, os, pathlib, subprocess, sys

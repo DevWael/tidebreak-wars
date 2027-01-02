@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: every special ability on a stage, as the player sees it. tools/abilities.py calls it and makes sheets of the pictures.
-/// --abilities=FOLDER [--only=ID,ID] (abilities or units) [--moments=-0.5,0.3,2] (seconds from the key) [--zoom=205] [--night] [--count=3] [--plain] [--unit]   with --unit every unit, without it one for each ability
+/// --abilities=FOLDER [--only=ID,ID] (abilities or units) [--moments=-0.5,0.3,2] (seconds from the key) [--zoom=205] [--night] [--count=3] [--plain] [--unit] [--where] (before the key the mouse rests on it)   with --unit every unit, without it one for each ability
 /// </summary>
 public partial class AbilityStage(Main main, string folder) : Node
 {
@@ -75,6 +75,7 @@ public partial class AbilityStage(Main main, string folder) : Node
                 bool takes = moments[next] <= age + 1.5f / Fps;
                 int[] live = [.. mine.Where(i => world.Alive[i])];
                 if (live.Length > 0 && (runs || type.Mover == Mover.Air)) battle.LookFrom(new Vector2((float)live.Average(i => world.X[i]) / 1000, (float)live.Average(i => world.Y[i]) / 1000), zoom, 0);
+                if (Said("--where") && !used) battle.AskWhere([.. live]);
                 GetViewport().Disable3D = !takes;
                 await Frame();
                 if (age + 0.5f / Fps < moments[next]) continue;
