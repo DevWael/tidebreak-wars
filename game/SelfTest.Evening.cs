@@ -131,6 +131,8 @@ public partial class SelfTest
         await Tap(Key.Escape);
         await Frames(4);
         Check("nobody gives up twice", Seen("GiveUp") == null && Seen("Leave") != null);
+        Check("the menu of the match has the code for a friend who fell out", Seen("Code") is { } shown && shown.Text.Contains(host.Code!.Text) && Fits() && Inside());
+        Shoot("evening-menu-code");
         Shoot("evening-looks-on");
         await Tap(Key.Escape);
         await Wins(battle, 0);

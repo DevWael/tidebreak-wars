@@ -63,6 +63,31 @@ public partial class SelfTest
             beside.Clear();
         }
 
+        // With a controller: the letters in a window.
+        await PadTap(JoyButton.DpadRight, 4);
+        await Frames(4);
+        Check("with a controller JOIN can be pressed without a letter", Pad.InUse && Seen("JoinTyped") is { Disabled: false });
+        await PadTo(Seen("JoinTyped")!.GetGlobalRect().GetCenter());
+        await PadTap(JoyButton.A, 12);
+        Check("it opens the letters of a code", Seen("LetterA") != null && Seen("Letter9") != null && Fits() && Inside());
+        for (int n = 0; n < 12 && PadHand.Goal?.Name.ToString().StartsWith("Letter") != true; n++) await PadTap(JoyButton.DpadUp, 4);
+        await PadTap(JoyButton.DpadRight, 8);
+        await PadTap(JoyButton.A, 4);
+        Check("the cross walks over them, and A takes one", Read(Find<Label>(main).Single(l => l.Name == "Spelled").Text).Count(c => c == '_') == TableCode.Length - 1, Find<Label>(main).Single(l => l.Name == "Spelled").Text);
+        Shoot("far-letters");
+        Seen("Less")!.EmitSignal(BaseButton.SignalName.Pressed);
+        string spelled = other.Text.Replace("-", "");
+        foreach (char letter in spelled[..^1]) Seen($"Letter{letter}")!.EmitSignal(BaseButton.SignalName.Pressed);
+        Seen($"Letter{TableCode.Letters.First(c => c != spelled[^1])}")!.EmitSignal(BaseButton.SignalName.Pressed);
+        Check("a wrong last letter is taken back", Seen("LetterA") != null && Page().Session == null);
+        Seen($"Letter{spelled[^1]}")!.EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames(4);
+        Check("the right one goes to the table at once", Seen("LetterA") == null && Page().Session is { Stage: Phase.Knocking });
+        await Tap(Key.Escape);
+        await Soon(() => Seen("OpenMatch") is { Disabled: false });
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = new Vector2(400, 300), GlobalPosition = new Vector2(400, 300), Relative = new Vector2(30, 0) });
+        await Frames(4);
+
         // My own.
         await Hit("OpenMatch");
         await Soon(() => Page().Session is { Stage: Phase.Table, IsHost: true } && Seen("Copy") != null);
