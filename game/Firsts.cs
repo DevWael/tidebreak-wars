@@ -19,6 +19,7 @@ public partial class Firsts(Main main, string parts) : Node
     private readonly record struct Slow(string Part, string What, double At, double Took, double Worked, double Translated, double Collected, int Pieces, ulong Shaders, long Asked, string Spent);
     private readonly List<Slow> _slow = [];
     private readonly List<double> _all = [], _works = [];
+    private readonly List<double> _apart = []; // ms from the beginning of each picture to the next: this is what the eye sees, also when something comes after the drawing
     private Battle _battle = null!;
     private string _part = "", _what = "";
     private bool _counts, _sets;
@@ -43,6 +44,7 @@ public partial class Firsts(Main main, string parts) : Node
         double hasty = Option("hasty", "0").ToFloat(); // no text
         for (long from = Stopwatch.GetTimestamp(); Rehearsal.Done.Methods == 0 && !menu && (hasty == 0 || Stopwatch.GetElapsedTime(from).TotalSeconds < hasty);) await Frames(1);
         Spent.Switch(true);
+        AddChild(new Broom());
         GetTree().ProcessFrame += Begin;
         // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work and
         // everything is painted: that waits until then, so the end has to wait behind it.
@@ -66,6 +68,7 @@ public partial class Firsts(Main main, string parts) : Node
     // One picture is from here to the moment in which the engine has drawn it. What it rests after that does not count.
     private void Begin()
     {
+        if (_counts && _from != 0) _apart.Add(Stopwatch.GetElapsedTime(_from).TotalMilliseconds);
         (_from, _translated, _collected) = (Stopwatch.GetTimestamp(), System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds, GC.GetTotalPauseDuration().TotalMilliseconds);
         (_pieces, _shaders, _asked) = ((int)System.Runtime.JitInfo.GetCompiledMethodCount(true), Ahead.Shaders, GC.GetAllocatedBytesForCurrentThread());
         Spent.Take(_spent);
@@ -127,6 +130,7 @@ public partial class Firsts(Main main, string parts) : Node
         _slow.Clear();
         _all.Clear();
         _works.Clear();
+        _apart.Clear();
         _ticks.Clear();
         int tick = 0;
         Spent.EachTick = (took, worked, translated, cleaned, of) => { if (_battle != null) lock (_ticks) _ticks.Add((took, worked, $"{took,6:F1} ms, worked {worked,5:F1}, at tick {_battle.Match.World.Tick - 1}, number {++tick}: {_what}, translated {translated:F1}, tidied up {cleaned:F1}; {of}")); }; // no text
@@ -194,6 +198,7 @@ public partial class Firsts(Main main, string parts) : Node
         if (order.Length == 0) { TellTicks(part); GD.Print($"FIRSTS {part}: no pictures"); return; }
         GD.Print($"FIRSTS {map}, {part}: {order.Length} pictures, {_slow.Sum(s => (long)s.Shaders)} shaders made, middle {order[order.Length / 2]:F1} ms, 99% {order[order.Length * 99 / 100]:F1}, over 16 ms {order.Count(t => t > 16)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}");
         if (_works.Max() > 0) GD.Print($"FIRSTS {part}, only what they worked: middle {_works.Order().ElementAt(_works.Count / 2):F1} ms, over 16 ms {_works.Count(t => t > 16)}, over 33 ms {_works.Count(t => t > 33)}, over 100 ms {_works.Count(t => t > 100)}, most {_works.Max():F0}"); // no text
+        GD.Print($"LATE {part}: of {_apart.Count} pictures at 60 a second the next one came after more than 18 ms {_apart.Count(a => a > 18)} times, 20 ms {_apart.Count(a => a > 20)}, 25 ms {_apart.Count(a => a > 25)}, 33 ms {_apart.Count(a => a > 33)}; swept {Broom.Swept.Times} times, {Broom.Swept.Sum / Math.Max(1, Broom.Swept.Times):F1} ms each, most {Broom.Swept.Most:F1}"); // no text
         foreach (Slow s in _slow.OrderByDescending(s => OS.GetCmdlineUserArgs().Contains("--shaders") ? s.Shaders : 0).ThenByDescending(s => s.Worked).ThenByDescending(s => s.Took).Take(Option("lines", "40").ToInt())) // no text
             GD.Print($"  {s.Took,6:F1} ms, worked {s.Worked,5:F1}, at {s.At,6:F1} s: {s.What}{(s.Translated > 0.5 ? $", translated {s.Pieces} in {s.Translated:F1}" : "")}{(s.Collected > 0.5 ? $", tidied up {s.Collected:F1}" : "")}{(s.Shaders > 0 ? $", {s.Shaders} shaders" : "")}, {s.Asked >> 10} KB; {s.Spent}");
         TellTicks(part);

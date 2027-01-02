@@ -139,6 +139,7 @@ public partial class Main : Node
         {
             MatchChoice.Load();
             AddChild(new Stalls(this));
+            AddChild(new Broom());
             if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
             MatchSetup wanted = WantedMission(BotLevel.Medium) ?? WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed());
             // Development only: --from=12 lets an Admiral lead your army for twelve minutes and gives it to you then
@@ -152,7 +153,7 @@ public partial class Main : Node
             }
         }
         else if (part) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
-        else if (!again) { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); AddChild(new Stalls(this)); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); if (arguments.FirstOrDefault(a => a.StartsWith("--earned=")) is { } earned) AddChild(new Earned(this, earned[9..])); if (arguments.FirstOrDefault(a => a.StartsWith("--many-matches=")) is { } many) AddChild(new ManyMatches(this, many[15..].ToInt())); if (arguments.FirstOrDefault(a => a.StartsWith("--long=")) is { } lasts) AddChild(new LongRun(this, lasts[7..])); if (arguments.FirstOrDefault(a => a.StartsWith("--monkey=")) is { } monkey) AddChild(new Monkey(this, monkey[9..].ToInt())); } // the self-test comes here after the speed test
+        else if (!again) { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); AddChild(new Stalls(this)); AddChild(new Broom()); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); if (arguments.FirstOrDefault(a => a.StartsWith("--earned=")) is { } earned) AddChild(new Earned(this, earned[9..])); if (arguments.FirstOrDefault(a => a.StartsWith("--many-matches=")) is { } many) AddChild(new ManyMatches(this, many[15..].ToInt())); if (arguments.FirstOrDefault(a => a.StartsWith("--long=")) is { } lasts) AddChild(new LongRun(this, lasts[7..])); if (arguments.FirstOrDefault(a => a.StartsWith("--monkey=")) is { } monkey) AddChild(new Monkey(this, monkey[9..].ToInt())); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;

@@ -14,7 +14,8 @@ internal sealed class CleanUpTrace : EventListener
     public static void Begin(double from) => Running ??= new CleanUpTrace { _from = from };
 
     private static readonly string[] _reasons = ["small things", "asked for by the program", "memory is low", "empty", "large things", "no room for small", "no room for large", "asked, without waiting", "asked, at the end of a part", "asked, tidy", "before the program ends", "memory of others", "low, and the host says so"]; // no text
-    private sealed class One { public int Number, Depth, Reason, Kind; public DateTime At; public readonly List<double> Stops = []; }
+    private static readonly string[] _marks = ["what runs", "what waits for its last words", "handles", "older things", "sizes", "too many at once"]; // no text
+    private sealed class One { public int Number, Depth, Reason, Kind; public DateTime At; public string Marked = ""; public readonly List<double> Stops = []; }
     private readonly object _lock = new();
     private readonly List<One> _all = [];
     private readonly Dictionary<string, (long Bytes, int Times, long Most)> _large = [], _small = [];
@@ -34,15 +35,18 @@ internal sealed class CleanUpTrace : EventListener
             switch (e.EventId)
             {
                 case 1: _all.Add(new One { Number = Number(e, 0), Depth = Number(e, 1), Reason = Number(e, 2), Kind = Number(e, 3), At = e.TimeStamp }); break;
+                case 202 when _all.Count > 0: _all[^1].Marked += $"; {(Number(e, 2) is var of && of < _marks.Length ? _marks[of] : of)} {Convert.ToInt64(e.Payload[3]) >> 10} KB by {(e.TimeStamp - _all[^1].At).TotalMilliseconds:F1}"; break; // no text
+                case 2 when _all.Count > 0: GCMemoryInfo info = GC.GetGCMemoryInfo(GCKind.Any); _all[^1].Marked += $"; ends by {(e.TimeStamp - _all[^1].At).TotalMilliseconds:F1}, kept {info.PromotedBytes >> 10} KB, {info.PinnedObjectsCount} nailed down, {info.FinalizationPendingCount} wait, tidy {info.Compacted}"; break; // no text
                 case 9: _stands = e.TimeStamp; _forCleaning = Number(e, 0) is 1 or 6; break; // 1 to clean up, 6 to begin or end a large one beside the game
                 case 3 when _forCleaning && _stands != default:
                     double took = (e.TimeStamp - _stands).TotalMilliseconds;
+                    DateTime began = _stands;
                     _stands = default;
                     if (_all.Count == 0) break;
                     // A large one beside the game begins with a small one in the same stop, and its second stop comes while small ones go on: so the newest large one is named too.
                     One one = _all[^1];
                     one.Stops.Add(took);
-                    if (took >= _from) GD.Print($"STOP {took:F1} ms at {e.TimeStamp:HH:mm:ss.fff}, number {one.Number}, depth {one.Depth}, {Why(one.Reason)}, {(one.Kind == 1 ? "beside the game" : one.Kind == 2 ? "small one during a large one" : "all stand still")}; newest large one {_all.FindLast(a => a.Depth == 2)?.Number ?? 0}"); // no text
+                    if (took >= _from) GD.Print($"STOP {took:F1} ms at {e.TimeStamp:HH:mm:ss.fff}, number {one.Number}, depth {one.Depth}, {Why(one.Reason)}, {(one.Kind == 1 ? "beside the game" : one.Kind == 2 ? "small one during a large one" : "all stand still")}; newest large one {_all.FindLast(a => a.Depth == 2)?.Number ?? 0}; began after {(one.At - began).TotalMilliseconds:F1}{one.Marked}"); // no text
                     break;
                 case 10:
                     string name = e.Payload[5] as string ?? "?"; // no text
