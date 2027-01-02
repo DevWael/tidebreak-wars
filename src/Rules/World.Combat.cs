@@ -207,6 +207,7 @@ public sealed partial class World
     private void Hit(int from, int victim, int harm)
     {
         if (!Alive[victim] || TruceReach > 0 && InTruce(victim)) return;
+        if (BehindGates(victim) != victim) return; // what falls on both hits the building by itself, and a shot at him alone has turned to the building: Strike
         if (IsCopy(victim))
         {
             // It stands the first scratches like the one it looks like, so that it is worth a shot. Then everybody sees that nobody was there.

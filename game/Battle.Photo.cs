@@ -122,7 +122,7 @@ public partial class Battle
         int unit = -1;
         for (int i = 0; i < Now.Count; i++)
         {
-            if (!Now.Alive[i] && !Now.Remembered[i] || Now.Within[i] >= 0) continue;
+            if (!Now.Alive[i] && !Now.Remembered[i] || Now.Within[i] >= 0 || Now.IsInside(i)) continue;
             (Vector3 middle, Vector3 half, float turn) = PhotoBox(i);
             if ((middle - from).Dot(way) < -half.Length() || HitsBox(from, way, middle, half.Max(Vector3.One * 0.9f), turn) is not { } at || at >= best) continue;
             (best, unit) = (at, i);
@@ -234,7 +234,7 @@ public partial class Battle
         }
         for (int i = 0; i < Now.Count; i++)
         {
-            if (!Now.Alive[i] && !Now.Remembered[i] || Now.Within[i] >= 0 || Now.Place[i].DistanceSquaredTo(at) > 90 * 90) continue;
+            if (!Now.Alive[i] && !Now.Remembered[i] || Now.Within[i] >= 0 || Now.IsInside(i) || Now.Place[i].DistanceSquaredTo(at) > 90 * 90) continue;
             (Vector3 middle, Vector3 half, float turn) = PhotoBox(i);
             Vector3 off = new Basis(Vector3.Up, -turn) * (at - middle);
             if (Math.Abs(off.X) < half.X + 0.4f && Math.Abs(off.Y) < half.Y + 0.4f && Math.Abs(off.Z) < half.Z + 0.4f) return true;

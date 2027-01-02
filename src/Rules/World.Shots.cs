@@ -126,6 +126,7 @@ public sealed partial class World
             if (KeepEvents) Events.Add(new Event(EventKind.Impact, gun.Index, shot.Hits ? target : -1, shot.ToX, shot.ToY));
             return;
         }
+        if (target >= 0 && shot.Hits && BehindGates(target) is var gate && gate != target) (target, shot) = (gate, shot with { ToX = X[gate], ToY = Y[gate] }); // with the harm that the gun does to walls
         StrikeBridges(shot, gun);
         if (Mines.Count > 0) SetOffMines(shot, gun);
         if (Houses.Length > 0) StrikeHouse(shot, gun, target);

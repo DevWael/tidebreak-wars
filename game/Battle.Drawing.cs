@@ -191,7 +191,7 @@ public partial class Battle
         if (type.Guns.Length > 0) Cools(i, type, delta);
         if (Flags.FliesOn(type) && !_buildings.IsRising(i))
         {
-            if (Now.Health[i] > 0.25f) { _flagged.Add(i); _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1, HoistOf(i)); }
+            if (Now.Health[i] > 0.25f) { _flagged.Add(i); FlyFlag(Now.Player[i], place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), HoistOf(i)); }
             else if (_flagged.Remove(i)) LowerFlag(i, type, place);
         }
         bool busy = Now.Works[i] || Strikes.Open.Contains(i);
@@ -356,7 +356,7 @@ public partial class Battle
             float heading = i < _before.Count && _before.Alive[i] ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];
             Mover kind = Now.Kind[i];
             if (kind == Mover.Fixed) { DrawBuilding(i, place, level, delta); continue; }
-            if (Now.Within[i] >= 0) continue; // at a window: DrawHouses
+            if (Now.Within[i] >= 0 || Now.IsInside(i)) continue; // at a window: DrawHouses. Or behind the gate of a refinery
             if (IsGiant(type)) continue; // DrawGiants
             if (IsOfIsle(type)) { if (Selected.Contains(i)) Ring(place, Vector3.Up, 15, 0.4f, new Color(1f, 0.5f, 0.3f, 0.95f)); continue; } // DrawIsle
             if (Now.Depths[i] != Depth.None) place.Y -= Sink(i, place, level, delta);

@@ -22,7 +22,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![The first seconds of a match: the own shore, a place for the first plant, and clouds over everything else](../design/shots/hidden.jpg)
 
-**Status:** version 0.36. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
+**Status:** version 0.37. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](roadmap.md).
 
@@ -57,6 +57,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](roadmap.md).
 | [Medals](medals.md) | The 24 medals, how each is won, and how to add one |
 | [Sharp battles](sharp-battles.md) | Twelve small battles with stars, their tricks, what was decided and measured |
 | [Missions](missions.md) | The story, how to write a mission, what was decided and measured |
+| [A name that others know](own-name.md) | The own name and crest, where they are seen, how they travel |
 | [Missions with a friend](missions-together.md) | Which missions two can play, who does what, how such a file is written |
 | [Station Eleven](station-eleven.md) | The third campaign: its story, its decisions and numbers |
 | [Station Twelve](station-twelve.md) | The fourth campaign, on an Egyptian shore: its story, its decisions and numbers |

@@ -27,6 +27,13 @@ public sealed partial class RecordScreen(bool medals = false) : Control
     private VBoxContainer _table = null!;
     private Action _fit = () => { };
 
+    /// <summary>Whose matches these are, and whose medals.</summary>
+    private static void Owner(HBoxContainer head)
+    {
+        head.AddChild(new Control { CustomMinimumSize = new Vector2(12, 0), MouseFilter = MouseFilterEnum.Ignore });
+        Crest.Write(head, Identity.Called, Kit.Page, Kit.Rest, Identity.Colour, 44);
+    }
+
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -47,6 +54,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         bool empty = tally.All.Matches == 0;
         (Control root, VBoxContainer body) = Menu.Screen(empty && !medals ? "home" : "above", T("Your matches"), dark: empty && !medals ? KeptPages.Bright : 0.58f);
         AddChild(root);
+        if (!Identity.IsNobody) Owner(body.GetChild<HBoxContainer>(0));
         KeptPages.Keys(body, medals ? Kept.Medals : Kept.Record, page => Page?.Invoke(page));
         if (medals) AddMedals(body, book);
         else if (empty) AddNothing(body);

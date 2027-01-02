@@ -44,7 +44,7 @@ public partial class Scenery
             for (int n = 0; n < piece.Plants.Length; n++)
             {
                 (Transform3D where, float shade, float warm) = piece.Plants[n];
-                Root(new Tree { Where = where, Shade = shade, Warm = warm, High = low ? 0 : kind.High * where.Basis.Y.Length(), Drawn = drawn, Number = n, Middle = piece.Middle, Sown = sown.Contains((where.Origin.X, where.Origin.Z)) });
+                Root(new Tree { Where = where, Shade = shade, Warm = warm, High = low ? 0 : kind.High * where.Basis.Y.Length(), Drawn = drawn, Number = n, Middle = piece.Middle, Leafy = HasBroadLeaves(piece.Kind), Sown = sown.Contains((where.Origin.X, where.Origin.Z)) });
             }
         }
     }

@@ -158,7 +158,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
     /// <summary>Why something cannot stand there, in a few words.</summary>
     private static string Reason(Site site, UnitType type, Battle battle) => site switch
     {
-        Site.Fine => "", Site.Unseen => T("Not explored"), Site.TooFar => HasAlly(battle) ? T("Too far from your base and allies") : T("Too far from your base"), Site.Uneven => T("Ground is not flat"), Site.Taken => T("Something is in the way"),
+        Site.Fine => "", Site.Unseen => battle.Now.Knows(battle.PlaceCell) ? T("Out of sight") : T("Not explored"), Site.TooFar => HasAlly(battle) ? T("Too far from your base and allies") : T("Too far from your base"), Site.Uneven => T("Ground is not flat"), Site.Taken => T("Something is in the way"),
         Site.OnRamp => T("Blocks the road"), Site.NearVent => T("Too near to the vent"), Site.OnGold => T("Gold lies here"), Site.NearPlace => T("Too near to a place to capture"), Site.NeedsVent => IsFreeVent(battle) ? T("Send a unit here first") : T("Needs a vent that you hold"), Site.NeedsWater => T("Needs deep water"),
         Site.NeedsLegs => T("Needs sea legs here"), Site.OnIce => T("Not on ice"), Site.UnderWater => type.Role == Role.GoldRefinery ? T("Under water. Wait for low water") : T("Under water. Use sea legs, or wait"), Site.NoWay => T("The vehicle cannot get there"), Site.NeedsLand => T("No way out for tanks"), Site.ShutsIn => T("Blocks a unit"), Site.NoMoney => T("Not enough money for sea legs"), _ => T("Not here"),
     };

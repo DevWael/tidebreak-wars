@@ -30,6 +30,7 @@ public partial class Flags : Node3D
     public void Begin(Camera3D camera, float delta)
     {
         _next = 0;
+        BeginPennants();
         // Towards the right of the screen, and a little back.
         float wanted = camera.GlobalBasis.GetEuler().Y - 0.25f;
         _turn = Mathf.LerpAngle(_turn, wanted, delta <= 0 ? 1 : 1 - Mathf.Exp(-6 * delta));
@@ -68,5 +69,5 @@ public partial class Flags : Node3D
         _next++;
     }
 
-    public void End() { for (int n = _next; n < _poles.Count; n++) _poles[n].Root.Visible = false; }
+    public void End() { for (int n = _next; n < _poles.Count; n++) _poles[n].Root.Visible = false; EndPennants(); }
 }

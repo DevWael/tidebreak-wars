@@ -1,4 +1,5 @@
 global using static TidebreakWars.Game.Texts;
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -115,7 +116,34 @@ public static partial class Language
     private static void GiveLetters(Tongue tongue)
     {
         foreach ((Font font, string weight) in (ReadOnlySpan<(Font, string)>)[(Look.Letters, "Medium"), (Look.Strong, "SemiBold"), (Look.Title, "Bold")])
-            font.Fallbacks = tongue.Fonts == null ? [Pad.Font] : [LettersOf(tongue, weight), Pad.Font]; // the signs of a controller are letters too
+            font.Fallbacks = [.. tongue.Fonts == null ? [] : (Font[])[LettersOf(tongue, weight)], Pad.Font, Crest.Font, .. Strangers.Where(t => t.Fonts != tongue.Fonts).Select(t => Low(LettersOf(t, weight)))]; // the signs of a controller and the crests are letters too
+    }
+
+    // A friend may write his name in Arabic or Cyrillic, whatever language the game has here. For Chinese, Japanese and Korean names the computer has letters itself: ours are only those of the texts.
+    private static Tongue[] Strangers => [.. ((string[])["ar", "ru"]).Select(Find).OfType<Tongue>()]; // no text
+
+    private static readonly Dictionary<Font, Font> _low = [];
+
+    /// <summary>The same letters in a line that is no taller than ours. A line gets as tall as the tallest of all its fonts, also when none of its letters is used: Arabic made every line of the game an eighth taller.</summary>
+    private static Font Low(Font font)
+    {
+        if (font is not FontFile file) return font;
+        if (_low.TryGetValue(font, out Font? had)) return had;
+        byte[] data = file.Data;
+        (int head, int lines, int system) = (0, 0, 0);
+        for (int n = 0; n < BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(4)); n++)
+        {
+            ReadOnlySpan<byte> row = data.AsSpan(12 + 16 * n, 16);
+            int at = (int)BinaryPrimitives.ReadUInt32BigEndian(row[8..]);
+            if (row[..4].SequenceEqual("head"u8)) head = at; else if (row[..4].SequenceEqual("hhea"u8)) lines = at; else if (row[..4].SequenceEqual("OS/2"u8)) system = at;
+        }
+        if (head == 0 || lines == 0) return font;
+        short high = BinaryPrimitives.ReadInt16BigEndian(data.AsSpan(head + 18)), deep = (short)(-high / 5); // as Barlow has it
+        foreach (int at in (ReadOnlySpan<int>)[lines + 4, system == 0 ? lines + 4 : system + 68]) { BinaryPrimitives.WriteInt16BigEndian(data.AsSpan(at), high); BinaryPrimitives.WriteInt16BigEndian(data.AsSpan(at + 2), deep); BinaryPrimitives.WriteInt16BigEndian(data.AsSpan(at + 4), 0); }
+        var low = (FontFile)file.Duplicate();
+        low.ClearCache(); // or it keeps the height that it had
+        low.Data = data;
+        return _low[font] = low;
     }
 
     /// <summary>The letters of a language, also when it is not the one of the game: its name in the list of languages.</summary>
@@ -255,6 +283,7 @@ public static partial class Texts
 
     private static string InOwn(string text)
     {
+        if (Together.Called.CrestOf(text) >= 0) return text; // a person is called what he wants, also "Join"
         if (MapName.OfCoast(text) is { } coast) return coast;
         if (Language.IsEnglish || text == "") return text;
         if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;
