@@ -318,7 +318,7 @@ public partial class Main : Node
     {
         _matches++;
         (_played, _drawn, _sinceSave) = (0, 0, 0);
-        _battle = battle;
+        (_battle, _wrong) = (battle, null);
         battle.Race = Racing;
     }
 
@@ -877,8 +877,8 @@ public partial class Main : Node
     }
 
     /// <summary>The sound of a button.</summary>
-    internal static void Click() => _click?.Play();
+    internal static void Click() { if (!Sounds.IsGone) _click?.Play(); }
 
     /// <summary>The mouse has come onto a key: the same sound, far away.</summary>
-    internal static void Point() => _point?.Play();
+    internal static void Point() { if (!Sounds.IsGone) _point?.Play(); }
 }

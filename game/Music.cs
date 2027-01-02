@@ -78,7 +78,7 @@ public partial class Music : Node
         // Battle music and stings hit at once; everything else rises while the old track falls.
         _in[_active] = Now is Mood.Won or Mood.Lost ? 0.6f : 0;
         player.VolumeDb = Loudness(_in[_active]);
-        player.Play();
+        if (!Sounds.IsGone) player.Play();
     }
 
     private static float Loudness(float faded) => Mathf.LinearToDb(Math.Max(0.001f, Mathf.Sin(faded * Mathf.Pi / 2)));

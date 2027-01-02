@@ -68,7 +68,7 @@ public sealed partial class CoastScreen(War? war) : Control
     {
         AudioStreamPlayer player = _players[_player++ % _players.Length];
         (player.Stream, player.VolumeDb, player.PitchScale) = (Sounds.Load(name), volume, pitch);
-        player.Play();
+        if (!Sounds.IsGone) player.Play();
     }
 
     // ---- At rest: the player looks and chooses ----
