@@ -108,7 +108,7 @@ public sealed partial class LifePlan
         for (int far = 330; far <= 1000; far *= 3)
         {
             _search.Spread(cell, _onSea, int.MaxValue, far);
-            List<int> deep = Find(c => _map.Ground[c] < -1200 && _sea[c] > 5 && _search.CostOf(c) > 90 && (_map.Ground[c] < -2500 || _search.CostOf(c) > 300) && _map.BridgeAt(c) < 0);
+            List<int> deep = Find(c => _map.Ground[c] < -1200 && _sea[c] > 5 && _search.CostOf(c) > 90 && (_map.Ground[c] < -2500 || _search.CostOf(c) > 300) && _map.RoadAt(c) < 0);
             for (int n = 0; n < 12 && deep.Count > 0; n++)
             {
                 int goal = deep[(int)(deep.Count * (0.3f + 0.69f * _dice.NextSingle()))];
@@ -117,7 +117,7 @@ public sealed partial class LifePlan
             }
         }
         // A bay that falls dry has no deep water, but at Flood one can fish over its sands.
-        List<int> wide = Find(c => _map.Ground[c] < 900 && _sea[c] > 4 && _search.CostOf(c) > 60 && _map.BridgeAt(c) < 0);
+        List<int> wide = Find(c => _map.Ground[c] < 900 && _sea[c] > 4 && _search.CostOf(c) > 60 && _map.RoadAt(c) < 0);
         for (int n = 0; n < 20 && wide.Count > 0; n++)
         {
             int goal = wide[(int)(wide.Count * _dice.NextSingle())];
@@ -136,7 +136,7 @@ public sealed partial class LifePlan
         var stops = new List<(int Cell, int Village)>();
         foreach (Village v in Villages)
         {
-            int[] near = [.. CellsAround(v.Middle, v.Reach + 24).Where(c => _rim[c] >= 1 && _map.BridgeAt(c) < 0 && _map.Ground[c] > Dry * 1000 + 500)];
+            int[] near = [.. CellsAround(v.Middle, v.Reach + 24).Where(c => _rim[c] >= 1 && _map.RoadAt(c) < 0 && _map.Ground[c] > Dry * 1000 + 500)];
             for (int n = 0; n < Math.Min(3, 1 + v.Homes.Length / 4) && near.Length > 0; n++) stops.Add((One(near), v.Number));
         }
         if (stops.Count == 0) return;

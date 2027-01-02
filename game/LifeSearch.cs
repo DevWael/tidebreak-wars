@@ -65,7 +65,7 @@ public sealed class LifeSearch(Map map, bool apart = false)
     }
 
     /// <summary>In mm. A bridge counts, whether it stands or not.</summary>
-    public int HeightOf(int cell) => map.BridgeAt(cell) is >= 0 and var bridge ? map.Bridges[bridge].Plan.Deck : map.Ground[cell];
+    public int HeightOf(int cell) => map.RoadAt(cell) is >= 0 and var bridge ? map.Bridges[bridge].Plan.Deck : map.Ground[cell];
 
     public float CostOf(int cell) => _stamp[cell] == _round ? _cost[cell] : float.MaxValue;
 

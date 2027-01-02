@@ -163,7 +163,7 @@ public sealed partial class LifeView
         if (delta == 0 && he.Heading == 0) he.Heading = heading;
         place.X += he.Aside.X;
         place.Z += he.Aside.Y;
-        if (_map.BridgeAt(CellAt(place)) < 0) place.Y = _land.HeightAt(place.X, place.Z);
+        if (_map.RoadAt(CellAt(place)) < 0) place.Y = _land.HeightAt(place.X, place.Z);
         if (he.Pace > 2.6f) bend = 0.16f;
         _crowd.Put(kind, new Transform3D(Turned(he.Heading, who.Size * Tall), place), who.Dye, bend, phase, stride, lift, work);
         if (who.With is { } friend)
@@ -171,7 +171,7 @@ public sealed partial class LifeView
             // Beside him, and while they talk face to face.
             bool talks = he.Doing == Doing.There;
             Vector3 beside = place + new Vector3(Mathf.Cos(he.Heading), 0, -Mathf.Sin(he.Heading)) * (talks ? 0.5f : 1.15f) + new Vector3(Mathf.Sin(he.Heading), 0, Mathf.Cos(he.Heading)) * (talks ? 1.25f : 0);
-            if (_map.BridgeAt(CellAt(beside)) < 0) beside.Y = _land.HeightAt(beside.X, beside.Z);
+            if (_map.RoadAt(CellAt(beside)) < 0) beside.Y = _land.HeightAt(beside.X, beside.Z);
             bool speaks = talks && Mathf.Sin(clock * 0.61f) < -0.2f;
             _crowd.Put(friend, new Transform3D(Turned(talks ? he.Heading + Mathf.Pi + 0.3f : he.Heading, Tall), beside), _plan!.Style.Cloth[(number * 5 + 2) % _plan.Style.Cloth.Length], 0, speaks ? clock * 3.1f : phase * (friend == LifeKind.Child ? 1.3f : 1) + 1, stride, speaks ? 0.5f : he.Waves > 0 ? lift : 0, speaks ? 0.4f : he.Waves > 0 ? work : 0);
         }

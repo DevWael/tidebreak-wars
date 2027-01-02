@@ -24,6 +24,7 @@ public static partial class MatchChoice
         ["Amber Estuary"] = [(3, 4)], // no text
         ["Ember Island"] = [(1, 2), (6, 7), (7, 8)], // no text
         ["Sunken Harbour"] = [(1, 2), (3, 4)], // no text
+        ["Crane Harbour"] = [(1, 2), (3, 4)], // no text
     };
 
     /// <summary>For two against two: the first of four places in a row. The first two are allies, and so are the last two.</summary>

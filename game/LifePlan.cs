@@ -110,7 +110,7 @@ public sealed partial class LifePlan
     // ---- The ground ----
 
     private string KindOf(int cell) => _map.KindAt(cell).Id;
-    private bool IsRoad(int cell) => _map.Has(cell) && (KindOf(cell) == "road" || _map.BridgeAt(cell) >= 0);
+    private bool IsRoad(int cell) => _map.Has(cell) && (KindOf(cell) == "road" || _map.RoadAt(cell) >= 0);
     /// <summary>Nobody walks through houses, walls and thickets.</summary>
     private bool IsShut(int cell) => !_map.Has(cell) || _map.IsBlocked(cell) || KindOf(cell) is "house" or "wall" or "block" or "hedge" or "jungle" or "mangrove" or "rock" or "quicksand" or "reeds";
 
@@ -130,7 +130,7 @@ public sealed partial class LifePlan
     {
         if (_sea[cell] == 0) return 0;
         float bed = _map.Ground[cell] / 1000f;
-        return (_map.BridgeAt(cell) >= 0 ? 4 : 1) + (bed > 0.4f ? 1.6f : bed > -1.5f ? 0.6f : 0) + (_sea[cell] < 3 ? 6 : _sea[cell] < 5 ? 2 : 0); // a boat is wider than a cell, and rocks are hard
+        return (_map.RoadAt(cell) >= 0 ? 4 : 1) + (bed > 0.4f ? 1.6f : bed > -1.5f ? 0.6f : 0) + (_sea[cell] < 3 ? 6 : _sea[cell] < 5 ? 2 : 0); // a boat is wider than a cell, and rocks are hard
     }
 
     /// <summary>For each cell that is like this, how far it is to one that is not.</summary>
@@ -194,10 +194,10 @@ public sealed partial class LifePlan
         var points = new List<Vector3>();
         foreach (Vector2 at in LifeWay.Soft(line))
         {
-            int bridge = _map.BridgeAt(CellAt(at.X, at.Y));
+            int bridge = _map.RoadAt(CellAt(at.X, at.Y));
             points.Add(new Vector3(at.X, bridge >= 0 && !sea ? _map.Bridges[bridge].Plan.Deck / 1000f : _land.HeightAt(at.X, at.Y), at.Y));
         }
-        return new LifeWay([.. points], lowest, highest, sea ? null : [.. cells.Select(_map.BridgeAt).Where(n => n >= 0).Distinct()]);
+        return new LifeWay([.. points], lowest, highest, sea ? null : [.. cells.Select(_map.RoadAt).Where(n => n >= 0).Distinct()]);
     }
 
     /// <summary>A boat goes straight where it can, and not by the corners of cells.</summary>

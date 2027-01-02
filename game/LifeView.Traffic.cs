@@ -165,7 +165,7 @@ public sealed partial class LifeView
     /// <summary>For tests: cars in view that stand in the sea.</summary>
     internal int CarsWet { get; private set; }
 
-    private bool IsWet(Vector3 place) => _map.BridgeAt(CellAt(place)) < 0 && _land.HeightAt(place.X, place.Z) < _moment.Level + 0.1f;
+    private bool IsWet(Vector3 place) => _map.RoadAt(CellAt(place)) < 0 && _land.HeightAt(place.X, place.Z) < _moment.Level + 0.1f;
 
     private void BeginTrips() => _trips = new TripState[_plan!.Trips.Count];
 
@@ -236,7 +236,7 @@ public sealed partial class LifeView
             }
             it.Turned = Mathf.MoveToward(it.Turned, it.Back ? 1 : 0, delta * (parked ? 0 : 0.75f));
             place = trip.Way.At(it.Far, out heading);
-            if (!_crowd.Sees(place, 7) || cut && _map.BridgeAt(CellAt(place)) >= 0) continue; // when a bridge has fallen everybody waits where he is
+            if (!_crowd.Sees(place, 7) || cut && _map.RoadAt(CellAt(place)) >= 0) continue; // when a bridge has fallen everybody waits where he is
             // They keep to the right, and stand at the side of the road.
             float side = trip.Farm ? 0 : 1.3f + 1.3f * Mathf.SmoothStep(9, 1, Math.Min(it.Far, length - it.Far));
             heading = Smooth(trip.Way, it.Far, heading) + it.Turned * Mathf.Pi;
@@ -245,11 +245,11 @@ public sealed partial class LifeView
             if (IsWet(place + right * (side + 1))) side = !IsWet(place - right * (side + 1)) && it.Pace < 1 ? -side : 0;
             place += right * side;
             if (IsWet(place)) CarsWet++;
-            if (_map.BridgeAt(CellAt(place)) < 0) place.Y = _land.HeightAt(place.X, place.Z);
+            if (_map.RoadAt(CellAt(place)) < 0) place.Y = _land.HeightAt(place.X, place.Z);
             float wheel = LifeModels.WheelOf(trip.Kind);
             it.Roll = (it.Roll + it.Pace * delta / Math.Max(0.1f, wheel)) % Mathf.Tau;
             float lamp = _moment.Dark > 0.1f && !hot && (!parked || trip.Luck > 0.8f) ? 1 : 0;
-            Basis turn = _map.BridgeAt(CellAt(place)) < 0 ? OnSlope(place, heading, 1.6f) : new Basis(Vector3.Up, heading);
+            Basis turn = _map.RoadAt(CellAt(place)) < 0 ? OnSlope(place, heading, 1.6f) : new Basis(Vector3.Up, heading);
             // Where an army stands in war there is no car among its tanks: it has gone to the side before.
             it.Gone = Mathf.MoveToward(it.Gone, hot && IsNear(place, it.Gone > 0 ? 16 : 11) ? 1 : 0, delta * 1.5f);
             if (it.Gone >= 1) continue;

@@ -56,6 +56,7 @@ public sealed partial class Snapshot
         (int from, int to) = world.CrossingPlaces(i);
         Vector3 end = OnGround(_map, to), start = OnGround(_map, from);
         (Crossed[i], Landing[i], DownIn[i]) = (world.CrossedOf(i) / 1000f, end, world.LandsIn(i));
+        if (Crosses[i] == Crossing.Lift) return Math.Max(start.Y, end.Y) + CraneView.LiftOf(world.HangsHigh(i));
         if (Crosses[i] != Crossing.Haul) return height;
         // It hangs in the air as if on a rope.
         float part = Crossed[i];

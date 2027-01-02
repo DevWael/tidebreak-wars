@@ -177,6 +177,10 @@ public sealed partial class Snapshot
     public float[] Gold = [];
     /// <summary>Of a gold truck: how full it is, from 0 to 1. What it is doing the player knows only of his own.</summary>
     public readonly float[] Load = new float[Capacity];
+    /// <summary>For each unit the crane that it hangs on, plus one.</summary>
+    public readonly byte[] OnCrane = new byte[Capacity];
+    /// <summary>For each bridge that is a crane the side that holds it, or -1.</summary>
+    public int[] CraneHolders = [];
     public readonly TruckJob[] Hauls = new TruckJob[Capacity];
     /// <summary>What percent of its income an oil refinery earns.</summary>
     public readonly int[] OilShare = new int[Capacity];
@@ -280,8 +284,9 @@ public sealed partial class Snapshot
             if (Kind[i] != Mover.Fixed) (Legs[i], Floats[i], Asleep[i], Unpowered[i], Works[i], FoldsUp[i], Unfolded[i], Born[i]) = (false, false, false, false, false, false, 0, 0);
             CopyLeft[i] = Team[i] == _own ? world.CopyLeft(i) : 0;
             if (Kind[i] != Mover.Fixed && CopyLeft[i] == 0 && !world.IsYoung(i) && !guise) Army[Team[i]]++;
-            float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
             int cell = world.CellOf(i);
+            OnCrane[i] = (byte)(world.CraneOf(i) + 1);
+            float ground = world.Map.HasHigh && world.Map.PassesBelow(Kind[i], cell) ? Landscape.Of(world.Map).HeightAt(world.X[i] / 1000f, world.Y[i] / 1000f) : GroundAt(world.Map, world.X[i], world.Y[i]);
             if (world.Map.IsFrozen(cell, Tick)) ground = Math.Max(ground, water + Map.IceTop / 1000f);
             if (world.SinkingOf(i) is > 0 and var sunk) ground -= sunk / 1000f * (Kind[i] == Mover.Foot ? 1.5f : 2.4f); // quicksand
             // Who breaks through the ice goes down slowly, as long as he lives.
@@ -383,6 +388,11 @@ public sealed partial class Snapshot
         foreach (Truck truck in match.Trucks)
             if (world.SlotOf(truck.Unit) is >= 0 and var hauler) (Load[hauler], Hauls[hauler]) = (truck.Load / (float)Math.Max(1, world.TypeOf(hauler).Holds), Player[hauler] == Battle.Player ? truck.Job : TruckJob.ToGold);
         if (BridgeStands.Length != world.Bridges.Length) (BridgeHealth, BridgeStands) = (new float[world.Bridges.Length], new bool[world.Bridges.Length]);
+        if (world.Map.HasCranes)
+        {
+            if (CraneHolders.Length != world.Bridges.Length) CraneHolders = new int[world.Bridges.Length];
+            for (int n = 0; n < CraneHolders.Length; n++) CraneHolders[n] = Math.Max(-1, world.Map.Bridges[n].Holder);
+        }
         for (int n = 0; n < BridgeStands.Length; n++) (BridgeHealth[n], BridgeStands[n]) = (world.Bridges[n] / (World.BridgeHealth * 100f), world.Map.Bridges[n].Stands);
         Wrecks.Clear();
         foreach (Match.Wreck wreck in match.Wrecks)
@@ -604,7 +614,7 @@ public sealed partial class Snapshot
         return high - low < 0.9f ? (middle, middle) : (high - 0.15f, low);
     }
 
-    public static float GroundAt(Map map, int x, int y) => map.OnIsle is { } isle && isle.HeightAt(x, y) is >= 0 and var deck ? IsleView.Raised(map, isle, x, y, deck) : map.BridgeAt(map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge].Stands ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
+    public static float GroundAt(Map map, int x, int y) => map.OnIsle is { } isle && isle.HeightAt(x, y) is >= 0 and var deck ? IsleView.Raised(map, isle, x, y, deck) : map.BridgeAt(map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge] is { Stands: true, Plan.Crane: false } ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
 
     /// <summary>The height of a flat roof on which soldiers stand, in m above the ground. 0 where there is no house.</summary>
     public static float RoofOf(Map map, int cell) => map.KindAt(cell).IsRoof ? map.HouseAt(cell) is >= 0 and var house && house < _ruined.Length && _ruined[house] ? 1.2f : 6.5f : 0;

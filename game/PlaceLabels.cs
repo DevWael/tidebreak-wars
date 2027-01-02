@@ -20,7 +20,7 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
     /// <summary>The sign of each kind, on its plate and on the small map.</summary>
     public static string IconOf(LandmarkKind kind) => kind switch
     {
-        LandmarkKind.OilRig => "rig", LandmarkKind.Lighthouse => "lighthouse", LandmarkKind.Hospital => "heart", LandmarkKind.RadioMast => "mast", LandmarkKind.Fortress => "fortress", _ => "s-hold",
+        LandmarkKind.OilRig => "rig", LandmarkKind.Lighthouse => "lighthouse", LandmarkKind.Hospital => "heart", LandmarkKind.RadioMast => "mast", LandmarkKind.Fortress => "fortress", LandmarkKind.Crane => "crane", _ => "s-hold",
     };
 
     protected override void Paint(Snapshot now)
@@ -44,7 +44,7 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         PlaceView place = now.Places[n];
         Landmark mark = Battle.Places[n];
         bool changes = place.Taker >= 0 || place.Contested;
-        float high = mark.Kind switch { LandmarkKind.Lighthouse or LandmarkKind.RadioMast => 24, LandmarkKind.OilRig => 27, _ => 12 };
+        float high = mark.Kind switch { LandmarkKind.Lighthouse or LandmarkKind.RadioMast => 24, LandmarkKind.OilRig => 27, LandmarkKind.Crane => 16, _ => 12 };
         Vector3 foot = Battle.SpotOf(n), top = foot + Vector3.Up * (high + (changes ? 8 : 0));
         if (!Hud.Sight.See(top, out Vector2 at) || !Hud.Sight.See(foot + Vector3.Up * 3, out Vector2 ground)) return;
         if (!new Rect2(Vector2.Zero, Size).HasPoint(ground)) return;
@@ -75,7 +75,7 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
     }
 
     /// <summary>What a place does for whoever holds it.</summary>
-    public static string GivesOf(Battle battle, Landmark mark) => battle.BuildingOf(mark) is { } building ? T(building.Job) :
+    public static string GivesOf(Battle battle, Landmark mark) => battle.BuildingOf(mark) is { } building ? T(building.Job) : mark.Kind == LandmarkKind.Crane ? T("Lifts your tanks over the water") :
         P(mark.Posts.Length, $"{mark.Posts.Length} gun for the owner. Repairs units inside.", $"{mark.Posts.Length} guns for the owner. Repairs units inside.");
 
     private void Card(Snapshot now, int n)

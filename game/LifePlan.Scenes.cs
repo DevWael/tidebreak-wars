@@ -41,7 +41,7 @@ public sealed partial class LifePlan
                 Vector2 at = new(Any(Wide + 30, _land.MapWide - Wide - 30), Any(Wide + 30, _land.MapHigh - Wide - 30));
                 if (IsForWar(at, 40) || Sights.Any(s => new Vector2(s.Place.X, s.Place.Z).DistanceTo(at) < 260)) continue;
                 bool free = true;
-                for (int r = 0; r < 12 && free; r++) { int c = CellAt(at.X + Mathf.Sin(r * 0.524f) * (Wide + 8), at.Y + Mathf.Cos(r * 0.524f) * (Wide + 8)); free = _map.Ground[c] < least && _sea[c] > 7 && !_map.IsIce(c) && _map.BridgeAt(c) < 0; }
+                for (int r = 0; r < 12 && free; r++) { int c = CellAt(at.X + Mathf.Sin(r * 0.524f) * (Wide + 8), at.Y + Mathf.Cos(r * 0.524f) * (Wide + 8)); free = _map.Ground[c] < least && _sea[c] > 7 && !_map.IsIce(c) && _map.RoadAt(c) < 0; }
                 if (!free) continue;
                 Sights.Add(new Sight(kind, new Vector3(at.X, 0, at.Y), _dice.NextSingle()));
                 wanted--;

@@ -38,6 +38,7 @@ public partial class Stage(Main main, string folder) : Node
         if (OS.GetCmdlineUserArgs().Contains("--play") && battle.Mission?.IsSharp == true) battle.Pilot = new SharpPilot(battle.Match, SharpWay.Trick).Think;
         battle.SkipTo(start);
         if (Option("strip", "") is { Length: > 0 } strip) { await Strip(battle, strip); return; } // see Stage.Strips.cs
+        if (Option("cranes", "") is { Length: > 0 } holder) foreach (Landmark crane in battle.Match.Landmarks.Where(l => l.Bridge >= 0)) battle.Match.HandTo(crane, holder.ToInt()); // --cranes=PLAYER
         var units = new List<int>();
         foreach (string[] wanted in Option("units", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(u => u.Split(',')))
             for (int n = 0, count = wanted.Length > 4 ? wanted[4].ToInt() : 1; n < count; n++)

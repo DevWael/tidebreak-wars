@@ -322,6 +322,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (!now.Knows(Map.CellAt((from[0] + to[0]) / 2, (from[1] + to[1]) / 2))) continue;
             Vector2 a = box.Position + new Vector2(from[0], from[1]) / 1000 * scale, b = box.Position + new Vector2(to[0], to[1]) / 1000 * scale;
             DrawLine(a, b, new Color(0, 0, 0, 0.7f), 7);
+            if (bridges[n].Plan.Crane) { DrawLine(a, b, now.CraneHolders[n] is >= 0 and var side ? Sides.Colour(side) : new Color("b0a890"), 3.5f); continue; }
             if (now.BridgeStands[n]) DrawLine(a, b, new Color("f2e6c8"), 4);
             else { DrawLine(a, a.Lerp(b, 0.28f), Look.Danger, 4); DrawLine(b, b.Lerp(a, 0.28f), Look.Danger, 4); }
         }
