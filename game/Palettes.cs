@@ -53,6 +53,8 @@ public sealed record Palette(Color Sun, Color Shade, Color Low, Color Dusk, Colo
         ["ember"] = Of("ffdeb8", "8898b8", "ffb47c", "7c7498", "c8c0c8", "686878", "ff8c64", "4c4a5c", "345070"),
         // Drowned walls in warm water: saffron and teal, and shallows that stay green in the dark.
         ["sunken"] = Of("ffd88c", "78acd4", "ffc067", "6490a8", "acc8ec", "4e6c9c", "d0f0ff", "306478", "1c7c74"),
+        // Steel under a high northern sky: a sea of grey green, and at night the orange lamps of the yards.
+        ["cranes"] = Of("ffe6c4", "7ea0b8", "ffb878", "6e86ac", "a4b8d0", "48607c", "ffcf98", "44586c", "27606a", lamp: "ffa848"),
     };
 
     /// <summary>The colours of a map. A coast that the game has drawn has those of the map that is like it.</summary>

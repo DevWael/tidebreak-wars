@@ -264,7 +264,7 @@ class Land:
         self.wet, self.dries, self.tall = table["wet"][kind], table["dries_s"][kind] * 20, table["tall_m"][kind] * 1000
         self.ice, self.quick = kind == self.names.index("ice"), kind == self.names.index("quicksand")
         self.z, self.x = np.mgrid[0:self.high, 0:self.wide].astype(np.float32) * 2 + 1
-        self.deck = np.zeros(kind.shape, bool)
+        self.deck, self.above, self.hooks = (np.zeros(kind.shape, bool) for _ in range(3))      # above: decks with water under them (high bridges and cranes), hooks: only the cranes
         self.floor = np.where(self.ice, ICE, self.ground).astype(np.int32)
         self.bridges = []
         for b in plan.get("bridges") or []:
@@ -274,17 +274,22 @@ class Land:
             on = (np.abs(dx * (bx - ax) + dz * (bz - az)) / length <= length / 2) & (np.abs(dz * (bx - ax) - dx * (bz - az)) / length <= b["wide"] / 2)
             self.bridges.append(on)
             self.deck |= on
+            self.above |= on & bool(b.get("high") or b.get("crane"))
+            self.hooks |= on & bool(b.get("crane"))
             self.floor[on & ~self.ice] = round(b["deck"] * 1000)
         self.settle()
 
     def settle(self):
         """Everything that follows from the heights. Again after a bridge has fallen."""
         g, ice, deck = self.ground, self.ice, self.deck
-        tank, ship = (g + WADE >= FLOOD) & ~ice | deck, (g + DRAFT - 1 < 0) & ~ice & ~deck
+        low = deck & ~self.above                                            # Map.PassesBelow: ships and hovercraft go under a high bridge, soldiers only under a crane
+        tank, ship = (g + WADE >= FLOOD) & ~ice | deck, (g + DRAFT - 1 < 0) & ~ice & ~low
+        under = np.where(ice, ICE, g).astype(np.int32)
+        floors = [self.floor, np.where(self.above, under, self.floor), self.floor, np.where(self.hooks, under, self.floor)]
         everywhere = np.ones(g.shape, bool)
         self.never = [tank, everywhere, ship, everywhere]                                                  # never closed by the sea
-        self.ever = [(g + WADE >= 0) | ice | deck, everywhere, (g + DRAFT - 1 < FLOOD) & ~deck, everywhere]  # open at some time
-        self.steps = [_find_steps(self.ever[m], self.barred[m], self.floor, m == SHIP, bool(ice.any()) and m != TANK) for m in range(4)]
+        self.ever = [(g + WADE >= 0) | ice | deck, everywhere, (g + DRAFT - 1 < FLOOD) & ~low, everywhere]  # open at some time
+        self.steps = [_find_steps(self.ever[m], self.barred[m], floors[m], m == SHIP, bool(ice.any()) and m != TANK) for m in range(4)]
         level = np.zeros(g.shape, bool)
         f = self.floor
         level[1:-1, 1:-1] = (np.abs(f[1:-1, 2:] - f[1:-1, :-2]) < 450) & (np.abs(f[2:, 1:-1] - f[:-2, 1:-1]) < 450)
@@ -308,7 +313,7 @@ class Land:
             if mover == TANK:
                 shut = np.where(self.ice, ~frozen, level - self.ground > WADE) & ~self.deck
             elif mover == SHIP:
-                shut = (level < self.ground + DRAFT) | self.deck | frozen
+                shut = (level < self.ground + DRAFT) | self.deck & ~self.above | frozen
             else:
                 shut = np.zeros(self.ground.shape, bool)
             self._known[key] = shut
@@ -323,14 +328,14 @@ class Land:
             if mover == SHIP:
                 speed = np.full(self.ground.shape, best)
             elif mover == HOVER:
-                speed = np.where((depth > 0) & ~frozen & ~self.deck, best, dry)
+                speed = np.where((depth > 0) & ~frozen & ~(self.deck & ~self.above), best, dry)
             else:
                 left = FALLING_AT + (FLOOD - np.maximum(0, self.ground)) * (CYCLE - FALLING_AT) // FLOOD
                 muddy = (depth <= 0) & (self.dries > 0) & (self.ground < FLOOD) & (tick >= FALLING_AT) & ((tick - left) % CYCLE < self.dries)
                 wading = best * np.minimum(70, percent) // 100
                 speed = np.where(depth <= 0, np.where(muddy, best * self.wet // 100 * percent // 100, dry), np.where(depth <= WADE, wading, best * 4 // 10 if mover == FOOT else best // 4))
                 speed = np.where(frozen, dry, speed)
-            speed = np.where(self.deck & (mover != SHIP), best, speed)
+            speed = np.where(self.deck & ~(self.above & (mover == HOVER) | self.hooks & (mover == FOOT)) & (mover != SHIP), best, speed)
             self._known[key] = (32000 // speed).astype(np.int32), (45248 // speed).astype(np.int32)
         return self._known[key]
 
@@ -1096,11 +1101,12 @@ class Check:
             if not land.fill(TANK, [land.cell(ends[0])], shut).flat[land.cell(ends[1])]:
                 bad.append(f"no tank gets over {b['name']} from {place(b['from'])} to {place(b['to'])}")
         if self.main:
-            deck, floor = land.deck, land.floor
+            deck, floor, above, hooks = land.deck, land.floor, land.above, land.hooks
+            land.above = land.hooks = np.zeros(deck.shape, bool)
             land.deck, land.floor = np.zeros(deck.shape, bool), np.where(land.ice, ICE, land.ground).astype(np.int32)
             land.settle()
             left = land.fill(TANK, [self.homes[self.main[0]]], ~land.ever[TANK])
-            land.deck, land.floor = deck, floor
+            land.deck, land.floor, land.above, land.hooks = deck, floor, above, hooks
             land.settle()
             bad += [f"when the bridges fall, start {n + 1} is cut off for good from start {self.main[0] + 1}: it needs a ford" for n in self.main if not left.flat[self.homes[n]] and math.isfinite(self.tank[self.main[0], n])]
         self.say.each("bridges", bad, f"tanks get over all {len(land.bridges)} bridges, and without them there is still a ford to every start")
@@ -1204,7 +1210,7 @@ def as_plan(plan, height):
     return {"title": plan["title"], "about": plan["about"], "players": len(plan["starts"]), "size": [height.shape[1] * 2, height.shape[0] * 2], "wet": plan.get("wet", False),
             "starts": [{k: m(v) if isinstance(v, list) else v for k, v in s.items()} for s in plan["starts"]], "vents": vents, **({"forts": forts} if forts else {}),
             "salvage": [{"start": side if len(group[0]) > 1 else None, "places": [m(p[side]) for p in group]} for group in plan["salvage"] for side in range(len(group[0]))],
-            "lands": plan.get("lands") or [], "bridges": [{"name": b["name"], "from": m(b["from"]), "to": m(b["to"]), "wide": b["wide"] / 1000, "deck": b["deck"] / 1000} for b in plan.get("bridges") or []]}
+            "lands": plan.get("lands") or [], "bridges": [{"name": b["name"], "from": m(b["from"]), "to": m(b["to"]), "wide": b["wide"] / 1000, "deck": b["deck"] / 1000, **{k: True for k in ("high", "crane", "solid") if b.get(k)}} for b in plan.get("bridges") or []]}
 
 
 def faults(height, kind, plan):
@@ -1274,7 +1280,7 @@ def picture(found, path):
         left, top = 10 + (p % 2) * (wide + 10), edge + (p // 2) * (high + edge)
         tanks = np.stack(found.times[TANK, p])
         first = np.where(np.isfinite(tanks.min(0)), tanks.argmin(0), -1)
-        wet = (land.water(tick) > land.ground) & ~land.deck & ~(land.ice & (tick < ICE_BREAKS))
+        wet = (land.water(tick) > land.ground) & ~(land.deck & ~land.hooks) & ~(land.ice & (tick < ICE_BREAKS))
         base = np.where(wet[..., None], np.array((58, 84, 112)), np.array((176, 170, 156))) * np.where(wet, 0.9, light)[..., None]
         tint = lambda who, much: base * (1 - much[..., None]) + colours[who] * np.where(wet, 0.8, light)[..., None] * much[..., None]
         show = np.where((first >= 0)[..., None], tint(first, np.full(first.shape, 0.62)), tint(hover_first, np.where(hover_first >= 0, 0.22, 0.0)))

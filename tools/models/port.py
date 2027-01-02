@@ -392,6 +392,131 @@ def _(m):
     m.pipe([(9, 0.9, 1), (11.0, 0.9, 1), (11.0, -0.3, 1)], 0.35, "crane", "12", 6)
 
 
+# ---------------------------------------------------------------- ships, lorries, masts
+
+def hull(m, stations, paint_of, l):
+    """stations: (x, half width at the deck, half width at the bottom, height of the deck, height of the keel), from the stern to the bow."""
+    def ring(s):
+        x, a, b, top, keel = s
+        mid = keel + (top - keel) * 0.42
+        return [(x, top, a), (x, mid, a * 0.98), (x, keel + 0.9, b + (a - b) * 0.45), (x, keel, b), (x, keel, -b), (x, keel + 0.9, -b - (a - b) * 0.45), (x, mid, -a * 0.98), (x, top, -a)]
+    for s, t in zip(stations, stations[1:]):
+        a, b = ring(s), ring(t)
+        for k in range(7):
+            m.add([[a[k], a[k + 1], b[k + 1], b[k]]], paint_of[k], l)
+        m.add([[a[0], b[0], b[7], a[7]]], "shipdeck", l)
+    a, b = ring(stations[0]), ring(stations[-1])
+    m.add([a[::-1]], paint_of[0], l), m.add([b], paint_of[0], l)
+
+
+@paint("shiphull", 0.6, 0.15)
+def _(p, n, q):
+    c = np.where((p[:, 1] > 4.0)[:, None], ONES(p, "#28475a"), ONES(p, "#7a2f27"))
+    c = np.where((np.abs(p[:, 1] - 4.05) < 0.16)[:, None], ONES(p, "#d2ccba"), c)
+    c = c * (1 - 0.10 * (np.abs((p[:, 0] / 6.0) % 1 - 0.5) > 0.485))[:, None]
+    c = mix(c, colour("#3d4430"), 0.75 * step(3.6, 1.2, p[:, 1] + 0.8 * noise(p, 2.2, 31)))       # weed and mud below
+    return worn(c, p, n, 1.1)
+
+
+@paint("shipdeck", 0.8, 0.05)
+def _(p, n, q):
+    c = ONES(p, "#6d4a3c") * (1 + 0.10 * noise(p, 1.2, 33))[:, None]
+    return mix(c, colour("#8f8a7c"), 0.4 * step(0.1, 0.5, noise(p, 3, 34)))
+
+
+@model("port-ship", 1024)
+def _(m):
+    """A container ship of 88 m, its bow at +x. y = 0 is the keel: it lies on the mud, or the map holds it at the height of the water."""
+    line = [(-44, 5.4, 2.0, 9.0, 1.6), (-40, 6.6, 4.4, 8.6, 0.3), (-30, 7.0, 5.6, 8.4, 0), (20, 7.0, 5.6, 8.4, 0), (30, 6.2, 4.2, 9.0, 0), (38, 3.9, 2.0, 10.2, 0.2), (43, 1.3, 0.5, 11.2, 1.2), (45.5, 0.15, 0.1, 11.8, 3.4)]
+    hull(m, line, ["shiphull"] * 7, "12")
+    for s in (-1, 1):
+        for (x0, a0, _, y0, _), (x1, a1, _, y1, _) in zip(line, line[1:]):
+            m.add([[(x0, y0, a0 * s), (x1, y1, a1 * s), (x1, y1 + 1.0, a1 * s), (x0, y0 + 1.0, a0 * s)][::s]], "shiphull", "12"), m.add([[(x0, y0, a0 * s), (x1, y1, a1 * s), (x1, y1 + 1.0, a1 * s), (x0, y0 + 1.0, a0 * s)][::-s]], "shiphull", "1")
+    # The house at the stern.
+    m.box(-39, -29.5, 8.5, 18.6, -5.6, 5.6, "cabins", "12", "b"), m.box(-39.4, -28.9, 18.6, 21.4, -7.2, 7.2, "cabins", "12", "b"), m.box(-39.8, -28.5, 21.4, 21.8, -7.5, 7.5, "roof", "12", "b")
+    m.box(-42.6, -40.0, 9.0, 21.0, -1.9, 1.9, "ochre", "12", "b", taper=(0.2, 0.2)), m.box(-42.5, -40.1, 21.0, 22.2, -1.7, 1.7, "dark", "12", "b")
+    m.pipe([(-34, 21.8, 0), (-34, 27.6, 0)], 0.25, "white", "12", 5), m.box(-34.2, -33.8, 25.2, 25.5, -2.2, 2.2, "white", "1", "")
+    m.pipe([(36, 10.0, 0), (36, 17.5, 0)], 0.22, "white", "12", 5), m.lump((36, 17.8, 0), 0.28, "lampglow", "1", 6, 4), m.lump((-34, 27.9, 0), 0.28, "lampglow", "1", 6, 4)
+    dice = np.random.default_rng(77)
+    tones = list(CANS)
+    for b, x in enumerate((-22.2, -9.6, 3.0, 15.6, 27.0)):
+        for row in range(4 if b < 4 else 2):
+            z = (row - (1.5 if b < 4 else 0.5)) * 3.06
+            n = int(dice.integers(1, 4)) if b not in (1,) else int(dice.integers(2, 4))
+            for k in range(n):
+                box(m, str(dice.choice(tones)), x + dice.uniform(-0.1, 0.1), 8.5 + k * HIGH, z, 11.9, turn=180 if dice.random() < 0.5 else 0, without="b" + ("t" if k + 1 < n else ""))
+    for x in (-15.9, -3.3, 9.3, 21.9):
+        m.box(x - 0.15, x + 0.15, 8.5, 12.4, -6.3, 6.3, "dark", "1", "b")
+
+
+@model("port-truck", 512)
+def _(m):
+    """A lorry with one box. Front at +z."""
+    with m.at(0, 0, 0, 90):
+        m.box(-8.2, 4.4, 0.95, 1.3, -1.25, 1.25, "dark", "12", ""), box(m, "ochre", -2.1, 1.3, 0, 11.9)
+        m.box(4.7, 7.4, 0.8, 3.7, -1.3, 1.3, "white", "12", "", taper=(0.1, 0.05)), m.box(7.36, 7.5, 2.1, 3.3, -1.1, 1.1, "glass", "12"), m.box(4.9, 6.4, 3.7, 4.2, -1.1, 1.1, "white", "1", "b", taper=(0.3, 0.1))
+        for x in (-7, -5.7, -4.4, 3.2, 6.3):
+            for z in (-1.15, 1.15):
+                with m.at(x, 0.55, z, 0, 90):
+                    m.turned([(0.55, -0.2), (0.55, 0.2), (0.2, 0.22)], 9, "dark", "12")
+
+
+@model("port-wagon", 512)
+def _(m):
+    """A flat wagon of a train with its load, 14 m long. The rails lie along x."""
+    m.box(-6.8, 6.8, 0.95, 1.35, -1.35, 1.35, "dark", "12", ""), m.box(-7.3, -6.8, 0.9, 1.3, -0.3, 0.3, "dark", "1"), m.box(6.8, 7.3, 0.9, 1.3, -0.3, 0.3, "dark", "1")
+    for x in (-4.9, 4.9):
+        m.box(x - 1.5, x + 1.5, 0.3, 0.95, -1.1, 1.1, "dark", "12", "")
+    box(m, "teal", -3.02, 1.35, 0, 5.92), box(m, "bone", 3.02, 1.35, 0, 5.92)
+
+
+@model("port-mast", 512)
+def _(m):
+    """A mast with lamps, 26 m high: the yards are bright at night."""
+    m.box(-0.9, 0.9, 0, 0.8, -0.9, 0.9, "roof", "12", "b"), m.turned([(0.42, 0.6), (0.20, 25)], 7, "white", "12")
+    m.turned([(1.9, 24.9), (1.9, 25.2)], 10, "dark", "12"), m.disc(1.9, 25.2, 10, "dark", "12")
+    for k in range(6):
+        a = k * np.pi / 3
+        with m.at(np.cos(a) * 1.9, 24.7, np.sin(a) * 1.9, -np.degrees(a) + 90, 30):
+            m.box(-0.55, 0.55, -0.35, 0.35, -0.2, 0.25, "roof", "1", ""), m.box(-0.48, 0.48, -0.3, 0.3, 0.25, 0.32, "lampglow", "12")
+
+
+@model("port-pipes", 512)
+def _(m):
+    """12 m of pipes on feet, along x."""
+    for x in (-4.5, 1.5):
+        m.box(x - 0.2, x + 0.2, 0, 2.6, -1.9, -1.5, "roof", "12", "b"), m.box(x - 0.2, x + 0.2, 0, 2.6, 1.5, 1.9, "roof", "12", "b"), m.box(x - 0.2, x + 0.2, 2.4, 2.8, -2.0, 2.0, "roof", "12", "")
+    for z, r, t in ((-1.3, 0.42, "white"), (-0.3, 0.30, "rust"), (0.5, 0.30, "teal"), (1.3, 0.38, "white")):
+        m.pipe([(-6, 2.8 + r, z), (6, 2.8 + r, z)], r, t, "12", 7)
+
+
+@model("port-posts", 512)
+def _(m):
+    """Six posts in the mud, tied together: ships lay beside them."""
+    for k, (x, z) in enumerate(((-1.5, -1.2), (0, -1.4), (1.5, -1.1), (-1.4, 1.2), (0.1, 1.4), (1.5, 1.2))):
+        m.pipe([(x * 1.25, -0.4, z * 1.25), (x * 0.7, 7.6 + 0.5 * (k % 3), z * 0.7)], 0.38, "oldpost", "12", 7, True)
+    m.box(-1.9, 1.9, 5.6, 6.1, -1.9, 1.9, "oldpost", "12", "")
+
+
+@paint("cabins", 0.55, 0.05)
+def _(p, n, q):
+    """The white house of a ship: a row of windows on each floor."""
+    c = ONES(p, "#d8d6cc")
+    wall, high = np.abs(n[:, 1]) < 0.5, p[:, 1] > 18.6
+    y = np.where(high, p[:, 1] - 18.6, (p[:, 1] - 8.5) % 2.52)
+    a = np.where(np.abs(n[:, 0]) > 0.6, p[:, 2], p[:, 0])
+    k = a / 1.9 - np.round(a / 1.9)
+    c = np.where((wall & np.where(high, (y > 1.0) & (y < 2.2) & (np.abs(k) < 0.44), (y > 0.95) & (y < 1.75) & (np.abs(k) < 0.22)))[:, None], ONES(p, "#22323a"), c)
+    return worn(c, p, n, 0.8)
+
+
+@paint("oldpost", 0.9)
+def _(p, n, q):
+    c = ONES(p, "#6e5f4a") * (1 + 0.16 * noise(p * np.array([3, 0.5, 3]), 0.5, 41))[:, None]
+    return mix(c, colour("#323b26"), 0.85 * step(3.6, 2.4, p[:, 1] + 0.5 * noise(p, 0.8, 42)))
+
+
+
 if __name__ == "__main__":
     for name in [a for a in sys.argv[1:] if not a.startswith("--")] or list(MODELS):
         build(name)

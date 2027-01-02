@@ -79,6 +79,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
 //   dotnet run -c Release --project src/SpeedTest -- prints [minutes=6] [only=WORD] [threads=3] [times]   48 different matches, each with its fingerprint: run it before and after a change that should change nothing, and compare
 //   dotnet run -c Release --project src/SpeedTest -- rhythm [from=5] [to=20] [seed=3] [most=10] [poor]   the longest single ticks of the owner's match, what each was made of, and whether they come in a rhythm
+//   dotnet run -c Release --project src/SpeedTest -- cranes [matches=6] [level] [teams=1v1v1v1] [minutes=40] [from=1] [threads=3] [sea=Normal]     Crane Harbour: who holds the cranes, how many units they lift and when
 //   dotnet run -c Release --project src/SpeedTest -- ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1] [nospies]   the heaviest match we know, half minute by half minute: six rich Admirals on the map for eight
 //   dotnet run -c Release --project src/SpeedTest -- begins [teams=1v1v1v1v1v1v1v1] [level=Hard] [times=5] [hold] map="Storm Coast"   how long a match takes to begin when its land is ready
 //   dotnet run -c Release --project src/SpeedTest -- hunt [matches=20] [minutes=60] [from=0] [threads=3] [seconds=600] [only=17] [once] [story] [kind=bases|survival|mission|vents|harbour|wild|giants] [less=Stuck]   looks for faults: matches with everything
@@ -115,6 +116,7 @@ Builder.CharacterFor = (match, player) => { Usual.Note(match.Setup); return habi
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? $"{Math.Max(1, Environment.ProcessorCount - 1)}") };
 if (mode == "ways") return Ways.Show(map, Number(1, 40), args.Length > 2 && int.TryParse(args[2], out int metres) ? metres : 600, args.Contains("story"), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0"), sea);
+if (mode == "cranes") return CraneCheck.Run([.. args.Skip(1)], named ?? "Crane Harbour", sea);
 if (mode == "isle") return IsleCheck.Run([.. args.Skip(1)]);
 if (mode == "own") return OwnCheck.Run([.. args.Skip(1)]);
 if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"), sea);

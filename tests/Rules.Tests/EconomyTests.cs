@@ -162,7 +162,7 @@ public class EconomyTests
     }
 
     [Theory]
-    [InlineData("Storm Coast"), InlineData("Salt Coast"), InlineData("Great Delta"), InlineData("Northern Fjords"), InlineData("Coral Isles"), InlineData("Amber Estuary"), InlineData("Ember Island"), InlineData("Sunken Harbour")]
+    [InlineData("Storm Coast"), InlineData("Salt Coast"), InlineData("Great Delta"), InlineData("Northern Fjords"), InlineData("Coral Isles"), InlineData("Amber Estuary"), InlineData("Ember Island"), InlineData("Sunken Harbour"), InlineData("Crane Harbour")]
     public void The_vent_beside_his_base_is_a_persons_from_the_start(string coast)
     {
         for (int start = 0; start < new Match(MatchSetup.Bases(1) with { Map = coast }).World.Map.Plan.Starts.Length; start++)

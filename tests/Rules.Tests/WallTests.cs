@@ -278,6 +278,7 @@ public class WallTests
     [InlineData("Amber Estuary")]
     [InlineData("Ember Island")]
     [InlineData("Sunken Harbour", 4)]
+    [InlineData("Crane Harbour", 4)]
     public void Looking_at_a_line_costs_little(string name, int players = 8)
     {
         var match = new Match(new MatchSetup(4, [.. Enumerable.Range(0, players).Select(n => new PlayerSetup((byte)n, null))], Map: name, Mode: MatchMode.Bases, MapKnown: true));

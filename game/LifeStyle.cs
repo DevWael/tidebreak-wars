@@ -53,6 +53,7 @@ public sealed record LifeStyle(LifeKind[] People, Color[] Cloth, (LifeKind With,
         "estuary" => Coast with { Wagons = [LifeKind.Coach, LifeKind.Wagon, LifeKind.Wagon] },
         "ember" => Cold with { People = [LifeKind.Winter, LifeKind.Man, LifeKind.Woman, LifeKind.Fisher], Animals = [LifeKind.Sheep, LifeKind.Goat, LifeKind.Goose], Deep = LifeKind.Whale },
         "wadden-sea" => Coast with { Shore = Haul },
+        "cranes" => Coast with { Shore = Haul, Wagons = [LifeKind.Wagon, LifeKind.Wagon, LifeKind.Coach], People = [LifeKind.Man, LifeKind.Man, LifeKind.Woman, LifeKind.Fisher] },
         "storm-coast" => Coast with { Shore = Haul, Deep = LifeKind.Dolphin, Wagons = [LifeKind.Coach, LifeKind.Coach], People = [LifeKind.Man, LifeKind.Woman, LifeKind.Fisher, LifeKind.Winter], Animals = [LifeKind.Sheep, LifeKind.Sheep, LifeKind.Cow, LifeKind.Goose] }, _ => Coast, // no text
     };
 }

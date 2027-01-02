@@ -299,6 +299,7 @@ def plan_walls(fort, style):
     return rows, holes, corners, closed
 
 BLOCKS |= {"box-wall": (8.2, 6, 7.4, "7a4636"), "box-tower": (12, 12, 10, "3f6a70"), "box-gate": (22, 12, 12, "a8782e"), "box-breach": (16, 6, 1.8, "6b5a4a"), "box-citadel": (24, 18, 26, "c9c6ba"), "box-barracks": (12, 6, 6.6, "55704a"),
+           "port-ship": (88, 14, 14, "6b4a44"), "port-truck": (3, 15, 4, "b5802f"), "port-wagon": (14, 3, 4, "6a7d78"), "port-mast": (1.5, 1.5, 24, "b9b9b2"), "port-pipes": (12, 4, 3.4, "a9a79c"), "port-posts": (4, 4, 8, "5c5140"),
            "port-low-a": (12, 6, 6.5, "8a4634"), "port-low-b": (12, 6, 6.5, "39666c"), "port-mid-a": (12, 6, 9.75, "a5762c"), "port-mid-b": (12, 6, 9.75, "4c5f74"), "port-high-a": (12, 6, 13, "7d3a2c"), "port-high-b": (12, 6, 13, "b9b3a0"), "port-shed": (24, 14, 9, "6c7578"), "port-tank": (18, 18, 9, "b9b5a6")}
 
 

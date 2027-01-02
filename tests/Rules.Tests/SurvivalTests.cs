@@ -39,8 +39,8 @@ public class SurvivalTests
     }
 
     [Theory]
-    [InlineData("Storm Coast", 11), InlineData("Salt Coast", 12), InlineData("Great Delta", 13), InlineData("Northern Fjords", 14), InlineData("Coral Isles", 15), InlineData("Amber Estuary", 16), InlineData("Ember Island", 17), InlineData("Sunken Harbour", 18)]
-    [InlineData("Storm Coast", 21), InlineData("Salt Coast", 22), InlineData("Great Delta", 23), InlineData("Northern Fjords", 24), InlineData("Coral Isles", 25), InlineData("Amber Estuary", 26), InlineData("Ember Island", 27), InlineData("Sunken Harbour", 28)]
+    [InlineData("Storm Coast", 11), InlineData("Salt Coast", 12), InlineData("Great Delta", 13), InlineData("Northern Fjords", 14), InlineData("Coral Isles", 15), InlineData("Amber Estuary", 16), InlineData("Ember Island", 17), InlineData("Sunken Harbour", 18), InlineData("Crane Harbour", 19)]
+    [InlineData("Storm Coast", 21), InlineData("Salt Coast", 22), InlineData("Great Delta", 23), InlineData("Northern Fjords", 24), InlineData("Coral Isles", 25), InlineData("Amber Estuary", 26), InlineData("Ember Island", 27), InlineData("Sunken Harbour", 28), InlineData("Crane Harbour", 29)]
     public void On_every_big_map_and_at_every_tide_the_waves_start_unseen_and_reach_the_base(string map, int seed)
     {
         Match match = Start(BotLevel.Medium, map: map, seed: (ulong)seed);
