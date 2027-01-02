@@ -108,11 +108,16 @@ public static class Rehearsal
     private static void Note(MethodBase method)
     {
         if (Needless.Contains(method.Name)) return;
-        if (!method.IsAbstract && !method.ContainsGenericParameters && method.DeclaringType?.ContainsGenericParameters != true && _seen.Add((method.MethodHandle.Value, method.DeclaringType))) _next.Push(method);
+        if (!method.IsAbstract && !method.ContainsGenericParameters && method.DeclaringType?.ContainsGenericParameters != true && _seen.Add((method.MethodHandle.Value, method.DeclaringType)))
+        {
+            _next.Push(method);
+            // What a list of ours makes once for all of its kind is called by nobody: it comes by itself with the first of them.
+            if (method.DeclaringType is { IsGenericType: true, TypeInitializer: { } first }) Note(first);
+        }
     }
 
     // A query of .NET is only made by the code, and then somebody else asks it for the next one. Nothing in the code says which of its methods that will be. These are the usual ones: with all of them this would take twice as long.
-    private static readonly HashSet<string> Asked = ["MoveNext", "get_Current", "GetEnumerator", "Dispose", "ToArray", "GetEnumerableSorter", "ComputeKeys", "CompareAnyKeys", "QuickSort"]; // no text
+    private static readonly HashSet<string> Asked = ["MoveNext", "get_Current", "GetEnumerator", "Dispose", "ToArray", "GetEnumerableSorter", "ComputeKeys", "CompareAnyKeys", "QuickSort", "ToList", "GetCount", "get_Count", "Fill"]; // no text
     private static void NoteMade(Type made)
     {
         for (Type? type = made; type != null && type.Assembly == typeof(Enumerable).Assembly && Holds(type); type = type.BaseType)
