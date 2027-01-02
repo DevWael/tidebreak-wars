@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: the great moments of a match as one row (docs/great-moments.md, tools/great.sh). Each one happens in a match between two computers
 /// that has gone on for some minutes, and is seen from the usual height. --great=FOLDER --moment=KIND[:ID] with KIND strike, giant, felled, main, airship, wild, sea or
-/// victory, --ages=SECONDS,... around the blow, --minute=N when it begins, --map=NAME, --seed=N, --countries=ID,ID, --zoom=M, --aside=X,Z how far the view looks beside it.
+/// victory, or walk, wade, fires or loses with a giant (GreatRow.Giants.cs), --ages=SECONDS,... around the blow, --minute=N when it begins, --map=NAME, --seed=N, --countries=ID,ID, --zoom=M, --aside=X,Z how far the view looks beside it.
 /// --hurt=25: a giant has only 25 % of its health before it falls. Use it with --fixed-fps 15. --preset=0 is Low. --cost=1 says how long our own work for one picture took at most, --hear=1 (headless, without --fixed-fps) how loud it is.
 /// </summary>
 public sealed partial class GreatRow(Main main, string folder) : Node
@@ -113,6 +113,9 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                 case "sea":
                     Rises(ref middle, ref blow);
                     break;
+                case "walk" or "wade" or "fires" or "loses":
+                    act = Strides(kind, id, ref middle, ref blow);
+                    break;
                 case "victory":
                     // The army of the winner stands in what is left of the base.
                     string[] army = ["halberd", "halberd", "riflemen", "thunderhead", "riflemen", "halberd", "riflemen", "bulwark"];
@@ -155,6 +158,8 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                     if (counts) { Spent.Rest(); Spent.Take(parts); costs.Add((parts[(int)Spent.Part.Effects] + parts[(int)Spent.Part.Buildings] + parts[(int)Spent.Part.Land], (World.Tick - blow) / 20f, $"{System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - translated:F1} of it translating, {System.GC.GetTotalPauseDuration().TotalMilliseconds - paused:F1} of it tidying memory; " + string.Join(", ", parts.Select((ms, k) => (ms, k)).Where(p => p.ms > 1).Select(p => $"{Spent.Names[p.k]} {p.ms:F1}")))); } // no text
                 }
                 act?.Invoke();
+                if (_follows >= 0) _battle.LookFrom(Seen(middle), zoom, 0);
+                if (blow < 0 && _fired > 0) blow = _fired;
                 if (++frames % 40 == 0 && Option("tell") != null) GD.Print($"{n}: tick {World.Tick} of {blow}, winner {_battle.Match.Winner}, ended {_battle.EndedFor:F1}, {watch.Elapsed.TotalSeconds:F1} s"); // no text
                 if (watch.Elapsed.TotalSeconds > 900) { GD.Print("too long"); return; } // no text
             }
