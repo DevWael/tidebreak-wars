@@ -209,6 +209,33 @@ public sealed partial class Match
     /// <summary>What sea legs under a building would cost a player.</summary>
     public int LegsCost(int player, int type) => World.Types[type].OnWater ? 0 : PriceOf(player, type) * LegsPercent * Players[player].Bonus.Legs / 10_000;
 
+    /// <summary>
+    /// Whether a player can pay for sea legs now. While tanks are being made every coin goes as it comes, and a finished building could never get its legs: so a person
+    /// may take it back from what is being made. Computers wait for the money, as before.
+    /// </summary>
+    public bool CanPayLegs(int player, int type)
+    {
+        int missing = LegsCost(player, type) - Players[player].Money;
+        if (missing > 0 && Setup.Players[player].Computer == null) foreach (Job job in Players[player].Queue) if (!job.Ready) missing -= job.Paid;
+        return missing <= 0;
+    }
+
+    /// <summary>Pays for sea legs. What is missing comes from the newest jobs, and as much of their work goes with it.</summary>
+    private void PayLegs(int player, int type)
+    {
+        PlayerState payer = Players[player];
+        int cost = LegsCost(player, type);
+        for (int n = payer.Queue.Count - 1; n >= 0 && payer.Money < cost; n--)
+        {
+            Job job = payer.Queue[n];
+            if (job.Ready || job.Paid == 0) continue;
+            int back = Math.Min(job.Paid, cost - payer.Money);
+            payer.Queue[n] = job with { Paid = job.Paid - back, Work = (int)((long)job.Work * (job.Paid - back) / job.Paid) };
+            Spend(payer, -back);
+        }
+        Spend(payer, cost);
+    }
+
     /// <summary>Whether legs do anything at a place: not on high ground, and not for what floats anyway.</summary>
     public bool WantsLegs(int type, int cell) => !World.Types[type].OnWater && World.Map.FootingOf(World.Types[type], cell, rough: true) is Footing.Floods or Footing.Deep;
 
@@ -231,7 +258,7 @@ public sealed partial class Match
         Site site = World.Map.SiteFor(building, cell, legs, World.Tick, rough: !tidy);
         if (site != Site.Fine) return site;
         if (InTheWay(side, building, cell, IsRebuild(player, building))) return Site.Taken;
-        return legs && WantsLegs(type, cell) && Players[player].Money < LegsCost(player, type) ? Site.NoMoney : Site.Fine;
+        return legs && WantsLegs(type, cell) && !CanPayLegs(player, type) ? Site.NoMoney : Site.Fine;
     }
 
     /// <summary>Whether a place is for the command structure that is built anew. From the harbour nobody sees the old high ground, so there it is enough to know the ground.</summary>
@@ -371,8 +398,8 @@ public sealed partial class Match
                     Tell(EventKind.Refused, order.Player, order.Type);
                     break;
                 }
-                if (legs) Spend(player, LegsCost(order.Player, order.Type));
                 player.Queue.RemoveAt(ready);
+                if (legs) PayLegs(order.Player, order.Type);
                 if (World.Types[order.Type].Role == Role.GiantDock) BeginGiant(order.Player, order.Type);
                 if (World.Types[order.Type].Role == Role.GoldRefinery) BringTruck(order.Player, order.Type, order.Cell);
                 if (Power.Of(World.Types[order.Type]) != null) Tell(EventKind.PowerBuilt, order.Player, order.Type, Map.CentreX(order.Cell), Map.CentreY(order.Cell));

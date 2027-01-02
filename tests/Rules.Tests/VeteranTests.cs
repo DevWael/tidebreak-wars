@@ -119,7 +119,7 @@ public class VeteranTests
         var match = new Match(Today.Bases(1) with { StartMoney = 50_000 });
         World world = match.World;
         int hall = Enumerable.Range(0, world.Count).First(i => world.Player[i] == 0 && world.TypeOf(i).IsCore), extractor = world.Types.Find("brine-extractor"), plant = world.Types.Find("fusion-plant");
-        if (holds) match.Owner[0] = 0;
+        for (int vent = 0; vent < match.Owner.Length; vent++) match.Owner[vent] = holds && vent == 0 ? 0 : -1; // also the one beside his base, which is his from the start
         foreach (int type in (int[])[extractor, plant]) match.Give(new Command(0, OrderKind.Build, -1, -1, [world.IdOf(hall)], Type: type));
         for (int t = 0; t < world.Types[extractor].BuildTicks + 100; t++) match.Step();
         Assert.True(match.Players[0].Queue[0] is { Ready: true });

@@ -511,9 +511,19 @@ public class TogetherTests
     [Fact]
     public void The_host_has_no_quicker_hands_than_the_others()
     {
-        string told = Villages.Play(3, 0, 1800, 7, Map.PracticeEight, new Weather(45, 20, 20, 0), 1, "");
-        Assert.StartsWith("ok", told);
-        int[] delays = [.. System.Text.RegularExpressions.Regex.Match(told, @"delay ([\d ]+) ms").Groups[1].Value.Split(' ').Select(int.Parse)];
-        Assert.True(delays.Max() - delays.Min() < 60 && delays.Max() < 400, told);
+        // What a player tells is the mean of his last few orders, and in one match that jumps. So: six matches.
+        const int Matches = 6;
+        var sums = new int[3];
+        var all = new List<string>();
+        for (int seed = 2; seed < 2 + Matches; seed++)
+        {
+            string told = Villages.Play(3, 0, 1800, seed, Map.PracticeEight, new Weather(45, 20, 20, 0), 1, "");
+            Assert.StartsWith("ok", told);
+            int[] delays = [.. System.Text.RegularExpressions.Regex.Match(told, @"delay ([\d ]+) ms").Groups[1].Value.Split(' ').Select(int.Parse)];
+            for (int n = 0; n < sums.Length; n++) sums[n] += delays[n];
+            all.Add(told);
+            Assert.True(delays.Max() < 400, told);
+        }
+        Assert.True(sums.Max() - sums.Min() < 60 * Matches, string.Join("\n", all));
     }
 }

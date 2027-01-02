@@ -43,8 +43,9 @@ internal sealed partial class FarBell(Main main) : CanvasLayer
         foreach (FarKnock knock in _shown)
         {
             VBoxContainer one = Menu.Panel(_all, 8, Wide, sides: 16, above: 10);
-            string name = knock.Kind == KnockKind.NoWay ? T("A friend does not get through") : knock.Name == "" ? T("Player") : knock.Name;
-            Label called = Menu.Words(one, name, Menu.Letters(name, Kit.Title, Wide - 40, Look.Title, true), Kit.Rest, Look.Title);
+            string name = knock.Kind == KnockKind.NoWay ? T("A friend does not get through") : TogetherScreen.Full(knock.Name);
+            int size = Menu.Letters(name, Kit.Title, Wide - 90, Look.Title, true);
+            Label called = knock.Kind == KnockKind.NoWay ? Menu.Words(one, name, size, Kit.Rest, Look.Title) : Crest.Write(Menu.Row(one, 10), name, size, Kit.Rest, Kit.Chosen).Name;
             called.Name = "Called"; // no text
             string about = knock.Kind switch { KnockKind.NoWay => T("Another friend can connect them, and they see the address of that friend"), KnockKind.OtherKey => T("Another key than last time"), _ => T("wants to join") };
             Label says = Menu.Words(one, about, Kit.Small, knock.Kind == KnockKind.OtherKey ? Kit.Warning : Kit.Quiet);

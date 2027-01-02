@@ -80,6 +80,9 @@ public static class LandDoors
         ["salt1"] = [new(-0.60f, 0.00f, 4.10f, 0.00f, 1.50f, 2.40f, 0)],
         ["salt3"] = [new(-2.60f, 0.00f, -0.56f, 0.00f, 1.10f, 1.90f, 0)],
         ["salt4"] = [new(1.00f, 0.00f, 3.15f, 0.00f, 1.40f, 2.20f, 0)],
+        ["amber-church"] = [new(2.20f, 0.00f, 3.05f, 0.00f, 1.50f, 2.10f, 3), new(-5.60f, 0.00f, 3.20f, 0.00f, 1.00f, 1.80f, 0)],
+        ["amber-smoke"] = [new(-4.40f, 0.00f, 2.65f, 0.00f, 0.90f, 1.75f, 0), new(-0.50f, 0.00f, 2.65f, 0.00f, 0.90f, 1.75f, 0), new(3.40f, 0.00f, 2.65f, 0.00f, 0.90f, 1.75f, 0)],
+        ["amber-house"] = [new(2.60f, 0.00f, 2.95f, 0.00f, 1.05f, 2.05f, 2)],
     };
 
     public static readonly Dictionary<string, Vector3[]> Flues = new()
@@ -116,5 +119,7 @@ public static class LandDoors
         ["white1"] = [new(-1.20f, 7.70f, -0.80f)],
         ["white2"] = [new(-2.30f, 7.60f, 0.00f)],
         ["white4"] = [new(2.40f, 6.50f, -0.40f)],
+        ["amber-smoke"] = [new(-3.90f, 5.50f, 0.00f), new(0.00f, 6.20f, 0.00f), new(3.90f, 5.20f, 0.00f)],
+        ["amber-house"] = [new(1.90f, 7.30f, -0.80f)],
     };
 }

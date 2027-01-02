@@ -11,6 +11,7 @@ public sealed partial class TogetherScreen
 {
     private const float Strip = 56; // the steel behind the names of both parts
     private LineEdit? _name;
+    private Button _crest = null!;
     private Control _heading = null!;
 
     private void BuildDoor(string typed)
@@ -24,8 +25,8 @@ public sealed partial class TogetherScreen
         _foes.Visible = false;
         Heading(true, T("Play together"), true).GetChild<Label>(0).AddThemeColorOverride("font_color", Kit.Rest); // no text
         AddBand(true, new Band { Name = "Own", Nation = Nation.Find(MatchChoice.Country), Mine = true, Disabled = true }); // no text
-        _name = Letters(_own, "NameField", Identity.IsNew ? "" : Identity.Name, Post.MostName, T("Your name"), Kit.Title); // no text
-        _name.TextChanged += Identity.SetName;
+        _name = NameWindow.Field(_own, Kit.High);
+        _own.AddChild(_crest = NameWindow.CrestKey(this, () => Callable.From(Rebuild).CallDeferred()));
 
         page.AddChild(_shore = new Shore { MouseFilter = MouseFilterEnum.Ignore });
         _shore.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -65,7 +66,10 @@ public sealed partial class TogetherScreen
         _edges.QueueRedraw();
         // Beside his flag, where the name of a band stands.
         const float left = 110;
-        (_name.Size, _name.Position) = (new Vector2(Room - 24 - left, Kit.High), new Vector2(rtl ? _own.Size.X - Room + 24 : left, FootTop - 42 - Kit.High / 2));
+        const float side = Kit.High + 8; // the own crest, and the gap to the name
+        float line = FootTop - 42 - Kit.High / 2;
+        (_crest.Size, _crest.Position) = (new Vector2(Kit.High, Kit.High), new Vector2(rtl ? _own.Size.X - left - Kit.High : left, line));
+        (_name.Size, _name.Position) = (new Vector2(Room - 24 - left - side, Kit.High), new Vector2(rtl ? _own.Size.X - Room + 24 : left + side, line));
         float from = Room + Slant + 24, wide = Size.X - from - 24;
         (_heading.Size, _heading.Position) = (new Vector2(wide, Strip), new Vector2(rtl ? 24 : from, 0));
         (_houses!.Size, _houses.Position) = (new Vector2(Size.X - Room, Size.Y - SlabFoot.High - Strip), new Vector2(rtl ? 0 : Room, Strip));
@@ -81,7 +85,7 @@ public sealed partial class TogetherScreen
         _shore!.Taken = all.Length * each;
     }
 
-    private static LineEdit Letters(Control into, string name, string text, int most, string empty, int size)
+    internal static LineEdit Letters(Control into, string name, string text, int most, string empty, int size)
     {
         var field = new LineEdit { Name = name, Text = text, MaxLength = most, PlaceholderText = empty, CustomMinimumSize = new Vector2(230, Kit.High), SizeFlagsVertical = SizeFlags.ShrinkCenter, CaretBlink = true, SelectAllOnFocus = true };
         var ground = new StyleBoxFlat { BgColor = Kit.Ground, BorderColor = Kit.Corner, ContentMarginLeft = 14, ContentMarginRight = 14 };
@@ -131,7 +135,7 @@ public sealed partial class TogetherScreen
         // Who has typed no name is called like everybody else who has none: the second gets a number, as at the table.
         foreach (Invitation one in all)
         {
-            int before = all.Count(o => o.Id < one.Id && o.Host.Equals(one.Host, StringComparison.OrdinalIgnoreCase));
+            int before = all.Count(o => o.Id < one.Id && Called.NameOf(o.Host).Equals(Called.NameOf(one.Host), StringComparison.OrdinalIgnoreCase));
             string host = before == 0 ? one.Host : $"{one.Host} {before + 1}"; // no text
             var key = new HouseKey(one.Map, host, AboutOf(one), StateOf(one), this) { Name = $"House{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine && !CanWatch(one) || !one.Runs && one.People >= one.Places || _session != null }; // no text
             key.SetMeta(Says, host);
@@ -141,8 +145,8 @@ public sealed partial class TogetherScreen
         // Friends from before, at whose tables I have sat: wherever they are, and without a code.
         foreach (var friend in friends)
         {
-            var key = new HouseKey("", friend.Name == "" ? T("Player") : friend.Name, T("Friend from before"), T("JOIN"), this) { Name = $"Friend{friend.Name}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = _session != null }; // no text
-            key.SetMeta(Says, friend.Name);
+            var key = new HouseKey("", Full(friend.Name), T("Friend from before"), T("JOIN"), this) { Name = $"Friend{list.GetChildCount()}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = _session != null }; // no text
+            key.SetMeta(Says, Full(friend.Name));
             key.Pressed += () => { Main.Click(); if (_session == null && !_finds) Join(() => FarDoor.Join(FarDoor.To(friend)), friend.Name); };
             list.AddChild(key);
         }
@@ -257,7 +261,9 @@ public sealed partial class TogetherScreen
         _message.AddThemeColorOverride("font_color", knocks || _finds || _awaits > 0 ? Kit.Quiet : Kit.Warning);
     }
 
-    private static string NameAt(FarTable table) => table.Host == "" ? T("Player") : table.Host;
+    /// <summary>Whoever has not chosen a name has the one that everybody has at first, and his crest.</summary>
+    internal static string Full(string called) => Called.NameOf(called) == "" ? Called.Of(T("Player"), Called.CrestOf(called)) : called;
+    private static string NameAt(FarTable table) => Full(table.Host);
 
     // The host opens his save: his friend has pressed, and would else read for half a minute that it connects.
     private const double SaysWhy = 1.5;

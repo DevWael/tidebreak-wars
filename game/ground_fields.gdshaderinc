@@ -76,6 +76,11 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 		float gap = smoothstep(0.42, 0.49, abs(fract(v / 4.2 + luck * 7.0) - 0.5));
 		leaf = mix(leaf, vec3(0.160, 0.195, 0.090), 0.35);
 		own = mix(mix(vec3(0.150, 0.118, 0.076), leaf, clamp(0.66 + 0.30 * row + 0.16 * spot, 0.0, 1.0)), vec3(0.20, 0.155, 0.10), gap) * (0.90 + 0.2 * small);
+		if (given.coast == 5 || given.coast == 7 || given.coast == 10) { // beside the villages of the deltas water runs between two beds, and its banks are of mud
+			float away = abs(abs(fract(v / 8.4 + luck * 3.5) - 0.5) - 0.5) * 8.4 + 0.3 * (small - 0.5), some_ = smoothstep(0.40, 0.54, textureLod(paper_map, ground.yx / 53.0 + 0.3, 0.0).r + 0.25 * (luck - 0.5)), dug_ = smoothstep(0.42 + size, 0.22, away) * some_ * mix(0.9, 0.42, far_off);
+			own = mix(mix(own, vec3(0.185, 0.140, 0.090), 0.7 * some_ * smoothstep(0.80 + size, 0.50, away)), vec3(0.105, 0.130, 0.095), dug_);
+			shine = 0.8 * dug_;
+		}
 		way = 0.25 * smoothstep(2.6, 5.2, 1.05 / size) * cos(v * 6.28318 / 1.05);
 	} else if (crop >= 7 && crop <= 9) { // rice: in water, green, and ripe. A low dyke of earth goes around it
 		float row = row_of(v, 0.8, size) * 0.5 + row_of(u, 0.8, size) * 0.5, tall = crop == 7 ? 0.30 + 0.35 * middle : crop == 8 ? 0.80 + 0.16 * middle : 0.97;
@@ -108,12 +113,17 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 		own = mix(own, vec3(0.120, 0.160, 0.050), 0.55 * step(0.5, fract(u / 26.0 + luck * 5.0)));
 	} else if (crop == 15) { // sugar cane: high, grey green, with lanes
 		own = mix(vec3(0.098, 0.150, 0.048), vec3(0.175, 0.225, 0.085), tufts) * (0.84 + 0.30 * small) * (1.0 - 0.28 * smoothstep(0.90, 0.98, lane));
+	} else if (crop == 13 && both % 16 > 9) { // vines: dark rows on light earth that somebody hoes
+		float row = row_of(v, 2.4, size), leafy = smoothstep(-0.10, 0.55, row + 0.5 * (tufts - 0.5));
+		own = mix(mix(vec3(0.215, 0.168, 0.106), vec3(0.262, 0.212, 0.140), small), mix(vec3(0.070, 0.118, 0.034), vec3(0.108, 0.160, 0.050), tufts), 2.4 / size > 3.5 ? leafy : 0.5) * (0.90 + 0.2 * middle);
+		way = 0.20 * smoothstep(2.6, 5.2, 2.4 / size) * cos(v * 6.28318 / 2.4);
 	} else if (crop == 13) { // under fruit trees
 		own = mix(vec3(0.150, 0.190, 0.068), vec3(0.205, 0.225, 0.092), odd * 0.6 + 0.4 * small) * (0.88 + 0.24 * tufts);
 	} else { // pasture: short, with darker tufts that no cow wants, and a bare corner at the trough
 		own = mix(colour, vec3(0.120, 0.172, 0.058), 0.5) * mix(vec3(1.10, 1.08, 0.92), vec3(0.74, 0.86, 0.74), smoothstep(0.56, 0.66, tufts)); // greener than outside of the hedge
 		hides = 0.9;
 	}
+	if (crop == 2 || crop == 9) own *= mix(0.46, 1.0, smoothstep(0.006, 0.05, size)); // between the stems it is dark
 	own *= mix(vec3(1.0), clamp(grain, 0.5, 1.7), crop == 12 ? 0.0 : 0.55); // the small things of the ground go on in it
 	own = mix(own, colour, 0.18 * high_up);
 	own = mix(own, vec3(dot(own, vec3(0.30, 0.59, 0.11))) * vec3(1.05, 1.02, 0.80), 0.20 * high_up); // far away all green is a little grey
@@ -127,6 +137,11 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 	if (crop != 7) stands = max(stands, (crop == 1 ? 0.03 : 0.08) * smoothstep(0.2, 0.7, inside)); // the ground shader sees no wet mud through what grows here
 	colour = mix(colour, own * mix(1.0, form.w, 0.6), hides);
 	colour *= 1.0 - 0.34 * ditch * dug + 0.15 * heaped * dug;
+	// Flowers at the edge, where no plough comes: from near dots, from high above only a breath of their colour.
+	float verge = smoothstep(1.3, 0.2, abs(edge + 0.5)) * smoothstep(0.44, 0.58, textureLod(paper_map, ground / 37.0 + 0.7, 0.0).r) * dry * (1.0 - snowed);
+	vec2 dots = floor(ground * 3.2);
+	float bloom = fract(sin(dot(dots, vec2(12.99, 78.23))) * 43758.55), dot_ = size < 0.10 ? step(0.74, bloom) * smoothstep(0.42, 0.25, length(fract(ground * 3.2) - 0.5)) : 0.11;
+	colour = mix(colour, bloom < 0.83 || size >= 0.10 ? vec3(0.42, 0.35, 0.10) : bloom < 0.93 ? vec3(0.46, 0.45, 0.40) : vec3(0.36, 0.075, 0.05), 0.75 * verge * dot_);
 	lean = mix(lean, lean * 0.35 + across * way, hides);
 	rough = mix(rough, mix(0.95, 0.16, shine), hides);
 	return colour;

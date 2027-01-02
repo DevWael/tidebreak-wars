@@ -72,7 +72,7 @@ design/shots/camera-army.jpg | units land | camera-army | <stage> "volt-trooper,
 design/shots/camera-rain.jpg | units land | camera-rain | <stage> "domna,0,262,262,1,100,1,200;riflemen,1,244,254,4,300,0,20" "16,@0,0,88,camera-rain,2.0,7,46" 1600x900 --quality=High --stand --aim=22 --level=0 --tide=40 --weather=Rain:60
 design/shots/camera-night.jpg | units land | camera-night | <stage> "bastion,0,200,330;heat-plant,0,224,322;foundry,0,180,316;storm-coil,0,214,346;bulwark,0,232,340,2" "30,204,334,75,camera-night,0.6,10,46" 1600x900 --calm --quality=High --aim=+7 --day=Night --level=0 --tide=40
 design/shots/camera-snow.jpg | units land | camera-snow | <stage> "volt-trooper,0,262,262,3,100,0,20;conscripts,0,268,268,4,100,0,20" "1,264,264,13,camera-snow,1.4,6,44" 1600x900 --calm --quality=High --aim=+1.6 --level=0 --tide=40 --weather=Snow:60
-design/shots/camera-row.jpg | units land panels | row | echo "row tick=14700 at=1620,1220 from=200 far=60 high=9 up=8 lens=40 look=1 signs open=Look" > {to}/list; tools/photo.sh "$(tools/tape.sh storm)" {to}/list {to} 1600x900 --quality=High
+design/shots/camera-row.jpg | units land panels | row | echo "row tick=14100 at=1260,340 from=20 far=60 high=9 up=8 lens=40 look=1 signs open=Look" > {to}/list; tools/photo.sh "$(tools/tape.sh storm)" {to}/list {to} 1600x900 --quality=High
 
 [Powers, plans and allies]
 design/shots/POINT-15-choose.jpg | panels units land | choose | <stage> "halberd,0,276,268,1,70,0,200;halberd,0,284,276,1,60,0,200;halberd,0,268,276,1,80,0,200;halberd,0,276,286,1,50,0,200;missile-team,0,266,266,1,100,0,200;bulwark,1,234,246,1,100,0,20;bulwark,1,230,258,1,100,0,20;mule,1,240,238,1,100,0,20" "4,262,264,110,choose" 1600x900 --stand --panels --powers --open --earned=14 --quality=High --level=0 --tide=40
@@ -102,6 +102,11 @@ design/shots/evenings-war.jpg | coast menus | coast-attack | PARTS=coast-attack 
 design/shots/whole-war-last.jpg | coast menus | coast-last | PARTS=coast-last <screens>
 design/shots/whole-war-won.jpg | coast menus | coast-end | PARTS=coast-end <screens>
 design/shots/tidy-last-page.jpg | coast menus | coast-end | PARTS=coast-end <screens>
+design/shots/own-name-pennants.jpg | units land | {name} | by hand: PARTS=names-battle <screens>, a cut of 800 x 760 out of names-base-0 and names-base-1 beside each other
+design/shots/own-name-home.jpg | menus | names-home | PARTS=names-pages <screens>
+design/shots/own-name-window.jpg | menus | names-window | PARTS=names-pages <screens>
+design/shots/own-name-table.jpg | menus | names-table | PARTS=names-pages <screens>
+design/shots/own-name-victory.jpg | menus | names-victory | PARTS=names-victory <screens>
 design/shots/sharp-new.jpg | menus | sharp-new | PARTS=sharp-new <screens>
 design/shots/sharp-battle.jpg | panels units sea | sharp-begin | PARTS=sharp-battle,sharp-won <screens> --battle=reef
 design/shots/sharp-won.jpg | menus | sharp-won | PARTS=sharp-battle,sharp-won <screens> --battle=reef

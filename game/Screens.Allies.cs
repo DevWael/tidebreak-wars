@@ -30,17 +30,17 @@ public partial class Screens
         cell = prey < 0 ? map.Vents[map.Vents.Length / 2].Cell : match.World.CellOf(prey);
         match.Give(new Command(0, OrderKind.AskAllies, cell, prey < 0 ? -1 : match.World.IdOf(prey), []));
         await Moment("attack", MarkKind.Coming, 20);
-        match.Give(new Command(1, OrderKind.AskAllies, home, -1, [], Type: 0));
+        // Somebody is asked only now and then, and maybe he was just now: the same order takes the wish back and gives it again, until its ring is seen.
         cell = home;
-        await Moment("asks", MarkKind.Asks, 4);
+        await Moment("asks", MarkKind.Asks, 4, new Command(1, OrderKind.AskAllies, home, -1, [], Type: 0));
         _battle.AskAlly(Battle.Everybody);
         await Mouse(960, 520);
         await Save("allies-click");
 
-        async Task Moment(string name, MarkKind kind, int after)
+        async Task Moment(string name, MarkKind kind, int after, Command? wish = null)
         {
             int until = match.World.Tick + 6 * 1200;
-            do { _battle.SkipTo(match.World.Tick + 10); match.ReadMarks(0, marks); } while (!marks.Exists(m => m.Kind == kind) && match.World.Tick < until && match.Winner < 0);
+            do { if (wish is { } again) match.Give(again); _battle.SkipTo(match.World.Tick + 10); match.ReadMarks(0, marks); } while (!marks.Exists(m => m.Kind == kind) && match.World.Tick < until && match.Winner < 0);
             _battle.SkipTo(match.World.Tick + after * 20);
             match.ReadMarks(0, marks);
             GD.PrintErr($"{name}: {string.Join(", ", marks)} at {match.World.Tick}");

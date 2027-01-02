@@ -23,8 +23,8 @@ def jungle(n):
     """The tall wood of the tropics: even crowns, crowns like umbrellas, and leaning ones with two heads."""
     return [
         tree(3, n, T("jungle"), T("bark"), 4.6, 6.3, 2.7, 0.72, 9, 600, 0.90, 0.42, outline="small", top=0.54, spread=0.70, heap=(0.36, 0.50)),
-        tree(12, n, T("jungle-dark"), T("bark-grey"), 5.2, 7.4, 1.5, 0.50, 10, 620, 0.92, 0.46, outline="small", top=0.48, spread=0.76, ragged=0.35, heap=(0.34, 0.48)),
-        tree(21, n, T("jungle"), T("bark"), 4.3, 5.8, 3.0, 0.80, 8, 560, 0.88, 0.38, outline="small", lean=(0.10, 0.05), top=0.50, spread=0.78, ragged=0.6, heap=(0.36, 0.50)),
+        tree(12, n, T("jungle-dark"), T("bark-grey"), 5.3, 7.6, 1.6, 0.48, 10, 620, 0.94, 0.58, outline="small", top=0.46, spread=0.78, ragged=0.45, heap=(0.34, 0.48), gaps=0.16),
+        tree(21, n, T("jungle"), T("bark"), 3.9, 5.0, 3.2, 0.94, 7, 480, 0.86, 0.26, outline="small", lean=(0.06, 0.04), top=0.54, spread=0.70, ragged=0.4, heap=(0.36, 0.50), gaps=0.07),
     ]
 
 
@@ -32,27 +32,30 @@ def oak(n):
     """Oaks and beeches of the Channel: broad, heavy, with boughs that part low."""
     return [
         tree(5, n, T("oak"), T("bark"), 4.9, 4.6, 3.4, 0.74, 10, 360, 1.20, 0.50, outline="small", top=0.54, spread=0.72, fork=0.38, heap=(0.36, 0.50), ragged=0.45),
-        tree(16, n, T("oak"), T("bark-grey"), 4.4, 5.4, 3.9, 0.86, 8, 340, 1.20, 0.44, outline="small", top=0.60, spread=0.60, fork=0.45),
-        tree(27, n, T("poplar"), T("bark-grey"), 4.6, 5.0, 3.0, 0.70, 9, 340, 1.20, 0.42, lean=(0.16, 0.04), outline="small", top=0.48, spread=0.80, ragged=0.7, fork=0.4),
+        tree(16, n, T("poplar"), T("bark-grey"), 3.6, 4.2, 3.6, 1.02, 6, 250, 1.12, 0.26, outline="small", top=0.62, spread=0.56, fork=0.5, gaps=0.08),
+        tree(27, n, T("oak"), T("bark"), 5.3, 5.0, 3.3, 0.66, 10, 370, 1.24, 0.66, lean=(0.10, 0.03), outline="small", top=0.46, spread=0.82, ragged=0.8, fork=0.34, crooked=0.3, gaps=0.17),
     ]
 
 
 def plane(n):
     return [
         tree(8, n, T("poplar"), T("bark-white"), 5.0, 5.6, 3.6, 0.80, 9, 480, 1.02, 0.52, outline="small", top=0.58, spread=0.68, fork=0.45),
-        tree(9, n, T("oak"), T("bark-white"), 4.6, 5.2, 3.2, 0.84, 8, 460, 1.02, 0.48, outline="small", top=0.62, spread=0.64, fork=0.45),
+        tree(9, n, T("poplar"), T("bark-white"), 3.6, 4.4, 3.4, 1.0, 6, 340, 1.00, 0.28, outline="small", top=0.64, spread=0.56, fork=0.5, gaps=0.08),
+        tree(10, n, T("oak"), T("bark-white"), 5.3, 5.4, 3.4, 0.74, 9, 480, 1.06, 0.68, outline="small", top=0.50, spread=0.78, ragged=0.7, fork=0.4, gaps=0.17),
     ]
 
 
 def poplar(n):
-    return [column(4, n, T("poplar"), T("bark-grey"), 1.75, 1.6, 12.4, 6, 280, 1.15, 0.30), column(6, n, T("oak"), T("bark-grey"), 2.0, 1.4, 11.0, 5, 270, 1.15, 0.32)]
+    return [column(4, n, T("poplar"), T("bark-grey"), 1.75, 1.6, 12.4, 6, 280, 1.15, 0.30), column(6, n, T("oak"), T("bark-grey"), 2.0, 1.4, 11.0, 5, 270, 1.15, 0.32),
+            column(7, n, T("poplar"), T("bark-grey"), 1.3, 1.2, 8.8, 5, 200, 1.05, 0.18, gaps=0.06)]
 
 
 def birch(n, leaf="poplar"):
     more = dict(outline="small", top=0.50, spread=0.70, ragged=0.75, droop=0.05, fork=0.50, bend=0.4, heap=(0.34, 0.50))
     return [
         tree(31, n, T(leaf), T("bark-white"), 2.9, 4.6, 5.0, 1.10, 8, 270, 1.00, 0.20, **more),
-        tree(34, n, T(leaf), T("bark-white"), 2.5, 4.2, 5.8, 1.25, 7, 250, 0.95, 0.17, lean=(0.08, 0), **more),
+        tree(34, n, T(leaf), T("bark-white"), 2.1, 3.0, 4.4, 1.35, 6, 190, 0.90, 0.11, lean=(0.05, 0), gaps=0.05, **more),
+        tree(37, n, T(leaf), T("bark-white"), 3.3, 4.8, 5.4, 1.00, 9, 290, 1.04, 0.30, lean=(0.08, 0.03), gaps=0.17, **{**more, "droop": 0.28, "ragged": 1.0, "fork": 0.42}),
     ]
 
 
@@ -61,22 +64,24 @@ def pine(n):
     more = dict(outline="needle", droop=-0.05, fork=0.62)
     return [
         tree(41, n, T("pine"), T("bark-red"), 3.5, 7.0, 2.7, 0.56, 7, 420, 1.00, 0.30, top=0.52, spread=0.80, ragged=0.7, **more),
-        tree(43, n, T("pine"), T("bark-red"), 3.1, 5.6, 4.4, 0.62, 8, 430, 1.00, 0.27, lean=(0.06, 0.05), top=0.46, spread=0.76, ragged=0.9, **more),
+        tree(43, n, T("pine"), T("bark-red"), 2.6, 3.4, 4.2, 0.92, 7, 330, 0.95, 0.20, lean=(0.04, 0.03), top=0.56, spread=0.62, ragged=0.5, gaps=0.06, **more),
+        tree(46, n, T("pine"), T("bark-red"), 3.9, 7.4, 2.4, 0.46, 8, 430, 1.04, 0.42, lean=(0.12, 0.06), top=0.42, spread=0.86, ragged=1.0, gaps=0.17, crooked=0.3, **more),
     ]
 
 
 def spruce(n):
     return [
         conifer(51, n, T("spruce"), T("bark"), 11.4, 2.7, 19, 10, 0.9, hang=0.62),
-        conifer(52, n, T("spruce"), T("bark"), 9.6, 2.5, 17, 10, 0.9, hang=0.72, ragged=0.2),
-        conifer(53, n, T("spruce"), T("bark"), 12.4, 2.3, 21, 9, 0.85, hang=0.80, ragged=0.22, start=0.16),
+        conifer(52, n, T("spruce"), T("bark"), 8.4, 2.2, 15, 9, 0.85, hang=0.55, ragged=0.12, start=0.06),
+        conifer(53, n, T("spruce"), T("bark"), 13.0, 2.6, 20, 9, 0.9, hang=0.90, ragged=0.32, start=0.22, gaps=0.10),
     ]
 
 
 def larch(n):
     return [
         conifer(61, n, T("larch"), T("bark-red"), 11.4, 2.3, 19, 9, 0.8, hang=0.50, ragged=0.24, start=0.16, core=0.62, teeth=8, gaps=0.08),
-        conifer(62, n, T("larch"), T("bark-red"), 9.8, 2.4, 17, 9, 0.8, hang=0.44, ragged=0.30, start=0.18, core=0.62, teeth=8, gaps=0.10),
+        conifer(62, n, T("larch"), T("bark-red"), 8.2, 1.9, 14, 8, 0.75, hang=0.36, ragged=0.16, start=0.10, core=0.62, teeth=7, gaps=0.04),
+        conifer(63, n, T("larch"), T("bark-red"), 12.8, 2.7, 18, 9, 0.9, hang=0.62, ragged=0.38, start=0.26, core=0.58, teeth=8, gaps=0.20),
     ]
 
 
@@ -119,7 +124,8 @@ def acacia(n):
     more = dict(outline="small", hull=0.86, droop=-0.1, fork=0.32, crooked=0.35, heap=(0.34, 0.46))
     return [
         tree(121, n, T("acacia"), T("bark"), 4.4, 5.2, 0.7, 0.26, 9, 290, 1.10, 0.26, top=0.44, spread=0.80, ragged=0.22, **more),
-        tree(123, n, T("acacia"), T("bark"), 3.9, 4.3, 0.9, 0.30, 7, 260, 1.05, 0.24, lean=(0.14, 0), top=0.44, spread=0.82, ragged=0.30, **more),
+        tree(123, n, T("acacia"), T("bark"), 3.1, 3.3, 1.3, 0.46, 6, 210, 1.00, 0.16, lean=(0.10, 0), top=0.50, spread=0.72, ragged=0.20, gaps=0.05, **more),
+        tree(126, n, T("acacia"), T("bark"), 4.9, 5.0, 0.9, 0.26, 10, 290, 1.10, 0.38, lean=(0.14, 0.04), top=0.40, spread=0.86, ragged=0.45, gaps=0.17, **more),
     ]
 
 
@@ -127,7 +133,8 @@ def olive(n):
     more = dict(outline="small", fork=0.30, crooked=0.40)
     return [
         tree(131, n, T("olive"), T("bark-grey"), 3.2, 2.7, 1.9, 0.78, 7, 270, 1.00, 0.42, top=0.52, spread=0.76, ragged=0.5, **more),
-        tree(134, n, T("olive"), T("bark-grey"), 2.8, 2.3, 2.1, 0.86, 6, 250, 0.95, 0.38, lean=(0.10, 0), top=0.54, spread=0.72, ragged=0.5, **more),
+        tree(134, n, T("olive"), T("bark-grey"), 2.3, 1.8, 2.1, 1.0, 5, 200, 0.90, 0.20, lean=(0.06, 0), top=0.60, spread=0.60, ragged=0.4, gaps=0.06, **more),
+        tree(137, n, T("olive"), T("bark-grey"), 3.2, 2.5, 2.1, 0.74, 8, 260, 1.02, 0.66, lean=(0.10, 0.05), top=0.46, spread=0.82, ragged=0.7, gaps=0.17, **more),
     ]
 
 
@@ -201,6 +208,12 @@ def crop(n):
     return [tuft(241, n, T("crop"), 6, 0.62, 0.34, rise=(1.25, 0.7), droop=(1.2, 1.6), sky=(1, .8), spread=.05), blades(243, n, T("grass"), 9, 0.75, 0.16, 0.07, lean=0.25, steps=(2, 1, 1), sky=(0.6, 1))]
 
 
+def branch(n):
+    """A bough that a shell has broken off: it lies on the ground and its leaves are still on it. For broad leaves, needles and palms."""
+    return [others.branch(261, n, T("oak"), T("bark"), "small"), others.branch(262, n, T("birch-gold"), T("bark-white"), "small"), others.branch(263, n, T("spruce"), T("bark"), "needle"),
+            others.fallen_frond(264, n, T("coconut"), T("frond-dry")), others.branch(265, n, T("jungle"), T("bark"), "small")]
+
+
 def kelp(n):
     return [others.weed(251, n, T("kelp"), 30, 1.7), others.weed(252, n, T("kelp"), 22, 1.3)]
 
@@ -211,7 +224,7 @@ KINDS = {
     "coconut": coconut, "date": date, "oil-palm": oil_palm, "banana": banana, "bamboo": bamboo, "acacia": acacia, "olive": olive, "fruit": fruit, "mangrove": mangrove,
     "shrub": shrub, "bloom": lambda n: shrub(n, ("bloom", "jungle")), "heath": lambda n: shrub(n, ("heath", "pine"), seed=163), "gorse": lambda n: shrub(n, ("gorse", "bush"), seed=165),
     "saltbush": lambda n: shrub(n, ("saltbush", "olive"), seed=167), "shrub-red": lambda n: shrub(n, ("tundra-red", "birch-gold"), seed=169),
-    "scorched": scorched, "snag": snag, "reeds": reeds, "papyrus": papyrus, "marram": marram, "grass": grass, "fern": fern, "drift": drift,
+    "scorched": scorched, "snag": snag, "reeds": reeds, "papyrus": papyrus, "marram": marram, "grass": grass, "fern": fern, "drift": drift, "branch": branch,
 }
 
 if __name__ == "__main__":

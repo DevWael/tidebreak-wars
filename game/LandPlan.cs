@@ -293,7 +293,10 @@ public sealed partial class LandPlan
             if (_style.Tilled == 0 || _dice.NextSingle() > _style.Tilled + (home < 110 ? 0.25f : 0) - 0.0011f * Math.Max(0, home - 160) - 0.035f * Math.Max(0, high - 9)) continue;
             (Vector2 _, Vector2 along, _) = sites[(int)(of / 2 / 32 / 4096 / 4096)];
             float turn = Mathf.PosMod(Mathf.Atan2(along.Y, along.X) + ((of & 1) == 1 ? 0 : Mathf.Pi / 2), Mathf.Pi);
-            Fields.Add(new Field(_style.Choose(_dice.NextSingle(), home, area, IsCalm(middle)), middle, turn, area, _dice.NextSingle()));
+            Crop crop = _style.Choose(_dice.NextSingle(), home, area, IsCalm(middle));
+            float luck = _dice.NextSingle();
+            if (crop == Crop.Orchard) luck = _style.Vines > luck ? 0.64f + 0.35f * luck / _style.Vines : 0.6f * luck;
+            Fields.Add(new Field(crop, middle, Along(crop, middle, turn), area, luck));
             numbers[of] = (short)Fields.Count;
         }
         Parallel.For(0, _high, z =>
@@ -413,6 +416,28 @@ public sealed partial class LandPlan
         return Mathf.Lerp(Mathf.Lerp(One(c), One(c + 1), x), Mathf.Lerp(One(c + _wide), One(c + _wide + 1), x), z);
     }
 
+    public const byte Laid = 118; // of 255: so deep a track stays in corn
+
+    /// <summary>How deep the track of a vehicle stays here to the end of the match, of 255: corn does not stand up again, and grass only half.</summary>
+    public byte SoftAt(float x, float z)
+    {
+        if (_plot.Length == 0) return 0;
+        int c = At(x, z);
+        if (_plot[c] > 0 && _edge[c] > 0) return Fields[_plot[c] - 1].Crop is Crop.Ploughed or Crop.Salt or Crop.Stubble or Crop.Orchard or Crop.Pasture ? (byte)46 : Laid;
+        return _kind[c] is "grass" or "meadow" or "field" ? (byte)46 : (byte)0;
+    }
+
+    /// <summary>An orchard of this luck is a vineyard, and no tree stands in it. undergrowth.gdshader and ground_fields.gdshaderinc ask the same.</summary>
+    public static bool IsVines(in Field field) => field.Crop == Crop.Orchard && (int)(field.Luck * 15.99f) > 9;
+
+    /// <summary>Who ploughs goes along a slope and not up and down. Less than 3 in 100 is no slope.</summary>
+    private float Along(Crop crop, Vector2 middle, float turn)
+    {
+        if (crop is not (Crop.Ploughed or Crop.Young or Crop.Orchard or Crop.Greens or Crop.Stubble or Crop.Wheat)) return turn;
+        Vector2 up = new(_land.HeightAt(middle.X + 14, middle.Y) - _land.HeightAt(middle.X - 14, middle.Y), _land.HeightAt(middle.X, middle.Y + 14) - _land.HeightAt(middle.X, middle.Y - 14));
+        return up.Length() < 28 * 0.03f ? turn : Mathf.PosMod(Mathf.Atan2(up.X, -up.Y), Mathf.Pi);
+    }
+
     /// <summary>Something that burns well grows or lies here.</summary>
     public bool Burns(float x, float z)
     {
@@ -436,7 +461,7 @@ public sealed partial class LandPlan
                 Spot("cart", 0.4f, 5, 1.1f);
                 break;
             case Crop.Orchard:
-                Rows(field, number, 7.2f, 7.2f, 2.6f, (at, turn) => { if (Chance(0.92f)) Trees.Add(new Landscape.Thing("orchard", at.X, at.Y, Any(0.8f, 1.05f), Any(0, 6), 0.1f)); });
+                Rows(field, number, 7.2f, 7.2f, 2.6f, (at, turn) => { if (Chance(0.92f) && new Landscape.Thing("orchard", at.X, at.Y, Any(0.8f, 1.05f), Any(0, 6), 0.1f) is var tree && !IsVines(field)) Trees.Add(tree); }); // no text
                 Spot("hives", 0.5f, 3, 1);
                 Spot("cart", 0.3f, 3, 1.1f);
                 break;

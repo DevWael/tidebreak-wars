@@ -317,7 +317,7 @@ internal sealed partial class Referee
         bool builds = from.Yes();
         from.End();
         if (pipe is Link link) (link.MostMessage, link.MostUnread) = (1 << 16, 4000);
-        if (name.Length == 0) name = "?";
+        if (Called.NameOf(name).Length == 0) name = Called.Of("?", Called.CrestOf(name));
         if (_sentAway.Contains(print)) { Refuse(Refusal.SentAway); return; }
         Member? known = _members.Find(m => m.Print == print);
         if (known is { Pipe: Link old } && Misses != null && pipe is Link his && !old.There.Equals(his.There) && old.Silence(now) < 1000 && !known.Left) { _note($"{known.Name} is here already"); Refuse(Refusal.Running); return; } // nobody takes the chair of somebody who sits on it
@@ -351,12 +351,7 @@ internal sealed partial class Referee
     // Two of the same name could not be told apart, and nobody who has not chosen one yet has another. The second gets a number.
     private string Apart(string name) => Apart(name, [.. Everybody.Select(m => m.Name)]);
 
-    internal static string Apart(string name, string[] taken)
-    {
-        string own = name;
-        for (int n = 2; taken.Any(t => string.Equals(t, own, StringComparison.OrdinalIgnoreCase)); n++) own = $"{(name.Length > Post.MostName - 2 ? name[..(Post.MostName - 2)].TrimEnd() : name)} {n}";
-        return own;
-    }
+    internal static string Apart(string name, string[] taken) => Called.Apart(name, taken);
 
     private void Stand(Member member)
     {

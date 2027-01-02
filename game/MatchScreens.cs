@@ -345,7 +345,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             Color ink = side == Sides.Own ? Menu.Ink : Kit.Quiet;
             Menu.Words(grid, Place(rank++), 20, rank == 1 ? Kit.Rest : ink, Look.Title);
             grid.AddChild(new SignMark(side, 8));
-            Label name = Menu.Words(grid, Sides.Name(side), 20, side == Sides.Own ? Menu.Ink : Sides.Colour(side).Lightened(0.35f), Look.Strong);
+            Label name = Menu.Words(grid, Sides.PlayersOf(side) is [var one] && Persons.Of(one) is { } called ? called : Sides.Name(side), 20, side == Sides.Own ? Menu.Ink : Sides.Colour(side).Lightened(0.35f), Look.Strong);
             (name.ClipText, name.TextOverrunBehavior, name.CustomMinimumSize) = (true, TextServer.OverrunBehavior.TrimEllipsis, new Vector2(176, 27));
             foreach (int value in (ReadOnlySpan<int>)[Course.WorthOf(battle.Match, side), now.VentsTaken[side], battle.Course.MostVents(side), now.LostInBattle[side], now.LostToWater[side]])
                 Menu.Words(grid, $"{value:N0}", 20, ink, Look.Title).HorizontalAlignment = HorizontalAlignment.Right;

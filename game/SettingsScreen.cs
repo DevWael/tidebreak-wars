@@ -317,6 +317,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         AddHabits(Habit.AllAbilities, Habit.GoHome);
         _rows = columns[1];
         Head(T("Your matches"));
+        NameWindow.Key(Row(T("Your name"), "", "", () => false), this, null, Kit.High).CustomMinimumSize = new Vector2(ValueWide, Kit.High);
         AddHabits(Habit.AutoSave, Habit.PauseAway);
         Choice("Record", T("Your record"), T("Off: no new matches and medals are saved."), // no text
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording), (int)Recording.On);

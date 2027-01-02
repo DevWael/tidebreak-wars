@@ -61,7 +61,7 @@ public partial class Main
         {
             var page = new TogetherScreen();
             var at = new IPEndPoint(IPAddress.Loopback, 9);
-            page.Pretend(new Invitation(at, 1, "Nour", "Storm Coast", 1, 2, Pack.Rules, Version, false, false), new Invitation(at, 2, "Sami", "Great Delta", 3, 4, Pack.Rules, Version, true, true), new Invitation(at, 3, "Lena", "Coral Isles", 2, 2, Pack.Rules, Version, true, false)); // no text
+            page.Pretend(new Invitation(at, 1, Called.Of("Nour", 0), "Storm Coast", 1, 2, Pack.Rules, Version, false, false), new Invitation(at, 2, Called.Of("Sami", 7), "Great Delta", 3, 4, Pack.Rules, Version, true, true), new Invitation(at, 3, Called.Of("Lena", 21), "Coral Isles", 2, 2, Pack.Rules, Version, true, false)); // no text
             ShowTogether(page);
             return;
         }

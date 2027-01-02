@@ -54,7 +54,7 @@ public sealed partial class Session
     private void TendFar()
     {
         if (Far is not { } far) return;
-        if (far.Called == "") far.Called = _me.Named ? _me.Name : "";
+        if (far.Called == "") far.Called = _me.Named ? _me.Name : Called.Of("", Called.CrestOf(_me.Name));
         far.Leads = _referee != null;
         far.Seeks = _referee != null
             ? Setup == null ? Table?.Chairs.Any(c => c.Kind == ChairKind.Open) == true : !_over && (Persons.Any(p => p.Player != Player && p.Presence is Presence.Led or Presence.Away) || _referee.MayComeLate)

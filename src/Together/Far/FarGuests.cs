@@ -129,7 +129,7 @@ public sealed class FarGuests
     /// <summary>He has sat at a table with me, but perhaps I have never let him in myself.</summary>
     internal bool HasMet(string print) { lock (_door) return !_no.Contains(print) && _known.Any(k => k.Print == print); }
     internal bool IsRefused(string print, IPAddress? at) { lock (_door) return _no.Contains(print) || at != null && _noAt.Contains(HouseOf(at)); }
-    internal bool IsAnother(string name, string print) { lock (_door) return name != "" && _known.Any(k => k.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) && _known.All(k => k.Print != print); }
+    internal bool IsAnother(string name, string print) { lock (_door) return Called.NameOf(name) is { Length: > 0 } own && _known.Any(k => Called.NameOf(k.Name).Equals(own, StringComparison.OrdinalIgnoreCase)) && _known.All(k => k.Print != print); }
 
     // Whoever has one long address has many: half of it is the same.
     private static IPAddress HouseOf(IPAddress at) => at.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork ? at : new IPAddress([.. at.GetAddressBytes().AsSpan(0, 8), 0, 0, 0, 0, 0, 0, 0, 0]);

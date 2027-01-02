@@ -24,7 +24,7 @@ public sealed record PlayedRound(int Round, int Region, int Enemy, bool Attack, 
 /// </summary>
 public sealed partial class Alliance
 {
-    public const int Most = 4, Layout = 1, MostName = 20;
+    public const int Most = 4, Layout = 1, MostName = 21; // with its crest
     private const int MostFriends = 32, MostRounds = 2000, MostPowers = 5; // with four friends and four powers every one has a colour of his own
 
     public int Version { get; set; } = Layout;

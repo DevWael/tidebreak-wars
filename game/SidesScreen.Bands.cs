@@ -302,6 +302,7 @@ public abstract partial class SidesScreen
             // A picture is nobody who plays, and beside the own flag stands the field for a name.
             float left = Picture != null ? Form.Margin : _form.Words, room = _form.Room - 8 - left, sign = Called == "" && Mine ? Form.Margin + 36 : _form.Sign;
             bool two = Second && Called != "";
+            float named = left;
             float y = middle - (two ? large ? 28 : Math.Min(19, Size.Y * 0.22f) : 0), below = middle + (two ? large ? 30 : Math.Min(21, Size.Y * 0.25f) : 0);
             float At(float x) => _form.Foes ? Size.X - x : x;
             HorizontalAlignment side = _form.Foes ? HorizontalAlignment.Right : HorizontalAlignment.Left;
@@ -312,11 +313,21 @@ public abstract partial class SidesScreen
             }
             if (Called != "")
             {
-                string called = Called.Caps();
+                // The crest of a person lies on a plate in his colour, as on his pennant.
+                int crest = Together.Called.CrestOf(Called);
+                string called = (crest < 0 ? Called : Crest.Plain(Called)).Caps();
                 float free = room - Arrow * (large ? Kit.Great : Kit.Title); // kept on every band, so that all names have one size
-                int size = Menu.Letters(called, large ? Kit.Great : LettersIn(free), free, Look.Title, true);
+                int usual = large ? Kit.Great : LettersIn(free); // that of all names, whatever stands before this one
+                if (crest >= 0)
+                {
+                    float plate = large ? 50 : 34;
+                    Crest.Draw(this, crest, new Rect2(At(left + plate / 2) - plate / 2, y - plate / 2, plate, plate), Colour is { } own ? Sides.CoatOf(own) : Kit.Corner.Darkened(0.35f));
+                    (left, free) = (left + plate + 10, free - plate - 10);
+                }
+                int size = Menu.Letters(called, usual, free, Look.Title, true);
                 Look.Plain(this, new Vector2(At(left), y + size * 0.36f), called, size, Mine || hot ? Colors.White : Kit.Rest, side, Look.Title);
                 Opens(left + Look.Wide(called, size, Look.Title), y, size);
+                left = named;
             }
             if (HasDisc) PaintDisc(this, new Rect2(At(sign) - 24, below - 24, 48, 48), Colour, Start, Mine, 18, Places);
             if (Part != "") Look.Plain(this, new Vector2(At(left), below + (large ? 40 : 32)), Part, Menu.Letters(Part, Kit.Text, room, Look.Strong, true), Kit.Quiet, side, Look.Strong);
