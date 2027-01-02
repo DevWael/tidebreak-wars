@@ -37,6 +37,7 @@ public static class Icons
         ["right"] = $"<path {Line} d='M8.500 4.500L16 12l-7.500 7.500'/>",
         ["globe"] = $"<circle {Line} cx='12' cy='12' r='9.500'/><path {Line} d='M2.500 12h19M12 2.500c-5.300 5-5.300 14 0 19M12 2.500c5.300 5 5.300 14 0 19'/>",
         ["film"] = $"<rect {Line} x='3' y='4.500' width='18' height='15' rx='2'/><path {Line} d='M7.500 4.500v15M16.500 4.500v15M3 9.500h4.500M3 14.500h4.500M16.500 9.500H21M16.500 14.500H21'/>",
+        ["scales"] = $"<path {Line} d='M12 4v16M8 20h8M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z'/>",
         ["clock"] = $"<circle {Line} cx='12' cy='12' r='9'/><path {Line} d='M12 6.500V12l4 2.500'/>",
         ["sides"] = $"<path {Line} d='M7.500 19.500v-14M3.500 9.500l4-4.500 4 4.500M16.500 4.500v14M12.500 14.500l4 4.500 4-4.500'/>",
         ["lock"] = $"<path {Line} d='M5 11h14v10H5zM8 11V7.500a4 4 0 0 1 8 0V11'/>",

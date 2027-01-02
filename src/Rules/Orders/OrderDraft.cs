@@ -222,8 +222,8 @@ internal sealed class OrderDraft
 
     private static readonly Dictionary<Twist, (string Sign, string Words)> _special = new()
     {
-        [Twist.NoTanks] = ("soldiers", "No tanks"), [Twist.Afloat] = ("waves", "Everything floats"), [Twist.LongGuns] = ("range", "Long guns, few guards"), [Twist.OneGiant] = ("heavy", "One giant tank"), [Twist.Night] = ("moon", "Night"),
-        [Twist.Fog] = ("fog", "Bad weather"), [Twist.Hunted] = ("eye", "They find you everywhere"), [Twist.Stolen] = ("swap", "Their own tanks"), [Twist.FewBest] = ("star", "Few, but the best"),
+        [Twist.NoTanks] = ("person", "No tanks"), [Twist.Afloat] = ("hover", "Everything floats"), [Twist.LongGuns] = ("gun", "Long guns, few guards"), [Twist.OneGiant] = ("tank", "One giant tank"), [Twist.Night] = ("moon", "Night"),
+        [Twist.Fog] = ("fog", "Bad weather"), [Twist.Hunted] = ("eye", "They find you everywhere"), [Twist.Stolen] = ("mask", "Their own tanks"), [Twist.FewBest] = ("best", "Few, but the best"),
     };
     public static IEnumerable<string> SpecialWords => _special.Values.Select(v => v.Words);
 

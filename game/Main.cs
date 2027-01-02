@@ -305,6 +305,7 @@ public partial class Main : Node
 
     public Battle StartMatch(MatchSetup setup, bool open = false)
     {
+        FieldBook.Rest();
         Ahead.Finish(setup.Map, setup.Sea); // or the menu would go on with the map that is chosen there
         Close();
         EndBattle();
@@ -351,6 +352,7 @@ public partial class Main : Node
     {
         if (_loading) return;
         _loading = true;
+        FieldBook.Rest();
         if (!await SaveBeforeTheEnd()) { _loading = false; return; }
         setup = WithRivals(setup); // after the last match was saved: a match that is started again knows that one too
         // A mission for two that was saved and is begun anew by one: a computer leads the friend.
@@ -517,6 +519,7 @@ public partial class Main : Node
         if (BackFromRace()) return; // from a sharp battle for all he goes back to the table
         EndBattle();
         _music.Set(Music.Mood.Menu);
+        FieldBook.Work(); // whoever opens the page soon finds them there
         var home = new HomeScreen();
         home.Changed += ShowHome;
         home.First += () => { Campaign.Level = BotLevel.Easy; LoadMatch(MissionPlan.Find(Newcomer.First)!.Setup(BotLevel.Easy)); };
@@ -555,7 +558,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["mouse", "orders", "fixed", "pad", "pad-buttons", "pad-actions", "pad-place", "parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-left", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-last", "coast-stand", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "view", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "start-teams", "start-all", "start-seven", "start-friends", "start-nobody", "start-wadden", "start-survival", "start-harbour", "start-vents", "start-coasts", "start-country", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-isle", "together", "together-empty", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "together-sharp", "start-drawing", "start-coast", "together-isle", "together-guest-isle"];
+    internal static readonly string[] Previews = ["mouse", "field-orders", "field-orders-more", "orders", "fixed", "pad", "pad-buttons", "pad-actions", "pad-place", "parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-left", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-last", "coast-stand", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "view", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "start-teams", "start-all", "start-seven", "start-friends", "start-nobody", "start-wadden", "start-survival", "start-harbour", "start-vents", "start-coasts", "start-country", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-isle", "together", "together-empty", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "together-sharp", "start-drawing", "start-coast", "together-isle", "together-guest-isle"];
 
     internal void Preview(string name)
     {
@@ -603,6 +606,7 @@ public partial class Main : Node
             case "credits": ShowCredits(); break;
             case "missions": Campaign.Pretend(); ShowMissions(); break;
             case "missions-xi": Campaign.Pretend(); ShowMissions("xi1"); break;
+            case "field-orders" or "field-orders-more": FieldBook.Pretend(name == "field-orders" ? [40855936, 20083456, 3382016] : [90205056, 46309856, -1], [74258816], [552, 293, 597, 318], [("late", 2), ("lamp", 1)]); ShowMissions(MissionScreen.Orders); break; // no text
             case "missions-won": Campaign.Pretend([.. TidebreakWars.Rules.MissionPlan.All.Where(m => m.Campaign == "nine").Select(m => (m.Id, BotLevel.Hard, 900 + 37 * m.Number))]); ShowMissions(); break; // no text
             case "sharp" or "sharp-new" or "sharp-old": Campaign.PretendStars(name == "sharp-new" ? [] : [("bait", 7, 222), ("mortars", 3, 240), ("reef", 7, 177), ("bridge", 1, 204), ("wood", 5, 179)]); ShowMissions(name == "sharp-old" ? "reef" : TidebreakWars.Rules.MissionPlan.Sharp[name == "sharp" ? 5 : 0].Id); break; // no text
             case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;

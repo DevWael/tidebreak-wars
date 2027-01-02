@@ -16,7 +16,7 @@ public sealed partial class ResultScreen
         // The same order as after every match: out and what few people need, at the right what comes next.
         SlabFoot steel = Steel(root, battle.Race != null ? T("Back to the table") : T("Main menu"), 0);
         if (Film != null) steel.Small(T("Film"), "film", () => Film()).Name = "Film"; // no text
-        if (battle.Together == null && battle.Race == null) steel.Small(T("Missions"), "flag", () => Missions?.Invoke()).Name = "Missions"; // no text
+        if (battle.Together == null && battle.Race == null && mission.Order == null) steel.Small(T("Missions"), "flag", () => Missions?.Invoke()).Name = "Missions"; // no text
         Menu.Gap(steel.Keys);
         bool onward = won && (battle.Together != null ? mission.Next : mission.Onward) != null && battle.Race == null; // the very last has none
         if (battle.Together != null)
@@ -25,6 +25,13 @@ public sealed partial class ResultScreen
             Button table = steel.Begin(onward ? T("Next mission") : T("Play again"), () => Again?.Invoke());
             ShowAwaited(table);
             table.Name = "Again"; // no text
+            return;
+        }
+        // Somebody who has done an order finds three new ones, and the same number is still the same order.
+        if (mission.Order != null)
+        {
+            steel.Small(T("Play again"), "again", () => Again?.Invoke()).Name = "Again"; // no text
+            steel.Begin(T("New orders"), () => Missions?.Invoke()).Name = "Onward"; // no text
             return;
         }
         if (!onward) { steel.Begin(T("Play again"), () => Again?.Invoke()).Name = "Again"; return; } // no text

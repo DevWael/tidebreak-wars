@@ -24,7 +24,7 @@ internal sealed class BothAreRight : Situation
         d.Put("camp", found.Camp);
         d.Players.Add(new(2, d.Third, Colour: 2));
         d.SeaFrom = 420; // they fight until the water is high
-        d.Special = ("balance", "Two enemies, and neither may win");
+        d.Special = ("scales", "Two enemies, and neither may win");
         d.Own("camp", 7_500);
         // Nobody knows who is stronger today, and it changes.
         int first = d.Roll(2);

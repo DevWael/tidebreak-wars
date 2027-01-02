@@ -18,7 +18,7 @@ internal sealed class TheBailiff : Situation
         d.Put("a", found.A);
         d.Put("b", found.B);
         d.SeaFrom = d.Roll(480);
-        d.Special = d.Twist == Twist.None ? ("paper", "Everything, and then less and less") : null;
+        d.Special = d.Twist == Twist.None ? ("book", "Everything, and then less and less") : null;
         d.Players.Add(new(1, null, Army: d.Roll(2) == 0 ? "Soviet" : "Nato", Colour: 2));
         string whose = d.Twist == Twist.Stolen ? d.Foe : d.You;
         // What one has, and what goes first.

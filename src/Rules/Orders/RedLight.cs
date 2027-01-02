@@ -27,7 +27,7 @@ internal sealed class RedLight : Situation
         d.Put("two", found.Two);
         d.Things.Add(new("lamp", "lamp"));
         d.Hour = DayChoice.Night;
-        d.Special = ("light", "Light calls friends and enemies");
+        d.Special = ("lighthouse", "Light calls friends and enemies");
         d.SeaFrom = d.Roll(480);
         d.Own("camp", 9_000);
         string ferry = Slowly(d.Pal);

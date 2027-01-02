@@ -18,7 +18,7 @@ public static class Campaign
     }
 
     /// <summary>What each campaign is called, by the id in the files of its missions.</summary>
-    public static string NameOf(string campaign) => campaign switch { "nine" => T("Station Nine"), "ten" => T("Station Ten"), "xi" => T("Station Eleven"), "xii" => T("Station Twelve"), "sharp" => T("Sharp battles"), _ => campaign };
+    public static string NameOf(string campaign) => campaign switch { "nine" => T("Station Nine"), "ten" => T("Station Ten"), "xi" => T("Station Eleven"), "xii" => T("Station Twelve"), "sharp" => T("Sharp battles"), "orders" => T("Field orders"), _ => campaign };
 
     // ---- The sharp battles: no level, and stars ----
 
@@ -75,6 +75,7 @@ public static class Campaign
     public static void Keep(Battle battle)
     {
         NewStars = 0;
+        FieldBook.Keep(battle);
         if (battle is not { Replay: null, Mission: { } mission } || battle.Now.Winner != battle.Side || battle.Match.Setup.Players[Battle.Player].Computer != null || MissionPlan.All.Concat(MissionPlan.Sharp).Concat(MissionPlan.Two).All(m => m.Id != mission.Id)) return;
         if (mission.IsSharp)
         {

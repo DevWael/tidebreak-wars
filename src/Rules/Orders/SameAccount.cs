@@ -28,7 +28,7 @@ internal sealed class SameAccount : Situation
         d.Players[0] = d.Players[0] with { Base = true, Start = found.Start };
         d.Money = 14_000;
         d.SeaFrom = d.Roll(480);
-        d.Special = ("money", "Money without end, for four minutes");
+        d.Special = ("loot-money", "Money without end, for four minutes");
         d.Own("home", 2_500);
         d.Aim(new("buy", d.Words("goal"), null, Seconds: All(Rich)));
         d.Aim(new("bill", d.Words("goal-bill"), "home"));

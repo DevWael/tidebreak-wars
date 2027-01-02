@@ -19,7 +19,7 @@ internal sealed class LetHimSleep : Situation
         d.Put("goal", found.Goal);
         d.Put("enemy", enemy);
         d.SeaFrom = d.Roll(480);
-        d.Special = ("sound", "Quiet, somebody sleeps here");
+        d.Special = ("s-quiet", "Quiet, somebody sleeps here");
         string giant = d.Roll(2) == 0 ? "domna" : "longlight";
         d.Players.Add(new(2, null, Army: giant == "domna" ? "Soviet" : "Nato", Colour: 6));
         d.Units.Add(new(giant, 3, "bed", Tag: "giant", Asleep: true, Least: 60));

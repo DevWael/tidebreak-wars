@@ -13,7 +13,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
     public event Action? Closed;
     public event Action<MissionPlan, BotLevel>? Start;
 
-    public MissionPlan Chosen { get; private set; } = MissionPlan.Find(wanted) is { } plan && Campaign.IsOpen(plan) ? plan : Campaign.Next;
+    public MissionPlan Chosen { get; private set; } = MissionPlan.Find(wanted) is { Order: null } plan && Campaign.IsOpen(plan) ? plan : Campaign.Next;
     private VBoxContainer _briefing = null!;
     private VBoxContainer _list = null!;
     private readonly CommanderVoice _voice = new();
@@ -28,7 +28,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         (Control root, VBoxContainer body) = Menu.Screen("above", T("Missions"));
         AddChild(root);
         Campaigns(Menu.Head(body));
-        HBoxContainer both = Menu.Row(body, 18);
+        HBoxContainer both = _both = Menu.Row(body, 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
 
         _list = Menu.Panel(both, 8, 440, sides: 16, above: 16);
@@ -38,13 +38,18 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         SlabFoot steel = SlabFoot.Under(body, () => Closed?.Invoke());
         HBoxContainer foot = steel.Keys;
         Total(foot);
-        steel.Begin(T("START"), () => Start?.Invoke(Chosen, Chosen.IsSharp ? BotLevel.Medium : Campaign.Level)).Name = "Start"; // no text
+        OrderFoot(foot);
+        _start = steel.Begin(T("START"), () => { if (_table!.Visible) { if (Order is { } order) Start?.Invoke(order, new OrderCode(0, order.Order!.Hard).Level); } else Start?.Invoke(Chosen, Chosen.IsSharp ? BotLevel.Medium : Campaign.Level); });
+        _start.Name = "Start"; // no text
+        LayTable(body);
         Show(Chosen);
+        if (wanted == Orders) ShowOrders();
     }
 
     /// <summary>The missions of the open campaign, or the sharp battles. The campaigns stand in the head, as the pages of every screen, and never move.</summary>
     private void List()
     {
+        HideOrders();
         foreach (Node old in _list.GetChildren()) { _list.RemoveChild(old); old.QueueFree(); }
         var group = new ButtonGroup();
         foreach (MissionPlan mission in Chosen.IsSharp ? MissionPlan.Sharp : MissionPlan.All.Where(m => m.Campaign == Chosen.Campaign)) Entry(_list, mission, group);
@@ -54,12 +59,13 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
     private void Campaigns(HBoxContainer head)
     {
         var group = new ButtonGroup();
+        OrderKey(head, group);
         SharpKey(head, group); // first: each is short, and somebody who looked for them did not find them behind the campaigns
         foreach (IGrouping<string, MissionPlan> campaign in MissionPlan.All.GroupBy(m => m.Campaign))
         {
-            Button key = Menu.Key(head, Campaign.NameOf(campaign.Key), () => { Show(campaign.FirstOrDefault(m => Campaign.IsOpen(m) && Campaign.Won(m) == null) ?? campaign.First()); List(); }, 208, Kit.Low, size: Kit.Text, option: true);
+            Button key = Menu.Key(head, Campaign.NameOf(campaign.Key), () => { Show(campaign.FirstOrDefault(m => Campaign.IsOpen(m) && Campaign.Won(m) == null) ?? campaign.First()); List(); }, Wide, Kit.Low, size: Kit.Text, option: true);
             (key.Name, key.ButtonGroup) = ($"Campaign {campaign.Key}", group); // no text
-            key.SetPressedNoSignal(campaign.Key == Chosen.Campaign);
+            key.SetPressedNoSignal(campaign.Key == Chosen.Campaign && wanted != Orders);
         }
     }
 
@@ -148,6 +154,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
     public override void _Process(double delta)
     {
         _voice.Follow(false, false, (float)delta);
+        FollowOrders(delta);
         if (_voice.Speaks != "" || _line >= _lines.Count || (_rest -= delta) > 0) return;
         if (_line >= 0) _lines[_line].Heard = false;
         if (++_line >= _lines.Count) return;
@@ -207,7 +214,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
 }
 
 /// <summary>The map of a mission from above. The sea comes and goes on it, and the mark of the first goal stands where it will stand in the battle.</summary>
-public sealed partial class MissionMap(MissionPlan mission) : Control
+public sealed partial class MissionMap(MissionPlan mission, float near = 1) : Control
 {
     private const int Steps = 12;
     private const double Beat = 9; // seconds for a whole tide
@@ -224,12 +231,12 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
         int step = (int)Math.Round(part * Steps);
         // One picture in a frame at most: each takes some ms.
         Texture2D sea = _sea[step] ??= Handed.Texture(MapCard.Paint(id, step * Tide.FloodLevel / 1000f / Steps));
-        Vector2 whole = sea.GetSize(), size = whole * Math.Max(Size.X / whole.X, Size.Y / whole.Y);
+        Vector2 whole = sea.GetSize(), size = whole * Math.Max(Size.X / whole.X, Size.Y / whole.Y) * near;
         (int wide, _) = _size ??= SizeOf(id);
         float scale = size.X / (wide * Map.CellSize / 1000f);
         // It fills its frame, which is the same for every mission. What does not fit is cut where nothing is marked.
         Vector2[] marks = [.. Marks().Select(m => m * scale)];
-        Vector2 middle = marks.Length == 0 ? size / 2 : (marks.Aggregate(Vector2.Zero, (a, b) => a + b) / marks.Length).Lerp(size / 2, 0.35f);
+        Vector2 middle = marks.Length == 0 ? size / 2 : (marks.Aggregate(Vector2.Zero, (a, b) => a + b) / marks.Length).Lerp(size / 2, near > 1 ? 0 : 0.35f);
         var box = new Rect2((Size / 2 - middle).Clamp((Size - size).Min(Vector2.Zero), Vector2.Zero), size);
         DrawTextureRect(sea, box, false);
         DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), Kit.Corner, false, 2);
@@ -237,6 +244,8 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
         for (int p = 0; p < mission.Players.Length; p++) if (mission.IsPerson(p) && !mission.Players[p].Base && mission.Units?.FirstOrDefault(u => u.Player == p) is { } camp) Home(At(mission.Places[camp.At]), p);
         for (int p = 0; p < mission.Players.Length; p++)
             if (mission.Players[p] is { Base: true, Start: { } start } && MapFile.Plan(mission.Map).Starts[start].Land is var land) Home(At([land[0] / 1000, land[1] / 1000]), p);
+        // In a field order the enemy stands on it too: everybody knows from where he comes.
+        if (mission.Order != null && mission.Groups.FirstOrDefault(g => g.Player == 2 && mission.Places.ContainsKey(g.At)) is { } foe) Home(At(mission.Places[foe.At]), 2);
         foreach (int[] goal in Goals()) GoalPanel.Mark(this, At(goal), 22, _clock);
 
         void Home(Vector2 spot, int player = 0)

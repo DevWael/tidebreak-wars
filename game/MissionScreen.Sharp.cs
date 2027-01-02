@@ -12,7 +12,7 @@ public sealed partial class MissionScreen
     private void SharpKey(HBoxContainer head, ButtonGroup group)
     {
         if (MissionPlan.Sharp.Length == 0) return;
-        Button key = Menu.Key(head, Campaign.NameOf("sharp"), () => { Show(Campaign.NextSharp); List(); }, 208, Kit.Low, size: Kit.Text, icon: "star", option: true); // no text. The star says what one can win there
+        Button key = Menu.Key(head, Campaign.NameOf("sharp"), () => { Show(Campaign.NextSharp); List(); }, Wide, Kit.Low, size: Kit.Text, icon: "star", option: true); // no text. The star says what one can win there
         (key.Name, key.ButtonGroup) = ("Campaign sharp", group); // no text
         key.SetPressedNoSignal(Chosen.IsSharp);
     }

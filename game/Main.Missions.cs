@@ -28,7 +28,8 @@ public partial class Main
         screen.Closed += ShowHome;
         screen.Start += (plan, level) => LoadMatch(plan.Setup(plan.IsSharp ? BotLevel.Medium : level));
         Show(screen, ShowHome);
-        Ahead.Want(screen.Chosen.Map, screen.Chosen.Sea);
+        if (mission != MissionScreen.Orders) Ahead.Want(screen.Chosen.Map, screen.Chosen.Sea);
+        FieldBook.Work();
         return screen;
     }
 
@@ -78,7 +79,7 @@ public partial class Main
         if (_matchFilm != null) result.Film += () => FilmMatch(() => ShowMissionResult(battle));
         result.Again += () => { if (_battle == battle && battle.CanRetry) Retry(); else LoadMatch(battle.Match.Setup); }; // after the film the battle is gone
         result.Home += ShowHome;
-        result.Missions += () => ShowMissions(battle.Mission!.Of ?? battle.Mission.Id);
+        result.Missions += () => ShowMissions(battle.Mission!.Order != null ? MissionScreen.Orders : battle.Mission!.Of ?? battle.Mission.Id);
         result.Onward += () => { ShowMissions(battle.Mission!.Onward!.Of ?? battle.Mission.Onward.Id); };
         Show(result);
     }
