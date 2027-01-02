@@ -183,7 +183,7 @@ public partial class Graphics : Node
     private void FitScreen()
     {
         _screen = Screen();
-        float window = LinesOf(GetWindow().Size), shown = OS.GetName() == "macOS" ? DisplayServer.ScreenGetScale() / DisplayServer.ScreenGetMaxScale() : 1;
+        float window = LinesOf(GetWindow().Size), shown = Pretended != null || OS.GetName() == "macOS" ? _screen.Scale / _screen.Sharpest : 1;
         Video.Room = Math.Min(window * shown, Video.Lines[^1]);
         Scale = Mathf.Clamp(_fixed is { } part ? Math.Min(part * shown, Video.Room / window) : Video.DrawnLines / window, 0.1f, 1);
         if (Gathers) Scale = Mathf.Max(0.1f, Scale * Fewer);
@@ -193,9 +193,10 @@ public partial class Graphics : Node
 
     // A window that goes over to another screen can keep its size in points: then nobody says that anything has changed, and the picture would stay as sharp, or as
     // coarse, as the screen before wanted it. So the game looks for itself, twice a second.
-    private (int, float, float) _screen;
+    private (int Number, float Scale, float Sharpest) _screen;
+    internal static (int, float, float)? Pretended; // a screen for the tests, which have only one
     private double _looked;
-    private (int, float, float) Screen() => (GetWindow().CurrentScreen, DisplayServer.ScreenGetScale(), DisplayServer.ScreenGetMaxScale());
+    private (int, float, float) Screen() => Pretended ?? (GetWindow().CurrentScreen, DisplayServer.ScreenGetScale(), DisplayServer.ScreenGetMaxScale());
 
     public override void _Notification(int what) { if (what == NotificationWMDpiChange && IsInsideTree()) FitScreen(); }
 

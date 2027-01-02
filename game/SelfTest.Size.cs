@@ -35,6 +35,20 @@ public partial class SelfTest
         Check("the view ends at the border", battle.Focus.X is > 2000 and <= 2038 && battle.Focus.Z is > 2000 and <= 2038, battle.Focus.ToString());
         Shoot("size-corner");
 
+        Viewport view = main.GetViewport();
+        Graphics.Pretended = (0, 2, 2);
+        Graphics.Set(Quality.Low, 0.8f);
+        await Until(() => view.Scaling3DScale > 0.79f, 120);
+        float sharp = view.Scaling3DScale;
+        Graphics.Pretended = (1, 1, 2); // and nobody tells
+        await Until(() => view.Scaling3DScale < 0.5f, 240);
+        float coarse = view.Scaling3DScale;
+        Graphics.Pretended = (0, 2, 2);
+        await Until(() => view.Scaling3DScale > 0.79f, 240);
+        Check("a window that goes over to another screen and back is as sharp as each of them", Mathf.IsEqualApprox(sharp, 0.8f) && Mathf.IsEqualApprox(coarse, 0.4f) && Mathf.IsEqualApprox(view.Scaling3DScale, 0.8f), $"{sharp} {coarse} {view.Scaling3DScale}");
+        Graphics.Pretended = null;
+        Graphics.Set(Quality.Low, 0.1f);
+
         battle = main.StartMatch(MatchSetup.Bases(Seed));
         await Frames(6);
         HideWorld(battle);
