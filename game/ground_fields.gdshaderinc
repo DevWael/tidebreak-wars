@@ -76,6 +76,11 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 		float gap = smoothstep(0.42, 0.49, abs(fract(v / 4.2 + luck * 7.0) - 0.5));
 		leaf = mix(leaf, vec3(0.160, 0.195, 0.090), 0.35);
 		own = mix(mix(vec3(0.150, 0.118, 0.076), leaf, clamp(0.66 + 0.30 * row + 0.16 * spot, 0.0, 1.0)), vec3(0.20, 0.155, 0.10), gap) * (0.90 + 0.2 * small);
+		if (given.coast == 5 || given.coast == 7 || given.coast == 10) { // beside the villages of the deltas water runs between two beds, and its banks are of mud
+			float away = abs(abs(fract(v / 8.4 + luck * 3.5) - 0.5) - 0.5) * 8.4 + 0.3 * (small - 0.5), dug_ = smoothstep(0.62 + size, 0.34, away);
+			own = mix(mix(own, vec3(0.185, 0.140, 0.090), smoothstep(1.05 + size, 0.70, away)), vec3(0.085, 0.120, 0.110), dug_);
+			shine = 0.8 * dug_;
+		}
 		way = 0.25 * smoothstep(2.6, 5.2, 1.05 / size) * cos(v * 6.28318 / 1.05);
 	} else if (crop >= 7 && crop <= 9) { // rice: in water, green, and ripe. A low dyke of earth goes around it
 		float row = row_of(v, 0.8, size) * 0.5 + row_of(u, 0.8, size) * 0.5, tall = crop == 7 ? 0.30 + 0.35 * middle : crop == 8 ? 0.80 + 0.16 * middle : 0.97;

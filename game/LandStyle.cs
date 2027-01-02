@@ -78,7 +78,7 @@ public sealed record LandStyle(float Tilled, float Long, float Wide, float Least
     public Crop Choose(float luck, float home, float size, bool calm)
     {
         // What is bright from high above stays small, or it catches the eye before a tank does.
-        float Weight((Crop Crop, float Weight, float Near) c) => c.Weight * (c.Crop is Crop.Stubble or Crop.Wheat or Crop.Rape or Crop.RiceGold ? calm ? 0 : size > 4500 ? 0.12f : size > 3000 ? 0.5f : 1 : calm && c.Crop == Crop.Orchard ? 0 : c.Crop == Crop.Rice && size > 3500 ? 0.35f : 1) * (home < 70 ? c.Near : c.Near > 2 ? 0.4f : 1) * (c.Crop == Crop.Greens && size > 2400 ? 0.2f : 1);
+        float Weight((Crop Crop, float Weight, float Near) c) => c.Weight * (c.Crop is Crop.Stubble or Crop.Wheat or Crop.Rape or Crop.RiceGold ? calm ? 0 : size > 4500 ? 0.12f : size > 3000 ? 0.5f : 1 : calm && c.Crop == Crop.Orchard ? 0 : c.Crop == Crop.Rice && size > 3500 ? 0.35f : 1) * (home < 70 ? c.Near : c.Near > 2 ? 0.4f : 1) * (c.Crop == Crop.Greens ? (size > 2400 && Beds == 0 ? 0.2f : 1) * (Beds > 0 && !Nile && home < 90 ? 3 : 1) : 1);
         float at = luck * Crops.Sum(Weight);
         foreach (var crop in Crops) if ((at -= Weight(crop)) <= 0) return crop.Crop;
         return Crops[0].Crop;

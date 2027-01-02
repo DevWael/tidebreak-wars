@@ -84,7 +84,7 @@ void vertex() {
 			if (crop == 6) { // another kind in each bed
 				float own = float(int(told.r * 255.0 + 0.5) & 15) / 15.0, kind = fract(sin(floor(v / 4.2 + own * 7.0) * 12.99 + own * 78.2) * 4375.85);
 				corn = kind < 0.3 ? vec3(0.085, 0.165, 0.062) : kind < 0.55 ? vec3(0.160, 0.220, 0.085) : kind < 0.75 ? vec3(0.125, 0.160, 0.105) : vec3(0.20, 0.215, 0.095);
-				if (kind > 0.88) grows = 0.0; // this bed is dug over
+				if (kind > 0.88 || abs(abs(fract(v / 8.4 + own * 3.5) - 0.5) - 0.5) * 8.4 < 0.8) grows = 0.0; // this bed is dug over
 				high_ *= 0.6 + 0.9 * fract(kind * 7.0);
 			}
 		}
