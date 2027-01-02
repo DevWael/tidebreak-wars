@@ -67,7 +67,7 @@ public partial class Battle
                 if (house >= 0 && house < _houseFell.Length && _houseFell[house] || !beacon && (_life?.IsDarkAt(place) == true || Sleeps(place) || _blackouts.Count > 0 && IsOut(place))) continue;
                 if (!night.Shows(place, beacon ? 130 : reach) || Fog != null && !Fog.Bares(place)) continue;
                 if (beacon) { night.TurnsEnd(); Turn(night, place + Vector3.Up * 19, now * 0.55f + place.X, 120, level); }
-                else if (night.TurnHouse(place)) night.Glow(place, reach, Warm * 0.40f);
+                else if (night.TurnHouse(place)) night.Glow(place, reach, _terrain.Palette.Lamp * 0.50f);
             }
             night.TurnsEnd();
             foreach (LampModel lamp in _lampPosts.Values)

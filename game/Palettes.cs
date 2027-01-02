@@ -17,10 +17,11 @@ namespace TidebreakWars.Game;
 /// <param name="Sky">What the sea mirrors at night, and at its far end.</param>
 /// <param name="Sea">What the water itself is at night: in the shallows, where a tank can go.</param>
 /// <param name="Surf">What the foam gives of its own in the dark. Black on most coasts.</param>
-public sealed record Palette(Color Sun, Color Shade, Color Low, Color Dusk, Color Moon, Color Dark, Color Road, Color Sky, Color Sea, Color Surf)
+/// <param name="Lamp">What people light: the glow of their homes and the torches of the forts, as a light and not as a colour of the screen.</param>
+public sealed record Palette(Color Sun, Color Shade, Color Low, Color Dusk, Color Moon, Color Dark, Color Road, Color Sky, Color Sea, Color Surf, Color Lamp)
 {
-    private static Palette Of(string sun, string shade, string low, string dusk, string moon, string dark, string road, string sky, string sea, string surf = "000000") =>
-        new(As(sun, 0.85f), As(shade, 0.62f), As(low, 0.77f), As(dusk, 0.55f), As(moon, 0.69f), As(dark, 0.41f), new(road), new(sky), new(sea), new(surf));
+    private static Palette Of(string sun, string shade, string low, string dusk, string moon, string dark, string road, string sky, string sea, string surf = "000000", string lamp = "ffcb8e") =>
+        new(As(sun, 0.85f), As(shade, 0.62f), As(low, 0.77f), As(dusk, 0.55f), As(moon, 0.69f), As(dark, 0.41f), new(road), new(sky), new(sea), new(surf), new Color(lamp).SrgbToLinear() * 1.05f);
 
     /// <summary>The same colour with this much light in it.</summary>
     private static Color As(string colour, float light)
@@ -41,15 +42,15 @@ public sealed record Palette(Color Sun, Color Shade, Color Low, Color Dusk, Colo
         // Salt and dunes: pale gold by day, rose in the evening, lilac sand under the moon.
         ["salt-coast"] = Of("ffdc98", "88a0dc", "ffac80", "8a7cc0", "aeaaf0", "5e5c9c", "d8d0ff", "524e84", "4a5a80"),
         // Rice and a walled city: jade, and red lanterns.
-        ["great-delta"] = Of("ffe090", "7cacb8", "ffb868", "74909c", "a0d0c0", "4a7870", "c8f4e0", "38685f", "2c6054"),
+        ["great-delta"] = Of("ffe090", "7cacb8", "ffb868", "74909c", "b0c8cc", "56747c", "d0f0e4", "38685f", "2a6458", lamp: "ff8040"),
         // Ice and rock: rose on the snow in the evening, and at night the green of the northern lights.
         ["fjords"] = Of("ffdcb0", "7fa4e0", "ffb496", "7c8acc", "8cbcf8", "4668a4", "90f4c8", "348070", "285c70"),
         // The south: turquoise and coral. At night the surf glows.
         ["coral"] = Of("ffe2a4", "76a8dc", "ffaa84", "847cbc", "98b0f4", "4e5ca4", "b8ccff", "444e8c", "2c6088", "18c8f4"),
         // Reeds and mud in the autumn: honey, and a harvest moon.
-        ["estuary"] = Of("ffd484", "8a9cc4", "ffb850", "84849c", "ecd4a0", "5c6c90", "ffdca0", "5a5a68", "3e5464"),
+        ["estuary"] = Of("ffd484", "8a9cc4", "ffb850", "84849c", "f0d49c", "5c6c90", "ffdca0", "5c5c6a", "40586c", lamp: "ffb040"),
         // A volcano: ash by day, blood in the evening, and a red sky over black land at night.
-        ["ember"] = Of("ffdeb8", "8898b8", "ff9868", "806c90", "c0b0cc", "6c5c78", "ffa888", "74443e", "4a4454"),
+        ["ember"] = Of("ffdeb8", "8898b8", "ff9868", "806c90", "c6bec8", "686474", "ff9878", "6c4440", "5c3c44"),
         // Drowned walls in warm water: saffron and teal, and shallows that stay green in the dark.
         ["sunken"] = Of("ffd88c", "78acd4", "ffc064", "6490a8", "acc8ec", "4e6c9c", "d0f0ff", "306478", "1c7c74"),
     };

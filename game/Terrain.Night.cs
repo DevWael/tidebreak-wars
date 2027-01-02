@@ -49,7 +49,8 @@ public partial class Terrain
         float red = Mathf.SmoothStep(0.80f, 0.55f, dark);
         Tell("hour_road", Palette.Road.Lerp(Palette.Low, red).SrgbToLinear());
         Color sea = Palette.Sea.SrgbToLinear();
-        Tell("hour_sea", sea * (0.76f / (0.2f * sea.R + 0.5f * sea.G + 0.3f * sea.B)));
+        float[] tint = Land.Air.Water ?? [1, 1, 1]; // the sea of a map is dark or pale by itself. In the dark all are as bright, or a black one would hide who swims on it
+        Tell("hour_sea", sea * (0.84f / (0.2f * sea.R + 0.5f * sea.G + 0.3f * sea.B) / (0.2f * tint[0] + 0.5f * tint[1] + 0.3f * tint[2])));
         Tell("hour_surf", Palette.Surf.SrgbToLinear() * night);
 
         static void Tell(string name, Color value) => RenderingServer.GlobalShaderParameterSet(Telling.Name(name), new Vector4(value.R, value.G, value.B, 0));

@@ -37,7 +37,7 @@ public partial class Battle
             if (!night.HasRoom) break;
             if (!night.Shows(ground, reach) || Fog != null && !Fog.Bares(ground) || !night.Turn(NightView.LuckOf(ground))) continue;
             float burns = bright * (0.92f + 0.08f * Mathf.Sin(now * 6.1f + n * 2.4f) * Mathf.Sin(now * 2.7f + n));
-            night.Glow(ground, reach, Warm * burns);
+            night.Glow(ground, reach, _terrain.Palette.Lamp * burns);
             if (_zoom < 330) _lamps!.Halo(flame, 1.5f, Warm with { A = 0.75f * burns * night.Part });
         }
         night.TurnsEnd();

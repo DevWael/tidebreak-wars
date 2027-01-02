@@ -261,7 +261,7 @@ void fragment() {
 	if (night.x > 0.0) {
 		// Lamps and fires light the ground, and the lines about the sea keep their light in the dark.
 		vec3 lit = lamps(place.xz);
-		EMISSION += (colour * lit + lit * (0.05 * shine + 0.35 * puddle + 0.40 * mist + 0.07 * damp)) * mix(0.12, 1.0, fog.y) * (1.0 - covered);
+		EMISSION += (colour * lit + lit * (0.05 * shine + 0.22 * puddle + 0.40 * mist + 0.07 * damp)) * mix(0.12, 1.0, fog.y) * (1.0 - covered);
 		EMISSION += colour * night.x * (0.30 * floods * preview + 0.45 * (1.0 - smoothstep(1.0, 2.4, reaches)) * inside * warning) * (1.0 - covered);
 	}
 	NORMAL_MAP = vec3(mix(detail.rg, vec2(0.5), max(0.5 * damp, film)), 1.0);
