@@ -207,7 +207,7 @@ public sealed partial class World
     private void Hit(int from, int victim, int harm)
     {
         if (!Alive[victim] || TruceReach > 0 && InTruce(victim)) return;
-        victim = BehindGates(victim);
+        if (BehindGates(victim) != victim) return; // what falls on both hits the building by itself, and a shot at him alone has turned to the building: Strike
         if (IsCopy(victim)) { Fade(victim); return; } // one hit, and everybody sees that nobody was there
         int i = SlotOf(from); // it may have fallen while its shot was in the air
         if (IsGiant(victim) && (harm = Batter(victim, i, Math.Max(100, harm))) <= 0) { if (i >= 0 && Team[i] != Team[victim]) _attacker[victim] = i; return; }

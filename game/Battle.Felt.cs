@@ -81,7 +81,7 @@ public partial class Battle
         if (ran > blow.Ran || swam > blow.Swam)
             for (int i = 0; i < Now.Count; i++)
             {
-                if (!Now.Alive[i] || Now.Within[i] >= 0 || Now.Kind[i] is not (Mover.Foot or Mover.Ship or Mover.Land or Mover.Hover)) continue;
+                if (!Now.Alive[i] || Now.Within[i] >= 0 || Now.IsInside(i) || Now.Kind[i] is not (Mover.Foot or Mover.Ship or Mover.Land or Mover.Hover)) continue;
                 Vector3 place = Now.Place[i];
                 float far = from.DistanceTo(new Vector2(place.X, place.Z));
                 bool ship = Now.Kind[i] == Mover.Ship;

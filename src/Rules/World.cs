@@ -480,7 +480,7 @@ public sealed partial class World
             if (jet && TypeOf(i).Circles > 0) PilotRound(i);
             else if (jet) { Pilot(i); if (!Alive[i]) continue; }
             else if (moves && !giant && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
-            if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i] || _within[i] != 0 && IsStormed(_within[i] - 1)) Aim[i] = -1; else Fight(i);
+            if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i] || _housed[i] != 0 || _within[i] != 0 && IsStormed(_within[i] - 1)) Aim[i] = -1; else Fight(i);
         }
         Steps.To("mines, abilities and hits"); // no text
         if (Settings.Combat) { RunMines(); Land(); RunAbilities(); Resolve(); SpendDrones(); SinkDrones(); HoldLinks(); RunSpies(); }

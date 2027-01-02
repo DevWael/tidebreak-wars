@@ -185,9 +185,9 @@ public partial class Battle
 
     private void SelectWithin(Func<int, bool> Inside, bool add)
     {
-        bool units = Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsSnare(i) && Inside(i));
+        bool units = Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsSnare(i) && !Now.IsInside(i) && Inside(i));
         // Trucks go on with their work when soldiers are in the box too.
-        bool fighters = units && Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsTruck(i) && !IsSnare(i) && Inside(i));
-        Choose(i => (Now.Kind[i] != Mover.Fixed || !units) && !(fighters && IsTruck(i)) && !IsSnare(i) && Inside(i), add);
+        bool fighters = units && Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsTruck(i) && !IsSnare(i) && !Now.IsInside(i) && Inside(i));
+        Choose(i => (Now.Kind[i] != Mover.Fixed || !units) && !(fighters && IsTruck(i)) && !IsSnare(i) && !Now.IsInside(i) && Inside(i), add);
     }
 }

@@ -53,7 +53,7 @@ public sealed class Clearings(Landscape land)
         Array.Clear(_points);
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i] || now.Remembered[i] || now.Within[i] >= 0 || now.Kind[i] == Mover.Fixed) continue;
+            if (!now.Alive[i] || now.Remembered[i] || now.Within[i] >= 0 || now.IsInside(i) || now.Kind[i] == Mover.Fixed) continue;
             Vector3 place = now.Place[i];
             if (now.Kind[i] == Mover.Air && !now.Landed[i] && eye.Y > place.Y + 5) place = eye + (place - eye) * Math.Min(4, (eye.Y - Math.Max(level, land.HeightAt(place.X, place.Z)) - 1) / (eye.Y - place.Y));
             float x = (place.X - _area.Position.X) / _point - 0.5f, z = (place.Z - _area.Position.Y) / _point - 0.5f;

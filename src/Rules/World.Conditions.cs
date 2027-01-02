@@ -29,7 +29,7 @@ public sealed partial class World
     /// <summary>Puts a unit into a condition, or one step further into it. Returns whether that is new for it.</summary>
     internal bool Afflict(int i, Condition what, int by)
     {
-        if (!Alive[i] || IsGiant(i) || OfIsle(i) || !what.Works(TypeOf(i)) || IsBelow(i) || IsAboard(i)) return false;
+        if (!Alive[i] || IsGiant(i) || OfIsle(i) || !what.Works(TypeOf(i)) || IsBelow(i) || IsAboard(i) || BehindGates(i) != i) return false;
         int id = IdOf(i), at = -1;
         for (int n = 0; n < Sufferings.Count; n++)
         {

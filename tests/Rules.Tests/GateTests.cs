@@ -56,6 +56,49 @@ public class GateTests
         Assert.Equal(-1, world.HousedIn(truck));
     }
 
+    /// <summary>What the refinery loses in some seconds to one tank that shoots at it, or at the truck behind its gate.</summary>
+    private static int LostBy(string type, bool atTruck)
+    {
+        (Match match, int truck, int refinery, int raider) = Raided(null);
+        World world = match.World;
+        for (int t = 0; t < 40 * Second && world.HousedIn(truck) < 0; t++) match.Step();
+        Assert.Equal(refinery, world.HousedIn(truck));
+        int gun = world.Add(Enumerable.Range(0, world.Types.Count).First(t => world.Types[t].Id == type), 1, world.CellOf(raider));
+        world.Remove(raider);
+        int whole = world.Health[refinery], at = atTruck ? truck : refinery;
+        for (int t = 0; t < 12 * Second; t++)
+        {
+            if (t % Second == 0) world.Give(new Command(1, OrderKind.Attack, world.CellOf(at), world.IdOf(at), [world.IdOf(gun)]));
+            match.Step();
+            Assert.Equal(refinery, world.HousedIn(truck));
+        }
+        return whole - world.Health[refinery];
+    }
+
+    [Theory]
+    [InlineData("skiff-lancer")]
+    [InlineData("gun-truck")]
+    public void The_truck_behind_the_gate_makes_no_gun_stronger_against_the_walls(string type)
+    {
+        int walls = LostBy(type, atTruck: false), truck = LostBy(type, atTruck: true);
+        Assert.True(walls > 0 && truck > 0, $"walls {walls}, truck {truck}");
+        Assert.InRange(truck, walls * 6 / 10, walls * 13 / 10);
+    }
+
+    [Fact]
+    public void A_click_on_gold_opens_the_gate()
+    {
+        (Match match, int truck, int refinery, _) = Raided(null);
+        World world = match.World;
+        for (int t = 0; t < 40 * Second && world.HousedIn(truck) < 0; t++) match.Step();
+        Assert.Equal(refinery, world.HousedIn(truck));
+        int cell = match.Gold.Where(g => g.Left > 0).OrderByDescending(g => world.Map.Between(g.Cell, world.CellOf(refinery))).First().Cell;
+        match.Give(new Command(0, OrderKind.Harvest, cell, -1, [world.IdOf(truck)]));
+        bool left = false;
+        for (int t = 0; t < 2 * Second; t++) { match.Step(); left |= world.HousedIn(truck) < 0; }
+        Assert.True(left);
+    }
+
     [Fact]
     public void For_the_truck_of_a_computer_no_gate_shuts_and_its_matches_stay_as_they_were()
     {
