@@ -20,7 +20,7 @@
     "west": [470, 520, 30], "east": [1140, 520, 30], "north": [960, 450, 25], "west-beach": [520, 860, 30], "east-beach": [1130, 840, 30], "street": [700, 700, 40]
   },
   "things": [
-    {"type": "door", "at": "by-door", "then": "opens"}
+    {"type": "door", "at": "by-door", "then": "opens"}, {"type": "tower", "at": "street"}
   ],
   "units": [
     {"type": "sun-chariot", "player": 0, "count": [6, 5, 6, 6], "at": "camp"},

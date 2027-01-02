@@ -15,18 +15,21 @@ public sealed partial class IslePanel(Hud hud) : HudPart(hud)
     private const float Wide_ = 372, Head = 46, Picture = 246, Metre = 1;
 
     /// <summary>Where it ends, or 0 when there is no island.</summary>
-    public float Bottom => Battle.Now.Isle is null ? 0 : Top + Head + Picture;
+    public float Bottom => Battle.Now.Isle is null || Sleeps(Battle.Now.Isle) ? 0 : Top + Head + Picture;
     /// <summary>What the line says, and where the parts are, for the self-test.</summary>
     public string Said { get; private set; } = "";
     public IReadOnlyDictionary<int, Rect2> Keys_ => _keys;
     private readonly Dictionary<int, Rect2> _keys = [];
+
+    /// <summary>In a mission it has sat down for good. Nobody has to shoot at it any more, and it will not stand up.</summary>
+    private static bool Sleeps(IsleView isle) => isle is { State: IsleState.Sits, Next: < 0, FellAt: 0, Act: < 3 };
 
     private static string IconOf(IslePart part) => part switch { IslePart.Gun => "attack", IslePart.Hangar => "plane", IslePart.Yard => "gear", IslePart.Shield => "shield", IslePart.Leg => "legs", _ => "heart" };
 
     protected override void Paint(Snapshot now)
     {
         _keys.Clear();
-        if (now.Isle is not { } isle) { Said = ""; return; }
+        if (now.Isle is not { } isle || Sleeps(isle)) { Said = ""; return; }
         var box = new Rect2(16, Top, Wide_, Bottom - Top);
         Box(this, box);
         Turn(this, box);

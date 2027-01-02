@@ -17,6 +17,7 @@ public sealed partial class Match
     /// <summary>How far the fallen lighthouse has been set up, from 0 to 1000: it takes as long as the goal that came with its event.</summary>
     public int RaisedOf(MissionThing tower)
     {
+        if (tower.Then == null) return 1000; // it was done in a mission before
         int n = Array.FindIndex(MissionPlan!.Events, e => e.Id == tower.Then);
         if (n < 0 || Mission!.Happened[n] < 0) return 0;
         string? goal = MissionPlan.Events[n].Do.FirstOrDefault(d => d.Goal != null)?.Goal;
@@ -129,6 +130,20 @@ public sealed partial class Match
             if (World.SlotOf(crew.Id) is not (>= 0 and var i)) continue;
             World.Give(new Command(isle.Player, OrderKind.SetStance, (int)Stance.HoldFire, -1, [crew.Id]));
             World.Give(new Command(isle.Player, OrderKind.Move, foot, -1, [World.IdOf(i)]));
+        }
+        for (int n = 0; n < IsleCrews.Count; n++) IsleCrews[n] = IsleCrews[n] with { Since = World.Tick };
+    }
+
+    // Who has come back to its ramp goes up and is gone. The player guards this place, and he would shoot at them.
+    private void TakeCrewsIn()
+    {
+        int foot = FootOfIsle();
+        for (int n = IsleCrews.Count - 1; n >= 0; n--)
+        {
+            int i = World.SlotOf(IsleCrews[n].Id);
+            if (i >= 0 && World.Player[i] == Raider && foot >= 0 && Map.Between(World.CellOf(i), foot) > 34_000L * 34_000 && World.Tick - IsleCrews[n].Since < 40 * Tide.TicksPerSecond) continue;
+            if (i >= 0 && World.Player[i] == Raider) World.Remove(i, EventKind.Withdrew);
+            IsleCrews.RemoveAt(n);
         }
     }
 

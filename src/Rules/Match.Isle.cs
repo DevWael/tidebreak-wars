@@ -145,7 +145,7 @@ public sealed partial class Match
         if (isle.State is IsleState.Kneels or IsleState.Shakes || isle.State == IsleState.Stands && Map.Clock.TicksUntil(TidePhase.Ebb, tick) < 16 * Tide.TicksPerSecond) KeepClear(isle);
         SetFeet(isle);
         CarryParts(isle);
-        if (isle.Rests) { isle.Marks.Clear(); return; }
+        if (isle.Rests) { isle.Marks.Clear(); if (tick % LookEvery == 0) TakeCrewsIn(); return; }
         Shoot(isle);
         StepAside(isle);
         SendCrews(isle);
@@ -155,7 +155,7 @@ public sealed partial class Match
     /// <summary>Ticks until it kneels or stands up again, or -1: it comes and stops no more.</summary>
     public int IsleNext()
     {
-        if (World.Isle is not { FellAt: 0, Act: < 3 } isle || isle.State == IsleState.Tramples || isle.Ashore && isle.State == IsleState.Walks) return -1;
+        if (World.Isle is not { FellAt: 0, Act: < 3, Rests: false } isle || isle.State == IsleState.Tramples || isle.Ashore && isle.State == IsleState.Walks) return -1;
         int tick = World.Tick, up = (int)(Map.Clock.TicksUntil(TidePhase.Rising, tick) is var left && Phase == TidePhase.Rising ? 0 : left) + RisesAfter;
         return isle.State switch
         {

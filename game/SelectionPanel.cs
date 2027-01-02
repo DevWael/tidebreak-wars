@@ -138,8 +138,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         return T($"Escorting {Battle.Match.World.Types[now.Type[friend]].Name}");
     }
 
-    /// <summary>What a gold truck does by itself.</summary>
-    private string? Hauling(Snapshot now, int i) => !Battle.Baseless && Battle.Match.World.Types[now.Type[i]].Role == Role.GoldTruck && now.Player[i] == Battle.Player ? now.Hauls[i] switch
+    /// <summary>What a gold truck does by itself. Grandma's cart is no gold truck, nor is the tea cart: who has a name in a mission looks for no gold.</summary>
+    private string? Hauling(Snapshot now, int i) => !Battle.Baseless && Battle.Match.World.Types[now.Type[i]].Role == Role.GoldTruck && now.Player[i] == Battle.Player && !now.Called.ContainsKey(i) ? now.Hauls[i] switch
     {
         TruckJob.ToGold => T("Drives to the gold"), TruckJob.Digging => T("Loads gold"), TruckJob.Home => now.Load[i] > 0 ? T("Brings gold home") : T("Drives home"), TruckJob.Unloading => T("Unloads"),
         TruckJob.Idle => HasRefinery(now) ? T("Looks for safe gold") : T("Needs a gold refinery"), TruckJob.Rests => T("Waits for you"), _ => null,
@@ -298,7 +298,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private IEnumerable<(string Name, string Value)> Moments(Snapshot now, UnitType type, int unit)
     {
         if (type.Seats > 0) yield return (T("Inside"), T($"{now.Cargo[unit]} of {type.Seats}"));
-        if (type.Holds > 0 && !Battle.Baseless) yield return (T("Gold on board"), T($"{Mathf.RoundToInt(now.Load[unit] * type.Holds)} of {type.Holds}"));
+        if (type.Holds > 0 && !Battle.Baseless && !now.Called.ContainsKey(unit)) yield return (T("Gold on board"), T($"{Mathf.RoundToInt(now.Load[unit] * type.Holds)} of {type.Holds}"));
         if (type.Ammo > 0) yield return (T("Shots"), T($"{now.Ammo[unit]} of {type.Ammo}"));
         if (type.Dives > 0) yield return now.Depths[unit] switch { Depth.Under => (T("Under water"), now.Exposed[unit] ? T("The enemy has found it") : T($"Found within {Battle.Match.World.FoundNow(type.Dives) / 1000} m")), Depth.Up => (T("On the surface"), T("Dives when it stops firing")), _ => (T("Too shallow"), T($"Hides in {World.DiveDepth / 1000f:0.#} m of water")) };
         // A leap or a tunnel that rests, a dome, a plug: only these talents have another word from one moment to the next.

@@ -133,7 +133,7 @@ public sealed record MissionDeed(string? Say = null, string? Text = null, string
 public sealed record MissionEvent(string Id, MissionDeed[] Do, MissionQuestion[]? When = null, ByLevel? Wait = null, ByLevel? Every = null, int Times = 1, string? Until = null);
 
 /// <summary>A building of the story that only stands there: nobody shoots at it, and nobody drives through it.</summary>
-/// <param name="Type">A building, or "parcel": a crate that lies there until somebody of the player's comes near, or that is carried, or "lever": while one of the player's stands beside it the sea moves, and otherwise it stands still, or "lamp": it burns while somebody stands beside it, or "chair": it belongs to the side that stood there last without the other one, or "door": it opens after Then, or "tower": the fallen lighthouse of this land, which is set up again while the goal lasts that Then gives.</param>
+/// <param name="Type">A building, or "parcel": a crate that lies there until somebody of the player's comes near, or that is carried, or "lever": while one of the player's stands beside it the sea moves, and otherwise it stands still, or "lamp": it burns while somebody stands beside it, or "chair": it belongs to the side that stood there last without the other one, or "door": it opens after Then, or "tower": the fallen lighthouse of this land, which is set up again while the goal lasts that Then gives. Without Then it stands from the start.</param>
 /// <param name="Then">After this event it wears the colour of the player. A lever moves the sea by itself from then on.</param>
 /// <param name="On">The tag of who carries the parcel.</param>
 /// <param name="Tent">The parcel looks like a tent, and who opens it looks inside. Nothing else is different.</param>

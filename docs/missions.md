@@ -104,7 +104,7 @@ A group with `"bold": true` follows its enemy also over ground that the sea will
 | Part | What it says |
 | --- | --- |
 | `things`: `chair`, `door` | A place that belongs to whoever stood there last without the others. A door that opens with the event `then` |
-| `things`: `tower` | The fallen lighthouse of Sunken Harbour. From the event `then` on it is set up again, piece by piece, for as long as the goal lasts that this event gives. Then its lamp goes on |
+| `things`: `tower` | The fallen lighthouse of Sunken Harbour. From the event `then` on it is set up again, piece by piece, for as long as the goal lasts that this event gives. Then its lamp goes on. Without `then` it stands from the start |
 | `quiet` | A place that must not wake up: `shots` for each window, how many `windows` |
 | `truce` | `who` walks around with it, how far it goes (`reach`), and the event that ends it (`until`). Nobody shoots in it, and nobody in it is hit |
 | `isle` | The walking island comes. `at`: where it sleeps at the start, in deep sea. `harm`, `money`: in percent of a usual match against it. It is the last player, and the only one on side 1. The place `isle` is the foot of its right ramp, wherever it is |
