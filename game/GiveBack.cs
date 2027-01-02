@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// What a match leaves free lies in holes between pieces that are still used. The C library of the system keeps the holes and fills them badly, so the program got about ten MB larger with each match.
+/// What a match leaves free lies in holes between pieces that are still used. The C library of the system keeps the holes and fills them badly, so the program got about ten MB larger with each match. With this it is about six.
 /// Here it is asked to return them, while the loading screen or the menu is there. It changes nothing for the game. On Windows nobody has to ask. docs/steady.md
 /// </summary>
 internal static class GiveBack

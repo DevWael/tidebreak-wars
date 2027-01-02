@@ -158,7 +158,7 @@ internal sealed partial class LongRun(Main main, string kind) : Node
         battle.BetweenTicks(() =>
         {
             World world = battle.Match.World;
-            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.TypeOf(i) is { KeepsAlive: true, IsBuilding: true } type) world.Health[i] = Math.Max(world.Health[i], type.Health);
+            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.TypeOf(i) is { KeepsAlive: true, IsBuilding: true } type) world.Health[i] = Math.Max(world.Health[i], type.Health * (kind == "waves" ? 50 : 1)); // no text; late waves would take the last base with one blow
             // A single great blow takes a base all the same. Who has few left gets another one: a match with sides that are out is no match of eight.
             if (world.Tick % 60 > 20) return; // no text
             for (int player = 0; player < battle.Match.Setup.Players.Length; player++)
