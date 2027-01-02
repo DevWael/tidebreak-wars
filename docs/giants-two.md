@@ -28,7 +28,7 @@ A press on the heart of the walking island, and on a giant; before on the left, 
 
 | Weapon | Its sign | One knows it by | What stays |
 | --- | --- | --- | --- |
-| Missile Silo | Atom | One missile, a white flash, a mushroom | One tall grey column and fires |
+| Missile Silo | Atom | One missile, a sulphur yellow ball and mushroom | One tall grey-green column and fires |
 | Orbital Uplink | Hammer | Rods of light from above along a line | A glowing furrow, rods that stand in it |
 | Submarine Pen | Three missiles out of a boat | Three blows, one after the other | A short glow, then pale ash and white steam |
 | Thunder Gun | Lightning | One shell after the other, lightning over the ground | Blue glowing cracks |
@@ -149,7 +149,7 @@ Where Domna falls the judge chose the new one and still gave the old one the hig
 
 The old one was better where Domna wakes, walks and loses its parts: too much dust and too many small fires alike. That, the rain that hid the base, the string of fire balls around the Tsar Bomb, the black smoke over wrecks, the puddles and the loose white puffs in the sea are repaired since. Only the maker has looked at it after that.
 
-Without any names the judge told most weapons apart. Two pairs are still near to each other: the nuclear missile and the Tsar Bomb have the same ball of fire, and the Sunflower and the Thunder Gun are both a ray from the sky.
+Without any names the judge told most weapons apart. Two pairs were near to each other. The nuclear missile and the Tsar Bomb had the same ball of fire: since then the missile has a sulphur yellow light and a yellow-green cloud, and the bomb is only fire and soot. The Sunflower and the Thunder Gun are still both a ray from the sky.
 
 ## Measured
 
