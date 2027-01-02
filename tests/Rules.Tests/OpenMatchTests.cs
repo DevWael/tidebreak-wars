@@ -283,12 +283,36 @@ public class OpenMatchTests
         guest.Dispose();
         Play(3000);
         Participant again = Comes("Mei", -1, home);                 // another name and another key
+        Assert.Equal([1, 3], again.Session.FreeArmies);             // and he is not even shown another one
         again.Session.Ask(2);
         Play(1500);
         Assert.True(again.Session.Watches);
         again.Session.Ask(1);
         Play(1500);
         Assert.Equal(1, again.Session.Player);
+    }
+
+    [Fact]
+    public void Who_has_looked_on_gets_no_army_also_when_he_comes_again()
+    {
+        Town.House home = _town.Build(RouterKind.Usual);
+        (_, _) = Begun(watch: true);
+        Participant looks = Comes("Mei", -1, home);
+        Assert.NotEmpty(looks.Session.FreeArmies);
+        Play(65_000);
+        Assert.Equal(Stage.Playing, looks.Session.Stage);
+        Assert.Empty(looks.Session.FreeArmies);
+        looks.Session.Ask(1);
+        Play(1500);
+        Assert.True(looks.Session.Watches);
+        _all.Remove(looks);
+        looks.Dispose();
+        Play(3000);
+        Participant again = Comes("Nobody", -1, home);
+        Assert.Empty(again.Session.FreeArmies);
+        again.Session.Ask(1);
+        Play(1500);
+        Assert.True(again.Session.Watches);
     }
 
     [Fact]

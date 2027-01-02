@@ -24,6 +24,7 @@ internal sealed partial class Referee
         public OpenNews Held;                               // why a computer leads on although he is here
         public long OrderedAt = -1, HeldAt, BadSince = -1, GoodSince = -1, CameAt = -1;
         public int Falls, Wrongs;
+        public bool Looked;                                 // he has watched, and not only chosen
         public readonly List<long> Sold = [];
         public Measure Messages = new(50, 1500), OrdersLeft = new(15, 90), UnitsLeft = new(1500, 9000), SignsLeft = new(0.15, 4), WishesLeft = new(4, 20);
     }
@@ -57,10 +58,13 @@ internal sealed partial class Referee
         foreach (Member member in Everybody) TellOpen(member);
     }
 
-    private void TellOpen(Member member) => member.Pipe?.Send(new Parcel(Word.Open).Yes(Open).Yes(MayWatch).Byte((byte)member.Held).Num(BoundTo(member)));
+    private void TellOpen(Member member) { See(member); member.Pipe?.Send(new Parcel(Word.Open).Yes(Open).Yes(MayWatch).Byte((byte)member.Held).Num(BoundTo(member))); }
+
+    /// <summary>The side of whoever has looked on: he has seen all of them, so no army is for him.</summary>
+    public const int NoSide = World.MostPlayers;
 
     /// <summary>The side that he has seen in this match, or -1. He gets an army of no other.</summary>
-    private int BoundTo(Member member) => !Open || Setup == null ? -1 : _sideOf.TryGetValue(member.Print, out int own) ? own : member.Stranger && At(member, HouseOf) is { } house && _sideOfHouse.TryGetValue(house, out int seen) ? seen : -1;
+    private int BoundTo(Member member) => !Open || Setup == null ? -1 : member.Looked ? NoSide : _sideOf.TryGetValue(member.Print, out int own) ? own : member.Stranger && At(member, HouseOf) is { } house && _sideOfHouse.TryGetValue(house, out int seen) ? seen : -1;
 
     /// <summary>All of them have come by the open door, as the new host knows it.</summary>
     public void GoesOnOpen(bool mayWatch) { (Open, MayWatch) = (true, mayWatch); foreach (Member member in Everybody) member.Stranger = member.Pipe is null or Link; }
@@ -149,22 +153,37 @@ internal sealed partial class Referee
 
     // ---- All the time ---
 
+    private void See(Member member)
+    {
+        // Who has said good-bye to the way below may still speak: he stays what he was.
+        if (member.Pipe is Link link)
+        {
+            member.Stranger = Open && (IsStranger?.Invoke(link.There) ?? (member.CameAt < 0 || member.Stranger));
+            if (member.Stranger) { link.Share = _large; At(member, HouseOf); }
+        }
+        else if (member.Pipe != null) member.Stranger = false;      // the one at this computer leads the match
+    }
+
     private void TendOpen(long now)
     {
         foreach (Member member in Everybody)
         {
-            // Who has said good-bye to the way below may still speak: he stays what he was.
-            if (member.Pipe is Link link)
-            {
-                member.Stranger = Open && (IsStranger?.Invoke(link.There) ?? (member.CameAt < 0 || member.Stranger));
-                if (member.Stranger) { link.Share = _large; At(member, HouseOf); }
-            }
-            else if (member.Pipe != null) member.Stranger = false;  // the one at this computer leads the match
+            See(member);
             if (member.CameAt < 0) member.CameAt = now;
         }
         if (!Open) return;
         foreach (Member member in _members.Where(m => m.Stranger && m.Orders.Count > MostWaitingOrders).ToArray()) { _note($"{member.Name} gives orders without an end"); SendOut(member, Refusal.SentAway, true, now); }
-        if (Setup == null || MayWatch) return;
+        if (Setup == null) return;
+        if (MayWatch)
+        {
+            foreach (Member member in _watchers.Where(w => w is { Stranger: true, Looked: false, Loaded: true } && now - w.CameAt > ChoosesFor).ToArray())
+            {
+                member.Looked = true;
+                if (At(member, HouseOf) is { } house && _sideOfHouse.Count < 1000) _sideOfHouse[house] = NoSide;
+                TellOpen(member);
+            }
+            return;
+        }
         foreach (Member member in _watchers.Where(w => w.Stranger && w.Pipe != null && now - w.CameAt > (w.Loaded ? 1 : 3) * ChoosesFor).ToArray()) SendOut(member, Refusal.TooLate, false, now);
     }
 

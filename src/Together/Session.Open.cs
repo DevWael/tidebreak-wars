@@ -112,7 +112,7 @@ public sealed partial class Session
     {
         (Open, MayWatch) = (from.Yes() | _byOpenDoor, from.Yes());
         Held = from.One<OpenNews>();
-        BoundTo = from.Num(-1, World.MostPlayers - 1);
+        BoundTo = from.Num(-1, Referee.NoSide);
     }
 
     /// <summary>The match that a stranger has given cannot be played on. Nobody plays it, and the page says that there is no answer.</summary>
