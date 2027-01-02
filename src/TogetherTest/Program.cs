@@ -12,6 +12,7 @@ using TidebreakWars.TogetherTest;
 //   ... --do="400:pause;900:speed=400;1500:again;2000:leave" [--again=2] [--tick=70] [--builds=4000] [--stranger] [--longest=300]     what this person does at which tick, how many matches in a row, ms for each tick and to build the world,
 //                                                    rules that nobody else has, seconds of the clock at most. tools/breaker.py uses it
 //   routers [--times=3]                                two friends behind every two kinds of router: who meets. pair --one=usual --other=each: one of them, with its notes. docs/far-friends.md
+//   village --homes="usual:0,1;each:2;open:3"              the same matches from many houses with a code: who lives behind which router
 //   prints FILE FILE                                  two replays of one match, one of each computer: did both have the same match? tools/friends.py prints
 //   village --people=2 --computers=2 --matches=50     all of them in one program, on a clock of its own
 //   war --people=3 --rounds=6 --wars=5 --minutes=2          the war for the coast together: rounds of so many minutes, and the table between them. --last: only its last battle
@@ -29,6 +30,7 @@ Villages.Isle = Text("isle", "") != "";
 Villages.Waves = Text(Villages.Isle ? "isle" : "waves", "") is { Length: > 0 } level ? Enum.Parse<BotLevel>(level, true) : null;
 Villages.Story = Text("mission", "") is { Length: > 0 } mission ? new StorySide(mission, Enum.Parse<BotLevel>(Text("level", "Medium"), true), args.Contains("--turned")) : null;
 Villages.Kind = Text("kind", "");
+Villages.Homes = Text("homes", "");
 Villages.Hurry = args.Contains("--hurry");
 var weather = new Weather(sky[0], sky[1], sky[2], sky[3]);
 int until = Number("ticks", minutes * 60 * Tide.TicksPerSecond);
@@ -95,6 +97,7 @@ int One(bool host)
         if (session.Stage != before) Say($"stage {before = session.Stage}{(session.Stage == Stage.Refused ? $" {session.Refusal} {session.OtherVersion}" : "")}");
         if (Now() - toldAt >= 1000) { toldAt = Now(); Say($"tick {one.Match?.World.Tick ?? -1} {(session.IsHost ? "host" : "guest")} here {session.Persons.Count(p => p.Presence is Presence.Here or Presence.Slow)} awaited {session.Awaited.Count()} paused {session.PausedBy} speed {session.Percent} led {session.PersonOf(session.Player)?.Presence == Presence.Led}"); }
         if (session.Stage == Stage.Refused) break;
+        if (session.Stage == Stage.Table && args.Contains("--sits")) { if (wishedAt < 0) wishedAt = Now(); if (!host && Now() - wishedAt > 3000) break; Rest(); continue; }
         if (session.Stage == Stage.Table && round < rounds)
         {
             // From the last match back to the table: the next one begins with nothing.

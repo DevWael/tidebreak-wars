@@ -79,6 +79,9 @@ public sealed class Town(Func<long> clock, int seed = 1, int delay = 25, int wob
             _ = provider == null ? new Router(town, kind, hairpin, town.Internet, town.Address(), Inside, town.Far) : new Router(town, kind, hairpin, provider.Inside, provider.Address(), Inside, provider.Inside.Carry);
         }
 
+        /// <summary>The computers that are in this house already.</summary>
+        public IPEndPoint[] Neighbours() => _open ? [] : [.. Inside.At.Keys.Where(a => a.AddressFamily == AddressFamily.InterNetwork).Select(a => new IPEndPoint(a, 47816))];
+
         /// <summary>A computer in this house.</summary>
         public ICarrier Computer(out FarSettings settings, string[] roots)
         {

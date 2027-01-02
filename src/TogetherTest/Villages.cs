@@ -34,6 +34,9 @@ internal static class Villages
         return new Table(frame, chairs, Waves is { } level ? new WaveSide(level) : null);
     }
 
+    /// <summary>Who lives where, as "usual:0,1;each:2;open:3": then the match goes through imitated routers. Empty: all in one house.</summary>
+    public static string Homes { get; set; } = "";
+
     public static int Run(int people, int computers, int matches, int until, int seed, string map, Weather weather, int speed, string story)
     {
         int failed = 0;
@@ -55,21 +58,39 @@ internal static class Villages
         var village = new Village();
         var carriers = new List<BadCarrier>();
         var all = new List<Participant>();
+        var gone = new HashSet<Participant>();
         ICarrier House() { var one = new BadCarrier(village.House(), weather, seed * 31 + carriers.Count, Clock); carriers.Add(one); return one; }
-        ICarrier first = House();
+        // The same friends far from each other: each house behind a router of its own, a phone book, and a code. The weather lies over every computer.
+        Town? town = Homes == "" ? null : new Town(Clock, seed);
+        (RouterKind Kind, int[] Who)[] homes = [.. Homes.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(h => h.Split(':')).Select(h => (Enum.Parse<RouterKind>(h[0], true), h[1].Split(',').Select(int.Parse).ToArray()))];
+        string[] roots = town == null ? [] : BookNode.In(town, seed: seed % 1000).Roots;
+        Town.House[] built = [.. homes.Select(h => town!.Build(h.Kind))];
+        TableCode code = TableCode.Draw();
+        if (town != null) code.Keys.Wait();
+        FarCarrier Away(int who)
+        {
+            Town.House house = built[Array.FindIndex(homes, h => h.Who.Contains(who))];
+            IPEndPoint[] beside = house.Neighbours();               // who types a code calls into his own house too
+            ICarrier inner = house.Computer(out FarSettings its, roots);
+            var one = new BadCarrier(inner, weather, seed * 31 + carriers.Count, Clock);
+            carriers.Add(one);
+            return new FarCarrier(one, code, Clock, its, beside);
+        }
+        ICarrier first = town == null ? House() : Away(0);
         var passports = Enumerable.Range(0, World.MostPlayers + 1).Select(n => Passport.New($"P{n}")).ToArray();
         all.Add(new Participant("P0", Session.Host(first, passports[0], Table(people, computers, map, mission), settings: settings, clock: Clock), BotLevel.Hard));
         var at = new IPEndPoint(IPAddress.Loopback, first.Port);
-        for (int n = 1; n < people; n++) all.Add(new Participant($"P{n}", Session.Join(House(), at, passports[n], settings: settings, clock: Clock), BotLevel.Hard));
-        var gone = new HashSet<Participant>();
+        Session Come(int n) => town != null ? Session.Join(Away(n), passports[n], settings, Clock) : Session.Join(House(), all.Count < people ? at : new IPEndPoint(IPAddress.Loopback, all.First(p => !gone.Contains(p) && p.Session.IsHost).Session.Port), passports[n], settings: settings, clock: Clock);
+        for (int n = 1; n < people; n++) all.Add(new Participant($"P{n}", Come(n), BotLevel.Hard));
         bool paced = false;
         var events = new List<string>();
         long began = 0;
-        var plan = new Story(story, all, carriers, gone, events, n => Session.Join(House(), new IPEndPoint(IPAddress.Loopback, all.First(p => !gone.Contains(p) && p.Session.IsHost).Session.Port), passports[n], settings: settings, clock: Clock));
+        var plan = new Story(story, all, carriers, gone, events, Come);
         for (; ; now += 5)
         {
             // The letters one after the other, so that a number brings the same match again; the rules beside each other.
             Participant[] awake = [.. all.Where(p => !gone.Contains(p))];
+            town?.Look();
             foreach (Participant one in awake) one.Listen(now);
             if (awake.Count(p => p.Works) > 1) Parallel.ForEach(awake, one => one.Go(now, until)); else foreach (Participant one in awake) one.Go(now, until);
             foreach (Participant one in awake)
@@ -109,6 +130,7 @@ internal static class Villages
         if (state.Match.Fingerprint() != match.Fingerprint()) bad.Add("the replay is another match");
         double seconds = match.World.Tick / 20.0;
         string facts = $"{match.World.Tick} ticks, winner {match.Winner}, {(Enumerable.Range(0, match.World.Sides).Any(match.ShowsLast) ? "last buildings shown, " : "")}{(match.Survival is { } waves ? $"{waves.Survived} waves, " : "")}{match.Log.Count} orders ({match.Log.Count(l => match.Setup.Players[l.Command.Player].Computer == null)} of persons), {match.Log.Count(l => l.Command.Kind == OrderKind.Draw)} drawings, {end[0].Sunken.Until(int.MaxValue).Length} ships sank, {string.Join(" ", end.Select(p => p.Hands))} hands seen, {(now - began) / 1000} s, bytes/s {string.Join(" ", carriers.Select(c => $"{c.Sent / Math.Max(1.0, (now - began) / 1000.0):F0}"))}, delay {string.Join(" ", end.Select(p => $"{p.Session.Delay:F0}"))} ms, stood {string.Join(" ", end.Select(p => p.Stood))} ms{(events.Count > 0 ? "; " + string.Join("; ", events) : "")}";
+        if (town != null) facts += $"; ways: {string.Join(" / ", end.Select(p => $"{p.Name} {string.Join(", ", p.Session.FarReport().Where(l => l.StartsWith("friend") && l.Contains(": ")).Select(l => l[(l.IndexOf(": ") + 2)..]))}"))}";
         foreach (Participant one in all) one.Dispose();
         return bad.Count == 0 ? "ok, " + facts : $"FAIL {string.Join("; ", bad)}, {facts}\n{string.Join("\n", all.SelectMany(p => p.Session.Log.TakeLast(15).Select(l => p.Name + " " + l)))}";
     }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Friends behind imitated home routers: real programs, real sockets and the rules of Linux, each house in a network of its own. Needs root. docs/far-friends.md
-    tools/routers.py meet [ONE OTHER]      two friends behind these routers, or all pairs, a match of half a minute each
+    tools/routers.py meet [ONE OTHER]      two friends behind these routers, with a short match; or all pairs, only until both sit at one table
     tools/routers.py mix                   two in one house and two outside: the host goes in the middle, and one outside comes back
 Kinds: open, usual, each (another door for every friend), wide (keeps the door open), provider (one address for many), upnp and natpmp (the router opens a door itself; its own kind is "each")"""
 import os, subprocess, sys, time, itertools, re
@@ -93,16 +93,16 @@ def code(): # the last letter is made from the others
 
 ROOTS = "--roots=45.9.0.1:6881,45.9.0.2:6881"
 
-def meet(one, other, number):
+def meet(one, other, number, plays=True):
     lab = Lab(f"m{number}")
     try:
         home, away = lab.house(one)[0], lab.house(other)[0]
         time.sleep(1)
-        common = [f"--code={code()}", ROOTS, "--router", "--ways", "--ticks=200", "--speed=8", "--people=2", "--computers=1", "--usual-port", "--longest=50"]
+        common = [f"--code={code()}", ROOTS, "--router", "--ways", "--ticks=200", "--speed=8", "--people=2", "--computers=1", "--usual-port", "--longest=50"] + ([] if plays else ["--sits"])
         host = lab.start(home, [TEST, "host", *common], "host")
         time.sleep(4)
         guest = lab.start(away, [TEST, "join", *common], "guest")
-        for each in (guest, host):
+        for each in (guest, host) if plays else (guest,):
             try: each.wait(60)
             except subprocess.TimeoutExpired: pass
             if guest.returncode: break
@@ -111,7 +111,7 @@ def meet(one, other, number):
         table = re.search(r"^(\d+) stage Table", b, re.M)
         prints = [re.search(r"print ([0-9a-f]+)", t) for t in (a, b)]
         if not table: return "–" if "NoWay" in b or "Nobody" in b else "?"
-        same = all(prints) and prints[0][1] == prints[1][1]
+        same = not plays or all(prints) and prints[0][1] == prints[1][1]
         return f"{int(table[1]) / 1000:.1f} s" + ("" if same else " but the match did not end")
     finally: lab.close()
 
@@ -156,7 +156,7 @@ if __name__ == "__main__":
         case ["meet", one, other]: print(meet(one, other, 1))
         case ["meet"]:
             pairs = list(itertools.product(KINDS, KINDS))
-            with ThreadPoolExecutor(6) as all: found = dict(zip(pairs, all.map(lambda p: meet(*p[1], p[0]), enumerate(pairs))))
+            with ThreadPoolExecutor(12) as pool: found = dict(zip(pairs, pool.map(lambda p: meet(*p[1], p[0], False), enumerate(pairs))))
             print("| host \\ friend | " + " | ".join(KINDS) + " |\n|" + " --- |" * (len(KINDS) + 1))
             for one in KINDS: print(f"| {one} | " + " | ".join(found[one, other] for other in KINDS) + " |", flush=True)
         case _: print(__doc__)
