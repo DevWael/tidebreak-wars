@@ -276,6 +276,8 @@ public sealed partial class Snapshot
             Remembered[i] = !all && !Alive[i] && Kind[i] == Mover.Fixed && view.Remembers(i); // who sees everything sees too that it is gone
             if (Remembered[i]) Recall(match, i, before);
             if (!Alive[i]) continue;
+            // A unit gets the number of what was lost long ago, perhaps of a gun without power. Three snapshots take turns, so what one forgets to wipe flickers.
+            if (Kind[i] != Mover.Fixed) (Legs[i], Floats[i], Asleep[i], Unpowered[i], Works[i], FoldsUp[i], Unfolded[i], Born[i]) = (false, false, false, false, false, false, 0, 0);
             CopyLeft[i] = Team[i] == _own ? world.CopyLeft(i) : 0;
             if (Kind[i] != Mover.Fixed && CopyLeft[i] == 0 && !world.IsYoung(i) && !guise) Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
