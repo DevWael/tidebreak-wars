@@ -11,22 +11,29 @@ public static partial class Ahead
     private static List<(string Page, Action Ask)>? _wishes;
     private static readonly List<Func<bool>> _comes = []; // work beside the drawing whose end somebody waits for
 
-    /// <summary>The map of the conquest is the largest page: a land, some twenty models and their paint. Each of them is a step of its own.</summary>
+    // The map of the conquest is the largest page: a land, some twenty models and their paint, more than all the other pages together. So only its shaders come ahead for everybody. The rest waits
+    // until somebody points at the word, or has a war to go on with: mostly it is there before he has pressed. Each thing is a step of its own.
     private static IEnumerable<(string, Action)> CoastSteps()
     {
         War war = Conquests.Current ?? CoastScreen.Offer();
         string[] files = CoastView.FilesAhead(war);
-        foreach (string[] few in files.Chunk(3)) yield return ("conquest", () => Ask(few)); // no text
-        foreach (string file in files.Where(f => f.EndsWith(".glb"))) yield return ("conquest", () => _comes.Add(() => { if (!Has([file])) return false; UnitModels.LoadLevels(file); return true; })); // no text
-        foreach (string file in files.Where(f => !f.EndsWith(".glb"))) yield return ("conquest", () => _comes.Add(() => { if (!Has([file])) return false; Load<Resource>(file); return true; })); // no text
-        foreach (Action step in CoastView.StepsAhead(war)) yield return ("conquest", () => _comes.Add(() => { if (!files.All(_kept.ContainsKey)) return false; step(); return true; })); // no text
-        yield return ("conquest", () => _comes.Add(() => CoastReady = files.All(_kept.ContainsKey))); // no text
+        foreach (string[] few in files.Chunk(8)) yield return (CoastWhen, () => Ask(few));
+        foreach (string file in files) yield return (CoastWhen, () => _comes.Add(() => { if (!Has([file])) return false; if (file.EndsWith(".glb")) UnitModels.LoadLevels(file); else Load<Resource>(file); return true; })); // no text
+        foreach (Action step in CoastView.PartsAhead(war)) yield return (CoastWhen, () => _comes.Add(() => { if (!files.All(_kept.ContainsKey)) return false; step(); return true; }));
+        yield return (CoastWhen, () => _comes.Add(() => CoastReady = files.All(_kept.ContainsKey)));
     }
+
+    private static string CoastWhen => Conquests.Current is { Over: false } ? "conquest" : Before; // no text
+    private const string Before = "conquest, when the mouse is there"; // no text
 
     /// <summary>Whether the map of the conquest opens without a stop.</summary>
     internal static bool CoastReady { get; private set; }
     /// <summary>Somebody waits for it: nothing else comes before it.</summary>
-    internal static void CoastFirst() { Rehearsal.First("conquest"); PagesMore(); } // no text
+    internal static void CoastFirst()
+    {
+        Rehearsal.First("conquest"); // no text
+        for (long began = System.Diagnostics.Stopwatch.GetTimestamp(); !CoastReady && System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds < 2 * MostOfAPicture;) { int left = _wishes?.Count ?? 0, comes = _comes.Count; PagesMore(); if (_wishes?.Count == left && _comes.Count == comes) break; }
+    }
 
     // A match has sent the models away: the next menu asks for them once more.
     private static void ForgetPages()
@@ -38,12 +45,12 @@ public static partial class Ahead
 
     private static void PagesMore()
     {
-        if (IntroduceOne()) return; // both would be too much for one picture
+        if (IntroduceOne() && Rehearsal.Wanted == null) return; // both would be too much for one picture, except for somebody who is about to press
         if (Soft.AtOnce) return;
         _wishes ??= [.. Wishes()];
         // In their order, and no more of them than one picture has room for.
         long began = System.Diagnostics.Stopwatch.GetTimestamp();
-        for (int n = 0; n < _comes.Count && System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds < MostOfAPicture;) 
+        for (int n = 0; n < _comes.Count && System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds < MostOfAPicture;)
         {
             bool over = true; // also when it went wrong: then the page does it itself
             try { over = _comes[n](); }
@@ -51,7 +58,10 @@ public static partial class Ahead
             if (over) _comes.RemoveAt(n); else n++;
         }
         if (_wishes.Count == 0) return;
-        int next = Rehearsal.Wanted is { } page ? Math.Max(0, _wishes.FindIndex(w => w.Page == page)) : 0;
+        string? page = Rehearsal.Wanted;
+        int next = page == null ? -1 : _wishes.FindIndex(w => w.Page == page || page == "conquest" && w.Page == Before); // no text
+        if (next < 0) next = _wishes.FindIndex(w => w.Page != Before);
+        if (next < 0) return;
         Action ask = _wishes[next].Ask;
         _wishes.RemoveAt(next);
         try { ask(); }
@@ -74,7 +84,8 @@ public static partial class Ahead
         yield return ("missions", () => Handed.PictureSoon("above")); // no text
         yield return ("missions", () => Handed.PictureSoon(MissionScreen.PictureOf(Campaign.Next))); // no text
         yield return ("missions", () => { foreach (string who in Campaign.Next.Briefing.Select(l => l.Who).Distinct()) FaceArt.Of(who)?.Ask(); }); // no text
-        yield return ("conquest", () => Then(CoastLand.Get, _ => _wishes!.InsertRange(0, CoastSteps()))); // no text
+        foreach (Action step in CoastView.ShadersAhead()) yield return ("conquest", step); // no text
+        yield return (CoastWhen, () => Then(CoastLand.Get, _ => _wishes?.InsertRange(0, CoastSteps())));
         yield return ("rivals", () => Handed.PictureSoon("defeat")); // no text
         foreach (Nation nation in Nation.All) yield return ("rivals", () => FaceArt.Of(nation.Id)?.Ask()); // no text
         yield return ("settings", () => Handed.PictureSoon("flood")); // no text

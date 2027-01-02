@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// How long a page of the menu takes from the press to its first picture, and how long the longest picture of the second after it is. --pages opens all of them one after the other in one
 /// program, each from the page on which a player finds it, and goes back to the first screen; then all once more. --pages=start,missions only these. --after=3: so many seconds on the first screen
-/// before the first press. --own: with the saves and matches of this computer instead of samples. Each line: what, how often, ms by the clock, ms of work, of it building the page, translating and
+/// before the first press. --shots=FOLDER: two pictures of each. --own: with the saves and matches of this computer instead of samples. Each line: what, how often, ms by the clock, ms of work, of it building the page, translating and
 /// tidying up, pieces translated, MB asked for, shaders, files; then the longest picture after it. tools/pages.py starts a fresh program for each page and makes the table of docs/smooth.md.
 /// </summary>
 public sealed partial class PageTimes(Main main, string wanted) : Node
@@ -58,7 +58,8 @@ public sealed partial class PageTimes(Main main, string wanted) : Node
                 {
                     Stack<Page> way = [];
                     for (Page step = page; step.From != ""; way.Push(step)) step = All.First(p => p.Name == step.From);
-                    foreach (Page step in way) { step.Press(main); await Rest(); }
+                    foreach (Page step in way) { step.Press(main); await Rest(1); }
+                    if (page.From == "") { Rehearsal.First(page.Name switch { "survival" => "start", "saves" => "kept", _ => page.Name }); await Rest(Point); } // no text. Nobody presses without having pointed at it
                     await Measure(page.Name, turn, () => page.Press(main));
                     await Measure($"home after {page.Name}", turn, main.ShowHome); // no text
                 }
@@ -99,6 +100,7 @@ public sealed partial class PageTimes(Main main, string wanted) : Node
     internal async Task<(Took First, Took Most, double At)> Open(Action press)
     {
         Took first = await Picture(press), most = default;
+        Shoot("first"); // no text
         double at = 0;
         long from = Stopwatch.GetTimestamp();
         do
@@ -107,10 +109,18 @@ public sealed partial class PageTimes(Main main, string wanted) : Node
             if (next.Clock > most.Clock) (most, at) = (next, Stopwatch.GetElapsedTime(from).TotalSeconds);
         }
         while (Stopwatch.GetElapsedTime(from).TotalSeconds < 1 || main.Loads);
+        Shoot("then"); // no text
         return (first, most, at);
     }
 
-    private async Task Rest() { for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalSeconds < 1;) await Picture(); }
+    /// <summary>--shots=FOLDER: the first picture of each page, and what it is a second later.</summary>
+    private void Shoot(string when)
+    {
+        if (Option("shots", "") is not "" and var folder && _what != "") GetViewport().GetTexture().GetImage().SaveJpg($"{folder}/{_what.Replace(' ', '-')}-{when}.jpg", 0.85f); // no text
+    }
+
+    private const double Point = 0.3; // s from the mouse on the word to the press
+    private async Task Rest(double seconds) { for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalSeconds < seconds;) await Picture(); }
 
     /// <summary>One picture from its beginning until it is drawn. What it rests after that does not count.</summary>
     internal async Task<Took> Picture(Action? press = null)

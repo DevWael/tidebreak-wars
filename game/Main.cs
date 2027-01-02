@@ -165,6 +165,7 @@ public partial class Main : Node
     public override void _ExitTree()
     {
         HomeFilm.Forget();
+        CoastView.LetGo(now: true);
         Graphics.Lowered -= Tell;
         LeaveTogether();
         LeaveRace();

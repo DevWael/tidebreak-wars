@@ -90,9 +90,9 @@ public sealed partial class HomeScreen : Control
         }
 
         // ---- The foot ----
-        _foot.Small(T("SETTINGS"), "gear", () => Options?.Invoke());
-        _foot.Small(T("Your matches"), "film", () => Kept?.Invoke()); // where MORE was: a second press opens at once and leads back
-        _foot.Small(T("ARMOURY"), "tank", () => Armoury?.Invoke());
+        Leads(_foot.Small(T("SETTINGS"), "gear", () => Options?.Invoke()), "settings"); // no text
+        Leads(_foot.Small(T("Your matches"), "film", () => Kept?.Invoke()), "kept"); // where MORE was: a second press opens at once and leads back
+        Leads(_foot.Small(T("ARMOURY"), "tank", () => Armoury?.Invoke()), "armoury"); // no text
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
         Quick(Nation.Find(MatchChoice.Country)!.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : T($"{MatchChoice.NameOf(MatchChoice.Level)}", "level"));
 
@@ -108,13 +108,13 @@ public sealed partial class HomeScreen : Control
             GoesOnAt = head.Map;
             string country = head.Mission != "" ? T(head.Mission) : RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
             _foot.Begin(T("CONTINUE"), () => Continue?.Invoke(newest.File), Menu.Facts(head.War != 0 ? T("Conquest") : country, Shown(head.Map), Game.Saves.TimeOf(head)));
-            Way(T("PLAY"), T("Kinds of match"), () => Play?.Invoke());
+            Way("start", T("PLAY"), T("Kinds of match"), () => Play?.Invoke());
         }
         else if (war is { Over: false } or { News.Count: > 0 })
         {
             // Between two battles the war waits here, and not behind a word in the middle of the row.
             _foot.Begin(T("CONTINUE"), () => Conquest?.Invoke(), war.Over ? Menu.Facts(T("Conquest"), T("The coast is yours")) : Menu.Facts(T("Conquest"), war.IsLast ? T("The last battle") : T($"Round {war.Round}"), T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions")));
-            Way(T("PLAY"), T("Kinds of match"), () => Play?.Invoke());
+            Way("start", T("PLAY"), T("Kinds of match"), () => Play?.Invoke());
         }
         else _foot.Begin(T("PLAY"), () => Play?.Invoke(), Newcomer.HasShortSetup ? T("Kinds of match") : ""); // it is no longer the mission. Whoever has opened the whole page knows it
 
@@ -122,13 +122,13 @@ public sealed partial class HomeScreen : Control
         MissionPlan next = Campaign.Next;
         // The sharp battles are the first page there: their name stands here too.
         string sharp = Menu.Facts(Campaign.NameOf("sharp"), Of(Campaign.Stars, 3 * MissionPlan.Sharp.Length));
-        Way(T("MISSIONS"), Campaign.Won(next) == null ? Menu.Facts(Campaign.NameOf(next.Campaign), T(next.Title), sharp) : sharp, () => Missions?.Invoke());
+        Way("missions", T("MISSIONS"), Campaign.Won(next) == null ? Menu.Facts(Campaign.NameOf(next.Campaign), T(next.Title), sharp) : sharp, () => Missions?.Invoke());
         // Somebody who did not know its name found it only at the twentieth press, behind PLAY and the rules (docs/interface.md).
-        Way(T("Survival"), P(Survival.Goal, $"{Survival.Goal} wave", $"{Survival.Goal} waves"), () => Survive?.Invoke());
-        Way(T("CONQUEST"), war is { Over: false } ? Menu.Facts(war.IsLast ? T("The last battle") : T($"Round {war.Round}"), T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions")) : P(Coast.Regions.Length, $"{Coast.Regions.Length} regions", $"{Coast.Regions.Length} regions"), () => Conquest?.Invoke());
+        Way("start", T("Survival"), P(Survival.Goal, $"{Survival.Goal} wave", $"{Survival.Goal} waves"), () => Survive?.Invoke());
+        Way("conquest", T("CONQUEST"), war is { Over: false } ? Menu.Facts(war.IsLast ? T("The last battle") : T($"Round {war.Round}"), T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions")) : P(Coast.Regions.Length, $"{Coast.Regions.Length} regions", $"{Coast.Regions.Length} regions"), () => Conquest?.Invoke());
         // Who waits for a revenge looks out beside the word.
         Rivalry? angry = RivalsScreen.MostAngry(Rivalry.All(Records.Book.Matches));
-        Way(T("Rivals"), angry != null ? RivalsScreen.RevengeOf(angry) : MatchChoice.NameOf(MatchChoice.RivalLevel), () => Rivals?.Invoke(), angry == null ? null : (on, at) =>
+        Way("rivals", T("Rivals"), angry != null ? RivalsScreen.RevengeOf(angry) : MatchChoice.NameOf(MatchChoice.RivalLevel), () => Rivals?.Invoke(), angry == null ? null : (on, at) =>
         {
             var face = new Rect2(at + new Vector2(0, -23), new Vector2(38, 44));
             on.DrawRect(face, Kit.Ground);
@@ -138,12 +138,12 @@ public sealed partial class HomeScreen : Control
         Daily today = Daily.Of(Daily.Today);
         DayResult? result = Days.Of(Records.Book.Matches).GetValueOrDefault(Daily.NumberOf(today.Date));
         // Played today: a tick with the time, or that it is still to be won.
-        Way(T("Daily challenge"), Menu.Facts([T(today.Setup.Map), .. today.Twists.Select(DailyFace.NameOf)]), () => Calendar?.Invoke(), result == null ? null : (on, at) =>
+        Way("daily", T("Daily challenge"), Menu.Facts([T(today.Setup.Map), .. today.Twists.Select(DailyFace.NameOf)]), () => Calendar?.Invoke(), result == null ? null : (on, at) =>
         {
             Look.Icon(on, result.Won ? "check" : "lost", at + new Vector2(14, 0), 28, result.Won ? Kit.Ally : DailyScreen.Lost);
             if (result is { Won: true, Seconds: { } seconds }) Look.Plain(on, at + new Vector2(36, 8), Records.Time(seconds), Kit.Text, Kit.Ally, font: Look.Strong);
         });
-        Way(T("PLAY TOGETHER"), Wars.Newest is { } ours ? Menu.Facts(T("Conquest"), T($"Round {ours.War.Round}")) : "", () => Together?.Invoke());
+        Way("together", T("PLAY TOGETHER"), Wars.Newest is { } ours ? Menu.Facts(T("Conquest"), T($"Round {ours.War.Round}")) : "", () => Together?.Invoke());
         HomeWay[] ways = [.. left.GetChildren().OfType<HomeWay>()];
         float reach = ways.Max(w => w.Reach), bar = Math.Max(reach, ways.Max(w => w.Second)) + HomeWay.Fade;
         // Seven of them with large letters still end above the foot.
@@ -151,7 +151,14 @@ public sealed partial class HomeScreen : Control
         foreach (HomeWay way in ways) way.Widen(bar, (room - (tight ? 0 : 4) * (ways.Length - 1)) / ways.Length);
         shade.Reach = reach + 48;
 
-        void Way(string called, string about, Action press, Action<CanvasItem, Vector2>? mark = null) => left.AddChild(new HomeWay(called, about, press, mark, tight));
+        void Way(string page, string called, string about, Action press, Action<CanvasItem, Vector2>? mark = null)
+        {
+            var way = new HomeWay(called, about, press, mark, tight);
+            left.AddChild(way);
+            Leads(way, page);
+        }
+        // Whoever points at a word is about to press it: what its page needs comes before everything else.
+        static void Leads(Button key, string page) => key.MouseEntered += () => Rehearsal.First(page);
     }
 
     /// <summary>The match of last time again. It begins at once: the sign says so, and below its name stands what begins. No frame: only the golden key is a box.</summary>
