@@ -31,7 +31,7 @@ public partial class SelfTest
         await Press("Done");
         await Frames(4);
         Check("name and crest stand on the first screen", OnKey() == arabic && Identity.Crest == 6 && Kept() == arabic && Called.CrestOf(Identity.Passport.Name) == 6 && Called.NameOf(Identity.Passport.Name) == arabic);
-        foreach (string name in (string[])[chinese, longest, "Олена", "\u202Ee\nvil\uE900"])
+        foreach (string name in (string[])[chinese, longest, "Олена", "Join", "\u202Ee\nvil\uE900"])
         {
             await HitKey("OwnName");
             await Type(name);

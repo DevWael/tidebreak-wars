@@ -48,6 +48,9 @@ public static partial class Crest
         return _cloth[(crest, colour)] = ImageTexture.CreateFromImage(image);
     }
 
+    /// <summary>A name without its crest, for what would else look for it among the texts of the game: a mark that nobody sees stands before it.</summary>
+    internal static string Plain(string called) => Called.NameOf(called) is var name && (name == "" || name.Any(Language.IsRight)) ? name : '\u200E' + name;
+
     /// <summary>A name with its plate before it. Nothing in the name is taken for a text of the game.</summary>
     public static (CrestPlate Plate, Label Name) Write(Node into, string called, int size, Color ink, Color colour, float high = 0)
     {

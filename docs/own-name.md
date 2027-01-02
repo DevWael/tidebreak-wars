@@ -19,7 +19,7 @@ Everybody can give himself a name and a crest, one of thirty small signs made fo
 | First screen, settings (Gameplay), PLAY TOGETHER | The own crest and name. One press opens both. Who has no name reads YOUR NAME, and nobody is asked |
 | The list of matches, the table, the knock | Crest and name; at the table the crest lies on a plate in the colour of the player |
 | The battle | Crest and name in the row of the friends. Under the flag of the command building flies a pennant in the colour of the player. With the mouse over a base on the small map its card says who leads it |
-| Alone against computers | The pennant too, and the name on the loading page, at the end, in the film, in the replay and above record and medals. The enemy has the name of his commander at the end |
+| Alone against computers | The pennant too, and the name at the end, in the film, in the replay and above record and medals. The enemy has the name of his commander at the end |
 | The end, the score of survival, the cups of an evening | Crest and name |
 
 Who has chosen neither a name nor a crest plays alone as before: nothing of this is seen.
@@ -32,6 +32,8 @@ Who has chosen neither a name nor a crest plays alone as before: nothing of this
 - **Two equal names:** the second gets a number, whatever their crests are, because people say names aloud.
 - **Who has chosen no crest has one all the same** for others, made from the print of his key. Nothing is taken from the computer or the account.
 - **Commanders have no crest.** So a person who calls himself like one of them is still known as a person.
+- **A name is never translated,** also when it is a word of the game.
+- **The loading page still says You.** That was decided before: one finds himself there at once.
 - **Letters:** behind the fonts of the game stand those for Arabic and Cyrillic. Chinese, Japanese and Korean names use the letters of the computer.
 - **A replay keeps the names of then** (`ReplayHead.Persons`). One from before has none and opens as before.
 

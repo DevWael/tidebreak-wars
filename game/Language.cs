@@ -258,6 +258,7 @@ public static partial class Texts
 
     private static string InOwn(string text)
     {
+        if (Together.Called.CrestOf(text) >= 0) return text; // a person is called what he wants, also "Join"
         if (MapName.OfCoast(text) is { } coast) return coast;
         if (Language.IsEnglish || text == "") return text;
         if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;

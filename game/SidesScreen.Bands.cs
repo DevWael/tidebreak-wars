@@ -315,7 +315,7 @@ public abstract partial class SidesScreen
             {
                 // The crest of a person lies on a plate in his colour, as on his pennant.
                 int crest = Together.Called.CrestOf(Called);
-                string called = Together.Called.NameOf(Called).Caps();
+                string called = (crest < 0 ? Called : Crest.Plain(Called)).Caps();
                 float free = room - Arrow * (large ? Kit.Great : Kit.Title); // kept on every band, so that all names have one size
                 int usual = large ? Kit.Great : LettersIn(free); // that of all names, whatever stands before this one
                 if (crest >= 0)
