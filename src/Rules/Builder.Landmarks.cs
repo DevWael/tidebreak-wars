@@ -133,6 +133,7 @@ public sealed partial class Builder
         LandmarkKind.Fort => 80,
         LandmarkKind.Hospital => 40 + Math.Min(40, 4 * _mine.Count(i => _world.Kind[i] == Mover.Foot)),
         LandmarkKind.RadioMast => 55,
+        LandmarkKind.Crane => 110, // it opens a way at high water, and shuts it for everybody else
         _ => 45,
     };
 

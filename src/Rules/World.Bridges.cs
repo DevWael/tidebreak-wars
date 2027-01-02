@@ -25,7 +25,7 @@ public sealed partial class World
     /// <summary>Takes health from a bridge, in 1/100 of a hit point. All that can break a bridge comes through here.</summary>
     public void HurtBridge(int bridge, long harm)
     {
-        if (Bridges[bridge] <= 0 || harm <= 0) return;
+        if (Bridges[bridge] <= 0 || harm <= 0 || Map.Bridges[bridge].Plan is { Solid: true } or { Crane: true }) return;
         Bridges[bridge] = (int)Math.Max(0, Bridges[bridge] - harm);
         if (Bridges[bridge] == 0 && Map.Bridges[bridge].Stands) Break(bridge);
     }
@@ -54,7 +54,7 @@ public sealed partial class World
     {
         for (int i = 0; i < Count; i++)
         {
-            if (!Alive[i] || Kind[i] is Mover.Air or Mover.Fixed or Mover.Ship || IsAboard(i) || Map.BridgeAt(CellOf(i)) != bridge) continue;
+            if (!Alive[i] || Kind[i] is Mover.Air or Mover.Fixed or Mover.Ship || IsAboard(i) || Map.BridgeAt(CellOf(i)) != bridge || Map.PassesBelow(Kind[i], CellOf(i))) continue;
             CountLoss(LostToWater, i);
             Destroy(i, EventKind.Drowned);
         }
@@ -77,7 +77,7 @@ public sealed partial class World
         Bridges[bridge] = Math.Min(BridgeHealth * 100, Bridges[bridge] + 2 * CrewRepairs * 100 * WorkEvery / Tide.TicksPerSecond * FiguresOf(i) / TypeOf(i).Figures);
         if (Map.Bridges[bridge].Stands || Bridges[bridge] < BridgeHealth * BridgeCarries) return;
         // Not over the head of a ship that sails through.
-        for (int other = 0; other < Count; other++) if (Alive[other] && Kind[other] == Mover.Ship && Map.Bridges[bridge].FarFrom(X[other], Y[other]) < TypeOf(other).Reach + 2000) return;
+        for (int other = 0; other < Count && !Map.Bridges[bridge].Plan.IsHigh; other++) if (Alive[other] && Kind[other] == Mover.Ship && Map.Bridges[bridge].FarFrom(X[other], Y[other]) < TypeOf(other).Reach + 2000) return;
         Map.SetBridge(bridge, true);
         Reroute(bridge);
         NoteBridge(EventKind.BridgeUp, bridge);

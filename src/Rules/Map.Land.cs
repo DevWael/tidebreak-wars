@@ -123,6 +123,7 @@ public sealed partial class Map
         (HasIce, HasQuicksand, Bridges) = (land.HasIce, land.HasQuicksand, land.Bridges);
         (_region, _steps, _retreat, _barred, _open, _speed, _regionSize) = (land._region, land._steps, land._retreat, land._barred, land._open, land._speed, land._regionSize);
         (_home, _own, _sideAt, Houses, _houseAt, _knownTimes) = (land._home, land._own, land._sideAt, land.Houses, land._houseAt, land._knownTimes);
+        LookAtBridges();
         Blocks = land.Blocks;
         (Vents, Salvage) = ([], []);
     }
@@ -139,6 +140,7 @@ public sealed partial class Map
         (_ramp, _ice, _quick, _deck) = (Copy(land._ramp), Copy(land._ice), Copy(land._quick), Copy(land._deck));
         (HasIce, HasQuicksand) = (land.HasIce, land.HasQuicksand);
         Bridges = [.. land.Bridges.Select(b => new Bridge(b.Plan, [.. b.Cells]))];
+        LookAtBridges();
         (_region, _steps, _retreat, _barred, _open, _speed) = (CopyAll(land._region), CopyAll(land._steps), CopyAll(land._retreat), CopyAll(land._barred), CopyAll(land._open), CopyAll(land._speed));
         for (int lane = 0; lane < _regionSize.Length; lane++) _regionSize[lane].AddRange(land._regionSize[lane]);
         (_home, _own, _sideAt) = ([.. land._home], [.. land._own], [.. land._sideAt]);

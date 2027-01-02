@@ -268,6 +268,7 @@ public sealed partial class World
         (_load, _hook, _lifter, _liftFrom, _heldSince, _delivers) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         (_calledAt, _boards, _boardsSince, _letsOut, _doorAt) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
         Bridges = [.. Map.Bridges.Select(_ => BridgeHealth * 100)];
+        (_aloft, _hookFree) = (new int[capacity], new int[2 * Map.Bridges.Length]);
         _wall = Enumerable.Range(0, Types.Count).First(t => Types[t].Role == Role.Command);
         (_breach, _siege) = (new int[capacity], new int[capacity]);
         // These three outlive a unit.
@@ -411,7 +412,7 @@ public sealed partial class World
             (_copyOf[i], _copyUntil[i], _charmedBy[i], _native[i], _charmFrom[i], _lure[i], _lured[i]) = (0, 0, 0, 0, 0, 0, 0);
             (_movedAt[i], _watch[i], _breach[i], _siege[i]) = (0, 0, 0, 0);
             (_worn[i], _giftAt[i]) = (0, 0);
-            (_shelter[i], _ring[i], _charge[i], _chargeOn[i], _chargedAt[i], _holdsUntil[i], _hauled[i]) = (0, 0, 0, 0, 0, 0, false);
+            (_shelter[i], _ring[i], _charge[i], _chargeOn[i], _chargedAt[i], _holdsUntil[i], _hauled[i], _aloft[i]) = (0, 0, 0, 0, 0, 0, false, 0);
             (_risen[i], _sits[i], _mother[i], _hatch[i]) = (0, 0, 0, 0);
             (_load[i], _hook[i], _lifter[i], _liftFrom[i], _heldSince[i], _delivers[i]) = (0, 0, 0, 0, 0, false);
             (_calledAt[i], _boards[i], _boardsSince[i], _letsOut[i], _doorAt[i]) = (0, 0, 0, 0, 0);
@@ -561,7 +562,8 @@ public sealed partial class World
         AddBoons(ref hash);
         AddGiants(ref hash);
         AddIsle(ref hash);
-        foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
+        foreach (Bridge bridge in Map.Bridges) { hash.Add(bridge.Stands ? 1 : 0); if (bridge.Plan.Crane) hash.Add(bridge.Holder); }
+        if (Map.HasCranes) AddCranes(ref hash);
         if (Walls.Count > 0) AddWalls(ref hash);
         if (SearchesGoOn) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }
         if (Map.Blocks != null) for (int side = 0; side < Sides; side++)

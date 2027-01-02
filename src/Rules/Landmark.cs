@@ -1,7 +1,7 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>What a place to capture is. The forts and fortresses are those of the map; the others are laid out by the seed.</summary>
-public enum LandmarkKind : byte { OilRig, Lighthouse, Hospital, RadioMast, Fort, Fortress }
+public enum LandmarkKind : byte { OilRig, Lighthouse, Hospital, RadioMast, Fort, Fortress, Crane }
 
 /// <summary>
 /// A neutral place that soldiers take and that does something for whoever holds it. It cannot be built, sold or destroyed:
@@ -30,7 +30,9 @@ public sealed class Landmark(LandmarkKind kind, int cell, string name, int reach
     /// <summary>For a radio mast: when it listens next.</summary>
     public int NextLook { get; internal set; }
 
-    public bool IsFort => Kind >= LandmarkKind.Fort;
+    public bool IsFort => Kind is LandmarkKind.Fort or LandmarkKind.Fortress;
+    /// <summary>For a crane: its number among the bridges of the map, or -1.</summary>
+    public int Bridge { get; init; } = -1;
     /// <summary>The id of its building in units.csv, or null for a fort: that is a part of the map.</summary>
     public string? Building => BuildingOf(Kind);
     public static string? BuildingOf(LandmarkKind kind) => kind switch { LandmarkKind.OilRig => "oil-rig", LandmarkKind.Lighthouse => "lighthouse", LandmarkKind.Hospital => "field-hospital", LandmarkKind.RadioMast => "radio-mast", _ => null };

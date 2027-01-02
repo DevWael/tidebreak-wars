@@ -63,7 +63,7 @@ public sealed partial class PathFinder
             if (way > 4) way--;
             if ((map.StepsFrom(mover, cell) >> way & 1) == 0) return false; // somebody has built there
             int arrive = time + paces.Step(next, IsAcross(way), now, map.Clock.Level(now)), waited = 0, reached = next;
-            if (map.HasWalls) { int wall = WallTime(team, mover, cell, next, arrive - time); if (wall < 0) return false; arrive += wall; }
+            if (map.HasWalls || map.HasCranes) { int wall = WallTime(team, mover, cell, next, arrive - time); if (wall < 0) return false; arrive += wall; }
             if (mines != null) { if (mines[next] >= Map.EnemyMine) return false; arrive += mines[next] * Sub; }
             if (!shore.NeverCloses(next))
             {

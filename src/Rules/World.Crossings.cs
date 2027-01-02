@@ -21,7 +21,7 @@ public sealed partial class World
     private readonly int[] _crossFrom;                      // the tick from which it can do that again
 
     /// <summary>How a unit crosses something at this moment. None: it stands on the ground like everybody else.</summary>
-    public Crossing CrossingOf(int i) => _landsAt[i] == 0 || IsLifted(i) ? Crossing.None : _hauled[i] ? Crossing.Haul : TypeOf(i).Crosses;
+    public Crossing CrossingOf(int i) => _landsAt[i] == 0 || IsLifted(i) ? Crossing.None : _aloft[i] != 0 ? Crossing.Lift : _hauled[i] ? Crossing.Haul : TypeOf(i).Crosses;
     /// <summary>How far it has come, from 0 to 1000.</summary>
     public int CrossedOf(int i) => _landsAt[i] == 0 ? 0 : Math.Clamp((Tick - _setOffAt[i]) * 1000 / Math.Max(1, _landsAt[i] - _setOffAt[i]), 0, 1000);
     /// <summary>Where the crossing began and where it ends, as cells.</summary>
@@ -45,6 +45,7 @@ public sealed partial class World
     /// <summary>Goes on with a crossing. Call it for each unit that is on one, in place of moving.</summary>
     private void Cross(int i)
     {
+        if (_aloft[i] != 0) { Swing(i); return; }
         int oldX = X[i], oldY = Y[i], toX = Map.CentreX(_downAt[i]), toY = Map.CentreY(_downAt[i]), all = Math.Max(1, _landsAt[i] - _setOffAt[i]), gone = Math.Min(all, Tick + 1 - _setOffAt[i]);
         X[i] = _checkX[i] = _overX[i] + (int)((long)(toX - _overX[i]) * gone / all);
         Y[i] = _checkY[i] = _overY[i] + (int)((long)(toY - _overY[i]) * gone / all);

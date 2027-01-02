@@ -121,7 +121,7 @@ public sealed partial class PathFinder(Map map)
         var shore = new Map.Shores(map, mover);
         var paces = new Map.Paces(map, tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
         int all = map.Cells, width = map.Width, goalX = goal <= Safety ? 0 : goal % width, goalY = goal <= Safety ? 0 : goal / width, begins = shore.Moment(tick);
-        bool walls = map.HasWalls;
+        bool walls = map.HasWalls || map.HasCranes;
         int[] near = _near;
         while (_heapSize > 0)
         {
@@ -233,7 +233,11 @@ public sealed partial class PathFinder(Map map)
     {
         if (tread == Tread.Keel) return speed;
         if (map.IsFrozen(cell, tick)) return speed * map.SpeedAt(tread, cell) / 100;
-        if (map.IsDeck(cell)) return speed;
+        if (map.IsDeck(cell))
+        {
+            if (map.CraneAt(cell) >= 0) { if (tread is Tread.Tracks or Tread.Wheels) return World.LiftPace; }
+            else if (tread != Tread.Hover || !map.HasHigh) return speed;
+        }
         int depth = map.Clock.Level(tick) - map.Ground[cell];
         if (tread == Tread.Hover) return depth > 0 ? speed : speed * map.SpeedAt(tread, cell) / 100;
         if (depth <= 0 && map.KindAt(cell) is { Dries: > 0 } soft && map.Clock.SinceLeft(map.Ground[cell], tick) < soft.Dries) speed = speed * soft.Wet / 100;

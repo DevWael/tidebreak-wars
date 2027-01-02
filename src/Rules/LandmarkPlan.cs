@@ -42,6 +42,8 @@ internal sealed class LandmarkPlan
     private Landmark[] Lay()
     {
         foreach (FortPlace fort in _map.Plan.Forts ?? []) if (Fort(fort) is { } place) _laid.Add(place);
+        for (int n = 0; n < _map.Bridges.Length; n++)
+            if (_map.Bridges[n].Plan is { Crane: true } crane && (crane.Stand ?? crane.From) is var at) _laid.Add(new Landmark(LandmarkKind.Crane, _map.CellAt(at[0], at[1]), crane.Name, 0, []) { Bridge = n });
         LayRigs();
         LayThree();
         return [.. _laid.OrderBy(l => l.Kind)]; // that order is stable

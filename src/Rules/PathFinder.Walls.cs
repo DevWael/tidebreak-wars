@@ -15,6 +15,7 @@ public sealed partial class PathFinder
     /// <summary>What a wall adds to a step into a cell, in 1/16 ticks. -1: no way.</summary>
     private int WallTime(int side, Mover mover, int from, int to, int step)
     {
+        if (map.HasCranes && mover == Mover.Land && map.CraneAt(to) >= 0) return map.IsShut(side, to) ? -1 : map.CraneAt(from) < 0 ? World.LiftWait * Sub : 0;
         if (map.WallAt(to) < 0) return 0;
         if (!map.IsWalled(side, to)) return map.IsGateEdge(side, to) ? PastPost : 0;
         if (mover == Mover.Foot) return step * (100 - Climbs) / Climbs;

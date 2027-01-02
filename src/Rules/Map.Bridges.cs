@@ -5,7 +5,14 @@ namespace TidebreakWars.Rules;
 /// <param name="To">Where it ends.</param>
 /// <param name="Wide">How wide it is.</param>
 /// <param name="Deck">How high the road lies. The land at both ends has the same height.</param>
-public sealed record BridgePlan(string Name, int[] From, int[] To, int Wide, int Deck);
+/// <param name="High">Ships and hovercraft pass below it.</param>
+/// <param name="Solid">Nothing breaks it.</param>
+/// <param name="Crane">No road but a crane: it carries the vehicles of whoever holds it from one end to the other. See World.Cranes.cs.</param>
+/// <param name="Stand">For a crane: where soldiers stand to take it.</param>
+public sealed record BridgePlan(string Name, int[] From, int[] To, int Wide, int Deck, bool High = false, bool Solid = false, bool Crane = false, int[]? Stand = null)
+{
+    public bool IsHigh => High || Crane;
+}
 
 /// <summary>A bridge in a match. While it stands it carries whoever drives or walks, at every tide, and no ship gets past it.</summary>
 public sealed class Bridge(BridgePlan plan, int[] cells)
@@ -15,6 +22,9 @@ public sealed class Bridge(BridgePlan plan, int[] cells)
     public readonly int[] Cells = cells;
     public string Name => Plan.Name;
     public bool Stands { get; internal set; } = true;
+    /// <summary>For a crane: the side that holds it, -1 for nobody, or Everybody in a match without places to capture.</summary>
+    public int Holder { get; internal set; } = Everybody;
+    public const int Everybody = -2;
 
     /// <summary>The distance from a place to the road, in mm. 0: on it.</summary>
     public int FarFrom(int x, int y)
@@ -57,6 +67,34 @@ public sealed partial class Map
 
     /// <summary>The bridge over a cell, standing or broken, or -1.</summary>
     public int BridgeAt(int cell) => _deck[cell] - 1;
+
+    /// <summary>Whether a bridge of this map is high enough for ships, and whether one is a crane.</summary>
+    public bool HasHigh { get; private set; }
+    public bool HasCranes { get; private set; }
+    private void LookAtBridges() => (HasHigh, HasCranes) = (Bridges.Any(b => b.Plan.IsHigh), Bridges.Any(b => b.Plan.Crane));
+
+    /// <summary>The number of the crane over a cell, or -1.</summary>
+    public int CraneAt(int cell) => HasCranes && _deck[cell] > 0 && Bridges[_deck[cell] - 1].Plan.Crane ? _deck[cell] - 1 : -1;
+
+    /// <summary>The bridge over a cell that people and carts go over, or -1: not under a crane.</summary>
+    public int RoadAt(int cell) => CraneAt(cell) >= 0 ? -1 : BridgeAt(cell);
+
+    /// <summary>A crane that somebody else holds, or nobody, carries nobody of this side.</summary>
+    public bool IsShut(int side, int cell) => HasCranes && _deck[cell] > 0 && Bridges[_deck[cell] - 1] is { Plan.Crane: true, Holder: not Bridge.Everybody and var holder } && holder != side;
+
+    /// <summary>Whether somebody passes below the bridge over a cell and not over it: ships and hovercraft under every high one, soldiers under a crane, where they swim.</summary>
+    public bool PassesBelow(Mover mover, int cell) => HasHigh && _deck[cell] > 0 && Bridges[_deck[cell] - 1].Plan is { IsHigh: true } plan && (mover is Mover.Ship or Mover.Hover || mover == Mover.Foot && plan.Crane);
+
+    /// <summary>What a mover stands on at a cell.</summary>
+    private int FloorFor(Mover mover, int cell) => PassesBelow(mover, cell) ? Ground[cell] : Floor[cell];
+
+    private int[] FloorsFor(Mover mover)
+    {
+        if (!HasHigh || mover is Mover.Land or Mover.Ship) return Floor;
+        int[] floors = [.. Floor];
+        foreach (Bridge bridge in Bridges) foreach (int cell in bridge.Cells) floors[cell] = FloorFor(mover, cell);
+        return floors;
+    }
 
     /// <summary>Breaks a bridge, or makes it whole again. Ways, regions and the way to safety are measured anew.</summary>
     internal void SetBridge(int number, bool stands)

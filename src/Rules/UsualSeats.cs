@@ -17,6 +17,7 @@ public static class UsualSeats
         ["Amber Estuary"] = [(1, 2), (2, 3), (4, 5), (5, 6), (6, 7), (1, 8)],
         ["Ember Island"] = [(2, 3), (3, 4), (4, 5), (5, 6), (7, 8), (1, 8)],
         ["Sunken Harbour"] = [(1, 4), (2, 3)],
+        ["Crane Harbour"] = [(1, 2), (3, 4), (1, 4), (2, 3)],
     };
 
     /// <summary>For two against two: the first of four places in a row. The first two are allies, and so are the last two.</summary>
@@ -30,6 +31,7 @@ public static class UsualSeats
         ["Amber Estuary"] = [1, 7],
         ["Ember Island"] = [1, 2, 4, 6, 7, 8],
         ["Sunken Harbour"] = [1],
+        ["Crane Harbour"] = [1, 2],
     };
 
     /// <summary>For a count: the pairs or rows of the map come in turn, and two matches of the same turn have the same places. Whoever changes the sides between them measures no start.</summary>

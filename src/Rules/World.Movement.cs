@@ -126,7 +126,7 @@ public sealed partial class World
         {
             int cell = path[n].Cell, at = (int)(time >> 4);
             inside &= Map.IsBlocked(cell);
-            if (!inside && Map.IsBlocked(cell) || !Map.EverOpen(Kind[i], cell) || Map.HasWalls && Kind[i] != Mover.Foot && Map.IsWalled(Team[i], cell) && !Map.IsEnemyWall(Team[i], cell)) return false; // somebody has built there, or the bridge is gone
+            if (!inside && Map.IsBlocked(cell) || !Map.EverOpen(Kind[i], cell) || Map.HasWalls && Kind[i] != Mover.Foot && Map.IsWalled(Team[i], cell) && !Map.IsEnemyWall(Team[i], cell) || Kind[i] == Mover.Land && Map.IsShut(Team[i], cell)) return false; // somebody has built there, or the bridge is gone
             time += keel != 0 ? keel : 2400L * 16 / PathFinder.SpeedOn(Map, tread, speed, cell, at, wades);
             time = Math.Max(time, (long)path[n].NotBefore << 4);
             if (Map.NeverCloses(Kind[i], cell)) { previous = cell; continue; }
@@ -206,6 +206,7 @@ public sealed partial class World
             {
                 int target = path[_next[i]].Cell;
                 if (_next[i] == path.Count - 1 && Near(i, target, 1500) && (cell == target || _within[i] == 0 && Map.HouseAt(target) < 0 && !Map.IsBlocked(cell) && !Map.IsWalled(Team[i], cell)) && (_goal[i] > PathFinder.Safety || IsHaven(i, cell))) Arrive(i);
+                else if (Map.HasCranes && TakesCrane(i, target)) { if (_landsAt[i] != 0) Cross(i); }
                 else if (_drag[i] < 100 && TakesShortcut(i, target)) { if (_landsAt[i] != 0) Cross(i); }
                 else if (path[_next[i]].NotBefore > Tick)
                 {
@@ -394,6 +395,7 @@ public sealed partial class World
                         if (square >= (reach - 2000) * (reach - 2000)) continue; // to touch and to queue it has to be as near as on the ground
                     }
                     if (up != IsUp(other) || up && !SameHeight(me, you)) continue; // they pass over each other
+                    if (Map.HasHigh && IsOverAndUnder(i, other)) continue; // one on the bridge, the other below it
                     if (Team[other] != Team[i] && (me.Robs || !Shows(i, other))) continue; // hulls do not touch through a cliff, and a spy slips past everybody
                     // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && you.Crushes) continue;
@@ -464,6 +466,7 @@ public sealed partial class World
             Mover kind = Kind[i];
             if (kind == Mover.Air) { X[i] = x; Y[i] = y; return true; }
             if (!Map.CanStep(kind, from, to) || Map.HasWalls && kind != Mover.Foot && Map.IsWalled(Team[i], to) && !Map.IsWalled(Team[i], from)) return false;
+            if (kind == Mover.Land && Map.CraneAt(to) >= 0 && Map.CraneAt(from) < 0) return false; // there is no road under the hook
             // Between two cliffs, corner to corner, friends could push it onto a ledge from which no way leads.
             if (Map.LeadsNowhere(kind, from, to)) return false;
             // A unit never steps from safe ground onto a closed cell. Who waits for the sea is on his way to safety too and could wade: but nobody on

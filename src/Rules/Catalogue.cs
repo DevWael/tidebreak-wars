@@ -8,7 +8,7 @@ namespace TidebreakWars.Rules;
 public enum Mover { Land, Hover, Ship, Fixed, Foot, Air, Tank = Land }
 
 /// <summary>How something crosses what is in its way, in a straight line. Leap: through the air. Climb: slowly up and down cliffs. Dig: under the ground. Haul: a magnet of the enemy pulls it.</summary>
-public enum Crossing : byte { None, Leap, Climb, Dig, Haul }
+public enum Crossing : byte { None, Leap, Climb, Dig, Haul, Lift }
 
 /// <summary>What it moves on, which decides how it likes each kind of ground.</summary>
 public enum Tread : byte { Foot, Wheels, Tracks, Hover, Keel }

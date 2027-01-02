@@ -35,6 +35,7 @@ public sealed partial class Match
         (_fortGun, _rigEarns, _farSight) = (World.Types.Find("fort-gun"), World.Types[World.Types.Find("oil-rig")].Income, World.Types[World.Types.Find("lighthouse")].Sight);
         _marksFrom = World.X.Length + 500_000;
         _marked = new int[Landmarks.Length * Players.Length];
+        foreach (Bridge bridge in Map.Bridges) if (bridge.Plan.Crane) bridge.Holder = -1;
         for (int n = 0; n < Landmarks.Length; n++) Landmarks[n].NextLook = ListenEvery;
         foreach (Landmark place in Landmarks) if (place.Kind == LandmarkKind.Lighthouse) World.AddBeacon(Map.CentreX(place.Cell), Map.CentreY(place.Cell));
     }
@@ -131,6 +132,7 @@ public sealed partial class Match
     private void GivePlace(Landmark place, int player)
     {
         (place.Owner, place.Taker, place.Taken, place.Contested) = (player, -1, 0, false);
+        if (place.Bridge >= 0) Map.Bridges[place.Bridge].Holder = HolderOf(place);
         // What it hears belongs to who holds it: it begins to listen for him.
         place.NextLook = World.Tick + ListenEvery / 4;
         int missing = 0;
@@ -146,7 +148,7 @@ public sealed partial class Match
     }
 
     /// <summary>For tests and pictures: a player has a place from now on, with its guns.</summary>
-    internal void HandTo(Landmark place, int player) { GivePlace(place, player); Array.Fill(place.GunFrom, World.Tick); }
+    public void HandTo(Landmark place, int player) { GivePlace(place, player); Array.Fill(place.GunFrom, World.Tick); }
 
     /// <summary>The one who held it is out. An ally goes on with it, or it is free again.</summary>
     private void FindHeir(Landmark place)

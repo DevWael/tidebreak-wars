@@ -366,6 +366,7 @@ public sealed partial class PathFinder
             long slow = own.Slow = Slow(here.Parts[number], paces);
             foreach (ref readonly Blocks.Near link in blocks.NearOf(lane, part / Blocks.Most, here).AsSpan(here.First[number]..here.First[number + 1]))
             {
+                if (_task.Mover == Mover.Land && map.IsShut(_task.Team, link.Cell)) continue;
                 int other = link.Part, far = cost + (int)(Way(link.X - lastX, link.Y - lastY) * slow >> 20);
                 ref var next = ref Unsafe.Add(ref field, other);
                 if (far >= next.Left) continue;
@@ -464,6 +465,7 @@ public sealed partial class PathFinder
             for (int n = here.First[number]; n < here.First[number + 1]; n++)
             {
                 ref readonly Blocks.Link link = ref here.Links[n];
+                if (mover == Mover.Land && map.IsShut(_task.Team, link.Cell)) continue; // the crane of somebody else
                 int next = link.Block * Blocks.Most + link.To, cell = careful ? link.Next.Shortest : link.Next.Longest, linkX = link.X, linkY = link.Y;
                 Map.Shut shut = careful ? link.Next.Short : link.Next.Long;
                 int arrive = time + Way(linkX - x, linkY - y) * Sub / pace;
@@ -598,7 +600,7 @@ public sealed partial class PathFinder
         var shore = new Map.Shores(map, mover);
         var paces = new Map.Paces(map, tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
         int begins = shore.Moment(tick);
-        bool walls = map.HasWalls;
+        bool walls = map.HasWalls || map.HasCranes;
         int straight = (int)(((long)Sub << 20) / Math.Max(1, (speed * blocks.Best[(int)tread] + 99) / 100));
         while (true)
         {

@@ -51,7 +51,7 @@ public sealed partial class World
         for (int last = Math.Min(path.Count - 1, _next[i] + NeckAhead); n < last; n++)
         {
             if (_neckFrom[i] > 0 && n + 1 > _neckTo[i] + 4) break;
-            if (_crosses[i] == 0 && Map.IsDeck(path[n].Cell)) _crosses[i] = (Map.BridgeAt(path[n].Cell) + 1) * (GoesForth(path, n) ? 1 : -1);
+            if (_crosses[i] == 0 && Map.IsDeck(path[n].Cell) && Map.CraneAt(path[n].Cell) < 0 && !Map.PassesBelow(Kind[i], path[n].Cell)) _crosses[i] = (Map.BridgeAt(path[n].Cell) + 1) * (GoesForth(path, n) ? 1 : -1);
             if (IsNarrow(i, path[n - 1].Cell, path[n].Cell, path[n + 1].Cell)) { if (_neckFrom[i] == 0) _neckFrom[i] = n + 1; _neckTo[i] = n + 1; }
         }
         _neckSeen[i] = n;
@@ -69,7 +69,7 @@ public sealed partial class World
 
     private bool IsNarrow(int i, int before, int cell, int after)
     {
-        if (Map.IsDeck(cell)) return true;
+        if (Map.IsDeck(cell) && !Map.PassesBelow(Kind[i], cell)) return true;
         int width = Map.Width, wx = after % width - before % width, wy = after / width - before / width; // two steps, so up to 2 long
         int sides = 0, reach = TypeOf(i).Radius * 2 / Map.CellSize + 1, x = cell % width, y = cell / width;
         for (int side = -1; side <= 1; side += 2)

@@ -102,6 +102,7 @@ public sealed partial class Map
             for (int x = 0; x < Wide; x++) (Ground[y * Width + x], Kind[y * Width + x]) = (ground[y * Wide + x], kind[y * Wide + x]);
         Bridges = [.. (Plan.Bridges ?? []).Select(b => Bridge.Lay(b, this))];
         for (int n = 0; n < Bridges.Length; n++) foreach (int cell in Bridges[n].Cells) _deck[cell] = (byte)(n + 1);
+        LookAtBridges();
         int ice = Array.FindIndex(GroundKind.All, g => g.Id == "ice"), quick = Array.FindIndex(GroundKind.All, g => g.Id == "quicksand");
         for (int cell = 0; cell < Cells; cell++)
         {
@@ -368,7 +369,7 @@ public sealed partial class Map
     /// <summary>The same as if nobody had built anything: regions and retreat times are measured like this, also in the middle of a match when a bridge falls.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private bool IsGroundFor(Mover mover, int a, int b) =>
-        (!_barred[Lane(mover)][b] || _barred[Lane(mover)][a]) && (mover == Mover.Ship || Math.Abs(Floor[a] - Floor[b]) <= MaxStep || HasIce && mover is not Mover.Land && Math.Abs(Math.Max(0, Floor[a]) - Math.Max(0, Floor[b])) <= MaxStep);
+        (!_barred[Lane(mover)][b] || _barred[Lane(mover)][a]) && (mover == Mover.Ship || Math.Abs(Floor[a] - Floor[b]) <= MaxStep && !HasHigh || HasHigh && Math.Abs(FloorFor(mover, a) - FloorFor(mover, b)) <= MaxStep || HasIce && mover is not Mover.Land && Math.Abs(Math.Max(0, Floor[a]) - Math.Max(0, Floor[b])) <= MaxStep);
 
     public bool IsBlocked(int cell) => _blocked[cell];
 
@@ -442,7 +443,7 @@ public sealed partial class Map
         for (int cell = 0; cell < Cells; cell++)
         {
             if (cell < Width || cell >= Cells - Width || cell % Width is var x && (x == 0 || x == Width - 1)) { FindSteps(mover, cell); continue; }
-            bool open = mover == Mover.Ship || even[cell];
+            bool open = mover == Mover.Ship || even[cell] && !(HasHigh && _deck[cell] > 0);
             for (int row = cell - Width - 1; open && row < cell + 2 * Width - 1; row += Width) open = plain[row] & plain[row + 1] & plain[row + 2];
             if (open) steps[cell] = 0xFF; else FindSteps(mover, cell);
         }
@@ -484,7 +485,7 @@ public sealed partial class Map
         to = 0;
         if (!Has(cell)) { from = Always; return; }
         if (mover is Mover.Hover or Mover.Fixed) { from = Never; return; }
-        if (IsDeck(cell)) { from = mover == Mover.Ship ? Always : Never; return; }
+        if (IsDeck(cell) && !PassesBelow(mover, cell)) { from = mover == Mover.Ship ? Always : Never; return; }
         if (_ice[cell] && mover == Mover.Land) { (from, to) = (IceBreaks, 0); return; }
         if (!_knownTimes.TryGetValue((mover, Ground[cell]), out var time)) _knownTimes[(mover, Ground[cell])] = time = ClosedTime(mover, Ground[cell]);
         if (_ice[cell] && time.From != Always) time = (time.From == Never ? 0 : time.From, Math.Max(time.From == Never ? 0 : time.To, IceBreaks)); // held fast until it breaks
@@ -515,7 +516,7 @@ public sealed partial class Map
     {
         int[] region = _region[Lane(mover)], first = System.Buffers.ArrayPool<int>.Shared.Rent(Cells);
         // The same as EverOpen, IsBarred and IsGroundFor, without looking for their lists at each cell.
-        int[] closed = _closedFrom[Sea(mover)], floor = Floor;
+        int[] closed = _closedFrom[Sea(mover)], floor = FloorsFor(mover);
         bool[] barred = _barred[Lane(mover)];
         bool ship = mover == Mover.Ship, ice = HasIce && mover != Mover.Land;
         for (int cell = 0, x = 0; cell < first.Length && cell < closed.Length && cell < barred.Length && cell < floor.Length; cell++, x = x + 1 == Width ? 0 : x + 1)
