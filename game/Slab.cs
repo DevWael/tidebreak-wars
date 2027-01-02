@@ -138,6 +138,7 @@ public sealed partial class SlabFoot : Control
     /// <summary>Its words are larger than those of the others.</summary>
     public static void Enlarge(Button key) => key.SetMeta(Large, true);
     private const string Large = "large"; // no text
+    private static int Larger(int size) => size >= Kit.Title ? Kit.Page : size >= Kit.Text ? Kit.Title : Kit.Text;
 
     private readonly List<Button> _small = [];
 
@@ -172,7 +173,7 @@ public sealed partial class SlabFoot : Control
             {
                 if (key.HasMeta(Word)) key.Text = both ? key.GetMeta(Word).AsString() : ""; // no text
                 bool sign = both || key.HasMeta(Word);
-                key.AddThemeFontSizeOverride("font_size", key.HasMeta(Large) ? size + 10 : size); // no text
+                key.AddThemeFontSizeOverride("font_size", key.HasMeta(Large) ? Larger(size) : size); // no text
                 key.AddThemeConstantOverride("icon_max_width", !sign ? 1 : (int)((both ? size : Kit.Title) * 1.15f)); // no text
                 key.AddThemeConstantOverride("h_separation", key.Text != "" && sign ? 10 : 0); // no text
             }
