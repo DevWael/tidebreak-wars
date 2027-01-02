@@ -6,11 +6,11 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here.parent), str(here / "models")]
-from models import land_afar, land_homes, land_nile, land_west  # noqa: E402
+from models import land_afar, land_amber, land_homes, land_nile, land_west  # noqa: E402
 
 KINDS = {"wood": 0, "blue": 1, "green": 2, "red": 3}    # of LifeView.Village.cs: the colour of its leaf
 doors, flues = {}, {}
-for module in (land_west, land_afar, land_nile, land_homes):
+for module in (land_west, land_afar, land_nile, land_homes, land_amber):
     for name, (make, *_) in module.MODELS.items():
         if name in ("land-few",):
             continue

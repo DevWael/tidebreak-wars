@@ -52,7 +52,7 @@ public partial class Battle
             float now = (float)_clock;
             for (int i = 0; i < Now.Count; i++)
             {
-                if (!Now.Alive[i] || Now.Remembered[i] || Now.Within[i] >= 0) continue;
+                if (!Now.Alive[i] || Now.Remembered[i] || Now.Within[i] >= 0 || Now.IsInside(i)) continue;
                 Vector3 place = PlaceOf(i);
                 UnitType type = Match.World.Types[Now.Type[i]];
                 if (Now.Kind[i] == Mover.Fixed) { if (Now.Lamps[i]) LightBuilding(night, i, type, place, level, now); }

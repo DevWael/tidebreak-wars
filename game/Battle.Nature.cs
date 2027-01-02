@@ -35,12 +35,14 @@ public partial class Battle
                 if (force > 0.05f) _rotors.Add((eye.DistanceSquaredTo(place) / (force * force), new Vector4(place.X, place.Z, force, 7 + 2.4f * size)));
                 continue;
             }
-            if (Now.Kind[i] is Mover.Ship || Now.Within[i] >= 0) continue;
+            if (Now.Kind[i] is Mover.Ship || Now.Within[i] >= 0 || Now.IsInside(i)) continue;
             if (Hovers(type)) { Vector3 place = PlaceOf(i); float air = 0.30f + 0.45f * _units.SkirtOf(i); _rotors.Add((eye.DistanceSquaredTo(place) / (air * air), new Vector4(place.X, place.Z, air, 4 + 1.3f * UnitModels.CircleOf(type)))); }
             if (near) grass!.Press(PlaceOf(i), Now.Kind[i] == Mover.Foot ? 1.8f : UnitModels.CircleOf(type) * 0.8f, false);
             if ((i + _asks) % turns == 0 && Now.Moving[i] && Now.Kind[i] != Mover.Foot && Now.Crosses[i] != Crossing.Leap) _terrain.Scenery?.DriveOver(PlaceOf(i), UnitModels.CircleOf(type) * 0.45f);
         }
         grass?.End();
+        bool storm = _weather.Now.Kind is not (WeatherKind.Clear or WeatherKind.Fog) && _weather.Now.Strength > 0.3f;
+        _terrain.Scenery?.Blow(_focus, _zoom, storm ? _weather.Now.Strength : 0, storm ? _weather.Way : Effects.Wind.Normalized(), (float)(GetProcessDeltaTime() * Math.Min(Speed, 1)), _effects);
         if (_rotors.Count == 0 && !_washed) return;
         _rotors.Sort((a, b) => a.Far.CompareTo(b.Far));
         Vector4 At(int n) => n < _rotors.Count ? _rotors[n].Rotor : Vector4.Zero;

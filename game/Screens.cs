@@ -38,6 +38,7 @@ public partial class Screens(Main main, string folder) : Node
         await Allies();
         await Plans();
         await SharedWaves();
+        await OwnNames();
         await WalkingIsland();
         await Replay();
         await Army();
