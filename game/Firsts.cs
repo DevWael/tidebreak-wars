@@ -33,6 +33,7 @@ public partial class Firsts(Main main, string parts) : Node
     public override async void _Ready()
     {
         AudioServer.SetBusMute(0, true);
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a == "--traces" || a.StartsWith("--traces=")) is { } traces) CleanUpTrace.Begin(traces.Length > 9 ? traces[9..].ToFloat() : 3); // no text
         if (Option("preset", "") is not "" and var level) Video.SetPreset(level.ToInt(), save: false); // 0 is Low // no text
         Engine.MaxFps = 60;
         if (DisplayServer.GetName() == "headless") OS.LowProcessorUsageModeSleepUsec = 1; // no text
@@ -153,6 +154,7 @@ public partial class Firsts(Main main, string parts) : Node
         _battle = main.Running!;
         Pieces? pieces = OS.GetCmdlineUserArgs().Contains("--pieces") ? new() { When = () => $"{_battle.Now.Tick / (double)Tide.TicksPerSecond:F1} s" } : null; // no text
         pieces?.Begin();
+        CleanUpTrace.Running?.Tell("before"); // no text
         _counts = true;
         switch (part)
         {
@@ -186,6 +188,7 @@ public partial class Firsts(Main main, string parts) : Node
             default: GD.Print($"no part {part}"); break;
         }
         pieces?.Tell();
+        CleanUpTrace.Running?.Tell(part);
         _counts = false;
         double[] order = [.. _all.Order()];
         if (order.Length == 0) { TellTicks(part); GD.Print($"FIRSTS {part}: no pictures"); return; }
