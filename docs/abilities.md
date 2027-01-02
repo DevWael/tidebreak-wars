@@ -2,6 +2,14 @@
 
 Almost every unit has one thing that only it can do, on the key F. This page says how often each is used, what it is worth, what it looks and sounds like, and what was repaired.
 
+Each row below is one ability: before, just begun, while it works, and after. All are taken from the usual height.
+
+![Six abilities before and now](../design/shots/abilities-before.jpg)
+
+![All abilities by day](../design/shots/abilities-day.jpg)
+
+![All abilities by night](../design/shots/abilities-night.jpg)
+
 ## What was counted first
 
 50 matches for each level, one against one, on Storm Coast and Great Delta, the usual match, seeds from 1. A player counts when he had the unit. "Times each" is over all units of the kind, also those that fell before they met somebody.
@@ -153,3 +161,29 @@ Small differences are chance: with 200 units a side 10 % either way mean nothing
 **You see where it will work.** Rest the mouse on the ability key in the panel: the ground that it will reach is shown, only while the mouse is there. The key F is as before.
 
 **Matches of before go another way** wherever a computer or a copy is in them, because computers use abilities at other moments and copies last longer. The crew habit `Turns` holds the new moments and can be taken away in the match tool (`without=Turns`).
+
+## What it looks and sounds like
+
+Each ability has a form of its own, so that nobody needs a word for it: fire from the exhaust is fast, yellow feet are locked, a green light is repair, a violet ring is jamming, red light in the belly is a low drop. The sheets are above.
+
+**The judge.** Somebody who had not seen the game looked at 32 abilities before and now, without names and without knowing which was which. At that time the new pictures were better in 18 of them, the same in 14, and never worse. The marks went from 1 to 8. Best: Wall of Fire 8, and Ram Speed, Surge Boost, Full Steam, Silent Running, Full Power, Jink, Field Workshop and Sandstorm 7. He saw nothing at all in Star Shell and Lead Drone by day, and hardly anything in Set Down, Low Pass, Lunge, Rapid Salvo, Let Go and Field Turret. All of these were repaired afterwards and looked at again by us, not by him.
+
+Still weak: **Quick Load** of soldiers is small, **Cover Tracks** is small (a spy should not shine), and the **snare** is hard to find at night.
+
+**Sounds.** 17 short sounds, each in two forms, one for each kind of ability. Repairs, the star shell, the crate, the turret, the snare and the copies keep the sounds that they had. Measured, two different ones are never closer than 0.17, and two forms of the same one are at most 0.04 apart. Nobody has listened to them yet.
+
+## For the player
+
+- **How many keys:** one, F. No place has to be clicked.
+- **Is it ready:** the key in the panel shows it, with a countdown.
+- **Where will it work:** rest the mouse on that key.
+
+## Count again
+
+```sh
+SpeedTest abilities count 50 Hard "map=Storm Coast,Great Delta" from=1           # how often each is used
+SpeedTest abilities count 100 Hard half "map=Storm Coast,Great Delta" from=1001  # the same with every second unit without it
+SpeedTest fronts helps rounds=60                                                 # who helps others
+python3 tools/ability_table.py Hard=FILE                                         # the table
+tools/abilities.py FOLDER [--night] [--plain] [--where]                          # pictures; --plain: as it was before
+```

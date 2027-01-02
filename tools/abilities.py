@@ -47,3 +47,10 @@ for n in range(0, len(rows), 6):
     for r in part: whole.paste(r, (0, at)); at += r.height
     whole.save(folder / f'sheet-{n // 6}.jpg', quality=86)
     print(folder / f'sheet-{n // 6}.jpg')
+# All of them in one picture of two columns: design/shots/abilities-day.jpg and -night.jpg.
+half, (w, h) = (len(rows) + 1) // 2, (1000, 154)
+if half > 3:
+    whole = Image.new('RGB', (2 * w + 12, half * h))
+    for n, r in enumerate(rows): whole.paste(r.resize((w, h), Image.LANCZOS), (n // half * (w + 12), n % half * h))
+    whole.save(folder / f'{folder.name}.jpg', quality=86)
+    print(folder / f'{folder.name}.jpg')
