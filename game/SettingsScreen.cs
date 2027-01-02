@@ -461,6 +461,9 @@ public partial class SettingsScreen(bool overBattle) : Control
                 (Act, int) place = (act, which);
                 Button key = _keys[place] = Menu.Key(row, "", () => Ask(place), KeyWide, Kit.Low, size: Kit.Small, option: true);
                 key.Name = $"{act}{which}";
+                // An empty place shows itself only under the mouse: a whole column of them would hide the keys that are set.
+                key.MouseEntered += () => key.SelfModulate = Colors.White;
+                key.MouseExited += () => { if (Keys.Get(place.Item1, place.Item2).Code == Godot.Key.None && key.GetThemeColor("font_color") != Kit.Warning) key.SelfModulate = Empty; }; // no text
                 key.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }) { _asks = null; Keys.Set(act, place.Item2, default); ShowKeys(); Explain(Keys.Of(act).Name, Keys.Get(act, 0) == default && Keys.Get(act, 1) == default ? T("It has no key now.") : T("It has one key less."), "key" + act); } };
             }
         }
@@ -487,6 +490,8 @@ public partial class SettingsScreen(bool overBattle) : Control
         back.MouseEntered += () => { if (_asks == null && (note != "" || _title == null)) Explain(name, note, picture); }; // a name that says it all takes the words of the last one away
         return row;
     }
+
+    private static readonly Color Empty = new(1, 1, 1, 0.22f);
 
     /// <summary>One line of a page: the name, and at its end the control. A thin line parts it from the next one.</summary>
     /// <param name="changed">Whether it is not as usual: then a dot stands before the name.</param>
@@ -528,7 +533,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             (key.Text, int size) = Look.Fit(KeyWide - 18, Kit.Small, says, none ? says : combo.Short);
             key.AddThemeFontSizeOverride("font_size", size);
             key.SetPressedNoSignal(false);
-            key.SelfModulate = none ? new Color(1, 1, 1, 0.45f) : Colors.White; // an empty place is there, but it does not call
+            key.SelfModulate = none && !key.IsHovered() ? Empty : Colors.White;
             // An action without any key stands out.
             Color colour = !none ? Kit.Rest : Keys.Get(act, 0) == default && Keys.Get(act, 1) == default && Keys.Usual(act, 0) != default ? Kit.Warning : Kit.Quiet;
             if (none && colour == Kit.Warning) key.SelfModulate = Colors.White;
