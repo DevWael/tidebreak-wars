@@ -73,7 +73,7 @@ public partial class Battle
             bool large = _plumes.Any(0, 1) < 0.4f;
             Slag.Throw(here - way * 0.03f + _plumes.Around(1.6f), way * _plumes.Any(0.25f, 0.6f) + _plumes.Around(3), large ? _plumes.Any(0.45f, 0.8f) : _plumes.Any(0.2f, 0.4f), large);
             if (large) _plumes.Puff(Plumes.Of.Fire, here - way * 0.12f + _plumes.Around(1.4f), way * 0.3f, 1.9f, 1.6f, 0.45f, Colors.White, 2);
-            if (large) _plumes.Puff(Plumes.Of.Smoke, here - way * 0.09f + _plumes.Around(1.5f), way * 0.12f, 1.7f, 2.4f, 2.6f, Plumes.Soot with { A = 0.55f }, 1.2f, 0.15f);
+            if (large) _plumes.Puff(Plumes.Of.Smoke, here - way * 0.09f + _plumes.Around(1.5f), way * 0.12f, 1.7f, 2.4f, 1.8f, Plumes.Soot with { A = 0.35f }, 1.2f, 0.15f);
         }
     }
 
@@ -139,7 +139,7 @@ public partial class Battle
         Strikes.Marks.Burn(StrikeMarks.Kind.Glass, place, 9.5f * size, now, 48);
         Strikes.Marks.Burn(StrikeMarks.Kind.Heat, place, 7.5f * size, now, 24);
         Scars.Burn(place, 7 * size, 90);
-        for (int n = 0; n < (size > 0.8f ? 4 : 2); n++) _plumes.Fire(place + new Vector3(Mathf.Sin(n * 2.1f), 0, Mathf.Cos(n * 2.1f)) * 4.2f * size * (n > 0 ? 1 : 0), (2.5f - 0.3f * n) * size, 11 - 2 * n, 0.6f, 0.1f * n);
+        for (int n = 0; n < (size > 0.8f ? 4 : 2); n++) _plumes.Fire(place + new Vector3(Mathf.Sin(n * 2.1f), 0, Mathf.Cos(n * 2.1f)) * 4.2f * size * (n > 0 ? 1 : 0), (2.5f - 0.3f * n) * size, 11 - 2 * n, n == 0 ? 0.55f : 0, 0.1f * n);
         Glimmers(place, 32 * size, new Color(1.0f, 0.38f, 0.09f), 22);
         LightField(place);
     }

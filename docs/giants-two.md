@@ -17,11 +17,11 @@ Everything here is only for the eye. No rule and no number is changed, so matche
 
 | Weapon | Its sign | One knows it by | What stays |
 | --- | --- | --- | --- |
-| Missile Silo | Missile | One missile, a white flash, a mushroom | One tall grey column and fires |
+| Missile Silo | Atom | One missile, a white flash, a mushroom | One tall grey column and fires |
 | Orbital Uplink | Hammer | Rods of light from above along a line | A glowing furrow, rods that stand in it |
-| Submarine Pen | Submarine | Three blows, one after the other | Pale ash and white steam, no fire |
+| Submarine Pen | Three missiles out of a boat | Three blows, one after the other | Pale ash and white steam, no fire |
 | Thunder Gun | Lightning | One shell after the other, lightning over the ground | Blue glowing cracks |
-| Sunflower Array | Sun | A beam that wanders | A cut through the base, yellow smoke |
+| Sunflower Array | Flower | A beam that wanders | A cut through the base, yellow smoke |
 | Monsoon Tower | Cloud | Dark clouds, rain, lightning | Puddles and wet ground |
 | Bomber Base | Bomb | One bomber, the largest ball of fire | A black column over five fires |
 | Dragon Battery | Rockets | Rockets from one side, for ten seconds | Red smoke, burnt-out cases in the ground |
