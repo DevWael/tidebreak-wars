@@ -63,7 +63,7 @@
     {"id": "who", "when": [{"after": "turns", "seconds": 9}], "do": [{"say": "egypt", "text": "A wrong light! Now I know how that feels.", "mood": "the irony does not escape him"}]},
 
     {"id": "reads", "when": [{"after": "put-out"}, {"near": "near-x", "who": "own", "least": 2}], "do": [
-      {"done": "wrong"}, {"join": "crew"}, {"send": {"type": "grenadiers", "player": 0, "count": [3, 3, 2, 2], "at": "lamp-x"}},
+      {"done": "wrong"}, {"done": "first"}, {"join": "crew"}, {"send": {"type": "grenadiers", "player": 0, "count": [3, 3, 2, 2], "at": "lamp-x"}},
       {"say": "north-korea", "text": "Leave my lamp alone. It is correct. Yours is wrong.", "mood": "steps out of the dark, snow on her cap"}]},
     {"id": "counted", "when": [{"after": "reads", "seconds": 7}], "do": [{"look": "ambush", "seconds": 12}, {"say": "north-korea", "text": "Behind your lamp waits the Returns Office. I have counted them. Twice.", "mood": "sees in the dark, it is her hobby"}]},
     {"id": "south", "when": [{"after": "reads", "seconds": 14}], "do": [{"goal": "third"}, {"say": "egypt", "text": "Ryu! You saved a light!", "mood": "wants to hug her, she is quicker"}]},

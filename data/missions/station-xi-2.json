@@ -54,7 +54,7 @@
       {"done": "slow"}, {"frail": "eleven"}, {"frail": "stove"}, {"fights": "eleven"}, {"order": "stove", "task": "Stand"}, {"join": "player:2"}, {"say": "north-korea", "text": "The stove is out. It is getting cold in here.", "mood": "says it as a report, and means it as a question"}]},
     {"id": "come-in", "when": [{"after": "cold", "seconds": 7}], "do": [{"say": "egypt", "text": "You sit inside? Good heavens! Come out, I have tea!", "mood": "has forgotten the war at once"}]},
     {"id": "post", "when": [{"after": "cold", "seconds": 14}], "do": [{"say": "ten", "text": "Post for both giants! The Returns Office fetches everything without an address.", "mood": "reads happily, and then hears himself"}]},
-    {"id": "wheel", "when": [{"after": "cold", "seconds": 22}], "do": [{"goal": "both"}, {"send": {"type": "mule", "player": 0, "count": [4, 3, 3, 3], "at": "light"}}, {"say": "north-korea", "text": "They want my stove? Take the wheel, Commander. My hands are cold.", "mood": "it costs her something"}]},
+    {"id": "wheel", "when": [{"after": "cold", "seconds": 22}], "do": [{"goal": "both"}, {"say": "north-korea", "text": "They want my stove? Take the wheel, Commander. My hands are cold.", "mood": "it costs her something"}, {"send": {"type": "mule", "player": 0, "count": [4, 3, 3, 3], "at": "light"}}]},
     {"id": "office-north", "when": [{"after": "cold", "seconds": 24}], "every": [48, 42, 36, 30], "times": 12, "until": "warm", "do": [
       {"send": {"type": "strider", "player": 3, "count": [1, 1, 2, 3], "at": "north", "order": "Attack", "to": "light"}},
       {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 3], "at": "north", "order": "Attack", "to": "ledge"}}]},
