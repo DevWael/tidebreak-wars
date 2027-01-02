@@ -118,7 +118,7 @@ public sealed partial class GoodbyeScreen(Evening evening, ulong me, bool canWat
                 Vector2 size = picture.GetSize(), middle = new Vector2(peak.X, peak.Y) / Map.CellSize; // the picture has a point for each cell
                 float part = Math.Min(size.X, size.Y) * 0.5f;
                 Vector2 seen = box.Size.X > box.Size.Y ? new Vector2(part, part * box.Size.Y / box.Size.X) : new Vector2(part * box.Size.X / box.Size.Y, part);
-                Vector2 corner = (middle - seen / 2).Clamp(Vector2.Zero, size - seen);
+                Vector2 corner = (middle - seen / 2).Clamp(Vector2.Zero, (size - seen).Max(Vector2.Zero));
                 Look.Unmirrored(this, picture, box, Colors.White, new Rect2(corner, seen));
                 at = box.Position + (middle - corner) / seen * box.Size;
             }
