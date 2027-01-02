@@ -28,12 +28,15 @@ public partial class Terrain
     public SeaField? Swell => _field.IsCompletedSuccessfully ? _field.Result : null;
     /// <summary>The time of the waves in s. It stands still while somebody holds the sea.</summary>
     public double Flow => _flow;
+    /// <summary>Development only: the light of this minute of a match by day, whatever the time is.</summary>
+    internal static float? HeldMinute { get; set; }
     /// <summary>A picture with a light of its own: no morning and no evening comes by itself.</summary>
     public bool OwnLight { get; set; }
 
     /// <summary>What the shaders of sea and wet ground need in every picture.</summary>
     private void ShowSea(float level, float tick, double delta)
     {
+        if (HeldMinute is { } minute) tick = minute * 60 * Tide.TicksPerSecond;
         // The sun moves in steps of two seconds: nobody sees them, and Godot works out the light of the sky again whenever it moves.
         if (OwnLight) (Dawn, _mornings) = (0, float.NaN);
         else if (!(Math.Abs(tick - _mornings) < 2 * Tide.TicksPerSecond))
