@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// Development only: the great moments of a match as one row (docs/great-moments.md, tools/great.sh). Each one happens in a match between two computers
 /// that has gone on for some minutes, and is seen from the usual height. --great=FOLDER --moment=KIND[:ID] with KIND strike, giant, felled, main, airship, wild, sea or
 /// victory, or walk, wade, fires or loses with a giant (GreatRow.Giants.cs), --ages=SECONDS,... around the blow, --minute=N when it begins, --map=NAME, --seed=N, --countries=ID,ID, --zoom=M, --aside=X,Z how far the view looks beside it.
-/// --hurt=25: a giant has only 25 % of its health before it falls. Use it with --fixed-fps 15. --preset=0 is Low. --cost=1 says how long our own work for one picture took at most, --hear=1 (headless, without --fixed-fps) how loud it is.
+/// --hurt=25: a giant has only 25 % of its health before it falls. Use it with --fixed-fps 15. --preset=0 is Low. --teams=1v1v1v1v1v1v1v1 fills the field with other computers. --cost=1 says how long our own work for one picture took at most, --hear=1 (headless, without --fixed-fps) how loud it is.
 /// </summary>
 public sealed partial class GreatRow(Main main, string folder) : Node
 {
@@ -50,6 +50,7 @@ public sealed partial class GreatRow(Main main, string folder) : Node
         string own = power?.Country is { Length: > 0 } of ? of : id is "domna" ? "russia" : "france";
         string[] countries = Option("countries")?.Split(',') ?? [own, own is "russia" or "china" or "egypt" ? "germany" : "russia"];
         MatchSetup setup = (MatchSetup.Bases(Option("seed")?.ToInt() is { } seed ? (ulong)seed : 7, BotLevel.Hard, BotLevel.Hard) with { Map = Main.WantedMap ?? "Storm Coast" }).With(countries); // no text
+        if (Option("teams") is { } teams) setup = (MatchSetup.Teams(setup.Seed, setup.Map, teams, BotLevel.Hard)).With([.. countries, .. Country.All.Select(c => c.Id).Except(countries).Concat(countries).Take(teams.Split('v').Sum(n => n.ToInt()) - 2)]); // the field is full of others, and the second player is still hit by the first
         if (MatchChoice.SeaOption is { } sea) setup = setup with { Sea = sea };
         _battle = main.StartMatch(setup, open: true);
         float[] ages = [.. (Option("ages") ?? "-8,-3,-0.7,0.15,0.5,1.2,3,6,14,35").Split(',').Select(a => a.ToFloat())];
@@ -177,6 +178,7 @@ public sealed partial class GreatRow(Main main, string folder) : Node
             RenderingServer.RenderLoopEnabled = false;
         }
         foreach ((double took, float when, string what) in costs.OrderByDescending(c => c.Took).Take(6)) GD.Print($"COST {took:F1} ms at {when:F1} s: {what}"); // no text
+        if (counts) GD.Print($"COST {costs.Count(c => c.Took > 10)} of {costs.Count} pictures over 10 ms, {costs.Count(c => c.Took > 5)} over 5, {costs.Average(c => c.Took):F2} on average"); // no text
         GD.Print($"{Option("moment")}: done in {watch.Elapsed.TotalSeconds:F0} s"); // no text
     }
 
