@@ -22,7 +22,7 @@ public sealed partial class FarCarrier
     private readonly Dictionary<IPAddress, int> _unheard = [];      // letters to an address from which nobody has asked yet, whatever its doors are
     private readonly Dictionary<IPAddress, (long Since, int Count)> _cards = [], _asks = [], _knocksOf = [];
     // The match comes first: so many letters a second go to all who look, however many they are.
-    private Measure _cardsLeft = new(25, 50), _otherCards = new(10, 20), _callsLeft = new(12, 24), _knocksLeft = new(20, 40);
+    private Measure _cardsLeft = new(25, 50), _otherCards = new(20, 40), _callsLeft = new(12, 24), _knocksLeft = new(20, 40);
 
     /// <summary>Who of the friends below has a place in the match. The others are at its door still, and hear of nobody.</summary>
     public Func<IPEndPoint, bool>? Seated { get; set; }
