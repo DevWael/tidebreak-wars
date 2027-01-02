@@ -51,8 +51,8 @@
     {"id": "game", "wait": 5, "do": [{"say": "ten", "text": "You are looking for me? I love this game! You are cold!", "mood": "whispers into the radio, much too loud"}]},
     {"id": "too", "when": [{"after": "game", "seconds": 12}], "do": [{"say": "germany", "text": "Its guards look for it as well. They bring tanks.", "mood": "through his field glasses"}]},
 
-    {"id": "cold1", "when": [{"after": "start", "seconds": 40}, {"near": "one-warm", "who": "own", "most": 0}], "every": 35, "times": 40, "until": "found1", "do": [{"say": "ten", "text": "Cold!", "mood": "giggles"}]},
-    {"id": "warm1", "when": [{"after": "start", "seconds": 14}, {"near": "one-warm", "who": "own", "least": 1}], "every": 30, "times": 40, "until": "found1", "do": [{"say": "ten", "text": "Warmer!", "mood": "holds its breath"}]},
+    {"id": "cold1", "when": [{"not": "radar1"}, {"after": "start", "seconds": 40}, {"near": "one-warm", "who": "own", "most": 0}], "every": 35, "times": 4, "until": "found1", "do": [{"say": "ten", "text": "Cold!", "mood": "giggles"}]},
+    {"id": "warm1", "when": [{"not": "radar1"}, {"after": "start", "seconds": 14}, {"near": "one-warm", "who": "own", "least": 1}], "every": 30, "times": 4, "until": "found1", "do": [{"say": "ten", "text": "Warmer!", "mood": "holds its breath"}]},
     {"id": "radar1", "when": [{"after": "start", "seconds": [150, 165, 180, 180]}, {"not": "found1"}], "do": [{"say": "germany", "text": "There! My radar has it. Do not tell it that we cheat.", "mood": "whispers, ashamed"}]},
     {"id": "found1", "when": [{"after": "start", "seconds": 20}, {"near": "one", "who": "own", "least": 1}], "wait": 1, "do": [
       {"done": "find-one"}, {"send": {"type": "strider", "player": 1, "at": "one", "tag": "ten", "name": "Station Ten"}}, {"say": "ten", "text": "Found! You are good at this!", "mood": "jumps out of the leaves"}]},
@@ -60,8 +60,8 @@
     {"id": "exact", "when": [{"after": "found1", "seconds": 12}], "do": [{"order": "ten", "task": "Move", "to": "water-one"}, {"say": "ten", "text": "You said: go away. I do exactly what you say.", "mood": "not angry, only exact"}]},
     {"id": "off1", "when": [{"after": "found1", "seconds": 24}], "do": [{"gone": "ten"}, {"goal": "find-two"}, {"say": "germany", "text": "It walks through the sea. North, I think.", "mood": "turns his map round"}]},
 
-    {"id": "cold2", "when": [{"after": "off1", "seconds": 30}, {"near": "two-warm", "who": "own", "most": 0}], "every": 38, "times": 40, "until": "found2", "do": [{"say": "ten", "text": "Cold! Very cold!", "mood": "sings"}]},
-    {"id": "warm2", "when": [{"after": "off1", "seconds": 14}, {"near": "two-warm", "who": "own", "least": 1}], "every": 32, "times": 40, "until": "found2", "do": [{"say": "ten", "text": "Warmer! I do not breathe!", "mood": "whispers"}]},
+    {"id": "cold2", "when": [{"not": "radar2"}, {"after": "off1", "seconds": 30}, {"near": "two-warm", "who": "own", "most": 0}], "every": 38, "times": 4, "until": "found2", "do": [{"say": "ten", "text": "Cold! Very cold!", "mood": "sings"}]},
+    {"id": "warm2", "when": [{"not": "radar2"}, {"after": "off1", "seconds": 14}, {"near": "two-warm", "who": "own", "least": 1}], "every": 32, "times": 4, "until": "found2", "do": [{"say": "ten", "text": "Warmer! I do not breathe!", "mood": "whispers"}]},
     {"id": "friendly", "when": [{"after": "off1", "seconds": 20}], "do": [{"say": "germany", "text": "Gleb, have you tried to be friendly?", "mood": "carefully"}]},
     {"id": "never", "when": [{"after": "friendly", "seconds": 6}], "do": [{"say": "russia", "text": "When?", "mood": "an honest question"}]},
     {"id": "radar2", "when": [{"after": "off1", "seconds": [180, 200, 210, 210]}, {"not": "found2"}], "do": [{"say": "germany", "text": "I have it on the radar again. We say nothing.", "mood": "conspirator"}]},
@@ -72,8 +72,8 @@
     {"id": "off2", "when": [{"after": "found2", "seconds": 24}], "do": [{"gone": "ten"}, {"goal": "find-three"}, {"say": "russia", "text": "It has a good memory.", "mood": "and wishes it had not"}]},
 
     {"id": "whisper", "when": [{"after": "off2", "seconds": 8}], "do": [{"say": "germany", "text": "East, I think. I hear somebody whisper there.", "mood": "a hand behind his ear"}]},
-    {"id": "cold3", "when": [{"after": "off2", "seconds": 30}, {"near": "three-warm", "who": "own", "most": 0}], "every": 40, "times": 40, "until": "found3", "do": [{"say": "ten", "text": "Cold! Please keep looking.", "mood": "the game is not so funny any more"}]},
-    {"id": "warm3", "when": [{"after": "off2", "seconds": 14}, {"near": "three-warm", "who": "own", "least": 1}], "every": 32, "times": 40, "until": "found3", "do": [{"say": "ten", "text": "Warmer. But be quiet, please.", "mood": "really whispers this time"}]},
+    {"id": "cold3", "when": [{"not": "radar3"}, {"after": "off2", "seconds": 30}, {"near": "three-warm", "who": "own", "most": 0}], "every": 40, "times": 4, "until": "found3", "do": [{"say": "ten", "text": "Cold! Please keep looking.", "mood": "the game is not so funny any more"}]},
+    {"id": "warm3", "when": [{"not": "radar3"}, {"after": "off2", "seconds": 14}, {"near": "three-warm", "who": "own", "least": 1}], "every": 32, "times": 4, "until": "found3", "do": [{"say": "ten", "text": "Warmer. But be quiet, please.", "mood": "really whispers this time"}]},
     {"id": "radar3", "when": [{"after": "off2", "seconds": [180, 200, 210, 210]}, {"not": "found3"}], "do": [{"say": "germany", "text": "It sits still over there. I think it is waiting for us.", "mood": "quiet"}]},
     {"id": "found3", "when": [{"after": "off2"}, {"near": "three", "who": "own", "least": 1}], "wait": 1, "do": [
       {"done": "find-three"}, {"send": {"type": "strider", "player": 1, "at": "three", "tag": "ten", "name": "Station Ten"}}, {"say": "ten", "text": "Shh. The old one sleeps here. I tell it about my day.", "mood": "very soft"}]},

@@ -263,11 +263,11 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
         foreach (int[] goal in Goals()) yield return new(goal[0], goal[1]);
     }
 
-    // The first goal, or in a mission for two the first one of each.
+    // The first goal, or in a mission for two the first one of each. What one has to look for is not told here.
     private IEnumerable<int[]> Goals()
     {
         IEnumerable<MissionGoal> first = mission.IsTwo ? mission.Events[0].Do.Where(d => d.Goal != null).Select(d => mission.Goals.First(g => g.Id == d.Goal)) : [mission.Goals[0]];
-        foreach (MissionGoal one in first) if (one.At is { } at && mission.Places.TryGetValue(at, out int[]? goal)) yield return goal;
+        foreach (MissionGoal one in first) if (one.Hidden == null && one.At is { } at && mission.Places.TryGetValue(at, out int[]? goal)) yield return goal;
     }
 
     private (int Wide, int High)? _size;
