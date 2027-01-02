@@ -216,10 +216,17 @@ public partial class Sounds : Node3D
     /// <summary>The last of them, for the self-test.</summary>
     public string LastPlayed { get; private set; } = "";
 
+    /// <summary>
+    /// The sound of the computer has died and does not come back before the next start: on Linux the engine gives up when the sound server ends. Nothing plays to its end then,
+    /// so what begins all the same would stay in the memory for good.
+    /// </summary>
+    public static bool IsGone => AudioServer.GetTimeSinceLastMix() > 5;
+
     /// <summary>A sound without a place, such as a button or a siren.</summary>
     /// <param name="rest">For so many seconds after itself it is not played again.</param>
     public void Play(string name, double rest = 0)
     {
+        if (IsGone) return;
         if (!_sounds.TryGetValue(name, out (SoundRow Row, AudioStream[] Clips) sound)) return;
         // Many alerts in one moment are one alert.
         if (Rests(name, Math.Max(rest, Math.Max(100, sound.Row.Gap) / 1000.0))) return;

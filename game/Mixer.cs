@@ -241,7 +241,7 @@ public partial class Mixer(Node3D ear) : Node3D
         player.PitchScale = (float)GD.RandRange(0.96, 1.04);
         free.Over = HeardFor(wish.Clips[pick]) / player.PitchScale;
         Tune(free);
-        player.Play();
+        if (!Sounds.IsGone) player.Play();
         Tally.Played[(int)wish.Weight]++;
         return goes == null;
     }
