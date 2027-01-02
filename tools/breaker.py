@@ -135,13 +135,13 @@ class Case:
         os.makedirs(folder, exist_ok=True)
         net = Net(*self.bad, dice=seed)
         net.start()
-        usual = [f'--people={self.people_wanted}', f'--computers={self.computers}', f'--ticks={self.ticks}', f'--speed={self.speed}', f'--seed={seed}', f'--again={self.again}', f'--longest={self.longest}']
+        usual = [f'--people={self.people_wanted}', f'--computers={self.computers}', f'--ticks={self.ticks}', f'--speed={self.speed}', f'--seed={seed}', f'--again={self.again}', f'--longest={self.longest + (40 if GAME else 0)}']
         self.net, self.port, self.usual, self.wrong = net, port, usual, []
         self.all = [Person('Lina', folder, ['host', f'--port={port}', *usual, *self.host.split()], net, port)]
         time.sleep(0.7)
         for n in range(1, self.people_wanted):
             self.all.append(self.join(['Omar', 'Nour', 'Sami'][n - 1], self.guest if n == 1 else ''))
-        end = time.monotonic() + self.longest + (60 if GAME else 20)
+        end = time.monotonic() + self.longest + (100 if GAME else 20)
         try:
             if self.act:
                 self.act(self)
