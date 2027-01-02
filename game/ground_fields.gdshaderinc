@@ -77,8 +77,8 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 		leaf = mix(leaf, vec3(0.160, 0.195, 0.090), 0.35);
 		own = mix(mix(vec3(0.150, 0.118, 0.076), leaf, clamp(0.66 + 0.30 * row + 0.16 * spot, 0.0, 1.0)), vec3(0.20, 0.155, 0.10), gap) * (0.90 + 0.2 * small);
 		if (given.coast == 5 || given.coast == 7 || given.coast == 10) { // beside the villages of the deltas water runs between two beds, and its banks are of mud
-			float away = abs(abs(fract(v / 8.4 + luck * 3.5) - 0.5) - 0.5) * 8.4 + 0.3 * (small - 0.5), dug_ = smoothstep(0.62 + size, 0.34, away);
-			own = mix(mix(own, vec3(0.185, 0.140, 0.090), smoothstep(1.05 + size, 0.70, away)), vec3(0.085, 0.120, 0.110), dug_);
+			float away = abs(abs(fract(v / 8.4 + luck * 3.5) - 0.5) - 0.5) * 8.4 + 0.3 * (small - 0.5), some_ = smoothstep(0.46, 0.60, textureLod(paper_map, ground.yx / 53.0 + 0.3, 0.0).r + 0.25 * (luck - 0.5)), dug_ = smoothstep(0.42 + size, 0.22, away) * some_ * mix(0.9, 0.42, far_off);
+			own = mix(mix(own, vec3(0.185, 0.140, 0.090), 0.7 * some_ * smoothstep(0.80 + size, 0.50, away)), vec3(0.105, 0.130, 0.095), dug_);
 			shine = 0.8 * dug_;
 		}
 		way = 0.25 * smoothstep(2.6, 5.2, 1.05 / size) * cos(v * 6.28318 / 1.05);
@@ -123,6 +123,7 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 		own = mix(colour, vec3(0.120, 0.172, 0.058), 0.5) * mix(vec3(1.10, 1.08, 0.92), vec3(0.74, 0.86, 0.74), smoothstep(0.56, 0.66, tufts)); // greener than outside of the hedge
 		hides = 0.9;
 	}
+	if (crop == 2 || crop == 9) own *= mix(0.46, 1.0, smoothstep(0.006, 0.05, size)); // between the stems it is dark
 	own *= mix(vec3(1.0), clamp(grain, 0.5, 1.7), crop == 12 ? 0.0 : 0.55); // the small things of the ground go on in it
 	own = mix(own, colour, 0.18 * high_up);
 	own = mix(own, vec3(dot(own, vec3(0.30, 0.59, 0.11))) * vec3(1.05, 1.02, 0.80), 0.20 * high_up); // far away all green is a little grey
