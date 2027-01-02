@@ -39,17 +39,18 @@
   ],
   "without": ["fleet", "more-ships", "ships"],
   "events": [
-    {"id": "great", "when": [{"after": "taken", "seconds": 165}, {"not": "rises"}], "do": [
+    {"id": "great", "when": [{"after": "taken", "seconds": 165}, {"not": "rising"}], "do": [
       {"send": {"type": "bulwark", "player": 2, "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 1, 0], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"say": "egypt", "text": "Enough politeness. Here come my good tanks.", "mood": "cheerful threat"}]},
-    {"id": "rises", "when": [{"tide": "Rising"}, {"after": "counter1"}], "wait": 40, "do": [{"say": "egypt", "text": "Wet feet? My boats like wet feet.", "mood": "teasing, sure of himself"}]},
+    {"id": "rising", "when": [{"tide": "Rising"}, {"after": "counter1"}], "wait": 40, "do": []},
+    {"id": "rises", "when": [{"after": "rising", "seconds": 10}], "do": [{"say": "egypt", "text": "Wet feet? My boats like wet feet.", "mood": "teasing, sure of himself"}]},
     {"id": "missed", "when": [{"after": "extra", "seconds": [90, 45, 45, 45]}, {"not": "year"}], "do": [{"end": "lost", "text": "High water came, and the Mount was not yours."}]},
     {"id": "start", "do": [{"goal": "take", "for": 0}, {"goal": "block", "for": 1}]},
     {"id": "parked", "when": [{"near": "road-block", "who": "second", "least": 1}], "wait": 4, "do": [{"say": "egypt", "for": 1, "text": "Loretta! You are parking on my road.", "mood": "outraged, delighted to see her"}]},
     {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "first", "most": 11}, {"not": "year"}], "wait": 5, "every": 35, "times": 9, "do": [
       {"send": {"type": "halberd", "player": 0, "count": [1, 1, 1, 2], "at": "camp"}}, {"send": {"type": "riflemen", "player": 0, "count": 2, "at": "camp"}}, {"send": {"type": "missile-team", "player": 0, "count": [1, 1, 2, 2], "at": "camp"}}]},
-    {"id": "help-road", "when": [{"after": "start", "seconds": 60}, {"alive": "second", "most": 5}, {"not": "rises"}], "wait": 5, "every": 35, "times": 9, "do": [
+    {"id": "help-road", "when": [{"after": "start", "seconds": 60}, {"alive": "second", "most": 5}, {"not": "rising"}], "wait": 5, "every": 35, "times": 9, "do": [
       {"send": {"type": "halberd", "player": 1, "count": 2, "at": "south-camp"}}, {"send": {"type": "missile-team", "player": 1, "count": [1, 1, 1, 2], "at": "south-camp"}}]},
 
     {"id": "taken", "when": [{"vent": "square", "side": 0}], "do": [
@@ -59,14 +60,14 @@
     {"id": "road-first", "when": [{"after": "start", "seconds": 50}], "do": [{"order": "counter", "to": "square"}]},
     {"id": "counter1", "when": [{"after": "taken", "seconds": 25}, {"not": "year"}], "do": [
       {"order": "hatem", "to": "square"}, {"say": "egypt", "text": "That is my chair you are sitting on.", "mood": "mock outrage"}]},
-    {"id": "counter2", "when": [{"after": "road-first", "seconds": 40}, {"not": "year"}], "every": [60, 52, 48, 44], "times": 20, "until": "rises", "do": [
+    {"id": "counter2", "when": [{"after": "road-first", "seconds": 40}, {"not": "year"}], "every": [60, 52, 48, 44], "times": 20, "until": "rising", "do": [
       {"send": {"type": "bulwark", "player": 2, "count": 1, "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 2, 3], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"send": {"type": "grenadiers", "player": 2, "count": [0, 1, 1, 1], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}}]},
-    {"id": "row", "when": [{"after": "taken", "seconds": 35}, {"not": "year"}], "every": [70, 60, 55, 50], "times": 4, "until": "rises", "do": [
+    {"id": "row", "when": [{"after": "taken", "seconds": 35}, {"not": "year"}], "every": [70, 60, 55, 50], "times": 4, "until": "rising", "do": [
       {"send": {"type": "grenadiers", "player": 2, "count": [1, 1, 1, 2], "at": "hatch", "tag": "counter", "order": "Attack", "to": "square"}},
       {"send": {"type": "conscripts", "player": 2, "count": [1, 1, 2, 2], "at": "hatch", "tag": "counter", "order": "Attack", "to": "square"}}]},
-    {"id": "walls", "when": [{"after": "taken", "seconds": 75}, {"not": "rises"}], "do": [{"say": "usa", "for": 0, "text": "Put your soldiers in the walls. They like walls.", "mood": "friendly advice"}]},
+    {"id": "walls", "when": [{"after": "taken", "seconds": 75}, {"not": "rising"}], "do": [{"say": "usa", "for": 0, "text": "Put your soldiers in the walls. They like walls.", "mood": "friendly advice"}]},
     {"id": "wet", "when": [{"tide": "Rising"}], "wait": 15, "do": [
       {"done": "block"}, {"goal": "off", "for": 1}, {"say": "usa", "for": 1, "text": "The road goes under water. Tanks up the Mount. My ships are coming.", "mood": "looks at her wet boots"},
       {"send": {"type": "beeline", "player": 1, "at": "far-north", "tag": "fleet"}},
@@ -74,9 +75,9 @@
       {"send": {"type": "coxswain", "player": 1, "count": [2, 2, 3, 3], "at": "far-north", "tag": "fleet"}}]},
     {"id": "afloat", "when": [{"after": "wet", "seconds": 12}, {"near": "road-block", "who": "second", "most": 0}], "do": [{"done": "off"}, {"goal": "boats-out", "for": 1}]},
     {"id": "late-off", "when": [{"after": "wet", "seconds": 55}, {"not": "afloat"}], "do": [{"done": "off"}, {"goal": "boats-out", "for": 1}]},
-    {"id": "boats", "when": [{"after": "rises"}, {"not": "year"}], "every": [40, 36, 34, 32], "times": 20, "do": [
+    {"id": "boats", "when": [{"after": "rising"}, {"not": "year"}], "every": [40, 36, 34, 32], "times": 20, "do": [
       {"send": {"type": "mule", "player": 2, "count": [1, 2, 2, 2], "at": "far-east", "tag": "counter", "order": "Attack", "to": "square"}}]},
-    {"id": "pikes", "when": [{"after": "rises", "seconds": 25}, {"not": "year"}], "every": [70, 60, 55, 50], "times": 4, "do": [
+    {"id": "pikes", "when": [{"after": "rising", "seconds": 25}, {"not": "year"}], "every": [70, 60, 55, 50], "times": 4, "do": [
       {"send": {"type": "pike", "player": 2, "count": [0, 1, 1, 1], "at": "east-deep", "tag": "counter", "order": "Hunt"}}]},
 
     {"id": "year", "when": [{"tide": "Flood"}, {"vent": "square", "side": 0}], "do": [

@@ -50,17 +50,18 @@
       {"done": "take"}, {"goal": "hold"}, {"say": "usa", "text": "You have it! Now keep it dry.", "mood": "delighted"}]},
     {"id": "counter1", "when": [{"after": "taken", "seconds": 25}, {"not": "year"}], "do": [
       {"order": "counter", "to": "square"}, {"say": "egypt", "text": "That is my chair you are sitting on.", "mood": "mock outrage"}]},
-    {"id": "counter2", "when": [{"after": "counter1", "seconds": 20}, {"not": "year"}], "every": [40, 80, 90, 100], "times": 20, "until": "rises", "do": [
+    {"id": "counter2", "when": [{"after": "counter1", "seconds": 20}, {"not": "year"}], "every": [40, 80, 90, 100], "times": 20, "until": "rising", "do": [
       {"send": {"type": "bulwark", "player": 2, "count": 1, "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 2, 3], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"send": {"type": "grenadiers", "player": 2, "count": [0, 1, 1, 1], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}}]},
-    {"id": "walls", "when": [{"after": "taken", "seconds": 32}, {"not": "rises"}], "do": [{"say": "usa", "text": "Put your soldiers in the walls. They like walls.", "mood": "friendly advice"}]},
-    {"id": "great", "when": [{"after": "taken", "seconds": 50}, {"not": "rises"}], "do": [
+    {"id": "walls", "when": [{"after": "taken", "seconds": 32}, {"not": "rising"}], "do": [{"say": "usa", "text": "Put your soldiers in the walls. They like walls.", "mood": "friendly advice"}]},
+    {"id": "great", "when": [{"after": "taken", "seconds": 50}, {"not": "rising"}], "do": [
       {"send": {"type": "bulwark", "player": 2, "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 1, 0], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"say": "egypt", "text": "Enough politeness. Here come my good tanks.", "mood": "cheerful threat"}]},
-    {"id": "rises", "when": [{"tide": "Rising"}, {"after": "counter1"}], "wait": 12, "do": [{"say": "egypt", "text": "Wet feet? My boats like wet feet.", "mood": "teasing, sure of himself"}]},
-    {"id": "boats", "when": [{"after": "rises"}, {"not": "year"}], "every": [35, 45, 48, 50], "times": 20, "do": [
+    {"id": "rising", "when": [{"tide": "Rising"}, {"after": "counter1"}], "wait": 12, "do": []},
+    {"id": "rises", "when": [{"after": "rising", "seconds": 10}], "do": [{"say": "egypt", "text": "Wet feet? My boats like wet feet.", "mood": "teasing, sure of himself"}]},
+    {"id": "boats", "when": [{"after": "rising"}, {"not": "year"}], "every": [35, 45, 48, 50], "times": 20, "do": [
       {"send": {"type": "mule", "player": 2, "count": 1, "at": "far-east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"send": {"type": "conscripts", "player": 2, "count": [0, 1, 1, 2], "at": "road", "tag": "counter", "order": "Attack", "to": "square"}}]},
 
