@@ -54,7 +54,7 @@ public partial class SelfTest
         // ---- A friend comes, and both point ----
 
         Passport sami = Passport.New("Sami", "france");
-        async Task<Mate> Come() { var mate = new Mate(TogetherScreen.Ready(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), sami, version: Main.Version))); AddChild(mate); await Soon(() => mate.Session.Stage == Phase.Table && host.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) == 2); await Frames(4); return mate; }
+        async Task<Mate> Come() { var mate = new Mate(TogetherScreen.Ready(FarDoor.Visit(host, sami))); AddChild(mate); await Soon(() => mate.Session.Stage == Phase.Table && host.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) == 2); await Frames(4); return mate; }
         Mate friend = await Come();
         Check("a friend has the same war, and a colour of his own", friend.Session.War!.Print() == host.War!.Print() && host.Table!.Chairs[1].Colour != host.Table.Chairs[0].Colour && Find<FriendPlate>(main).Count(p => p.IsVisibleInTree()) == Alliance.Most);
         War war = host.War!.War;
@@ -85,7 +85,7 @@ public partial class SelfTest
         List<Mate> more = [];
         foreach ((string name, string country) in (ReadOnlySpan<(string, string)>)[("Maximiliane Weber", "china"), ("Lena", "iran")]) // no text
         {
-            var mate = new Mate(TogetherScreen.Ready(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New(name, country), version: Main.Version)));
+            var mate = new Mate(TogetherScreen.Ready(FarDoor.Visit(host, Passport.New(name, country))));
             AddChild(mate);
             more.Add(mate);
         }
@@ -208,7 +208,7 @@ public partial class SelfTest
         for (int n = 0; n < 4; n++) CoastSample.Round(his, n);
         var leader = new Mate(TogetherScreen.Ready(Session.Host(new UdpCarrier(), sami, TogetherScreen.WarTable(his), version: Main.Version)));
         AddChild(leader);
-        Session guest = TogetherScreen.Ready(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, leader.Session.Port), Identity.Passport, version: Main.Version));
+        Session guest = TogetherScreen.Ready(FarDoor.Visit(leader.Session, Identity.Passport));
         await Soon(() => { guest.Look(); return guest.Stage == Phase.Table && guest.War != null; });
         main.ShowForPictures(guest);
         await Soon(() => Page().OnCoast is { Plays: true });

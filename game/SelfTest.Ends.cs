@@ -27,7 +27,7 @@ public partial class SelfTest
             return done();
         }
         Mate Sit(Session session) { var mate = new Mate(session); AddChild(mate); return mate; }
-        Session Guest(string name, string country, int port) => TogetherScreen.Ready(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, port), Passport.New(name, country), version: Main.Version));
+        Session Guest(string name, string country, Session at) => TogetherScreen.Ready(FarDoor.Visit(at, Passport.New(name, country)));
         async Task<Battle> Begins(Battle? before = null)
         {
             await Soon(() => main.BattleTogether is { Now.Tick: > 5 } now && now != before, 90);
@@ -44,7 +44,7 @@ public partial class SelfTest
         await Soon(() => Seen("Go") != null);
         Session host = ((TogetherScreen)main.ScreenNow!).Session!;
         await Hit("AddPerson"); // a coast for two has two chairs at first
-        Mate sami = Sit(Guest("Sami", "germany", host.Port)), lena = Sit(Guest("Lena", "france", host.Port));
+        Mate sami = Sit(Guest("Sami", "germany", host)), lena = Sit(Guest("Lena", "france", host));
         await Soon(() => host.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) == 3 && !Seen("Go")!.Disabled);
         await Frames(6);
         await Soon(() => Seen("Rules") is { Disabled: false });
@@ -108,7 +108,7 @@ public partial class SelfTest
         await Hit("OpenWar");
         await Soon(() => Page().OnCoast != null);
         host = Page().Session!;
-        Mate friend = Sit(Guest("Sami", "germany", host.Port));
+        Mate friend = Sit(Guest("Sami", "germany", host));
         await Soon(() => friend.Session is { Stage: Phase.Table, War: not null } && Coastal() is { Plays: true } or { Chosen: null }, 40);
         await Frames(6);
         if (Coastal().Plays) await Tap(Key.Space);
@@ -141,7 +141,7 @@ public partial class SelfTest
         Shoot("ends-war");
 
         // Somebody who was away tonight comes while the end is on the map.
-        Mate late = Sit(Guest("Lena", "france", host.Port));
+        Mate late = Sit(Guest("Lena", "france", host));
         Check("who comes now sees the end too", await Soon(() => late.Session is { Stage: Phase.Table, War.War.Over: true }));
         await Frames(6);
         Check("and the page stays as it is", Seen("New") != null && !Coastal().Plays && Reads("The coast is ours".Caps()));
@@ -173,7 +173,7 @@ public partial class SelfTest
         // ---- The same end as a guest ----
         var leader = new Mate(TogetherScreen.Ready(Session.Host(new UdpCarrier(), Passport.New("Sami", "germany"), TogetherScreen.WarTable(Wars.Of(number)!), version: Main.Version)));
         AddChild(leader);
-        Session guest = TogetherScreen.Ready(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, leader.Session.Port), Identity.Passport, version: Main.Version));
+        Session guest = TogetherScreen.Ready(FarDoor.Visit(leader.Session, Identity.Passport));
         await Soon(() => { guest.Look(); return guest.Stage == Phase.Table && guest.War != null; });
         main.ShowForPictures(guest);
         await Soon(() => Page().OnCoast is { Plays: true });

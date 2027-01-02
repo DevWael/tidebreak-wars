@@ -213,6 +213,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=houses")) { await CheckHouses(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=transports")) { await CheckTransports(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=plans")) { await CheckPlans(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=far")) { await CheckFar(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=planstogether")) { await CheckPlansTogether(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=allies")) { await CheckAllies(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }

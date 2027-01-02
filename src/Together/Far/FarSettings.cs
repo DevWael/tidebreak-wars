@@ -22,6 +22,11 @@ public sealed record FarSettings
     public Func<IEnumerable<IPAddress>>? Own { get; init; }
     /// <summary>The network outside is one on this table: every address may be in it.</summary>
     public bool Everywhere { get; init; }
+    /// <summary>Who has typed a code looks in his own house too.</summary>
+    public bool CallsHouse { get; init; }
+    public int HousePort { get; init; } = HouseCall.Port;
+    /// <summary>Hears of everything that goes on beside the game: the program may not end in the middle of it.</summary>
+    public Action<Task>? Works { get; init; }
     internal int Port { get; init; }
 
     internal IPAddress[] Here()

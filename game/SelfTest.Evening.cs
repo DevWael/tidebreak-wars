@@ -19,9 +19,9 @@ public partial class SelfTest
             for (ulong last = Time.GetTicksMsec() + (ulong)seconds * 1000; Time.GetTicksMsec() < last;) { if (done()) return true; await Frames(1); }
             return done();
         }
-        Mate Sit(string name, string country, int port, Passport? passport = null)
+        Mate Sit(string name, string country, Session at, Passport? passport = null)
         {
-            var mate = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, port), passport ?? Passport.New(name, country), version: Main.Version));
+            var mate = new Mate(FarDoor.Visit(at, passport ?? Passport.New(name, country)));
             AddChild(mate);
             return mate;
         }
@@ -49,7 +49,7 @@ public partial class SelfTest
         await Soon(() => Seen("Go") != null);
         Session host = ((TogetherScreen)main.ScreenNow!).Session!;
         Passport samis = Passport.New("Sami", "germany");
-        Mate sami = Sit("Sami", "germany", host.Port, samis);
+        Mate sami = Sit("Sami", "germany", host, samis);
         await Soon(() => !Seen("Go")!.Disabled);
         await Frames(6);
         await HitKind("KindHarbour");
@@ -89,7 +89,7 @@ public partial class SelfTest
         Check("the sides are changed with one press", battle.Match.World.StartOf(0) == before[1] && battle.Match.World.StartOf(1) == before[0], $"{string.Join(",", before)} and {battle.Match.World.StartOf(0)}, {battle.Match.World.StartOf(1)}");
 
         // ---- Somebody comes late ----
-        Mate lena = Sit("Lena", "france", host.Port);
+        Mate lena = Sit("Lena", "france", host);
         Check("who comes late watches", await Soon(() => lena.Session is { Watches: true, Stage: Phase.Playing }) && host.Persons.Count == 2);
         Check("both are there before it ends", await Soon(() => host.Persons.All(p => p.Presence != Presence.Led), 30), string.Join(", ", host.Persons.Select(p => $"{p.Name} {p.Presence}"))); // whom a computer leads does not win
         // This time the one at the screen gives up.
@@ -201,7 +201,7 @@ public partial class SelfTest
         sea = battle.Match.World;
         battle.Wreck(sea.Add(sea.Types.Find("groundswell"), 0, Enumerable.Range(0, sea.Map.Cells).First(c => sea.Map.NeverCloses(Mover.Ship, c)), quietly: true)); // no text
         await Soon(() => battle.Now.Tick > 220, 60); // before that she would get the match from its start
-        lena = Sit("Lena", "france", host.Port);
+        lena = Sit("Lena", "france", host);
         await Soon(() => lena.Session is { Watches: true, Stage: Phase.Playing });
         Check("who comes late hears of what has sunk, and how it went so far", await Soon(() => lena.CameWith != null) && lena.CameWith!.Past is { Sunken.Length: 1, Course.Length: > 0, FellAt.Length: 2 or 3 }, $"{lena.CameWith?.Past.Sunken.Length} {lena.CameWith?.Past.Course.Length}");
         lena.Session.Ask(2);
@@ -238,7 +238,7 @@ public partial class SelfTest
         await Hit("OpenMatch");
         await Soon(() => Seen("Go") != null);
         Session next = ((TogetherScreen)main.ScreenNow!).Session!;
-        sami = Sit("Sami", "germany", next.Port, samis);
+        sami = Sit("Sami", "germany", next, samis);
         Check("the next evening begins without a score", await Soon(() => next.Persons.Count == 2 && Seen("Go") is { Disabled: false }) && !Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number != null) && next.Evening is { IsEmpty: true });
         await Frames(20);
         Shoot("evening-next");

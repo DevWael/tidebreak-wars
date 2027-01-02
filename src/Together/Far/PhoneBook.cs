@@ -74,7 +74,7 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
             _all.Add(new Search(reads, false, way) { Began = now });
             _all.Add(new Search(says, true, way) { Began = now });
         }
-        if (!_rootsAsked) { _rootsAsked = true; _ = AskRoots(); }
+        if (!_rootsAsked) { _rootsAsked = true; Task roots = AskRoots(); settings.Works?.Invoke(roots); }
         note("the phone book is asked");
     }
 
@@ -92,7 +92,7 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
     {
         if (_greets || _greetings > 0) return;
         _greets = true;
-        if (!_rootsAsked) { _rootsAsked = true; _ = AskRoots(); }
+        if (!_rootsAsked) { _rootsAsked = true; Task roots = AskRoots(); settings.Works?.Invoke(roots); }
         note("the phone book is asked how this computer looks from outside");
     }
 

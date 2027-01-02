@@ -16,6 +16,7 @@ story 40 2700 1.2
 photo 60 2700 1.2
 wishes 50 2585 1.2
 together 35 1900 1.2
+far 60 1900 1.2
 friends 60 2600 1.2
 alliance 60 2600 1.2
 evening 150 3000 1.4

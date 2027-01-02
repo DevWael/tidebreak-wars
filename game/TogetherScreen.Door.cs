@@ -15,6 +15,7 @@ public sealed partial class TogetherScreen
 
     private void BuildDoor(string typed)
     {
+        if (typed == "") typed = FarDoor.Last;
         var page = new Control { Theme = Menu.Theme, MouseFilter = MouseFilterEnum.Ignore, TextureFilter = TextureFilterEnum.LinearWithMipmaps };
         AddChild(page);
         page.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -44,7 +45,7 @@ public sealed partial class TogetherScreen
         coast.Name = "OpenWar"; // no text
         Button join = _foot.Small(T("JOIN"), "door", JoinTyped); // no text
         (join.Name, join.Disabled) = ("JoinTyped", typed.Trim() == ""); // no text
-        _address = Letters(_foot.Keys, "AddressField", typed, 60, T("Address"), Kit.Text); // no text
+        _address = Letters(_foot.Keys, "AddressField", typed, 60, T("Code"), Kit.Text); // no text
         _foot.Keys.MoveChild(_address, join.GetIndex());
         _address.TextSubmitted += _ => JoinTyped();
         _address.TextChanged += text => join.Disabled = text.Trim() == "" || _session != null;
@@ -243,7 +244,7 @@ public sealed partial class TogetherScreen
         bool knocks = _session is { Stage: Phase.Knocking };
         foreach (Button way in _ways.Where(IsInstanceValid)) way.Disabled = knocks || _finds || way.Name == "JoinTyped" && _address?.Text.Trim() == ""; // no text
         if (_message == null) return;
-        _message.Text = _awaits > SaysWhy && HostNow is { Length: > 0 } host ? T($"{host} is loading the match") : knocks || _finds ? T("Connecting") : _said;
+        _message.Text = _awaits > SaysWhy && HostNow is { Length: > 0 } host ? T($"{host} is loading the match") : knocks || _finds ? _session is { Code: not null, FarStage: FarStage.Asks } ? T("Looking for the table") : T("Connecting") : _said;
         _message.AddThemeColorOverride("font_color", knocks || _finds || _awaits > 0 ? Kit.Quiet : Kit.Warning);
     }
 

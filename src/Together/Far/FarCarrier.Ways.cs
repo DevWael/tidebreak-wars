@@ -132,6 +132,7 @@ public sealed partial class FarCarrier
         if (now / 1000 != _second) { _second = now / 1000; _answered.Clear(); }
         if (now - _hereAt > 5000) { _hereAt = now; _here = _settings.Here(); }
         TendBook(now);
+        CallHouse(now);
         foreach ((IPEndPoint at, Call call) in _calls.ToArray())
         {
             if (now < call.Next) continue;
@@ -143,11 +144,21 @@ public sealed partial class FarCarrier
         if (now - _told1 >= 200) { _told1 = now; Introduce(now); }
     }
 
+    private long _askedHelp = -100_000, _helpsUntil = -1;
+
     private void TendBook(long now)
     {
         bool alone = !_friends.Values.Any(f => f.Best != null);
         bool wants = Seeks && (Leads || alone) && (_settings.Roots.Length > 0 || _settings.Good.Length > 0);
-        if (wants && !_book.Runs) _book.Begin(Leads ? _keys!.HostName : _keys!.GuestName, Leads ? _keys.GuestName : _keys.HostName, _here.Any(a => a.AddressFamily == AddressFamily.InterNetworkV6), now);
+        // The host cannot reach somebody who stands in the book. Perhaps another friend can: he writes himself down beside the host, and the letters go through him.
+        if (Leads && wants && now - _askedHelp > 5000 && _calls.Values.Any(c => now - c.Since is > 3000 and < CallsFor))
+        {
+            _askedHelp = now;
+            foreach (Friend friend in _friends.Values) if (friend.Best is { } way) Tell(friend, way, Inside.Help, []);
+        }
+        bool helps = !Leads && !wants && now < _helpsUntil && (_settings.Roots.Length > 0 || _settings.Good.Length > 0);
+        wants |= helps;
+        if (wants && !_book.Runs) _book.Begin(Leads || helps ? _keys!.HostName : _keys!.GuestName, Leads || helps ? _keys.GuestName : _keys.HostName, _here.Any(a => a.AddressFamily == AddressFamily.InterNetworkV6), now);
         else if (!wants && _book.Runs) _book.End();
         if (wants && _settings.AsksRouter && !_doorAsked) { _doorAsked = true; _door = HomeDoor.Ask(Port, NoteLater); }
         while (_later.TryDequeue(out string? said)) Note(said);
@@ -159,6 +170,7 @@ public sealed partial class FarCarrier
 
     private void TendFriend(Friend friend, long now)
     {
+        if (friend.GoesAt >= 0) { if (now >= friend.GoesAt) Forget(friend); return; }
         // Through every friend who reaches him there is a way too.
         foreach (Friend between in _friends.Values) if (between != friend && between.Best is { Direct: true } && between.Near.Contains(friend.Id)) WayTo(friend, null, between.Id, now);
         if (friend.Best is { } taken && InTrouble(taken, now)) Choose(friend, now);
@@ -181,7 +193,7 @@ public sealed partial class FarCarrier
     /// <summary>Two friends who do not reach each other hear of each other, both at the same moment.</summary>
     private void Introduce(long now)
     {
-        Friend[] here = [.. _friends.Values.Where(f => f.Best is { Direct: true })];
+        Friend[] here = [.. _friends.Values.Where(f => f.GoesAt < 0 && f.Best is { Direct: true })];
         foreach (Friend one in here)
             foreach (Friend other in here)
             {

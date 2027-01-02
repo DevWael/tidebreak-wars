@@ -14,14 +14,14 @@ public sealed partial class CoastScreen
     private FriendMarks? _marks;
     private FriendPlates? _plates;
     private double _since;
-    private Control? _address;
+    private Control? _code;
     /// <summary>What a friend has to type who does not find us: the page around the map knows it.</summary>
-    internal string Address { get; init; } = "";
-    private void ShowAddress() { if (_address != null) _address.Visible = _friends!.Here.Length < Alliance.Most; }
+    internal string Code { get; init; } = "";
+    private void ShowCode() { if (_code != null) _code.Visible = _friends!.Here.Length < Alliance.Most; }
     private static ulong _readyWar; // the start of this war was seen
 
     /// <summary>The map of a war with friends.</summary>
-    internal static CoastScreen Of(Session session, string address) => new(session.War!.War) { Address = address, _friends = new CoastFriends(session, session.War) };
+    internal static CoastScreen Of(Session session, string code) => new(session.War!.War) { Code = code, _friends = new CoastFriends(session, session.War) };
 
     /// <summary>My plate was pressed: another country, or another colour.</summary>
     internal event Action<Control>? CountryWanted, ColourWanted;
@@ -43,16 +43,27 @@ public sealed partial class CoastScreen
         HBoxContainer row = _steel.Keys;
         row.AddChild(_plates = new FriendPlates(_friends!));
         // A friend who does not find the war in his list types this.
-        if (_friends!.IsHost && Address is { Length: > 0 } address)
+        if (Code is { Length: > 0 } code)
         {
             PanelContainer plate = Menu.Field(row, 16, 4);
             plate.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             HBoxContainer inside = Menu.Row(plate, 12);
-            Menu.Tag(inside, T("Address"), size: 18);
-            Menu.Words(inside, address, Kit.Text, Kit.Rest, Look.Strong).TextDirection = TextDirection.Ltr;
-            _address = plate;
+            Menu.Tag(inside, T("Code"), size: 18);
+            Menu.Words(inside, code, Kit.Text, Kit.Rest, Look.Strong).TextDirection = TextDirection.Ltr;
+            Button copy = null!;
+            copy = Menu.Key(inside, "", () => FarDoor.Copy(copy, code), 34, 34, icon: "copy");
+            (copy.Name, copy.TooltipText) = ("Copy", T("Copy")); // no text
+            if (_friends!.IsHost)
+            {
+                Button who = null!;
+                who = Menu.Key(inside, "", () => { FarDoor.Near = _friends.Session.Near = !_friends.Session.Near; Says(); }, 34, 34, icon: "home");
+                who.Name = "Who"; // no text
+                Says();
+                void Says() => (who.Icon, who.TooltipText) = (Icons.Get(_friends.Session.Near ? "home" : "lock", 48), _friends.Session.Near ? T("Everybody near me") : T("Only with the code")); // no text
+            }
+            _code = plate;
         }
-        ShowAddress();
+        ShowCode();
         _plates.Country += under => CountryWanted?.Invoke(under);
         _plates.Colour += under => ColourWanted?.Invoke(under);
     }
@@ -109,7 +120,7 @@ public sealed partial class CoastScreen
     internal void FriendsChanged()
     {
         _plates?.Renew();
-        ShowAddress();
+        ShowCode();
         // The gifts are dealt out to others now.
         if (_news == null && !_war.Over && _chosen is { } region && _side != null && _question == null) ShowRegion(region, _war.FightFor(region));
         QueueRedraw();

@@ -135,7 +135,7 @@ public partial class SelfTest
         await Hit("OpenMatch");
         await Soon(() => Page().Session is { Stage: Phase.Table, IsHost: true } && Seen("Go") != null);
         host = Page().Session!;
-        friend = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New("Sami", "france"), version: Main.Version);
+        friend = FarDoor.Visit(host, Passport.New("Sami", "france"));
         friend.Breathe(); // as in the game: on a busy machine a page takes longer than the ten seconds after which somebody silent loses his place
         var lives = new Friend(friend);
         AddChild(lives);

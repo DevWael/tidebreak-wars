@@ -43,6 +43,8 @@ public sealed record SaveHead
     public string Match { get; init; } = "";
     /// <summary>How often the player went back to an earlier moment of this match.</summary>
     public int WentBack { get; init; }
+    /// <summary>The code of the table, when friends from other houses were there: they find it again with the same one.</summary>
+    public string Code { get; init; } = "";
     public string Map { get; init; } = "";
     public string Mode { get; init; } = "";
     /// <summary>The title of the mission, or nothing.</summary>

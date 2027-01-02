@@ -13,7 +13,7 @@ namespace TidebreakWars.Together;
 /// Asks the router of the house to let the letters of the match in: in the three languages that routers speak (PCP, NAT-PMP, UPnP), all at once. The
 /// door is closed again at the end, and when the game is gone the router closes it by itself after an hour where it can. Everything runs beside the game.
 /// </summary>
-internal sealed partial class HomeDoor : IDisposable
+internal sealed partial class HomeDoor
 {
     private const int Lasts = 3600;                                 // seconds
     private readonly int _port;
@@ -205,9 +205,9 @@ internal sealed partial class HomeDoor : IDisposable
     private void Closes(Func<Task> how) { lock (_close) { if (_close.Count < 4) _close.Add(how); } }
 
     /// <summary>Closes the door again, beside the game. Who quits the game waits for it a moment: <see cref="LastOnes"/>.</summary>
-    public void Dispose()
+    public Task? Close()
     {
-        if (_end.IsCancellationRequested) return;
+        if (_end.IsCancellationRequested) return null;
         _end.Cancel();
         Task work = Task.Run(async () =>
         {
@@ -217,6 +217,7 @@ internal sealed partial class HomeDoor : IDisposable
             foreach (Func<Task> one in close) await Guard(one).ConfigureAwait(false);
         });
         lock (Closing) { Closing.RemoveAll(t => t.IsCompleted); Closing.Add(work); }
+        return work;
     }
 
     private static readonly List<Task> Closing = [];

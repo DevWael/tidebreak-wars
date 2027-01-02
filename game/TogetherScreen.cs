@@ -133,11 +133,21 @@ public sealed partial class TogetherScreen : SidesScreen
         if (text == "" || _session != null || _finds) return;
         (_finds, _said) = (true, "");
         ShowFoot();
-        IPEndPoint? at = await HouseCall.Find(text);
-        if (!IsInstanceValid(this) || !IsInsideTree() || !_finds) return;
+        TableCode? code = TableCode.Read(text);
+        if (code == null && !TableCode.LooksLikeOne(text))
+        {
+            // As it was before there were codes: the address of a computer in the house or in a private network. It tells its code.
+            IPEndPoint? at = await HouseCall.Find(text);
+            code = at == null ? null : await HouseCall.AskCode(at);
+            if (!IsInstanceValid(this) || !IsInsideTree() || !_finds) return;
+            _finds = false;
+            if (at == null) { _said = T("No such address"); ShowFoot(); return; }
+            Join(() => code == null ? Session.Join(new UdpCarrier(), at, Identity.Passport, clock: Main.HandClock, version: Main.Version) : FarDoor.Join(FarDoor.To(code, at)), "");
+            return;
+        }
         _finds = false;
-        if (at == null) { _said = T("No such address"); ShowFoot(); return; }
-        Join(at, "");
+        if (code == null) { _said = T("A letter of this code is wrong"); ShowFoot(); return; }
+        Join(() => FarDoor.Join(FarDoor.To(code)), "");
     }
 
     private void JoinHouse(Invitation match)
@@ -145,13 +155,13 @@ public sealed partial class TogetherScreen : SidesScreen
         if (_session != null || _finds) return;
         // Without this the host would say the same, a moment later.
         if (match.Rules != Pack.Rules) { _said = Say(Refusal.OtherVersion, match.Version); ShowFoot(); return; }
-        Join(match.At, match.Host);
+        Join(() => FarDoor.Join(match), match.Host);
     }
 
-    private void Join(IPEndPoint at, string host)
+    private void Join(Func<Session> way, string host)
     {
         (_said, _sat, _hostName) = ("", false, host);
-        try { TakeSession(Session.Join(new UdpCarrier(), at, Identity.Passport, clock: Main.HandClock, version: Main.Version)); }
+        try { TakeSession(way()); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); }
         ShowFoot();
         ShowHouses(Houses);
@@ -170,7 +180,7 @@ public sealed partial class TogetherScreen : SidesScreen
     {
         if (_session != null || _finds) return;
         (_said, _sat) = ("", true);
-        try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, FirstTable(), clock: Main.HandClock, version: Main.Version)); _session!.Count(Evenings.Now, Evenings.All.FirstOrDefault()); }
+        try { TakeSession(Session.Host(FarDoor.Table(UdpCarrier.AtUsualPort()), Identity.Passport, FirstTable(), clock: Main.HandClock, version: Main.Version)); _session!.Count(Evenings.Now, Evenings.All.FirstOrDefault()); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); ShowFoot(); return; }
         Callable.From(Rebuild).CallDeferred();
     }
@@ -186,6 +196,7 @@ public sealed partial class TogetherScreen : SidesScreen
 
     private void LeaveTable(string said)
     {
+        FarDoor.Write(_session);
         _session?.Dispose();
         _door?.Dispose();
         _search?.Dispose(); // it still knows my own table
@@ -202,6 +213,8 @@ public sealed partial class TogetherScreen : SidesScreen
         Refusal.Full => T("No place is free"),
         Refusal.Running => T("The match has begun without you"),
         Refusal.SentAway => T("The host has sent you away"),
+        Refusal.Nobody => T("Nobody is at this table"),
+        Refusal.NoWay => T("No way to this table. Let another friend open it, or use a VPN"),
         _ => T("No answer"),
     };
 
@@ -219,12 +232,15 @@ public sealed partial class TogetherScreen : SidesScreen
                     return;
                 case Phase.Loading or Phase.Playing:
                     _handed = true;
+                    FarDoor.Write(session);
+                    FarDoor.Keep(session.Code);                     // whoever falls out of it finds back
                     Begins?.Invoke(session);
                     return;
                 case Phase.Table:
                     if (FollowRace(session)) return;
-                    if (session.IsHost) { (_door ??= new HouseDoor(session)).Look(); LookBeside(session); }
+                    if (session.IsHost) { (_door ??= new HouseDoor(session)).Look(); LookBeside(session); FollowBook(session); }
                     if (!ReferenceEquals(session.Table, _shown)) TableChanged();
+                    if (!_sat && !session.IsHost) FarDoor.Keep(session.Code);
                     _sat = true;
                     break;
             }

@@ -25,13 +25,13 @@ public partial class Main
                         _loading = false;
                         var page = new TogetherScreen();
                         ShowTogether(page);
-                        page.GoTo(() => Session.Join(new UdpCarrier(), there.At, Identity.Passport, clock: HandClock, version: Version));
+                        page.GoTo(() => FarDoor.Join(there));
                         return;
                     }
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                     if (!IsInstanceValid(this) || !IsInsideTree()) return;
                 }
-            try { session = TogetherScreen.Ready(Session.GoOn(UdpCarrier.AtUsualPort(), Identity.Passport, state.Match.Setup, saved.Head.Me, saved.Head.Friends!.Select(f => new Person(f.Player, f.Name, f.Print, Presence.Led, 0)), state.Match.World.Tick, clock: HandClock, version: Version)); }
+            try { session = TogetherScreen.Ready(Session.GoOn(FarDoor.Table(UdpCarrier.AtUsualPort(), TableCode.Read(saved.Head.Code)), Identity.Passport, state.Match.Setup, saved.Head.Me, saved.Head.Friends!.Select(f => new Person(f.Player, f.Name, f.Print, Presence.Led, 0)), state.Match.World.Tick, clock: HandClock, version: Version)); }
             catch (System.Net.Sockets.SocketException) { _loading = false; fail(T("No network")); return; }
             session.Count(Evenings.Now, Evenings.All.FirstOrDefault());
             foreach (SavedFriend friend in saved.Head.Friends!) state.Match.StandAside((byte)friend.Player); // each waits for his own person: see Referee.Rests

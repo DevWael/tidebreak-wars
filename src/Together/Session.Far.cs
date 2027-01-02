@@ -13,6 +13,9 @@ public sealed partial class Session
     public TableCode? Code => Far?.Code;
     /// <summary>Everybody in the house sees this table and may come. Without it only who has the code.</summary>
     public bool Near { get { lock (_door) return Far?.Near ?? true; } set { lock (_door) Far?.Near = value; } }
+    internal byte[]? HouseSign(ulong question) { lock (_door) return Far?.HouseSign(question); }
+    /// <summary>Somebody of this match sits in another house.</summary>
+    public bool HasFar { get { lock (_door) return Far?.HasFar ?? false; } }
     /// <summary>What happens on the way to the friends, and what the page may say about it.</summary>
     public FarStage FarStage { get { lock (_door) return Far?.Stage ?? FarStage.Here; } }
     /// <summary>The internet does not know this table: only friends in the house can come.</summary>

@@ -95,7 +95,7 @@ public partial class SelfTest
         await Click(Seen("OpenMatch")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await SoonIt(() => Seen("Go") != null);
         Session host = Find<TogetherScreen>(main).Single(p => !p.IsQueuedForDeletion()).Session!;
-        var friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New("Sami", "russia"), version: Main.Version));
+        var friend = new Mate(FarDoor.Visit(host, Passport.New("Sami", "russia")));
         AddChild(friend);
         friend.Session.Lands = CoastWork.PrintOf;
         await SoonIt(() => friend.Session.Stage == Phase.Table && Seen("Rules") != null);
@@ -267,7 +267,7 @@ public partial class SelfTest
             await Click(Seen("OpenMatch")!.GetGlobalRect().GetCenter(), MouseButton.Left);
             await SoonIt(() => Seen("Go") != null);
             Session host = Find<TogetherScreen>(main).Single(p => !p.IsQueuedForDeletion()).Session!;
-            mate = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New("Sami", "russia"), version: Main.Version));
+            mate = new Mate(FarDoor.Visit(host, Passport.New("Sami", "russia")));
             AddChild(mate);
             mate.Session.Lands = CoastWork.PrintOf;
             await SoonIt(() => mate.Session.Stage == Phase.Table && Seen("Rules") != null);
