@@ -465,6 +465,7 @@ public partial class Main : Node
         GC.Collect();
         GC.WaitForPendingFinalizers(); // these give back what the engine still held for them
         GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+        GiveBack.Holes();
     }
 
     /// <summary>For --loads: a click on a map in the menu.</summary>
