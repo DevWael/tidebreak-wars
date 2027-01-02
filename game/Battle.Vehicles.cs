@@ -187,6 +187,7 @@ public partial class Battle
             case EventKind.Raised:
                 if (!Now.Alive[other]) return; // the ship was seen, but not what it laid
                 _effects.Stamp(Now.Place[other], false);
+                if (!WithoutTricks) _effects.PutTogether(Now.Place[other]);
                 _sounds.PlayAt("raise", Now.Place[other]);
                 return;
             case EventKind.FromAmbush:

@@ -22,7 +22,7 @@ public partial class Battle
         if (happened.Kind == EventKind.Hatched)
         {
             if (IsGiant(Match.World.Types[Now.Type[happened.Unit]])) { _sounds.PlayAt("missile", Now.Place[happened.Unit]); return; }
-            _effects.Splash(new Vector3(happened.X / 1000f, WaterLevel, happened.Y / 1000f), 1.4f);
+            _effects.Splash(new Vector3(happened.X / 1000f, WaterLevel, happened.Y / 1000f), 2.4f);
             _sounds.PlayAt("boat_down", Now.Place[happened.Unit]);
             return;
         }
@@ -33,6 +33,7 @@ public partial class Battle
         // A ship out of sight does not give itself away: then the light only appears.
         Vector3 from = Now.Alive[unit] ? Now.Place[unit] + Vector3.Up * 4 : place + Vector3.Up * FlareHigh;
         _flares.Add((from, place, _clock, (float)(happened.Other * TickLength), (world.TypeOf(unit).Ability?.Radius ?? 20_000) / 1000f, world.Team[unit] == Side, world.TypeOf(unit).Ability?.Id == "lead-drone"));
+        if (Now.Alive[unit] && !WithoutTricks) _effects.ThrowsLight(from, ((place - from) with { Y = 0 } + Vector3.Up * 30).Normalized(), _flares[^1].Drone ? Effects.Turbine : new Color(1.9f, 1.75f, 1.35f));
         _sounds.PlayAt("flare", from);
     }
 
@@ -110,7 +111,7 @@ public partial class Battle
             if (age < FlareRises)
             {
                 float part = age / FlareRises;
-                _effects.FlareRises(from.Lerp(high, part) + Vector3.Up * 14 * part * (1 - part) * 4, delta);
+                _effects.FlareRises(from.Lerp(high, part) + Vector3.Up * 14 * part * (1 - part) * 4, delta, drone);
                 continue;
             }
             // It hangs on its parachute, comes down slowly, sways a little, and fades at its end.

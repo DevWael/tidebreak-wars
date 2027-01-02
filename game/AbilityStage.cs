@@ -41,12 +41,13 @@ public partial class AbilityStage(Main main, string folder) : Node
             Ability art = type.Ability;
             Vector2 middle = type.Mover == Mover.Ship ? sea : land;
             float lasts = art.Holds ? 4 : art.Effect is Effect.Raise or Effect.LetGo or Effect.Crate ? 3 : Math.Min(art.Lasts / 20f, 12);
-            float[] moments = said != "" ? [.. said.Split(',').Select(m => m.ToFloat())] : [-0.4f, 0.25f, Math.Min(2.2f, lasts * 0.5f), lasts + 0.6f];
+            float[] moments = said != "" ? [.. said.Split(',').Select(m => m.ToFloat())] : [-0.4f, 0.25f, Math.Min(art.Effect == Effect.Flare ? 3 : art.Effect == Effect.LetGo ? 0.8f : art.Effect == Effect.SetDown ? 1.5f : 2.2f, lasts * 0.5f), lasts + 0.6f];
             var mine = new List<int>();
             var all = new List<int>();
             bool runs = art.Speed > 100 && art.Effect == Effect.None, big = type.IsGiant;
             int many = big ? 1 : count;
             for (int n = 0; n < many; n++) mine.Add(Add(type, 0, middle.X - (runs ? 42 : 18), middle.Y + (n - (many - 1) / 2f) * (type.Mover == Mover.Ship || type.Mover == Mover.Air ? 20 : type.Mover == Mover.Foot ? 9 : 12), 1));
+            if (art.Effect == Effect.SetDown) foreach (int i in mine) world.Health[i] = world.TypeOf(i).Health * 55;
             bool helps = art.Effect is Effect.Mend or Effect.Decoys or Effect.Storm or Effect.Crate || type.Jams > 0;
             if (helps) for (int n = 0; n < 4; n++) { int friend = Add(Of(type.Mover == Mover.Ship ? "lamplighter" : "halberd"), 0, middle.X - 6 + n % 2 * 10, middle.Y + (n < 2 ? -7 : 7), 1); if (art.Effect == Effect.Mend) world.Health[friend] = world.TypeOf(friend).Health * 35; }
             // Somebody to fight against: in reach, and he never falls.
@@ -65,7 +66,7 @@ public partial class AbilityStage(Main main, string folder) : Node
             if (runs && !type.Jet) foreach (int i in mine) Give(0, OrderKind.Move, world.Map.CellAt((int)((middle.X + 62) * 1000), world.Y[i]), [i]);
             battle.LookFrom(middle, big ? 200 : zoom, 0);
             GetViewport().Disable3D = true;
-            float begins = type.Lifts > 0 ? 9 : type.Jet ? 2.5f : big ? World.Wakes / 20f + 2 : 2.5f, age = -begins;
+            float begins = type.Lifts > 0 ? 9 : type.Jet ? 2.5f : lights ? 8 : big ? World.Wakes / 20f + 2 : 2.5f, age = -begins;
             bool used = false;
             for (int next = 0; next < moments.Length; age += 1f / Fps)
             {

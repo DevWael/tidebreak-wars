@@ -62,13 +62,13 @@ public partial class Battle
                 if (Now.Moving[i]) _effects.Prow(place + ahead * (half + 0.8f), ahead, half * 0.55f, delta);
                 break;
             case Trick.Quick or Trick.Magazine:
-                foreach (Vector3 back in type.Mover == Mover.Foot ? _units.BacksOf(i, type, Now.Figures[i]) : [_units.PlaceOn(i, new Vector3(0, UnitModels.HeightOf(type) * 0.7f, 0))]) _effects.Cases(back + Vector3.Up * 0.5f, side * (Random.Shared.NextSingle() < 0.5f ? 1 : -1), trick == Trick.Quick ? 1.1f : 1.5f, trick == Trick.Quick ? 15 : 22, delta);
+                foreach (Vector3 back in type.Mover == Mover.Foot ? _units.BacksOf(i, type, Now.Figures[i]) : [_units.PlaceOn(i, new Vector3(0, UnitModels.HeightOf(type) * 0.7f, 0))]) _effects.Cases(back + Vector3.Up * 0.5f, side * (Random.Shared.NextSingle() < 0.5f ? 1 : -1), type.Mover == Mover.Foot ? 0.75f : 1.5f, trick == Trick.Quick ? 15 : 22, delta);
                 if (trick == Trick.Magazine) { Vector3 tip = _units.TipOf(i, type); _effects.Hot(tip.Lerp(place + Vector3.Up * 2, 0.5f), tip, 1.1f, Effects.Coal, delta); }
                 break;
             case Trick.Salvo:
                 Vector3 mouth = _units.TipOf(i, type);
-                _effects.Hot(mouth.Lerp(place + Vector3.Up * UnitModels.HeightOf(type) * 0.6f, 0.7f), mouth, type.Mover == Mover.Air ? 1.1f : 1.5f, Effects.Coal, delta);
-                _effects.Cases(place + Vector3.Up * (type.Mover == Mover.Air ? -0.4f : 2.4f), side * (Random.Shared.NextSingle() < 0.5f ? 1 : -1), 1.4f, 14, delta);
+                _effects.Hot(mouth.Lerp(place + Vector3.Up * UnitModels.HeightOf(type) * 0.6f, 0.7f), mouth, type.Mover == Mover.Air ? 1.3f : 1.7f, Effects.Coal, delta);
+                _effects.Cases(place + Vector3.Up * (type.Mover == Mover.Air ? -0.4f : 2.4f), side * (Random.Shared.NextSingle() < 0.5f ? 1 : -1), 1.9f, 20, delta);
                 break;
             case Trick.Over: _effects.Overcharged(place + Vector3.Up * 0.4f, UnitModels.HeightOf(type), half * 0.7f, _clock, delta); break;
             case Trick.Jam:
@@ -103,7 +103,10 @@ public partial class Battle
                 for (int other = 0; other < Now.Count; other++)
                     if (Now.Alive[other] && other != i && Now.Team[other] == Now.Team[i] && Now.Health[other] < 0.995f && Now.Kind[other] != Mover.Foot && Now.Place[other].DistanceTo(place) < type.Ability.Radius / 1000f) _effects.Welded(PlaceOf(other), Match.World.Types[Now.Type[other]].Reach / 1000f, delta);
                 break;
-            case Trick.Sit: if (age > 1.2f && Now.Health[i] < 0.995f) _effects.Welded(place, half, delta); break;
+            case Trick.Sit:
+                if (it.Spades == 0 && Now.Sits[i] > 0.8f) { it.Spades = 1; _effects.SetsDown(ground, half); }
+                if (Now.Sits[i] > 0.9f && Now.Health[i] < 0.995f) { _effects.Welded(place, half, delta); _effects.Heals(place, half, delta); }
+                break;
             case Trick.Wipe: if (begins) _effects.Wave(ground, 7, Effects.Mended, 0.8f); _effects.Wiped(place, delta); break;
             case Trick.Lunge:
                 foreach (Vector3 back in _units.BacksOf(i, type, Now.Figures[i])) _effects.Dashes(back with { Y = ground.Y }, ahead, new Color(2.0f, 0.35f, 0.45f), delta);
@@ -147,10 +150,11 @@ public partial class Battle
         for (int n = 0; n < 4; n++)
         {
             float front = n < 2 ? 0.62f : -0.62f, wing = n % 2 == 0 ? 1 : -1;
-            Vector3 joint = place + ahead * half * front + side * wing * half * 0.36f + Vector3.Up * 1.1f, elbow = joint + side * wing * half * 0.62f * out_ + ahead * front * 1.5f * out_ + Vector3.Up * 0.5f * out_;
+            Vector3 joint = place + ahead * half * front + side * wing * half * 0.22f + Vector3.Up * 1.3f, elbow = joint + side * wing * half * 0.76f * out_ + ahead * front * 1.5f * out_ + Vector3.Up * 0.5f * out_;
             float bed = Math.Max(HeightAt(elbow.X, elbow.Z), level - 3);
             Vector3 foot = elbow with { Y = Mathf.Lerp(elbow.Y, bed, down) };
-            _vehicles.Line(joint, elbow, 0.62f, Strut);
+            _vehicles.Line(joint, elbow, 1.0f, Strut);
+            _vehicles.Line(joint + Vector3.Up * 0.45f, elbow + Vector3.Up * 0.3f, 0.5f, Hazard);
             if (down <= 0) continue;
             _vehicles.Line(elbow, foot, 0.5f, Hazard);
             _vehicles.Line(foot + side * 0.9f + Vector3.Up * 0.25f, foot - side * 0.9f + Vector3.Up * 0.25f, 1.0f, Hazard);
