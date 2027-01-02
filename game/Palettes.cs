@@ -38,9 +38,9 @@ public sealed record Palette(Color Sun, Color Shade, Color Low, Color Dusk, Colo
     private static readonly Dictionary<string, Palette> All = new()
     {
         // The Atlantic: pewter and moss. Copper under a violet cloud, and a night of petrol.
-        ["storm-coast"] = Of("ffe0b4", "7c9cc4", "ffb878", "7a80b8", "98c4e0", "48708c", "c0e4f0", "3a6678", "285a68"),
+        ["storm-coast"] = Of("ffe0b4", "7c9cc4", "ffb878", "7a80b8", "a2bcdc", "4c6a8c", "c0e4f0", "3a6678", "285a68"),
         // Salt and dunes: pale gold by day, rose in the evening, lilac sand under the moon.
-        ["salt-coast"] = Of("ffdc98", "88a0dc", "ffac80", "8a7cc0", "aeaaf0", "5e5c9c", "d8d0ff", "524e84", "4a5a80"),
+        ["salt-coast"] = Of("ffdc98", "88a0dc", "ffb480", "867cc4", "aeaaf0", "5e5c9c", "d8d0ff", "524e84", "4a5a80"),
         // Rice and a walled city: jade, and red lanterns.
         ["great-delta"] = Of("ffe090", "7cacb8", "ffb868", "74909c", "b0c8cc", "56747c", "d0f0e4", "38685f", "2a6458", lamp: "ff8040"),
         // Ice and rock: rose on the snow in the evening, and at night the green of the northern lights.

@@ -38,6 +38,7 @@ void vertex() {
 	if (night.x > 0.0) {
 		vec3 lamp = lamps(at.xz) * smoothstep(26.0, 3.0, at.y - middle.y);
 		lit = colour.rgb * mix(1.0, 0.55, night.x) + 2.6 * lamp;
+		lit /= max(1.0, max(lit.r, max(lit.g, lit.b))); // bright, but never above white: that is for the lamp itself
 		faint *= mix(1.0, 0.75, night.x) + 1.6 * min(max(lamp.r, max(lamp.g, lamp.b)), 0.8);
 	}
 	if (faint * colour.a < 0.04) broad = 0.0; // nobody would see it, so it is not painted
