@@ -146,9 +146,11 @@ public static partial class Ahead
         foreach (string file in (string[])["unit", "building"]) // no text
             yield return () => new MeshInstance3D
             {
-                Mesh = new CutModel(CutModel.Read(UnitModels.LoadLevels("res://assets/units/halberd.glb"), 1), new CutModel.Manner(1.5f, 2, 0.16f, Whole: true)).ToMesh(),
+                Mesh = new CutModel(CutModel.Read(UnitModels.LoadLevels("res://assets/units/halberd.glb"), 1), new CutModel.Manner(1.5f, 2, 0.16f, Whole: true)).Shape,
                 MaterialOverride = new ShaderMaterial { Shader = Breakage.TornOf(GD.Load<Shader>($"res://{file}.gdshader")) },
             };
+        // A building that is put together where it stands. Without this the first one of a match held up the way in by 15 ms.
+        yield return () => new MeshInstance3D { Mesh = RiseModel.Small(), MaterialOverride = new ShaderMaterial { Shader = BuildingModels.RisingShader } };
         foreach (string file in Files)
             yield return () =>
             {

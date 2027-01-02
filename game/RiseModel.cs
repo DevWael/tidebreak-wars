@@ -34,9 +34,21 @@ public sealed partial class RiseModel
         {
             Read(name, levels());
             Raws.Remove(name, out CutModel.Raw? raw);
-            All[name] = work = Worker.StartNew(() => new RiseModel(raw!, brick));
+            All[name] = work = Worker.StartNew(() =>
+            {
+                var parts = new RiseModel(raw!, brick);
+                _ = parts.Shape; // 15 to 25 ms of packing for the graphics card: here, or the picture in which the first one of its kind is placed waits for it
+                return parts;
+            });
         }
         return work.IsCompletedSuccessfully ? work.Result : null;
+    }
+
+    /// <summary>A shape that is written down like all of them, and no larger than it has to be: with it the shader is made ready beside the menu, see Ahead.Shaders.cs.</summary>
+    public static ArrayMesh Small()
+    {
+        Vector3[] points = [Vector3.Zero, Vector3.Right * 0.01f, Vector3.Back * 0.01f], up = [Vector3.Up, Vector3.Up, Vector3.Up];
+        return new RiseModel(new CutModel.Raw(points, up, [1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1], new Vector2[3], new Vector2[3], [0, 1, 2]), false).Shape;
     }
 
     public Beat[] Beats { get; private set; } = [];

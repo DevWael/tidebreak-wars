@@ -155,6 +155,7 @@ public partial class Battle : Node3D
         AddChild(_upgrades);
         AddChild(_companions = new Companions(_terrain.Land));
         AddChild(_flags);
+        _flags.Ready(Match.Setup.Players.Select((p, n) => (Nation.Find(p.Country), Persons.Of(n), Sides.CoatOf(p.Side, n))));
         AddChild(_effects);
         AddChild(_ringDraw = new MultiMeshInstance3D
         {

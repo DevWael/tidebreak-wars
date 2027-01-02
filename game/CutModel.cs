@@ -61,7 +61,10 @@ public sealed class CutModel
     }
 
     /// <summary>The mesh with all pieces. CUSTOM0.x is the number of the piece, and CUSTOM0.y is 1 where it is torn.</summary>
-    public ArrayMesh ToMesh()
+    public ArrayMesh Shape => _shape ??= ToMesh();
+    private ArrayMesh? _shape;
+
+    private ArrayMesh ToMesh()
     {
         var data = new Godot.Collections.Array();
         data.Resize((int)Mesh.ArrayType.Max);
