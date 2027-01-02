@@ -105,7 +105,7 @@ void fragment() {
 	if (soft > 0.02) {
 		vec2 way = wind_way();
 		float gust = gust_at(place.xz, way, weather.w) * (1.0 - laid);
-		colour *= 1.0 + soft * (0.40 * gust * (1.0 + 0.34 * close * waves_at(place.xz, way)) - 0.05);
+		colour *= 1.0 + soft * (0.52 * gust * (1.0 + 0.34 * close * waves_at(place.xz, way)) - 0.05);
 	}
 	colour = mix(colour, colour * vec3(1.20, 1.15, 1.02) + vec3(0.020, 0.015, 0.004), laid);
 	track *= mix(clamp(0.55 + 2.2 * specks + 0.35 * track, 0.25, 1.0), 1.0, close); // pressed into the ground here more, there less

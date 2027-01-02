@@ -153,7 +153,7 @@ void vertex() {
 	// The foot has the colour of the ground, so it grows out of it.
 	tone = mix(vec3(1.0), mix(vec3(1.0), land * 3.5, blend) * mix(vec3(1.10, 0.90, 0.80), green, smoothstep(0.0, 0.42, COLOR.b)), COLOR.a) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.93 + 0.50 * gust * COLOR.r + 0.12 * laid);
 	tone *= mix(vec3(1.0), vec3(0.52, 0.58, 0.60), min(dune, 1.0)); // grey and green on the sand
-	if (sown > 0.5) tone = corn * mix(0.52, 1.16, COLOR.b) * (0.80 + 0.40 * COLOR.g) * (0.91 + 0.52 * gust * COLOR.b + 0.22 * laid) * (0.90 + 0.2 * luck);
+	if (sown > 0.5) tone = corn * mix(0.52, 1.16, COLOR.b) * (0.80 + 0.40 * COLOR.g) * (0.90 + 0.72 * gust * COLOR.b + 0.22 * laid) * (0.90 + 0.2 * luck);
 	tone *= 1.0 - 0.28 * weather.x;
 	float white = max(snow_cover, weather.y) * smoothstep(0.3, 1.0, COLOR.r);
 	tone = mix(tone, vec3(2.6, 2.8, 3.0), white * 0.6);
