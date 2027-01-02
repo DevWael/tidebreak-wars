@@ -50,8 +50,8 @@ public partial class SelfTest
         await Tap(Key.S);
         Shoot("teams-start");
 
-        // Somebody else takes a vent while a scout of the player looks on.
-        int vent = Enumerable.Range(0, battle.Now.Owner.Length).MinBy(v => battle.VentPlace(v).DistanceTo(battle.GroundOf(home))), at = world.Map.Vents[vent].Cell;
+        // Somebody else takes a vent while a scout of the player looks on. Not the one beside his base: that is his from the first second.
+        int vent = Enumerable.Range(0, battle.Now.Owner.Length).Where(v => battle.Match.Owner[v] < 0).MinBy(v => battle.VentPlace(v).DistanceTo(battle.GroundOf(home))), at = world.Map.Vents[vent].Cell;
         VentLabels labels = main.Hud!.Part<VentLabels>();
         await Quietly(() =>
         {
