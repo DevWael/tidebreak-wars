@@ -71,6 +71,7 @@ public partial class Undergrowth : Node3D
         void Corn()
         {
             Plant(Stalks(), Sizes[5], 0, 0, new float[8], new Vector4[2]).SetShaderParameter("sown", 1f);
+            if (!terrain.Land.Worked.Fields.Any(f => f.Crop is Game.Crop.Wheat or Game.Crop.RiceGold)) return;
             // Ripe corn and rice are painted cards: no triangle is as thin as an ear. While the camera is low more of them stand between the others.
             foreach ((int size, float wide, float side) in (ReadOnlySpan<(int, float, float)>)[(8, 1.35f, Square), (7, 1.25f, EarsSquare)])
             {
