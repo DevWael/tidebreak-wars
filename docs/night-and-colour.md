@@ -66,3 +66,21 @@ Marks of the maker, 1 to 10, before anything was changed.
 | `game/HoursRow.cs`, `tools/hours.py` | The pictures of this page, pairs of two states, and the measures below |
 
 Nothing of it is in the rules. Saves, replays and matches together are as before.
+
+## Two fresh judges
+
+The same 32 moments each time (eight coasts: evening, night, night from near, storm at night), before and now side by side, drawn by lot, and no word about which is which. Marks for look and for how clear it is.
+
+| | Pairs | Before | Now | Prefers now | Same | Prefers before |
+| --- | --- | --- | --- | --- | --- | --- |
+| **First judge** | 32 | 6.8 and 6.7 | 7.2 and 7.1 | 21 | 2 | 9 |
+| **Second judge,** after the repairs | 32 | 6.3 and 6.2 | 7.6 and 7.9 | 29 | 1 | 2 |
+| Evening | 8 | 6.9 and 6.9 | 8.1 and 8.4 | 7 | | 1 |
+| Night | 8 | 6.6 and 6.5 | 7.8 and 7.9 | 7 | 1 | |
+| Night from near | 8 | 5.8 and 6.1 | 8.0 and 8.5 | 7 | | 1 |
+| Storm at night | 8 | 5.8 and 5.4 | 6.6 and 7.0 | 8 | | |
+
+- **The first one helped most.** The sea of Ember Island was red like the sky, and read as mud. The low sun made every evening sea brown and the sand pink. Both are out: a sea is never warm, only what glitters on it.
+- **What lost with the second:** Salt Coast from near (too violet) and Ember Island in the evening (red ground beside red tanks). Both are calmer now, and nobody has judged that again.
+- **Both saw eight different coasts** without being told how many there are. At night and from near, three round bays with the same layout are still easy to confuse: Coral Isles, Amber Estuary, Ember Island.
+- **Still named:** glitter in a storm is busy, blue tanks on blue snow in the Fjords are weak, and white winter coats show little of a side from near.
