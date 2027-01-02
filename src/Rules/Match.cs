@@ -73,7 +73,7 @@ public sealed partial class Match
                 if (!person || laid.Tight) World.Wits[p] &= ~Wit.Parks;
             }
         }
-        for (int p = 0; p < Players.Length; p++) if (setup.Players[p].Computer != null) (World.Wits[p], Players[p].Purse) = (World.Wits[p] & ~(Wit.Closes | Wit.Insists), Purse.Everybody); // both rules cost computers matches on Storm Coast: docs/arrive-together.md
+        for (int p = 0; p < Players.Length; p++) if (setup.Players[p].Computer != null) (World.Wits[p], Players[p].Purse) = (World.Wits[p] & ~(Wit.Closes | Wit.Insists | Wit.Lands), Purse.Everybody); // the first two cost computers matches on Storm Coast: docs/arrive-together.md
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);

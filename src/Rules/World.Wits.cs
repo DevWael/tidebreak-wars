@@ -47,6 +47,8 @@ public enum Wit
     Insists = 1048576,
     /// <summary>Whoever is ahead of the tanks of his group lets them pass, also when the tanks are the slowest.</summary>
     Passes = 2097152,
+    /// <summary>A ship with somebody inside that the sea holds up lands him on the nearest ground, when he is to get out or when it was sent onto dry land. Not for computers, which plan their landings (Match.cs).</summary>
+    Lands = 4194304,
     All = ~0,
 }
 

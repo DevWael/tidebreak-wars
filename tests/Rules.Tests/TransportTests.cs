@@ -158,6 +158,45 @@ public class TransportTests
         Assert.All(men, i => Assert.False(_world.IsSwimming(i)));
     }
 
+    /// <summary>A ship with two squads inside that was sent from its harbour onto land that is dry at low water.</summary>
+    private static (World World, int Ship, int[] Men) SentOntoLand(string map, int x, int y, bool lands)
+    {
+        var world = new World(1, 200, WorldSettings.WithBases, map: new Map(map, 1, MatchMode.Bases, SeaSpeed.Normal));
+        if (!lands) world.Unlearn(nameof(Wit.Lands));
+        int ship = world.Add(Types.Find("drawbridge"), 0, world.Map.Harbour(0));
+        int[] men = [.. Enumerable.Range(0, 2).Select(n => world.Add(Types.Find("riflemen"), 0, world.Map.Home(0, Mover.Land) + n * 3))];
+        world.Give(new Command(0, OrderKind.Enter, -1, world.IdOf(ship), [.. men.Select(world.IdOf)]));
+        for (int t = 0; t < 60 * Second && !men.All(world.IsAboard); t++) world.Step();
+        Assert.All(men, i => Assert.True(world.IsAboard(i)));
+        world.Give(new Command(0, OrderKind.Move, y / 2 * world.Map.Width + x / 2, -1, [world.IdOf(ship)]));
+        return (world, ship, men);
+    }
+
+    /// <summary>It said "Lets them out", and all stayed inside until the sea came.</summary>
+    [Theory, InlineData(true), InlineData(false)]
+    public void A_ship_that_waits_for_the_sea_lets_them_out_when_it_is_told(bool lands)
+    {
+        (World world, int ship, int[] men) = SentOntoLand("Salt Coast", 1070, 1218, lands);
+        (int x, int y) = (-1, -1);
+        for (int t = 0, stood = 0; t < 120 * Second && stood < 3 * Second; t++) { world.Step(); stood = (world.X[ship], world.Y[ship]) == (x, y) ? stood + 1 : 0; (x, y) = (world.X[ship], world.Y[ship]); }
+        Assert.Equal(OrderKind.Move, world.Order[ship]);
+        Assert.All(men, i => Assert.True(world.IsAboard(i)));
+        world.Give(new Command(0, OrderKind.Leave, -1, -1, [world.IdOf(ship)]));
+        for (int t = 0; t < 15 * Second; t++) world.Step();
+        Assert.All(men, i => Assert.Equal(!lands, world.IsAboard(i)));
+    }
+
+    /// <summary>It waited before the bank with everybody inside and was sunk there. Only for people: computers plan their landings.</summary>
+    [Theory, InlineData(true), InlineData(false)]
+    public void Sent_onto_dry_land_a_ship_lands_them_as_near_as_it_gets(bool lands)
+    {
+        (World world, _, int[] men) = SentOntoLand("Nile Delta", 110, 246, lands);
+        for (int t = 0; t < 30 * Second; t++) world.Step();
+        Assert.All(men, i => Assert.Equal(!lands, world.IsAboard(i)));
+        var match = new Match(MatchSetup.Teams(1, "Nile Delta", "1v1") is var setup ? setup with { Players = [setup.Players[0] with { Computer = null }, .. setup.Players.Skip(1).Select(p => p with { Computer = BotLevel.Medium })] } : null!);
+        Assert.Equal((true, false), ((match.World.Wits[0] & Wit.Lands) != 0, (match.World.Wits[1] & Wit.Lands) != 0));
+    }
+
     [Fact]
     public void A_ship_that_lies_dry_lets_them_in_and_out_and_sails_with_the_water()
     {

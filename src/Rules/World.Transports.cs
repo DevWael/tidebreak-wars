@@ -238,6 +238,41 @@ public sealed partial class World
         return true;
     }
 
+    /// <summary>A ship on its way somewhere stops for that when there is ground beside it now. What is planned behind it comes after they are out.</summary>
+    private bool StopsToLetOut(int ship)
+    {
+        if (!Has(ship, Wit.Lands) || Kind[ship] != Mover.Ship || Order[ship] is not (OrderKind.Move or OrderKind.AttackMove) || HasStanding(ship) || !PassengersOf(ship).Exists(i => OutPlace(ship, i) >= 0)) return false;
+        Release(ship);
+        _later[ship] = -1;
+        return BeginLetOut(ship);
+    }
+
+    /// <summary>It has an order to go somewhere, and the sea does not let it.</summary>
+    private bool IsHeldUp(int ship) => Has(ship, Wit.Lands) && Kind[ship] == Mover.Ship && Order[ship] is OrderKind.Move or OrderKind.AttackMove && !HasStanding(ship) && (_later[ship] >= 0 || WaitingForTide(ship));
+
+    /// <summary>
+    /// Sent with somebody inside onto land that is dry now, it waited before the bank for high water, and was sunk there with all of them. It lands them where it
+    /// can now, if that is near. When the sea rises already it waits: then it is there soon, and the ground before it is no place for anybody.
+    /// </summary>
+    private void LandsBefore(int ship)
+    {
+        if (Order[ship] != OrderKind.Move || !IsHeldUp(ship) || _plan[ship].Count > 0 && _plan[ship][0].Kind != OrderKind.Leave || Map.Clock.Phase(Tick) == TidePhase.Rising) return;
+        int goal = GoalOf(ship);
+        if (goal < 0 || Map.Floor[goal] <= Map.Clock.Level(Tick) || Map.Between(CellOf(ship), goal) > Square(OutSearch * Map.CellSize)) return;
+        if (StopsToLetOut(ship)) return;
+        foreach (int i in PassengersOf(ship)) if (LandingPlace(ship, i) is >= 0 and var landing) { LandAt(ship, landing); return; }
+    }
+
+    /// <summary>It goes there and not where it was going, and all get out.</summary>
+    private void LandAt(int ship, int landing)
+    {
+        if (_plan[ship].Count == 0 || _plan[ship][0].Kind != OrderKind.Leave) _plan[ship].Insert(0, (OrderKind.Leave, -1, -1, 0));
+        Release(ship);
+        Halt(ship);
+        _later[ship] = -1;
+        Go(ship, OrderKind.Move, landing);
+    }
+
     /// <summary>Whether everybody inside would find a way out here or near here. The screen asks it before the order.</summary>
     public bool FindsWayOut(int transport)
     {
@@ -332,7 +367,7 @@ public sealed partial class World
         {
             if (!Alive[i]) continue;
             if (_boards[i] != 0) Approach(i);
-            if (_letsOut[i] != 0) Unload(i);
+            if (_letsOut[i] != 0) Unload(i); else if (TypeOf(i).Seats > 0 && (Tick + _beat[i]) % 20 == 0) LandsBefore(i);
             if (_plan[i].Count > 0 && Order[i] == OrderKind.None && TypeOf(i).Seats > 0 && !IsMoving(i) && !IsAwaited(i)) NextWaypoint(i);
         }
     }
@@ -429,9 +464,11 @@ public sealed partial class World
         }
         foreach (int i in inside) if (OutPlace(transport, i) is >= 0 and var place) { PutOut(i, transport, place); return; }
         _doorAt[transport] = Tick + 4;                      // it looks again in a moment
-        if (IsMoving(transport) || _queued[transport] || Order[transport] is not (OrderKind.None or OrderKind.Leave) || (Tick - _letsOut[transport]) % 40 > 3) return;
+        bool waits = IsHeldUp(transport);
+        if (!waits && (IsMoving(transport) || _queued[transport] || Order[transport] is not (OrderKind.None or OrderKind.Leave)) || (Tick - _letsOut[transport]) % 40 > 3) return;
         int landing = -1;
         foreach (int i in inside) if ((landing = LandingPlace(transport, i)) >= 0) break;
+        if (waits) { if (landing >= 0 && landing != GoalOf(transport)) LandAt(transport, landing); return; }
         bool planned = Order[transport] == OrderKind.Leave;
         if (landing < 0)
         {
