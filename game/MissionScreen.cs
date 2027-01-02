@@ -246,7 +246,8 @@ public sealed partial class MissionMap(MissionPlan mission, float near = 1) : Co
             if (mission.Players[p] is { Base: true, Start: { } start } && MapFile.Plan(mission.Map).Starts[start].Land is var land) Home(At([land[0] / 1000, land[1] / 1000]), p);
         // In a field order the enemy stands on it too: everybody knows from where he comes.
         if (mission.Order != null && mission.Groups.FirstOrDefault(g => g.Player == 2 && mission.Places.ContainsKey(g.At)) is { } foe) Home(At(mission.Places[foe.At]), 2);
-        foreach (int[] goal in Goals()) GoalPanel.Mark(this, At(goal), 22, _clock);
+        // Where somebody stands already his flag says enough.
+        foreach (int[] goal in Goals()) if (mission.Order == null || Camps().All(m => m.DistanceTo(new(goal[0], goal[1])) > 45)) GoalPanel.Mark(this, At(goal), 22, _clock);
 
         void Home(Vector2 spot, int player = 0)
         {
@@ -265,11 +266,12 @@ public sealed partial class MissionMap(MissionPlan mission, float near = 1) : Co
     }
 
     /// <summary>Where something is marked, in m.</summary>
-    private IEnumerable<Vector2> Marks()
+    private IEnumerable<Vector2> Marks() => Camps().Concat(Goals().Select(g => new Vector2(g[0], g[1])));
+
+    private IEnumerable<Vector2> Camps()
     {
         for (int p = 0; p < mission.Players.Length; p++) if (mission.IsPerson(p) && !mission.Players[p].Base && mission.Units?.FirstOrDefault(u => u.Player == p) is { } camp) yield return new(mission.Places[camp.At][0], mission.Places[camp.At][1]);
         foreach (MissionPlayer player in mission.Players) if (player is { Base: true, Start: { } start } && MapFile.Plan(mission.Map).Starts[start].Land is var land) yield return new(land[0] / 1000f, land[1] / 1000f);
-        foreach (int[] goal in Goals()) yield return new(goal[0], goal[1]);
     }
 
     // The first goal, or in a mission for two the first one of each.
