@@ -399,13 +399,15 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         float ability = able ? AbilityWide(type) + 4 : 0;
         Stance stance = Battle.StanceOf(same[0]);
         Act[] first = Battle.Selected.All(i => Battle.Match.World.Types[now.Type[i]].Robs) ? [Act.Stop, Act.Retreat] : First; // who cannot fight is not offered it
-        int count = first.Length + (first == First ? 1 : 0) + (mines ? 1 : 0);
+        bool outs = same.Any(i => now.Cargo[i] > 0);
+        int count = first.Length + (first == First || outs ? 1 : 0) + (mines ? 1 : 0);
         float side = (box.Size.X - last - ability - count * 4) / count, x = box.Position.X, y = box.End.Y - high;
         foreach ((Act act, string icon, OrderKind waits) in Orders) if (first.Contains(act)) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
         if (mines) Key(Act.LayMines, "o-mine", Battle.Pending == OrderKind.LayMines);
         // One key for the stance: it says which one it is, and a press takes the next.
         int at = Array.FindIndex(Stances, s => s.Stance == stance);
-        if (first == First) Key(Stances[at].Act, Stances[at].Icon, false, Stances[(at + 1) % Stances.Length].Act);
+        // While somebody is inside, to let him out stands in its place. The stances are above the last key too.
+        if (outs) Key(Act.Scatter, "door", false, called: T("Everybody out")); else if (first == First) Key(Stances[at].Act, Stances[at].Icon, false, Stances[(at + 1) % Stances.Length].Act);
         if (able) PaintAbility(now, new Rect2(x, y, ability - 4, high), type, same);
         var more = MoreOrders = new Rect2(box.End.X - last, y, last, high);
         if (all || Hovers(more)) KeyBox(this, more, Hovers(more), all);
@@ -422,14 +424,14 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Box(this, rest);
         Area(rest);
         (x, y) = (rest.Position.X + 8, rest.Position.Y + 6);
-        foreach ((Act act, string icon, OrderKind waits) in Orders) if (!First.Contains(act)) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
+        foreach ((Act act, string icon, OrderKind waits) in Orders) if (!First.Contains(act) && !(outs && act == Act.Scatter)) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
         (x, y) = (rest.Position.X + 8, y + high + 4);
         if (first == First) foreach ((Act act, string icon, Stance which) in Stances) Key(act, icon, which == stance);
         Key(Act.GoHome, "repair", same.All(Battle.CaresOf));
         if (selves) PaintSelf(new Rect2(rest.Position.X + 8, y + high + 4, rest.Size.X - 16, SwitchHigh - 4), same.All(Battle.AutoOf));
 
         // The sign, and the key for it. With room for it the name stands there too, else in the card under the mouse.
-        void Key(Act act, string icon, bool lit, Act? does = null)
+        void Key(Act act, string icon, bool lit, Act? does = null, string? called = null)
         {
             var key = new Rect2(x, y, side, high);
             if (lit || side < 80 || Hovers(key)) KeyBox(this, key, Hovers(key), lit); // on the steel only sign and word
@@ -442,7 +444,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             else
             {
                 Relief(this, icon, new Vector2(key.GetCenter().X, y + 20 + lower), 34 * grow, ink);
-                string name = Keys.Of(act).Name;
+                string name = called ?? Keys.Of(act).Name;
                 Plain(this, new Vector2(key.GetCenter().X, key.End.Y - 6 - lower / 2), name, Menu.Letters(name, Kit.Small, side - 4, Strong, true), Ink, HorizontalAlignment.Center, Strong);
                 if (does == null && ShowsKeys) KeyName(this, act, key, new Vector2(key.End.X - 4, y + 14), side / 2 - 18, KeyInk(key), HorizontalAlignment.Right, Kit.Small);
             }
