@@ -253,14 +253,22 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
     {
         VBoxContainer into = _about!;
         foreach (Node old in into.GetChildren()) { into.RemoveChild(old); old.QueueFree(); }
-        // Its picture, or the shore from above.
+        // Its picture, or the map from above. Of a broken file there is only a sign.
         Texture2D? shot = Chosen is { } picked ? SavePicture.Read(picked.Picture) : null;
-        var picture = new TextureRect { Texture = shot ?? Handed.Picture("loading"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, Name = "Shot", CustomMinimumSize = new Vector2(0, 230), SizeFlagsVertical = SizeFlags.ExpandFill }; // it takes all the room that the facts leave
-        if (shot == null) picture.Modulate = new Color(1, 1, 1, 0.35f);
+        TextureRect picture = shot == null && Chosen?.Head is { } seen && MapFile.Knows(seen.Map) ? new MapPicture(seen.Map, CoastWork.Page.List) { Name = "Shot" } // no text
+            : new TextureRect { Texture = shot, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, Name = "Shot" }; // no text
+        (picture.CustomMinimumSize, picture.SizeFlagsVertical) = (new Vector2(0, 230), SizeFlags.ExpandFill); // it takes all the room that the facts leave
         into.AddChild(picture);
         var edge = new ReferenceRect { EditorOnly = false, BorderColor = Kit.Corner, BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
         edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         picture.AddChild(edge);
+        if (Chosen is { Head: null })
+        {
+            var middle = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
+            middle.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            picture.AddChild(middle);
+            Menu.Sign(middle, "warning", 120, new Color(Kit.Warning, 0.7f)); // no text
+        }
         if (Chosen is not { } save) return;
         if (save.Head is { } head) KeptPages.Facts(into, head, WrongWith(save) != "");
         if (save.Head is { IsForFriends: true } ours) KeptPages.Fact(into, "person", Menu.Facts([.. ours.Friends!.Where(f => f.Player != ours.Me).Select(f => f.Name)]), T("Friends")); // no text
