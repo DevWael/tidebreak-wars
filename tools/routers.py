@@ -86,10 +86,10 @@ class Lab:
         for one in self.programs: one.wait()
         for space in self.spaces: subprocess.run(f"ip netns del {space}", shell=True)
 
-def code(): # the last letter is made from the others
+def code(first=None): # the last letter is made from the others
     letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-    plain = CODE.replace("-", "")
-    return CODE + letters[(7 + sum((2 * n + 1) * letters.index(c) for n, c in enumerate(plain))) % 32]
+    plain = (first or CODE).replace("-", "")
+    return (first or CODE) + letters[(7 + sum((2 * n + 1) * letters.index(c) for n, c in enumerate(plain))) % 32]
 
 ROOTS = "--roots=45.9.0.1:6881,45.9.0.2:6881"
 
@@ -113,6 +113,40 @@ def meet(one, other, number, plays=True):
         if not table: return "–" if "NoWay" in b or "Nobody" in b else "?"
         same = not plays or all(prints) and prints[0][1] == prints[1][1]
         return f"{int(table[1]) / 1000:.1f} s" + ("" if same else " but the match did not end")
+    finally: lab.close()
+
+def mix():
+    """Two in one house, two outside, each behind a router of his own. The host goes at 30 s of the match, somebody outside dies at 60 s and comes back with the same code."""
+    lab = Lab("mix")
+    try:
+        home, (third,), (fourth,) = lab.house("usual", 2), lab.house("usual"), lab.house("provider")
+        # Another group in the same house, with another code. Nobody of them may ever sit at the other table.
+        strange = lab.house("usual")[0]
+        time.sleep(1)
+        common = [f"--code={code()}", ROOTS, "--ways", "--ticks=3000", "--speed=2", "--people=4", "--computers=0", "--usual-port", "--longest=140", "--map=Practice for eight", "--weather=20,10,10,0"]
+        other = [f"--code={code('ABCD-EFGH-JKL')}", ROOTS, "--people=2", "--computers=0", "--longest=40", "--sits"]
+        programs = {"host": lab.start(home[0], [TEST, "host", *common, "--name=Nour", "--do=600:leave"], "nour")}
+        beside = lab.start(home[1], [TEST, "host", *other, "--name=Lena", "--port=47900"], "lena")
+        time.sleep(4)
+        programs["second"] = lab.start(home[1], [TEST, "join", *common, "--name=Sami"], "sami")
+        programs["third"] = lab.start(third, [TEST, "join", *common, "--name=Mei"], "mei")
+        dies = lab.start(fourth, [TEST, "join", *common, "--name=Jo", "--key=77"], "jo")
+        guest = lab.start(strange, [TEST, "join", *other, "--name=Karim"], "karim")
+        for _ in range(900):
+            time.sleep(0.1)
+            if re.search(r"tick 1[2-9]\d\d", open(programs["third"].log).read()): break
+        subprocess.run(["pkill", "-9", "-f", "--", "--name=Jo --key=77"])
+        time.sleep(3)
+        programs["back"] = lab.start(fourth, [TEST, "join", *common, "--name=Jo", "--key=77"], "jo-again")
+        for one in ("second", "third", "back"):
+            try: programs[one].wait(120)
+            except subprocess.TimeoutExpired: pass
+        for name, one in programs.items():
+            said = open(one.log).read()
+            print(name, *re.findall(r"stage \w+.*|news \w+ \d+|friend .*: (?:is|goes|no way).*|.*print \w+", said), sep="\n    ")
+        prints = {re.search(r"print (\w+)", open(programs[n].log).read())[1] for n in ("second", "third", "back")}
+        apart = "stage Table" in open(guest.log).read()
+        print("MIX PASS" if len(prints) == 1 and apart else f"MIX FAIL {prints} {apart}")
     finally: lab.close()
 
 def router(kind, address):
@@ -153,6 +187,7 @@ def router(kind, address):
 if __name__ == "__main__":
     match sys.argv[1:]:
         case ["router", kind, address]: router(kind, address)
+        case ["mix"]: mix()
         case ["meet", one, other]: print(meet(one, other, 1))
         case ["meet"]:
             pairs = list(itertools.product(KINDS, KINDS))

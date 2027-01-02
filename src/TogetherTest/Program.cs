@@ -77,12 +77,13 @@ int One(bool host)
     var clock = Stopwatch.StartNew();
     long Now() => clock.ElapsedMilliseconds;
     ICarrier way = new BadCarrier(new UdpCarrier(host || Text("code", "") != "" && args.Contains("--usual-port") ? Number("port", UdpCarrier.UsualPort) : 0, onlyHere: args.Contains("--here")), weather, Environment.ProcessId, Now), carrier = way;
-    if (TableCode.Read(Text("code", "")) is { } code) carrier = new FarCarrier(way, code, Now, new FarSettings { Roots = Text("roots", "").Split(',', StringSplitOptions.RemoveEmptyEntries), AsksRouter = args.Contains("--router") }) { Near = args.Contains("--near") };
+    if (TableCode.Read(Text("code", "")) is { } code) carrier = new FarCarrier(way, code, Now, new FarSettings { Roots = Text("roots", "").Split(',', StringSplitOptions.RemoveEmptyEntries), AsksRouter = args.Contains("--router"), CallsHouse = true }) { Near = args.Contains("--near") };
     Passport me = Passport.New(Text("name", host ? "Host" : $"Guest {Environment.ProcessId}"));
     if (Text("key", "") is { Length: > 0 } key) me = me with { Key = ulong.Parse(key) }; // who begins his program anew is the same person
     ulong? rules = args.Contains("--stranger") ? 1 : null;
     Session session = host ? Session.Host(carrier, me, Villages.Table(people, computers, Text("map", "Storm Coast")), clock: Now, version: "test", rules: rules) : carrier is FarCarrier far ? Session.Join(far, me, clock: Now, version: "test", rules: rules) : Session.Join(carrier, IPEndPoint.Parse(Text("at", $"127.0.0.1:{UdpCarrier.UsualPort}")), me, clock: Now, version: "test", rules: rules);
     using var one = new Participant(me.Name, session, BotLevel.Hard) { TickTakes = Number("tick", 0), BuildsFor = Number("builds", 0) };
+    using HouseDoor? door = carrier is FarCarrier ? new HouseDoor(session) : null;
     if (args.Contains("--breathe")) session.Breathe(); // as the game does
     (int Tick, string What)[] steps = [.. Text("do", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split(':')).Select(s => (int.Parse(s[0]), s[1]))];
     long over = -1, began = -1, wishedAt = -10_000, toldAt = 0;
@@ -95,6 +96,7 @@ int One(bool host)
     while (over < 0 || Now() - over < 1500)
     {
         one.Look(Now(), until);
+        door?.Look();
         while (session.NextNews() is { } news) Say($"news {news.Kind} {news.Player}");
         if (session.Stage != before) Say($"stage {before = session.Stage}{(session.Stage == Stage.Refused ? $" {session.Refusal} {session.OtherVersion}" : "")}");
         if (Now() - toldAt >= 1000) { toldAt = Now(); Say($"tick {one.Match?.World.Tick ?? -1} {(session.IsHost ? "host" : "guest")} here {session.Persons.Count(p => p.Presence is Presence.Here or Presence.Slow)} awaited {session.Awaited.Count()} paused {session.PausedBy} speed {session.Percent} led {session.PersonOf(session.Player)?.Presence == Presence.Led}"); }
