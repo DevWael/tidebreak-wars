@@ -150,6 +150,18 @@ night_moon={
 "type": "vec4",
 "value": Vector4(0, 1, 0, 0)
 }
+hour_road={
+"type": "vec4",
+"value": Vector4(0.62, 0.76, 1, 0)
+}
+hour_sea={
+"type": "vec4",
+"value": Vector4(0.5, 0.78, 1.02, 0)
+}
+hour_surf={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 cloud_torn={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

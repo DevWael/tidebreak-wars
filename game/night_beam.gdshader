@@ -11,7 +11,7 @@ varying flat vec4 light;
 void vertex() {
 	along = 0.5 - VERTEX.y;
 	across = VERTEX.x * 2.0;
-	light = COLOR;
+	light = COLOR * mix(0.40, 1.0, smoothstep(70.0, 200.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz))); // from near a wide beam would be a grey wall
 	vec3 lamp = MODEL_MATRIX[3].xyz, way = MODEL_MATRIX[2].xyz, at = lamp + way * along;
 	vec3 side = normalize(cross(way, CAMERA_POSITION_WORLD - at) + vec3(0.0001));
 	at += side * across * mix(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), along);
