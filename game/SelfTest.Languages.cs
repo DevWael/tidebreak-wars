@@ -594,7 +594,7 @@ public partial class SelfTest
             main.Preview("loading");
             await Frames(30);
             foreach (string country2 in (string[])[own, other])
-                if (!Find<CommanderPoster>(main).Any(p => p.IsVisibleInTree() && p.Shown == T(Commander.Of(country2)!.Name))) wrong.Add($"no name: {country2}");
+                if (!Find<LoadingFace>(main).Any(p => p.IsVisibleInTree() && p.Shown.Contains(T(Commander.Of(country2)!.Name)))) wrong.Add($"no name: {country2}");
             if (!Fits() || !Inside()) wrong.Add($"does not fit: {own}, {other}");
             Shoot($"{tongue.Id}-commander-{other}");
         }
