@@ -317,6 +317,25 @@ public class EconomyTests
     }
 
     [Fact]
+    public void Legs_are_paid_from_what_is_being_made_when_there_is_no_money()
+    {
+        int hangar = Add(Hangar, Home - 20), legs = _match.LegsCost(0, Plant), price = _match.PriceOf(0, Skiff);
+        Me.Queue.Add(new Job(Plant, World.IdOf(Hall), 700, 30_000, JobState.Ready));
+        Me.Queue.Add(new Job(Skiff, World.IdOf(hangar), price / 2, 10_000));
+        Me.Money = 0;
+        int spent = Me.Spent;
+        Assert.Equal(Site.Fine, _match.CheckPlace(0, Plant, Lowland, true));
+        Give(OrderKind.Place, Plant, Lowland, legs: true);
+        Run(1);
+        Assert.True(World.Legs[World.Count - 1]);
+        Job skiff = Assert.Single(Me.Queue);
+        Assert.InRange(Me.Money, 0, 20);
+        Assert.InRange(skiff.Paid, price / 2 - legs, price / 2 - legs + 20);
+        Assert.InRange(skiff.Work, 1, 9_999);
+        Assert.InRange(Me.Spent - spent, 0, 20);
+    }
+
+    [Fact]
     public void Legs_cost_a_quarter_more_when_the_building_is_placed()
     {
         Me.Queue.Add(new Job(Plant, World.IdOf(Hall), 700, 30_000, JobState.Ready));
