@@ -146,7 +146,12 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
         into.AddChild(picture);
         string wrong = WrongWith(one);
         if (wrong == "" && one.Head != null) picture.AddChild(new StoryDoor(() => { if (_question == null && Chosen is { } two && WrongWith(two) == "") Story?.Invoke(two.File); }));
-        if (one.Head is { } head) KeptPages.Facts(into, Facts(head), false);
+        if (one.Head is { } head)
+        {
+            KeptPages.Facts(into, Facts(head), false);
+            // As a save: with whom it was played.
+            if (head.Persons is { Count: > 1 } persons) KeptPages.Fact(into, "person", T("Friends"), Menu.Facts([.. persons.Where(p => p.Key != head.Me).OrderBy(p => p.Key).Select(p => Together.Called.Clean(p.Value, Together.Post.MostName))])); // no text
+        }
         else KeptPages.Fact(into, "folder", T("File"), one.File); // no text
         if (_watch != null) _watch.Disabled = wrong != "";
         HBoxContainer keys = Menu.Row(into, 14);
