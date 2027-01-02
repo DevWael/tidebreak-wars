@@ -325,6 +325,7 @@ public partial class Battle
                 Tread(foot, 1.6f, 80);
                 _units.Feel(foot, 1);
                 QuakeFar(foot, 0.75f);
+                IsleStrides(foot, wet);
                 break;
             case EventKind.IsleShoots when happened.Unit >= 0:
                 if (_isle == null || Now.Isle is not { } shooter) break;

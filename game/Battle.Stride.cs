@@ -42,6 +42,18 @@ public partial class Battle
         Foretells(foot, heavy);
     }
 
+    /// <summary>The walking island sets a leg down: a wave through the ground, earth as high as a house on land, and it is felt from twice as far away as a giant.</summary>
+    private void IsleStrides(Vector3 foot, bool wet)
+    {
+        Shock.Send(foot, 0.10f, hot: false);
+        if (!wet)
+        {
+            _plumes.Scatter(foot, 9, 20, 34, Clods, 1.7f);
+            _plumes.Roll(foot, 15, new Color(0.42f, 0.35f, 0.27f, 0.45f), 0.1f, 26);
+        }
+        Foretells(_focus.Lerp(foot, 0.55f) with { Y = foot.Y }, true);
+    }
+
     private readonly Dictionary<int, double> _beats = []; // by dock: its last beat
 
     /// <summary>Before it wakes its heart begins to beat: in the last part of the work the ground jumps under the dock, slowly at first and then faster, and whatever stands beside it jumps too.</summary>

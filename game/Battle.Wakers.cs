@@ -68,6 +68,7 @@ public partial class Battle
                 Quake(heart, 1);
             });
             if (dry) Strikes.Marks.Burn(StrikeMarks.Kind.Frost, heart, 40, now, 80);
+            Smoulders(from, way * length, dry, heavy: false);
             return;
         }
         Soon(0.55, () =>
@@ -86,6 +87,22 @@ public partial class Battle
         if (dry) Strikes.Marks.Burn(StrikeMarks.Kind.Rift, heart, 46, now, 170);
         Glimmers(heart, 56, Steam * 1.1f, 80);
         LetAshFall(heart, 80, 4, 45, 1);
+        Smoulders(from, way * length, dry, heavy: true);
+    }
+
+    /// <summary>A giant that has fallen is seen from far away for a minute and a half: the furnace burns on under a black column, and out of the hull of the lighthouse comes thin white smoke.</summary>
+    private void Smoulders(Vector3 from, Vector3 along, bool dry, bool heavy)
+    {
+        Vector3 At(float part, float up) => (from + along * part) with { Y = Math.Max(BedAt(from.X + along.X * part, from.Z + along.Z * part), WaterLevel) + up };
+        if (heavy)
+        {
+            _plumes.Pillar(At(0.5f, 9), 7.5f, 95, 0.95f, 3.5f, 12);
+            for (int n = 0; n < 4; n++) _plumes.Pillar(At(0.15f + 0.24f * n, 5), 2.8f, 75, 0.9f, 3 + 0.7f * n, 6);
+            if (dry) for (int n = 0; n < 5; n++) _plumes.Fire(At(0.1f + 0.2f * n, 4) + along.Cross(Vector3.Up).Normalized() * (n % 2 * 14 - 7), 3.4f, 70, 0, 2 + 0.4f * n);
+            return;
+        }
+        for (int n = 0; n < 4; n++) _plumes.Pillar(At(0.1f + 0.27f * n, 4), 3.2f - 0.4f * n, 75, 0.7f, 3 + 0.8f * n, 7, new Color(0.62f, 0.66f, 0.72f));
+        if (dry) for (int n = 0; n < 2; n++) _plumes.Fire(At(0.25f + 0.4f * n, 3), 2.2f, 45, 0.3f, 2.5f);
     }
 
     /// <summary>Its weight stays in the ground for a while, and the joint above the foot lets off steam.</summary>
