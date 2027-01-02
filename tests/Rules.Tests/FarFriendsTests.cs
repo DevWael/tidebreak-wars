@@ -590,7 +590,13 @@ public class FarFriendsTests
         Play(25_000);
         Participant Comes() { var who = new Participant("Sami", Guest(far, code, sami), BotLevel.Easy); all.Add(who); return who; }
         // The host packs the match beside the game, on the clock of the wall: so what counts is that it has arrived, not how long the clock of the test has run.
-        void Arrives(Participant who) { for (int n = 0; n < 400 && who.Session is not { Stage: Stage.Playing }; n++) { Play(100); Thread.Sleep(10); } Assert.Equal(Stage.Playing, who.Session.Stage); Play(1000); }
+        void Arrives(Participant who)
+        {
+            var wall = System.Diagnostics.Stopwatch.StartNew();
+            while (who.Session.Stage != Stage.Playing && wall.Elapsed.TotalSeconds < 90) { Play(20); Thread.Sleep(20); }
+            Assert.True(who.Session.Stage == Stage.Playing, $"{who.Session.Stage}: {string.Join(" | ", who.Session.Log.TakeLast(8))} || {string.Join(" | ", host.Log.TakeLast(8))}");
+            Play(1000);
+        }
         Participant late = Comes();
         Play(9000);
         host.Answer(Assert.Single(host.Knocks), true);
