@@ -28,6 +28,58 @@ internal static class Fronts
         return 0;
     }
 
+    /// <summary>
+    /// Attacks of computers in the moment in which they meet the enemy: how far the tanks are ahead of the guns and of the others, on the way to the enemy.
+    /// fronts arrive 20 Hard map="Storm Coast" from=3. The best moments are printed for tools/look.sh.
+    /// </summary>
+    public static int Arrive(string map, int matches, BotLevel level, string[] args)
+    {
+        string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+        int minutes = int.Parse(Said("minutes") ?? "30");
+        ulong from = ulong.Parse(Said("from") ?? "3");
+        string[][] pairs = [["france", "russia"], ["usa", "russia"], ["germany", "egypt"], ["ukraine", "north-korea"], ["usa", "egypt"], ["pakistan", "iran"], ["germany", "china"]];
+        var met = new List<(double Guns, double Others, int Size, int Worth, string Words)>();
+        Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads") ?? "2") }, n =>
+        {
+            string[] pair = pairs[n % pairs.Length];
+            MatchSetup setup = MatchSetup.Teams(from + (ulong)n, map, "1v1", level).With(pair);
+            var match = new Match(setup with { Sea = SeaSpeed.Slow, SeaFrom = UsualMatch.BeginsAt(SeaSpeed.Slow, setup) }); // as tools/look.sh plays it
+            World w = match.World;
+            if (args.Contains("before")) for (int p = 0; p < 2; p++) w.Wits[p] &= ~Wit.Passes;
+            int[] last = [-9999, -9999];
+            while (match.Winner < 0 && w.Tick < minutes * 1200)
+            {
+                match.Step();
+                if (w.Tick % 20 != 0) continue;
+                for (int p = 0; p < 2; p++)
+                {
+                    if (w.Tick - last[p] < 45 * 20 || match.BuilderOf(p) is not { } builder) continue;
+                    int[] all = [.. builder.Out.Where(o => !o.Raids && w.Alive[o.Unit] && !w.IsAboard(o.Unit) && w.Kind[o.Unit] is Mover.Land or Mover.Hover or Mover.Foot && w.TypeOf(o.Unit).Damage > 0).Select(o => o.Unit)];
+                    int first = -1, foe = -1;
+                    double near = 75;
+                    foreach (int i in all)
+                        for (int e = 0; e < w.Count; e++)
+                            if (w.Alive[e] && w.Player[e] == 1 - p && w.TypeOf(e).Damage > 0 && Metres(w, i, e) is var far && far < near) (near, first, foe) = (far, i, e);
+                    if (first < 0) continue;
+                    int[] group = [.. all.Where(i => Metres(w, i, first) < 110)];
+                    int[] tanks = [.. group.Where(i => w.TypeOf(i).Armour == Armour.Heavy && w.TypeOf(i).Range < 70_000)], guns = [.. group.Where(i => w.TypeOf(i).Range >= 70_000)], rest = [.. group.Except(tanks).Except(guns)];
+                    if (group.Length < 6 || tanks.Length < 2 || guns.Length < 2) continue;
+                    last[p] = w.Tick;
+                    double x = group.Average(i => w.X[i] / 1000.0), y = group.Average(i => w.Y[i] / 1000.0), dx = w.X[foe] / 1000.0 - x, dy = w.Y[foe] / 1000.0 - y, long_ = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
+                    double Ahead(int[] some) => some.Length == 0 ? 0 : some.Average(i => ((w.X[i] / 1000.0 - x) * dx + (w.Y[i] / 1000.0 - y) * dy) / long_);
+                    string words = $"--map=\"{map}\" --sea=Slow --seed={from + (ulong)n} --teams=1v1 --countries={string.Join(',', pair)} --level={level} at {w.Tick},{(int)((x + w.X[foe] / 1000.0) / 2)},{(int)((y + w.Y[foe] / 1000.0) / 2)} ({pair[p]}: {string.Join(", ", group.GroupBy(i => w.TypeOf(i).Id).OrderByDescending(g => g.Count()).Select(g => $"{g.Count()} {g.Key}"))}), foe {dx:F0},{dy:F0}";
+                    lock (met) met.Add((Ahead(tanks) - Ahead(guns), rest.Length == 0 ? 0 : Ahead(tanks) - Ahead(rest), group.Length, tanks.Length, words));
+                }
+            }
+        });
+        if (met.Count == 0) { Console.WriteLine("no attack with tanks and guns"); return 0; }
+        Console.WriteLine($"{map}, {level}: {met.Count} attacks with two tanks and two guns or more met the enemy; tanks ahead of the guns by {met.Average(m => m.Guns):F0} m on average, ahead at all in {met.Count(m => m.Guns > 0)}, by 8 m and more in {met.Count(m => m.Guns >= 8)}; ahead of the others by {met.Average(m => m.Others):F0} m; {met.Average(m => m.Size):F0} units, {met.Average(m => m.Worth):F1} tanks");
+        foreach (var m in met.OrderByDescending(m => m.Size).Take(10)) Console.WriteLine($"  {m.Guns,4:F0} m, {m.Size} units, {m.Words}");
+        return 0;
+
+        static double Metres(World w, int a, int b) => Math.Sqrt(Math.Pow((w.X[a] - w.X[b]) / 1000.0, 2) + Math.Pow((w.Y[a] - w.Y[b]) / 1000.0, 2));
+    }
+
     private static double Fight(Catalogue types, int money, string one, string other, ulong seed, bool turned)
     {
         var world = new World(seed, 160, WorldSettings.WithBases, types: types);

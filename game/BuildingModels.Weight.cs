@@ -31,14 +31,14 @@ public partial class BuildingModels
     /// <summary>What its moving parts do in this picture. Call it once for each building.</summary>
     /// <param name="spins">The angle of what turns by itself.</param>
     /// <returns>How the whole leans, or nothing.</returns>
-    private Basis? Heave(int slot, Model model, float wanted, bool aims, bool asleep, bool works, bool unpowered, out float spins)
+    private Basis? Heave(int slot, Model model, float wanted, float most, float push, bool asleep, bool works, bool unpowered, out float spins)
     {
         ref Bulk it = ref _bulk[slot];
         bool isNew = it.Seen == 0 || _clock - it.Seen > Math.Max(0.5, _delta * 2.5);
         if (isNew) it = new Bulk { Asleep = asleep, Went = -9, Sag = unpowered ? 1 : 0, Load = _wants[slot] };
         else it.Load = Mathf.MoveToward(it.Load, _wants[slot], _delta * 0.25f); // after the strike it does not fall shut
         it.Seen = _clock + 1e-6;
-        if (model.Moves is 0 or 4 && !asleep) UnitModels.Swing(ref _turret[slot], ref it.TurretPace, wanted, aims ? 3 : 0.6f, aims ? 9 : 1.5f, _delta);
+        if (model.Moves is 0 or 4 && !asleep) UnitModels.Swing(ref _turret[slot], ref it.TurretPace, wanted, most, push, _delta);
         if (it.Asleep != asleep) (it.Asleep, it.Went) = (asleep, _clock);
         if (works) it.Worked = _clock;
         if (model.Swings)

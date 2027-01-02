@@ -99,7 +99,7 @@ public partial class Battle
         var ahead = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
         Vector3 speed = flew ? ahead * (type.Jet && !slow ? 26 : slow ? 5 : 9) : default;
         Landscape land = _terrain.Land;
-        var scene = new Collapse.Scene(how, where, moves, (part, at) => type.IsBuilding ? BuildingModels.Moved(type, moves, part, at) : UnitModels.Moved(type, moves, part, at), how == Ruin.Crash && Soaring.Flies ? RoofsAround(spot) : land.HeightAt, level, type.IsBuilding ? HitFrom(unit, spot) : BlowFrom(unit, spot), unit * 7919 + Now.Tick, speed, Slow: slow, Quiet: type.Role is Role.GoldTruck or Role.Transport, End: unit % 3, Down: Soaring.Flies && flew ? FallOf(type) : FallKind.Spiral, Wing: flew ? _soaring.StateOf(unit).Wound : 0);
+        var scene = new Collapse.Scene(how, where, moves, (part, at) => type.IsBuilding ? BuildingModels.Moved(type, moves, part, at, BuildingModels.LiftIn(where.Basis)) : UnitModels.Moved(type, moves, part, at), how == Ruin.Crash && Soaring.Flies ? RoofsAround(spot) : land.HeightAt, level, type.IsBuilding ? HitFrom(unit, spot) : BlowFrom(unit, spot), unit * 7919 + Now.Tick, speed, Slow: slow, Quiet: type.Role is Role.GoldTruck or Role.Transport, End: unit % 3, Down: Soaring.Flies && flew ? FallOf(type) : FallKind.Spiral, Wing: flew ? _soaring.StateOf(unit).Wound : 0);
         Heal(unit);
         float stays = how switch { Ruin.Ship => 55, Ruin.Vehicle => 26, Ruin.Crash => slow ? 70 : 24, _ => type.IsBuilding ? RuinStays : 24 };
         int weight = type.IsBuilding || Sails(type) || slow ? 3 : how == Ruin.Crash ? 2 : 1;
@@ -125,7 +125,7 @@ public partial class Battle
         if (look.Cut is not { } cut) return Ruin.Fold;
         Vector3 size = cut.Box.Size;
         if (type.Model.Contains("dome") || type.Model.Contains("uplink") || type.Model.Contains("halo")) return Ruin.Burst;
-        return size.Y > 1.15f * Math.Min(size.X, size.Z) && size.Y > 7 ? Ruin.Topple : Ruin.Fold;
+        return size.Y > (type.Tab == Tab.Defences && type.Guns.Length > 0 ? 0.9f : 1.15f) * Math.Min(size.X, size.Z) && size.Y > (type.Guns.Length > 0 ? 5.8f : 7) ? Ruin.Topple : Ruin.Fold;
     }
 
     /// <summary>Where the last blow came from: the nearest shot that was on its way, or somebody who aimed at it.</summary>

@@ -453,3 +453,18 @@ January 1, 2027, in the cloud, without a graphics card. Version 0.33 and the joi
 - **Less than [lighter.md](lighter.md) says for battles.** That was measured before people, land and clear battles were joined. Units ask for 0.04 ms more in the battle of 220 and 0.09 ms more in that of 800 than in 0.33, so what was saved there is used up. Which of the new things uses how much was not measured.
 - **How one starts the game matters.** Started bare, without the settings of `tools/play.sh`, both versions are slower and stutter more. The game says so in its first lines.
 - One of the six runs of 0.33 stopped early: the measuring tool played a tick while the game was still at the one before. Only the tool does that.
+
+## What version 0.35 costs
+
+January 1, 2027, in the cloud, without a graphics card, measured in the same way: 0.34 and 0.35 before the villages were joined, side by side, each started as `tools/play.sh` does.
+
+| Work of the processor for one picture | The middle, 0.34 → 0.35 | The slowest 1 of 100 |
+| --- | --- | --- |
+| A base | 0.97 → 1.05 ms | 3.5 → 2.5 ms |
+| Battle of 220 | 1.96 → 1.98 ms | 6.1 → 5.9 ms |
+| The same in a storm at night | 2.27 → 2.20 ms | 5.3 → 5.5 ms |
+| Battle of 800 | 3.30 → 3.35 ms | 8.5 → 9.1 ms |
+| Late game of eight, Great Delta | 2.15 → 2.82 ms | 6.5 → 7.4 ms |
+
+- **All of it is chance but the last row, and that is another match:** computers build main tanks now, so after 20 minutes other armies stand there and more burns. With the rules of 0.34 and the aircraft and repairs of 0.35 the same match costs 2.20 ms, against 2.21 ms in 0.34.
+- **Villages** were measured apart: [villages.md](villages.md). At most 1.1 % more triangles in a view with a village.
