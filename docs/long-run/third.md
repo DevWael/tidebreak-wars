@@ -6,7 +6,7 @@ The same sheets and the same questions as in [second.md](second.md), marked by t
 
 - **Fifteen sheets of the second inspection lay hidden among the new ones.** The fresh judges gave these same pictures 0.4 more than the judges before them (near +0.7, shot +0.8, card +0.6, the rest +0.1 to +0.3). A single mark was off by 0.9 on average, and by 3 at most.
 - **Six pieces were marked by both judges.** They were 0.6 apart on average, 2 at most, and neither is the milder one.
-- So a single mark says little, and a mean over twenty pieces is good to about 0.3. **The step from the second to the third look (6.7 to 7.0) is no bigger than the mildness of the new judges.** Sure are only the larger steps: soldiers while they move (4.0 to 5.6) and in the world (4.0 to 5.4), vehicles in the world (6.0 to 7.1), defences at rest (4.0 to 5.2).
+- So a single mark says little, and a mean over twenty pieces is good to about 0.3. **The step from the second to the third look (6.6 to 6.9) is no bigger than the mildness of the new judges.** Sure are only the larger steps: soldiers while they move (4.0 to 5.6) and in the world (4.0 to 5.4), vehicles in the world (6.0 to 7.1), defences at rest (4.0 to 5.2).
 - Shots of aircraft are not comparable with the looks before: the tool had put the target behind them. It now lies ahead.
 
 ## Marks by kind: first, second, **now**
