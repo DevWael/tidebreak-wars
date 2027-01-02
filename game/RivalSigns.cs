@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The score between the player and a rival, as a corner of his picture.</summary>
 public static class RivalScore
 {
-    public const float Wide = 112, High = 104;
+    public const float Wide = 112, High = 82;
     public static readonly Color Yours = Look.Sea, Theirs = Kit.Enemy;
 
     /// <summary>As it is drawn, for the self-test.</summary>
@@ -14,7 +14,7 @@ public static class RivalScore
 
     /// <param name="corner">The upper right corner of the picture.</param>
     /// <param name="part">How large: 1 for a picture of 414 units.</param>
-    /// <param name="near">From 0 to 1: under the mouse come the highest level that was beaten, and the day.</param>
+    /// <param name="near">From 0 to 1: under the mouse comes the highest level that was beaten.</param>
     public static void Draw(CanvasItem on, Vector2 corner, float part, Rivalry rivalry, float near = 0)
     {
         if (rivalry.Standing == Standing.Unmet) return;
@@ -40,7 +40,6 @@ public static class RivalScore
         // The highest level at which the player has won.
         int best = rivalry.Best is { } level ? (int)level + 1 : 0;
         for (int n = 0; n < 4; n++) Look.Icon(on, "best", new Vector2(right - (80 - n * 21) * part, top + 68 * part), 19 * part, n < best ? Kit.Rest : new Color(1, 1, 1, 0.20f)); // no text
-        Look.Plain(on, new Vector2(right - 49 * part, top + 94 * part), Records.ShortestDay(rivalry.Last!.Match.Ended), Big(Kit.Small), Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
     }
 }
 
@@ -108,7 +107,11 @@ public sealed partial class SpeechBubble : Control
     /// <param name="foot">How much of the picture below stays free.</param>
     public void Below(Nation nation, Vector2 picture, float part, float foot, bool on)
     {
-        if (!Follow(on, part, Kit.Title, picture.X - 40 * part, picture.X * 0.72f)) return; // with its edge it is never wider than the picture
+        // Two lines leave the mouth free; only what is long gets smaller letters for it.
+        int letters = 25;
+        float room = picture.X - 46 * part;
+        while (letters > 20 && Look.Strong.GetMultilineStringSize(_words.Text, HorizontalAlignment.Center, room, (int)MathF.Round(letters * part)).Y > 2.5f * Look.Strong.GetHeight((int)MathF.Round(letters * part))) letters--;
+        if (!Follow(on, part, letters, picture.X - 46 * part, picture.X * 0.72f)) return; // with its edge it is never wider than the picture
         Position = new Vector2((picture.X - Size.X) / 2, picture.Y - foot - Size.Y);
         _tail = new Vector2((FaceMap.Of(nation.Id)?.Eyes.X ?? 0.5f) * picture.X - Position.X, -20 * part);
         PivotOffset = new Vector2(_tail.X, 0);
@@ -146,11 +149,11 @@ public sealed partial class SpeechBubble : Control
         float text = Tall(room), inside = room;
         while (inside > 90 * part && Tall(inside - 6 * part) <= text) inside -= 6 * part;
         inside += 4 * part;
-        float wide = Math.Max(inside + 34 * part, least), high = text + 22 * part;
+        float wide = Math.Max(inside + 34 * part, least), high = text + 26 * part;
         _words.AddThemeFontSizeOverride("font_size", size); // no text
         _words.VisibleRatio = _written;
         Size = new Vector2(wide, high);
-        (_words.Position, _words.Size) = (new Vector2((wide - inside) / 2, 9 * part), new Vector2(inside, text + 2));
+        (_words.Position, _words.Size) = (new Vector2((wide - inside) / 2, 11 * part), new Vector2(inside, text + 2));
         Scale = Vector2.One * (0.7f + 0.3f * Mathf.Sin(_seen * Mathf.Pi / 2));
         Modulate = new Color(1, 1, 1, _seen);
         QueueRedraw();
