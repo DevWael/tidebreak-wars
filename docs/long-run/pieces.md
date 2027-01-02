@@ -224,17 +224,17 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10: t
 
 | Piece | Warning | Flight | Blow | What stays | Sound | Use |
 | --- | --- | --- | --- | --- | --- | --- |
-| Missile Silo, the strike |  |  |  |  |  |  |
-| Orbital Uplink, the strike |  |  |  |  |  |  |
-| Submarine Pen, the strike |  |  |  |  |  |  |
-| Thunder Gun, the strike |  |  |  |  |  |  |
-| Sunflower Array, the strike |  |  |  |  |  |  |
-| Monsoon Tower, the strike |  |  |  |  |  |  |
-| Bomber Base, the strike |  |  |  |  |  |  |
-| Dragon Battery, the strike |  |  |  |  |  |  |
-| High Dam Sluice, the strike |  |  |  |  |  |  |
-| Ash Mast, the strike |  |  |  |  |  |  |
-| Drone Hive, the strike |  |  |  |  |  |  |
+| Missile Silo, the strike | 8 (5) | 7 (7) | 8 (8) | 8 (4) |  | 7 |
+| Orbital Uplink, the strike | 8 (7) | 9 (9) | 9 (9) | 8 (8) |  | 8 |
+| Submarine Pen, the strike | 8 (5) | 6 (6) | 6 (6) | 7 (5) |  | 3 |
+| Thunder Gun, the strike | 8 (6) | 7 (7) | 8 (8) | 8 (8) |  | 8 |
+| Sunflower Array, the strike | 9 (8) | 9 (9) | 8 (8) | 7 (5) |  | 8 |
+| Monsoon Tower, the strike | 8 (7) | — | 8 (8) | 6 (4) |  | 9 |
+| Bomber Base, the strike | 8 (6) | 8 (8) | 9 (9) | 9 (5) |  | 9 |
+| Dragon Battery, the strike | 8 (6) | 8 (8) | 8 (7) | 8 (6) |  | 4 |
+| High Dam Sluice, the strike | 8 (7) | 8 (4) | 7 (4) | 7 (4) |  | 7 |
+| Ash Mast, the strike | 8 (7) | — | 9 (9) | 8 (8) |  | 7 |
+| Drone Hive, the strike | 8 (6) | 8 (8) | 6 (6) | 6 (4) |  | 6 |
 
 ## Special abilities (31)
 

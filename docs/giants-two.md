@@ -54,9 +54,25 @@ With eight players everybody has a giant: 50 to 52 of them in eight matches, and
 
 ## What does a strike break?
 
-20 matches on Hard (8 of them 4v4 on Storm Coast), then WORTHSECOND. Counted is what belonged to other sides within 170 m when the weapon was called and is gone one second after its last hit, in money. What others broke there meanwhile counts too, so it is a little too high, for all alike.
+30 matches: 18 of eight players on Storm Coast (8 on Hard, 10 on Admiral) and 12 duels on Amber Estuary on Hard. Counted is what belonged to other sides within 170 m when the weapon was called and is gone one second after its last hit, in money. What others broke there meanwhile counts too, so it is a little too high, for all alike.
 
-WORTHTABLE
+| Weapon | Strikes | Broken on average | Broke nearly nothing |
+| --- | --- | --- | --- |
+| Monsoon Tower | 9 | 19,100 | 0 |
+| Bomber Base | 26 | 16,700 | 2 |
+| Sunflower Array | 17 | 15,900 | 0 |
+| Orbital Uplink | 34 | 14,100 | 0 |
+| Missile Silo | 224 | 13,600 | 66 |
+| Thunder Gun | 33 | 13,500 | 0 |
+| High Dam Sluice | 13 | 12,500 | 1 |
+| Ash Mast | 15 | 11,000 | 1 |
+| Drone Hive | 17 | 10,000 | 4 |
+| Dragon Battery | 3 | 6,100 | 0 |
+| Submarine Pen | 2 | 2,200 | 1 |
+
+A strike is worth one and a half to two giants. Three of ten nuclear missiles break nearly nothing: most likely they are shot down, so the answer works.
+
+**A finding:** the computers of China and France hardly ever fire the weapon of their own country. They choose the missile instead. The two numbers at the end say nothing yet about the weapons themselves. Changing that would change every match, so it is left for a round about the computers.
 
 ## Can one answer it?
 
