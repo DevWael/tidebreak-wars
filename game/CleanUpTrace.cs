@@ -66,6 +66,8 @@ internal sealed class CleanUpTrace : EventListener
     {
         lock (_lock)
         {
+            GCMemoryInfo info = GC.GetGCMemoryInfo();
+            GD.Print($"TRACE {when}: the computer uses {info.MemoryLoadBytes * 100 / Math.Max(1, info.TotalAvailableMemoryBytes)} percent of its memory, it counts as full from {info.HighMemoryLoadThresholdBytes * 100 / Math.Max(1, info.TotalAvailableMemoryBytes)} on"); // no text
             foreach (var group in _all.GroupBy(a => (a.Depth, a.Reason, a.Kind)).OrderBy(g => g.Key))
             {
                 double[] stops = [.. group.SelectMany(a => a.Stops).Order()];

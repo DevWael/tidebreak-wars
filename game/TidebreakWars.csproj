@@ -17,6 +17,8 @@
   </PropertyGroup>
   <!-- C# cleans up its memory in small pieces, each time that 4 MB were asked for. Without this it waits for more, the more the larger the processor is, and stands still for longer: docs/smooth.md. -->
   <ItemGroup><RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="4194304" /></ItemGroup>
+  <!-- When nine tenths of the memory of the computer are in use, by whatever programs, .NET cleans up everything at once and the game stands still for 45 to 100 ms, again and again. Only when it is really full: docs/steady.md. -->
+  <ItemGroup><RuntimeHostConfigurationOption Include="System.GC.HighMemoryPercent" Value="97" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../src/Rules/TidebreakWars.Rules.csproj" /><ProjectReference Include="../src/Record/TidebreakWars.Record.csproj" /><ProjectReference Include="../src/Saves/TidebreakWars.Saves.csproj" /><ProjectReference Include="../src/Film/TidebreakWars.Film.csproj" /><ProjectReference Include="../src/Conquest/TidebreakWars.Conquest.csproj" /><ProjectReference Include="../src/Commanders/TidebreakWars.Commanders.csproj" /><ProjectReference Include="../src/Together/TidebreakWars.Together.csproj" /></ItemGroup>
   <!-- What goes into a call of the engine is held until the call has ended: src/Holder and docs/hunt.md. It runs where the game is built, so an export for a Mac must not make it for a Mac. -->
   <ItemGroup><ProjectReference Include="../src/Holder/TidebreakWars.Holder.csproj" ReferenceOutputAssembly="false" OutputItemType="Holder" SetTargetFramework="TargetFramework=net10.0" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" /></ItemGroup>
