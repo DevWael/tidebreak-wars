@@ -33,6 +33,24 @@ public class MissionTests
         }
     }
 
+    /// <summary>"Send a unit here first", said the vent beside his own main building, and his queue stood still.</summary>
+    [Fact]
+    public void The_vent_beside_his_base_is_a_persons_in_a_mission_too()
+    {
+        foreach (MissionPlan plan in MissionPlan.All.Concat(MissionPlan.Two))
+        {
+            var match = new Match(plan.Setup(BotLevel.Medium));
+            int[] people = [.. Enumerable.Range(0, plan.Players.Length).Where(p => plan.IsPerson(p) && plan.Players[p].Base)];
+            Assert.Equal(people.Length, match.Owner.Count(o => o >= 0));
+            Map map = match.World.Map;
+            foreach (int p in people)
+            {
+                int command = Enumerable.Range(0, match.World.Count).First(i => match.World.Player[i] == p && match.World.TypeOf(i).Role == Role.Command);
+                Assert.Contains(Enumerable.Range(0, match.Owner.Length), v => match.Owner[v] == match.World.SideOf(p) && map.Between(map.Vents[v].Cell, match.World.CellOf(command)) < 80_000L * 80_000);
+            }
+        }
+    }
+
     /// <summary>What is written for a click or a glance: docs/wording.md.</summary>
     [Theory, MemberData(nameof(All))]
     public void Its_texts_are_short(string id)

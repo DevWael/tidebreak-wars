@@ -35,7 +35,7 @@ public sealed partial class Match
             World.Add(Own(player, Role.Turret), player, (!turned ? step : -step) + World.Map.Front(start) + Shift(Role.Turret)); // between the two ramps
             World.Add(Own(player, Role.Tank), player, At(14));
             for (int raiders = 0; raiders < 2; raiders++) World.Add(Own(player, Role.Raider), player, At(14));
-            if (Setup.Players[player].Computer == null && Setup.Mission == null) HoldHomeVent(player);
+            if (Setup.Players[player].Computer == null) HoldHomeVent(player); // in a mission too: who has no base there is left out above
         }
         CountPower();
     }
