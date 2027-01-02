@@ -87,6 +87,7 @@ public sealed partial class TogetherScreen : SidesScreen
     public override void _Ready()
     {
         MatchChoice.Load();
+        FarDoor.Warm();
         TakeKind();
         TakeTable();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

@@ -48,6 +48,9 @@ internal static class FarDoor
         key.GetTree().CreateTimer(1.5).Timeout += () => { if (GodotObject.IsInstanceValid(key)) (key.CustomMinimumSize, key.Text, key.Disabled) = (new Vector2(0, key.CustomMinimumSize.Y), said, false); };
     }
 
+    private static bool _warm;
+    public static void Warm() { if (!_warm) Beside.Run(FarCarrier.Warm); _warm = true; }
+
     /// <summary>A way for a new table, or to one with a code.</summary>
     public static FarCarrier Table(UdpCarrier way, TableCode? code = null) => new(way, code ?? TableCode.Draw(), Main.HandClock) { Near = Near };
     public static FarCarrier To(TableCode code, params IPEndPoint[] at) => new(new UdpCarrier(), code, Main.HandClock, knocks: at);

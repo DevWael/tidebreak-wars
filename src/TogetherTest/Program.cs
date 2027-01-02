@@ -6,6 +6,7 @@ using TidebreakWars.Together;
 using TidebreakWars.TogetherTest;
 
 // A match by a code: host --code=KXQ7-… --roots=ADDRESS:PORT,… [--router] [--near] [--ways], and join with the same code. book --nodes=20 --at=45.9.0.1: a phone book of our own. Both for tools/routers.py
+// Nonsense at an open table, in minutes: nonsense --time=60 [--each=60]
 // Matches of several programs without a window: docs/together.md.
 //   host --port=47816 --people=2 --computers=2 [--minutes=30] [--speed=16] [--seed=1] [--map="Storm Coast"] [--weather=DELAY,WOBBLE,LOST,TWICE] [--hour=night] [--sky=often] [--out=FILE]
 //   join --at=127.0.0.1:47816 [...]
@@ -44,6 +45,7 @@ return args.FirstOrDefault() switch
     "war" => WarVillages.Run(people, Number("rounds", 4), until, Number("wars", 1), Number("seed", 1), weather, speed, Text("story", ""), args.Contains("--last")),
     "routers" => FarPairs.Run(Number("times", 3)),
     "pair" => Pair(),
+    "nonsense" => Nonsense.Run(double.Parse(Text("time", "1"), System.Globalization.CultureInfo.InvariantCulture), Number("each", 60)),
     "book" => Book(),
     _ => Usage(),
 };

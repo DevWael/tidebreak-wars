@@ -160,6 +160,20 @@ public sealed partial class FarCarrier : ICarrier
         _knock?.Dispose();
     }
 
+    /// <summary>Two friends meet in no network at all, beside the game. The first time all of this runs it takes thirty milliseconds, and nobody shall see them.</summary>
+    public static void Warm()
+    {
+        var village = new Village();
+        TableCode code = TableCode.Draw();
+        code.Keys.Wait();
+        using var one = new FarCarrier(village.House(), code, settings: new FarSettings()) { Leads = true };
+        using var other = new FarCarrier(village.House(), code, settings: new FarSettings(), knocks: [new IPEndPoint(IPAddress.Loopback, 1)]);
+        var box = new byte[2048];
+        for (int n = 0; n < 100 && one.Stage != FarStage.Here; n++) { one.Receive(box, out _); other.Receive(box, out _); Thread.Sleep(20); }
+        one.Send(other.Me, "x"u8);
+        other.Receive(box, out _);
+    }
+
     /// <summary>When the game ends: a moment for the routers, to close what they have opened.</summary>
     public static void LastWords() => HomeDoor.LastOnes();
 

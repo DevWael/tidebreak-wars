@@ -165,6 +165,7 @@ public partial class Main : Node
         LeaveTogether();
         LeaveRace();
         DropPeak();
+        TidebreakWars.Together.FarCarrier.LastWords(); // a door that the router has opened is closed again
         GetTree().AutoAcceptQuit = true; // the speed test has nothing to save
     }
 
