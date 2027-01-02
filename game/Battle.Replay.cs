@@ -76,7 +76,7 @@ public partial class Battle
     {
         ReplayResult result = Match.Winner >= 0 ? Match.Winner == Side ? ReplayResult.Won : ReplayResult.Lost
             : Match.IsOut(Side) ? ReplayResult.Lost : Match.Survival is { Won: true } ? ReplayResult.Won : ReplayResult.Left;
-        return (ReplayHead.Of(Match, Player, result) with { Match = Id }, Tape.Of(Match, Chronicle));
+        return (ReplayHead.Of(Match, Player, result) with { Match = Id, Persons = Persons.ToKeep(Player) }, Tape.Of(Match, Chronicle));
     }
 
     // A replay shows everything from its first moment on, and its players are all strangers.

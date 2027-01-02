@@ -115,8 +115,11 @@ public static partial class Language
     private static void GiveLetters(Tongue tongue)
     {
         foreach ((Font font, string weight) in (ReadOnlySpan<(Font, string)>)[(Look.Letters, "Medium"), (Look.Strong, "SemiBold"), (Look.Title, "Bold")])
-            font.Fallbacks = tongue.Fonts == null ? [Pad.Font] : [LettersOf(tongue, weight), Pad.Font]; // the signs of a controller are letters too
+            font.Fallbacks = [.. tongue.Fonts == null ? [] : (Font[])[LettersOf(tongue, weight)], Pad.Font, Crest.Font, .. Strangers.Where(t => t.Fonts != tongue.Fonts).Select(t => LettersOf(t, weight))]; // the signs of a controller and the crests are letters too
     }
+
+    // A friend may write his name in Arabic or Cyrillic, whatever language the game has here. For Chinese, Japanese and Korean names the computer has letters itself: ours are only those of the texts.
+    private static Tongue[] Strangers => [.. ((string[])["ar", "ru"]).Select(Find).OfType<Tongue>()]; // no text
 
     /// <summary>The letters of a language, also when it is not the one of the game: its name in the list of languages.</summary>
     public static Font LettersOf(Tongue tongue, string weight) => tongue.Fonts == null ? Look.Strong : GD.Load<Font>($"res://fonts/{tongue.Fonts}-{weight}.ttf");

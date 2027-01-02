@@ -97,7 +97,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
 
     /// <summary>Who only watches plays on no side: the one whose eyes he gets has a name like the other one.</summary>
     private bool LooksOn => session is { Watches: true };
-    private string Mine(int player) => LooksOn && Sides.PersonOf(player) is { } name ? name : T("You");
+    private string Mine(int player) => Persons.Of(player) ?? T("You");
 
     /// <summary>More than two players: a card for each team, with the flags of those who play in it.</summary>
     private void AddTeams(VBoxContainer into, int most = 8)

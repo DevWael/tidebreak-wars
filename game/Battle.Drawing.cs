@@ -191,7 +191,7 @@ public partial class Battle
         if (type.Guns.Length > 0) Cools(i, type, delta);
         if (Flags.FliesOn(type) && !_buildings.IsRising(i))
         {
-            if (Now.Health[i] > 0.25f) { _flagged.Add(i); _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1, HoistOf(i)); }
+            if (Now.Health[i] > 0.25f) { _flagged.Add(i); FlyFlag(Now.Player[i], place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), HoistOf(i)); }
             else if (_flagged.Remove(i)) LowerFlag(i, type, place);
         }
         bool busy = Now.Works[i] || Strikes.Open.Contains(i);
