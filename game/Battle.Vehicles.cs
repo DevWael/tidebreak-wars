@@ -28,10 +28,16 @@ public partial class Battle
         foreach (float radius in HelpsWithin(type)) Dots(place, level, radius, new Color(0.35f, 0.8f, 1f, 0.7f));
     }
 
+    private readonly Dictionary<int, bool> _poses = []; // whether it was a tree in the last picture
+
     /// <summary>An own tank that looks like a tree now. An enemy one is not in the snapshot at all: only its tree is.</summary>
     private bool DrawPose(int i, UnitType type, Vector3 place, float heading)
     {
-        if (!type.Poses || !Now.Lies[i] || Now.Team[i] != Side) return false;
+        if (!type.Poses) return false;
+        bool poses = Now.Lies[i] && Now.Team[i] == Side;
+        if (poses != _poses.GetValueOrDefault(Now.Id[i], poses)) _effects.Changes(place, UnitModels.HeightOf(type)); // one sees the picture jump from the one to the other
+        _poses[Now.Id[i]] = poses;
+        if (!poses) return false;
         _vehicles.Prop(place, heading, Now.Id[i], IsWet(place));
         return true;
     }

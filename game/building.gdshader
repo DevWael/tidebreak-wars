@@ -181,6 +181,7 @@ void fragment() {
 		colour = texture(colour_map, UV);
 		detail = texture(detail_map, UV);
 	}
+	if (lives == 1) tower(body, facing, colour, detail);
 	float flows = lives > 4 ? flow(body, facing, loaded, colour) : 0.0;
 	float glow = colour.a * power, hot = max(0.0, length(facing) - 1.003) * 3.3;
 	// Fires breathe and flicker, each at its own pace, and higher while something is made. What is blue in the works of NATO beats slowly.

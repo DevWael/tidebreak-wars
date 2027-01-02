@@ -49,4 +49,19 @@ public partial class Effects
         Add(Kind.Flash, nozzle, Vector3.Down * Any(0.35f, 0.6f), 0.11f, 0, 0.09f, new Color(0.55f, 0.95f, 2.0f));
         if (_random.NextSingle() < 0.25f) Add(Kind.Smoke, nozzle + Vector3.Down * 0.3f, Vector3.Down * 1.2f + Around(0.4f), 0.10f, 0.45f, Any(0.5f, 0.9f), Steam with { A = 0.30f }, 0, Bottom(nozzle), 2, 0.1f);
     }
+
+    /// <summary>Something changes what it looks like: its tiles turn over from the ground to the top, and a few leaves of light fly off.</summary>
+    public void Changes(Vector3 place, float high)
+    {
+        if (!InView(place)) return;
+        Color green = new(0.35f, 1.7f, 0.95f);
+        for (int n = 0; n < 26; n++)
+        {
+            float turn = n * 2.4f, part = n / 26f, wide = 3.1f - 1.3f * part;
+            Vector3 at = place + new Vector3(Mathf.Sin(turn) * wide, 0.3f + part * high * 1.25f, Mathf.Cos(turn) * wide);
+            Add(Kind.Star, at, Vector3.Zero, 0.85f, 0, 0.16f, n % 3 == 0 ? new Color(1.5f, 1.7f, 1.8f) : green, part * 0.45f, fly: (int)Glare.Cross, more: Mathf.Pi / 4);
+            if (n % 2 == 0) Add(Kind.Chip, at, Around(2.2f) + Vector3.Up * Any(0.5f, 2), 0.09f, 0, 1.2f, (green * 0.5f) with { A = 1 }, part * 0.45f, Bottom(at), 0.9f, more: 1);
+        }
+        Add(Kind.Ring, place + Vector3.Up * 0.3f, Vector3.Zero, 0.5f, 8, 0.6f, green with { A = 0.2f }, more: 0.35f, brake: 2);
+    }
 }

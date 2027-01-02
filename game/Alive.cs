@@ -38,6 +38,7 @@ public sealed partial class Alive : Node3D
     /// <summary>What does not change of a type. It is looked up once: by name for each vehicle in every picture it cost a third of a millisecond in a battle of 300.</summary>
     private sealed record Kind(float Half, float Middle, float HalfLong, float Wide, float Size, float Long, float Speed, float BeltLong, float BeltMiddle, Wheel[] Wheels, bool Looks, bool Lid, bool Turning, bool Tool, bool Raises, bool Gun, Pipe[] Pipes, bool Head, bool Smokes, bool Welds);
 
+    private static readonly Dictionary<string, Vector3> Drivers = new() { ["wagon-fort"] = new(0.5f, 2.55f, 3.45f) }; // no text
     private readonly Kind?[] _kinds;
     private Kind Of(UnitType type)
     {
@@ -145,6 +146,9 @@ public sealed partial class Alive : Node3D
         if (seen && away < NearLife || (unit + _picture) % 4 == 0) Turns(ref it, unit, type, kind, now, seen ? away : 999, way);
         if (seen && away < NearMen && kind.Looks) Hatch(ref it, unit, type, kind, now);
         else if (it.Hatch > 0) (it.Hatch, it.Man) = (0, 0);
+        // Who drives in the open is always there, and looks where it goes.
+        if (seen && away < NearMen && now.Health > 0 && Drivers.TryGetValue(type.Model, out Vector3 seat))
+            _crew.Stand(unit + Snapshot.Capacity, new Transform3D(_units.TurnOf(unit), _units.PlaceOn(unit, seat)), now.Soviet, false, 1, 0.45f * Mathf.Sin((float)(_clock % 3600) * 0.6f + unit) * Mathf.Sin((float)(_clock % 3600) * 0.23f), now.Coat);
         if ((away < NearLife || kind.Raises) && (kind.Looks || kind.Turning || kind.Tool || kind.Head)) _units.Moves(unit, it.Hatch, it.Spins, it.Tool);
     }
 
