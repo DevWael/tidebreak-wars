@@ -16,18 +16,19 @@
     {"side": 1, "army": "Nato", "colour": 1}
   ],
   "places": {
-    "camp": [938, 518, 18], "pier": [930, 556, 22], "bank": [822, 676, 18], "landing": [777, 692, 38], "west-water": [788, 698, 10],
+    "camp": [938, 518, 18], "pier": [930, 556, 22], "bank": [822, 676, 18], "landing": [804, 686, 36], "west-water": [788, 698, 10],
     "west-gate": [842, 799, 24], "east-gate": [1142, 799, 24], "east-street": [1105, 800, 20], "east-bank": [1185, 850, 14],
     "square": [985, 840, 55], "market": [1068, 762, 14], "tower": [985, 800, 16],
     "south-road": [1008, 1075, 18], "south-west": [900, 960, 14], "ford": [1290, 805, 14],
-    "mid-river": [1400, 1235, 22], "river": [1200, 950, 14], "quay": [1212, 850, 16]
+    "mid-river": [1400, 1235, 22], "river": [1200, 950, 14], "quay": [1212, 850, 28]
   },
   "units": [
     {"type": "drawbridge", "player": 0, "count": 2, "at": "pier", "tag": "boat"},
     {"type": "riflemen", "player": 0, "count": [5, 4, 4, 4], "at": "camp"},
     {"type": "missile-team", "player": 0, "count": 4, "at": "camp"},
     {"type": "halberd", "player": 0, "count": [3, 2, 2, 5], "at": "camp"},
-    {"type": "strider", "player": 3, "count": 1, "at": "bank", "tag": "guard"},
+    {"type": "strider", "player": 3, "count": [0, 0, 1, 1], "at": "bank", "tag": "guard"},
+    {"type": "conscripts", "player": 3, "count": [1, 2, 0, 0], "at": "bank", "tag": "guard"},
     {"type": "coil-crawler", "player": 3, "count": [1, 1, 1, 2], "at": "west-gate", "tag": "guard"},
     {"type": "conscripts", "player": 3, "count": [1, 2, 2, 2], "at": "west-gate", "tag": "guard"},
     {"type": "coil-crawler", "player": 3, "count": [1, 2, 2, 1], "at": "east-gate", "tag": "guard"},
