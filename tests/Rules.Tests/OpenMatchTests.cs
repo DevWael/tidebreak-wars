@@ -20,7 +20,7 @@ public class OpenMatchTests
         ICarrier inner = _town.Build(kind).Computer(out FarSettings settings, _roots);
         TableCode code = TableCode.Draw();
         code.Make();
-        Session session = Session.Host(new FarCarrier(inner, code, () => _now, settings with { LetsAllIn = false }), Passport.New(name), Villages.Table(1, computers, map), clock: () => _now, rules: 1);
+        Session session = Session.Host(new FarCarrier(inner, code, () => _now, settings with { LetsAllIn = false }), Passport.New(name), Villages.Table(1, computers, map), settings: new Settings(AtOnce: true), clock: () => _now, rules: 1);
         session.SetOpen(true, watch);
         var host = new Participant(name, session, BotLevel.Easy);
         _all.Add(host);
@@ -127,7 +127,7 @@ public class OpenMatchTests
         long began = _now;
         for (int n = 0; n < 30; n++) { guest.Session.Say(new Parcel(Word.Print).Num(Ticks(host) / 100 * 100).Long((ulong)n)); Play(1000); }
         Assert.InRange(Ticks(host) - before, (_now - began) / 50 - 20, (_now - began) / 50 + 20);
-        Assert.Equal((Stage.Refused, true), (guest.Session.Stage, Led(host, 3)));
+        Assert.True(guest.Session.Stage == Stage.Refused && Led(host, 3), $"{guest.Session.Stage} {guest.Session.Refusal} {Ticks(host)} {Ticks(guest)}\n{string.Join("\n", host.Session.Log.Concat(guest.Session.Log.Select(l => "   " + l)))}");
     }
 
     [Fact]
