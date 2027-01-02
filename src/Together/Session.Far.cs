@@ -61,7 +61,8 @@ public sealed partial class Session
         far.Seeks = _referee != null
             ? Setup == null ? Table?.Chairs.Any(c => c.Kind == ChairKind.Open) == true : !_over && (Persons.Any(p => p.Player != Player && p.Presence is Presence.Led or Presence.Away) || _referee.MayComeLate)
             : Stage == Stage.Knocking || _lost >= 0 || _up?.Silence(_clock()) > _settings.Hiccup;
-        far.MissesHost = _referee != null && Setup != null && !_over && Persons.Any(p => p.Player != Player && p.Presence is Presence.Led or Presence.Away);
+        TendOpenDoor(far);
+        far.MissesHost = !Open && _referee != null && Setup != null && !_over && Persons.Any(p => p.Player != Player && p.Presence is Presence.Led or Presence.Away);
         _referee?.Misses = far.Misses;
         _referee?.Expels = far.SendAway;
         _referee?.IsFriend = far.IsFriend;

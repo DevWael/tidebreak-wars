@@ -24,7 +24,7 @@ public sealed partial class FarCarrier
             return all.Length == 0 && _noWayAt >= 0 && !_noHelp && _clock() >= _mayHelpUntil ? [new FarKnock(0, "", KnockKind.NoWay)] : all;
         }
     }
-    private static bool Knocking(Friend f) => f is { IsIn: false, Hailed: true, Mine: DoorWord.Waits, GoesAt: < 0, Best: not null };
+    private static bool Knocking(Friend f) => f is { IsIn: false, Open: false, Hailed: true, Mine: DoorWord.Waits, GoesAt: < 0, Best: not null };
 
     /// <summary>After many times no only known friends may come. This opens it for all again.</summary>
     public bool OnlyKnown => Leads && _guests.OnlyKnown;
@@ -59,7 +59,8 @@ public sealed partial class FarCarrier
     public void SendAway(IPEndPoint name)
     {
         if (FriendAt(name) is not { } friend) return;
-        _guests.No(friend.Print, null, false);
+        if (friend.Open) { if (friend.Best?.At is { } from) _openNo.Add(OpenLetter.HouseOf(from.Address)); }
+        else _guests.No(friend.Print, null, false);
         _sentAway.Add(friend.Print);
         _atTable.Remove(friend.Print);
         friend.GoesAt = _clock() + 3000;
@@ -67,7 +68,7 @@ public sealed partial class FarCarrier
         foreach (Friend other in _friends.Values)
         {
             if (other == friend || other is not { IsIn: true, Best: { } way }) continue;
-            Tell(other, way, Inside.Forget, Convert.FromHexString(friend.Print));
+            Tell(other, way, Inside.Forget, new Parcel().Raw(Convert.FromHexString(friend.Print)).Bytes(friend.Open && friend.Best?.At is { } his ? OpenLetter.HouseOf(his.Address).GetAddressBytes() : []).Written);
             SayHello(other, _clock());                              // and they get the new secret that leads to my tables
         }
     }
@@ -75,6 +76,7 @@ public sealed partial class FarCarrier
     private void HearForget(Unpacking letter, long now)
     {
         string print = Convert.ToHexString(letter.Raw(FarSelf.PrintLength));
+        if (letter.Bytes(16) is { Length: 4 or 16 } at && _openNo.Count < 100) _openNo.Add(new IPAddress(at)); // whoever leads the match next does not let him in either
         letter.End();
         if (print == _self.Print) return;
         _sentAway.Add(print);
@@ -94,7 +96,7 @@ public sealed partial class FarCarrier
 
     private void LetIn(Friend friend, bool byHost)
     {
-        (friend.IsIn, friend.Mine) = (true, DoorWord.In);
+        (friend.IsIn, friend.Mine, friend.InAt) = (true, DoorWord.In, _clock());
         _atTable.Add(friend.Print);
         if (byHost) _guests.Keep(friend.Print, friend.Called, true);
         foreach (Way way in friend.Ways) way.Next = Math.Min(way.Next, _clock()); // now he may know where I am
@@ -106,6 +108,8 @@ public sealed partial class FarCarrier
         IPAddress? at = friend.Best is { At: { } there, AnsweredAt: >= 0 } ? there.Address : null;
         if (friend.IsIn) { friend.Mine = DoorWord.In; return; }
         if (_sentAway.Contains(friend.Print)) { friend.Mine = DoorWord.No; return; }
+        if (friend.Open && friend.Best is not { At: not null, AnsweredAt: >= 0 }) { friend.Mine = DoorWord.Waits; return; } // where he is counts, and it is not known yet
+        if (friend.Open) { if (MayVisit(friend)) LetIn(friend, false); else friend.Mine = DoorWord.No; return; }
         if (_settings.LetsAllIn || _guests.MayCome(friend.Print) || _atTable.Contains(friend.Print) && !_guests.IsRefused(friend.Print, null)) { LetIn(friend, false); return; }
         // A no to an address is one to the whole house, so it comes behind those who are known.
         if (_guests.IsRefused(friend.Print, at)) { friend.Mine = DoorWord.No; return; }
@@ -206,8 +210,8 @@ public sealed partial class FarCarrier
         bool tells = Leads || friend.IsIn || _chosen == friend.Id;
         DoorWord word = Leads && !friend.Leads ? friend.Mine : DoorWord.None;
         var parcel = new Parcel().Yes(tells).Byte((byte)word);
-        if (tells) parcel.Raw(_self.Public).Raw(friend.Signed ??= _self.Sign(_own.Public, friend.Key)).Text(Called);
-        if (word == DoorWord.In) parcel.Raw(_guests.IsFriend(friend.Print) ? _guests.OwnCircle : new byte[FarGuests.CircleLength]); // so he finds me the next time without a code
+        if (tells) parcel.Raw(SelfFor(friend).Public).Raw(friend.Signed ??= SelfFor(friend).Sign(_own.Public, friend.Key)).Text(Called);
+        if (word == DoorWord.In) parcel.Raw(!friend.Open && _guests.IsFriend(friend.Print) ? _guests.OwnCircle : new byte[FarGuests.CircleLength]); // so he finds me the next time without a code
         Tell(friend, way, Inside.Hello, parcel.Written);
     }
 
@@ -230,14 +234,14 @@ public sealed partial class FarCarrier
         if (Leads)
         {
             // Two halves of one match, each with a host. He is told of, and plays nothing here.
-            if (friend.Leads) { if (friend.Hailed && !friend.IsIn && MissesHost && (_settings.LetsAllIn || _atTable.Contains(friend.Print) || _guests.HasMet(friend.Print))) friend.IsIn = friend.OnlyHost = true; return; }
+            if (friend.Leads) { if (friend is { Hailed: true, IsIn: false, Open: false } && MissesHost && (_settings.LetsAllIn || _atTable.Contains(friend.Print) || _guests.HasMet(friend.Print))) friend.IsIn = friend.OnlyHost = true; return; }
             if (friend.Hailed) Decide(friend);
             if (friend.Mine == DoorWord.No) { Refuse(friend, now); return; }
             if (now - friend.HelloAt >= HelloEvery / 2 || friend.Mine == DoorWord.In) SayHello(friend, now);
             return;
         }
         if (!friend.Hailed) return;
-        if (friend.IsIn && !friend.Leads) { _guests.Keep(friend.Print, friend.Called, false); if (now - friend.HelloAt > 1000) SayHello(friend, now); return; }
+        if (friend.IsIn && !friend.Leads) { if (!friend.Open) _guests.Keep(friend.Print, friend.Called, false); if (now - friend.HelloAt > 1000) SayHello(friend, now); return; }
         // He has lost me and does not know me any more: then he hears once more who I am.
         if (friend is { IsIn: true, Leads: true } && word != DoorWord.In) { if (now - friend.HelloAt >= HelloEvery) SayHello(friend, now); return; }
         if (!friend.Leads || _chosen != friend.Id && !friend.IsIn) return;
@@ -249,9 +253,9 @@ public sealed partial class FarCarrier
         {
             (friend.IsIn, _joined) = (true, true);
             _atTable.Add(friend.Print);
-            _guests.Keep(friend.Print, friend.Called, false);       // at my own table he knocks once: perhaps it was somebody else with this code
+            if (!friend.Open) _guests.Keep(friend.Print, friend.Called, false); // at my own table he knocks once: perhaps it was somebody else with this code
         }
-        if (letter.Raw(FarGuests.CircleLength) is var secret && secret.ContainsAnyExcept((byte)0)) _guests.KeepCircle(friend.Print, secret);
+        if (letter.Raw(FarGuests.CircleLength) is var secret && !friend.Open && secret.ContainsAnyExcept((byte)0)) _guests.KeepCircle(friend.Print, secret);
         foreach (Way way in friend.Ways) way.Next = Math.Min(way.Next, now);
     }
 }

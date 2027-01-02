@@ -106,6 +106,9 @@ public sealed class TableCode
     internal static TableCode OfCircle(byte[] secret, string host) => new("") { _secret = secret, HostPrint = host };
     /// <summary>Only this one is the host there. All whom he has let in know the same secret, and none of them can stand in for him.</summary>
     internal string HostPrint { get; private init; } = "";
+    /// <summary>An open match: everybody has the key who has asked its host for the card.</summary>
+    internal static TableCode OfOpen(byte[] secret) => new("") { _secret = secret, IsOpen = true };
+    public bool IsOpen { get; private init; }
     private byte[]? _secret;
     /// <summary>The digits are not known yet: the host tells them when one has come in.</summary>
     public bool IsCircle => _secret != null;

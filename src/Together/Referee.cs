@@ -225,6 +225,7 @@ internal sealed partial class Referee
         Draw(member, Table.Frame.Map);
         TellWar(member);
         TellEvening(member);
+        if (Open) TellOpen(member);
         member.Pipe?.Send(new Parcel(Word.Table).Num(member.Chair).Put(Table));
     }
 
@@ -270,6 +271,7 @@ internal sealed partial class Referee
         Draw(member, Setup!.Map);
         TellWar(member);
         TellEvening(member); // whoever comes back with a new program may be the next host
+        if (Open) TellOpen(member);
         member.Pipe?.Send(new Parcel(Word.Begin).Yes(state).Num(member.Player).Put(Setup!).Put(Persons()).Num(_percent).Num(_paused).Num(HostPlayer));
         _peersChanged = _folkChanged = true;
     }
@@ -288,6 +290,7 @@ internal sealed partial class Referee
             try { if (pipe.Read() is { } first) { _strangers.RemoveAt(n); Meet(pipe, first, now); } else if (now - since > 5000) _strangers.RemoveAt(n); }
             catch (BadParcelException problem) { _note($"a stranger: {problem.Message}"); _strangers.Remove((pipe, since)); }
         }
+        TendOpen(now);
         foreach (Member member in _members.ToArray())
         {
             if (member.Pipe is Link { Broken: true }) { _note($"{member.Name} sends too much"); Lose(member, now); continue; }
@@ -319,6 +322,7 @@ internal sealed partial class Referee
         if (pipe is Link link) (link.MostMessage, link.MostUnread) = (1 << 16, 4000);
         if (Called.NameOf(name).Length == 0) name = Called.Of("?", Called.CrestOf(name));
         if (_sentAway.Contains(print)) { Refuse(Refusal.SentAway); return; }
+        if (!MayTakePlace(pipe, print)) { Refuse(Refusal.Full); return; }
         Member? known = _members.Find(m => m.Print == print);
         if (known is { Pipe: Link old } && Misses != null && pipe is Link his && !old.There.Equals(his.There) && old.Silence(now) < 1000 && !known.Left) { _note($"{known.Name} is here already"); Refuse(Refusal.Running); return; } // nobody takes the chair of somebody who sits on it
         if (Setup != null)
@@ -364,8 +368,10 @@ internal sealed partial class Referee
     private void Hear(Member member, byte[] message, long now)
     {
         var from = new Unpacking(message);
+        if (message.Length > 0 && !MaySay(member, (Word)message[0], now)) return;
         switch ((Word)from.Byte())
         {
+            case Word.Here: HearIsHere(member, now); break;
             case Word.Wish when Setup == null:
                 Chair wish = Post.ReadChair(ref from), own = Table.Chairs[member.Chair];
                 if (Table.Story != null) { Take(member.Chair, own with { Ready = member.Chair == 0 || wish.Ready }); break; }
@@ -382,13 +388,13 @@ internal sealed partial class Referee
             case Word.Hand: TakeHand(member, ref from, now); break;
             case Word.Loaded when Setup != null: member.Loaded = true; break;
             case Word.Order when Setup != null:
-                Command order = Post.Order(ref from);
+                Command order = Tamed(member, Post.Order(ref from), now);
                 int seen = Math.Clamp(from.Num(0), 0, _next);
                 // Whatever he writes there: he can only give orders of his own. A computer that plays for him has the word until he is back.
                 if (member.Orders.Count >= 2000 || member.Presence == Presence.Led) break;
                 member.Lag += (Math.Min(_next - seen, MostLag) - member.Lag) * 0.2;
                 // Nobody has quicker hands because the referee sits with him: all wait as long as the one with the longest way.
-                member.Orders.Enqueue((order with { Player = (byte)member.Player }, Math.Min(_next, seen) + (int)Math.Round(_members.Where(m => m.Presence == Presence.Here).Select(m => m.Lag).DefaultIfEmpty().Max())));
+                member.Orders.Enqueue((order with { Player = (byte)member.Player }, Math.Min(_next, seen) + (int)Math.Round(_members.Where(m => m.Presence == Presence.Here).Select(m => m.Stranger ? Math.Min(m.Lag, MostLag / 2) : m.Lag).DefaultIfEmpty().Max())));
                 break;
             case Word.Did when Playing: member.Says(from.Num(0), _next); break;
             case Word.Print when Playing:
@@ -433,7 +439,7 @@ internal sealed partial class Referee
     private void WaitForLoading(long now)
     {
         // A slow computer may take its time, but somebody who is not heard any more does not hold up the others.
-        foreach (Member member in _members) if (!member.Loaded && (member.Pipe == null || member.Pipe.Silence(now) > _settings.LoadingSilent || now - _began > _settings.Loading)) { if (member.Presence != Presence.Led) CallComputer(member); }
+        foreach (Member member in _members) if (!member.Loaded && (member.Pipe == null || member.Pipe.Silence(now) > _settings.LoadingSilent || now - _began > _settings.Loading || LoadsTooLong(member, now))) { if (member.Presence != Presence.Led) CallComputer(member); }
         if (_members.Any(m => !m.Loaded && m.Presence != Presence.Led)) return;
         foreach (Member member in _members)
             if (!member.Loaded) member.NeedsState = false;
@@ -452,7 +458,7 @@ internal sealed partial class Referee
 
     private void ComeBack(Member member, Pipe pipe, int has, bool builds, long now)
     {
-        bool goesOn = has >= _firstTurn - 1 && (has >= 0 || _next < 10 * Tide.TicksPerSecond) && (has < _next || _gathers >= 0);
+        bool goesOn = !(Open && has >= _next) && has >= _firstTurn - 1 && (has >= 0 || _next < 10 * Tide.TicksPerSecond) && (has < _next || _gathers >= 0);
         if (Playing && !goesOn && Over) { pipe.Send(new Parcel(Word.No).Byte((byte)Refusal.Running)); return; } // nobody plays any more
         _note($"{member.Name} knocks and has {has} of {_next}");
         bool led = member.Presence == Presence.Led;
@@ -516,6 +522,7 @@ internal sealed partial class Referee
         {
             long silent = member.Pipe?.Silence(now) ?? long.MaxValue;
             member.Says(0, _next);
+            TendArmy(member, silent, now);
             switch (member.Presence)
             {
                 case Presence.Here or Presence.Slow:
@@ -558,12 +565,12 @@ internal sealed partial class Referee
                         _note($"{member.Name} is {behind:F0} ms behind for long: {member.Did} of {_next}, {member.StuckAt} before, pace {member.Pace:F2}");
                         if (stands) { CallComputer(member); break; }
                     }
-                    pace = Math.Min(pace, _percent / 100.0 * member.Pace * Math.Clamp(1 - behind / 3000, 0, 1));
+                    if (!member.Stranger) pace = Math.Min(pace, _percent / 100.0 * member.Pace * Math.Clamp(1 - behind / 3000, 0, 1));
                     break;
                 case Presence.Away:
                     if (silent < _settings.Hiccup && !member.NeedsState) { (member.Presence, member.CatchesUp, _folkChanged) = (Presence.Here, true, true); break; }
                     if (member.Left || now - member.AwaySince > _settings.Patience) { CallComputer(member); break; }
-                    waits = true;
+                    waits |= !member.Stranger;
                     break;
                 case Presence.Loading:
                     // His world is built anew because it did not agree. The others wait, for it is no fault of his.
@@ -574,7 +581,7 @@ internal sealed partial class Referee
                     break;
                 case Presence.Led:
                     if (member.Pipe is Link { Waiting: > 20_000 }) member.Pipe = null; // he does not listen any more, and nothing is kept for him
-                    if (member.Left || !member.Loaded || member.NeedsState || silent > _settings.Hiccup || member.Did < _next - Math.Max(20, _percent * 20 / 100)) break;
+                    if (member.Held != OpenNews.None || member.Left || !member.Loaded || member.NeedsState || silent > _settings.Hiccup || member.Did < _next - Math.Max(20, _percent * 20 / 100)) break;
                     if (_changes.Any(c => c.Player == member.Player)) break;
                     _changes.Add(new Change(ChangeKind.PersonIsBack, (byte)member.Player));
                     (member.Presence, _folkChanged) = (Presence.Here, true);
@@ -585,7 +592,7 @@ internal sealed partial class Referee
         // A state is made between two turns. Without a new one it would never come.
         if (_keep && _keptAt < 0 && _packing == null) { _keptAt = _next; _keep = false; Issue(Gather() with { Keep = true }); }
         Compare(now);
-        int real = (int)Math.Round(_percent * (_members.Where(m => m.Presence is Presence.Here or Presence.Slow).Select(m => m.Pace).DefaultIfEmpty(1).Min()));
+        int real = (int)Math.Round(_percent * (_members.Where(m => m.Presence is Presence.Here or Presence.Slow && !m.Stranger).Select(m => m.Pace).DefaultIfEmpty(1).Min()));
         if (!waits && _paused < 0 && (Math.Abs(real - _realTold) * 100 > 4 * _realTold || real == _percent && _realTold != real) && now - _realAt > 300) (_realTold, _realAt, _paceChanged) = (real, now, true);
         if (waits || _paused >= 0) _due = 0;
         else _due = Math.Min(_due + (now - _last) * pace, MostAtOnce * TickLength);
@@ -599,7 +606,7 @@ internal sealed partial class Referee
     private Turn Gather()
     {
         List<Command>? orders = null;
-        foreach (Member member in _members) for (int n = 0; n < Post.MostOrders && member.Orders.TryPeek(out var next) && next.From <= _next; n++) (orders ??= []).Add(member.Orders.Dequeue().Order);
+        foreach (Member member in _members) for (int n = 0; n < Post.MostOrders && member.Orders.TryPeek(out var next) && next.From <= _next && MayOrder(member, next.Order); n++) (orders ??= []).Add(member.Orders.Dequeue().Order);
         if (orders == null && _changes.Count == 0) return Turn.Empty;
         Change[] changes = [.. _changes];
         _changes.Clear();
@@ -664,7 +671,7 @@ internal sealed partial class Referee
             (_packing, _keptAt) = (null, -1);
         }
         if (Everybody.FirstOrDefault(m => m.Pipe is not (null or Link)) is not { } host) return;
-        foreach (Member member in _members)
+        foreach (Member member in _members.ToArray())
         {
             if (member == host || member.Differs || member.Presence is Presence.Away or Presence.Loading || member.Prints.Count == 0) continue;
             foreach ((int tick, ulong print) in member.Prints.ToArray())
@@ -676,7 +683,7 @@ internal sealed partial class Referee
                 // He keeps his own state of the same moment and says later in what the two differ.
                 _note($"{member.Name} does not agree at tick {tick}");
                 (member.Differs, member.Loaded, _folkChanged) = (true, false, true);
-                (member.Presence, member.AwaySince) = (Presence.Loading, now);
+                if (Disagrees(member, now)) break;
                 Turn next = Gather();
                 _keptAt = _next;
                 // The last turn that he gets on his own way is the one with the mark.
@@ -716,7 +723,7 @@ internal sealed partial class Referee
         Member[] at = InOrder(number); // the first one goes on when the host is gone
         var parcel = new Parcel(Word.Peers).Num(at.Length);
         foreach (Member member in at) parcel.Byte((byte)number(member)).Put(((Link)member.Pipe!).There);
-        ToAll(parcel);
+        if (Open) foreach (Member member in _members) member.Pipe?.Send(parcel); else ToAll(parcel); // who only looks on does not need to know where the others are
     }
 
     private void ToAll(Parcel parcel) { foreach (Member member in Everybody) member.Pipe?.Send(parcel); }

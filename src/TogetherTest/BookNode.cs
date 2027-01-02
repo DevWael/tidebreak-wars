@@ -11,6 +11,9 @@ public sealed class BookNode(int seed)
     private readonly List<(byte[] Id, IPEndPoint At)> _knows = [];
     private readonly Dictionary<string, HashSet<IPEndPoint>> _kept = [];
     private readonly byte[] _secret = RandomNumberGenerator.GetBytes(8);
+    private readonly Random _dice = new(seed);
+    /// <summary>As the real ones do: each keeps only so many under a name, and tells some of them.</summary>
+    public const int MostKept = 500, MostTold = 50;
     public int Asked { get; private set; }
     public int Written { get; private set; }
 
@@ -27,7 +30,7 @@ public sealed class BookNode(int seed)
             case "ping": answer = [("id", Id)]; break;
             case "get_peers" when with.GetValueOrDefault("info_hash") is byte[] { Length: 20 } name:
                 byte[] near = [.. _knows.Where(k => k.At.Address.GetAddressBytes().Length == from.Address.GetAddressBytes().Length).OrderBy(k => k.Id, Comparer<byte[]>.Create((a, b) => { for (int n = 0; n < 20; n++) if ((a[n] ^ name[n]) != (b[n] ^ name[n])) return (a[n] ^ name[n]).CompareTo(b[n] ^ name[n]); return 0; })).Take(8).SelectMany(k => (byte[])[.. k.Id, .. Small(k.At)])];
-                object[] kept = [.. _kept.GetValueOrDefault(Convert.ToHexString(name), []).Select(p => (object)Small(p))];
+                object[] kept = [.. Some(_kept.GetValueOrDefault(Convert.ToHexString(name), [])).Select(p => (object)Small(p))];
                 answer = [("id", Id), (from.Address.GetAddressBytes().Length == 4 ? "nodes" : "nodes6", near), ("token", token)];
                 if (kept.Length > 0) answer = [.. answer, ("values", kept)];
                 break;
@@ -35,12 +38,15 @@ public sealed class BookNode(int seed)
                 Written++;
                 string at = Convert.ToHexString(name);
                 if (!_kept.TryGetValue(at, out var list)) _kept[at] = list = [];
+                if (list.Count >= MostKept) list.Remove(list.First());
                 list.Add(with.GetValueOrDefault("implied_port") is 1L ? from : new IPEndPoint(from.Address, (int)(long)with["port"]));
                 answer = [("id", Id)];
                 break;
         }
         return answer == null ? null : Ben.Write(new (string, object)[] { ("ip", Small(from)), ("r", answer), ("t", key), ("y", "r") });
     }
+
+    private IEnumerable<IPEndPoint> Some(HashSet<IPEndPoint> all) { if (all.Count <= MostTold) return all; IPEndPoint[] some = [.. all]; _dice.Shuffle(some); return some.Take(MostTold); }
 
     private static byte[] Small(IPEndPoint at) => [.. at.Address.GetAddressBytes(), (byte)(at.Port >> 8), (byte)at.Port];
 

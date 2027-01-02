@@ -37,6 +37,8 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
         public bool Empty => Nodes.Count == 0;
     }
 
+    /// <summary>So many addresses are read out of one answer. Under the name of a table stand a few, under that of open matches many.</summary>
+    public int MostNamed { get; init; } = 20;
     private readonly byte[] _me = RandomNumberGenerator.GetBytes(20);
     private readonly List<Search> _all = [];
     private readonly Dictionary<uint, (Search? Search, Node Node, long At, bool Says)> _asked = [];
@@ -246,7 +248,7 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
             for (int n = 0; n + size <= near.Length && n < 16 * size; n += size) if (Point(near.AsSpan(n + 20, size - 20)) is { } at) Learn(other, at, near[n..(n + 20)]);
         }
         if (!one.Says && said.GetValueOrDefault("values") is List<object> values)
-            foreach (object value in values.Take(20)) if (value is byte[] there && Point(there) is { } at && settings.MayBeOutside(at)) found(at, from, one.Name);
+            foreach (object value in values.Take(MostNamed)) if (value is byte[] there && Point(there) is { } at && settings.MayBeOutside(at)) found(at, from, one.Name);
     }
 
     private static IPEndPoint? Point(ReadOnlySpan<byte> bytes) => bytes.Length is 6 or 18 && (bytes[^2] << 8 | bytes[^1]) is > 0 and var port ? UdpCarrier.Plain(new IPEndPoint(new IPAddress(bytes[..^2]), port)) : null;

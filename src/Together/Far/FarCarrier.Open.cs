@@ -1,0 +1,146 @@
+using System.Net;
+using System.Security.Cryptography;
+
+namespace TidebreakWars.Together;
+
+// The door for everybody. An open match stands in the phone book under a name that every game can work out, whoever looks for one asks it for its card, and whoever has
+// the card comes in without a knock. All who come this way are strangers: they have a key of their own, and less is told to them. docs/open-matches.md
+public sealed partial class FarCarrier
+{
+    private const int UnseatedFor = 20_000, MostUnseated = 3, MostVisits = 5, VisitsIn = 20 * 60_000, MostAsks = 24;
+
+    private OpenLetter? _letter;
+    private PhoneBook? _openBook;
+    private AesGcm? _openKnock;
+    private OpenCard? _card;
+    private byte[] _openSecret = [];
+    private int _openDay, _openName;
+    private FarSelf? _openSelf;
+    private HashSet<IPAddress> _openNo = [];                        // who was sent away, by his address: a key is drawn anew in a moment
+    private readonly Dictionary<IPAddress, List<long>> _visits = [];
+    private readonly Dictionary<IPEndPoint, long> _called = [];
+    private readonly Dictionary<IPAddress, (long Since, int Count)> _cards = [], _asks = [];
+    // The match comes first: so many letters a second go to all who look, however many they are.
+    private Measure _cardsLeft = new(25, 50), _callsLeft = new(12, 24), _knocksLeft = new(10, 20);
+
+    /// <summary>Who of the friends below has a place in the match. The others are at its door still, and hear of nobody.</summary>
+    public Func<IPEndPoint, bool>? Seated { get; set; }
+    /// <summary>The one who leads this match, as the match itself knows it. Somebody who only says so leads nobody.</summary>
+    public IPEndPoint? Follows { get; set; }
+    /// <summary>He came by the open door, so nobody here knows him.</summary>
+    public bool IsStranger(IPEndPoint name) => FriendAt(name) is { Open: true };
+    /// <summary>Where somebody is, whatever he says of himself: all of one address together.</summary>
+    public IPAddress? HouseOf(IPEndPoint name) => FriendAt(name)?.Best?.At is { } at ? OpenLetter.HouseOf(at.Address) : null;
+    /// <summary>The open match stands in the phone book.</summary>
+    public bool IsListed => _openBook is { Written: true };
+    /// <summary>For tests: letters that went to those who look.</summary>
+    internal long OpenLetters { get; private set; }
+
+    private bool Plays(Friend friend) => !Leads || Seated?.Invoke(friend.Name) != false;
+    private bool MayDecide(Friend friend) => Follows is { } first ? friend.Name.Equals(first) : friend.Leads;
+    private FarSelf SelfFor(Friend friend) => friend.Open && !Code.IsOpen ? _openSelf ??= FarSelf.New() : _self;
+    private AesGcm? KeyOf(Door door) => door switch { Door.Circle => _circleKnock, Door.Open => _openKnock, _ => _knock };
+
+    /// <summary>What everybody hears who looks for an open match. Without a card the door is shut, and nobody new comes in by it.</summary>
+    /// <param name="rules">As <see cref="Pack.Rules"/>.</param>
+    public void Show(OpenCard? card, ulong rules)
+    {
+        if (card == null) { if (_card != null) { _card = null; EndBook(); } return; }
+        if (_openKnock == null)
+        {
+            _openSecret = RandomNumberGenerator.GetBytes(OpenLetter.SecretLength);
+            _openKnock = new AesGcm(FarKeys.OfCircle(_openSecret, Day).Knock, FarLock.TagLength);
+            _openName = RandomNumberGenerator.GetInt32(OpenLetter.Names);
+        }
+        _letter ??= new OpenLetter(rules);
+        _card = card with { Secret = _openSecret };
+    }
+
+    /// <summary>The door is shut for good, and the next time it has another key.</summary>
+    private void EndOpen()
+    {
+        EndBook();
+        _openKnock?.Dispose();
+        _letter?.Dispose();
+        (_openKnock, _letter, _card) = (null, null, null);
+    }
+
+    private void EndBook() { _openBook?.End(); _openBook = null; }
+
+    private void TendOpen(long now)
+    {
+        if (_card == null || _letter == null) return;
+        if (_settings.Roots.Length + _settings.Good.Length > 0)
+        {
+            if (_openBook != null && _openDay != Day) EndBook();
+            if (_openBook == null)
+            {
+                _openDay = Day;
+                FarNames name = _letter.NamesOf(_openDay, _openName);
+                _openBook = new PhoneBook((to, letter) => _inner.Send(to, letter), (at, _, _) => CallWhoLooks(at), Note, _settings with { Good = [.. _settings.Good.Concat(_book.Good).Distinct().Take(40)] }) { MostNamed = 100 };
+                _openBook.Begin([name.Host], [name.Guest], _here.Any(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6), now);
+                if (_settings.AsksRouter && !_doorAsked) { _doorAsked = true; _door = new HomeDoor(Port, NoteLater); }
+            }
+            if (_door?.Outside is { } outside && _openBook.Door != outside.Port) { _openBook.Door = outside.Port; _openBook.SayAgain(); }
+            _openBook.Look(now);
+        }
+        // Whoever has come in and takes no place makes room for the next one.
+        foreach (Friend friend in _friends.Values.ToArray()) if (Leads && friend is { Open: true, IsIn: true, GoesAt: < 0 } && !Plays(friend) && now - friend.InAt > UnseatedFor) friend.GoesAt = now;
+        if (_cards.Count > 4000) _cards.Clear();
+        if (_called.Count > 4000) _called.Clear();
+    }
+
+    // Most routers let in only who was called. So whoever looks for a match writes himself down too, and gets one small letter: it opens the door for his question.
+    private void CallWhoLooks(IPEndPoint at)
+    {
+        long now = _clock();
+        if (_letter == null || _openNo.Contains(OpenLetter.HouseOf(at.Address)) || _called.TryGetValue(at, out long last) && now - last < 45_000 || !_callsLeft.Take(now)) return;
+        _called[at] = now;
+        OpenLetters++;
+        _inner.Send(at, _letter.Call());
+    }
+
+    private void HearOpen(ReadOnlySpan<byte> letter, IPEndPoint from, long now)
+    {
+        if (_card == null || _letter == null || letter.Length != OpenLetter.Length) return;
+        IPAddress house = OpenLetter.HouseOf(from.Address);
+        if (_openNo.Contains(house) || Often(_cards, house, now, 6) || !_cardsLeft.Take(now) || _letter.Open(letter) is not { } plain || plain[0] != (byte)OpenLetter.Kind.Question) return;
+        OpenLetters++;
+        _inner.Send(from, _letter.Answer(OpenLetter.TokenOf(plain), _card));
+    }
+
+    // More than so many from one address in ten seconds.
+    private static bool Often(Dictionary<IPAddress, (long Since, int Count)> all, IPAddress at, long now, int most)
+    {
+        var known = all.GetValueOrDefault(at);
+        if (known.Count == 0 || now - known.Since > 10_000) known = (now, 0);
+        if (known.Count >= most) return true;
+        all[at] = known with { Count = known.Count + 1 };
+        return false;
+    }
+
+    private bool MayKnock(IPEndPoint from) => _openKnock != null && _card != null && !_openNo.Contains(OpenLetter.HouseOf(from.Address)) && _knocksLeft.Take(_clock());
+
+    /// <summary>To somebody of whom only a stranger has told go so many letters, in all.</summary>
+    private bool MayAsk(IPAddress at)
+    {
+        var known = _asks.GetValueOrDefault(OpenLetter.HouseOf(at));
+        if (known.Count >= MostAsks || known.Count == 0 && _asks.Count >= 16) return false;
+        _asks[OpenLetter.HouseOf(at)] = (0, known.Count + 1);
+        return true;
+    }
+
+    // Everybody may come in, but not again and again, and not as many at once.
+    private bool MayVisit(Friend friend)
+    {
+        if (_card == null) return false;
+        long now = _clock();
+        IPAddress house = OpenLetter.HouseOf(friend.Best!.At!.Address);
+        if (_openNo.Contains(house) || _friends.Values.Count(f => f is { Open: true, IsIn: true, GoesAt: < 0 } && !Plays(f)) >= MostUnseated) return false;
+        if (!_visits.TryGetValue(house, out List<long>? all)) { if (_visits.Count > 500) _visits.Clear(); _visits[house] = all = []; }
+        all.RemoveAll(v => now - v > VisitsIn);
+        if (all.Count >= MostVisits) return false;
+        all.Add(now);
+        return true;
+    }
+}

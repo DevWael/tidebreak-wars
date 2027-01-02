@@ -51,6 +51,9 @@ public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong t
     public int MostMessage { get; set; } = 1 << 16;
     /// <summary>So many messages may wait to be read.</summary>
     public int MostUnread { get; set; } = int.MaxValue;
+    /// <summary>So many bytes in a second of a large thing, or 0 for as many as the network carries.</summary>
+    public int MostPerSecond { get; set { if (field != value) _speed = new Measure(value, 20_000); field = value; } }
+    private Measure _speed;
     /// <summary>The other end has sent more than it may. Nothing is heard of it any more.</summary>
     public bool Broken { get; private set; }
     /// <summary>Since when nobody reads it, or -1.</summary>
@@ -159,7 +162,7 @@ public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong t
         for (int letters = 0; letters < 64; letters++)
         {
             while (at < most && !Due(_out[at])) at++;
-            if (at == most) break;
+            if (at == most || MostPerSecond > 0 && _out.Count > 12 && !_speed.Take(now, MostLetter)) break;
             late |= _out[at].SentAt >= 0;
             Begin(now);
             // The old ones first, when all of them are small: then a lost letter costs nothing.

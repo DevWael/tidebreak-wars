@@ -31,7 +31,7 @@ internal sealed partial class Referee
     {
         // Whoever comes into the middle of a match has never seen the table, and has to know that it is a match of a tournament. All others have it from there.
         Tourney? running = Setup != null && Tourney is { Champion: < 0 } ? Tourney : null;
-        if (Evening == null || member.Pipe == null || member.Evening == (member.Pipe, Evening, running)) return;
+        if (Open || Evening == null || member.Pipe == null || member.Evening == (member.Pipe, Evening, running)) return;
         Parcel parcel = Post.Put(Evening).Yes(running != null);
         if (running != null)
         {

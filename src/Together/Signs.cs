@@ -22,7 +22,7 @@ internal sealed partial class Referee
     private void TakeSign(Member member, ref Unpacking from, long now)
     {
         FriendSign sign = Post.ReadSign(ref from, member.Player);
-        if (!Playing || member.Presence == Presence.Led || now - member.SignedAt < SignEvery) return;
+        if (!Playing || member.Presence == Presence.Led || now - member.SignedAt < SignEvery || !MaySign(member, now)) return;
         member.SignedAt = now;
         PlayerSetup[] players = Setup!.Players;
         Parcel parcel = new Parcel(Word.Sign).Byte((byte)member.Player).Put(sign);

@@ -161,13 +161,14 @@ public sealed partial class Session : IDisposable
         order = order with { Player = (byte)Player };
         lock (_door)
         {
+            NoteOrder(order);
             _mine.Enqueue(order);
             _asked.Enqueue((order, _clock()));
             if (!_holds) _up?.Send(new Parcel(Word.Order).Put(order).Num(_done));
         }
     }
 
-    public void SetPace(int percent, bool paused) { lock (_door) if (!Watches) _up?.Send(new Parcel(Word.SetPace).Num(Math.Clamp(percent, 50, 1600)).Yes(paused)); }
+    public void SetPace(int percent, bool paused) { lock (_door) if (!Watches && (!Open || IsHost)) _up?.Send(new Parcel(Word.SetPace).Num(Math.Clamp(percent, 50, 1600)).Yes(paused)); }
 
     // --- What the game asks for ---
 
@@ -407,6 +408,7 @@ public sealed partial class Session : IDisposable
             case Word.Race: HearRace(ref from); break;
             case Word.Sign: HearSign(ref from); break;
             case Word.Hand: HearHand(ref from); break;
+            case Word.Open: HearOpen(ref from); break;
             case Word.Drawing: _drawing = Post.ReadDrawing(ref from); break;
             case Word.Table:
                 if (Setup != null) ForgetMatch(); // the host wants one more
@@ -609,6 +611,7 @@ public sealed partial class Session : IDisposable
         _referee = Referee.Heir(Setup!, [.. Persons], _turns, _first, Percent, PausedBy, _gone, _settings, Note, now);
         _referee.Over = _over;
         _referee.WarNow = War;
+        if (Open) _referee.GoesOnOpen(MayWatch);
         if (Evening != null) _referee.Count(Evening, null);
         _referee.SetTourney(_tourney ?? _runs ?? Table?.Tourney);
         if (alone) _news.Enqueue(new News(NewsKind.Alone, Player));

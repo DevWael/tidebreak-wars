@@ -5,10 +5,10 @@ using TidebreakWars.Saves;
 namespace TidebreakWars.Together;
 
 /// <summary>The kinds of messages. First what a person says to the referee, then what the referee says to all.</summary>
-public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume, Land, Drawing, War, Mark, Evening, Watch, Ask, Answer, Tourney, Sign, Race, Try, Hand }
+public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume, Land, Drawing, War, Mark, Evening, Watch, Ask, Answer, Tourney, Sign, Race, Try, Hand, Open, Here }
 
 /// <summary>Why somebody is not let in.</summary>
-public enum Refusal : byte { None, OtherVersion, Full, Running, SentAway, NoAnswer, NotTheHost, Nobody, NoWay, NotLetIn }
+public enum Refusal : byte { None, OtherVersion, Full, Running, SentAway, NoAnswer, NotTheHost, Nobody, NoWay, NotLetIn, Stood, TooSlow, TooLate }
 
 /// <summary>What happens to an army between two orders.</summary>
 public enum ChangeKind : byte { ComputerTakes, PersonIsBack, PersonTakes }
@@ -157,6 +157,8 @@ public sealed record Passport(string Name, ulong Key, string Country = Table.Any
     /// <summary>He has chosen the name himself. Else it is the one that everybody has at first.</summary>
     public bool Named { get; init; } = true;
     public ulong Print => PrintOf(Key);
+    /// <summary>For a match of strangers: its host gets another key than any other host, and the same one again when somebody comes back.</summary>
+    public Passport For(byte[] match) => this with { Key = BitConverter.ToUInt64(System.Security.Cryptography.HMACSHA256.HashData(BitConverter.GetBytes(Key), match)) };
     public static ulong PrintOf(ulong key) => BitConverter.ToUInt64(System.Security.Cryptography.SHA256.HashData(BitConverter.GetBytes(key ^ 0x5449444542524541UL)));
     public static Passport New(string name, string country = Table.Any) => new(name, BitConverter.ToUInt64(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8)), country);
 }

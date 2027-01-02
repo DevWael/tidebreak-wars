@@ -31,7 +31,7 @@ public sealed partial class Session
 
     /// <summary>The same for all who are in a match, and it tells a stranger nothing.</summary>
     private ulong MarkOfMatch => BitConverter.ToUInt64(SHA256.HashData(BitConverter.GetBytes(Setup!.Seed ^ 0x5745414C4C574552UL)));
-    private bool LeadsMatch => _referee != null && Stage == Stage.Playing && !_over && Setup is { War: 0 } && Player >= 0;
+    private bool LeadsMatch => _referee != null && !Open && Stage == Stage.Playing && !_over && Setup is { War: 0 } && Player >= 0;
     private int PeopleHere => Persons.Count(p => p.Presence is Presence.Here or Presence.Slow);
 
     private void NoteWhere(int player, IPEndPoint at) { if (player >= 0 && player != Player) _lastAt[player] = at; }

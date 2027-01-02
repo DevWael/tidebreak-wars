@@ -1,0 +1,103 @@
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Together;
+
+// A match in which anybody may come in, as one computer sees it. docs/open-matches.md
+public sealed partial class Session
+{
+    /// <summary>Anybody may come into this match, so pause and speed belong to the host, and nobody draws.</summary>
+    public bool Open { get; private set; }
+    /// <summary>Who wants no army may look on.</summary>
+    public bool MayWatch { get; private set; }
+    /// <summary>Why a computer leads my army although I am here.</summary>
+    public OpenNews Held { get; private set; }
+    private long _orderedAt = -1, _shownAt = -100_000;
+    private readonly List<long> _sold = [];
+
+    /// <summary>The host opens his match for everybody, or shuts that door again. Who is in stays in.</summary>
+    public void SetOpen(bool open, bool mayWatch = false)
+    {
+        lock (_door)
+        {
+            if (_referee == null) return;
+            (Open, MayWatch) = (open, mayWatch);
+            _referee.SetOpen(open, mayWatch);
+            _shownAt = -100_000;
+        }
+    }
+
+    /// <summary>Whether this coast can be shown to everybody. One that somebody has drawn can have words in it.</summary>
+    public bool CanBeOpen => Table is not { Story: not null } and not { War: not null } and not { Race: not null } && (Setup?.Map ?? Table?.Frame.Map) is { } map && !NewCoast.OwnCoast.IsTitle(map) && Setup?.Mission == null;
+
+    /// <summary>It stands in the phone book: somebody can find it.</summary>
+    public bool IsListed { get { lock (_door) return Far?.IsListed ?? false; } }
+    /// <summary>Armies and chairs that somebody new could have.</summary>
+    public int FreePlaces { get { lock (_door) return _referee?.FreePlaces ?? 0; } }
+    /// <summary>Somebody who came by the open door: the host can send him away.</summary>
+    public bool IsStranger(int player) { lock (_door) return _referee != null && player != Player && _referee.Places().Any(p => p.Player == player && Far?.IsStranger(p.At) == true); }
+    /// <summary>The host sends somebody away in the middle of the match, and he does not come back into it.</summary>
+    public void SendAway(int player) { lock (_door) if (player != Player) _referee?.SendAway(player); }
+
+    /// <summary>I stood still, a computer leads my army, and I want it back.</summary>
+    public void IsHere() { lock (_door) { _orderedAt = _clock(); _up?.Send(new Parcel(Word.Here)); } }
+
+    /// <summary>Milliseconds until a computer takes my army because I give no orders. Large when nobody waits for me.</summary>
+    public long UntilIStand => !Open || Watches || Stage != Stage.Playing || _orderedAt < 0 || PausedBy >= 0 || Held != OpenNews.None || Persons.Count(p => p.Presence is Presence.Here or Presence.Slow) < 2 ? long.MaxValue : Math.Max(0, Referee.StandsFor - (_clock() - _orderedAt));
+
+    /// <summary>So many buildings I may still sell now. In an open match nobody tears down the base that he has got from a computer.</summary>
+    public int MaySell
+    {
+        get
+        {
+            if (!Open || IsHost) return int.MaxValue;
+            long now = _clock();
+            _sold.RemoveAll(s => now - s > Referee.SoldIn + 1000);
+            return Referee.MostSold - _sold.Count;
+        }
+    }
+
+    private void NoteOrder(Command order)
+    {
+        _orderedAt = _clock();
+        if (Open && !IsHost && order.Kind == OrderKind.Sell) for (int n = 0; n < Math.Min(order.Units.Length, Referee.MostSold); n++) _sold.Add(_orderedAt);
+    }
+
+    private void HearOpen(ref Unpacking from)
+    {
+        (Open, MayWatch) = (from.Yes(), from.Yes());
+        Held = from.One<OpenNews>();
+    }
+
+    private void TendOpenDoor(FarCarrier far)
+    {
+        long now = _clock();
+        if (_orderedAt < 0 && Stage == Stage.Playing && !Watches) _orderedAt = now;
+        // Only the one whom the match follows is believed when he tells who belongs to it.
+        if (_referee != null) far.Follows = far.Me;
+        else if (_up is Link up) far.Follows = up.There;
+        else if (_lost >= 0 && _heir >= 0 && _peers.TryGetValue(_heir, out var heir)) far.Follows = heir;
+        if (_referee == null) return;
+        _referee.IsStranger = far.IsStranger;
+        _referee.HouseOf = far.HouseOf;
+        far.Seated = _referee.IsSeated;
+        if (now - _shownAt < 1000) return;
+        _shownAt = now;
+        int free = Open && CanBeOpen ? _referee.FreePlaces : 0;
+        if (free == 0) { far.Show(null, Rules); return; }
+        bool runs = Setup != null;
+        Chair[] chairs = Table?.Chairs ?? [];
+        int people = runs ? Persons.Count(p => p.Presence != Presence.Led) : chairs.Count(c => c.Kind == ChairKind.Person), all = runs ? Setup!.Players.Length : chairs.Count(c => c.Plays);
+        string host = (runs ? PersonOf(HostNumber)?.Name : chairs.FirstOrDefault()?.Name) ?? _me.Name;
+        far.Show(new OpenCard([], host, Setup?.Map ?? Table!.Frame.Map, Math.Clamp(people, 1, 8), Math.Clamp(all - people, 0, 8 - Math.Clamp(people, 1, 8)), free, runs ? Math.Max(0, _done) / (60 * Tide.TicksPerSecond) : -1, MayWatch), Rules);
+    }
+
+    /// <summary>Goes to an open match that was found. Its host gets a number of me that no other host has: so nobody can come in my name, and nobody sees that I was somewhere else before.</summary>
+    public static Session Join(OpenSearch search, OpenMatch match, Passport me, Settings? settings = null, Func<long>? clock = null, string version = "", ulong? rules = null)
+        => Join(search.To(match), me.For(match.Card.Secret), settings, clock, version, rules);
+}
+
+internal sealed partial class Referee
+{
+    /// <summary>He has a place in this match, so the others have to know where he is.</summary>
+    public bool IsSeated(System.Net.IPEndPoint at) => _members.Any(m => m.Pipe is Link link && link.There.Equals(at)) || MayWatch && _watchers.Any(m => m.Pipe is Link link && link.There.Equals(at)) || _watchers.Any(m => m.Pipe is Link link && link.There.Equals(at) && _now - m.CameAt < ChoosesFor * 3);
+}
