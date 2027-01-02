@@ -53,14 +53,14 @@ public partial class Battle
         float far = new Vector2(to.X - from.X, to.Z - from.Z).Length(), part = Math.Clamp((age - LeavesLadle) / (all - LeavesLadle), 0, 1), own = shot.Start * 0.137f % 1;
         Vector3 At(float p) => from.Lerp(to, p) + Vector3.Up * far * 0.36f * 4 * p * (1 - p);
         Vector3 here = At(part), way = (At(Math.Min(1, part + 0.02f)) - At(Math.Max(0, part - 0.02f))) / (0.04f * (all - LeavesLadle));
-        Slag.Put(here, way * 0.7f, 3.1f, 1, own, age, 0.15f);
+        Slag.Put(here, way * 0.7f, 4.3f, 1, own, age, 0.34f);
         // What does not keep up with it hangs behind it like a rope and tears.
         for (int n = 1; n < 8; n++)
         {
             float late = part - n * 0.021f - 0.0012f * n * n;
             if (late <= 0) break;
             var aside = new Vector3(Mathf.Sin(n * 2.4f + own * 20 + age * 3), Mathf.Sin(n * 1.7f + age * 4), Mathf.Cos(n * 2.4f + own * 20 + age * 3)) * (0.35f + 0.16f * n);
-            Slag.Put(At(late) + aside + Vector3.Down * 0.10f * n * n * part, way, 2.1f - 0.22f * n, 1 - 0.06f * n, (own + n * 0.31f) % 1, age + n, 0.15f + 0.07f * n);
+            Slag.Put(At(late) + aside + Vector3.Down * 0.10f * n * n * part, way, 3.1f - 0.36f * n, 1 - 0.05f * n, (own + n * 0.31f) % 1, age + n, 0.25f + 0.06f * n);
         }
         _shining.Add((here, 46));
         _effects.Glow(here, 15, new Color(1.0f, 0.38f, 0.09f) * 0.55f, 0.07f);
@@ -72,7 +72,7 @@ public partial class Battle
         {
             bool large = _plumes.Any(0, 1) < 0.4f;
             Slag.Throw(here - way * 0.03f + _plumes.Around(1.6f), way * _plumes.Any(0.25f, 0.6f) + _plumes.Around(3), large ? _plumes.Any(0.45f, 0.8f) : _plumes.Any(0.2f, 0.4f), large);
-            _plumes.Puff(Plumes.Of.Fire, here - way * 0.05f + _plumes.Around(1.4f), way * 0.25f, 2.6f, 2.2f, 0.55f, Colors.White, 2);
+            if (large) _plumes.Puff(Plumes.Of.Fire, here - way * 0.12f + _plumes.Around(1.4f), way * 0.3f, 1.9f, 1.6f, 0.45f, Colors.White, 2);
             if (large) _plumes.Puff(Plumes.Of.Smoke, here - way * 0.09f + _plumes.Around(1.5f), way * 0.12f, 1.7f, 2.4f, 2.6f, Plumes.Soot with { A = 0.55f }, 1.2f, 0.15f);
         }
     }

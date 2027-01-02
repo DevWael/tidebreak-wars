@@ -84,6 +84,7 @@ public partial class Battle
             Vector3 weld = Giants.DrawGrowing(grows, Now.Team[i], Now.Player[i], PlaceOf(i), Now.Heading[i], Now.Grows[i], BedAt);
             for (int n = 0; n < 2; n++) _effects.Weld(weld, 13, delta * 1.4f);
             _effects.Vent(weld + Vector3.Down * 6, Vector3.Up * 3, 1.6f, 3, delta);
+            Stirs(i, grows.Army != "nato");
         }
         _foamed = Now.Tick;
         foreach (WreckView wreck in Now.Lying)

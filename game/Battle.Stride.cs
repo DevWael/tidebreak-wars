@@ -42,6 +42,25 @@ public partial class Battle
         Foretells(foot, heavy);
     }
 
+    private readonly Dictionary<int, double> _beats = []; // by dock: its last beat
+
+    /// <summary>Before it wakes its heart begins to beat: in the last part of the work the ground jumps under the dock, slowly at first and then faster, and whatever stands beside it jumps too.</summary>
+    private void Stirs(int dock, bool heavy)
+    {
+        float near = (Now.Grows[dock] - 0.86f) / 0.14f;
+        if (near <= 0 || Match.World.Tick < 2) return;
+        if (_beats.TryGetValue(dock, out double last) && _clock - last is var gone && gone >= 0 && gone < Mathf.Lerp(4.2f, 1.3f, near)) return;
+        _beats[dock] = _clock;
+        Vector3 place = On(Now.Place[dock]);
+        if ((place - _focus).Length() > 330) return;
+        Shock.Send(place, 0.035f + 0.05f * near, hot: false);
+        Quake(place, 0.10f + 0.22f * near);
+        _plumes.Roll(place, 13, heavy ? new Color(0.38f, 0.29f, 0.22f, 0.38f) : new Color(0.72f, 0.78f, 0.82f, 0.34f), 0, 18);
+        _effects.Glow(place + Vector3.Up * 3, 26 + 14 * near, (heavy ? new Color(1.1f, 0.40f, 0.10f) : new Color(0.35f, 0.62f, 1.1f)) * (0.35f + 0.5f * near), 0.5f);
+        for (int n = 0; n < 4; n++) _effects.Hiss(place + new Vector3(13 * (n % 2 * 2 - 1), 2, 13 * (n / 2 * 2 - 1)), Vector3.Up * (6 + 5 * near), heavy ? 1.6f : 1.2f);
+        Tread(place, 0.5f + 0.4f * near, 44);
+    }
+
     /// <summary>It is not in the view yet, but near: with each of its steps dust jumps off the ground that one looks at, and what is small there shakes.</summary>
     private void Foretells(Vector3 foot, bool heavy)
     {

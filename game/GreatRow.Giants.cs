@@ -14,11 +14,11 @@ public sealed partial class GreatRow
     private Action Strides(string kind, string id, ref Vector2 middle, ref int blow)
     {
         Vector2 home = Of(MainOf(0)), foe = Of(MainOf(1)), way = (foe - home).Normalized();
-        Vector2 from = kind switch { "walk" => home + way * 70, "wade" => Deep(home), _ => foe - way * (id == "domna" ? 78 : 104) };
+        Vector2 from = kind switch { "walk" => foe + new Vector2(-105, 20), "wade" => Deep(home), _ => foe - way * (id == "domna" ? 78 : 104) };
         int unit = kind == "wade" ? World.Add(Type(id), 0, CellAt(from)) : Put(id, 0, from, 2);
         typeof(Giant).GetProperty("WakesAt")!.SetValue(World.GiantOf(unit), 0); // no text
         World.Health[unit] = World.TypeOf(unit).Health * 100;
-        Vector2 goal = kind == "wade" ? _deepEnd : foe;
+        Vector2 goal = kind == "wade" ? _deepEnd : kind == "walk" ? foe + new Vector2(-20, 52) : foe;
         _battle.Match.Give(new Command(0, kind is "walk" or "wade" ? OrderKind.Move : OrderKind.AttackMove, CellAt(goal), -1, [World.IdOf(unit)]));
         int start = World.Tick;
         if (kind != "fires") (_follows, blow) = (unit, start + 200);
