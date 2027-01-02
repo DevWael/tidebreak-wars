@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Damages the files of a player, kills the game while it writes, takes the disk away, opens two games at once, and looks what is left.
-  tools/breaker_files.py [--seed=1] [--at-once=4] [damage] [kill] [two] [full] [noright]      without a word: all
+  tools/breaker_files.py [--seed=1] [--at-once=4] [damage] [kill] [two] [full] [noright] [played]      without a word: all
 The game always has to start, and what the player has earned has to be there. It plays in folders of its own. Needs GODOT, the built game, and root
 for `full` and `noright`. The last line is FILES PASS or FILES FAIL. docs/breaker.md"""
 import concurrent.futures, os, random, re, shutil, signal, subprocess, sys, tempfile, time
@@ -170,12 +170,47 @@ def noright(first):
         say(how, [w for w in (wrong, more) if w] + other(first, after))
 
 
+def played(first):
+    """A whole match with saves, replays and pictures while nothing can be written: a full disk, and a folder that is only for reading. Nothing may stop it."""
+    for how in 'full', 'noright':
+        home = f'{work}/played-{how}'
+        os.mkdir(home)
+        small = how == 'full' and not subprocess.run(['mount', '-t', 'tmpfs', '-o', 'size=3m', 'tmpfs', home]).returncode
+        if how == 'full' and not small:
+            print('SKIP played full: a small disk cannot be made here')
+            continue
+        try:
+            shutil.copytree(f'{work}/base/godot', f'{home}/godot')
+            if small:
+                with open(f'{home}/filler', 'wb') as file:
+                    try:
+                        while True:
+                            file.write(bytes(4096))
+                            file.flush()
+                    except OSError:
+                        pass
+            else:
+                os.chmod(work, 0o755)
+                subprocess.run(['chmod', '-R', 'a+rX', home])
+            call = [godot, '--headless', '--path', f'{here}/game', '--audio-driver', 'Dummy', '--fixed-fps', '30', '--', f'--monkey={seed}', '--from=match', '--actions=900']
+            if not small:
+                call = ['setpriv', '--reuid=65534', '--regid=65534', '--clear-groups', *call]
+            game = subprocess.run(call, env={**os.environ, 'XDG_DATA_HOME': home, 'HOME': home}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', timeout=400)
+            wrong = [l[:200] for l in game.stdout.splitlines() if ('xception' in l or l.startswith('ERROR') or ' FAIL' in l) and not re.search('Clipboard|still in use|ObjectDB|leaked', l)]
+            end = ' END pages' in game.stdout
+            open(f'{here}/build/played-{how}.txt', 'w').write(game.stdout)
+            say(f'played with {"a full disk" if small else "no right to write"}', sorted(set(wrong))[:5] + ([] if end and not game.returncode else [f'it ended with {game.returncode}']))
+        finally:
+            if small:
+                subprocess.run(['umount', '-l', home])
+
+
 def main():
     base = f'{work}/base'
     first, wrong = told(start(base, 'fill'))
     say('fill', [wrong] if wrong else [])
     print('    ' + ' '.join(f'{k}={v}' for k, v in first.items()))
-    for name, case in ('damage', damage), ('kill', kill), ('two', two), ('full', full), ('noright', noright):
+    for name, case in ('damage', damage), ('kill', kill), ('two', two), ('full', full), ('noright', noright), ('played', played):
         if not wanted or name in wanted:
             case(first)
     shutil.rmtree(work, True)

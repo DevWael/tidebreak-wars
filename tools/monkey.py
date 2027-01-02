@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hands that do nonsense in the whole game: random clicks and keys, sizes of the window, lost focus, wishes to close. docs/breaker.md
   tools/monkey.py [--seed=1] [--runs=8] [--actions=2000] [--at-once=3] [--window] [FROM ...]
-FROM is where it begins: home match teams survival mission start settings ... (else all of these in turn). Each run has the next seed, and the same
+FROM is where it begins: home match teams survival isle harbour wild gates name mission start settings ... (else all of these in turn). Each run has the next seed, and the same
 seed with the same place gives the same deeds; loading takes real time, so what they meet differs a little. --window: with a real window (xvfb), else without one. Needs GODOT and the built game.
 The reports stay in build/monkey. The last line is MONKEY PASS or MONKEY FAIL."""
 import concurrent.futures, os, re, shutil, subprocess, sys, tempfile
@@ -9,7 +9,7 @@ import concurrent.futures, os, re, shutil, subprocess, sys, tempfile
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 godot = os.environ.get('GODOT') or sys.exit('set GODOT to the path of the Godot program')
 options = dict((a[2:].split('=') + [''])[:2] for a in sys.argv[1:] if a.startswith('--'))
-places = [a for a in sys.argv[1:] if not a.startswith('--')] or ['home', 'match', 'teams', 'survival', 'mission', 'start', 'settings', 'coast-new', 'own-new']
+places = [a for a in sys.argv[1:] if not a.startswith('--')] or ['home', 'match', 'teams', 'survival', 'mission', 'isle', 'harbour', 'wild', 'gates', 'name', 'together-host', 'start', 'settings', 'coast-new', 'own-new']
 first, runs, actions = (int(options.get(k, v)) for k, v in (('seed', 1), ('runs', len(places)), ('actions', 2000)))
 out = f'{here}/build/monkey'
 os.makedirs(out, exist_ok=True)

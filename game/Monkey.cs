@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only, for tools/monkey.py: hands that do nonsense. They click and press at random on every page and in matches, change the size of the window,
 /// lose the focus while a key is held, wish to close the game, and let it stand still for a second.
-///   --monkey=SEED [--actions=2000] [--from=home|match|teams|survival|mission|start|settings|...]      a page is named as in --screens
+///   --monkey=SEED [--actions=2000] [--from=home|match|teams|survival|isle|harbour|wild|gates|name|mission|start|settings|...]      a page is named as in --screens
 /// With --break-play it is one of the persons of a match together: it never leaves and never closes the game there, but all else it does.
 /// The same seed gives the same deeds. What they meet differs a little, because loading takes real time. Each deed is told, so what came before a fault can be read.
 /// </summary>
@@ -72,9 +72,50 @@ internal sealed partial class Monkey(Main main, int seed) : Node
             case "match": main.LoadMatch(MatchSetup.Bases((ulong)seed, null, level) with { Map = "Storm Coast", Landmarks = true, Boons = true, Giants = true, StartMoney = 50_000 }); break; // no text
             case "teams": main.LoadMatch(teams with { Landmarks = true, Boons = true, Giants = true }); break; // no text
             case "survival": main.LoadMatch(MatchSetup.Survive((ulong)seed, "Storm Coast", level, null, null).With("egypt", "russia")); break; // no text
+            case "isle": main.LoadMatch(MatchSetup.AgainstIsle((ulong)seed, NewCoast.SkerryBay.Title, level, null, level).With("egypt", "france", "russia")); break; // no text
+            case "harbour": main.LoadMatch(MatchSetup.Teams((ulong)seed, "Coral Isles", "2v2", level, true).With("japan", "usa", "china", "iran") with { Harbour = true, Hour = DayChoice.Night, Boons = true, Weather = WeatherChoice.Often }); break; // no text
+            case "wild": main.LoadMatch(teams with { Wild = true, Giants = true, UnlimitedMoney = true, Hour = DayChoice.Changing, Weather = WeatherChoice.Often }); break; // no text
+            // With walls, gates and the gate of the refinery: a computer builds the base beside his hands, and raiders come for the trucks.
+            case "gates": _raids = true; main.LoadMatch(teams with { UnlimitedMoney = true, Boons = true, Landmarks = true }); break; // no text
+            case "name": main.ShowHome(); NameWindow.Open(main.FindChildren("*", "HomeScreen", true, false).OfType<Control>().FirstOrDefault() ?? main.FindChildren("*", "Control", true, false).OfType<Control>().First(), () => { }); break; // no text
             case "mission": main.LoadMatch(MissionPlan.All[seed % MissionPlan.All.Count()].Setup(level)); break; // no text
             default: main.Preview(from); break;
         }
+    }
+
+    private bool _raids;
+    private Battle? _raided;
+
+    // What the newest things of a base need to be tried at all: somebody who builds walls and refineries, and somebody who chases the trucks.
+    private void Raid()
+    {
+        if (!_raids || _done % 40 != 0 || main.Loads || main.Running is not { Replay: null } battle || battle.Match.Winner >= 0 || !battle.Match.Setup.UnlimitedMoney) return;
+        battle.BetweenTicks(() =>
+        {
+            World world = battle.Match.World;
+            if (_raided != battle) { _raided = battle; battle.Match.StandIn(Battle.Player, BotLevel.Hard); }
+            int[] trucks = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == Battle.Player && world.TypeOf(i).Role == Role.GoldTruck)];
+            if (trucks.Length == 0) return;
+            int truck = trucks[_dice.Next(trucks.Length)], here = world.CellOf(truck), wide = world.Map.Width;
+            int cell = Enumerable.Range(0, 900).Select(n => here + n % 30 - 15 + (n / 30 - 15) * wide).FirstOrDefault(c => c >= 0 && c < world.Map.Cells && world.Map.CanPark(Mover.Land, c) && world.Map.Between(c, here) > 20_000L * 20_000, -1);
+            if (cell >= 0) world.Give(new Command((byte)(battle.Match.Setup.Players.Length - 1), OrderKind.Attack, here, world.IdOf(truck), [world.IdOf(world.Add(world.Types.Find("skiff-lancer"), (byte)(battle.Match.Setup.Players.Length - 1), cell))])); // no text
+            // And a wall of his own across the place, now with and now without a gate.
+            int from = here + _dice.Next(-12, 13) + wide * _dice.Next(-12, 13);
+            battle.Match.Give(new Command(Battle.Player, _dice.Next(4) switch { 0 => OrderKind.Gate, 1 => OrderKind.SellWall, _ => OrderKind.Wall }, from, -1, [], CellEnd: from + _dice.Next(-8, 9) * (_dice.Next(2) == 0 ? 1 : wide), Legs: _dice.Next(2) == 0));
+        });
+    }
+
+    private static readonly string[] Words = ["Nour", "نور الدين", "小龙", "👩🏽‍🚀👨‍👩‍👧", "a\u0301\u0301\u0301\u0301\u0301", "\u202Eabc", "\uEA00\uEA05", "../../etc", "[b]x[/b]", "%s{0}", "\t\n\0", "ÿ\uFFFF"]; // no text
+
+    // Somebody who types, or whose clipboard holds anything at all.
+    private bool Types()
+    {
+        if (GetViewport().GuiGetFocusOwner() is not LineEdit field || _dice.Next(3) != 0) return false;
+        string word = Words[_dice.Next(Words.Length)];
+        Say($"types a word into {field.Name}"); // no text
+        if (_dice.Next(4) == 0) word = string.Concat(Enumerable.Repeat(word, 200));
+        foreach (System.Text.Rune letter in word.EnumerateRunes().Take(400)) foreach (bool down in (bool[])[true, false]) GetViewport().PushInput(new InputEventKey { Pressed = down, Unicode = letter.Value });
+        return true;
     }
 
     private async Task Frames(int count) { for (int n = 0; n < count; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
@@ -83,6 +124,8 @@ internal sealed partial class Monkey(Main main, int seed) : Node
     {
         string page = main.ScreenName == "" ? main.Running == null ? "nothing" : main.Running.Replay != null ? "replay" : "battle" : main.ScreenName; // no text
         _pages[page] = _pages.GetValueOrDefault(page) + 1;
+        Raid();
+        if (Types()) return;
         Vector2 size = GetViewport().GetVisibleRect().Size;
         int what = _dice.Next(1000);
         if (what < 330)
