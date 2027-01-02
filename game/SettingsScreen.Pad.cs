@@ -32,17 +32,19 @@ public partial class SettingsScreen
         ShowPicture("pad"); // no text
     }
 
-    /// <summary>What each button does, said once, and a press on it changes it. Below the lines the controller, with the button of the line under the mouse lit.</summary>
+    /// <summary>What each button does, said once, and a press on it changes it. Between the lines the controller, with the button of the line under the mouse lit.</summary>
     private void AddPadKeys(VBoxContainer right)
     {
         _padKeys.Clear();
         PadKey[] all = Enum.GetValues<PadKey>();
-        // The lines above and the picture below, as on the pages of the keys: between two lists it was small in a tall empty frame.
-        VBoxContainer[] sides = Columns(right);
-        right.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 200) });
+        // Between its two lists each button is near its line. The frame is as high as they are: in a taller one the controller is small and alone.
+        HBoxContainer three = Menu.Row(right, 24);
+        VBoxContainer first = Menu.Column(three, 0), middle = Menu.Column(three, 0, true), last = Menu.Column(three, 0);
+        middle.AddChild(_demo = new Demo { CustomMinimumSize = new Vector2(240, all.Length / 2 * (RowHigh + 4)) });
+        foreach (VBoxContainer side in (ReadOnlySpan<VBoxContainer>)[first, last]) side.CustomMinimumSize = new Vector2(Menu.Tight ? 430 : 490, 0);
         foreach (PadKey key in all)
         {
-            _rows = sides[(int)key < all.Length / 2 ? 0 : 1];
+            _rows = (int)key < all.Length / 2 ? first : last;
             HBoxContainer row = Line(Pad.NameOf(key), out PanelContainer back, () => !Pad.IsStandard(key));
             back.MouseEntered += () => { if (!PadHand.Asks) ShowPicture("pad@" + key); }; // no text
             Button button = _padKeys[key] = Menu.Key(row, "", () => AskPad(key), 104, Kit.Low, size: Kit.Text, option: true);

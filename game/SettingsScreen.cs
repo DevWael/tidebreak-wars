@@ -82,7 +82,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         foreach (Node old in _all.GetChildren()) { _all.RemoveChild(old); old.QueueFree(); }
         (_demo, _facts, _rate, _title, _note, _help) = (null, null, null, null, null, null);
         // The panels end below the last line. Only the controls have a picture that takes the rest of the page.
-        _all.SizeFlagsVertical = tab == Tab.Graphics && !_details || tab == Tab.Controls && (HasPicture || _part == PadPart + 1) ? SizeFlags.ExpandFill : SizeFlags.ShrinkBegin;
+        _all.SizeFlagsVertical = tab == Tab.Graphics && !_details || tab == Tab.Controls && HasPicture ? SizeFlags.ExpandFill : SizeFlags.ShrinkBegin;
         bool wide = tab == Tab.Graphics && !_details, beside = !wide && (tab is Tab.Graphics or Tab.Video);
         _rows = _page = Menu.Panel(_all, Menu.Tight ? 4 : 8, tab is Tab.Gameplay or Tab.View or Tab.Sound ? Menu.Tight ? 0 : 1240 : !beside ? 0 : tab == Tab.Graphics ? Menu.Tight ? 1000 : 1140 : Menu.Tight ? 840 : 700, !beside && (Menu.Tight || tab is not (Tab.Gameplay or Tab.View)), 24, Menu.Tight ? 12 : 20);
         _values.Clear();
