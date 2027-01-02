@@ -13,8 +13,9 @@ title = json.load(open(root / f'data/maps/{coast}.json'))['title']
 folder.mkdir(parents=True, exist_ok=True)
 size = option.get('size', '640x420')
 more = [f"--weather={option['weather']}"] if option.get('weather') else []
-subprocess.run(['sh', str(root / 'tools/look.sh'), str(folder), ';'.join(f'1200,{x},{z},{zoom},{n},0,{option.get("dark", 0)}' for n in range(count)), size, f'--map={title}', '--quality=High', '--day=Night', f"--warm={int(option.get('apart', 8)) - 3}", *more],
+subprocess.run(['sh', str(root / 'tools/look.sh'), str(folder), ';'.join(f'1200,{x},{z},{zoom},{n},0,{option.get("dark", 0)}' for n in range(-int(option.get('skip', 0)), count)), size, f'--map={title}', '--quality=High', '--day=Night', f"--warm={int(option.get('apart', 8)) - 3}", *more],
                env={**os.environ, 'XDG_DATA_HOME': str(folder / 'home')}, stdout=open(folder / 'log.txt', 'w'), stderr=subprocess.STDOUT)
+# --skip=11: so many pictures before the first one that is kept
 parts = [Image.open(folder / f'{n}.png').convert('RGB') for n in range(count) if (folder / f'{n}.png').exists()]
 if len(parts) < 2: sys.exit(f'see {folder}/log.txt')
 wide, high = parts[0].size
