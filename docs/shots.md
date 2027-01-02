@@ -1303,3 +1303,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [giant-domna.webp](../wiki/images/giant-domna.webp) | [Giants](../wiki/Giants.md) | Domna wakes up | old | `python3` |
 | [giant-longlight.webp](../wiki/images/giant-longlight.webp) | [Giants](../wiki/Giants.md) | Longlight gets up out of its dock | old | `python3` |
 | [scene-powers.webp](../wiki/images/scene-powers.webp) | [Powers](../wiki/Powers.md) | Smoke in front of the turrets, and a repair drop behind it | old | `python3` |
+| [battle.jpg](pages-two/battle.jpg) | [pages-two](pages-two.md) | Before and now | today | no row |
+| [conquest.jpg](pages-two/conquest.jpg) | [pages-two](pages-two.md) | Before and now | today | no row |
+| [loading.jpg](pages-two/loading.jpg) | [pages-two](pages-two.md) | Before and now | today | no row |
+| [menus.jpg](pages-two/menus.jpg) | [pages-two](pages-two.md) | Before and now | today | no row |
