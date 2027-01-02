@@ -5,7 +5,6 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Xml;
 
 namespace TidebreakWars.Together;
 
@@ -49,7 +48,7 @@ internal sealed partial class HomeDoor
     private async Task Guard(Func<Task> work)
     {
         try { await work().ConfigureAwait(false); }
-        catch (Exception problem) when (problem is SocketException or IOException or HttpRequestException or OperationCanceledException or XmlException or ObjectDisposedException or FormatException or InvalidOperationException or ArgumentException) { }
+        catch (Exception problem) when (problem is SocketException or IOException or OperationCanceledException or ObjectDisposedException or FormatException or InvalidOperationException or ArgumentException) { }
     }
 
     // --- PCP and NAT-PMP: a few bytes to the router itself ---
@@ -134,7 +133,6 @@ internal sealed partial class HomeDoor
 
     // --- UPnP: a call into the house, a page about the router, and a question to it ---
 
-    private static readonly HttpClient Web = new(new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(2) }) { Timeout = TimeSpan.FromSeconds(4), MaxResponseContentBufferSize = 1 << 18 };
     [GeneratedRegex(@"^LOCATION:\s*(http://\S+)\s*$", RegexOptions.IgnoreCase | RegexOptions.Multiline)] private static partial Regex Page();
 
     private async Task ByUpnp(IPAddress[] routers)
@@ -166,12 +164,12 @@ internal sealed partial class HomeDoor
 
     private async Task Open(Uri page, IPAddress router)
     {
-        XmlDocument about = Read(await Web.GetStringAsync(page, _end.Token).ConfigureAwait(false));
-        foreach (XmlNode service in about.SelectNodes("//*[local-name()='service']")!)
+        if (await PlainWeb.Ask(page, _end.Token).ConfigureAwait(false) is not { } about) return;
+        foreach (string service in PlainWeb.Inside(about, "service").Take(40))
         {
-            string type = service.SelectSingleNode("*[local-name()='serviceType']")?.InnerText.Trim() ?? "", where = service.SelectSingleNode("*[local-name()='controlURL']")?.InnerText.Trim() ?? "";
-            if (!type.StartsWith("urn:schemas-upnp-org:service:WANIPConnection:") && !type.StartsWith("urn:schemas-upnp-org:service:WANPPPConnection:") || !Uri.TryCreate(page, where, out Uri? control) || control.Scheme != "http" || control.Host != page.Host) continue;
-            if ((await Tell(control, type, "GetExternalIPAddress").ConfigureAwait(false))?.SelectSingleNode("//*[local-name()='NewExternalIPAddress']")?.InnerText is not { } told || !IPAddress.TryParse(told.Trim(), out IPAddress? outside) || outside.Equals(IPAddress.Any)) continue;
+            string type = PlainWeb.Word(service, "serviceType") ?? "", where = PlainWeb.Word(service, "controlURL") ?? "";
+            if (!type.StartsWith("urn:schemas-upnp-org:service:WANIPConnection:") && !type.StartsWith("urn:schemas-upnp-org:service:WANPPPConnection:") || type.AsSpan().ContainsAny("\"<>& \t\r\n") || !Uri.TryCreate(page, where, out Uri? control) || control.Scheme != "http" || control.Host != page.Host) continue;
+            if (await Tell(control, type, "GetExternalIPAddress").ConfigureAwait(false) is not { } answer || !IPAddress.TryParse(PlainWeb.Word(answer, "NewExternalIPAddress"), out IPAddress? outside) || outside.Equals(IPAddress.Any)) continue;
             IPAddress own = OwnFor(router);
             foreach ((int door, int lasts) in new[] { (_port, Lasts), (_port, 0), (20000 + RandomNumberGenerator.GetInt32(40000), 0) })
             {
@@ -186,21 +184,10 @@ internal sealed partial class HomeDoor
         }
     }
 
-    private static async Task<XmlDocument?> Tell(Uri control, string type, string what, string with = "")
-    {
-        using var letter = new HttpRequestMessage(HttpMethod.Post, control) { Content = new StringContent($"<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:{what} xmlns:u=\"{type}\">{with}</u:{what}></s:Body></s:Envelope>", Encoding.UTF8, "text/xml") };
-        letter.Headers.TryAddWithoutValidation("SOAPAction", $"\"{type}#{what}\"");
-        using HttpResponseMessage answer = await Web.SendAsync(letter).ConfigureAwait(false);
-        return answer.IsSuccessStatusCode ? Read(await answer.Content.ReadAsStringAsync().ConfigureAwait(false)) : null;
-    }
-
-    private static XmlDocument Read(string text)
-    {
-        var page = new XmlDocument { XmlResolver = null };
-        using var reader = XmlReader.Create(new StringReader(text), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 1 << 18 });
-        page.Load(reader);
-        return page;
-    }
+    // The door is closed after _end, so this one has only its own clock.
+    private static Task<string?> Tell(Uri control, string type, string what, string with = "") => PlainWeb.Ask(control, CancellationToken.None,
+        $"<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:{what} xmlns:u=\"{type}\">{with}</u:{what}></s:Body></s:Envelope>",
+        $"SOAPAction: \"{type}#{what}\"\r\n");
 
     private static IPAddress OwnFor(IPAddress router)
     {

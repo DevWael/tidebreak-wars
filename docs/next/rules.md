@@ -12,7 +12,7 @@
 
 **Decide by yourself,** write the decision down, never wait for an answer. If the permission system blocks something, do not work around it, tell me. Keep your code in files of your own and changes in shared files small.
 
-**The machine:** 4 processors, 15 GB. Split long measurements and run them side by side, but never beside a test of the drawn game. While you work run only the parts you touch (`tools/parts.py FOLDER PART`), and the rules tests of your subject.
+**The machine:** 4 processors, 15 GB. Split long measurements and run them side by side, but never beside a test of the drawn game. When your code uses a part of .NET that the game did not use before (the web, XML, …), run `tools/publish_check.sh` at the end: players get only what stands outside src/Holder/not-shipped.txt. While you work run only the parts you touch (`tools/parts.py FOLDER PART`), and the rules tests of your subject.
 
 **Git.** Only your own branch, commit and push often. Author's name and email from `git log -1 --format='%an%n%ae' origin/main`. No Claude attribution, no session links, no model names in commits, code or texts. GitHub only through `gh api` (REST).
 
