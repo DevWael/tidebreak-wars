@@ -60,18 +60,59 @@ public static class MapCard
     /// <param name="level">Height of the sea in m: 0 at Ebb, 3 at Flood.</param>
     public static Image Paint(string id, float level)
     {
-        if (!_loaded.TryGetValue(id, out var card) && NewCoast.Coast.Knows(id)) card = PrepareCoast(id);
-        else if (card.Colour == null && !Godot.FileAccess.FileExists($"res://maps/{id}.card")) card = _loaded[id] = PlainLand.Card(id);
-        if (card.Colour == null)
-        {
-            byte[] file = Godot.FileAccess.GetFileAsBytes($"res://maps/{id}.card");
-            using var both = new Image();
-            both.LoadWebpFromBuffer(file);
-            both.Convert(Image.Format.Rgb8);
-            int high = both.GetHeight() / 3; // the land above, then its heights, then where the sea freezes
-            card = _loaded[id] = (both.GetRegion(new Rect2I(0, 0, both.GetWidth(), high)), both.GetRegion(new Rect2I(0, high, both.GetWidth(), high)), both.GetRegion(new Rect2I(0, 2 * high, both.GetWidth(), high)));
-        }
+        (Image Colour, Image Height, Image Ice) card;
+        bool known;
+        lock (_loaded) known = _loaded.TryGetValue(id, out card);
+        if (!known) { card = Read(id); if (!NewCoast.Coast.Knows(id)) lock (_loaded) _loaded[id] = card; }
         return Paint(card, level);
+    }
+
+    private static (Image Colour, Image Height, Image Ice) Read(string id)
+    {
+        if (NewCoast.Coast.Knows(id)) return PrepareCoast(id);
+        if (!Godot.FileAccess.FileExists($"res://maps/{id}.card")) return PlainLand.Card(id);
+        byte[] file = Godot.FileAccess.GetFileAsBytes($"res://maps/{id}.card");
+        using var both = new Image();
+        both.LoadWebpFromBuffer(file);
+        both.Convert(Image.Format.Rgb8);
+        int high = both.GetHeight() / 3; // the land above, then its heights, then where the sea freezes
+        return (both.GetRegion(new Rect2I(0, 0, both.GetWidth(), high)), both.GetRegion(new Rect2I(0, high, both.GetWidth(), high)), both.GetRegion(new Rect2I(0, 2 * high, both.GetWidth(), high)));
+    }
+
+    // ---- Small ones, for a list of coasts and for whoever shows one in a corner ----
+
+    private const int Most = 512, MostCoasts = 8; // points of its longer side; so many of the coasts that the game has drawn, of which there are more and more
+    private static readonly Dictionary<string, Texture2D> _tiles = [];
+    private static readonly Dictionary<string, Task<Image>> _making = [];
+
+    /// <summary>The small picture of a map at half tide, or nothing as long as it is made beside the drawing. The same one for every page, so it is made once.</summary>
+    /// <param name="id">Of a map that needs not be drawn first: see <see cref="CoastWork.IsReady"/>.</param>
+    public static Texture2D? Tile(string id)
+    {
+        if (_tiles.TryGetValue(id, out Texture2D? known)) return known;
+        if (Soft.AtOnce) return Keep(Small(id));
+        if (!_making.TryGetValue(id, out Task<Image>? work)) { _making[id] = Beside.Run(() => Small(id)); return null; }
+        if (!work.IsCompleted) return null;
+        _making.Remove(id);
+        return Keep(work.Result);
+
+        Texture2D Keep(Image picture)
+        {
+            string[] coasts = [.. _tiles.Keys.Where(NewCoast.Coast.Knows)];
+            if (coasts.Length >= MostCoasts && NewCoast.Coast.Knows(id)) _tiles.Remove(coasts[0]);
+            return _tiles[id] = Handed.Texture(picture);
+        }
+    }
+
+    private static Image Small(string id)
+    {
+        (Image Colour, Image Height, Image Ice) card;
+        bool known;
+        lock (_loaded) known = _loaded.TryGetValue(id, out card);
+        Image picture = Paint(known ? card : Read(id), 1.2f); // what is read only for this is not kept
+        float scale = Most / (float)Math.Max(picture.GetWidth(), picture.GetHeight());
+        if (scale < 1) picture.Resize((int)(picture.GetWidth() * scale), (int)(picture.GetHeight() * scale), Image.Interpolation.Cubic);
+        return picture;
     }
 
     internal static Image Paint((Image Colour, Image Height, Image Ice) card, float level)

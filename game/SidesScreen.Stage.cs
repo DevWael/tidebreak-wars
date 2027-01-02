@@ -77,10 +77,33 @@ public abstract partial class SidesScreen
         int moment = SeaNow switch { SeaSpeed.LowWater => 0, SeaSpeed.HighWater => Tide.FloodAt, _ => (int)_tideClock };
         float sea = Mathf.Snapped(Tide.Level(moment) / 1000f, 0.1f);
         if (Mathf.IsEqualApprox(sea, _sea)) return;
-        bool other = _sea < 0;
-        _sea = sea;
+        string id = MapFile.Plan(MapNow).Id;
+        if (Soft.AtOnce) { bool first = _sea < 0; _sea = sea; using Image picture = MapCard.Paint(id, sea); Lay(picture, first); return; }
+        // It takes longer than a picture, so it is painted beside the drawing. The coast of last time is there at once, at whatever height its sea was.
+        if (_sea < 0 && _laid is { } last && last.Id == id) { _sea = last.Sea; Lay(last.Picture, true); return; }
+        if (_paints is not { } work) { _paints = (id, sea, Beside.Run(() => MapCard.Paint(id, sea))); return; }
+        if (!work.Picture.IsCompleted) return;
+        _paints = null;
+        if (work.Id != id) return; // another one was chosen meanwhile
+        bool begins = _sea < 0;
+        _sea = work.Sea;
+        _laid?.Picture.Dispose();
+        _laid = (id, _sea, work.Picture.Result);
+        Lay(work.Picture.Result, begins);
+    }
+
+    private (string Id, float Sea, Task<Image> Picture)? _paints;
+    private static (string Id, float Sea, Image Picture)? _laid;
+
+    /// <summary>The coast that is chosen, painted while the player looks at the first screen: then it stands there when the page opens. Call it beside the drawing.</summary>
+    internal static (string, float, Image) PaintAhead(string id) => (id, 0, MapCard.Paint(id, 0));
+    internal static void LayAhead((string Id, float Sea, Image Picture) made) { if (_laid?.Id != made.Id) _laid = made; }
+
+    private void Lay(Image picture, bool other)
+    {
         Vector2 before = _mapPicture.GetSize();
-        Handed.Over(_mapPicture, MapCard.Paint(MapFile.Plan(MapNow).Id, sea));
+        _mapPicture.SetImage(picture);
+        GC.KeepAlive(picture);
         if (other || _mapPicture.GetSize() != before) { Arrange(); _marks?.Arrange(); }
     }
 

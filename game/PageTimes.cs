@@ -19,7 +19,7 @@ public sealed partial class PageTimes(Main main, string wanted) : Node
 
     internal static readonly Page[] All =
     [
-        new("start", "", m => m.ShowStart(false)), new("survival", "", m => m.ShowStart(true)), new("missions", "", m => m.ShowMissions()), new("conquest", "", m => m.ShowCoast()), new("rivals", "", m => m.ShowRivals()),
+        new("start", "", m => m.ShowStart(false)), new("survival", "", m => m.ShowStart(true)), new("missions", "", m => m.ShowMissions()), new("conquest", "", m => m.EnterCoast()), new("rivals", "", m => m.ShowRivals()),
         new("daily", "", m => m.ShowDays(Daily.Today)), new("together", "", m => m.ShowTogether()), new("armoury", "", m => m.EnterArmoury()),
         new("saves", "", m => m.ShowKept(Kept.Saves)), new("replays", "saves", m => m.ShowKept(Kept.Replays)), new("record", "saves", m => m.ShowKept(Kept.Record)), new("medals", "saves", m => m.ShowKept(Kept.Medals)),
         new("settings", "", m => m.ShowSettings(m.ShowHome)), .. Enum.GetValues<SettingsScreen.Tab>().Where(t => t != SettingsScreen.Tab.Graphics).Select(t => new Page($"settings-{t.ToString().ToLowerInvariant()}", "settings", m => Settings(m).Open(t))),
@@ -45,11 +45,13 @@ public sealed partial class PageTimes(Main main, string wanted) : Node
         AudioServer.SetBusMute(0, true);
         Engine.MaxFps = 60;
         if (DisplayServer.GetName() == "headless") OS.LowProcessorUsageModeSleepUsec = 1; // no text
+        Firsts.Pieces? pieces = OS.GetCmdlineUserArgs().Contains("--pieces") ? new() { When = () => $"{_what}" } : null; // no text. What had to be translated in the picture of a page: it was missing in the rehearsal
+        pieces?.Begin();
         await Begin();
         try
         {
             for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalSeconds < Option("after", "3").ToFloat();) await Picture(); // no text
-            GD.Print($"PAGES READY {Ahead.Ready} REHEARSED {Rehearsal.Done.Methods} at {Time.GetTicksMsec() / 1000.0:F1} s, {Now()}"); // no text
+            GD.Print($"PAGES READY {Ahead.Ready} REHEARSED {Rehearsal.Done.Methods}, pages {Rehearsal.PagesDone.Methods} in {Rehearsal.PagesDone.Seconds:F1} s, at {Time.GetTicksMsec() / 1000.0:F1} s, {Now()}"); // no text
             Page[] pages = wanted == "" ? All : [.. wanted.Split(',').Select(w => All.First(p => p.Name == w))];
             for (int turn = 1; turn <= 2; turn++)
                 foreach (Page page in pages)
@@ -63,8 +65,11 @@ public sealed partial class PageTimes(Main main, string wanted) : Node
             GD.Print($"PAGES DONE {Now()}"); // no text
         }
         catch (Exception problem) { GD.PrintErr(problem); }
+        pieces?.Tell();
         Beside.Quit(GetTree());
     }
+
+    private static string _what = "";
 
     private static string Now() => string.Create(CultureInfo.InvariantCulture, $"memory {System.Environment.WorkingSet >> 20} MB, C# {GC.GetTotalMemory(false) >> 20} MB, pictures {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.VideoMemUsed) >> 20} MB"); // no text
 
@@ -85,6 +90,7 @@ public sealed partial class PageTimes(Main main, string wanted) : Node
 
     private async Task Measure(string name, int turn, Action press)
     {
+        _what = $"{name} {turn}"; // no text
         (Took first, Took most, double at) = await Open(press);
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"PAGE|{name}|{turn}|{first.Clock:F1}|{first.Work:F1}|{first.Built:F1}|{first.Translated:F1}|{first.Tidied:F1}|{first.Pieces}|{first.Asked:F1}|{first.Shaders}|{first.Files}|{most.Clock:F1}|{most.Work:F1}|{most.Translated:F1}|{most.Shaders}|{at:F2}")); // no text
     }

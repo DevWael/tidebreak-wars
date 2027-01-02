@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public partial class Firsts
 {
     /// <summary>--pieces: each piece of the program that is translated after the match has begun, with the time, and each clean-up of C#. What stands here was missing in the rehearsal.</summary>
-    private sealed class Pieces : EventListener
+    internal sealed class Pieces : EventListener
     {
         private const int Translates = 0x10, Collector = 1, Loaded = 143, CleanBegins = 1, CleanEnds = 2, Asks = 10; // as .NET numbers them
         private readonly ConcurrentQueue<string> _all = [], _asked = [];

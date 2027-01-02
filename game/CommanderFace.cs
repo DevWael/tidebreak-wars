@@ -13,8 +13,8 @@ public sealed partial class CommanderFace(Nation nation) : Control
     /// <summary>How he looks. It can change while it is on the screen.</summary>
     public FaceLook Look { get; set; }
 
-    /// <summary>The portrait of a country's commander, or nothing when there is none yet.</summary>
-    public static Texture2D? Portrait(Nation nation) => FaceArt.Of(nation.Id)?.Whole;
+    /// <summary>Whether there is a portrait of a country's commander.</summary>
+    public static bool HasPortrait(Nation nation) => FaceArt.Of(nation.Id) != null;
 
     public override void _Ready() => (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
     public override void _Draw() => Draw(this, nation, new Rect2(Vector2.Zero, Size), 1, WithFlag, look: Look);

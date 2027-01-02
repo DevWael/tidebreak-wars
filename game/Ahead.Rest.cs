@@ -21,6 +21,7 @@ public static partial class Ahead
     /// <summary>One picture of the menu: a little more of what a match will need.</summary>
     public static void Go(Node main)
     {
+        PagesMore();
         bool rests = HandRests(main.GetViewport());
         Ready = !LoadMore(2) && !MakeMore(rests) && !WarmMore(main, rests);
     }

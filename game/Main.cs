@@ -132,7 +132,7 @@ public partial class Main : Node
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--narrator=")) is { } narrated) AddChild(new NarratorCheck(this, narrated[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--loads=")) is { } loads) { ShowHome(); AddChild(new LoadTest(this, loads[8..].Split(';'))); }
-        else if (arguments.FirstOrDefault(a => a == "--pages" || a.StartsWith("--pages=")) is { } pages) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); ShowHome(); AddChild(new PageTimes(this, pages.Length > 8 ? pages[8..] : "")); } // no text
+        else if (arguments.FirstOrDefault(a => a == "--pages" || a.StartsWith("--pages=")) is { } pages) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); ShowHome(); Rehearsal.BeginPages(); AddChild(new PageTimes(this, pages.Length > 8 ? pages[8..] : "")); } // no text
         else if (arguments.FirstOrDefault(a => a.StartsWith("--firsts=")) is { } firsts) { ShowHome(); AddChild(new Firsts(this, firsts[9..])); if (arguments.FirstOrDefault(a => a.StartsWith("--stall=")) is { } length) AddChild(new Stalls(this, length[8..].ToFloat())); }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--together=")) is { } friends) AddChild(new TogetherShow(this, friends[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--break-play=")) is { } breaks) AddChild(new BreakPlay(this, breaks[13..]));
@@ -157,7 +157,7 @@ public partial class Main : Node
             }
         }
         else if (part) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
-        else if (!again) { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); AddChild(new Stalls(this)); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); if (arguments.FirstOrDefault(a => a.StartsWith("--earned=")) is { } earned) AddChild(new Earned(this, earned[9..])); if (arguments.FirstOrDefault(a => a.StartsWith("--many-matches=")) is { } many) AddChild(new ManyMatches(this, many[15..].ToInt())); if (arguments.FirstOrDefault(a => a.StartsWith("--monkey=")) is { } monkey) AddChild(new Monkey(this, monkey[9..].ToInt())); } // the self-test comes here after the speed test
+        else if (!again) { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); AddChild(new Stalls(this)); Rehearsal.BeginPages(); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); if (arguments.FirstOrDefault(a => a.StartsWith("--earned=")) is { } earned) AddChild(new Earned(this, earned[9..])); if (arguments.FirstOrDefault(a => a.StartsWith("--many-matches=")) is { } many) AddChild(new ManyMatches(this, many[15..].ToInt())); if (arguments.FirstOrDefault(a => a.StartsWith("--monkey=")) is { } monkey) AddChild(new Monkey(this, monkey[9..].ToInt())); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;
@@ -524,7 +524,7 @@ public partial class Main : Node
         home.Play += () => ShowStart(false); // survival has a way of its own
         home.Survive += () => ShowStart(true);
         home.Missions += () => ShowMissions();
-        home.Conquest += () => ShowCoast();
+        home.Conquest += EnterCoast;
         home.Rivals += ShowRivals;
         home.Together += () => ShowTogether();
         home.Again += LoadMatch;

@@ -24,7 +24,7 @@ public static class Handed
     {
         if (_small.TryGetValue(name, out Texture2D? kept)) return kept;
         int at = _large.FindIndex(l => l.Name == name);
-        Texture2D picture = at >= 0 ? _large[at].Picture : GD.Load<Texture2D>($"res://assets/menu/{name}.webp");
+        Texture2D picture = at >= 0 ? _large[at].Picture : Soft.Take(FileOf(name));
         if (picture.GetWidth() * picture.GetHeight() <= Small) return _small[name] = picture;
         if (at >= 0) _large.RemoveAt(at);
         _large.Add((name, picture));
@@ -32,7 +32,17 @@ public static class Handed
         return picture;
     }
 
-    private const int Small = 100_000, Large = 6; // points of a small one; so many large ones
+    private static string FileOf(string name) => $"res://assets/menu/{name}.webp"; // no text
+
+    /// <summary>The same, or nothing as long as it comes from the disk. Whoever gets nothing asks again with the next picture.</summary>
+    public static Texture2D? PictureSoon(string name)
+    {
+        if (Soft.AtOnce || _small.ContainsKey(name) || _large.Exists(l => l.Name == name)) return Picture(name);
+        Soft.Ask(FileOf(name));
+        return Soft.Has(FileOf(name)) ? Picture(name) : null;
+    }
+
+    private const int Small = 100_000, Large = 10; // points of a small one; so many large ones
     private static readonly Dictionary<string, Texture2D> _small = [];
     private static readonly List<(string Name, Texture2D Picture)> _large = [];
 

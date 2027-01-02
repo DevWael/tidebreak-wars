@@ -193,14 +193,21 @@ public sealed partial class SetupScreen : SidesScreen
     /// <param name="plan">Nothing for the coast that the game draws.</param>
     internal sealed partial class ShoreKey(MapPlan? plan) : Tile
     {
-        private Texture2D? _picture = plan == null ? null : Handed.Texture(MapCard.Paint(plan.Id, 1.2f));
+        private Texture2D? _picture = plan == null ? null : MapCard.Tile(plan.Id);
+        // The small picture is made beside the drawing, and the tile shows a chart until then.
+        public override void _Process(double delta)
+        {
+            if (_picture != null) return;
+            if (plan == null) { if (CoastWork.IsReady(NewCoast.Coast.TitleOf(MatchChoice.CoastNumber))) Mark(); }
+            else if ((_picture = MapCard.Tile(plan.Id)) != null) QueueRedraw();
+        }
         private string _of = "";
 
         public void Mark()
         {
             Chosen = plan == null ? MatchChoice.OnCoast : plan.Title == MatchChoice.Map;
             string coast = NewCoast.Coast.TitleOf(MatchChoice.CoastNumber);
-            if (plan == null && _of != coast) (_of, _picture) = CoastWork.IsReady(coast) ? (coast, Handed.Texture(MapCard.Paint(coast, 1.2f))) : ("", null);
+            if (plan == null && _of != coast) (_of, _picture) = CoastWork.IsReady(coast) && MapCard.Tile(coast) is { } made ? (coast, made) : ("", null);
             QueueRedraw();
         }
 
@@ -244,7 +251,7 @@ public sealed partial class SetupScreen : SidesScreen
             for (int n = 0; n < lines.Length; n++) Look.Plain(on, new Vector2(box.GetCenter().X, box.End.Y - 9 - (lines.Length - 1 - n) * line), lines[n], letters, locked ? Kit.Quiet : Kit.Rest, HorizontalAlignment.Center, Look.Strong);
         }
 
-        protected override void Paint() => PaintCoast(this, new Rect2(Vector2.Zero, Size), _picture, "again", CalledOf(plan), Chosen);
+        protected override void Paint() => PaintCoast(this, new Rect2(Vector2.Zero, Size), _picture, plan == null ? "again" : "", CalledOf(plan), Chosen);
     }
 
     /// <summary>Draws a flag as large as fits, in its own proportions, on a dark ground of one size: flags have many shapes, their frames have one.</summary>

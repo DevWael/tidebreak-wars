@@ -49,7 +49,7 @@ public static partial class Ahead
             }
             // The loading screen: it is the answer to START, so it comes at once.
             yield return ("", () => _picture = GD.Load<Texture2D>(LoadingScreen.Picture), false);
-            foreach (string id in _players.Split(' ').Where(p => p != MatchChoice.Any).Distinct()) yield return ("", () => FaceArt.Of(id), false);
+            foreach (string id in _players.Split(' ').Where(p => p != MatchChoice.Any).Distinct()) yield return ("", () => FaceArt.Of(id)?.Ask(), false);
             foreach (string loop in Sounds.LoopNames) yield return ("", () => Sounds.Load(loop), false);
             foreach ((string file, Action make) in Posts.Work) yield return (file, make, false);
             foreach (string style in UnitModels.Styles.Append("crew")) yield return ("", () => SoldierMoves.Of(style), false);
