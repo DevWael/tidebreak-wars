@@ -11,7 +11,8 @@ public static partial class Ahead
 {
     /// <summary>The classes of the pages, in the order in which they are translated: see Rehearsal.Pages.cs.</summary>
     internal static readonly ConcurrentQueue<Type> Classes = [];
-    private static Action<Type>? _introduce;
+    private static Func<Type, GodotObject?>? _introduce;
+    private static readonly List<GodotObject> _known = []; // as long as somebody holds them the engine does not forget them again
     private static bool _cannot;
     /// <summary>So many of them the engine knows so far.</summary>
     internal static int Introduced { get; private set; }
@@ -20,7 +21,7 @@ public static partial class Ahead
     private static bool IntroduceOne()
     {
         if (_cannot || !Classes.TryDequeue(out Type? type)) return false;
-        try { (_introduce ??= Introducer())(type); Introduced++; }
+        try { if ((_introduce ??= Introducer())(type) is { } known) _known.Add(known); Introduced++; }
         catch (Exception problem)
         {
             _cannot = true; // another version of the engine: then each class comes when it is needed, as before
@@ -29,13 +30,14 @@ public static partial class Ahead
         return true;
     }
 
-    // What the constructor of every object of the engine calls. It is not open to others, and wants a place for its answer, which is given back at once.
-    private static Action<Type> Introducer()
+    // What the constructor of every object of the engine calls. It is not open to others, and wants a place for its answer: the class, as the engine knows it.
+    private static Func<Type, GodotObject?> Introducer()
     {
         const BindingFlags all = BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         MethodInfo ask = typeof(GodotObject).Assembly.GetType("Godot.Bridge.ScriptManagerBridge", true)!.GetMethod("GetOrLoadOrCreateScriptForType", all) ?? throw new MissingMethodException("GetOrLoadOrCreateScriptForType"); // no text
         Type answer = ask.GetParameters()[1].ParameterType.GetElementType()!;
-        var call = new DynamicMethod("Introduce", null, [typeof(Type)], typeof(Ahead).Module, true); // no text
+        MethodInfo own = typeof(GodotObject).Assembly.GetType("Godot.NativeInterop.InteropUtils", true)!.GetMethod("UnmanagedGetManaged", all)!; // no text
+        var call = new DynamicMethod("Introduce", typeof(GodotObject), [typeof(Type)], typeof(Ahead).Module, true); // no text
         ILGenerator code = call.GetILGenerator();
         LocalBuilder place = code.DeclareLocal(answer);
         code.Emit(OpCodes.Ldloca, place);
@@ -44,8 +46,11 @@ public static partial class Ahead
         code.Emit(OpCodes.Ldloca, place);
         code.Emit(OpCodes.Conv_U);
         code.Emit(OpCodes.Call, ask);
+        code.Emit(OpCodes.Ldloca, place);
+        code.Emit(OpCodes.Call, answer.GetProperty("Reference", all)!.GetMethod!); // no text
+        code.Emit(OpCodes.Call, own);
         if (answer.GetMethod("Dispose", all, []) is { } leave) { code.Emit(OpCodes.Ldloca, place); code.Emit(OpCodes.Call, leave); } // no text
         code.Emit(OpCodes.Ret);
-        return call.CreateDelegate<Action<Type>>();
+        return call.CreateDelegate<Func<Type, GodotObject?>>();
     }
 }

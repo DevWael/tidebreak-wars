@@ -101,6 +101,9 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         }
     }
 
+    /// <summary>What the first page shows, for the menu that asks for its pictures ahead.</summary>
+    internal static IEnumerable<UnitType> Shows => ((Role[])[Role.Power, MatchChoice.HasGold ? Role.GoldRefinery : Role.Extractor, Role.Factory, Role.Tank]).Select(r => Catalogue.Standard[Catalogue.Standard.Find(Nation.Find(MatchChoice.Country)!.Union == Union.Nato ? "nato" : "soviet", r)]); // no text
+
     private void Head(string name) => Menu.Heading(_page, name, Kit.Title);
 
     private static VBoxContainer Card(HBoxContainer into)

@@ -44,6 +44,7 @@ public static partial class Rehearsal
         bool tells = OS.GetCmdlineUserArgs().Contains("--times"); // no text
         var round = new Walk();
         List<string> left = [.. PagesOf.Keys];
+        round.Openers();
         while (left.Count > 0 && !Beside.Ends)
         {
             string page = _first is { } wanted && left.Contains(wanted) ? wanted : left[0];
@@ -84,6 +85,14 @@ public static partial class Rehearsal
             }
         }
 
+        /// <summary>What Main does when a page is asked for. It alone, because behind Main begins everything else.</summary>
+        public void Openers()
+        {
+            foreach (MethodInfo method in typeof(Main).GetMethods(All).Where(m => m.Name.StartsWith("Show") || m.Name.StartsWith("Enter") || m.Name is "Close" or "EndBattle")) Alone(method); // no text
+            foreach (Type steps in typeof(Main).GetNestedTypes(All).Where(t => t.Name.StartsWith("<Enter"))) foreach (MethodInfo method in steps.GetMethods(All)) Alone(method); // no text
+            static void Alone(MethodInfo method) { try { Translate(method); } catch (Exception) { } }
+        }
+
         private void Add(MethodBase method)
         {
             if (Needless.Contains(method.Name) || method.IsAbstract || method.ContainsGenericParameters || method.DeclaringType?.ContainsGenericParameters == true) return;
@@ -106,6 +115,8 @@ public static partial class Rehearsal
             foreach (MethodBase called in CallsOf(method))
             {
                 if (called.DeclaringType is not { } of) continue;
+                // The engine's own classes have their names in classes beside them.
+                if (of.Assembly == typeof(Node).Assembly && _whole.Add(of)) foreach (Type named in of.GetNestedTypes(All)) if (named.Name is "MethodName" or "PropertyName" or "SignalName" && named.TypeInitializer is { } names) Add(names); // no text
                 if (!Ours.Contains(of.Assembly) && (of.Assembly == typeof(Node).Assembly || Holds(of)) && of.TypeInitializer is { } begins) Add(begins);
                 if (!Ours.Contains(of.Assembly)) { if (NotReady(called)) { Add(called); if (called is ConstructorInfo) Made(of); } continue; }
                 if (IsBeyond(of)) continue;
@@ -126,7 +137,7 @@ public static partial class Rehearsal
 
         private static bool IsBeyond(Type type)
         {
-            for (Type? of = type; of != null; of = of.DeclaringType) if (Beyond.Contains(of.Name)) return true;
+            for (Type? of = type; of != null && of != typeof(PauseScreen.FlagFrame); of = of.DeclaringType) if (Beyond.Contains(of.Name)) return true;
             return false;
         }
     }

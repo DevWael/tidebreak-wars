@@ -359,8 +359,11 @@ public static class Look
         if (CoatPictures.Of(name) is { } own) return own;
         if (_portraits.TryGetValue(name, out Texture2D? ready)) return ready;
         string file = $"res://assets/portraits/{name}.webp";
-        return _portraits[name] = ResourceLoader.Exists(file) ? GD.Load<Texture2D>(file) : null;
+        return _portraits[name] = ResourceLoader.Exists(file) ? Soft.Take(file) : null;
     }
+
+    /// <summary>It will be seen soon: it comes from the disk beside the drawing.</summary>
+    public static void AskPortrait(UnitType type) { if (!_portraits.ContainsKey(type.Model) && $"res://assets/portraits/{type.Model}.webp" is var file && ResourceLoader.Exists(file)) Soft.Ask(file); }
 
     /// <summary>The part of the picture of a unit for a tile of any shape: all of the unit, as large as it can be.</summary>
     /// <param name="size">Of the picture.</param>

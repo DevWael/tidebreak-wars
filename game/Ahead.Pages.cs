@@ -69,6 +69,8 @@ public static partial class Ahead
     {
         yield return ("start", () => { if (MapFile.Knows(MatchChoice.Map) && CoastWork.IsReady(MatchChoice.Map)) Then(() => SidesScreen.PaintAhead(MapFile.Plan(MatchChoice.Map).Id), SidesScreen.LayAhead); }); // no text
         foreach (string id in PlayersNow().Split(' ').Append(MatchChoice.Country)) if (id != "" && id != MatchChoice.Any) yield return ("start", () => FaceArt.Of(id)?.Ask()); // no text
+        foreach (Nation nation in Nation.All) yield return ("start", () => { if (nation.Own is { } own) Look.AskPortrait(own); }); // no text
+        yield return ("start", () => { foreach (UnitType own in Nation.Find(MatchChoice.Country)!.OwnThings) Look.AskPortrait(own); }); // no text
         yield return ("missions", () => Handed.PictureSoon("above")); // no text
         yield return ("missions", () => Handed.PictureSoon(MissionScreen.PictureOf(Campaign.Next))); // no text
         yield return ("missions", () => { foreach (string who in Campaign.Next.Briefing.Select(l => l.Who).Distinct()) FaceArt.Of(who)?.Ask(); }); // no text
@@ -78,6 +80,9 @@ public static partial class Ahead
         yield return ("settings", () => Handed.PictureSoon("flood")); // no text
         yield return ("settings", () => Handed.PictureSoon("home")); // no text
         yield return ("kept", () => Handed.PictureSoon("ebb")); // no text
+        foreach (string rule in ResourceLoader.ListDirectory("res://assets/menu").Where(f => f.StartsWith("rule-") && f.EndsWith(".webp"))) yield return ("start", () => Handed.PictureSoon(rule[..^5])); // no text
+        foreach (TidePhase phase in Enum.GetValues<TidePhase>()) yield return ("help", () => Handed.PictureSoon($"tide-{phase.ToString().ToLowerInvariant()}")); // no text
+        yield return ("help", () => { foreach (UnitType type in HelpScreen.Shows) Look.AskPortrait(type); }); // no text
         yield return ("together", () => Handed.PictureSoon("victory")); // no text
         foreach (MapPlan plan in MatchChoice.Open) yield return ("start", () => MapCard.Tile(plan.Id)); // no text
     }
