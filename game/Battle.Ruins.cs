@@ -25,10 +25,13 @@ public partial class Battle
 
     private Vector3 HitFrom(int i, Vector3 spot) => _hitFrom.TryGetValue(i, out (int Id, Vector3 From) last) && last.Id == Now.Id[i] ? last.From : BlowFrom(i, spot);
 
+    /// <summary>It was drawn already, here. One that is hit before its first picture, or that came into the place of a fallen one in the list, has its holes and marks a picture later.</summary>
+    private bool HasStood(int slot) => _buildings.LastOf(slot).Where is var where && where.Basis.X != Vector3.Zero && where.Origin.DistanceTo(Now.Place[slot]) <= 12;
+
     /// <summary>A shot has hit a building.</summary>
     private void Marks(Weapon gun, int slot, Vector3 way)
     {
-        if (slot < 0 || Now.Kind[slot] != Mover.Fixed || !Now.Alive[slot]) return;
+        if (slot < 0 || Now.Kind[slot] != Mover.Fixed || !Now.Alive[slot] || !HasStood(slot)) return;
         if (way == Vector3.Zero) way = Now.Place[slot] - BlowFrom(slot, Now.Place[slot]);
         if ((way = way.Normalized()) == Vector3.Zero) return;
         _buildings.HitFrom(slot, way);
@@ -72,6 +75,7 @@ public partial class Battle
             if (Now.Alive[i]) BurnsInside(i, type, where, seen, old.Harm, delta);
         }
         if (harm == 0 || has && (old!.Harm == harm || old.Before != null) || !Now.Alive[i] || Now.Unfolded[i] < 1 || _buildings.IsRising(i) || LookOf(type) is not { Cut: { } cut } look) return;
+        if (!HasStood(i)) return;
         (Transform3D stands, Color pose) = _buildings.LastOf(i);
         if (!has && _wounds.Count >= MostWounds[Video.Get(Setting.Effects)])
         {
@@ -85,7 +89,6 @@ public partial class Battle
             }
             Heal(slight);
         }
-        if (stands.Origin.DistanceTo(Now.Place[i]) > 12) return;
         Vector3 hit = has ? old!.Hit : HitFrom(i, stands.Origin);
         Collapse.Scene scene = SceneOf(i, type, stands, pose, harm, hit);
         // Who comes to see it only now, or loads a match, finds the holes and does not see them happen. Nobody sees a hole close either.
