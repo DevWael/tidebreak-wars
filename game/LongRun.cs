@@ -137,6 +137,7 @@ internal sealed partial class LongRun(Main main, string kind) : Node
             if (battle.Now.Tick != seen) (moved, seen) = (Stopwatch.GetTimestamp(), battle.Now.Tick);
             Hold(battle);
             if (main.ScreenName == nameof(OutScreen)) main.FindChildren("*", "", true, false).OfType<OutScreen>().FirstOrDefault()?.GoOn(); // he looks on
+            if (main.ScreenName == nameof(GoalScreen)) main.FindChildren("GoOn", "Button", true, false).OfType<Button>().FirstOrDefault()?.EmitSignal(BaseButton.SignalName.Pressed); // past the goal
             if (battle.Paused && !main.HasScreen) battle.Paused = false;
             if (Stopwatch.GetElapsedTime(moved).TotalSeconds > 120) throw new InvalidOperationException($"it stands still at tick {seen}, page '{main.ScreenName}', paused {battle.Paused}"); // no text
             // All over the coast, near and far, as a player looks around. So every kind of thing is drawn once.
