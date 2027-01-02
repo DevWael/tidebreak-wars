@@ -5,53 +5,6 @@ using Phase = TidebreakWars.Together.Stage; // the game has a stage of its own
 
 namespace TidebreakWars.Game;
 
-/// <summary>Who I am in a match with others: a name that I have typed, and a number drawn by chance that brings me back into a match that I have left. It is kept in together.cfg and never shown.</summary>
-internal static class Identity
-{
-    private const string Path = "user://together.cfg";
-    private static ulong _key;
-    private static string? _name;
-    /// <summary>Nothing about the person or the computer is taken for it.</summary>
-    private static string First => T("Player");
-
-    /// <summary>What stands in the field.</summary>
-    public static string Name { get { Load(); return string.IsNullOrWhiteSpace(_name) ? First : _name!; } }
-    /// <summary>The person has never typed a name.</summary>
-    public static bool IsNew { get { Load(); return string.IsNullOrWhiteSpace(_name); } }
-
-    public static Passport Passport { get { Load(); return new Passport(Name, _key, MatchChoice.Country); } }
-
-    public static void SetName(string name)
-    {
-        Load();
-        _name = name.Trim();
-        Save();
-    }
-
-    private static void Load()
-    {
-        if (_key != 0) return;
-        var file = new ConfigFile();
-        if (file.LoadWhole(Path))
-        {
-            _name = file.GetValue("me", "name", "").AsString();
-            if (_name.Length > Post.MostName) _name = _name[..Post.MostName];
-            _ = ulong.TryParse(file.GetValue("me", "key", "").AsString(), System.Globalization.NumberStyles.HexNumber, null, out _key);
-        }
-        if (_key != 0) return;
-        _key = Passport.New("").Key;
-        Save();
-    }
-
-    private static void Save()
-    {
-        var file = new ConfigFile();
-        file.SetValue("me", "name", _name ?? "");
-        file.SetValue("me", "key", $"{_key:x16}"); // no text
-        if (!file.SaveWhole(Path, true)) GD.PushWarning("The name for matches together could not be saved.");
-    }
-}
-
 /// <summary>
 /// The way into a match with others. First the matches of the house, an address to type, and the key to open one: TogetherScreen.Door.cs.
 /// Then the table where everybody takes a place, on the page of the set-up: TogetherScreen.Table.cs. docs/together.md

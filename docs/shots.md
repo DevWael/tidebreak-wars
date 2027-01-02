@@ -33,7 +33,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [fleet-day.jpg](../design/shots/fleet-day.jpg) | [README](../README.md) and 1 more | A fleet runs into a bay | old | `stage.sh` |
 | [camera-airship.jpg](../design/shots/camera-airship.jpg) | [README](../README.md) and 1 more | An airship over an old fortress | old | `stage.sh` |
 | [isle-rises.jpg](../design/shots/isle-rises.jpg) | [README](../README.md) and 1 more | The walking island stands up out of the sea | today | `stage.sh` |
-| [rivals-page.jpg](../design/shots/rivals-page.jpg) | [README](../README.md) and 1 more | The ten commanders | today | `screens.sh` |
+| [rivals-page.jpg](../design/shots/rivals-page.jpg) | [README](../README.md) and 1 more | The ten commanders | old | `screens.sh` |
 
 ### For those who build the game
 
@@ -46,22 +46,22 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [base-ebb.jpg](../design/shots/base-ebb.jpg) | [developers](developers.md) | A base on high ground, ships at the naval yard, an extractor on legs on the dry shore | old | `stage.sh` |
 | [base-flood.jpg](../design/shots/base-flood.jpg) | [developers](developers.md) | The same base when the sea has come in | old | `stage.sh` |
 | [hidden.jpg](../design/shots/hidden.jpg) | [developers](developers.md) | The first seconds of a match: the own shore, a place for the first plant, and clouds over everything else | old | `screens.sh` |
-| [start.jpg](../design/shots/start.jpg) | [developers](developers.md) | The match set-up: ten countries, the shores, the computer and the rules of the match | today | `screens.sh` |
+| [start.jpg](../design/shots/start.jpg) | [developers](developers.md) | The match set-up: ten countries, the shores, the computer and the rules of the match | old | `screens.sh` |
 | [countries.jpg](../design/shots/countries.jpg) | [developers](developers.md) | Dark tanks of Egypt against French ones in camouflage | old | `stage.sh` |
 | [launch.jpg](../design/shots/launch.jpg) | [developers](developers.md) | A missile leaves its silo | old | `xvfb-run` |
 | [nuclear.jpg](../design/shots/nuclear.jpg) | [developers](developers.md) | The fireball and the shock wave over the enemy's base | old | `xvfb-run` |
 | [weapons.jpg](../design/shots/weapons.jpg) | [developers](developers.md) | The ten national weapons at work | old | `cp` |
 | [base.jpg](../design/shots/base.jpg) | [developers](developers.md) | A base with the build menu, and a Foundry making a Mule | old | `screens.sh` |
-| [record-page.jpg](../design/shots/record-page.jpg) | [developers](developers.md) | Your record: totals, a table by country, and the last matches | today | `screens.sh` |
-| [medals-page.jpg](../design/shots/medals-page.jpg) | [developers](developers.md) | The medals: four ranks of six, some won and some with a bar for what is still missing | today | `screens.sh` |
+| [record-page.jpg](../design/shots/record-page.jpg) | [developers](developers.md) | Your record: totals, a table by country, and the last matches | old | `screens.sh` |
+| [medals-page.jpg](../design/shots/medals-page.jpg) | [developers](developers.md) | The medals: four ranks of six, some won and some with a bar for what is still missing | old | `screens.sh` |
 
 ### The armoury
 
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
 | [ARMOURY-hall.jpg](../design/shots/ARMOURY-hall.jpg) | [armoury](armoury.md) |  | old | `armoury.sh` |
-| [ARMOURY-near.jpg](../design/shots/ARMOURY-near.jpg) | [armoury](armoury.md) |  | old | `armoury.sh` |
-| [ARMOURY-range.jpg](../design/shots/ARMOURY-range.jpg) | [armoury](armoury.md) |  | old | `armoury.sh` |
+| [ARMOURY-near.jpg](../design/shots/ARMOURY-near.jpg) | [armoury](armoury.md) |  | today | `armoury.sh` |
+| [ARMOURY-range.jpg](../design/shots/ARMOURY-range.jpg) | [armoury](armoury.md) |  | today | `armoury.sh` |
 
 ### The camera
 
@@ -88,8 +88,8 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [plan-moment.jpg](../design/shots/plan-moment.jpg) | [war-plan](war-plan.md) | The sea has gone | old | `plan-loading` |
 | [plan-ring.jpg](../design/shots/plan-ring.jpg) | [war-plan](war-plan.md) | Two allies hold what is ringed | old | `plan-loading` |
 | [plan-snow.jpg](../design/shots/plan-snow.jpg) | [war-plan](war-plan.md) | The two lightest colours on snow | old | `plan-loading` |
-| [plan-loading.jpg](../design/shots/plan-loading.jpg) | [war-plan](war-plan.md) | While the world is built | today | `plan-loading` |
-| [place-and-colour-setup.jpg](../design/shots/place-and-colour-setup.jpg) | [teams](teams.md) | Eight players with places and colours | today | `screens.sh` |
+| [plan-loading.jpg](../design/shots/plan-loading.jpg) | [war-plan](war-plan.md) | While the world is built | old | `plan-loading` |
+| [place-and-colour-setup.jpg](../design/shots/place-and-colour-setup.jpg) | [teams](teams.md) | Eight players with places and colours | old | `screens.sh` |
 | [place-and-colour-battle.jpg](../design/shots/place-and-colour-battle.jpg) | [teams](teams.md) | Chosen colours in a battle and on its small map | old | `screens.sh` |
 | [place-and-colour-switch.jpg](../design/shots/place-and-colour-switch.jpg) | [teams](teams.md) | The same with the switch on | old | `screens.sh` |
 
@@ -97,21 +97,26 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
-| [rivals-loading.jpg](../design/shots/rivals-loading.jpg) | [rivals](rivals.md) | Before a match | today | `screens.sh` |
-| [rivals-page-arabic.jpg](../design/shots/rivals-page-arabic.jpg) | [rivals](rivals.md) | The page in Arabic | today | `screens.sh` |
-| [rivals-result.jpg](../design/shots/rivals-result.jpg) | [rivals](rivals.md) | After it | today | `screens.sh` |
-| [evenings-rivals.jpg](../design/shots/evenings-rivals.jpg) | [evenings](evenings.md) | Ten rivals and the cup | today | `screens.sh` |
-| [ten-countries-rivals.jpg](../design/shots/ten-countries-rivals.jpg) | [ten-countries](ten-countries.md) | Rivals | today | `screens.sh` |
-| [ten-countries-now.jpg](../design/shots/ten-countries-now.jpg) | [ten-countries](ten-countries.md) | Now | today | `screens.sh` |
+| [rivals-loading.jpg](../design/shots/rivals-loading.jpg) | [rivals](rivals.md) | Before a match | old | `screens.sh` |
+| [rivals-page-arabic.jpg](../design/shots/rivals-page-arabic.jpg) | [rivals](rivals.md) | The page in Arabic | old | `screens.sh` |
+| [rivals-result.jpg](../design/shots/rivals-result.jpg) | [rivals](rivals.md) | After it | old | `screens.sh` |
+| [evenings-rivals.jpg](../design/shots/evenings-rivals.jpg) | [evenings](evenings.md) | Ten rivals and the cup | old | `screens.sh` |
+| [ten-countries-rivals.jpg](../design/shots/ten-countries-rivals.jpg) | [ten-countries](ten-countries.md) | Rivals | old | `screens.sh` |
+| [ten-countries-now.jpg](../design/shots/ten-countries-now.jpg) | [ten-countries](ten-countries.md) | Now | old | `screens.sh` |
 | [ten-countries-armies.jpg](../design/shots/ten-countries-armies.jpg) | [ten-countries](ten-countries.md) | The ten armies | today | `cp` |
-| [evenings-war.jpg](../design/shots/evenings-war.jpg) | [evenings](evenings.md) | The map says what is attacked meanwhile | today | `screens.sh` |
-| [whole-war-last.jpg](../design/shots/whole-war-last.jpg) | [whole-war](whole-war.md) | The last battle | today | `screens.sh` |
-| [whole-war-won.jpg](../design/shots/whole-war-won.jpg) | [whole-war](whole-war.md) | The coast is yours | today | `screens.sh` |
-| [tidy-last-page.jpg](../design/shots/tidy-last-page.jpg) | [whole-war](whole-war.md) | The last page | today | `screens.sh` |
-| [sharp-new.jpg](../design/shots/sharp-new.jpg) | [sharp-battles](sharp-battles.md) | The page, for somebody who has won nothing yet | today | `screens.sh` |
+| [evenings-war.jpg](../design/shots/evenings-war.jpg) | [evenings](evenings.md) | The map says what is attacked meanwhile | old | `screens.sh` |
+| [whole-war-last.jpg](../design/shots/whole-war-last.jpg) | [whole-war](whole-war.md) | The last battle | old | `screens.sh` |
+| [whole-war-won.jpg](../design/shots/whole-war-won.jpg) | [whole-war](whole-war.md) | The coast is yours | old | `screens.sh` |
+| [tidy-last-page.jpg](../design/shots/tidy-last-page.jpg) | [whole-war](whole-war.md) | The last page | old | `screens.sh` |
+| [own-name-pennants.jpg](../design/shots/own-name-pennants.jpg) | [own-name](own-name.md) | Two who lead the same country | today | by hand: PARTS=names-battle tools/screens.sh {to} 1600x900 --quality=High, a cut of 800 x 760 out of names-base-0 and names-base-1 beside each other |
+| [own-name-home.jpg](../design/shots/own-name-home.jpg) | [own-name](own-name.md) | The first screen | today | `screens.sh` |
+| [own-name-window.jpg](../design/shots/own-name-window.jpg) | [own-name](own-name.md) | One window for name and crest | today | `screens.sh` |
+| [own-name-table.jpg](../design/shots/own-name-table.jpg) | [own-name](own-name.md) | The table | today | `screens.sh` |
+| [own-name-victory.jpg](../design/shots/own-name-victory.jpg) | [own-name](own-name.md) | The page of the victory | today | `screens.sh` |
+| [sharp-new.jpg](../design/shots/sharp-new.jpg) | [sharp-battles](sharp-battles.md) | The page, for somebody who has won nothing yet | old | `screens.sh` |
 | [sharp-battle.jpg](../design/shots/sharp-battle.jpg) | [sharp-battles](sharp-battles.md) | At the beginning | old | `screens.sh` |
-| [sharp-won.jpg](../design/shots/sharp-won.jpg) | [sharp-battles](sharp-battles.md) | The end | today | `screens.sh` |
-| [survival-together-table.jpg](../design/shots/survival-together-table.jpg) | [survival](survival.md) | The table before the match | today | `screens.sh` |
+| [sharp-won.jpg](../design/shots/sharp-won.jpg) | [sharp-battles](sharp-battles.md) | The end | old | `screens.sh` |
+| [survival-together-table.jpg](../design/shots/survival-together-table.jpg) | [survival](survival.md) | The table before the match | old | `screens.sh` |
 | [own-coast-page.jpg](../design/shots/own-coast-page.jpg) | [own-coast](own-coast.md) | The page: a coast on it, with everything that stands there | old | `screens.sh` |
 | [arabic.jpg](controls/arabic.jpg) | [controls](controls.md) | The controller in Arabic | old | `screens.sh` |
 | [settings.jpg](controls/settings.jpg) | [controller](controller.md) and 1 more | The settings with both layouts | old | `screens.sh` |
@@ -180,35 +185,35 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [wild-great-delta.jpg](../design/shots/wild-great-delta.jpg) | [wild](wild.md) | A whirlwind on the river | old | `xvfb-run` |
 | [wild-new-coast.jpg](../design/shots/wild-new-coast.jpg) | [wild](wild.md) | A whirlwind before a new coast | old | `xvfb-run` |
 | [nature-usual.jpg](../design/shots/nature-usual.jpg) | [nature](nature.md) | The usual height, Great Delta | old | `look.sh` |
-| [nature-small.jpg](../design/shots/nature-small.jpg) | [nature](nature.md) | Driftwood, weed and flowers on Great Delta, rocks on Storm Coast | today | `look.sh` |
+| [nature-small.jpg](../design/shots/nature-small.jpg) | [nature](nature.md) | Driftwood, weed and flowers on Great Delta, rocks on Storm Coast | old | `look.sh` |
 | [nature-weather.jpg](../design/shots/nature-weather.jpg) | [nature](nature.md) | Snow on the White Sea, and the heath of the fjords at the end of winter | old | `look.sh` |
 | [under-sea-attack.jpg](../design/shots/under-sea-attack.jpg) | [under-sea](under-sea.md) | The first attack of a submarine on the range of the armoury | old | `armoury.sh` |
 | [under-sea-floor.jpg](../design/shots/under-sea-floor.jpg) | [under-sea](under-sea.md) | A reef with light from above, and a ship of this battle at its first and at its second Ebb | old | `under.sh` |
 | [places-to-capture.jpg](../design/shots/places-to-capture.jpg) | [rules](rules.md) | Free places on the left, held ones on the right | old | by hand: tools/look.sh with --places; --home=yes of tools/stage.sh says where they are |
 | [places-fortress.jpg](../design/shots/places-fortress.jpg) | [rules](rules.md) | The fortress of Storm Coast in the hands of Germany | old | by hand: tools/look.sh --places --hud |
-| [station-twelve-low-water.jpg](../design/shots/station-twelve-low-water.jpg) | [station-twelve](station-twelve.md) | Sunken Harbour at the lowest water | today | `sea.sh` |
-| [station-twelve-rising.jpg](../design/shots/station-twelve-rising.jpg) | [station-twelve](station-twelve.md) | The sea comes back: only the great street is left | today | `sea.sh` |
+| [station-twelve-low-water.jpg](../design/shots/station-twelve-low-water.jpg) | [station-twelve](station-twelve.md) | Sunken Harbour at the lowest water | old | `sea.sh` |
+| [station-twelve-rising.jpg](../design/shots/station-twelve-rising.jpg) | [station-twelve](station-twelve.md) | The sea comes back: only the great street is left | old | `sea.sh` |
 
 ### Coasts
 
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
-| [bay-of-the-mount.jpg](../design/shots/bay-of-the-mount.jpg) | [maps](maps.md) | Bay of the Mount at Ebb and at Flood | today | `sea.sh` |
-| [big-maps-coral.jpg](../design/shots/big-maps-coral.jpg) | [maps](maps.md) | Coral Isles: three places at Ebb on the left, three at Flood on the right | today | `sea.sh` |
-| [big-maps-ember.jpg](../design/shots/big-maps-ember.jpg) | [maps](maps.md) | Ember Island: the crater at Ebb and at Flood, a lava ridge over the black beach, Sulphur Battery, and a headland at Ebb and at Flood | today | `sea.sh` |
-| [big-maps-estuary.jpg](../design/shots/big-maps-estuary.jpg) | [maps](maps.md) | Amber Estuary: the shipyard and the mouth at Ebb and at Flood, woods, marsh and the gate of ice | today | `sea.sh` |
-| [big-maps-fjords.jpg](../design/shots/big-maps-fjords.jpg) | [maps](maps.md) | Northern Fjords at Ebb and at Flood, and four of its places | today | `sea.sh` |
-| [big-maps-great-delta.jpg](../design/shots/big-maps-great-delta.jpg) | [maps](maps.md) | Great Delta at Ebb and at Flood, and four of its places | today | `sea.sh` |
-| [big-maps-salt-coast.jpg](../design/shots/big-maps-salt-coast.jpg) | [maps](maps.md) | Salt Coast at Ebb and at Flood, and four of its places | today | `sea.sh` |
-| [big-maps-storm-coast.jpg](../design/shots/big-maps-storm-coast.jpg) | [maps](maps.md) | Storm Coast at Ebb and at Flood, Tempest Fort and three other places | today | `sea.sh` |
-| [big-maps-ember-night.jpg](../design/shots/big-maps-ember-night.jpg) | [maps](maps.md) | At night: Crater Fortress, and Pearl Fortress on Coral Isles | today | `sea.sh` |
-| [big-maps-estuary-night.jpg](../design/shots/big-maps-estuary-night.jpg) | [maps](maps.md) | Amber Estuary at night: the shipyard, and the gate of ice under the moon | today | `sea.sh` |
-| [nile-delta.jpg](../design/shots/nile-delta.jpg) | [maps](maps.md) | Nile Delta at Ebb and at Flood | today | `sea.sh` |
-| [malacca.jpg](../design/shots/malacca.jpg) | [maps](maps.md) | Strait of Malacca | today | `sea.sh` |
-| [white-sea.jpg](../design/shots/white-sea.jpg) | [maps](maps.md) | White Sea at Ebb, when the ice cracks, when it breaks, and at Flood | today | `sea.sh` |
-| [fair-starts-fjords.jpg](../design/shots/fair-starts-fjords.jpg) | [maps](maps.md) | The land around start 2 of Northern Fjords, at low and at high water | today | `sea.sh` |
-| [POINT-32-storm-near.jpg](../design/shots/POINT-32-storm-near.jpg) | [maps](maps.md) | The bay, Gull Island and the fords, at Ebb and at Flood | today | `sea.sh` |
-| [new-coast-isles.jpg](../design/shots/new-coast-isles.jpg) | [new-coast](new-coast.md) | A chain of islands at Ebb | today | `sea.sh` |
+| [bay-of-the-mount.jpg](../design/shots/bay-of-the-mount.jpg) | [maps](maps.md) | Bay of the Mount at Ebb and at Flood | old | `sea.sh` |
+| [big-maps-coral.jpg](../design/shots/big-maps-coral.jpg) | [maps](maps.md) | Coral Isles: three places at Ebb on the left, three at Flood on the right | old | `sea.sh` |
+| [big-maps-ember.jpg](../design/shots/big-maps-ember.jpg) | [maps](maps.md) | Ember Island: the crater at Ebb and at Flood, a lava ridge over the black beach, Sulphur Battery, and a headland at Ebb and at Flood | old | `sea.sh` |
+| [big-maps-estuary.jpg](../design/shots/big-maps-estuary.jpg) | [maps](maps.md) | Amber Estuary: the shipyard and the mouth at Ebb and at Flood, woods, marsh and the gate of ice | old | `sea.sh` |
+| [big-maps-fjords.jpg](../design/shots/big-maps-fjords.jpg) | [maps](maps.md) | Northern Fjords at Ebb and at Flood, and four of its places | old | `sea.sh` |
+| [big-maps-great-delta.jpg](../design/shots/big-maps-great-delta.jpg) | [maps](maps.md) | Great Delta at Ebb and at Flood, and four of its places | old | `sea.sh` |
+| [big-maps-salt-coast.jpg](../design/shots/big-maps-salt-coast.jpg) | [maps](maps.md) | Salt Coast at Ebb and at Flood, and four of its places | old | `sea.sh` |
+| [big-maps-storm-coast.jpg](../design/shots/big-maps-storm-coast.jpg) | [maps](maps.md) | Storm Coast at Ebb and at Flood, Tempest Fort and three other places | old | `sea.sh` |
+| [big-maps-ember-night.jpg](../design/shots/big-maps-ember-night.jpg) | [maps](maps.md) | At night: Crater Fortress, and Pearl Fortress on Coral Isles | old | `sea.sh` |
+| [big-maps-estuary-night.jpg](../design/shots/big-maps-estuary-night.jpg) | [maps](maps.md) | Amber Estuary at night: the shipyard, and the gate of ice under the moon | old | `sea.sh` |
+| [nile-delta.jpg](../design/shots/nile-delta.jpg) | [maps](maps.md) | Nile Delta at Ebb and at Flood | old | `sea.sh` |
+| [malacca.jpg](../design/shots/malacca.jpg) | [maps](maps.md) | Strait of Malacca | old | `sea.sh` |
+| [white-sea.jpg](../design/shots/white-sea.jpg) | [maps](maps.md) | White Sea at Ebb, when the ice cracks, when it breaks, and at Flood | old | `sea.sh` |
+| [fair-starts-fjords.jpg](../design/shots/fair-starts-fjords.jpg) | [maps](maps.md) | The land around start 2 of Northern Fjords, at low and at high water | old | `sea.sh` |
+| [POINT-32-storm-near.jpg](../design/shots/POINT-32-storm-near.jpg) | [maps](maps.md) | The bay, Gull Island and the fords, at Ebb and at Flood | old | `sea.sh` |
+| [new-coast-isles.jpg](../design/shots/new-coast-isles.jpg) | [new-coast](new-coast.md) | A chain of islands at Ebb | old | `sea.sh` |
 | [new-coast-plans.jpg](../design/shots/new-coast-plans.jpg) | [new-coast](new-coast.md) | Six coasts, each at Ebb and at Flood | stays | the coasts as the tool for new land paints them, and that paints them the same today |
 | [own-coast-first.jpg](../design/shots/own-coast-first.jpg) | [own-coast](own-coast.md) | Ten rough strokes, and the coast that the game made of them at low water and at high water | stays | strokes on paper and the plan of the coast: painted the same today |
 | [own-coast-repair.jpg](../design/shots/own-coast-repair.jpg) | [own-coast](own-coast.md) | Islands without a way between them, and what Repair makes of them | stays | two plans of a coast: painted the same today |
@@ -263,9 +268,9 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [mission-pace-mount.jpg](../design/shots/mission-pace-mount.jpg) | [mission-pace](mission-pace.md) | The Mount at high water: the ships are yours | old | `look.sh` |
 | [mission-pace-parcel.jpg](../design/shots/mission-pace-parcel.jpg) | [mission-pace](mission-pace.md) | The first seconds of The Parcel: the goal, the crate and the army in one picture | old | `look.sh` |
 | [mission-pace-shift.jpg](../design/shots/mission-pace-shift.jpg) | [mission-pace](mission-pace.md) | First Shift: the last wave stands on the sand, and the sea comes in | old | `look.sh` |
-| [story-lost.jpg](../design/shots/story-lost.jpg) | [story](story.md) | The page, at the moment where it was lost | today | `story.sh` |
-| [story-run.jpg](../design/shots/story-run.jpg) | [story](story.md) | A lost match from its beginning to its end, six moments of the twenty seconds | today | `story.sh` |
-| [story-sides.jpg](../design/shots/story-sides.jpg) | [story](story.md) | Three sides in one match: the own one, in blue, falls behind in the second half | today | `story.sh` |
+| [story-lost.jpg](../design/shots/story-lost.jpg) | [story](story.md) | The page, at the moment where it was lost | old | `story.sh` |
+| [story-run.jpg](../design/shots/story-run.jpg) | [story](story.md) | A lost match from its beginning to its end, six moments of the twenty seconds | old | `story.sh` |
+| [story-sides.jpg](../design/shots/story-sides.jpg) | [story](story.md) | Three sides in one match: the own one, in blue, falls behind in the second half | old | `story.sh` |
 | [35-film-giant.jpg](../design/shots/35-film-giant.jpg) | [film](film.md) | A giant is shot at, staggers, and falls into the sea | old | `film.sh` |
 | [arabic-together.jpg](../design/shots/arabic-together.jpg) | [arabic](arabic.md) | One match on two computers | old | `together.sh` |
 | [whole-war-battle.jpg](../design/shots/whole-war-battle.jpg) | [whole-war](whole-war.md) | In the leader's base | stays | the diary of a war that was played |
@@ -1286,3 +1291,11 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [giant-domna.webp](../wiki/images/giant-domna.webp) | [Giants](../wiki/Giants.md) | Domna wakes up | old | `python3` |
 | [giant-longlight.webp](../wiki/images/giant-longlight.webp) | [Giants](../wiki/Giants.md) | Longlight gets up out of its dock | old | `python3` |
 | [scene-powers.webp](../wiki/images/scene-powers.webp) | [Powers](../wiki/Powers.md) | Smoke in front of the turrets, and a repair drop behind it | old | `python3` |
+| [fifth-evening-first.jpg](../design/shots/fifth-evening-first.jpg) | [fifth-evening](fifth-evening.md) | Minute 7:27, minute 8:34, the end | today | no row |
+| [fifth-evening-ford.jpg](../design/shots/fifth-evening-ford.jpg) | [fifth-evening](fifth-evening.md) | Match 9, match 10 three times, match 11 twice | today | no row |
+| [fifth-evening-lost.jpg](../design/shots/fifth-evening-lost.jpg) | [fifth-evening](fifth-evening.md) | Matches 2, 3, 4, 5, 6 and 8 | today | no row |
+| [fifth-evening-missions.jpg](../design/shots/fifth-evening-missions.jpg) | [fifth-evening](fifth-evening.md) | The Parcel, The Wrong Light, This Seat Is Taken | today | no row |
+| [fifth-evening-repairs.jpg](../design/shots/fifth-evening-repairs.jpg) | [fifth-evening](fifth-evening.md) | The sign for a missing truck, the gate, the vent of one's own | today | no row |
+| [amber.jpg](wind-and-leaves/amber.jpg) | [wind-and-leaves](wind-and-leaves.md) | Amber Estuary: the village, and people at a washing place | today | no row |
+| [first.jpg](wind-and-leaves/first.jpg) | [wind-and-leaves](wind-and-leaves.md) | Wheat on Storm Coast, rice on Coral Isles, young corn on the Salt Coast and a wood of Storm Coast: before on the left, now on the right | today | no row |
+| [gust.jpg](wind-and-leaves/gust.jpg) | [wind-and-leaves](wind-and-leaves.md) | A gust goes over a field of Storm Coast, half a second from picture to picture | today | no row |

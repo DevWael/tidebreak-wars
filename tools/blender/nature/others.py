@@ -1,7 +1,7 @@
 """What is no broad tree and no palm: conifers, mangroves on their roots, bamboo, reeds, grass, dead wood and what the sea throws ashore."""
 import numpy as np
 
-from palms import frond
+from palms import frond  # noqa: F401
 from shape import UP, Plant, unit
 
 
@@ -274,4 +274,28 @@ def weed(seed, level, tile, count, long_):
         for k in range(steps):
             faces += [(2 * k, 2 * k + 1, 2 * k + 3), (2 * k, 2 * k + 3, 2 * k + 2)]
         plant.add(place, [UP] * len(place), uv, colour, [0, 0, 0, 1], faces)
+    return plant
+
+
+def branch(seed, level, tile, bark, outline):
+    """A bough that lies on the ground, white where it broke, with its twigs and most of its leaves."""
+    plant, dice = Plant(seed), np.random.default_rng(seed)
+    path = np.array([[-1.5, .16, .05], [-.7, .22, -.05], [.2, .30, .10], [1.1, .24, -.05], [1.9, .10, .12]])
+    plant.tube(path, [.12, .10, .075, .05, .015], (6, 4, 3)[level], bark, sky=.8, repeat=.5)
+    for n in range((5, 4, 2)[level]):
+        at, s = np.array([np.interp(.35 + .13 * n, np.linspace(0, 1, 5), path[:, i]) for i in range(3)]), n % 2 * 2 - 1
+        end = at + np.array([.55, .25 - .05 * n, s * .75]) * dice.uniform(.8, 1.25)
+        plant.tube([at, end], [.05, .012], (4, 3, 3)[level], bark, sky=.8)
+        for k in range((8, 6, 3)[level]):
+            foot = at + (end - at) * dice.uniform(.25, 1.0)
+            way = unit([dice.uniform(-.1, 1), dice.uniform(-.25, .55), s * dice.uniform(.2, 1)])
+            plant.spray(foot, foot + way * .75 * (1, 1.1, 1.7)[level], unit(UP + dice.normal(0, .5, 3)), .68 * (1, 1.1, 1.7)[level], tile, unit(UP + .5 * way), dice.uniform(.55, .95), level, dice.random(), 1, outline, bend=.35, sway=.1)
+    return plant
+
+
+def fallen_frond(seed, level, tile, dry):
+    """Leaves of a palm on the ground: two green ones and a dry one."""
+    plant, dice = Plant(seed), np.random.default_rng(seed)
+    for n, turn in enumerate((.1, 2.3, 4.0)):
+        frond(plant, level, np.array([dice.uniform(-.4, .4), .18, dice.uniform(-.4, .4)]), turn, .12, 3.0, .95, .22, dry if n == 2 else tile, .85, dice.random(), 1, teeth=12, sway=.1)
     return plant

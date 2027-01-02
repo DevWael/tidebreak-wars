@@ -63,7 +63,7 @@ public partial class SelfTest
         Check("his flag stands on the region that he wants", await Soon(() => Coastal().MarksOnMap!.Want(other).SequenceEqual([1])));
         await Click(Coastal().View.Camera.UnprojectPosition(Coastal().View.PlaceOf(goal)), MouseButton.Left);
         await Frames(40);
-        Check("a click opens the fight, with a row for each friend and the enemy", Coastal().Chosen == goal && Seen("Fight") != null && Reads(Identity.Name) && Reads("Sami") && Reads("Enemy 1") && Reads("Enemy 2") && Fits() && Inside());
+        Check("a click opens the fight, with a row for each friend and the enemy", Coastal().Chosen == goal && Seen("Fight") != null && Reads(Identity.Called) && Reads("Sami") && Reads("Enemy 1") && Reads("Enemy 2") && Fits() && Inside());
         Check("and my flag stands there for him", await Soon(() => friend.Session.Marks.Any(m => m.Chair == 0 && m.Region == goal)));
         Shoot("alliance-region");
         await Hit("MyColour");

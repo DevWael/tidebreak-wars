@@ -34,7 +34,7 @@ internal sealed partial class SampleTable : Node
         foreach ((string name, string _, int colour, int start, bool ready) in (ReadOnlySpan<(string, string, int, int, bool)>)[("Sami", "france", 1, 4, true), ("Lena", "germany", 2, 2, true), ("Mei", "china", 6, 5, false), .. eight ? (ReadOnlySpan<(string, string, int, int, bool)>)[("Karim", "", 3, 1, true), ("Alexandra", "", 4, 3, true), ("Jo", "", 5, 6, true), ("Hamza", "", 7, 7, true)] : []]) // no text
         {
             if (survival && name == "Mei" || mission != null && name != "Sami") continue; // no text
-            Session guest = Session.Join(new UdpCarrier(onlyHere: true), new IPEndPoint(IPAddress.Loopback, all[0].Port), Passports.First(p => p.Name == name), patient);
+            Session guest = Session.Join(new UdpCarrier(onlyHere: true), new IPEndPoint(IPAddress.Loopback, all[0].Port), Passports.First(p => Called.NameOf(p.Name) == name), patient);
             all.Add(guest);
             table.Until(() => guest.Stage == Phase.Table);
             guest.Wish(guest.Table!.Chairs[guest.Chair] with { Colour = colour, Start = start, Ready = ready });
@@ -46,7 +46,7 @@ internal sealed partial class SampleTable : Node
         return table;
     }
 
-    private static readonly Passport[] Passports = [Passport.New("Nour", "egypt"), Passport.New("Sami", "france"), Passport.New("Lena", "germany"), Passport.New("Mei", "china"), Passport.New("Karim", "iran"), Passport.New("Alexandra", "russia"), Passport.New("Jo", "ukraine"), Passport.New("Hamza", "usa")]; // no text
+    private static readonly Passport[] Passports = [Passport.New(Called.Of("Nour", 0), "egypt"), Passport.New(Called.Of("Sami", 7), "france"), Passport.New(Called.Of("Lena", 21), "germany"), Passport.New(Called.Of("Mei", 28), "china"), Passport.New(Called.Of("Karim", 12), "iran"), Passport.New(Called.Of("Alexandra", 4), "russia"), Passport.New(Called.Of("Jo", 15), "ukraine"), Passport.New(Called.Of("Hamza", 19), "usa")]; // no text
 
     private static readonly int[] Colours = [0, 1, 2, 6, 3, 4, 5, 7];
 

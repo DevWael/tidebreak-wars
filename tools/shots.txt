@@ -102,6 +102,11 @@ design/shots/evenings-war.jpg | coast menus | coast-attack | PARTS=coast-attack 
 design/shots/whole-war-last.jpg | coast menus | coast-last | PARTS=coast-last <screens>
 design/shots/whole-war-won.jpg | coast menus | coast-end | PARTS=coast-end <screens>
 design/shots/tidy-last-page.jpg | coast menus | coast-end | PARTS=coast-end <screens>
+design/shots/own-name-pennants.jpg | units land | {name} | by hand: PARTS=names-battle <screens>, a cut of 800 x 760 out of names-base-0 and names-base-1 beside each other
+design/shots/own-name-home.jpg | menus | names-home | PARTS=names-pages <screens>
+design/shots/own-name-window.jpg | menus | names-window | PARTS=names-pages <screens>
+design/shots/own-name-table.jpg | menus | names-table | PARTS=names-pages <screens>
+design/shots/own-name-victory.jpg | menus | names-victory | PARTS=names-victory <screens>
 design/shots/sharp-new.jpg | menus | sharp-new | PARTS=sharp-new <screens>
 design/shots/sharp-battle.jpg | panels units sea | sharp-begin | PARTS=sharp-battle,sharp-won <screens> --battle=reef
 design/shots/sharp-won.jpg | menus | sharp-won | PARTS=sharp-battle,sharp-won <screens> --battle=reef

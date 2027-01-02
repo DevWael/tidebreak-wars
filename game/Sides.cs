@@ -127,7 +127,7 @@ public static class Sides
     public static string FullName(int side)
     {
         if (_setup.Mission != null && side != Own) return T("The enemy");
-        if (PlayersOf(side) is [var one] && PersonOf(one) is { } person) return person;
+        if (PlayersOf(side) is [var one] && Game.Persons.Of(one) is { } person) return person;
         if (PlayersOf(side) is not [var only] || NationOf(only) is not { } nation) return T($"Team {SignName(side)}");
         return _setup.Players.Count(p => p.Country == nation.Id) > 1 ? $"{T(nation.Name)} ({T(SignWords[_sign[side]])})" : T(nation.Name);
     }
@@ -136,7 +136,7 @@ public static class Sides
     public static string PlayerName(int player)
     {
         int side = SideOf(player);
-        if (PersonOf(player) is { } person) return person;
+        if (Game.Persons.Of(player) is { } person) return person;
         if (NationOf(player) is not { } nation) return _setup.Mission != null ? MissionPlan.Find(_setup.Mission)?.Campaign != "xii" ? T("Station Nine") : _setup.Players[player].Side == 0 ? T("Sesame") : T("Head Office") : T($"Player {player + 1}");
         int[] same = [.. Enumerable.Range(0, _setup.Players.Length).Where(p => _setup.Players[p].Country == nation.Id)];
         return same.Length == 1 ? T(nation.Name) : same.Count(p => SideOf(p) == side) == 1 ? $"{T(nation.Name)} ({T(SignWords[_sign[side]])})" : T($"{nation.Name} (player {player + 1})");

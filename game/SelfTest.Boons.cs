@@ -103,13 +103,16 @@ public partial class SelfTest
         // While the key is held a number takes a power.
         foreach (Key held in (Key[])[Key.Alt, Key.O]) Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = held, Keycode = held, AltPressed = true, Pressed = true });
         await Frames(3);
-        BoonKind top = battle.Now.Boons!.InOrder[0];
+        BoonKind[] order = battle.Now.Boons!.InOrder;
+        BoonKind top = battle.Now.Boons.Own.First(o => o.Lack == BoonLack.None).Kind;
+        Key number = Key.Key1 + Array.IndexOf(order, top);
+        Check("what waits keeps its place above what is ready", order[0] == BoonKind.Smoke && top != BoonKind.Smoke && bar.Pictures[BoonKind.Smoke].Size == bar.Pictures[top].Size, string.Join(" ", order));
         bool all = battle.Now.Boons.InOrder.All(bar.Pictures.ContainsKey);
         Shoot("boons-numbers");
-        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Key1, Keycode = Key.Key1, AltPressed = true, Pressed = true });
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = number, Keycode = number, AltPressed = true, Pressed = true });
         await Frames(2);
         BoonKind? taken = battle.BoonAim;
-        foreach (Key up in (Key[])[Key.Key1, Key.O, Key.Alt]) Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = up, Keycode = up, Pressed = false });
+        foreach (Key up in (Key[])[number, Key.O, Key.Alt]) Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = up, Keycode = up, Pressed = false });
         await Tap(Key.Escape);
         Check("a number takes a power while the key is held", all && taken == top && battle.BoonAim == null, $"{all} {taken} {top}");
         if (!battle.PowersOpen) await Tap(Key.O, alt: true);
