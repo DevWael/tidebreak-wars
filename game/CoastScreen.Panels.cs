@@ -213,6 +213,7 @@ public sealed partial class CoastScreen
         if (!Fits() && body.FindChild("Beaten", true, false) is Control beaten) beaten.AddThemeConstantOverride("separation", 0); // no text. The rows stand closer
         if (!Fits() && body.FindChild("Triumph", true, false) is Control small) small.Hide(); // no text. What they say counts more than a picture without its flag
         if (!Fits() && body.FindChild("Face", true, false) is Control face) face.CustomMinimumSize = new Vector2(60, 68); // no text
+        if (!Fits()) body.AddThemeConstantOverride("separation", 1); // no text. Five commanders with two lines each, in German with the largest letters
     }
 
     private static void Gives(Container into, Aid aid)
