@@ -112,3 +112,31 @@ Every warning takes 11 to 30 seconds, and the white ring shows how many of them 
 | All | Break the building before it is loaded. Everybody sees the ground around it, through the clouds |
 
 Nobody has played against it by hand for this page. The fairness is that of the rules, which are not changed.
+
+## Measured
+
+**Our own work for one picture**, eight computers on Storm Coast, minute 11, before → now by turns on the same quiet machine, with the settings of .NET from `tools/play.sh`: `tools/great.txt` with `--teams=1v1v1v1v1v1v1v1 --cost=1`, without drawing.
+
+| Moment | On average | Pictures over 10 ms |
+| --- | --- | --- |
+| Missile Silo | 1.41 → 1.42 ms | 5 → 6 of 2028 |
+| Bomber Base | 1.42 → 1.44 ms | 6 → 4 of 2267 |
+| Orbital Uplink | 1.21 → 1.30 ms | 4 → 4 of 1429 |
+| Submarine Pen | 1.84 → 1.93 ms | 5 → 5 of 1351 |
+| Thunder Gun | 1.25 → 1.20 ms | 4 → 4 of 1750 |
+| Sunflower Array | 1.54 → 1.56 ms | 4 → 6 of 1628 |
+| Monsoon Tower | 1.62 → 1.59 ms | 5 → 6 of 1867 |
+| Dragon Battery | 1.25 → 1.30 ms | 5 → 4 of 1588 |
+| High Dam Sluice | 1.43 → 1.34 ms | 5 → 5 of 1391 |
+| Ash Mast | 1.51 → 1.44 ms | 3 → 3 of 1787 |
+| Drone Hive | 1.25 → 1.34 ms | 2 → 3 of 1551 |
+| Domna wakes | 0.97 → 1.01 ms | 2 → 2 of 911 |
+| Longlight wakes | 0.85 → 0.87 ms | 3 → 4 of 709 |
+| Domna fires | 2.52 → 2.69 ms | 3 → 3 of 370 |
+| Longlight fires | 1.01 → 1.03 ms | 4 → 3 of 2070 |
+| Domna walks | 2.55 → 2.52 ms | 4 → 2 of 375 |
+| Longlight walks | 2.10 → 2.10 ms | 5 → 3 of 375 |
+
+- Nearly all long pictures are as long as what .NET translated in them. The game does that beside its menu (`Rehearsal.cs`), this tool does not. The very first picture after the jump to minute 11 counts here too.
+- One was real work, before as now: 15 ms, 4.6 seconds before the flood of the High Dam. Its way is worked out a little in each picture now.
+- How a graphics card takes it was not measured. There is none here.
