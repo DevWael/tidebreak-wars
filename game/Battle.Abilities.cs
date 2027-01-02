@@ -8,19 +8,19 @@ namespace TidebreakWars.Game;
 // might of a giant) is not here. docs/abilities.md has a picture of each.
 public partial class Battle
 {
-    private enum Trick : byte { None, Surge, Ram, Quick, Salvo, Over, Jam, Sweep, Jink, Burner, Steam, Head, Bay, Lock, Dig, Silent, Wipe, Magazine, Lunge }
+    private enum Trick : byte { None, Surge, Ram, Quick, Salvo, Over, Jam, Sweep, Jink, Burner, Steam, Head, Bay, Lock, Dig, Silent, Wipe, Magazine, Lunge, Mend, Sit }
 
     private static Trick TrickOf(Ability ability) => ability.Id switch
     {
         "surge-boost" => Trick.Surge, "ram-speed" => Trick.Ram, "quick-load" => Trick.Quick, "rapid-salvo" => Trick.Salvo, "overcharge" => Trick.Over, "full-power" => Trick.Jam,
         "sweep" or "sonar-ping" => Trick.Sweep, "jink" => Trick.Jink, "afterburner" => Trick.Burner, "full-steam" => Trick.Steam, "head-on" => Trick.Head, "wide-drop" => Trick.Bay,
-        "lock-down" => Trick.Lock, "dig-in" => Trick.Dig, "silent-running" => Trick.Silent, "cover-tracks" => Trick.Wipe, "second-magazine" => Trick.Magazine, "lunge" => Trick.Lunge,
+        "lock-down" => Trick.Lock, "dig-in" => Trick.Dig, "silent-running" => Trick.Silent, "cover-tracks" => Trick.Wipe, "second-magazine" => Trick.Magazine, "set-down" => Trick.Sit, "lunge" => Trick.Lunge, "field-workshop" => Trick.Mend,
         _ => Trick.None,
     };
 
     private static string SoundOf(Trick trick) => trick switch
     {
-        Trick.Lunge => "leap", Trick.None => "", _ => "ability_" + trick.ToString().ToLowerInvariant(),
+        Trick.Lunge => "leap", Trick.Sit => "ability_lock", Trick.None or Trick.Mend => "", _ => "ability_" + trick.ToString().ToLowerInvariant(),
     };
 
     /// <summary>For pictures of before and now.</summary>
@@ -39,10 +39,10 @@ public partial class Battle
         Trick trick = _tricks[type.Index];
         if (trick == Trick.None || Now.CopyLeft[i] > 0) return;
         ref Working it = ref _working[i];
-        bool on = trick is Trick.Lock or Trick.Dig ? Now.Locked[i] : Now.Active[i];
+        bool on = trick is Trick.Lock or Trick.Dig or Trick.Sit ? Now.Locked[i] : Now.Active[i];
         if (it.Id != Now.Id[i] + 1) it = new Working { Id = Now.Id[i] + 1, On = on, Since = _clock, Feet = on ? 1 : 0 };
         bool begins = on && !it.On, hides = trick is Trick.Silent or Trick.Wipe && Now.Team[i] != Side;
-        if (begins) { it.Since = _clock; it.Beat = 0; it.Spades = 0; if (!hides) _sounds.PlayAt(SoundOf(trick), place); }
+        if (begins) { it.Since = _clock; it.Beat = 0; it.Spades = 0; if (!hides && trick != Trick.Mend) _sounds.PlayAt(SoundOf(trick), place); }
         it.On = on;
         float was = it.Feet;
         if (trick is Trick.Lock or Trick.Dig) it.Feet = Mathf.MoveToward(it.Feet, on ? 1 : 0, delta * 1.1f);
@@ -67,7 +67,7 @@ public partial class Battle
                 break;
             case Trick.Salvo:
                 Vector3 mouth = _units.TipOf(i, type);
-                _effects.Hot(mouth.Lerp(place + Vector3.Up * UnitModels.HeightOf(type) * 0.6f, 0.7f), mouth, type.Mover == Mover.Air ? 1.2f : 1.6f, Effects.Coal, delta);
+                _effects.Hot(mouth.Lerp(place + Vector3.Up * UnitModels.HeightOf(type) * 0.6f, 0.7f), mouth, type.Mover == Mover.Air ? 1.1f : 1.5f, Effects.Coal, delta);
                 _effects.Cases(place + Vector3.Up * (type.Mover == Mover.Air ? -0.4f : 2.4f), side * (Random.Shared.NextSingle() < 0.5f ? 1 : -1), 1.4f, 14, delta);
                 break;
             case Trick.Over: _effects.Overcharged(place + Vector3.Up * 0.4f, UnitModels.HeightOf(type), half * 0.7f, _clock, delta); break;
@@ -98,7 +98,13 @@ public partial class Battle
                 if (due > it.Spades) { it.Spades = due; foreach (Vector3 back in _units.BacksOf(i, type, Now.Figures[i])) _effects.Spade(back with { Y = ground.Y }, side * (due % 2 * 2 - 1)); }
                 break;
             case Trick.Silent: if (begins) _effects.GoesQuiet(new Vector3(place.X, level + 0.1f, place.Z), half); break;
-            case Trick.Wipe: _effects.Wiped(place, delta); break;
+            case Trick.Mend:
+                if (_clock >= it.Beat) { it.Beat = _clock + 1.6; _effects.Wave(ground, type.Ability.Radius / 1000f, Effects.Mended, 1); }
+                for (int other = 0; other < Now.Count; other++)
+                    if (Now.Alive[other] && other != i && Now.Team[other] == Now.Team[i] && Now.Health[other] < 0.995f && Now.Kind[other] != Mover.Foot && Now.Place[other].DistanceTo(place) < type.Ability.Radius / 1000f) _effects.Welded(PlaceOf(other), Match.World.Types[Now.Type[other]].Reach / 1000f, delta);
+                break;
+            case Trick.Sit: if (age > 1.2f && Now.Health[i] < 0.995f) _effects.Welded(place, half, delta); break;
+            case Trick.Wipe: if (begins) _effects.Wave(ground, 7, Effects.Mended, 0.8f); _effects.Wiped(place, delta); break;
             case Trick.Lunge:
                 foreach (Vector3 back in _units.BacksOf(i, type, Now.Figures[i])) _effects.Dashes(back with { Y = ground.Y }, ahead, new Color(2.0f, 0.35f, 0.45f), delta);
                 break;

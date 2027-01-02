@@ -103,6 +103,7 @@ public sealed partial class World
 
     private const int RocketEvery = 4;                // ticks between two rockets
     private readonly int[] _wallX, _wallY;          // the middle of the wall that it fires now
+    private readonly int[] _wallWayX, _wallWayY;    // and which way it runs, in 1/1000
     private Weapon? _wallRocket;
 
     /// <summary>Where the wall stands: across the way to whom it aims at, or to where most enemies are, and without any enemy as far ahead as it throws.</summary>
@@ -153,20 +154,18 @@ public sealed partial class World
     {
         (int x, int y, _) = WallPlace(i);
         long dx = x - X[i], dy = y - Y[i], length = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy));
-        int wide = 2 * TypeOf(i).Ability.Radius;
-        (_wallX[i], _wallY[i]) = (x, y);
+        int wide = 2 * TypeOf(i).Ability.Radius + 3_000;
+        (_wallX[i], _wallY[i], _wallWayX[i], _wallWayY[i]) = (x, y, (int)(-dy * 1000 / length), (int)(dx * 1000 / length));
+        // It goes on in the line of the first one.
+        for (int other = 0; other < Count; other++) if (Stands(other, x, y)) { (x, y, _wallWayX[i], _wallWayY[i]) = (_wallX[other], _wallY[other], _wallWayX[other], _wallWayY[other]); break; }
         for (int n = 1; n < 6 && Walled(_wallX[i], _wallY[i]); n++)
         {
             long off = (n + 1) / 2 * (long)wide * (n % 2 == 1 ? 1 : -1);
-            (_wallX[i], _wallY[i]) = (InMap((int)(x - dy * off / length), Map.Wide), InMap((int)(y + dx * off / length), Map.High));
+            (_wallX[i], _wallY[i]) = (InMap((int)(x + _wallWayX[i] * off / 1000), Map.Wide), InMap((int)(y + _wallWayY[i] * off / 1000), Map.High));
         }
 
-        bool Walled(int atX, int atY)
-        {
-            for (int other = 0; other < Count; other++)
-                if (other != i && Alive[other] && Team[other] == Team[i] && TypeOf(other).Ability.Effect == Effect.FireWall && Tick < _boostUntil[other] + 8 * Tide.TicksPerSecond && _boostUntil[other] > 0 && Square(_wallX[other] - atX) + Square(_wallY[other] - atY) < Square(wide * 2 / 3)) return true;
-            return false;
-        }
+        bool Walled(int atX, int atY) { for (int other = 0; other < Count; other++) if (Stands(other, atX, atY)) return true; return false; }
+        bool Stands(int other, int atX, int atY) => other != i && Alive[other] && Team[other] == Team[i] && TypeOf(other).Ability.Effect == Effect.FireWall && _boostUntil[other] > 0 && Tick < _boostUntil[other] + 8 * Tide.TicksPerSecond && Square(_wallX[other] - atX) + Square(_wallY[other] - atY) < Square(wide * 2 / 3);
     }
 
     /// <summary>One rocket after the other, from the middle to both ends, so that one sees the wall grow.</summary>
@@ -178,9 +177,8 @@ public sealed partial class World
             int gone = Tick - (_boostUntil[i] - ability.Lasts), number = gone / RocketEvery;
             if (gone % RocketEvery != 0 || number >= ability.Amount) continue;
             Weapon rocket = _wallRocket ??= Array.Find(Types.Weapons, w => w.Id == "wall-rocket")!;
-            long dx = _wallX[i] - X[i], dy = _wallY[i] - Y[i], length = Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy));
             long off = (number + 1) / 2 * (2L * ability.Radius / (ability.Amount - 1)) * (number % 2 == 0 ? 1 : -1);
-            int x = InMap((int)(_wallX[i] - dy * off / length), Map.Wide), y = InMap((int)(_wallY[i] + dx * off / length), Map.High);
+            int x = InMap((int)(_wallX[i] + _wallWayX[i] * off / 1000), Map.Wide), y = InMap((int)(_wallY[i] + _wallWayY[i] * off / 1000), Map.High);
             Shots.Add(new Shot(rocket.Index, IdOf(i), Team[i], PowerOf(i), -1, -1, X[i], Y[i], x, y, Tick, Tick + Math.Max(12, rocket.FlightTicks(Numbers.Sqrt((x - (long)X[i]) * (x - (long)X[i]) + (y - (long)Y[i]) * (y - (long)Y[i])))), true));
             if (KeepEvents) Events.Add(new Event(EventKind.GroundShot, i, rocket.Index, x, y));
         }

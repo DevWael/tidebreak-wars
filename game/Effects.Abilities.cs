@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 // usual height, and each has a form of its own, so that nobody needs a word for it. docs/abilities.md.
 public partial class Effects
 {
-    internal static readonly Color Turbine = new(0.35f, 1.05f, 1.9f), Coal = new(2.0f, 0.72f, 0.16f), Brass = new(1.9f, 1.3f, 0.45f), Volt = new(0.75f, 0.9f, 2.1f), Spoiled = new(1.35f, 0.5f, 1.9f);
+    internal static readonly Color Turbine = new(0.35f, 1.05f, 1.9f), Coal = new(2.0f, 0.72f, 0.16f), Brass = new(1.9f, 1.3f, 0.45f), Volt = new(0.75f, 0.9f, 2.1f), Spoiled = new(1.35f, 0.5f, 1.9f), Mended = new(0.35f, 1.6f, 0.65f);
 
     /// <summary>Whether something that happens so many times in a second happens in this picture.</summary>
     private bool Now(float often, float delta) => _random.NextSingle() < delta * often;
@@ -51,11 +51,24 @@ public partial class Effects
         Add(Kind.Light, place, Vector3.Up * 2, 1.9f * size, 0, 0.16f, Brass * 0.8f);
     }
 
+    /// <summary>A machine that is mended: a hard blue point, sparks that fall from it, and small green lights that rise. Call it every frame.</summary>
+    public void Welded(Vector3 place, float half, float delta)
+    {
+        half = Math.Min(half, 9);
+        if (Now(7, delta))
+        {
+            Vector3 at = place + new Vector3(Any(-half, half) * 0.6f, Any(1.5f, 2.8f), Any(-half, half) * 0.5f);
+            Add(Kind.Light, at, Vector3.Zero, 2.9f, 0, 0.16f, new Color(0.55f, 0.95f, 1.9f));
+            Sparks(at, 7, 6, new Color(0.9f, 1.1f, 1.7f));
+        }
+        if (Now(9, delta)) Add(Kind.Light, place + new Vector3(Any(-half, half) * 0.7f, 1, Any(-half, half) * 0.6f), Vector3.Up * Any(3, 5), 0.75f, 0, Any(0.7f, 1.1f), Mended);
+    }
+
     /// <summary>A barrel that is hot: it glows, and its air trembles. Call it every frame.</summary>
     public void Hot(Vector3 from, Vector3 to, float size, Color colour, float delta)
     {
-        for (int n = 0; n < 3; n++) Add(Kind.Light, from.Lerp(to, n / 2f), Vector3.Zero, size * (0.8f + 0.2f * n), 0, delta * 1.4f, colour * (0.28f + 0.16f * n));
-        if (Now(9, delta)) Add(Kind.Smoke, to, Vector3.Up * Any(2, 4), 0.45f * size, 1.1f, Any(0.7f, 1.2f), Steam with { A = 0.4f });
+        for (int n = 0; n < 3; n++) Add(Kind.Light, from.Lerp(to, n / 2f), Vector3.Zero, size * (1.1f + 0.3f * n), 0, delta * 1.4f, colour * (0.45f + 0.25f * n));
+        if (Now(18, delta)) Add(Kind.Smoke, to, Vector3.Up * Any(3, 6) + Around(1), 0.6f * size, 1.7f, Any(0.8f, 1.4f), new Color(0.9f, 0.9f, 0.9f, 0.5f));
     }
 
     /// <summary>Current runs up something that is charged far above what it was built for. Call it every frame.</summary>
@@ -100,7 +113,7 @@ public partial class Effects
             for (int n = 0, all = 5 + ring * 5; n < all; n++)
             {
                 float turn = n * Mathf.Tau / all + (float)clock * (ring == 0 ? 5 : -3), wide = size * (0.35f + 0.55f * ring);
-                Add(Kind.Light, nose + (side * Mathf.Sin(turn) + up * Mathf.Cos(turn)) * wide - ahead * ring * size * 0.7f, Vector3.Zero, 0.95f, 0, delta * 1.4f, Coal * (0.7f - 0.2f * ring));
+                Add(Kind.Light, nose + (side * Mathf.Sin(turn) + up * Mathf.Cos(turn)) * wide - ahead * ring * size * 0.7f, Vector3.Zero, 1.7f, 0, delta * 1.4f, Coal * (0.9f - 0.25f * ring));
             }
         if (Now(24, delta)) Add(Kind.Beam, nose + side * Any(-size, size) * 0.9f + up * Any(-0.6f, 0.6f), -ahead * size * Any(2.4f, 4), 0.11f, 0, 0.16f, Coal with { A = Spindle });
     }
@@ -132,9 +145,9 @@ public partial class Effects
     /// <summary>Green signs that fall out of the air and go out around somebody who wipes his traces. Call it every frame.</summary>
     public void Wiped(Vector3 place, float delta)
     {
-        if (!Now(22, delta)) return;
-        Vector3 at = place + new Vector3(Any(-1.8f, 1.8f), Any(2, 3.6f), Any(-1.8f, 1.8f));
-        Add(Kind.Light, at, Vector3.Down * 2.6f, 0.42f, -0.2f, Any(0.4f, 0.7f), new Color(0.3f, 1.7f, 0.75f));
+        if (!Now(34, delta)) return;
+        Vector3 at = place + new Vector3(Any(-2.4f, 2.4f), Any(2.4f, 5), Any(-2.4f, 2.4f));
+        Add(Kind.Light, at, Vector3.Down * 2.6f, 1.15f, -0.5f, Any(0.5f, 0.9f), new Color(0.3f, 1.9f, 0.8f));
     }
 
     /// <summary>The last air of a boat that goes quiet.</summary>
@@ -142,5 +155,18 @@ public partial class Effects
     {
         for (int n = 0, all = Some(26); n < all; n++) Bubble(place + new Vector3(Any(-reach, reach), 0, Any(-reach, reach)) * 0.7f, 1.6f, 1);
         Wave(place, reach * 2.2f, new Color(0.35f, 0.9f, 1f), 1.1f);
+    }
+
+    /// <summary>A drone that leads the others: a blue lamp high up, and its beam that feels its way over the ground. Call it every frame.</summary>
+    public void Searches(Vector3 lamp, Vector3 spot, float strength, float delta)
+    {
+        float lasts = Math.Max(0.05f, delta * 1.5f);
+        Color blue = new Color(0.45f, 1.15f, 2.0f) * strength;
+        Add(Kind.Light, lamp, Vector3.Zero, 2.4f, 0, lasts, blue);
+        Add(Kind.Light, lamp, Vector3.Zero, 1, 0, lasts, Colors.White * strength);
+        Vector3 way = spot - lamp, side = new Vector3(way.Z, 0, -way.X).Normalized() * 5;
+        for (int n = -1; n <= 1; n++) Add(Kind.Beam, lamp, way + side * n, 0.45f, 0, lasts, (blue * (n == 0 ? 0.35f : 0.5f)) with { A = Spindle });
+        Add(Kind.Glow, spot + Vector3.Up * 0.3f, Vector3.Zero, 11, 0, lasts, blue * 0.8f);
+        Add(Kind.Light, spot + Vector3.Up, Vector3.Zero, 6, 0, lasts, blue * 0.3f);
     }
 }

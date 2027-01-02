@@ -26,6 +26,8 @@ public partial class AbilityStage(Main main, string folder) : Node
         World world = battle.Match.World;
         battle.HideHud();
         Battle.WithoutTricks = Said("--plain");
+        world.KeepEvents = true;
+        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && !world.TypeOf(i).IsBuilding) world.Alive[i] = false; // those of the match
         foreach (VentModel vent in battle.GetChildren().OfType<VentModel>()) vent.Visible = false;
         string[] only = Option("only", "").Split(',', StringSplitOptions.RemoveEmptyEntries);
         UnitType[] types = [.. world.Types.All.Where(t => t.Ability.Use != AbilityUse.None && !t.IsBuilding && (only.Length == 0 || only.Contains(t.Id) || only.Contains(t.Ability.Id)))];
@@ -51,11 +53,14 @@ public partial class AbilityStage(Main main, string folder) : Node
             string prey = type.Role == Role.Spy ? "fusion-plant" : type.Blows(world, "bulwark") ? type.Mover == Mover.Ship ? "pike" : "bulwark" : type.Blows(world, "boar") ? "boar" : "bulwark";
             float far = Math.Clamp(type.Range / 1000f * 0.75f, 12, 44);
             var foes = new List<int>();
-            if (type.Ability.Effect != Effect.Mend) for (int n = 0; n < Math.Max(1, many); n++) foes.Add(Add(Of(prey), 1, middle.X - 18 + (type.Jet ? 60 : runs ? 75 : far), middle.Y + (n - (many - 1) / 2f) * 12, -1));
+            bool lights = art.Effect == Effect.Flare; // it needs a building, and nobody else
+            if (lights) foes.Add(Add(Of("dry-dock"), 1, middle.X + 24, middle.Y, -1));
+            else if (type.Ability.Effect != Effect.Mend) for (int n = 0; n < Math.Max(1, many); n++) foes.Add(Add(Of(prey), 1, middle.X - 18 + (type.Jet ? 60 : runs ? 75 : helps ? 62 : far), middle.Y + (n - (many - 1) / 2f) * 12, -1));
             world.OpenEyes(mapKnown: true, light: true);
             Give(1, OrderKind.SetStance, (int)Stance.HoldFire, foes);
             Give(0, OrderKind.SetAuto, 0, mine);
-            if (!helps && type.Damage > 0 && !runs || type.Jet) foreach (int i in mine) battle.Match.Give(new Command(0, OrderKind.Attack, -1, world.IdOf(foes[0]), [world.IdOf(i)]));
+            if (lights) Give(0, OrderKind.SetStance, (int)Stance.HoldFire, mine);
+            if (!helps && !lights && type.Damage > 0 && !runs || type.Jet) foreach (int i in mine) battle.Match.Give(new Command(0, OrderKind.Attack, -1, world.IdOf(foes[0]), [world.IdOf(i)]));
             if (type.Lifts > 0) { int load = Add(Of("gun-truck"), 0, middle.X - 12, middle.Y, 1); all.Add(load); battle.Match.Give(new Command(0, OrderKind.Attack, -1, world.IdOf(load), [world.IdOf(mine[0])])); }
             if (runs && !type.Jet) foreach (int i in mine) Give(0, OrderKind.Move, world.Map.CellAt((int)((middle.X + 62) * 1000), world.Y[i]), [i]);
             battle.LookFrom(middle, big ? 200 : zoom, 0);
@@ -64,7 +69,7 @@ public partial class AbilityStage(Main main, string folder) : Node
             bool used = false;
             for (int next = 0; next < moments.Length; age += 1f / Fps)
             {
-                foreach (int i in foes.Concat(mine)) if (world.Alive[i]) world.Health[i] = Math.Max(world.Health[i], world.TypeOf(i).Health * 90);
+                foreach (int i in foes.Concat(mine)) if (world.Alive[i]) world.Health[i] = Math.Max(world.Health[i], world.TypeOf(i).Health * (art.Effect == Effect.SetDown ? 50 : 90));
                 if (!used && age >= 0) { used = true; Give(0, OrderKind.Ability, -1, mine); GD.Print($"{art.Id} {type.Id}: ready {mine.Count(i => world.AbilityReady[i] <= world.Tick)} of {mine.Count}"); }
                 bool takes = moments[next] <= age + 1.5f / Fps;
                 int[] live = [.. mine.Where(i => world.Alive[i])];
