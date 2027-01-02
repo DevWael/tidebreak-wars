@@ -81,6 +81,9 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [POINT-15-choose.jpg](../design/shots/POINT-15-choose.jpg) | [powers](powers.md) | A choice is open | today | `stage.sh` |
 | [POINT-15-fight.jpg](../design/shots/POINT-15-fight.jpg) | [powers](powers.md) | Repair drop, smoke and a power cut | today | `stage.sh` |
 | [POINT-15-held.jpg](../design/shots/POINT-15-held.jpg) | [powers](powers.md) | The sea is held | today | `stage.sh` |
+| [abilities-before.jpg](../design/shots/abilities-before.jpg) | [abilities](abilities.md) | Six abilities before and now | stays | six abilities before and after the work of docs/abilities.md |
+| [abilities-day.jpg](../design/shots/abilities-day.jpg) | [abilities](abilities.md) | All abilities by day | today | `abilities.py` |
+| [abilities-night.jpg](../design/shots/abilities-night.jpg) | [abilities](abilities.md) | All abilities by night | today | `abilities.py` |
 | [POINT-33-asks.jpg](../design/shots/POINT-33-asks.jpg) | [teams](teams.md) | An ally who asks for help | old | `screens.sh` |
 | [POINT-33-coming.jpg](../design/shots/POINT-33-coming.jpg) | [teams](teams.md) | Two allies on their way | today | `screens.sh` |
 | [POINT-33-there.jpg](../design/shots/POINT-33-there.jpg) | [teams](teams.md) | An ally who is there | today | `screens.sh` |
