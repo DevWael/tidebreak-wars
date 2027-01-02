@@ -126,7 +126,14 @@ public partial class Battle
         }
         if (best < 0) return null;
         UnitType type = Match.World.Types[Now.Type[best]];
-        return BesideRuin(Now.Place[best], Now.Kind[best] == Mover.Fixed ? Math.Max(type.Wide, type.Deep) : 0, by);
+        if (!IsGiant(type)) return BesideRuin(Now.Place[best], Now.Kind[best] == Mover.Fixed ? Math.Max(type.Wide, type.Deep) : 0, by);
+        // A giant is seen whole behind the flag: between its legs there is only its feet. In the sea the flag stands on the side of the ships.
+        Vector3 giant = Now.Place[best], flag = BesideRuin(giant, type.Radius / 1000f + 12, by);
+        if (flag != giant) return flag;
+        int[] near = [.. NearOf(side, giant, 260).Where(i => i != best && Now.Kind[i] != Mover.Air)];
+        Vector3 way = near.Length > 0 ? near.Aggregate(Vector3.Zero, (sum, i) => sum + Now.Place[i]) / near.Length - giant : Vector3.Back;
+        way.Y = 0;
+        return giant + (way.Length() > 1 ? way.Normalized() : Vector3.Back) * 48;
     }
 
     /// <summary>Dry and level ground beside the rubble, on the next shore when it lies in the sea, on the side of those who have won.</summary>
