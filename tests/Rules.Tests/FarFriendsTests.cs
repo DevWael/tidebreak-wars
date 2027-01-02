@@ -571,7 +571,7 @@ public class FarFriendsTests
         Assert.Equal(Refusal.SentAway, guest.Refusal);
         guest.Dispose(); host.Dispose();
         host = Host(home, next, nour); guest = Guest(far, way, sami);
-        Go(21_000, host, guest);
+        Go(47_000, host, guest);
         Assert.Equal(Stage.Refused, guest.Stage);                   // the old entry still stands in the book, but nobody answers
         Assert.Empty(host.Knocks);
         host.Dispose(); guest.Dispose();
