@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""A gust goes by: the same place again and again, one second and a half apart, side by side on one sheet. Needs the same as tools/look.sh, and Pillow.
-  tools/wind_strip.py FOLDER COAST X,Z,ZOOM [COUNT] [--weather=Rain:60] [--size=640x420] [--game=/another/checkout]      FOLDER gets strip.jpg, and difference.jpg: what moved since the picture before"""
+"""A gust goes by: the same place again and again, --apart pictures of 1/15 s apart, 8 without a word, side by side on one sheet. Needs the same as tools/look.sh, and Pillow.
+  tools/wind_strip.py FOLDER COAST X,Z,ZOOM [COUNT] [--apart=8] [--weather=Rain:60] [--size=640x420] [--game=/another/checkout]      FOLDER gets strip.jpg, and difference.jpg: what moved since the picture before"""
 import json, os, pathlib, subprocess, sys
 from PIL import Image, ImageChops
 
@@ -13,7 +13,7 @@ title = json.load(open(root / f'data/maps/{coast}.json'))['title']
 folder.mkdir(parents=True, exist_ok=True)
 size = option.get('size', '640x420')
 more = [f"--weather={option['weather']}"] if option.get('weather') else []
-subprocess.run(['sh', str(root / 'tools/look.sh'), str(folder), ';'.join(f'1200,{x},{z},{zoom},{n},0,{option.get("dark", 0)}' for n in range(count)), size, f'--map={title}', '--quality=High', '--day=Night', '--warm=19', *more],
+subprocess.run(['sh', str(root / 'tools/look.sh'), str(folder), ';'.join(f'1200,{x},{z},{zoom},{n},0,{option.get("dark", 0)}' for n in range(count)), size, f'--map={title}', '--quality=High', '--day=Night', f"--warm={int(option.get('apart', 8)) - 3}", *more],
                env={**os.environ, 'XDG_DATA_HOME': str(folder / 'home')}, stdout=open(folder / 'log.txt', 'w'), stderr=subprocess.STDOUT)
 parts = [Image.open(folder / f'{n}.png').convert('RGB') for n in range(count) if (folder / f'{n}.png').exists()]
 if len(parts) < 2: sys.exit(f'see {folder}/log.txt')
