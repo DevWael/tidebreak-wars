@@ -92,7 +92,7 @@ public sealed partial class PageTimes(Main main, string wanted) : Node
     {
         _what = $"{name} {turn}"; // no text
         (Took first, Took most, double at) = await Open(press);
-        GD.Print(string.Create(CultureInfo.InvariantCulture, $"PAGE|{name}|{turn}|{first.Clock:F1}|{first.Work:F1}|{first.Built:F1}|{first.Translated:F1}|{first.Tidied:F1}|{first.Pieces}|{first.Asked:F1}|{first.Shaders}|{first.Files}|{most.Clock:F1}|{most.Work:F1}|{most.Translated:F1}|{most.Shaders}|{at:F2}")); // no text
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"PAGE|{name}|{turn}|{first.Clock:F1}|{first.Work:F1}|{first.Built:F1}|{first.Translated:F1}|{first.Tidied:F1}|{first.Pieces}|{first.Asked:F1}|{first.Shaders}|{first.Files}|{most.Clock:F1}|{most.Work:F1}|{most.Translated:F1}|{most.Shaders}|{at:F2}|{GC.GetTotalMemory(false) >> 20}|{System.Environment.WorkingSet >> 20}")); // no text
     }
 
     /// <summary>Presses, and looks at the first picture and at those of the second after it, or longer while something is still on its way.</summary>

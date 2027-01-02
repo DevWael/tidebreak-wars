@@ -13,10 +13,9 @@ public static partial class Rehearsal
 {
     private static readonly Dictionary<string, Type[]> PagesOf = new()
     {
-        ["home"] = [typeof(HomeScreen)], // no text
         ["start"] = [typeof(SetupScreen)], ["missions"] = [typeof(MissionScreen), typeof(Campaign)], ["conquest"] = [typeof(CoastScreen), typeof(CoastLand)], ["rivals"] = [typeof(RivalsScreen)], ["daily"] = [typeof(DailyScreen)], // no text
         ["together"] = [typeof(TogetherScreen)], ["kept"] = [typeof(SavesScreen), typeof(ReplaysScreen), typeof(RecordScreen), typeof(MedalArt)], ["settings"] = [typeof(SettingsScreen)], // no text
-        ["help"] = [typeof(HelpScreen)], ["name"] = [typeof(NameWindow), typeof(LanguageWindow)], ["credits"] = [typeof(CreditsScreen)], ["own"] = [typeof(OwnScreen)], ["armoury"] = [typeof(Standins), typeof(ArmouryScreen), typeof(ArmouryView)], // no text
+        ["help"] = [typeof(HelpScreen)], ["name"] = [typeof(NameWindow), typeof(LanguageWindow)], ["credits"] = [typeof(CreditsScreen)], ["own"] = [typeof(OwnScreen)], ["armoury"] = [typeof(Standins), typeof(ArmouryScreen), typeof(ArmouryView)], ["home"] = [typeof(HomeScreen)], // no text. It is there already: what it has not needed yet comes last
     };
     // Behind these begins the match, which is no page.
     private static readonly HashSet<string> Beyond = ["Main", "Battle", "Hud", "World", "Match", "Terrain", "MatchState", "Bot", "SelfTest", "Film", "FilmWork", "Showing", "ResultScreen", "LoadingScreen", "PauseScreen", "SpeedTest", "Minimap", "Landscape", "Session"]; // no text

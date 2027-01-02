@@ -37,22 +37,21 @@ internal sealed class PlainLand
     public const int CardStep = 2;
 
     /// <summary>The small picture for the choice of map, a point for every CardStep cells in both directions: colours, and heights as in a NAME.card.</summary>
-    public static (Image Colour, Image Height, Image Ice) Card(string id)
+    public static MapCard.Card Card(string id)
     {
         const int step = CardStep;
         var land = new PlainLand(id, true);
         int wide = land._wide / step, high = land._high / step, frozen = Array.FindIndex(GroundKind.All, g => g.Id == "ice");
-        byte[] colour = new byte[wide * high * 3], height = new byte[colour.Length], ice = new byte[colour.Length];
+        byte[] colour = new byte[wide * high * 3], height = new byte[wide * high], ice = new byte[wide * high];
         for (int at = 0; at < wide * high; at++)
         {
             int cell = at / wide * step * land._wide + at % wide * step;
             Color ground = Colours[land.MaterialOf(cell)];
             (colour[at * 3], colour[at * 3 + 1], colour[at * 3 + 2]) = ((byte)ground.R8, (byte)ground.G8, (byte)ground.B8);
-            height[at * 3] = height[at * 3 + 1] = height[at * 3 + 2] = (byte)Math.Clamp((land._cells[cell] + 8) * 16, 0, 255);
-            if (land._kind[cell] == frozen) ice[at * 3] = ice[at * 3 + 1] = ice[at * 3 + 2] = 255;
+            height[at] = (byte)Math.Clamp((land._cells[cell] + 8) * 16, 0, 255);
+            if (land._kind[cell] == frozen) ice[at] = 255;
         }
-        Image Of(byte[] points) => Image.CreateFromData(wide, high, false, Image.Format.Rgb8, points);
-        return (Of(colour), Of(height), Of(ice));
+        return new(wide, high, colour, height, ice);
     }
 
     public PlainLand(string id) : this(id, false)
