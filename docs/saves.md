@@ -42,7 +42,7 @@ Measured on four slow processors, other work beside it:
 | The largest map (2 km), 2 computers, 2 minutes | 45 ms | 2.6 s | not measured |
 | The largest map, 8 computers, 14 minutes, about 1,800 units and buildings | 250 ms | 1.1 s | not measured |
 
-Saving runs beside the drawing, between two steps of the match. So the picture never stops, but all units stand still meanwhile: about 60 to 75 ms with eight players and 900 to 2,000 units, the first save of a match about twice as long, and it was 130 to 350 ([smooth.md](smooth.md#what-stops-the-world)). The table was measured before that. `SpeedTest -- saves [matches] [minutes]` plays matches with everything drawn by chance (map, players, teams, countries, sea, moment), saves and loads each, and plays both on: 36 matches with 2 to 8 players on all maps, each played on for up to 5 minutes, were the same as their loaded copies in every field. Loading takes as long as starting that match: at most 1.7 seconds, except for the large practice map without bases, where a new match takes more than half a minute too. The game does not offer that one.
+Saving runs beside the drawing, between two steps of the match. So the picture never stops, but all units stand still meanwhile: since 0.35 about 15 to 30 ms with eight players and 1,900 units and buildings, the first save too. In 0.34 it was 45 to 70, and before that 130 to 350 ([lighter-two.md](lighter-two.md), [smooth.md](smooth.md#what-stops-the-world)). The table was measured before that. `SpeedTest -- saves [matches] [minutes]` plays matches with everything drawn by chance (map, players, teams, countries, sea, moment), saves and loads each, and plays both on: 36 matches with 2 to 8 players on all maps, each played on for up to 5 minutes, were the same as their loaded copies in every field. Loading takes as long as starting that match: at most 1.7 seconds, except for the large practice map without bases, where a new match takes more than half a minute too. The game does not offer that one.
 
 We save the whole state, and the orders of the match are a part of it (`Match.Log`). The bad side of the first way is gone, because nobody lists the fields: the program finds them.
 
@@ -54,6 +54,7 @@ We save the whole state, and the orders of the match are a part of it (`Match.Lo
 | --- | --- |
 | `src/Saves/MatchState.cs` | A match to bytes and back, and `Difference`: the name of the first thing in which two matches are not the same |
 | `src/Saves/Form.cs`, `Body.cs` | How each type is written, read and compared, made from the types themselves |
+| `src/Saves/Taking.cs` | How several processors copy the large lists while the match stands, and how the bytes are put together afterwards |
 | `src/Saves/Origin.cs` | The match as it was at its start |
 | `src/Saves/LeftOut.cs` | The only list of what is **not** saved, each with its reason |
 | `src/Saves/Things.cs` | The same for any object of the screen |

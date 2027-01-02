@@ -10,7 +10,7 @@ using TidebreakWars.Saves;
 internal static class Peaks
 {
     // The most that each may take on four processors of the cloud, in ms. Measured on December 31, in this order: 23, 60, 59, 2, 25, 24. Before the repairs of that day: 65, 123, 116, 13, 22, 17-24.
-    private static readonly (string Name, double Most)[] _limits = [("a big weapon is aimed", 45), ("a bridge falls", 85), ("the match is saved", 90), ("a way is looked for everywhere", 8), ("helicopters look for cover", 40), ("a tick of the whole war", 45)];
+    private static readonly (string Name, double Most)[] _limits = [("a big weapon is aimed", 45), ("a bridge falls", 85), ("the match is saved", 45), ("a way is looked for everywhere", 8), ("helicopters look for cover", 40), ("a tick of the whole war", 45)];
 
     private const int Times = 4;
 
