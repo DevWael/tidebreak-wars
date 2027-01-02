@@ -4,7 +4,7 @@
 <tr><th colspan="2">Mule</th></tr>
 <tr><td colspan="2"><img src="images/card-mule.webp" width="310" alt="Mule"></td></tr>
 <tr><td><b>Army</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
-<tr><td><b>Cost</b></td><td>740</td></tr>
+<tr><td><b>Cost</b></td><td>765</td></tr>
 <tr><td><b>Build time</b></td><td>11 s</td></tr>
 <tr><td><b>Health</b></td><td>700, light</td></tr>
 <tr><td><b>Speed</b></td><td>11.2 m/s, on land and water</td></tr>

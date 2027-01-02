@@ -41,7 +41,7 @@ Read them as a list of candidates. The [Blade Dancer](Blade-Dancer) tops nearly 
 | **NATO** | Ships | [Coxswain](Coxswain) (144), [Ricochet](Ricochet) (101), [Seawall](Seawall) (39) |
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (94), [Windmill Coil](Windmill-Coil) (48), [Lens Tower](Lens-Tower) (43) |
 | **Soviet Union** | Soldiers | [Stoker](Stoker) (210), [Mole](Mole) (140), [Conscripts](Conscripts) (133) |
-| **Soviet Union** | Vehicles | [Furnace](Furnace) (140), [Turtle](Turtle) (111), [Mule](Mule) (100) |
+| **Soviet Union** | Vehicles | [Furnace](Furnace) (140), [Turtle](Turtle) (111), [Mule](Mule) (97) |
 | **Soviet Union** | Aircraft | [Boar](Boar) (46), [Iron Zeppelin](Iron-Zeppelin) (46), [Storm Glider](Storm-Glider) (23) |
 | **Soviet Union** | Ships | [Black Ice](Black-Ice) (54), [Ninelink](Ninelink) (51), [Noonday](Noonday) (36) |
 | **Soviet Union** | Defences | [Fire Gate](Fire-Gate) (210), [Firework Battery](Firework-Battery) (51), [Falcon Loft](Falcon-Loft) (37) |
@@ -56,7 +56,7 @@ Read them as a list of candidates. The [Blade Dancer](Blade-Dancer) tops nearly 
 | **NATO** | Ships | [Coxswain](Coxswain) (108), [Ricochet](Ricochet) (76), [Lamplighter](Lamplighter) (48) |
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (125), [Windmill Coil](Windmill-Coil) (64), [Lens Tower](Lens-Tower) (57) |
 | **Soviet Union** | Soldiers | [Grenadiers](Grenadiers) (127), [Stoker](Stoker) (105), [Mole](Mole) (105) |
-| **Soviet Union** | Vehicles | [Sun Chariot](Sun-Chariot) (78), [Mule](Mule) (75), [Furnace](Furnace) (70) |
+| **Soviet Union** | Vehicles | [Sun Chariot](Sun-Chariot) (78), [Mule](Mule) (73), [Furnace](Furnace) (70) |
 | **Soviet Union** | Aircraft | [Boar](Boar) (35), [Iron Zeppelin](Iron-Zeppelin) (34), [Storm Glider](Storm-Glider) (31) |
 | **Soviet Union** | Ships | [Splinter](Splinter) (76), [Black Ice](Black-Ice) (72), [Noonday](Noonday) (48) |
 | **Soviet Union** | Defences | [Fire Gate](Fire-Gate) (105), [Pillbox](Pillbox) (80), [Tunnel Gun](Tunnel-Gun) (65) |
@@ -86,7 +86,7 @@ Read them as a list of candidates. The [Blade Dancer](Blade-Dancer) tops nearly 
 | **NATO** | Ships | [Coxswain](Coxswain) (173), [Ricochet](Ricochet) (76), [Moray](Moray) (58) |
 | **NATO** | Defences | [Sentinel Turret](Sentinel-Turret) (125), [Harpoon Pier](Harpoon-Pier) (65), [Windmill Coil](Windmill-Coil) (64) |
 | **Soviet Union** | Soldiers | [Grenadiers](Grenadiers) (127), [Mole](Mole) (105), [Frost Walker](Frost-Walker) (96) |
-| **Soviet Union** | Vehicles | [Sun Chariot](Sun-Chariot) (78), [Mule](Mule) (75), [Sea Tigers](Sea-Tigers) (64) |
+| **Soviet Union** | Vehicles | [Sun Chariot](Sun-Chariot) (78), [Mule](Mule) (73), [Sea Tigers](Sea-Tigers) (64) |
 | **Soviet Union** | Aircraft | [Boar](Boar) (35), [Iron Zeppelin](Iron-Zeppelin) (34), [Storm Glider](Storm-Glider) (31) |
 | **Soviet Union** | Ships | [Pike](Pike) (103), [Splinter](Splinter) (76), [Black Ice](Black-Ice) (72) |
 | **Soviet Union** | Defences | [Pillbox](Pillbox) (80), [Tunnel Gun](Tunnel-Gun) (65), [Fire Gate](Fire-Gate) (56) |
@@ -101,7 +101,7 @@ Read them as a list of candidates. The [Blade Dancer](Blade-Dancer) tops nearly 
 | **NATO** | Ships | [Coxswain](Coxswain) (86), [Ricochet](Ricochet) (61), [Lamplighter](Lamplighter) (29) |
 | **NATO** | Defences | [Skyguard Battery](Skyguard-Battery) (74), [Pulse Array](Pulse-Array) (10) |
 | **Soviet Union** | Soldiers | [Conscripts](Conscripts) (133), [Falconer](Falconer) (27) |
-| **Soviet Union** | Vehicles | [Mule](Mule) (60), [Gold Crawler](Gold-Crawler) (30), [Colossus](Colossus) (14) |
+| **Soviet Union** | Vehicles | [Mule](Mule) (58), [Gold Crawler](Gold-Crawler) (30), [Colossus](Colossus) (14) |
 | **Soviet Union** | Aircraft | [Simurgh](Simurgh) (15) |
 | **Soviet Union** | Ships | [Bristler](Bristler) (45) |
 | **Soviet Union** | Defences | [Flak Tower](Flak-Tower) (63), [Firework Battery](Firework-Battery) (31), [Falcon Loft](Falcon-Loft) (22) |

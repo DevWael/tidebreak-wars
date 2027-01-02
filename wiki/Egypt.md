@@ -5,7 +5,7 @@
 <tr><td colspan="2"><img src="images/flag-egypt.webp" width="310" alt="Egypt"></td></tr>
 <tr><td><b>Union</b></td><td><a href="Soviet-Union">Soviet Union</a></td></tr>
 <tr><td><b>Commander</b></td><td>Hatem Elgisrawy</td></tr>
-<tr><td><b>Advantages</b></td><td>Tanks wade through shallow water at full speed<br>Sea legs cost 50% less<br>Buildings cost 5% less</td></tr>
+<tr><td><b>Advantages</b></td><td>Tanks wade through shallow water at full speed<br>Sea legs cost 50% less</td></tr>
 <tr><td><b>Big weapon</b></td><td><a href="High-Dam-Sluice">High Dam Sluice</a></td></tr>
 <tr><td><b>Upgrade</b></td><td>Sun Dishes<br><sub>Units hit by a vehicle shoot 40% slower</sub></td></tr>
 </table>

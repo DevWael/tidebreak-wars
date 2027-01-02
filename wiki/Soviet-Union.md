@@ -6,7 +6,7 @@ The Soviet Union builds things that take a lot of punishment. Its tanks and buil
 | --- | --- | --- |
 | <img src="images/flag-russia.webp" width="60" alt=""> | **[Russia](Russia)** | Tanks do 6% more damage. Defences take 10% less damage |
 | <img src="images/flag-china.webp" width="60" alt=""> | **[China](China)** | Factories make units 6% faster. Every unit costs 5% less |
-| <img src="images/flag-egypt.webp" width="60" alt=""> | **[Egypt](Egypt)** | Tanks wade through shallow water at full speed. Sea legs cost 50% less. Buildings cost 5% less |
+| <img src="images/flag-egypt.webp" width="60" alt=""> | **[Egypt](Egypt)** | Tanks wade through shallow water at full speed. Sea legs cost 50% less |
 | <img src="images/flag-north-korea.webp" width="60" alt=""> | **[North Korea](North-Korea)** | Ships and hovercraft are 7% faster. Soldiers cost 10% less |
 | <img src="images/flag-iran.webp" width="60" alt=""> | **[Iran](Iran)** | Hovercraft cost 8% less. Drones cost 15% less |
 
@@ -51,7 +51,7 @@ Each vent costs more to use as well: 1,450 for an [Extractor Bunker](Extractor-B
 
 <table>
 <tr>
-<td align="center" width="20%"><a href="Mule"><img src="images/card-mule.webp" width="150" alt="Mule"></a><br><a href="Mule">Mule</a><br><sub>740</sub></td>
+<td align="center" width="20%"><a href="Mule"><img src="images/card-mule.webp" width="150" alt="Mule"></a><br><a href="Mule">Mule</a><br><sub>765</sub></td>
 <td align="center" width="20%"><a href="Bulwark"><img src="images/card-bulwark.webp" width="150" alt="Bulwark"></a><br><a href="Bulwark">Bulwark</a><br><sub>1,250</sub></td>
 <td align="center" width="20%"><a href="Thunderhead"><img src="images/card-thunderhead.webp" width="150" alt="Thunderhead"></a><br><a href="Thunderhead">Thunderhead</a><br><sub>1,300</sub></td>
 <td align="center" width="20%"><a href="Static"><img src="images/card-static.webp" width="150" alt="Static"></a><br><a href="Static">Static</a><br><sub>800</sub></td>
