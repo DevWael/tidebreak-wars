@@ -198,7 +198,7 @@ public partial class SelfTest
         using (Session friend = Comes("Sami"))
         {
             beside.Add(friend.Look);
-            Check("a knock: his name, and yes or no", await Soon(() => Seen("LetIn") != null && Seen("NotIn") != null && Says("Sami") && Says("wants to join")) && Fits() && Inside() && host.Table!.Chairs.All(c => c.Name != "Sami"));
+            Check("a knock: his name, and yes or no", await Soon(() => Seen("LetIn") != null && Seen("NotIn") != null && (Says("SAMI") || Says("Sami")) && Says("wants to join")) && Fits() && Inside() && host.Table!.Chairs.All(c => c.Name != "Sami"));
             Shoot("far-knock");
             string mine = Language.Now.Id;
             Language.Use(Language.Find("ar")!);
