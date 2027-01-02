@@ -468,3 +468,18 @@ January 1, 2027, in the cloud, without a graphics card, measured in the same way
 
 - **All of it is chance but the last row, and that is another match:** computers build main tanks now, so after 20 minutes other armies stand there and more burns. With the rules of 0.34 and the aircraft and repairs of 0.35 the same match costs 2.20 ms, against 2.21 ms in 0.34.
 - **Villages** were measured apart: [villages.md](villages.md). At most 1.1 % more triangles in a view with a village.
+
+## What version 0.36 costs
+
+January 2, 2027, in the cloud, without a graphics card, measured in the same way: 0.35 and 0.36 before the last two parts were joined, side by side, each started as `tools/play.sh` does.
+
+| Work of the processor for one picture | The middle, 0.35 → 0.36 | The slowest 1 of 100 |
+| --- | --- | --- |
+| A base | 1.06 → 1.04 ms | 3.7 → 2.3 ms |
+| Battle of 220 | 1.94 → 1.79 ms | 5.2 → 5.6 ms |
+| The same in a storm at night | 2.25 → 2.09 ms | 5.7 → 5.3 ms |
+| Battle of 800 | 3.42 → 3.17 ms | 7.9 → 5.2 ms |
+| Late game of eight, Great Delta | 3.06 → 3.02 ms | 5.1 → 5.0 ms |
+
+- **Battles cost 7 to 8 % less**, and the slow pictures of the largest one are a third shorter: [lighter-two.md](lighter-two.md). The late game is the same, and the slowest pictures of the battle of 220 differ by chance.
+- Walls and guns with their new shapes are in it: [strongholds.md](strongholds.md).
