@@ -71,3 +71,85 @@ Almost every unit has one thing that only it can do, on the key F. This page say
 - **Dig In on Hard:** one squad in ten or less.
 - **Full Power:** only against drones, never to save somebody from missiles.
 - **Drop Crate:** 3 of the 10 players who had a Stork on all levels together, all of them on Admiral.
+
+## What each is worth
+
+**Who shoots himself.** 200 matches on Hard on the same two coasts. In each match a coin decides for every unit whether it may use its ability, so both halves meet the same enemies in the same weather. Kinds with fewer than 80 units in a half are left out: they say nothing.
+
+| Ability | Unit | How many with it, without | Destroyed for 100 paid: with, without | Difference | Lost: with, without |
+| --- | --- | --- | --- | --- | --- |
+| Second Magazine | Cuirassier | 102, 108 | 91, 63 | **+43 %** | 46 %, 52 % |
+| Overcharge | Lightkeeper | 452, 500 | 64, 50 | **+28 %** | 61 %, 60 % |
+| Lock Down | Panther | 117, 110 | 132, 104 | **+27 %** | 66 %, 64 % |
+| Dig In | Riflemen | 1256, 1271 | 28, 22 | **+25 %** | 76 %, 78 % |
+| Rapid Salvo | Hammerhead | 1477, 1433 | 139, 113 | **+23 %** | 71 %, 69 % |
+| Quick Load | Grenadiers | 619, 616 | 132, 109 | **+21 %** | 92 %, 91 % |
+| Jink | Shrike | 474, 445 | 105, 92 | **+14 %** | 88 %, 84 % |
+| Silent Running | Moray | 309, 336 | 101, 88 | **+14 %** | 88 %, 88 % |
+| Lunge | Blade Dancer | 212, 189 | 24, 21 | **+13 %** | 44 %, 51 % |
+| Rapid Salvo | Thunderhead | 1268, 1242 | 161, 143 | **+13 %** | 68 %, 68 % |
+| Dig In | Conscripts | 1936, 1926 | 51, 46 | **+11 %** | 81 %, 80 % |
+| Jink | Hornets | 414, 422 | 55, 50 | **+11 %** | 27 %, 34 % |
+| Full Steam | Storm Glider | 573, 593 | 72, 66 | **+10 %** | 69 %, 64 % |
+| Let Go | Lammergeier | 92, 92 | 212, 193 | **+10 %** | 74 %, 73 % |
+| Surge Boost | Steppe Raider | 292, 285 | 92, 84 | **+10 %** | 87 %, 85 % |
+| Surge Boost | Gun Truck | 132, 160 | 146, 137 | **+7 %** | 63 %, 71 % |
+| Surge Boost | Splinter | 110, 101 | 122, 114 | **+7 %** | 75 %, 73 % |
+| Set Down | Boar | 550, 561 | 111, 105 | **+6 %** | 59 %, 66 % |
+| Lock Down | Halberd | 392, 319 | 87, 82 | **+5 %** | 71 %, 73 % |
+| Sonar Ping | Lamplighter | 743, 695 | 144, 138 | **+4 %** | 74 %, 82 % |
+| Surge Boost | Skiff Lancer | 2614, 2863 | 80, 77 | **+4 %** | 86 %, 85 % |
+| Head-On | Comet | 160, 180 | 229, 222 | **+3 %** | 42 %, 39 % |
+| Star Shell | Groundswell | 530, 530 | 184, 178 | **+3 %** | 59 %, 66 % |
+| Quick Load | Missile Team | 483, 529 | 108, 107 | **+1 %** | 89 %, 89 % |
+| Ram Speed | Bulwark | 1030, 995 | 104, 105 | **-1 %** | 58 %, 63 % |
+| Surge Boost | Mule | 3992, 4081 | 72, 74 | **-3 %** | 84 %, 84 % |
+| Surge Boost | Sea Tigers | 543, 626 | 63, 66 | **-4 %** | 82 %, 84 % |
+| Afterburner | Kestrel | 228, 233 | 108, 117 | **-8 %** | 38 %, 42 % |
+| Full Steam | Iron Zeppelin | 81, 84 | 168, 182 | **-8 %** | 57 %, 66 % |
+| Lead Drone | Dovecote | 455, 435 | 120, 131 | **-8 %** | 72 %, 70 % |
+| Sonar Ping | Coxswain | 338, 336 | 73, 81 | **-10 %** | 82 %, 78 % |
+| Silent Running | Pike | 199, 200 | 80, 102 | **-21 %** | 77 %, 85 % |
+
+Small differences are chance: with 200 units a side 10 % either way mean nothing. What loads faster is worth most. Surge Boost is worth nearly nothing to a computer; for a person it is the way out of a fire.
+
+**Who helps others.** The same army for 12,000 on both sides, two of the helper on each, and on one side he may not use his ability (`fronts helps`, 60 fights, the Illusionist 160).
+
+| Ability | Unit | More of the army is left with it, in points of 100 |
+| --- | --- | --- |
+| Drop Crate | Stork | 22 (13 to 31) |
+| Wall of Fire | Furnace | 21 (18 to 25) |
+| Field Turret | Workshop Walker | 13 (6 to 20) |
+| Sandstorm | Sand Conjurer | 10 (5 to 16) |
+| Lock Down | Halberd | 10 (6 to 13) |
+| Curtain Up | Illusionist | before -3 (-6 to 1), now **9** (6 to 13) |
+| Field Workshop | Engineers | 9 (5 to 13) |
+| Full Power | Hush, Static | 3 and 2, no difference: this army has few drones and missiles |
+
+## What was changed
+
+**One key for a whole group.** Before, ten units with the same ability all used it on one key press. Now as many use it as there is work for, and the others stay ready for the next press:
+
+- Sandstorm, Full Power, Sonar Ping and Drop Crate: nobody does again what one beside him already does.
+- Star Shell: each further ship lights another building, and with no building left it keeps its shell.
+- Field Workshop: as many crews as there is something broken for.
+- Wall of Fire: a second wall makes the first one longer.
+- All the others, for example Lock Down, Rapid Salvo and Ram Speed: all at once, as before.
+
+**The Furnace has a job: Wall of Fire.** It lays a wall of flames across the way of the enemy it aims at, and that burns for 12 seconds. Enemies who go through it burn, your own units can cross it. So it closes a street behind you or splits an attack. It stands in [main-tanks.md](main-tanks.md) as the one tank without a job.
+
+**Computers see more moments:**
+
+- **First the smoke, then the tanks.** The Sand Conjurer and the Illusionist use theirs 85 m before the army meets the enemy, not when the fight is half over.
+- **Sonar Ping** also after a torpedo that came out of nowhere.
+- **Full Power** also against missiles that fly at somebody beside.
+- **Star Shell:** the next ship lights the next building, not the same one again.
+- **Drop Crate** for two hurt fighters, before three.
+- **Medium may use everything except Lock Down,** so also Dig In and Low Pass. Lock Down stays for Hard and better: it nails a tank to its place, and this is our decision, not a result of counting.
+- **One or two Furnaces** belong to an army of Russia that is big enough. Before, Russia built it in 2 of 10 matches on Hard on Storm Coast, now in 10 of the same 10.
+
+**A copy of the Illusionist stands until half of its health is gone.** Before, one bullet ended it, and the ability was worth nothing (see the table). A big weapon still ends it at once.
+
+**You see where it will work.** Rest the mouse on the ability key in the panel: the ground that it will reach is shown, only while the mouse is there. The key F is as before.
+
+**Matches of before go another way** wherever a computer or a copy is in them, because computers use abilities at other moments and copies last longer. The crew habit `Turns` holds the new moments and can be taken away in the match tool (`without=Turns`).
