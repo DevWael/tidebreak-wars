@@ -227,6 +227,12 @@ public sealed partial class TogetherScreen
         public bool Looks { get; set { field = value; QueueRedraw(); } }
         /// <summary>What happens now with the table that somebody goes to. Empty: it is looked for matches near by.</summary>
         public string Now { get; set { field = value; QueueRedraw(); } } = "";
+        /// <summary>No match is there, and why. Then nothing moves.</summary>
+        public string None { get; set { if (field == value) return; field = value; QueueRedraw(); } } = "";
+        /// <summary>Why he is back on this page. It stands large for a moment, and then only at the edge.</summary>
+        public string Told { get; set { if (field == value) return; (field, _toldAt) = (value, Time.GetTicksMsec()); QueueRedraw(); } } = "";
+        private ulong _toldAt;
+        private bool Tells => Told != "" && Now == "" && Time.GetTicksMsec() - _toldAt < 6000;
         private readonly Texture2D _sea = Handed.Picture("victory"); // no text
         /// <summary>So much of its height is covered by the matches. The picture begins below them.</summary>
         public float Taken { get; set { field = value; QueueRedraw(); } }
@@ -254,11 +260,12 @@ public sealed partial class TogetherScreen
                 Color deep = new(Kit.Ground, 0.86f), clear = new(Kit.Ground, 0);
                 DrawPolygon([new(Room, foot - 190), new(Size.X, foot - 190), new(Size.X, foot - 70), new(Room, foot - 70)], [clear, clear, deep, deep]);
                 DrawRect(new Rect2(Room, foot - 70, Size.X - Room, 200), deep);
-                string says = (Now != "" ? Now : T("Looking for matches")).Caps();
-                Look.Plain(this, new Vector2(middle, foot - 54), says, Menu.Letters(says, Kit.Great, Size.X - Room - 80, Look.Title, true), Kit.Rest, HorizontalAlignment.Center, Look.Title);
+                bool tells = Tells, stands = tells || Now == "" && None != "";
+                string says = (tells ? Told : Now != "" ? Now : None != "" ? None : T("Looking for matches")).Caps();
+                Look.Plain(this, new Vector2(middle, foot - 54), says, Menu.Letters(says, Kit.Great, Size.X - Room - 80, Look.Title, true), tells ? Kit.Warning : Kit.Rest, HorizontalAlignment.Center, Look.Title);
                 // One after the other: it goes on.
                 int now = (int)(Time.GetTicksMsec() / 400 % 4);
-                for (int n = 0; n < 3; n++) DrawCircle(new Vector2(middle + (n - 1) * 24, foot - 24), 5, n < now ? Kit.Chosen : new Color(Kit.Quiet, 0.35f), true, -1, true);
+                for (int n = 0; n < 3 && !stands; n++) DrawCircle(new Vector2(middle + (n - 1) * 24, foot - 24), 5, n < now ? Kit.Chosen : new Color(Kit.Quiet, 0.35f), true, -1, true);
             }
             Look.Straight(this);
         }
@@ -271,6 +278,7 @@ public sealed partial class TogetherScreen
         if (_message == null) return;
         _message.Text = _awaits > SaysWhy && HostNow is { Length: > 0 } host ? T($"{host} is loading the match") : _stoodAt is { } door ? door.OtherKey ? T($"{NameAt(door)} has another key than last time, and is asked") : T($"{NameAt(door)} is asked to let you in") : _choices.Length > 0 ? T("Two tables have this code") : knocks || _finds ? _session is { Code: not null, FarStage: FarStage.Asks } ? T("Looking for the table") : T("Connecting") : _said;
         _shore?.Now = knocks || _finds ? _message.Text : "";
+        _shore?.Told = knocks || _finds ? "" : _said;
         _message.AddThemeColorOverride("font_color", knocks || _finds || _awaits > 0 ? Kit.Quiet : Kit.Warning);
     }
 

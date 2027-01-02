@@ -85,7 +85,11 @@ public sealed partial class TogetherScreen
             key.QueueFree();
             other = true;
         }
-        head.Now = all.Count > 0 ? "" : _openSilent ? T("No internet") : _openLooked ? T("None now") : T("Looking");
+        string none = all.Count > 0 ? "" : _openSilent ? T("No internet") : _openLooked ? T("No matches now") : "";
+        // Where nothing else stands on this page the sea says it, and once is enough.
+        bool alone = _shore is { Looks: true };
+        _shore?.None = alone ? none : "";
+        head.Now = alone || all.Count > 0 ? "" : none != "" ? none : T("Looking");
         foreach (OpenMatch one in all)
         {
             OpenCard card = one.Card;

@@ -36,8 +36,16 @@ public sealed partial class TogetherScreen
         if (open) shut = false;
         _who = SlabFoot.ShrinksToSign(_foot.Small(open ? T("Everybody") : shut ? T("Only known friends") : near ? T("Everybody near me") : T("Only with the code"), open ? "globe" : !shut && near ? "home" : "lock", NextWho)); // no text
         (_who.Name, _who.TooltipText) = ("Who", T("Who may join")); // no text
+        if (open || _session.CanBeOpen)
+        {
+            Button who = _who;
+            foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) who.GetThemeStylebox(state).ContentMarginBottom = 24; // no text
+            Label asks = Slab.Under(who, T("Who may join"), 16, 8, 6, Kit.Rest, Look.Strong);
+            asks.Name = "WhoSays"; // no text
+            who.Resized += () => asks.Visible = who.Text != "";     // as a sign alone it has no room for it
+        }
         _wasShut = shut;
-        if (open) Sign("MayWatch", "eye", T("Others may watch"), FarDoor.MayWatch, () => { FarDoor.MayWatch = !FarDoor.MayWatch; _session.SetOpen(true, FarDoor.MayWatch); ShowTable(); }); // no text
+        if (open) Sign("MayWatch", FarDoor.MayWatch ? "eye" : "eye-off", T("Others may watch"), FarDoor.MayWatch, () => { FarDoor.MayWatch = !FarDoor.MayWatch; _session.SetOpen(true, FarDoor.MayWatch); ShowTable(); }); // no text
 
         void Sign(string name, string icon, string says, bool lit, Action press)
         {

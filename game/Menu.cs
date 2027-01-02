@@ -71,7 +71,7 @@ public static partial class Menu
         button.AddThemeStyleboxOverride("hover_pressed", pressed);
         button.AddThemeStyleboxOverride("disabled", Steel("#15242d", "#0c171e", "#2a3b46", side));
         Color ink = kind == Kind.Main ? new Color("1d1200") : Ink;
-        foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color"]) button.AddThemeColorOverride(state, ink);
+        foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color", "icon_normal_color", "icon_focus_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color"]) button.AddThemeColorOverride(state, ink);
         button.AddThemeColorOverride("font_disabled_color", new Color(Quiet, 0.5f));
         button.AddThemeColorOverride("icon_disabled_color", new Color(Quiet, 0.5f));
         button.AddThemeFontOverride("font", option ? Look.Strong : Look.Title);
