@@ -187,7 +187,7 @@ class Hand:
             jump = self.dir + "/jump"
             open(jump + ".new", "w").write(rest)
             os.rename(jump + ".new", jump)
-            end = time.time() + 300
+            end = time.time() + float(os.environ.get("HAND_JUMP", 300))
             while os.path.exists(jump) and time.time() < end:
                 self.wait(.2)
             if os.path.exists(jump):
