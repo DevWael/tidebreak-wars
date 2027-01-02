@@ -47,6 +47,8 @@ Marks of the maker, 1 to 10, before anything was changed.
 - **Lighthouse beams from near** are no grey wall any more.
 - **Storms at night** keep the shape of the land.
 
+![Four nights, before on the left and now on the right](night-and-colour/night.jpg)
+
 ## From day to night
 
 ![Eight steps on the Salt Coast](night-and-colour/hours.jpg)
@@ -84,3 +86,24 @@ The same 32 moments each time (eight coasts: evening, night, night from near, st
 - **What lost with the second:** Salt Coast from near (too violet) and Ember Island in the evening (red ground beside red tanks). Both are calmer now, and nobody has judged that again.
 - **Both saw eight different coasts** without being told how many there are. At night and from near, three round bays with the same layout are still easy to confuse: Coral Isles, Amber Estuary, Ember Island.
 - **Still named:** glitter in a storm is busy, blue tanks on blue snow in the Fjords are weak, and white winter coats show little of a side from near.
+
+## Measured
+
+`tools/hours.py --measure=1`, in steps of CIE Lab: 2 is just to be seen. Eight coasts from the usual height.
+
+| | How far two coasts are apart in colour | How far units stand out from the ground |
+| --- | --- | --- |
+| Noon | 7.9 → 10.4 | 35.5 → 35.1 |
+| Evening | 6.4 → 11.7 | 33.5 → 32.6 |
+| Night | 5.0 → 15.2 | 30.7 → **32.7** |
+| Storm at night | 7.7 → 11.3 | 26.8 → **28.3**, in the snow of the Fjords and the Estuary too |
+
+In the evening units stand out 3 % less than before, because the sand is less yellow beside blue tanks. The judge saw it the other way round (6.9 → 8.4 for clear), because the sea is clearer.
+
+## What it costs
+
+`tools/costs.py`, Storm Coast, a battle of 300 and a storm at night, each state alone on the machine.
+
+- **High, Medium and Low: nothing more.** Looks, drawn points, clear layers, corners, triangles, drawings, bytes and memory are the same within 1 %. The table of High says 19 % more looks, and that is a mistake of the count: in the state before the units were missing in it (0.02 of the picture in place of 0.40). Every other shader has the same numbers.
+- **No new light, pass, picture or look for a point.** New are three colours for the shaders, and one look for each corner of a raindrop.
+- **Processor,** storm at night, three times each in turns: 5.27 ms before, 5.35 ms now; battle by day 2.15 and 2.17. The runs differ by more than that (4.79 to 5.88).
