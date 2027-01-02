@@ -1,0 +1,44 @@
+namespace TidebreakWars.Rules;
+
+/// <summary>What Medium holds back in its first minutes against a person. Each part can be left out, to measure what it is worth: docs/fair-countries.md.</summary>
+[Flags]
+internal enum Calm
+{
+    None = 0,
+    /// <summary>Its army grows step by step.</summary>
+    Army = 1,
+    /// <summary>It holds fewer vents.</summary>
+    Vents = 2,
+    /// <summary>It has fewer gold trucks.</summary>
+    Trucks = 4,
+    /// <summary>It does not hunt gold trucks.</summary>
+    Hunts = 8,
+    /// <summary>It comes with its first army later.</summary>
+    Waits = 16,
+    /// <summary>Its raiders stay at home.</summary>
+    Raids = 32,
+    All = 63,
+}
+
+// Medium against a person. Easy falls to six tanks at minute 7, and Medium stood there with twice the army of somebody slow at minute 8: the largest step of all.
+// It knows as much as before and pays the same. Only its first minutes are slower, and it catches up later. Between computers nothing changes, and missions,
+// survival and the walking island were weighed with the Medium of before and keep it.
+public sealed partial class Builder
+{
+    private const int CalmUntil = 12 * Minute;      // from then on it is the Medium of always
+    private const int CalmVents = 4, CalmTrucks = 2;
+    private const int CalmArmy = 8, CalmGrows = 3;  // strength of its army at minute 3, and what comes on top in each minute
+    private const int CalmAttack = 9 * Minute;
+
+    private readonly Calm _calm;
+
+    /// <summary>For the match tool: what it holds back. In the game nobody sets it.</summary>
+    internal static Func<Match, byte, Calm>? CalmOf;
+
+    internal static bool IsCalm(MatchSetup setup, int player) => setup is { Mission: null, AgainstOne: false } && setup.Players[player] is { Computer: BotLevel.Medium } own && setup.Players.Any(p => p.Computer == null && p.Side != own.Side);
+
+    private bool Holds(Calm part) => (_calm & part) != 0 && _world.Tick < CalmUntil;
+
+    /// <summary>The strength of its army at most.</summary>
+    private int CalmStrength => Holds(Calm.Army) ? CalmArmy + Math.Max(0, _world.Tick - 3 * Minute) * CalmGrows / Minute : int.MaxValue;
+}

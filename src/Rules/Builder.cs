@@ -74,6 +74,7 @@ public sealed partial class Builder
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         _character = CharacterFor?.Invoke(match, player) ?? Character.Of(match.Setup, player);
         _gentle = IsGentle(match.Setup, player);
+        _calm = CalmOf?.Invoke(match, player) ?? (IsCalm(match.Setup, player) ? Calm.All : Calm.None);
         if (_gentle) _habits = _habits with { Attack = FirstParty, Most = SmallArmy, Idle = Slowly };
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
         (_pumpsSince, _shuns) = (new int[_world.Map.Vents.Length], new int[_world.Map.Vents.Length]);
@@ -439,7 +440,7 @@ public sealed partial class Builder
         }
         if (_many && Ruined && Me.Queue.Any(j => j.Type == _extractor && !j.Ready)) return; // everything goes into the first vent
         if (EarnsAgain()) return;
-        if (saving || SavesForGiant() || Strength(_mine) >= Math.Min(MostStrength, MostOfLeader) || _match.HasEnough(_player)) return;
+        if (saving || SavesForGiant() || Strength(_mine) >= Math.Min(Math.Min(MostStrength, CalmStrength), MostOfLeader) || _match.HasEnough(_player)) return;
         // The only answer to something that it knows of comes before more of everything: nobody else spends while it waits for money.
         if (Me.Money < 1500 && Me.Queue.Any(j => j.State == JobState.NoMoney && _world.Types[j.Type].OnlySinks)) return;
         Consider();
@@ -934,7 +935,7 @@ public sealed partial class Builder
     /// </summary>
     private void Raid()
     {
-        if (_character.Raid == 0)
+        if (_character.Raid == 0 || Holds(Calm.Raids))
         {
             // Those who drew the enemy away from a landing come back to the army.
             foreach (int i in _mine) if (_role[i] == Post.Raider && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0) _role[i] = Post.Army;

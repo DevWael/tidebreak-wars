@@ -15,7 +15,7 @@ public sealed partial class Builder
     private GoldHabits OnGold => _level switch
     {
         BotLevel.Easy => new(2, 12 * Minute, 1, 0, 0),
-        BotLevel.Medium => new(3, 9 * Minute, 1, 5 * Second, 4),
+        BotLevel.Medium => new(Holds(Calm.Trucks) ? CalmTrucks : 3, 9 * Minute, 1, Holds(Calm.Hunts) ? 0 : 5 * Second, 4),
         BotLevel.Hard => new(4, 7 * Minute, 2, 40 * Second, 3),
         _ => new(5, 5 * Minute, 2, 90 * Second, 2),
     };

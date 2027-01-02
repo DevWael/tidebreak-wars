@@ -267,7 +267,7 @@ public sealed partial class Builder
             _waited++;
             if (tide > 0) _army = Math.Max(_habits.Attack * 2 / 3, _army * 80 / 100);
         }
-        if (!land && !sea || IsTooEarly(sea)) return;
+        if (!land && !sea || IsTooEarly(sea) || Holds(Calm.Waits) && tick < CalmAttack) return;
         int goal = Goal(Base, sea, false);
         if (goal < 0) return;
         // Slow ones stay at home when it is far: they would come one by one, or not at all.
@@ -462,7 +462,7 @@ public sealed partial class Builder
     }
 
     /// <summary>How many extractors it wants on a large map: as many as it can hold.</summary>
-    private int MostExtractors => _level switch { BotLevel.Easy => 3, BotLevel.Medium => 7, BotLevel.Hard => 9, _ => 11 } + MoreExtractors;
+    private int MostExtractors => _level switch { BotLevel.Easy => 3, BotLevel.Medium => Holds(Calm.Vents) ? CalmVents : 7, BotLevel.Hard => 9, _ => 11 } + MoreExtractors;
 
     /// <summary>An extractor pays for itself in two minutes, so a free vent comes before everything else.</summary>
     private bool WantsExtractor()

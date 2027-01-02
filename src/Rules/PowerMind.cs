@@ -26,6 +26,7 @@ public sealed class PowerMind
     private const int Army = 18;                // supply that guards the base while it saves
     private const int Enough = 2500;            // brine-fire that a strike should destroy
     private const int Patience = 2 * Minute;    // then a smaller target will do
+    private const int Spare = 8000;             // brine-fire that lies idle, for a second weapon
 
     private readonly Match _match;
     private readonly World _world;
@@ -60,15 +61,24 @@ public sealed class PowerMind
 
     // ---- Building one ----
 
+    private int _asked = -1, _failed;            // the weapon that it has ordered, and how many found no place
+
+    /// <summary>
+    /// The weapon of its own country comes first, and the missile that everybody has only when there is no place for it. With a dice between the two China and France hardly ever fired their own.
+    /// Who is rich has both in the end: they share one charge, so he only gains the choice.
+    /// </summary>
     private void Order()
     {
-        if (_world.Tick < _habits.From || Me.Queue.Any(j => Power.Of(_world.Types[j.Type]) != null) || _match.PowersOf(_player).Any()) return;
+        if (_world.Tick < _habits.From || Me.Queue.Any(j => Power.Of(_world.Types[j.Type]) != null)) return;
+        int[] has = [.. _match.PowersOf(_player)];
+        if (_asked >= 0) { if (!has.Any(i => _world.Type[i] == _asked)) _failed++; _asked = -1; }
+        if (has.Length > 0 && (Me.Money < Spare || Me.Supply < 2 * Army)) return;
         int extractors = 0;
         for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Player[i] == _player && _world.TypeOf(i).OnVent) extractors++;
         if (extractors < _habits.Extractors && !(_admiral && Me.Money > 30_000)) return;
-        int[] choices = [.. Power.All.Select(p => _world.Types.Find(p.Id)).Where(t => _match.WhyNot(_player, t) == Lack.None)];
+        int[] choices = [.. Power.All.Where(p => !has.Any(i => _world.TypeOf(i).Id == p.Id)).OrderBy(p => p.Country == "" ? 1 : 0).Select(p => _world.Types.Find(p.Id)).Where(t => _match.WhyNot(_player, t) == Lack.None)];
         if (choices.Length == 0) return;
-        int type = choices[_dice.Next(choices.Length)], price = _match.PriceOf(_player, type);
+        int type = choices[_failed % choices.Length], price = _match.PriceOf(_player, type);
         // It takes the income of a minute or two, so there must be an army that holds out that long.
         if (Me.Income < 1500 && !(_admiral && Me.Money > 30_000) || Me.Supply < Army || Me.Money < price / 6 && Me.Supply < 2 * Army) return;
         if (Me.PowerMade - Me.PowerUsed + _world.Types[type].Power < 0)
@@ -78,6 +88,7 @@ public sealed class PowerMind
             return;
         }
         Build(type);
+        _asked = type;
     }
 
     /// <summary>The cheapest building that makes power, or -1.</summary>
@@ -102,7 +113,7 @@ public sealed class PowerMind
         Look();
         SortByPlace();
         Plan? best = null;
-        long most = _world.Tick - _ready > Patience ? Enough / 4 : Enough;
+        long least = _world.Tick - _ready > Patience ? Enough / 4 : Enough, highest = 0;
         foreach (int building in _match.PowersOf(_player))
         {
             Power power = Power.Of(_world.TypeOf(building))!;
@@ -115,6 +126,8 @@ public sealed class PowerMind
             // Some thousand ideas, and each only reads: so they are weighed side by side. What cannot be worth as much as the best so far is not weighed to its end. Of equals the first idea wins, as if they were weighed in turn.
             int[][] ideas = [.. Ideas(power)];
             var worth = new long[ideas.Length];
+            long most = least;
+            int good = -1;
             long atLeast = most;
             Parallel.For(0, ideas.Length, n =>
             {
@@ -124,17 +137,21 @@ public sealed class PowerMind
                 worth[n] = Worth(power, places, _world.Tick + power.Warning, enough);
                 for (long known = Volatile.Read(ref atLeast); worth[n] > known && Interlocked.CompareExchange(ref atLeast, worth[n], known) is var other && other != known; known = other) { }
             });
-            for (int n = 0; n < ideas.Length; n++) if (worth[n] > most) (most, best) = (worth[n], new Plan(_world.Type[building], power, ideas[n]));
+            for (int n = 0; n < ideas.Length; n++) if (worth[n] > most) (most, good) = (worth[n], n);
+            // Who has two takes the other one next time, unless this one would break much more.
+            if (good >= 0 && (_world.Type[building] == _last ? most * 6 / 10 : most) is var score && score > highest) (highest, best) = (score, new Plan(_world.Type[building], power, ideas[good]));
             if (deep != null) System.Buffers.ArrayPool<int>.Shared.Return(deep);
         }
         _theirsByX.Clear();
         _ownByX.Clear();
         _worthByX.Clear();
         if (best is not { } plan) return;
+        _last = plan.Type;
         _match.Give(new Command(_player, OrderKind.Strike, plan.Cells[0], -1, plan.Power.Aim == Aim.Places ? plan.Cells : [], CellEnd: plan.Cells.Length > 1 ? plan.Cells[1] : -1, Type: plan.Type));
     }
 
     private sealed record Plan(int Type, Power Power, int[] Cells);
+    private int _last = -1;                     // the weapon that it fired last
 
     // What this side knows of the enemy, and what it has itself: filled once for each decision.
     private readonly List<(int Unit, int X, int Y)> _known = [], _own = [];

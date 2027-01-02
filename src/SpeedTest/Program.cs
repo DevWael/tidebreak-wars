@@ -38,6 +38,7 @@ using TidebreakWars.Rules;
 //                       union against union: who wins, and of each type how often it is built and what it destroys for what is lost of it. table= writes a row for each player and type
 //   dotnet run -c Release --project src/SpeedTest -- fair [matches=50] [Medium,Hard] [maps="Storm Coast,Salt Coast"] [out=fair.tsv] [from=1] [minutes=45] [threads=4] [only=egypt] [bonuses=FILE] [units=FILE] [guns=FILE]     the usual match on every coast of the menu,
 //                       a row for each match in a file that can go on later. tools/fair.py makes the tables from it: docs/fair-countries.md
+//   dotnet run -c Release --project src/SpeedTest -- slow [matches=40] [Easy,Medium] [maps="Storm Coast,Salt Coast"] [from=1] [minutes=45] [threads=4] [story]     somebody slow, one order every eight seconds and no keyboard, against a level
 //   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- houses [matches] [level] [from=1] [teams=1v1] [minutes=40] [threads=3] [map="Great Delta"]     half of the computers use houses and the others do not: who wins, and what happens in the houses
 //   dotnet run -c Release --project src/SpeedTest -- circle [map="Salt Coast"]     what fits into the circle around the base building of each start place
@@ -155,7 +156,12 @@ if (mode == "armies") return Armies.Show(named ?? "Great Delta", args.Length > 1
 if (mode == "fair")
 {
     string Said(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
-    return FairCount.Show(Number(1, 50), [.. (args.Length > 2 && !args[2].Contains((char)61) ? args[2] : "Medium,Hard").Split(',').Select(l => Enum.Parse<BotLevel>(l, true))], Said("maps", string.Join(',', UsualSeats.Pairs.Keys)).Split(','), Said("out", "fair.tsv"), args);
+    return FairCount.Show(Number(1, 50), [.. (args.Length > 2 && !args[2].Contains('=') ? args[2] : "Medium,Hard").Split(',').Select(l => Enum.Parse<BotLevel>(l, true))], Said("maps", string.Join(',', UsualSeats.Pairs.Keys)).Split(','), Said("out", "fair.tsv"), args);
+}
+if (mode == "slow")
+{
+    string Said(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
+    return SlowHand.Show(Number(1, 40), [.. (args.Length > 2 && !args[2].Contains('=') ? args[2] : "Easy,Medium").Split(',').Select(l => Enum.Parse<BotLevel>(l, true))], Said("maps", string.Join(',', UsualSeats.Pairs.Keys)).Split(','), args);
 }
 if (mode == "gold") return GoldCheck.Show(named, Number(1, 6), args.Contains("story"));
 if (mode == "walls") { WallCheck.Show(named); return 0; }
