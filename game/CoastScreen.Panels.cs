@@ -205,12 +205,14 @@ public sealed partial class CoastScreen
         }
     }
 
-    /// <summary>With large letters and much to win the card would reach over the golden key: it stands closer then, and the picture of the land goes. All words stay.</summary>
+    /// <summary>With large letters and much to win the card would reach over the golden key: the picture gets lower then, all stands closer, and the picture of the land goes. All words stay.</summary>
     private void Squeeze(VBoxContainer body)
     {
         if (!IsInstanceValid(body) || !body.IsInsideTree()) return;
         float room = GetViewportRect().Size.Y - Menu.HeadHigh - SlabFoot.High - 2 * (Menu.Tight ? 8 : 12);
         bool Fits() => body.GetParent<Control>().GetCombinedMinimumSize().Y <= room;
+        if (Fits()) return;
+        if (body.FindChild("Land", true, false) is Control wide) wide.CustomMinimumSize = new Vector2(0, Math.Max(84, wide.CustomMinimumSize.Y - (body.GetParent<Control>().GetCombinedMinimumSize().Y - room))); // no text
         if (Fits()) return;
         body.AddThemeConstantOverride("separation", 5); // no text
         if (!Fits() && body.FindChild("Land", true, false) is Control land) land.Hide(); // no text
