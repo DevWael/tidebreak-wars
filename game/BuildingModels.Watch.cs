@@ -55,6 +55,6 @@ public partial class BuildingModels
     private void Dress(int slot, UnitType type, Model model, in Transform3D where, Color colour, Color pose, float burnt, bool lit)
     {
         if (lit && burnt < 0.6f && type.Role is Role.Turret or Role.AntiAir or Role.Defence && LightOn(slot, type) is var (lamp, _)) _dress.Shine(lamp, 0.7f);
-        if (Dressing.Has(model.File)) _dress.Wear(model.File, slot, where, colour, model.Ring, model.Moves is 0 or 4 ? pose.R : 0, lit ? 1 : 0, burnt > 0.75f ? burnt : 0, lit, since: (float)(_clock - _fired[slot]));
+        if (Dressing.Has(model.File)) _dress.Wear(model.File, slot, where, colour, model.Ring, model.Moves is 0 or 4 ? pose.R : 0, lit ? 1 : 0, burnt > 0.75f ? burnt : 0, lit, since: (float)(_clock - _fired[slot]), mans: _gunners[slot].Mans, lift: MannerOf(model) is { } manner ? _gunners[slot].Lift - manner.Built : 0, joint: MannerOf(model) is { } how ? new Vector3(0, how.Y, how.Z) : default);
     }
 }
