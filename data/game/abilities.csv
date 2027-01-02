@@ -30,3 +30,4 @@ let-go,Let Go,Drops the vehicle here,burst,0,500,1000,0,0,100,100,100,100,100,0,
 lay-snare,Lay Snare,Leaves a snare behind that holds the next enemy ship,burst,0,50,22000,0,8,100,100,100,100,100,0,raise,0,1
 great-light,Great Light,Blinds all enemies nearby for 8 seconds,burst,0,8000,60000,0,110,100,100,100,100,100,0,great-light,0,1
 eruption,Eruption,Burning rocks fall on the enemy for 5 seconds,burst,0,5000,60000,95,24,100,100,100,100,100,0,eruption,16,1
+wall-of-fire,Wall of Fire,Burns for 12 seconds. Your own units can cross it,burst,0,2000,40000,60,24,100,100,100,100,100,0,fire-wall,10,1

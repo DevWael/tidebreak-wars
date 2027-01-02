@@ -579,12 +579,12 @@ public sealed partial class Bot
         return dx * dx + dy * dy > 30_000L * 30_000 && _world.Aim[i] < 0;
     }
 
-    /// <summary>Easy forgets about abilities, Medium leaves them to the crews, and better commanders let tanks lock down too.</summary>
+    /// <summary>Easy forgets about abilities. Medium leaves them to the crews, all but the one that nails a tank to its place: that is for better players.</summary>
     private void PermitAbilities()
     {
         foreach (Ability ability in _world.Types.Abilities)
         {
-            bool wanted = ability.Auto ? Level > BotLevel.Easy : Level >= BotLevel.Hard;
+            bool wanted = ability.Auto || ability.Range == 100 ? Level > BotLevel.Easy : Level >= BotLevel.Hard;
             var units = new List<int>();
             for (int g = 0; g < _mine; g++) foreach (int i in _members[g]) if (_world.TypeOf(i).Ability == ability && _world.Auto[i] != wanted) units.Add(i);
             if (units.Count > 0) Send(OrderKind.SetAuto, wanted ? 1 : 0, [.. units]);

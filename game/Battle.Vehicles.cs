@@ -186,7 +186,9 @@ public partial class Battle
                 return;
             case EventKind.Raised:
                 if (!Now.Alive[other]) return; // the ship was seen, but not what it laid
-                _effects.Stamp(Now.Place[other], false);
+                if (!Match.World.Types[Now.Type[other]].IsSnare) _effects.Stamp(Now.Place[other], false);
+                if (Match.World.Types[Now.Type[other]].IsSnare) _effects.Splash(Now.Place[other] with { Y = WaterLevel }, 2.2f);
+                else if (!WithoutTricks) _effects.PutTogether(Now.Place[other]);
                 _sounds.PlayAt("raise", Now.Place[other]);
                 return;
             case EventKind.FromAmbush:

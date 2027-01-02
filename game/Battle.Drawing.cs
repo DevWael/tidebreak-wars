@@ -411,6 +411,7 @@ public partial class Battle
             if (kind == Mover.Air) DrawAloft(i, type, delta); // Battle.Aloft.cs
             if (kind == Mover.Air) DrawFlyer(i, type, place, heading, level, delta);
             DrawAilments(i, type, place, heading, delta);
+            DrawAbility(i, type, place, heading, level, delta); // Battle.Abilities.cs
             if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, again: true); }
             if (Hovers(type)) DrawCushion(i, type, place, heading, level, delta);
             else if (kind is Mover.Tank or Mover.Hover) DrawWheelDust(i, type, place, level, delta);
@@ -422,6 +423,7 @@ public partial class Battle
             if ((HoverUnit == i || Selected.Contains(i) && Selected.Count <= 8) && Math.Max(type.Guards, Now.Active[i] ? type.Jams * type.Ability.Range / 100 : type.Jams) is > 0 and var covers) Ring(new Vector3(place.X, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level) + 1, place.Z), Vector3.Up, covers / 1000f, 0.25f, new Color(0.45f, 0.85f, 1f, 0.5f));
             if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type), heading, kind == Mover.Ship ? 0.46f : kind == Mover.Tank ? 0.86f : 1);
         }
+        DrawWhere(level);
         DrawLeaving(delta);
         DrawCarrier(delta);
         DrawHonour(delta);

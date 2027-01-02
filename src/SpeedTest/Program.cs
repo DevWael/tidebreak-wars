@@ -130,6 +130,7 @@ if (mode == "rest") return Rest.Show(named ?? "Storm Coast", args[1..], WitsOf("
 if (mode == "parks") { List<ParkResult> parks = ParkDrill.RunAll(args.FirstOrDefault(a => a.StartsWith("drill="))?[6..].Split(',') is { } some ? d => some.Contains(d) : null, WitsOf("without", Wit.None)); Console.WriteLine(ParkResult.Head); foreach (ParkResult one in parks) Console.WriteLine(one); return 0; }
 if (mode == "duties") { List<DutyResult> duties = OrderDrill.RunAll((d, u) => (args.FirstOrDefault(a => a.StartsWith("order="))?[6..].Split(',').Contains(d) ?? true) && (args.FirstOrDefault(a => a.StartsWith("unit="))?[5..].Split(',').Contains(u) ?? true), WitsOf("without", Wit.None)); Console.WriteLine(DutyResult.Head); foreach (DutyResult one in duties) Console.WriteLine(one); Console.WriteLine($"{duties.Count} orders, silly points {duties.Sum(d => d.Silly):F0}, failed {duties.Sum(d => d.Failed)}, print {duties.OrderBy(r => (r.Order, r.Who)).Aggregate(0UL, (sum, r) => sum * 1099511628211UL ^ r.Print):X16}"); return 0; }
 AbilityDrill.Without = mode == "abilities" ? WitsOf("without", Wit.None) : Wit.None;
+if (mode == "abilities" && args.Contains("count")) return AbilityCount.Show((named ?? "Storm Coast,Great Delta").Split(','), Number(2, 10), Level(3), args);
 if (mode == "abilities" && args.Contains("played")) return AbilityDrill.Played(Number(2, 10), Number(3, 25));
 if (mode == "abilities") { List<Promise> all = AbilityDrill.RunAll(args.FirstOrDefault(a => a.StartsWith("only="))?[5..]); foreach (Promise one in all) Console.WriteLine(one); Console.WriteLine($"{all.Count} promises, {all.Count(p => !p.Holds)} not kept"); return 0; }
 if (mode == "drills") return DrillShow.Show(args[1..]);
@@ -146,6 +147,7 @@ if (mode == "landings") return LandingCheck.Show(named ?? "Wadden Sea", Number(1
 if (mode == "room") { Room.Show(args.Skip(1).FirstOrDefault()); return 0; }
 if (mode == "economy") return Economy.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
 if (mode == "fronts" && args.Length > 1 && args[1] == "arrive") return Fronts.Arrive(named ?? "Storm Coast", Number(2, 7), Level(3), args);
+if (mode == "fronts" && args.Contains("helps")) return Fronts.Helps(args);
 if (mode == "fronts") return Fronts.Show(Number(1, 12000), args[1..]);
 if (mode == "armies") return Armies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 12), Level(3), args);
 if (mode == "gold") return GoldCheck.Show(named, Number(1, 6), args.Contains("story"));

@@ -116,6 +116,7 @@ public partial class Battle
                 return;
             case EventKind.Dropped:
                 _effects.Stamp(place, false);
+                if (!WithoutTricks) _effects.SetsDown(place with { Y = Math.Max(HeightAt(place.X, place.Z), WaterLevel) + 0.3f }, 3.5f);
                 _sounds.PlayAt("drop", place);
                 if (Now.Player[unit] == Player && Now.Alive[unit] && !Watching && happened.Other >= 0 && _before.Team[happened.Other] != Side) Floats.Add((place, T("Free again"), _clock));
                 return;

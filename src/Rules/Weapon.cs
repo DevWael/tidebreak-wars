@@ -61,6 +61,8 @@ public sealed class Weapon
     public readonly bool Pulls;
     /// <summary>The ground burns for so many ticks where it hits, and takes so many percent of a shot in a second from every enemy on it.</summary>
     public readonly int Embers, Burns;
+    /// <summary>Its blast hurts nobody of its own side.</summary>
+    public readonly bool Spares;
 
     /// <summary>Light and lightning: a mirror throws it back.</summary>
     public bool IsLight => DamageType == DamageType.Energy && Flight is Flight.Beam or Flight.Lightning or Flight.Bolt;
@@ -125,6 +127,7 @@ public sealed class Weapon
                 case "pulls": Pulls = true; break;
                 case "embers": Embers = amount * Tide.TicksPerSecond; break;
                 case "burns": Burns = amount; break;
+                case "spares": Spares = true; break;
                 case "hunts": Hunts = amount; break;
                 case "razes": Razes = amount; break;
                 default: throw row.Wrong("traits", $"there is no trait '{parts[0]}'");
@@ -155,7 +158,7 @@ public enum AbilityUse : byte { None, Hold, Burst, Place }
 /// SetDown: an aircraft lands and repairs itself. Crate: a box of ammunition for everybody near. LetGo: what it carries falls.
 /// GreatLight: nobody near it can aim. Eruption: burning rocks fall where most enemies stand. See World.Giants.cs.
 /// </remarks>
-public enum Effect : byte { None, Smoke, Blind, Mend, Sweep, Barrage, Pulse, Hide, Ram, Decoys, Dive, Hack, Storm, Magazine, Raise, Flare, SetDown, Crate, LetGo, GreatLight, Eruption }
+public enum Effect : byte { None, Smoke, Blind, Mend, Sweep, Barrage, Pulse, Hide, Ram, Decoys, Dive, Hack, Storm, Magazine, Raise, Flare, SetDown, Crate, LetGo, GreatLight, Eruption, FireWall }
 
 /// <summary>The one special thing a unit can do (F): one row of data/game/abilities.csv.</summary>
 public sealed class Ability

@@ -83,7 +83,7 @@ public partial class Battle
             foreach (HarbourMark mark in _harbours)
                 if (mark.Shines is { } colour && night.Shows(mark.Position, 60)) { night.Glow(mark.Position, 55, colour * 0.42f); night.Glow(mark.Position, 18, colour * 0.5f); }
             for (int v = 0; v < _vents.Length; v++) if (Fog == null || Fog.Bares(VentPlace(v))) night.Glow(VentPlace(v), 15, Steam * 0.55f);
-            foreach ((_, Vector3 place, double born, float burns, float radius, _) in _flares)
+            foreach ((_, Vector3 place, double born, float burns, float radius, _, _) in _flares)
                 if (_clock - born is var age && age > FlareRises && age < burns) night.Glow(place, radius * 1.7f, new Color(1f, 0.90f, 0.70f) * (1.1f * Math.Min(1, (burns - (float)age) / 1.5f)));
             foreach ((UnitType type, Vector3 place, double born) in _ruins) night.Glow(place, 14 + type.Wide * 2, Steam * (0.8f * (1 - (float)(_clock - born) / 18) * (0.85f + 0.15f * Mathf.Sin(now * 13 + place.X))));
             LightHome(night);
