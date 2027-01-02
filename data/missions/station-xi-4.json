@@ -44,7 +44,7 @@
     {"id": "four", "text": "Go on in the storm", "at": "stop-4", "storm": true},
     {"id": "in", "text": "Take the yard", "at": "yard"},
     {"id": "find", "text": "Find the box of Eleven", "at": "parcels"},
-    {"id": "load", "text": "Hold the yard", "at": "yard", "seconds": [320, 275, 225, 180]},
+    {"id": "load", "text": "Hold the yard", "at": "yard", "seconds": [240, 215, 195, 180]},
     {"id": "back", "text": "Bring the box home", "at": "home", "carry": "box", "escort": "box"}
   ],
   "events": [
@@ -80,7 +80,7 @@
       {"send": {"type": "mule", "player": 3, "count": [0, 1, 1, 1], "at": "west", "order": "Hunt"}}]},
     {"id": "front", "when": [{"after": "loaded", "seconds": 5}, {"alive": "theirs", "most": 9}], "every": [75, 65, 55, 50], "times": 6, "until": "home-again", "do": [
       {"send": {"type": "bulwark", "player": 3, "count": 1, "at": "north-east", "order": "Attack", "to": "stop-1"}}]},
-    {"id": "loaded", "when": [{"after": "hers", "seconds": [320, 275, 225, 180]}], "do": [{"done": "load"}, {"goal": "back"}, {"send": {"type": "gold-crawler", "player": 0, "at": "gate", "tag": "box", "name": "The Box"}}, {"send": {"type": "bulwark", "player": 0, "count": [4, 4, 4, 5], "at": "stop-4"}},
+    {"id": "loaded", "when": [{"after": "hers", "seconds": [240, 215, 195, 180]}], "do": [{"done": "load"}, {"goal": "back"}, {"send": {"type": "gold-crawler", "player": 0, "at": "gate", "tag": "box", "name": "The Box"}}, {"send": {"type": "bulwark", "player": 0, "count": [4, 4, 4, 5], "at": "stop-4"}},
       {"weather": "Sand", "lasts": 45}]},
     {"id": "ours-too", "when": [{"after": "loaded", "seconds": 28}], "do": [{"say": "north-korea", "text": "A storm. Now our guns are blind too. That is only fair.", "mood": "appreciates the symmetry"}]},
     {"id": "copy", "when": [{"after": "loaded", "seconds": 5}, {"alive": "box", "most": 0}], "wait": 6, "every": 25, "times": 6, "until": "home-again", "do": [
