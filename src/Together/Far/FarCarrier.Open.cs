@@ -95,7 +95,7 @@ public sealed partial class FarCarrier
             _openBook.Look(now);
         }
         // Whoever has come in and takes no place makes room for the next one.
-        foreach (Friend friend in _friends.Values.ToArray()) if (Leads && friend is { Open: true, IsIn: true, GoesAt: < 0 } && !Plays(friend) && now - friend.InAt > UnseatedFor && now - _leadsSince > 25_000) friend.GoesAt = now; // after the host has left all of them have to find the new one first
+        foreach (Friend friend in _friends.Values.ToArray()) if (Leads && friend is { Open: true, IsIn: true, GoesAt: < 0 } && !Plays(friend) && now - friend.InAt > UnseatedFor && now - _leadsSince > 25_000) friend.GoesAt = now + 2000; // after the host has left all of them have to find the new one first
         if (_cards.Count > 4000) _cards.Clear();
         if (_called.Count > 4000) _called.Clear();
         if (_unheard.Count > 4000) _unheard.Clear();

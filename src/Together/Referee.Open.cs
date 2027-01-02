@@ -88,7 +88,10 @@ internal sealed partial class Referee
         if (IsStranger?.Invoke(link.There) == false) return true;
         if (Setup != null && _watchers.Count(w => w.Stranger && w.Print != print && !(MayWatch && w.CameAt >= 0 && _now - w.CameAt > ChoosesFor)) >= MostUndecided) return false;
         if (Setup != null && !MayWatch && FreePlaces == 0 && !_watchers.Any(w => w.Print == print) && !_members.Any(m => m.Print == print)) return false;
-        return HouseOf?.Invoke(link.There) is { } house && Everybody.Count(m => m.Print != print && house.Equals(At(m, HouseOf))) < MostOfHouse;
+        if (HouseOf?.Invoke(link.There) is not { } house) return false;
+        // He was here before, and no army of the side that he knows is free: he would only keep others from choosing.
+        if (Setup is { } setup && !MayWatch && !_members.Any(m => m.Print == print) && _sideOfHouse.TryGetValue(house, out int seen) && !Enumerable.Range(0, setup.Players.Length).Any(p => setup.Players[p].Side == seen && IsFree(p))) return false;
+        return Everybody.Count(m => m.Print != print && house.Equals(At(m, HouseOf))) < MostOfHouse;
     }
 
     // ---- What somebody says ----
