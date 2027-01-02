@@ -26,6 +26,15 @@ public class CalledTests
     }
 
     [Fact]
+    public void A_name_that_gets_shorter_never_keeps_half_a_letter()
+    {
+        string name = "No 👩🏽‍🚀e\u0301👨‍👩‍👧";
+        var seen = new List<string>();
+        while ((name = Called.WithoutLast(name)) != "") { Assert.DoesNotContain('\uFFFD', string.Concat(name.EnumerateRunes())); seen.Add(name); }
+        Assert.Equal(["No 👩🏽‍🚀e\u0301", "No 👩🏽‍🚀", "No", "N"], seen);
+    }
+
+    [Fact]
     public void A_name_from_before_has_no_crest()
     {
         Assert.Equal(("Nour", -1), (Called.NameOf("Nour"), Called.CrestOf("Nour")));

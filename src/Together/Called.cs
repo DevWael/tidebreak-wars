@@ -57,6 +57,9 @@ public static class Called
         return cut.ToString().TrimEnd();
     }
 
+    /// <summary>A name without its last letter, for a plate that is too narrow: a face that is put together from several signs goes as a whole.</summary>
+    public static string WithoutLast(string name) => StringInfo.ParseCombiningCharacters(name) is { Length: > 1 } starts ? name[..starts[^1]].TrimEnd() : "";
+
     /// <summary>Two with the same name could not be told apart when somebody speaks of them, whatever their crests are. The second gets a number.</summary>
     public static string Apart(string called, IEnumerable<string> taken)
     {
