@@ -75,7 +75,7 @@ public partial class Battle
         for (int n = 0; n < lamps.Length && n < most; n++)
         {
             UnitLamps.Lamp lamp = lamps[n];
-            Vector3 at = where * BuildingModels.Moved(type, moves, lamp.Part, lamp.Place), way = where.Basis * (new Basis(Vector3.Up, moves.R) * lamp.Way);
+            Vector3 at = where * BuildingModels.Moved(type, moves, lamp.Part, lamp.Place, BuildingModels.LiftIn(where.Basis)), way = where.Basis * (new Basis(Vector3.Up, moves.R) * lamp.Way);
             float size = Math.Min(Mathf.Sqrt(lamp.Area), 2.4f), bright = lamp.Fire ? Breathing(now, i + n * 2.4f) : 1;
             night.Glow(at + way * (1 + 0.3f * lamp.Place.Y), 4.5f + 0.5f * Math.Min(lamp.Place.Y, 12) + 2 * size, lamp.Colour * ((0.40f + 0.25f * size) * bright));
         }

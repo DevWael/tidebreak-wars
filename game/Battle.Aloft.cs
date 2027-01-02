@@ -34,7 +34,7 @@ public partial class Battle
             if (_sunRays == null) AddChild(_sunRays = new SunRays(_terrain.Land));
             _sunRays.Show(_focus, _zoom, level, kind == WeatherKind.Clear || kind == WeatherKind.Fog ? 0 : _weather.Now.Strength, _terrain.Sun.GlobalBasis.Z, _night == null ? 1 : Mathf.SmoothStep(0.5f, 0.2f, _night.Dark),
                 _night == null || _weather.Now.Strength > 0.05f && kind != WeatherKind.Clear ? 0 : Mathf.SmoothStep(0.12f, 0.42f, _night.Dark) * Mathf.SmoothStep(0.68f, 0.55f, _night.Dark), delta);
-            _flock.Show(_focus, _zoom, kind == WeatherKind.Clear && _night is not { Dark: > 0.45f } && Now.Isle == null, delta);
+            _flock.Show(_focus, _zoom, kind == WeatherKind.Clear && _night is not { Dark: > 0.45f } && Now.Isle == null, delta, _units.View);
         }
         _damp = kind is WeatherKind.Rain or WeatherKind.Snow or WeatherKind.Fog ? _weather.Now.Strength : 0;
     }

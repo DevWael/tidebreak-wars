@@ -11,7 +11,8 @@ public partial class Undergrowth : Node3D
     private const float Square = 124; // m
     private const float Near = 95, Gone = 150; // zoom: all of it, and nothing any more
     private const float TurfSquare = 52, TurfNear = 34, TurfGone = 52; // the short grass, in m and zoom
-    private int _turf = -1;
+    private const float EarsSquare = 46, EarsNear = 26, EarsGone = 44; // corn, which stands thicker from near
+    private int _turf = -1, _ears = -1;
     private const int Most = 24, Numbers = 20; // things that press it down, and numbers of one plant: see Planting
     // How thick each of the sixteen materials of the ground carries it: sand, grass, rock, wet sand, mud, ripples, soil, meadow, snow, ice, forest, paving, desert, gravel, salt, jungle.
     private static readonly float[] Grass = [0, 0.95f, 0.04f, 0, 0, 0, 0.12f, 1.0f, 0, 0, 0.50f, 0, 0.03f, 0.05f, 0, 0.75f];
@@ -38,7 +39,7 @@ public partial class Undergrowth : Node3D
         Layer("fern", 0, Sizes[2], Fern, 0, 0.35f);
         Layer("flowers", hue, Sizes[3], Flower, 1, 0.85f);
         Layer("flowers", hue + 1, Sizes[4], Flower, 1, 0.85f);
-        if (terrain.Land.Worked.Fields.Any(f => f.Crop is Game.Crop.Wheat or Game.Crop.Rape or Game.Crop.Rice or Game.Crop.RiceGold or Game.Crop.Young or Game.Crop.Stubble)) Corn();
+        if (terrain.Land.Worked.Fields.Any(f => f.Crop is Game.Crop.Wheat or Game.Crop.Rape or Game.Crop.Rice or Game.Crop.RiceGold or Game.Crop.Young or Game.Crop.Stubble or Game.Crop.Greens or Game.Crop.Clover or Game.Crop.Cane || LandPlan.IsVines(f))) Corn();
 
         void Layer(string kind, int shape, (int Across, int Along, float Loose) size, float[] likes, float patches, float blend)
         {
@@ -67,12 +68,26 @@ public partial class Undergrowth : Node3D
         }
 
         // Corn stands thick, so a clump of it has few and simple stalks.
-        void Corn() => Plant(Stalks(), Sizes[5], 0, 0, new float[8], new Vector4[2]).SetShaderParameter("sown", 1f);
+        void Corn()
+        {
+            Plant(Stalks(), Sizes[5], 0, 0, new float[8], new Vector4[2]).SetShaderParameter("sown", 1f);
+            if (!terrain.Land.Worked.Fields.Any(f => f.Crop is Game.Crop.Wheat or Game.Crop.RiceGold or Game.Crop.Rice or Game.Crop.Rape or Game.Crop.Cane or Game.Crop.Young or Game.Crop.Clover)) return;
+            // What stands thick are painted cards: no triangle is as thin as an ear. While the camera is low more of them stand between the others.
+            foreach ((int size, float wide, float side) in (ReadOnlySpan<(int, float, float)>)[(8, 1.35f, Square), (7, 1.25f, EarsSquare)])
+            {
+                ShaderMaterial paint = Plant(Card(wide, size == 8 ? 2 : 4), Sizes[size], 0, 0, new float[8], new Vector4[2], "undergrowth_ears");
+                paint.SetShaderParameter("sown", 1f);
+                paint.SetShaderParameter("side", side);
+                paint.SetShaderParameter("closed", size == 8 ? 1f : 0);
+                paint.SetShaderParameter("ears", Ahead.Load<Texture2D>("res://assets/nature/ears.webp"));
+            }
+            _ears = _layers.Count - 1;
+        }
 
-        ShaderMaterial Plant(Mesh mesh, (int Across, int Along, float Loose) size, float patches, float blend, float[] here, Vector4[] dunes)
+        ShaderMaterial Plant(Mesh mesh, (int Across, int Along, float Loose) size, float patches, float blend, float[] here, Vector4[] dunes, string shader = "undergrowth")
         {
             (int across, int along, float loose) = size;
-            var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://undergrowth.gdshader") };
+            var paint = new ShaderMaterial { Shader = GD.Load<Shader>($"res://{shader}.gdshader") };
             terrain.TeachGround(paint);
             paint.SetShaderParameter("field_map", terrain.Land.FieldPicture());
             paint.SetShaderParameter("leaves", Scenery.LeafPictures);
@@ -104,7 +119,7 @@ public partial class Undergrowth : Node3D
         for (int n = 0; n < 8; n++)
         {
             float x = (dice.NextSingle() - 0.5f) * 1.35f, z = (dice.NextSingle() - 0.5f) * 1.35f, turn = dice.NextSingle() * Mathf.Tau, high = 0.78f + 0.3f * dice.NextSingle(), luck = dice.NextSingle();
-            Vector3 side = new Vector3(Mathf.Cos(turn), 0, Mathf.Sin(turn)) * 0.17f, top = new((dice.NextSingle() - 0.5f) * 0.36f, high, (dice.NextSingle() - 0.5f) * 0.36f), foot = new(x, 0, z);
+            Vector3 side = new Vector3(Mathf.Cos(turn), 0, Mathf.Sin(turn)) * 0.125f, top = new((dice.NextSingle() - 0.5f) * 0.36f, high, (dice.NextSingle() - 0.5f) * 0.36f), foot = new(x, 0, z);
             foreach ((Vector3 at, float up) in (ReadOnlySpan<(Vector3, float)>)[(foot - side * 0.7f, 0), (foot + side * 0.7f, 0), (foot + top * 0.72f + side, 0.72f), (foot - side * 0.7f, 0), (foot + top * 0.72f + side, 0.72f), (foot + top - side * 0.4f, 1)])
             {
                 places.Add(at);
@@ -124,16 +139,41 @@ public partial class Undergrowth : Node3D
         return mesh;
     }
 
+    /// <summary>A card with the picture of ripe corn, in pieces, so that it bends. The colours as in Stalks.</summary>
+    private static ArrayMesh Card(float wide, int pieces)
+    {
+        var places = new List<Vector3>();
+        var spots = new List<Vector2>();
+        var colours = new List<Color>();
+        for (int n = 0; n < pieces; n++)
+            foreach ((int x, int up) in (ReadOnlySpan<(int, int)>)[(0, 0), (1, 0), (1, 1), (0, 0), (1, 1), (0, 1)])
+            {
+                float high = (n + up) / (float)pieces;
+                places.Add(new Vector3((x - 0.5f) * wide, high * 1.16f, 0));
+                spots.Add(new Vector2(x, 1 - 0.91f * high)); // the picture is empty above that, and an empty point costs as much as any other
+                colours.Add(new Color(1, 0.5f, high, 1));
+            }
+        var data = new Godot.Collections.Array();
+        data.Resize((int)Mesh.ArrayType.Max);
+        data[(int)Mesh.ArrayType.Vertex] = places.ToArray();
+        data[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, places.Count).ToArray();
+        data[(int)Mesh.ArrayType.TexUV] = spots.ToArray();
+        data[(int)Mesh.ArrayType.Color] = colours.ToArray();
+        var mesh = new ArrayMesh();
+        Handed.Surface(mesh, data);
+        return mesh;
+    }
+
     // Where the plants of one layer stand in the square. It is the same on every map, so it is worked out once, beside the menu.
     private static readonly Dictionary<(int, int, float), float[]> _lists = [];
     private static float[] ListOf(int across, int along, float loose)
     {
-        bool turf = (across, along, loose) == Sizes[6];
+        bool turf = (across, along, loose) == Sizes[6], ears = (across, along, loose) == Sizes[7];
         lock (_lists)
         {
             if (_lists.TryGetValue((across, along, loose), out float[]? known)) return known;
             var dice = new Random(across * 1000 + along);
-            float wide = (turf ? TurfSquare : Square) / across, deep = (turf ? TurfSquare : Square) / along;
+            float square = turf ? TurfSquare : ears ? EarsSquare : Square, wide = square / across, deep = square / along;
             var data = new float[across * along * Numbers];
             for (int n = 0; n < across * along; n++)
             {
@@ -153,7 +193,7 @@ public partial class Undergrowth : Node3D
     }
 
     public static void MakeReady() { foreach ((int across, int along, float loose) in Sizes) ListOf(across, along, loose); }
-    private static readonly (int Across, int Along, float Loose)[] Sizes = [(84, 84, 1), (58, 58, 1), (24, 24, 1), (27, 27, 1), (21, 21, 1), (100, 100, 0.8f), (140, 140, 1)];
+    private static readonly (int Across, int Along, float Loose)[] Sizes = [(84, 84, 1), (58, 58, 1), (24, 24, 1), (27, 27, 1), (21, 21, 1), (100, 100, 0.8f), (140, 140, 1), (58, 58, 0.9f), (124, 124, 0.9f)];
 
     /// <summary>Before the things of a picture are named.</summary>
     /// <param name="focus">Where the player looks.</param>
@@ -174,9 +214,10 @@ public partial class Undergrowth : Node3D
                 paint.Tell("amount", low);
                 continue;
             }
-            group.VisibleInstanceCount = setting == 1 ? group.InstanceCount / 2 : group.InstanceCount;
+            float much = n == _ears ? Mathf.SmoothStep(EarsGone, EarsNear, zoom) : amount;
+            group.VisibleInstanceCount = much <= 0.02f ? 0 : setting == 1 ? group.InstanceCount / 2 : group.InstanceCount;
             paint.Tell("centre", new Vector2(focus.X, focus.Z));
-            paint.Tell("amount", amount);
+            paint.Tell("amount", much);
         }
         (_focus, _reach) = (focus, Square * 0.6f);
     }

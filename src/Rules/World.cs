@@ -260,7 +260,7 @@ public sealed partial class World
         _folds = new int[capacity];
         (_bareUntil, _loiters, _looks, _wetAt, _locksUntil) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_keeper, _boatAt) = (new int[capacity], new int[capacity]);
-        _within = new int[capacity];
+        _within = new int[capacity]; _housed = new int[capacity]; _housedAt = new int[capacity];
         (Houses, _burns, _holder, _sidesIn) = ([.. Map.Houses.Select(h => h.Health * 100)], new int[Map.Houses.Length], new int[Map.Houses.Length], new int[Map.Houses.Length]);
         _brick = Houses.Length > 0 ? Enumerable.Range(0, Types.Count).FirstOrDefault(t => Types[t].Role == Role.Command) : -1;
         (_risen, _sits, _mother, _hatch) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
@@ -400,7 +400,7 @@ public sealed partial class World
             Generation[i]++;
             foreach (TeamView view in Views) view.Forget(i);
             foreach (var list in _lists) list.Clear(i);
-            _blindUntil[i] = _shieldFrom[i] = _folds[i] = _within[i] = 0;
+            _blindUntil[i] = _shieldFrom[i] = _folds[i] = _within[i] = _housed[i] = _housedAt[i] = 0;
             (_drag[i], _brittle[i], _stunned[i]) = (0, 0, false);
             (_store[i], _empty[i], _heat[i], _heatOn[i], _bondDamage[i], _bondRange[i], _fed[i]) = (0, false, 0, 0, 0, 0, false);
             (_haste[i], _rapid[i], _slack[i]) = (0, 0, 0);
@@ -480,7 +480,7 @@ public sealed partial class World
             if (jet && TypeOf(i).Circles > 0) PilotRound(i);
             else if (jet) { Pilot(i); if (!Alive[i]) continue; }
             else if (moves && !giant && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
-            if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i] || _within[i] != 0 && IsStormed(_within[i] - 1)) Aim[i] = -1; else Fight(i);
+            if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i] || _housed[i] != 0 || _within[i] != 0 && IsStormed(_within[i] - 1)) Aim[i] = -1; else Fight(i);
         }
         Steps.To("mines, abilities and hits"); // no text
         if (Settings.Combat) { RunMines(); Land(); RunAbilities(); Resolve(); SpendDrones(); SinkDrones(); HoldLinks(); RunSpies(); }
@@ -511,6 +511,7 @@ public sealed partial class World
             if (_folds[i] != 0) hash.Add(_folds[i]);
             if ((_keeper[i] | _boatAt[i]) != 0) hash.Add((long)_keeper[i] << 32 | (uint)_boatAt[i]);
             if (_within[i] != 0) hash.Add(_within[i]);
+            AddHoused(ref hash, i);
             if (_store[i] != 0 || _empty[i]) hash.Add((long)_store[i] << 1 | (_empty[i] ? 1L : 0));
             if (_heatOn[i] != 0 || _heat[i] != 0) { hash.Add(_heat[i]); hash.Add(_heatOn[i]); }
             if (_drag[i] != 0 || _brittle[i] != 0 || _stunned[i]) hash.Add((long)_drag[i] << 32 | (uint)(_brittle[i] << 1) | (_stunned[i] ? 1u : 0));
@@ -571,7 +572,16 @@ public sealed partial class World
             foreach ((int unit, int goal, int arrive) in _second[side]) { hash.Add((long)unit << 32 | (uint)goal); hash.Add(arrive); }
         }
         for (int side = 0; side < (Settings.Combat ? Sides : 1); side++)
-            for (int cell = 0; cell < Map.Cells; cell++) if (_finder.ReservedUntil[side][cell] > Tick) { hash.Add(cell); hash.Add((long)_finder.ReservedUntil[side][cell] << 32 | (uint)_reservedBy[side][cell]); }
+        {
+            // Few cells are taken, and a large map has 920,000 for each side: so eight or more are looked at at once.
+            ReadOnlySpan<int> until = _finder.ReservedUntil[side];
+            for (int cell = 0; until[cell..].IndexOfAnyExceptInRange(int.MinValue, Tick) is >= 0 and var next; cell++)
+            {
+                cell += next;
+                hash.Add(cell);
+                hash.Add((long)until[cell] << 32 | (uint)_reservedBy[side][cell]);
+            }
+        }
         foreach (Shot shot in Shots) { hash.Add(shot.Shooter); hash.Add((long)shot.Target << 32 | (uint)shot.Land); hash.Add((long)shot.ToX << 32 | (uint)shot.ToY); hash.Add(shot.Gun << 8 | shot.Power << 1 | (shot.Hits ? 1 : 0)); }
         foreach (TeamView view in Views) hash.Add((long)view.Fingerprint());
         return hash.Value;

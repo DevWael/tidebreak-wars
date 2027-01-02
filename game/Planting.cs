@@ -54,7 +54,7 @@ public sealed class Planting
         _all = new(land.Things.Length + 4000);
         Undergrowth.MakeReady();
         // Reading the files takes longest, so several are read at a time.
-        Parallel.ForEach([.. Flora.KindsOf(land), .. Undergrowth.Kinds], kind => PlantShapes.Of(kind));
+        Parallel.ForEach([.. Flora.KindsOf(land), .. Undergrowth.Kinds, "branch"], kind => PlantShapes.Of(kind));
         if (OS.GetCmdlineUserArgs().Contains("--nursery")) PlantNursery();
         else
         {

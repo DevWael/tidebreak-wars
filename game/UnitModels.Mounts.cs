@@ -21,9 +21,10 @@ public partial class UnitModels
 {
     private static readonly Dictionary<string, Mount> _mounts = [];
 
-    public static Mount MountOf(UnitType type)
+    public static Mount MountOf(UnitType type) => _mounts.TryGetValue(type.Model, out Mount known) ? known : Measured(type); // by itself: what the other one needs for its searching is made as soon as it is called
+
+    private static Mount Measured(UnitType type)
     {
-        if (_mounts.TryGetValue(type.Model, out Mount known)) return known;
         if (!Find(type, out int m)) return new Mount(1.5f, 4, -4, new(1, 2, -3), new(1, 2, 3), new(1, 2, 0), 1.5f, 1);
         Godot.Collections.Array parts = ((ArrayMesh)LoadLevels($"res://assets/units/{type.Model}.glb")[2]).SurfaceGetArrays(0);
         Vector3[] points = [.. parts[(int)Mesh.ArrayType.Vertex].AsVector3Array().Select(p => p * Models[m].Scale)];

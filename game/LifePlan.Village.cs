@@ -22,7 +22,7 @@ public sealed partial class LifePlan
     public readonly List<(Vector3 Place, int Village)> Beacons = [];
 
     // Of the houses with a tower: where its lamp hangs, at size 1.
-    private static readonly Dictionary<string, Vector3> _towers = new() { ["church"] = new(-4.6f, 9.5f, 2.15f), ["n8"] = new(-4.4f, 10.4f, 1.6f), ["s7"] = new(0, 3.3f, 3.6f), ["d6"] = new(-4.7f, 13.6f, 4.0f) };
+    private static readonly Dictionary<string, Vector3> _towers = new() { ["church"] = new(-4.6f, 9.5f, 2.15f), ["n8"] = new(-4.4f, 10.4f, 1.6f), ["amber-church"] = new(-5.6f, 8.5f, 2.9f), ["s7"] = new(0, 3.3f, 3.6f), ["d6"] = new(-4.7f, 13.6f, 4.0f) };
 
     private static readonly string[] _small = ["pole", "ferns", "caps", "stones", "drift", "hedge", "hedge-b"]; // one can stand beside them
     private readonly Dictionary<(float X, float Z), LandPlan.Home> _built = [];

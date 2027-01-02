@@ -22,7 +22,8 @@ public partial class Effects
         public readonly MultiMesh Draw = draw;
         /// <summary>A copy of the places, only for measurements.</summary>
         public readonly Transform3D[]? Kept = OS.GetCmdlineUserArgs().Any(a => a == "--heavy" || a.StartsWith("--range=")) ? new Transform3D[draw.InstanceCount] : null;
-        private int _next;
+        private readonly int _all = draw.InstanceCount; // noted, because each question to the engine takes as long as an answer that is needed
+        private int _next, _visible = draw.VisibleInstanceCount;
         private double _lastEnds;
         private readonly double[] _until = [.. Enumerable.Repeat(-1.0, draw.InstanceCount)]; // when each ends
         private readonly int[] _ends = new int[80]; // how many end in each tenth of a second from now on
@@ -34,12 +35,12 @@ public partial class Effects
         public void Put(in Transform3D where, Color colour, Color more, double now, float lasts)
         {
             int at = _next;
-            _next = (_next + 1) % Draw.InstanceCount;
+            _next = _next + 1 == _all ? 0 : _next + 1;
             Draw.SetInstanceTransform(at, where);
             if (Kept != null) Kept[at] = where;
             Draw.SetInstanceColor(at, colour);
             Draw.SetInstanceCustomData(at, more);
-            if (Draw.VisibleInstanceCount <= at) Draw.VisibleInstanceCount = at + 1;
+            if (_visible <= at) Draw.VisibleInstanceCount = _visible = at + 1;
             _lastEnds = Math.Max(_lastEnds, now + lasts);
             // One that makes place for another no longer counts.
             if (Tenth(_until[at]) > _tenth) (_ends[Tenth(_until[at]) % _ends.Length], Alive) = (_ends[Tenth(_until[at]) % _ends.Length] - 1, Alive - 1);
@@ -60,8 +61,8 @@ public partial class Effects
                 Alive = Math.Max(0, Alive - _ends[at]);
                 _ends[at] = 0;
             }
-            if (now <= _lastEnds || Draw.VisibleInstanceCount == 0) return;
-            (Draw.VisibleInstanceCount, _next, Alive) = (0, 0, 0); Array.Clear(_ends); Array.Fill(_until, -1); // quiet: nothing to look at for the graphics card either
+            if (now <= _lastEnds || _visible == 0) return;
+            (Draw.VisibleInstanceCount, _visible, _next, Alive) = (0, 0, 0, 0); Array.Clear(_ends); Array.Fill(_until, -1); // quiet: nothing to look at for the graphics card either
         }
     }
 

@@ -132,11 +132,13 @@ public partial class UnitModels
 
     /// <summary>Whether a wall of a house stands at a place.</summary>
     public Func<float, float, bool>? Walled { get; set; }
+    /// <summary>Whether one stands within 7 m: most of a land has none, and then nobody has to look around.</summary>
+    public Func<float, float, bool>? NearWalls { get; set; }
 
     /// <summary>Where the middle of a squad is drawn: a step away from the walls beside it.</summary>
     private Vector3 OffWalls(Vector3 place)
     {
-        if (Walled == null || Walled(place.X, place.Z)) return place; // a squad on a roof is all right
+        if (Walled == null || NearWalls?.Invoke(place.X, place.Z) == false || Walled(place.X, place.Z)) return place; // a squad on a roof is all right
         Vector3 away = Vector3.Zero;
         for (int n = 0; n < 8; n++)
             if (Turned(Vector3.Back, n * Mathf.Tau / 8) is var way && Walled(place.X + way.X * 2.2f, place.Z + way.Z * 2.2f)) away -= way;
@@ -147,7 +149,7 @@ public partial class UnitModels
     private Vector3 Free(Vector3 middle, Vector3 post)
     {
         Vector3 off = post - middle;
-        if (Walled == null || off.LengthSquared() < 0.01f || Walled(middle.X, middle.Z)) return post;
+        if (Walled == null || off.LengthSquared() < 0.01f || off.LengthSquared() < 25 && NearWalls?.Invoke(middle.X, middle.Z) == false || Walled(middle.X, middle.Z)) return post;
         Vector3 wide = off.Normalized() * 1.1f; // his shoulders too
         foreach (float turn in (ReadOnlySpan<float>)[0, 0.7f, -0.7f, 1.4f, -1.4f, 2.1f, -2.1f, 3.1f])
             if (Turned(off + wide, turn) is var far && !Walled(middle.X + far.X, middle.Z + far.Z)) return middle + Turned(off, turn);
@@ -168,8 +170,10 @@ public partial class UnitModels
 
     /// <summary>Where a squad stood in the last picture, and for whom of it the place is known.</summary>
     private struct Stood { public int Type, Known; public Vector3 Place, Middle; public float Heading; }
+    private Man _posed; // the one who is drawn now, for a photo
     private readonly Stood[] _stood = new Stood[Snapshot.Capacity];
     private readonly Vector3[] _posts = new Vector3[Snapshot.Capacity * MostFigures];
+    private readonly (float X, float Z, float Y, float Squad)[] _feet = new (float, float, float, float)[Snapshot.Capacity * MostFigures]; // where each man was last, the ground there, and how high his squad stood
 
     private void DrawSquad(int unit, int m, UnitType type, Vector3 place, float heading, float? aim, bool moves, float burnt, int figures, Color colour, Func<float, float, float>? ground)
     {
@@ -210,7 +214,11 @@ public partial class UnitModels
             if (seen) Lives(ref man, unit, n, all, model.Scale, did == man.Does ? was : man.Part, man.Speed > 0.35f && deed is Deed.None or Deed.LiesLow);
             if (!seen) continue;
             Vector3 at = man.At;
-            at.Y = ground != null ? ground(at.X, at.Z) : place.Y;
+            // Who stands still stands on the same ground, and it is asked again with the place of the squad. Not in the water, which rises.
+            ref (float X, float Z, float Y, float Squad) foot = ref _feet[own];
+            if (ground == null) at.Y = place.Y;
+            else if (stands && foot.X == at.X && foot.Z == at.Z && foot.Squad == place.Y && foot.Y > place.Y - 1) at.Y = foot.Y;
+            else foot = (at.X, at.Z, at.Y = ground(at.X, at.Z), place.Y);
             if (OnRope(unit, n) is { } down)
             {
                 if (down <= 0) continue; // he is still inside
@@ -219,7 +227,8 @@ public partial class UnitModels
             }
             man.At.Y = at.Y;
             at += new Vector3(at.X - middle.X, 0, at.Z - middle.Z) * wider; // for the eye only: he stays where he is
-            Man shown = Posed(unit, n, all, man);
+            if (Poses.Count > 0) _posed = Posed(unit, n, all, man);
+            ref readonly Man shown = ref (Poses.Count > 0 ? ref _posed : ref man);
             float twist = TwistOf(shown, unit, aim, moves);
             var body = new Basis(Vector3.Up, shown.Faces);
             if (model.Rides) body *= new Basis(Vector3.Back, -man.Tilts) * new Basis(Vector3.Right, man.Nods);

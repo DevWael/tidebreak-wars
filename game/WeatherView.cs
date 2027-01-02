@@ -58,6 +58,8 @@ public sealed partial class WeatherView : Node3D
 
     /// <summary>What lasts near the view now, and how strongly, for the sound.</summary>
     public (WeatherKind Kind, float Strength) Now { get; private set; }
+    /// <summary>Where its wind goes.</summary>
+    public Vector3 Way => new(_way.X, 0, _way.Y);
     /// <summary>How many drops, flakes or grains are in the air now.</summary>
     public int InTheAir => _pieces.Visible ? _air.VisibleInstanceCount : 0;
     /// <summary>What the hour leaves of the light in the mist: see NightView.</summary>

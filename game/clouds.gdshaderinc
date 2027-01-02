@@ -14,7 +14,7 @@ vec2 on_sheet(vec3 place, vec3 eye) { return place.xz + (eye.xz - place.xz) * (C
 vec4 clouds(vec2 at) {
 	// A large bank below and a smaller one over it. The second has its directions exchanged: the light comes along the
 	// diagonal, so it still fits, and nobody sees that both are the same picture.
-	vec2 wind = TIME * vec2(1.3, 0.5) + weather_drift;
+	vec2 wind = weather_drift - TIME * vec2(1.3, 0.5); // they go where the smoke goes
 	vec2 low = texture(cloud_map, (at + wind) / 330.0).rg, high = texture(cloud_map, (at.yx + wind.yx * 1.9 + vec2(71.0, 13.0)) / 215.0).rg;
 	float mist = texture(cloud_map, (at + wind * 0.5) / 900.0 + 0.37).r; // some parts are thicker than others
 	// Under the banks lies an even sheet, so that a gap shows only deeper cloud.

@@ -309,6 +309,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     {
         Rect2 box = MapBox;
         Area(Frame);
+        NameBases(now, box);
         if (box != Room) PaintBeside(box);
         DrawTextureRect(_map, box, false);
         Vector2 scale = box.Size / _size;

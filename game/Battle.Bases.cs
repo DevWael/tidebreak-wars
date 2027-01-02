@@ -186,7 +186,7 @@ public partial class Battle
         PlaceCell = cell;
         PlaceGround = Match.GroundUnder(Placing, cell);
         bool wants = Match.WantsLegs(Placing, cell);
-        if (!_legsChosen || !wants) PlaceOnLegs = wants && Base!.Money >= Match.LegsCost(Player, Placing);
+        if (!_legsChosen || !wants) PlaceOnLegs = wants && Match.CanPayLegs(Player, Placing);
         return Now.Knows(cell) ? Unfolding >= 0 ? Match.CheckUnfold(Player, Unfolding, cell, PlaceOnLegs) : Match.CheckPlace(Player, Placing, cell, PlaceOnLegs) : Site.Unseen;
     }
 

@@ -17,6 +17,7 @@ uniform float fine; // 1: a model of tools/blender: see unit.gdshader
 uniform vec3 ring;
 uniform vec3 axle;
 uniform float recoil;
+uniform vec4 lifts; // where its barrel or its head tilts: y and z of the joint, from which part on, and 1 when it has one. How far is hidden in MODEL_MATRIX: BuildingModels.Gunnery.cs
 uniform vec4 sags; // how it hangs without power: y and z of the axle, how far, and which part: 2 the barrel, 1 the whole head
 global uniform float snow_cover;
 global uniform float dust_cover;
@@ -127,6 +128,7 @@ void vertex() {
 		}
 		VERTEX += axle;
 	} else if (part > 0.5) {
+		vec3 told = lifts.w > 0.5 ? (vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz)) - 1.0) * 1000.0 : vec3(0.0); // heat, how far up, and which of two barrels kicks
 		if (moves == 1) VERTEX.y += INSTANCE_CUSTOM.x;
 		else if (moves == 2) VERTEX.x += INSTANCE_CUSTOM.x;
 		else if (moves == 3) VERTEX.x += sign(VERTEX.x) * INSTANCE_CUSTOM.x;
@@ -141,7 +143,14 @@ void vertex() {
 					BINORMAL.zy = turned(BINORMAL.zy, down);
 				}
 			} else if (part == 2.0 && recoil > 9.0) VERTEX = KICK > 0.98 ? ring : VERTEX - vec3(0.0, 0.0, 2.6 * KICK); // what it shoots is gone, until the next one is pushed in from behind
-			else if (part == 2.0) VERTEX.z -= recoil * KICK;
+			else if (part == 2.0) VERTEX.z -= recoil * KICK * (abs(told.z) < 0.5 || told.z * VERTEX.x > 0.0 ? 1.0 : 0.0);
+			if (lifts.w > 0.5 && part >= lifts.z && abs(told.y) > 0.0005) {
+				VERTEX.zy = turned(VERTEX.zy - lifts.yx, -told.y) + lifts.yx;
+				NORMAL.zy = turned(NORMAL.zy, -told.y);
+				TANGENT.zy = turned(TANGENT.zy, -told.y);
+				BINORMAL.zy = turned(BINORMAL.zy, -told.y);
+			}
+			if (part == 2.0 && told.x > 0.05) facing *= 1.0 + 0.3 * clamp(told.x * 1.3 - 0.45, 0.0, 0.8) * smoothstep(lifts.y + 0.6, lifts.y + 3.0, body.z); // a hot barrel: fragment() reads it out of this
 			VERTEX -= ring;
 			VERTEX.xz = turned(VERTEX.xz, INSTANCE_CUSTOM.x);
 			VERTEX += ring;
@@ -173,7 +182,7 @@ void fragment() {
 		detail = texture(detail_map, UV);
 	}
 	float flows = lives > 4 ? flow(body, facing, loaded, colour) : 0.0;
-	float glow = colour.a * power;
+	float glow = colour.a * power, hot = max(0.0, length(facing) - 1.003) * 3.3;
 	// Fires breathe and flicker, each at its own pace, and higher while something is made. What is blue in the works of NATO beats slowly.
 	if (glow > 0.02) {
 		float own = floor(body.x * 0.45) * 1.7 + floor(body.z * 0.45) * 2.9 + MODEL_MATRIX[3].x;
@@ -251,12 +260,12 @@ void fragment() {
 	vec3 fresh = marks_row > 0.5 ? marked(painted, int(marks_row + 0.5), body, facing, blot) : vec3(0.0);
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	if (ash_fall.w > 0.0) painted = mix(painted, ASH, 0.8 * ash_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * smoothstep(0.35, 0.85, facing.y) * (1.0 - 0.6 * trim) * (1.0 - burnt));
-	// Snow, dust and rain lie on roofs and ledges: what the land always has, and what the weather brings and takes away again.
+	// Snow, dust and rain lie on roofs and ledges: what the land always has, and what the weather brings and takes away again. The colour of the player is swept: it says whose base that is.
 	float snow = max(weather.y, min(1.0, snow_cover * 1.6)), dust = max(weather.z, dust_cover), roof = smoothstep(0.18, 0.58, facing.y) * (1.0 - burnt) * (1.0 - flows);
 	float drift = 1.0 - blot;
 	if (snow + dust > 0.0) {
 		float warm = 1.0 - min(glow * 4.0, 1.0);
-		painted = mix(painted, vec3(0.60, 0.655, 0.72), warm * roof * smoothstep(0.72 - 0.52 * snow, 0.80 - 0.50 * snow, drift) * snow * (1.0 - 0.30 * trim));
+		painted = mix(painted, vec3(0.60, 0.655, 0.72), warm * roof * smoothstep(0.72 - 0.52 * snow, 0.80 - 0.50 * snow, drift) * snow * (1.0 - 0.85 * trim));
 		painted = mix(painted, DUST, roof * smoothstep(0.35, 0.62, drift + 0.25 * dust) * dust * (0.62 - 0.30 * trim));
 		painted = mix(painted, DUST, dust * 0.45 * smoothstep(2.2, 0.0, body.y) * (1.0 - trim)); // and against the foot of its walls
 	}
@@ -292,6 +301,7 @@ void fragment() {
 		vec3 mirrored = mix(vec3(0.045, 0.050, 0.028), mix(vec3(0.62, 0.70, 0.78), vec3(0.13, 0.27, 0.52), clamp(high * 1.4, 0.0, 1.0)), smoothstep(-0.03, 0.03, high));
 		EMISSION = mix(EMISSION, mirrored * under_cloud, (0.10 + 0.65 * pow(1.0 - front, 3.0)) * (1.0 - night.x) * (1.0 - mist) * sight * mix(0.35, 1.0, 1.0 - smoothstep(0.10, 0.25, wide_)));
 	}
+	EMISSION += vec3(1.50, 0.24, 0.02) * hot * hot * sight * (1.0 - burnt);
 	EMISSION += fresh * sight + painted * around.rgb * under_cloud * max(sight, 0.25) * (1.0 - mist);
 	ROUGHNESS *= 1.0 - weather.x * mix(0.40, 0.80, roof * smoothstep(0.42, 0.56, drift));
 	if (weather.x > 0.0) { // what is nearly black would sink into dark ground in the rain: there it mirrors the grey sky a little

@@ -32,10 +32,15 @@ public sealed class MatchState
     private static byte[]? _room; // what the last save was written into, for the next one, also in the next match
 
     /// <summary>
-    /// The same bytes, still where they were written: the match may go on as soon as this is done, and whoever wants them for longer copies them
-    /// afterwards. Dispose it, so that the next one finds room that is there already. Fresh memory took more time than all the writing.
+    /// Takes the state at this moment. The match may go on as soon as this is done, and the bytes are put together afterwards, by whoever wants them. They are
+    /// those of <see cref="Save"/>. Dispose it, so that the next one finds room that is there already.
     /// </summary>
-    public Held Hold(bool orders = true)
+    public Held Hold(bool orders = true) => Take(orders, false);
+
+    /// <summary>For the tests: the same bytes, written one after the other by this thread alone, while the match stands still.</summary>
+    public byte[] SaveInTurn(bool orders = true) { using Held held = Take(orders, true); return held.ToArray(); }
+
+    private Held Take(bool orders, bool inTurn)
     {
         // The head has a pen of its own, because it is read before there is a match with numbers for its objects.
         var pen = new Pen(into: Interlocked.Exchange(ref _room, null));
@@ -43,27 +48,47 @@ public sealed class MatchState
         Form<MatchSetup>.The.Write(pen, ref setup);
         pen.Byte(_replay ? (byte)1 : (byte)0);
         pen.Long((long)_origin.Total);
-        int at = pen.Written.Length;
+        int at = pen.Length;
         pen.Long(0);
         pen.Int(Match.Log.Count);
         Match match = Match;
-        Task<ulong> print = Task.Run(match.Fingerprint); // both only read
-        var body = new Pen(_origin, pen.Room(), pen.Written.Length, _objects) { Hollow = orders ? null : Match.Log };
+        var taking = new Taking(match.Fingerprint); // it only reads, as all the others
+        var body = new Pen(_origin, pen.Room(), pen.Length, _objects) { Hollow = orders ? null : Match.Log, Taking = inTurn ? null : taking };
+        ulong print;
         try { Form<Match>.The.Write(body, ref match); }
-        finally { print.Wait(); } // the match may not go on before that
-        body.PutLong(at, (long)print.Result);
+        finally { print = taking.Finish(); } // the match may not go on before that
+        body.PutLong(at, (long)print);
         _objects = body.Met.Count * 9 / 8;
-        return new Held(body.Room(), body.Written.Length);
+        return new Held(taking, body.Room(), body.Length, _origin);
     }
 
-    /// <summary>A state that was just written.</summary>
+    /// <summary>A state that was just taken. Its bytes can be had once.</summary>
     public sealed class Held : IDisposable
     {
         private byte[]? _bytes;
         private readonly int _length;
-        internal Held(byte[] bytes, int length) => (_bytes, _length) = (bytes, length);
-        public byte[] ToArray() => _bytes.AsSpan(0, _length).ToArray();
-        public void Dispose() { if (Interlocked.Exchange(ref _bytes, null) is { } bytes) Volatile.Write(ref _room, bytes); }
+        private readonly Taking _taking;
+        private readonly Origin _origin;
+        internal Held(Taking taking, byte[] bytes, int length, Origin origin) => (_taking, _bytes, _length, _origin) = (taking, bytes, length, origin);
+
+        public byte[] ToArray()
+        {
+            var all = new System.Buffers.ArrayBufferWriter<byte>(_length * 2);
+            Write(bytes => System.Buffers.BuffersExtensions.Write(all, bytes));
+            return all.WrittenSpan.ToArray();
+        }
+
+        /// <summary>The same bytes packed for a file, without a copy of all of them in between.</summary>
+        public Packed Pack() => Packed.Of(Write);
+
+        private void Write(Action<ReadOnlySpan<byte>> into) => _taking.Write(_bytes.AsSpan(0, _length), _origin, into);
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _bytes, null) is not { } bytes) return;
+            _taking.Leave();
+            Volatile.Write(ref _room, bytes);
+        }
     }
 
     /// <summary>
@@ -72,7 +97,8 @@ public sealed class MatchState
     /// </summary>
     public void MakeReady()
     {
-        long wanted = Math.Max(1 << 20, _origin.Size * 3 / 8); // a long match with eight sides needed 31 of 122 MB
+        long wanted = Math.Max(1 << 20, _origin.Size / 12); // a war of 2,000 on a land with 184 MB needed 9 for the objects, and 32 for the lists
+        Taking.MakeRoom(_origin.Size / 4);
         if (Volatile.Read(ref _room) is not { } there || there.Length < wanted)
         {
             var room = new byte[wanted];

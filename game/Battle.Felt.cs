@@ -78,10 +78,13 @@ public partial class Battle
         float ran = Math.Min(reach, Shock.Run(blow.Size, age)), swam = Math.Min(reach * 0.85f, Shock.Swims(blow.Size, age));
         if (delta <= 0) return true;
         var from = new Vector2(blow.Place.X, blow.Place.Z);
+        float most = Math.Max(ran, swam) + 0.1f, least = Math.Min(blow.Ran, blow.Swam) - 0.1f;
         if (ran > blow.Ran || swam > blow.Swam)
             for (int i = 0; i < Now.Count; i++)
             {
-                if (!Now.Alive[i] || Now.Within[i] >= 0 || Now.Kind[i] is not (Mover.Foot or Mover.Ship or Mover.Land or Mover.Hover)) continue;
+                // Nearly all are far from the front: that is seen at once.
+                if (Now.Place[i] is var there && (there.X - from.X) * (there.X - from.X) + (there.Z - from.Y) * (there.Z - from.Y) is var wide && (wide > most * most || least > 0 && wide < least * least)) continue;
+                if (!Now.Alive[i] || Now.Within[i] >= 0 || Now.IsInside(i) || Now.Kind[i] is not (Mover.Foot or Mover.Ship or Mover.Land or Mover.Hover)) continue;
                 Vector3 place = Now.Place[i];
                 float far = from.DistanceTo(new Vector2(place.X, place.Z));
                 bool ship = Now.Kind[i] == Mover.Ship;

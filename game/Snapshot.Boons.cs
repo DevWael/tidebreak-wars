@@ -7,8 +7,9 @@ namespace TidebreakWars.Game;
 /// <param name="NextAt">Points in all that open the next choice, or 0 when none is left.</param>
 public sealed record BoonsView(int Points, int Earned, int NextAt, BoonKind[] Offers, (BoonKind Kind, BoonLack Lack, int Wait)[] Own)
 {
-    /// <summary>From the top of the column: what can be chosen, what can be used, and the rest.</summary>
-    public BoonKind[] InOrder => [.. Offers, .. Own.OrderBy(o => o.Lack == BoonLack.None ? 0 : 1).Select(o => o.Kind)];
+    /// <summary>From the top of the column: his own in the order in which he chose them, then what can be chosen. None ever moves: a power that
+    /// became ready once took the place of another under his mouse, and he held the sea instead of calling for repairs.</summary>
+    public BoonKind[] InOrder => [.. Own.Select(o => o.Kind), .. Offers];
 }
 
 /// <summary>A power at work that the player may see.</summary>

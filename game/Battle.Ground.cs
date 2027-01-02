@@ -18,7 +18,7 @@ public partial class Battle
         AddChild(WaterMarks = new WaterMarks(_terrain, _effects));
     }
 
-    /// <summary>Development only, for pictures: --marks="KIND,X,Z,SIZE,LASTS,SECONDS[,AGE];..." leaves a Crater, Burn, Ring, Foam or Oil so many seconds after the first picture, as if it were AGE seconds old.</summary>
+    /// <summary>Development only, for pictures: --marks="KIND,X,Z,SIZE,LASTS,SECONDS[,AGE];..." leaves a Crater, Burn, Ring, Foam, Oil, a Shell that hits a wood or a Blaze in it so many seconds after the first picture, as if it were AGE seconds old.</summary>
     private static readonly List<string[]> _marks = [.. (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--marks="))?[8..] ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(m => m.Split(','))];
 
     private void LeaveMarks(float level)
@@ -30,7 +30,7 @@ public partial class Battle
             string[] mark = due[n];
             _marks.Remove(mark);
             (Vector3 place, float size, float lasts) = (new Vector3(mark[1].ToFloat(), level, mark[2].ToFloat()), mark[3].ToFloat(), mark[4].ToFloat());
-            switch (mark[0]) { case "Crater": Scars.Crater(place, size); break; case "Burn": Scars.Burn(place, size, lasts); break; case "Ring": WaterMarks.Ring(place, size); break; case "Foam": WaterMarks.Foam(place, size, lasts); break; case "Oil": WaterMarks.Oil(place, size, lasts); break; } // no text
+            switch (mark[0]) { case "Crater": Scars.Crater(place, size); break; case "Burn": Scars.Burn(place, size, lasts); break; case "Ring": WaterMarks.Ring(place, size); break; case "Foam": WaterMarks.Foam(place, size, lasts); break; case "Oil": WaterMarks.Oil(place, size, lasts); break; case "Shell": Scars.Crater(place, size); _terrain.Scenery?.Fell(place, size, false); break; case "Blaze": Scars.Burn(place, size, lasts); _terrain.Scenery?.Fell(place, size, true); break; } // no text
             for (float left = Age(mark) - (n + 1 < due.Length ? Age(due[n + 1]) : 0); left > 0; left -= 0.1f) { Scars.Draw(level, place, 0, 0.1f); WaterMarks.Draw(level, place, 0, null, 0.1f); }
         }
 

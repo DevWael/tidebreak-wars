@@ -39,6 +39,7 @@ public partial class Weigh(Main main, string parts, Action<double>? told = null)
 
     private async Task Scene(string part)
     {
+        if (part == "saving") { await Saving(); return; } // no text
         (WeatherView.Forced, bool drawn) = (null, DisplayServer.GetName() != "headless");
         bool late = part is "late" or "latenight" or "latestorm", dark = part.EndsWith("night"), storm = part.EndsWith("storm") || part == "stormnight"; // no text
         MatchSetup setup = late ? MatchSetup.Teams(3, _map, "1v1v1v1v1v1v1v1") : MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia") with { Map = _map, PointsToWin = 1_000_000 };
@@ -75,6 +76,10 @@ public partial class Weigh(Main main, string parts, Action<double>? told = null)
         bool air = OS.GetCmdlineUserArgs().Contains("--blink-air"), blink = air || OS.GetCmdlineUserArgs().Contains("--blink"); // no text: the life of the bases goes on and off every half second, so that both are measured in one run. --blink-air: the same with what docs/sky-alive.md added. --swap: the other one begins, WITH and WITHOUT change places
         bool swaps = OS.GetCmdlineUserArgs().Contains("--swap"); // no text
         if (counts) { Spent.Switch(true); Spent.EachPanel = []; }
+        Wants? wants = OS.GetCmdlineUserArgs().Contains("--wants") ? new() : null; // no text: who asks for memory
+        if (wants != null) (Spent.Weighs, asked) = (true, GC.GetTotalAllocatedBytes());
+        Array.Clear(Spent.Asked); Spent.AskedOfPanel.Clear();
+        long here = GC.GetAllocatedBytesForCurrentThread();
         for (int n = 0; n < pictures; n++)
         {
             if (air) Soaring.Flies = (n / 37 % 2 == 0) != swaps; else if (blink) BuildingLife.Shows = n / 37 % 2 == 0;
@@ -87,7 +92,10 @@ public partial class Weigh(Main main, string parts, Action<double>? told = null)
         if (counts && blink)
             for (int on = 0; on < 2; on++)
                 GD.Print($"  {(on == 0 ? "WITH" : "WITHOUT")} " + string.Join(", ", Spent.Names.Select((name_, k) => $"{name_} {parts_[k].Where((_, n) => n / 37 % 2 == on && n % 37 > 2).Order().Skip(20).SkipLast(60).Average():F4}"))); // no text
-        if (counts) GD.Print("  PARTS " + string.Join(", ", Spent.Names.Select((name_, k) => $"{name_} {parts_[k].Order().ElementAt(parts_[k].Count / 2):F3}")) + " ms in the middle");
+        // Which pictures were the longest, and what they did.
+        if (wants != null) { GD.Print($"  this thread asks for {(GC.GetAllocatedBytesForCurrentThread() - here) / 1024.0 / pictures:F1} KB for a picture, all of them {(GC.GetTotalAllocatedBytes() - asked) / 1024.0 / pictures:F1}: " + string.Join(", ", Spent.Names.Select((name_, n) => $"{name_} {Spent.Asked[n] / 1024.0 / pictures:F1}"))); GD.Print("  bytes of the panels: " + string.Join(", ", Spent.AskedOfPanel.OrderByDescending(a => a.Value).Take(24).Select(a => $"{a.Key} {a.Value / pictures}"))); wants.Tell(); } // no text
+        if (counts) foreach ((double took_, int n) in scripts.Select((s, n) => (s, n)).OrderByDescending(s => s.s).Take(5)) GD.Print($"  picture {n}: {took_:F1} ms, " + string.Join(", ", Spent.Names.Select((name_, k) => (name_, Took: parts_[k][n])).Where(p => p.Took > 0.4).OrderByDescending(p => p.Took).Select(p => $"{p.name_} {p.Took:F1}"))); // no text
+        if (counts) GD.Print("  PARTS "+ string.Join(", ", Spent.Names.Select((name_, k) => $"{name_} {parts_[k].Order().ElementAt(parts_[k].Count / 2):F3}")) + " ms in the middle");
         if (counts) GD.Print("  PANELS " + string.Join(", ", Spent.EachPanel!.OrderByDescending(e => e.Value.All).Take(14).Select(e => $"{e.Key} {e.Value.All / pictures:F3} (most {e.Value.Most:F1})")) + " ms for each picture"); // no text
         _asked = (GC.GetTotalAllocatedBytes() - asked) / 1024.0 / (pictures + 60);
         double[] order = [.. scripts.Order()];

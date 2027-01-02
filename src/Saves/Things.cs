@@ -6,9 +6,12 @@ namespace TidebreakWars.Saves;
 /// </summary>
 public static class Things
 {
+    /// <summary>Makes ready whatever such a thing can hold, so that the first one is written as quickly as all others.</summary>
+    public static void Prepare<T>() => Form<T>.The.Prepare([]);
+
     public static byte[] Write<T>(T thing) where T : class
     {
-        var pen = new Pen();
+        var pen = new Pen(into: new byte[1 << 16]); // most are smaller
         Form<T>.The.Write(pen, ref thing);
         return pen.Written.ToArray();
     }

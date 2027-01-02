@@ -161,11 +161,29 @@ public class EconomyTests
         Assert.Equal((1, 1), (World.Events.Count(e => e.Kind == EventKind.LowPower), World.Events.Count(e => e.Kind == EventKind.PowerBack)));
     }
 
+    [Theory]
+    [InlineData("Storm Coast"), InlineData("Salt Coast"), InlineData("Great Delta"), InlineData("Northern Fjords"), InlineData("Coral Isles"), InlineData("Amber Estuary"), InlineData("Ember Island"), InlineData("Sunken Harbour")]
+    public void The_vent_beside_his_base_is_a_persons_from_the_start(string coast)
+    {
+        for (int start = 0; start < new Match(MatchSetup.Bases(1) with { Map = coast }).World.Map.Plan.Starts.Length; start++)
+        {
+            MatchSetup setup = MatchSetup.Bases(1, null, BotLevel.Hard) with { Map = coast };
+            int other = start == 0 ? 1 : 0;
+            var match = new Match(setup with { Players = [setup.Players[0] with { Start = start }, setup.Players[1] with { Start = other }] });
+            int mine = Array.IndexOf(match.Owner, 0);
+            int hall = Enumerable.Range(0, match.World.Count).First(i => match.World.Player[i] == 0 && match.World.TypeOf(i).Role == Role.Command);
+            Assert.True(mine >= 0, $"{coast}, start {start}: " + string.Join(" ", match.World.Map.Vents.Select(v => (int)Math.Sqrt(Math.Pow(v.X - match.World.X[hall], 2) + Math.Pow(v.Y - match.World.Y[hall], 2)) / 1000).Order().Take(3)) + " m");
+            Assert.Single(match.Owner, o => o == 0);
+            Assert.DoesNotContain(1, match.Owner);
+        }
+    }
+
     [Fact]
     public void A_held_vent_with_an_extractor_earns_and_nobody_can_take_it()
     {
         Alone();
         int vent = Vent("North Terrace"), cell = Map_.Vents[vent].Cell;
+        (_match.Owner[vent], _match.Taker[vent], _match.Capture[vent]) = (-1, -1, 0);
         Assert.Equal(Site.NeedsVent, _match.CheckPlace(0, Extractor, cell, false));
         _match.Owner[vent] = 0;
         (_match.Taker[vent], _match.Capture[vent]) = (0, Match.CaptureTime);
@@ -314,6 +332,25 @@ public class EconomyTests
         Run(100);
         Assert.Equal((0, JobState.Waiting, -1), (Me.Queue[0].Work, Me.Queue[0].State, World.Aim[turret]));
         Assert.Equal(Types[Skiff].Health * 100, World.Health[enemy]);
+    }
+
+    [Fact]
+    public void Legs_are_paid_from_what_is_being_made_when_there_is_no_money()
+    {
+        int hangar = Add(Hangar, Home - 20), legs = _match.LegsCost(0, Plant), price = _match.PriceOf(0, Skiff);
+        Me.Queue.Add(new Job(Plant, World.IdOf(Hall), 700, 30_000, JobState.Ready));
+        Me.Queue.Add(new Job(Skiff, World.IdOf(hangar), price / 2, 10_000));
+        Me.Money = 0;
+        int spent = Me.Spent;
+        Assert.Equal(Site.Fine, _match.CheckPlace(0, Plant, Lowland, true));
+        Give(OrderKind.Place, Plant, Lowland, legs: true);
+        Run(1);
+        Assert.True(World.Legs[World.Count - 1]);
+        Job skiff = Assert.Single(Me.Queue);
+        Assert.InRange(Me.Money, 0, 20);
+        Assert.InRange(skiff.Paid, price / 2 - legs, price / 2 - legs + 20);
+        Assert.InRange(skiff.Work, 1, 9_999);
+        Assert.InRange(Me.Spent - spent, 0, 20);
     }
 
     [Fact]

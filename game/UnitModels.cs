@@ -223,6 +223,8 @@ public partial class UnitModels : Node3D
     private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
     private readonly int[] _figures = new int[Snapshot.Capacity], _squad = [.. Enumerable.Repeat(-1, Snapshot.Capacity)];
     private readonly Edges _edges = new();
+    /// <summary>What the camera of this picture sees.</summary>
+    public Edges View => _edges;
     private Vector3 _eye;
     private float _points, _delta;
     private double _clock;

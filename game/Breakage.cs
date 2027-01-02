@@ -22,6 +22,8 @@ public sealed partial class Breakage : Node3D
         internal Task<CutModel>? Cutting;
         internal bool Failed;
         internal MultiMesh? Group;
+        internal int Shown;         // what the engine was told last
+        internal bool There = true;
         internal Node3D? Draw;
         internal int Drawn = Warm.Pictures; // it is there for some pictures although nothing has broken yet: then its shader is ready
         internal int Next;
@@ -90,6 +92,9 @@ public sealed partial class Breakage : Node3D
 
     /// <summary>Asks the graphics card for what will be cut, if that is not known yet.</summary>
     public static void Read(string name, Mesh[] levels, int most) { if (!Cuts.ContainsKey(name) && !Raws.ContainsKey(name)) Raws[name] = CutModel.Read(levels, most); }
+
+    /// <summary>What is ready, or as far as it is wanted. Units ask it for each picture, so nothing is made for it.</summary>
+    public Look? Known(string name, bool read) => _looks.TryGetValue(name, out Look? look) && (read || look.Cutting != null || look.Failed) ? look : null;
 
     /// <summary>Makes a model ready to break. The cutting goes on beside the game.</summary>
     /// <param name="read">Only what has to be asked of the graphics card: the cutting begins when it is asked for again.</param>
@@ -177,6 +182,8 @@ public sealed partial class Breakage : Node3D
         	broken_heat = broken_lives ? 0.35 * smoothstep(0.1, 0.4, broken_burnt) : INSTANCE_CUSTOM.y; // below 0: how much grows on a wreck
 
         """;
+    // A building that was black when it fell does not become new in that moment: its soot stays on it, and only its fires go out.
+    private const string Keeps = "\tif (!broken_lives && fract(broken_was.a) > 0.05) hurt = fract(broken_was.a) * mix(0.30, 1.0, smoothstep(0.02, 0.35, INSTANCE_CUSTOM.y));\n"; // no text
     // Where it is torn one sees brick, concrete and steel, and what still glows.
     private const string Seen = """
 
@@ -289,7 +296,7 @@ public sealed partial class Breakage : Node3D
             code = code.Replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;");
             (int from, int to) = Body(code, "void vertex()"); // no text
             string vertex = code[from..to].Replace("INSTANCE_CUSTOM", "broken_was").Replace("floor(COLOR.a / 1024.0", "floor(COLOR.r_ / 1024.0").Replace("COLOR.a", "mod(COLOR.a, 32.0)").Replace("COLOR.r_", "COLOR.a"); // no text
-            string end = Last + (Knows("float", "burnt") ? "\tif (!broken_lives) burnt = broken_burnt;\n" : "") + (Knows("float", "hurt") ? "\tif (!broken_lives) hurt = 1.0;\n" : "") + (Knows("vec2", "hurt") ? "\tif (!broken_lives) hurt = vec2(0.6, 1.0);\n" : "") + (Knows("float", "unlit") ? "\tif (!broken_lives) { asleep = 1.0; unlit = 1.0; }\n" : ""); // no text
+            string end = Last + (Knows("float", "burnt") ? "\tif (!broken_lives) burnt = broken_burnt;\n" : "") + (Knows("float", "hurt") ? "\tif (!broken_lives) hurt = 1.0;\n" : "") + (Knows("float", "hurt") && Knows("float", "unlit") ? Keeps : "") + (Knows("vec2", "hurt") ? "\tif (!broken_lives) hurt = vec2(0.6, 1.0);\n" : "") + (Knows("float", "unlit") ? "\tif (!broken_lives) { asleep = 1.0; unlit = 1.0; }\n" : ""); // no text
             code = code[..from] + First + vertex + end + code[to..];
             (_, to) = Body(code, "void fragment()"); // no text
             code = code[..to] + Seen.Replace("BURNT", Knows("float", "burnt") ? "burnt" : "0.3").Replace("SOOTLESS", Knows("float", "hurt") ? "false" : "true").Replace("FACING_Y", Knows("vec3", "facing") ? "facing.y" : "0.0") + code[to..]; // no text
@@ -357,7 +364,7 @@ public sealed partial class Breakage : Node3D
         _taken[slot] = true;
         var broken = new Broken { Look = look, Where = scene.Stands, Colour = colour, Born = _clock, Stays = stays, Weight = weight, Lives = lives, Slot = slot, Tag = tag, Old = old, Keeps = keeps, Cools = cools };
         broken.Work = Workers.StartNew(() => { if (broken.Gone) return default; // somebody else has its place already
-            var way = new Collapse(cut, scene); return (way, way.ToPicture()); });
+            var way = new Collapse(cut, scene); byte[] picture = way.ToPicture(); return (way.KeepOnlyTheHeart(), picture); });
         _all.Add(broken);
         return broken;
     }
@@ -410,6 +417,7 @@ public sealed partial class Breakage : Node3D
                 (broken.Way, byte[] picture) = work.Result;
                 if (broken.Lives) System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(picture.AsSpan())[((Collapse.Rows - 1) * Collapse.Keys + 1) * 4 + 1] = (Half)1;
                 using Image image = Image.CreateFromData(Collapse.Keys, Collapse.Rows, false, Image.Format.Rgbah, picture);
+                Collapse.GiveBack(picture);
                 _poses.UpdateLayer(image, broken.Slot);
                 broken.Work = null;
                 broken.Born = clock; // it begins now
@@ -445,9 +453,9 @@ public sealed partial class Breakage : Node3D
         foreach (Look look in _looks.Values)
         {
             if (look.Group == null) continue;
-            look.Group.VisibleInstanceCount = look.Next;
+            if (look.Shown != look.Next) look.Group.VisibleInstanceCount = look.Shown = look.Next;
             if (look.Drawn > 0) look.Drawn--;
-            look.Draw!.Visible = look.Next > 0 || look.Drawn > 0;
+            if (look.There != (look.Next > 0 || look.Drawn > 0)) look.Draw!.Visible = look.There = !look.There;
         }
     }
 

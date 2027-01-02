@@ -114,7 +114,9 @@ public sealed partial class ResultScreen
         int me = Sides.Own, other = 1 - me;
         bool teams = battle.Match.Players.Length > 2;
         // Two people are called by their names: they often lead the same country.
-        string? Person(int side) => battle.Together != null && !teams && Sides.PlayersOf(side) is [var one] ? Sides.PersonOf(one) : null;
+        // Whoever has given himself a name has it here too when he plays alone, and the computer that of its commander.
+        string? Person(int side) => !teams && Sides.PlayersOf(side) is [var one] ? Persons.Of(one) : null;
+        string? Leader(int side) => !teams && Persons.Of(Battle.Player) != null && battle.Mission == null && Sides.PlayersOf(side) is [var one] && Commanders.Commander.Of(battle.Match.Setup.Players[one].Country) is { } leads ? T(leads.Name) : null;
         Named(me, Person(me) ?? (teams ? Sides.Name(me) : battle.Nation?.Name ?? T("You")), false);
         if (now.Wave is { } wave) AddWaves(row, wave);
         else
@@ -123,7 +125,7 @@ public sealed partial class ResultScreen
             Menu.Tag(row, tag, Kit.Quiet, Kit.Title);
             Number(of(other), HorizontalAlignment.Left);
         }
-        Named(other, Person(other) ?? (teams ? T("The enemy") : battle.EnemyNation?.Name ?? T("The enemy")), true);
+        Named(other, Person(other) ?? Leader(other) ?? (teams ? T("The enemy") : battle.EnemyNation?.Name ?? T("The enemy")), true);
 
         void Number(string text, HorizontalAlignment to)
         {
@@ -137,8 +139,14 @@ public sealed partial class ResultScreen
             HBoxContainer half = Menu.Row(row, 16); // both are equally wide, so the numbers stand in the middle
             (half.SizeFlagsHorizontal, half.Alignment) = (SizeFlags.ExpandFill, last ? BoxContainer.AlignmentMode.End : BoxContainer.AlignmentMode.Begin);
             if (!last) Flags(); // the flag stands at the edge
-            Menu.Heading(half, name, Kit.Title, Sides.Ink(Sides.Colour(side)));
+            if (Together.Called.CrestOf(name) >= 0) WithCrest(); else Menu.Heading(half, name, Kit.Title, Sides.Ink(Sides.Colour(side)));
             if (last) Flags();
+            // The crest stands between the flag and the name.
+            void WithCrest()
+            {
+                (CrestPlate plate, Label called) = Crest.Write(half, name, Kit.Title, Sides.Ink(Sides.Colour(side)), Sides.CoatOf(side, Sides.PlayersOf(side)[0]), 39);
+                if (last) half.MoveChild(plate, called.GetIndex());
+            }
             void Flags() { foreach (Nation nation in nations) half.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = nations.Length > 1 ? new Vector2(40, 26) : new Vector2(60, 39) }); }
         }
     }

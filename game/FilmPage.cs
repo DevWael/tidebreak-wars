@@ -98,13 +98,17 @@ public sealed partial class FilmPage(FilmWork work) : Control
     {
         int[] players = [.. Enumerable.Range(0, _show.Tape.Setup.Players.Length).Where(p => Sides.NationOf(p) != null).OrderBy(p => Sides.SideOf(p) != Sides.Own).ThenBy(Sides.SideOf)];
         if (Language.Rtl) Array.Reverse(players);
-        const float wide = 57, high = 37, gap = 12, between = 34;
+        const float wide = 57, high = 37, gap = 12;
+        // Below the flag of a person stands his name, as long as few play.
+        string?[] names = [.. players.Select(p => players.Length > 4 ? null : Persons.Of(p)?.Caps())];
+        float between = names.Any(n => n != null) ? Math.Max(34, names.Max(n => n == null ? 0 : Look.Wide(n, 30, Look.Title)) - wide + 40) : 34;
         float all = players.Length * (wide + gap) - gap + players.Zip(players.Skip(1)).Count(p => Sides.SideOf(p.First) != Sides.SideOf(p.Second)) * between, x = at.X - all / 2;
         for (int n = 0; n < players.Length; n++)
         {
             if (n > 0 && Sides.SideOf(players[n]) != Sides.SideOf(players[n - 1])) x += between;
             Flag(Sides.NationOf(players[n])!, new Rect2(x, at.Y - high / 2, wide, high), strength);
             DrawRect(new Rect2(x, at.Y + high / 2 + 7, wide, 5), new Color(Sides.Colour(Sides.SideOf(players[n])), strength)); // so that one knows them in the pictures
+            if (names[n] is { } called) Put(new Vector2(x + wide / 2, at.Y + high / 2 + 46), called, 30, new Color(Menu.Ink, strength), Look.Title);
             x += wide + gap;
         }
     }

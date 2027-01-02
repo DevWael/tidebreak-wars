@@ -44,7 +44,7 @@ public sealed partial class Match
         if (site != Site.Fine) return site;
         if (World.Map.Region(Mover.Land, cell) != World.Map.Region(Mover.Land, World.CellOf(slot)) || !World.Map.EverOpen(Mover.Land, cell)) return Site.NoWay;
         if (InTheWay(side, building, cell, known: true)) return Site.Taken;
-        return legs && WantsLegs(type, cell) && Players[player].Money < LegsCost(player, type) ? Site.NoMoney : Site.Fine;
+        return legs && WantsLegs(type, cell) && !CanPayLegs(player, type) ? Site.NoMoney : Site.Fine;
     }
 
     /// <summary>Whether a base can fold up now, and if not, why: the vehicle must not come out into the sea.</summary>
@@ -143,7 +143,7 @@ public sealed partial class Match
         World.Health[now] = (int)Math.Max(1, health * World.Types[type].Health / full);
         if (World.Types[type].IsBuilding)
         {
-            if (legs) Spend(Players[player], LegsCost(player, type));
+            if (legs) PayLegs(player, type);
             World.BeginFold(now, World.Tick + World.FoldTicks);
             Tell(EventKind.Unfolds, now, player, World.X[now], World.Y[now]);
         }

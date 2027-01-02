@@ -26,6 +26,13 @@ public readonly struct WorkClock
     [DllImport("libc", EntryPoint = "clock_gettime")]
     private static extern int GetTime(int clock, out Moment time);
 
+    [DllImport("libc", EntryPoint = "getrusage")]
+    private static extern int GetUse(int who, [Out] long[] use);
+    private static readonly long[] _use = new long[18];
+
+    /// <summary>Development only, on Linux: how often this thread has waited for something, and how often the system has taken the processor away from it.</summary>
+    internal static (long Own, long Forced) Waits() => OperatingSystem.IsLinux() && GetUse(1, _use) == 0 ? (_use[16], _use[17]) : default;
+
     private static double Worked()
     {
         int own = OperatingSystem.IsLinux() ? 3 : OperatingSystem.IsMacOS() ? 16 : -1; // the clock of a thread

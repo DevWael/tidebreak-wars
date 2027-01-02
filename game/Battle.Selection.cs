@@ -78,7 +78,7 @@ public partial class Battle
         _sight.Refresh(Camera, again: true);
         for (int i = 0; i < Now.Count; i++)
         {
-            if (!Now.Alive[i] && !Now.Remembered[i] || Now.Young[i] && !IsEnemy(i) || wanted != null && !wanted(Now.Team[i])) continue;
+            if (!Now.Alive[i] && !Now.Remembered[i] || Now.Young[i] && !IsEnemy(i) || Now.IsInside(i) || wanted != null && !wanted(Now.Team[i])) continue;
             if (Match.World.Types[Now.Type[i]].IsOfIsle)
             {
                 if (OffPart(i, screen) is var off && off < nearest) (nearest, best) = (off, i);
@@ -99,7 +99,9 @@ public partial class Battle
             if (IsGiant(Match.World.Types[Now.Type[i]]))
             {
                 Vector2 foot = Camera.UnprojectPosition(PlaceOf(i)), head = Camera.UnprojectPosition(PlaceOf(i) + Vector3.Up * 0.85f * GiantModels.HeightOf(Match.World.Types[Now.Type[i]].Model));
-                (distance, reach) = (Geometry2D.GetClosestPointToSegment(screen, foot, head).DistanceTo(screen), 1500f / _zoom * 2.6f);
+                // Its body and its legs reach far to both sides. While it walked, a click on it went past it into the water.
+                float side = (Camera.UnprojectPosition(PlaceOf(i) + Camera.GlobalBasis.X * Match.World.Types[Now.Type[i]].Radius / 1000f * 0.8f) - foot).Length();
+                (distance, reach) = (Geometry2D.GetClosestPointToSegment(screen, foot, head).DistanceTo(screen), Math.Max(1500f / _zoom * 2.6f, side));
             }
             if (wanted != null && OnSpySign(i, screen)) distance = 0; // only for a click that chooses: the mouse over an enemy building still tells about the building
             if (distance > Math.Max(16, reach) || distance >= nearest) continue;
@@ -183,9 +185,9 @@ public partial class Battle
 
     private void SelectWithin(Func<int, bool> Inside, bool add)
     {
-        bool units = Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsSnare(i) && Inside(i));
+        bool units = Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsSnare(i) && !Now.IsInside(i) && Inside(i));
         // Trucks go on with their work when soldiers are in the box too.
-        bool fighters = units && Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsTruck(i) && !IsSnare(i) && Inside(i));
-        Choose(i => (Now.Kind[i] != Mover.Fixed || !units) && !(fighters && IsTruck(i)) && !IsSnare(i) && Inside(i), add);
+        bool fighters = units && Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsTruck(i) && !IsSnare(i) && !Now.IsInside(i) && Inside(i));
+        Choose(i => (Now.Kind[i] != Mover.Fixed || !units) && !(fighters && IsTruck(i)) && !IsSnare(i) && !Now.IsInside(i) && Inside(i), add);
     }
 }

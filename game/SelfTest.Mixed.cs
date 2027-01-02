@@ -25,6 +25,7 @@ public partial class SelfTest
         "main: _matches", "main: _rate", "static: Ahead.", "static: Backdrop._clock", "static: BattleMusic.Pictures", "static: BattleMusic.Spent", "static: BattleMusic.Most", "static: Combo._until", "static: HomeFilm._drifts",
         "static: Landscape.Made", "static: LoadClock._start", "static: LoadingScreen._tip", "static: Map._made", "static: Sounds.Spent", "static: Strain._waits",
         "main: _drawn", "main: _played", "main: _sinceSave", "main: _watched", "static: Main._kept", "static: Graphics.Fights", "static: Look._", "static: Terrain.LaidClouds",
+        "static: Edges._last", // what the camera sees in this one picture: the number of the picture is part of it
         "static: CoatPictures._round", // counts the matches, so that what was begun for the last one stops
         "static: Pack._rules", "static: Identity._key", // reckoned once, at the first match with others
         "static: MatchChoice.", // what he has chosen for the next match: the page of it is looked at by itself

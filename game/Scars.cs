@@ -63,6 +63,7 @@ public sealed partial class Scars : Node3D
     {
         radius = Math.Clamp(radius, 1, 40);
         if (_terrain.Land.HeightAt(place.X, place.Z) < _level - 0.2f) return;
+        _terrain.Scenery?.Singe(place, radius * 1.5f + 3); // what stands beside it dries
         if (_burns.Find(b => b.Leaving <= 0 && b.Radius >= radius * 0.7f && Flat(b.Place, place) < b.Radius * 0.45f) is { } old)
         {
             (old.Age, old.Radius, old.Lasts) = (Math.Min(old.Age, 1.2f), Math.Max(old.Radius, radius), Math.Max(old.Lasts - old.Age, seconds));

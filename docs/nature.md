@@ -14,7 +14,7 @@ Everything here is for the eye. The map file still says where a plant stands and
 - **The line of high water.** Driftwood and weed lie in heaps where the highest sea ends. Rocks have the colour of their coast, are dark and wet below that line, and carry a belt of weed.
 ![Driftwood, weed and flowers on Great Delta, rocks on Storm Coast](../design/shots/nature-small.jpg)
 
-- **Wind** goes through woods and grass in waves. A storm bends them, and a helicopter presses down what is under it.
+- **Wind** goes through woods and grass in gusts that one can follow: [wind-and-leaves.md](wind-and-leaves.md). A storm bends them, and a helicopter presses down what is under it.
 - **Weather.** Leaves shine and get darker in rain, and snow lies on top of them. What stood in the tide is wet and dries.
 - **War.** Bushes and grass are pressed flat under vehicles. Trees fall away from a blast and lose leaves in it. Most of what burns falls, some stands. What burnt stays black and bare to the end of the match.
 
@@ -29,14 +29,15 @@ Everything here is for the eye. The map file still says where a plant stands and
 | `game/PlantShapes.cs` | Reads the shapes |
 | `game/Scenery.Plants.cs`, `Scenery.Trees.cs` | Draws them; what falls, burns and loses leaves |
 | `game/plant.gdshader`, `wind.gdshaderinc` | How they look, turn into simpler shapes and move |
-| `game/Undergrowth.cs`, `undergrowth.gdshader` | Grass, ferns, flowers |
+| `game/Scenery.Boughs.cs` | Boughs that break off, leaves that the wind takes, crowns that dry near a fire |
+| `game/Undergrowth.cs`, `undergrowth.gdshader`, `undergrowth_ears.gdshader` | Grass, ferns, flowers, and what stands on the fields |
 | `game/Battle.Nature.cs` | Which helicopters blow and who presses the grass |
 | `game/SelfTest.Nature.cs` | The part `nature` of the self-test |
 | `tools/blender/nature/` | Makes all shapes and pictures |
 
 ## How it works
 
-- **Leaves are triangles.** No picture has holes, so nothing is drawn twice or thrown away behind another leaf, and edges are clean without edge smoothing. All plants share one shader and one stack of pictures (`leaves.webp`).
+- **Leaves are triangles.** No picture has holes, so nothing is drawn twice or thrown away behind another leaf, and edges are clean without edge smoothing. All plants share one shader and one stack of pictures (`leaves.webp`). Only ripe corn is a picture with holes, because no triangle is as thin as an ear: [wind-and-leaves.md](wind-and-leaves.md).
 - **Three levels of detail without a jump.** Each leaf knows the point where it is fixed and how large it is on the next level. On the way there some leaves shrink to nothing and the others grow, so when the shape is changed both look the same. The same number takes the leaves off a burnt tree.
 - **The middle level throws the shadow** for the finest one too. Small bushes throw none.
 - **Pieces.** The plants of one shape in 128 x 128 m are one drawing (240 m for small ones). Where fewer than twelve of a shape stand, they take the shape that is most common there.

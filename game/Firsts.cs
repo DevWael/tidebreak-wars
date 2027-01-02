@@ -25,6 +25,7 @@ public partial class Firsts(Main main, string parts) : Node
     private long _from;
     private double _translated, _collected;
     private WorkClock _clock;
+    private (long Own, long Forced) _waits;
     private int _pieces;
     private ulong _shaders;
     private long _asked;
@@ -67,6 +68,7 @@ public partial class Firsts(Main main, string parts) : Node
         (_from, _translated, _collected) = (Stopwatch.GetTimestamp(), System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds, GC.GetTotalPauseDuration().TotalMilliseconds);
         (_pieces, _shaders, _asked) = ((int)System.Runtime.JitInfo.GetCompiledMethodCount(true), Ahead.Shaders, GC.GetAllocatedBytesForCurrentThread());
         Spent.Take(_spent);
+        _waits = WorkClock.Waits();
         _clock = WorkClock.Start(); // what takes longer than it works was waiting: only so can one tell a slow piece of the game from a busy machine
     }
 
@@ -80,6 +82,7 @@ public partial class Firsts(Main main, string parts) : Node
         if (!_counts || _from == 0) return;
         _all.Add(took);
         _works.Add(worked);
+        (long own, long forced) = WorkClock.Waits();
         ulong shaders = Ahead.Shaders - _shaders;
         string news = Names ? New() : "";
         if (news.Length > 0) GD.Print($"SHADERS {_part} {(_battle == null ? 0 : _battle.Now.Tick / (double)Tide.TicksPerSecond):F1} s, {What()}: {news}"); // no text
@@ -89,7 +92,7 @@ public partial class Firsts(Main main, string parts) : Node
         double? menuTime = _battle == null ? Time.GetTicksMsec() / 1000.0 : null;
         _slow.Add(new Slow(_part, What(), menuTime ?? _battle.Now.Tick / (double)Tide.TicksPerSecond, took, worked, System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - _translated, GC.GetTotalPauseDuration().TotalMilliseconds - _collected,
             (int)System.Runtime.JitInfo.GetCompiledMethodCount(true) - _pieces, shaders, GC.GetAllocatedBytesForCurrentThread() - _asked,
-            string.Join(", ", _spent.Select((ms, n) => (ms, n)).Where(s => s.ms >= 1.5).OrderByDescending(s => s.ms).Select(s => $"{Spent.Names[s.n]} {s.ms:F1}"))));
+            string.Join(", ", _spent.Select((ms, n) => (ms, n)).Where(s => s.ms >= 1.5).OrderByDescending(s => s.ms).Select(s => $"{Spent.Names[s.n]} {s.ms:F1}")) + $"; waited by itself {own - _waits.Own} times, lost the processor {forced - _waits.Forced} times")); // no text
     }
 
     private string What() => _battle == null ? Ahead.Doing : $"{_what} [{string.Join(' ', _battle.Now.Events.Select(e => e.Kind).Distinct().Take(6))}]".Trim();
@@ -148,6 +151,8 @@ public partial class Firsts(Main main, string parts) : Node
         if (OS.GetCmdlineUserArgs().Contains("--setup")) GD.Print($"SETUP {setup} PLAYERS {string.Join("; ", setup.Players)}"); // to play the same match in the speed test of the rules // no text
         await main.TimeLoading(map, setup);
         _battle = main.Running!;
+        Pieces? pieces = OS.GetCmdlineUserArgs().Contains("--pieces") ? new() { When = () => $"{_battle.Now.Tick / (double)Tide.TicksPerSecond:F1} s" } : null; // no text
+        pieces?.Begin();
         _counts = true;
         switch (part)
         {
@@ -180,6 +185,7 @@ public partial class Firsts(Main main, string parts) : Node
                 break;
             default: GD.Print($"no part {part}"); break;
         }
+        pieces?.Tell();
         _counts = false;
         double[] order = [.. _all.Order()];
         if (order.Length == 0) { TellTicks(part); GD.Print($"FIRSTS {part}: no pictures"); return; }

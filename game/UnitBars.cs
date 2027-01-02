@@ -64,10 +64,10 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     }
 
     /// <summary>The name of a unit. When it is not the player's, it says whose it is: "France: Halberd".</summary>
-    private static string NameOf(Snapshot now, int i, string name)
+    private string NameOf(Snapshot now, int i, string name)
     {
         if (now.Player[i] == Battle.Player) return T(name);
-        string? owner = Sides.NationOf(now.Player[i])?.Name ?? (now.Team[i] == Sides.Own ? T("Ally") : Sides.Many ? Sides.FullName(now.Team[i]) : null);
+        string? owner = (Flags.FliesOn(Battle.Match.World.Types[now.Type[i]]) ? Persons.Of(now.Player[i]) : null) ?? Sides.NationOf(now.Player[i])?.Name ?? (now.Team[i] == Sides.Own ? T("Ally") : Sides.Many ? Sides.FullName(now.Team[i]) : null);
         return owner == null ? T($"Enemy {name}") : $"{T(owner)}: {T(name)}";
     }
 
@@ -153,6 +153,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         return false;
     }
     private readonly List<Vector2> _signs = [];
+    private readonly Vector2[] _diamond = new Vector2[4];
 
     private bool IsTaken(Rect2 bar) { foreach (Rect2 other in _taken) if (other.Intersects(bar)) return true; return false; }
 
@@ -177,6 +178,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         (_hit, _painted, _tick, _jumped) = (0, Clock, now.Tick, Math.Max(_jumped, 0));
         foreach (HackView hack in now.Hacks) PaintHack(now, hack);
         PaintUnpowered(now);
+        PaintIdleGold(now);
         foreach (CharmView charm in now.Charms) PaintCharm(now, charm);
         foreach (StormView storm in now.Storms) PaintStorm(storm);
         foreach (ChargeView charge in now.Charges) PaintCharge(now, charge);
@@ -187,13 +189,14 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         PaintSpies(now);
         NoteGiants();
         Battle.SpySigns.Clear();
+        TideClock? rises = Hud.Alarms.Calls.Count > 0 && Hud.Alarms.Calls[0].Kind == AlarmKind.Sea && Hud.Part<TideClock>() is var clock && clock.Threatens(now) != 0 ? clock : null;
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i] || now.Within[i] >= 0 || now.Young[i] && now.CarriedBy[i] >= 0 || now.Spies[i] == SpyLook.Guise) continue;
+            if (!now.Alive[i] || now.Within[i] >= 0 || now.IsInside(i) || now.Young[i] && now.CarriedBy[i] >= 0 || now.Spies[i] == SpyLook.Guise) continue;
             bool spy = now.Spies[i] != SpyLook.None, chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit && Battle.Aiming < 0;
             if (now.Kind[i] == Mover.Foot && !spy && !chosen && i != Battle.HoverUnit && NoteSquad(i, now.Player[i]) && !now.Caught[i] && !now.Exposed[i]) continue; // the ring of the badge is its health, and a bar would lie below it
             // A bar is there for who is chosen, under the mouse or was just hit, and for all when the setting says so. Of a large army that is chosen only the hurt ones have one: the ring says the rest.
-            bool risks = now.Kind[i] is Mover.Land or Mover.Ship && Hud.Alarms.Calls.Count > 0 && Hud.Alarms.Calls[0].Kind == AlarmKind.Sea && Hud.Part<TideClock>().Warns(now, i);
+            bool risks = rises != null && now.Kind[i] is Mover.Land or Mover.Ship && rises.Warns(now, i);
             float shown = spy || Settings.Has(Habit.HealthBars) || pointed || chosen && (Battle.Selected.Count <= 8 || now.Health[i] < 0.995f) || now.Caught[i] || now.Exposed[i] || now.Melts[i] is > 0 and < MeltsSoon ? 1 : Mathf.Clamp((float)(HitStays + 1 - Battle.SinceHit(i)), 0, 1);
             if (shown <= 0 && !risks) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
@@ -307,7 +310,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             }
         }
 
-        bool Covered(Vector2 at) => _giants.Exists(g => g.HasPoint(at));
+        bool Covered(Vector2 at) { foreach (Rect2 giant in _giants) if (giant.HasPoint(at)) return true; return false; }
 
         // Squads of one kind that stand close together share a badge. An enemy always has one, or nobody would see him. The own ones only near the mouse: else they have a bar when they are hurt, as all others.
         bool NoteSquad(int i, int player)
@@ -337,7 +340,10 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 if (health <= 0.995f) DrawArc(at, 10.1f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * health, 28, OfHealth(health), 2.2f, true);
             }
             else foreach ((float r, Color colour) in (ReadOnlySpan<(float, Color)>)[(11.2f, new Color(Dark, 0.80f)), (9.4f, side.Darkened(0.30f))])
-                DrawColoredPolygon([at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0)], colour);
+            {
+                (_diamond[0], _diamond[1], _diamond[2], _diamond[3]) = (at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0));
+                DrawColoredPolygon(_diamond, colour); // the engine takes a copy
+            }
             Icon(this, sign, at, team == Sides.Own ? 12.5f : 11, Colors.White);
             if (team == Sides.Own ? player != Battle.Player : Sides.Many) Sides.Draw(this, at - new Vector2(12.5f, 11), 5.5f, Sides.SignOf(team), side, new Color(0, 0.02f, 0.03f, 0.9f));
             if (count > 1) Plate(this, at + new Vector2(17, 5), $"×{count}", Kit.Mark, Ink);

@@ -44,7 +44,7 @@ public sealed partial class LandPlan
                 if (far > 1) _lanes[Homes[h].Thing] = to;
             }
             Beach(square, reach, homes.Length);
-            if (_style.Nile) Water(square, reach);
+            for (int n = 0; n < _style.Beds; n++) Water(square, reach);
             int ovens = 0;
             foreach (int h in homes)
             {
@@ -105,7 +105,7 @@ public sealed partial class LandPlan
             }
         }
 
-        // Along the Nile a ditch brings water between the houses, and beside it lie green beds. It runs where most of it finds room, and leaves every path free.
+        // Along the Nile, in the great delta and at the sunken harbour a ditch brings water between the houses, and beside it lie green beds. It runs where most of it finds room, and leaves every path free.
         void Water(Vector2 square, float reach)
         {
             const float piece = 4;
