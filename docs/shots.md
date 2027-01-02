@@ -400,15 +400,12 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [clear-two-river.jpg](../design/shots/clear-two-river.jpg) | [clear-two](clear-two.md) | High water, a fight of 500 and the night, before and now | stays | before and now, of the thread that made units stand out from the ground |
 | [castle.jpg](lighter/castle.jpg) | [lighter](lighter.md) | A battle around a castle, version 0.33 above and the lighter one below | stays | version 0.33 and the lighter one beside each other |
 | [storm.jpg](lighter/storm.jpg) | [lighter](lighter.md) | A battle at sea in a storm at night, version 0.33 above and the lighter one below | stays | version 0.33 and the lighter one beside each other |
-<<<<<<< HEAD
 | [battle.jpg](lighter-two/battle.jpg) | [lighter-two](lighter-two.md) | A battle at sea, without this work above and with it below | stays | the same moment without the lighter work and with it |
 | [storm.jpg](lighter-two/storm.jpg) | [lighter-two](lighter-two.md) | The same in a storm at night, without this work above and with it below | stays | the same moment without the lighter work and with it |
-=======
 | [pairs-1.jpg](open-mistakes/pairs-1.jpg) | [open-mistakes](open-mistakes.md) | 1 | stays | before and now, of the thread that repaired them |
 | [pairs-2.jpg](open-mistakes/pairs-2.jpg) | [open-mistakes](open-mistakes.md) | 2 | stays | before and now, of the thread that repaired them |
 | [pairs-3.jpg](open-mistakes/pairs-3.jpg) | [open-mistakes](open-mistakes.md) | 3 | stays | before and now, of the thread that repaired them |
 | [worst.jpg](open-mistakes/worst.jpg) | [open-mistakes](open-mistakes.md) | Above how it was, below how it is | stays | before and now, of the thread that repaired them |
->>>>>>> origin/claude/wonderful-faraday-rx0das
 | [alive-first.jpg](long-run/alive-first.jpg) | a tool or a folder |  | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [apart-airship.jpg](long-run/apart-airship.jpg) | [apart](apart.md) | Nothing chosen, and the Markhor below it chosen | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [apart-flames.jpg](long-run/apart-flames.jpg) | [apart](apart.md) | Left as it is, right what was tried | stays | before and now, of the thread that changed it, and the sheets of its judge |
