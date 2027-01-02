@@ -98,7 +98,7 @@ public partial class Effects
             bool rim = _random.NextSingle() < 0.6f;
             if (rim) far = reach * Any(0.86f, 1.02f);
             Vector3 out1 = new(Mathf.Sin(round), 0, Mathf.Cos(round)), along = new(out1.Z, 0, -out1.X);
-            Add(Kind.Smoke, place + out1 * far + Vector3.Up * Any(0.5f, 5), along * Any(9, 15) + Vector3.Up * Any(0, 1.2f), rim ? Any(3.4f, 5.4f) : Any(2.4f, 4), rim ? 2 : 1.2f, Any(1.3f, 2.2f), Sand with { A = rim ? 0.95f : ours ? 0.42f : 0.7f });
+            Add(Kind.Smoke, place + out1 * far + Vector3.Up * Any(0.5f, 5), along * Any(9, 15) + Vector3.Up * Any(0, 1.2f), rim ? Any(3.4f, 5.4f) : Any(2.4f, 4), rim ? 2 : 1.2f, Any(1.3f, 2.2f), (_dark ? Sand * 2.2f : Sand) with { A = rim ? 0.95f : ours ? 0.42f : 0.7f });
         }
     }
 

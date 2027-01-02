@@ -544,6 +544,8 @@ public sealed partial class Builder
             if (unit.Role == Role.Raider && count < 4) score = score * 3 / 2;
             // No admiral is without the ship that only his country has: the first one comes before more of the usual ones.
             if (unit.Role == Role.Vessel && count == 0 && unit.Army is not ("nato" or "soviet")) score = score * 9 / 5;
+            // One or two who throw a wall of fire change a battle for everybody beside them. No duel shows it.
+            if (unit.Ability.Effect == Effect.FireWall && Me.Supply > 14 && count < Math.Clamp(Me.Supply / 30, 1, 2)) score *= 2;
             // Who can never get to the enemy only helps to guard the base.
             if (!CrossesOver(unit.Mover)) score /= 4;
             // Ships rule the harbour and the shore, but only land units finish a base on high ground.
