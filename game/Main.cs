@@ -132,6 +132,7 @@ public partial class Main : Node
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--narrator=")) is { } narrated) AddChild(new NarratorCheck(this, narrated[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--loads=")) is { } loads) { ShowHome(); AddChild(new LoadTest(this, loads[8..].Split(';'))); }
+        else if (arguments.FirstOrDefault(a => a == "--pages" || a.StartsWith("--pages=")) is { } pages) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); ShowHome(); AddChild(new PageTimes(this, pages.Length > 8 ? pages[8..] : "")); } // no text
         else if (arguments.FirstOrDefault(a => a.StartsWith("--firsts=")) is { } firsts) { ShowHome(); AddChild(new Firsts(this, firsts[9..])); if (arguments.FirstOrDefault(a => a.StartsWith("--stall=")) is { } length) AddChild(new Stalls(this, length[8..].ToFloat())); }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--together=")) is { } friends) AddChild(new TogetherShow(this, friends[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--break-play=")) is { } breaks) AddChild(new BreakPlay(this, breaks[13..]));
@@ -520,8 +521,8 @@ public partial class Main : Node
         var home = new HomeScreen();
         home.Changed += ShowHome;
         home.First += () => { Campaign.Level = BotLevel.Easy; LoadMatch(MissionPlan.Find(Newcomer.First)!.Setup(BotLevel.Easy)); };
-        home.Play += () => { MatchChoice.SetSurvival(false); ShowStart(); }; // survival has a way of its own
-        home.Survive += () => { Newcomer.OpenSetup(); MatchChoice.SetSurvival(true); ShowStart(); };
+        home.Play += () => ShowStart(false); // survival has a way of its own
+        home.Survive += () => ShowStart(true);
         home.Missions += () => ShowMissions();
         home.Conquest += () => ShowCoast();
         home.Rivals += ShowRivals;
@@ -539,6 +540,14 @@ public partial class Main : Node
         // Who has begun a match most likely goes on with it.
         if (home.GoesOnAt is { } map && MapFile.Knows(map)) Ahead.Want(map, MatchChoice.Sea);
         else if (Newcomer.IsNew && MissionPlan.Find(Newcomer.First) is { } first) Ahead.Want(first.Map, first.Sea); else Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
+    }
+
+    /// <summary>The same, from the first screen.</summary>
+    internal void ShowStart(bool survival)
+    {
+        if (survival) Newcomer.OpenSetup();
+        MatchChoice.SetSurvival(survival);
+        ShowStart();
     }
 
     /// <summary>The choice of countries, map and rules.</summary>
@@ -635,14 +644,14 @@ public partial class Main : Node
         }
     }
 
-    private void ShowHelp(bool keys, Action back)
+    internal void ShowHelp(bool keys, Action back)
     {
         var help = new HelpScreen(keys, _battle != null, _battle?.Tides);
         help.Closed += back;
         Show(help, back);
     }
 
-    private void ShowCredits()
+    internal void ShowCredits()
     {
         var credits = new CreditsScreen();
         credits.Closed += ShowHome;
@@ -651,7 +660,7 @@ public partial class Main : Node
 
     private static Kept? _kept; // the page of "Your matches" that was open last
 
-    private void ShowKept(Kept page)
+    internal void ShowKept(Kept page)
     {
         switch (page)
         {
@@ -702,7 +711,7 @@ public partial class Main : Node
         Show(pause, Resume);
     }
 
-    private void ShowSettings(Action back)
+    internal void ShowSettings(Action back)
     {
         var settings = new SettingsScreen(_battle != null);
         settings.Closed += back;

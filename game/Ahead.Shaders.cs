@@ -59,7 +59,7 @@ public static partial class Ahead
         {
             // Without a renderer, and with the simple one, there is nothing to be made. Tests and tools have no time for it: only a player gives the program no words of his own.
             string[] words = OS.GetCmdlineUserArgs();
-            if (words.Length > 0 && !words.Any(w => w.StartsWith("--loads=") || w.StartsWith("--firsts=")) || DisplayServer.GetName() == "headless" || RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" || words.Contains("--cold")) { _warm = true; return false; }
+            if (words.Length > 0 && !words.Any(w => w.StartsWith("--loads=") || w.StartsWith("--firsts=") || w.StartsWith("--pages")) || DisplayServer.GetName() == "headless" || RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" || words.Contains("--cold")) { _warm = true; return false; }
             _things = new(Things());
         }
         if (!rests) return true;

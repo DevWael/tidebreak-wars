@@ -11,7 +11,7 @@ public partial class Main
     internal ArmouryScreen? Armoury => _armoury != null ? _screen as ArmouryScreen : null;
 
     /// <summary>From the first screen: what needs no graphics card is done beside the menu, which stays there and moves. Mostly that takes less than a second.</summary>
-    private async void EnterArmoury()
+    internal async void EnterArmoury()
     {
         if (_loading) return;
         _loading = true;

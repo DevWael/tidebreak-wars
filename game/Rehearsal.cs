@@ -15,7 +15,7 @@ public static class Rehearsal
 {
     private static bool _begun;
     // Not for players, or only for menus that have time.
-    private static readonly string[] Leaves = ["SelfTest", "Screens", "Stage", "Showcase", "Portraits", "Parade", "Weigh", "Firsts", "Heaps", "Goodbye", "SpeedTest", "Views", "Range", "Diary", "Pictures", "Budget", "MedalArt", "LoadTest"]; // no text
+    private static readonly string[] Leaves = ["SelfTest", "Screens", "Stage", "Showcase", "Portraits", "Parade", "Weigh", "Firsts", "Heaps", "Goodbye", "SpeedTest", "Views", "Range", "Diary", "Pictures", "Budget", "MedalArt", "LoadTest", "PageTimes"]; // no text
 
     /// <summary>How many pieces were translated and how long that took, in s. For the speed test and --times.</summary>
     public static (int Methods, double Seconds) Done { get; private set; }
