@@ -27,6 +27,16 @@ public partial class SelfTest
         bool aside = Number() == -1 && File.Exists(whole + ".old") && File.ReadAllText(whole + ".old") == torn;
         _errors.Forget(errors); // the engine complains about the torn file, and it should
         File.Delete(whole); File.Delete(whole + ".old");
+        // What he has earned is kept twice. The disk changes a number, and a letter of the sum itself too.
+        bool twice = With(4).SaveWhole(path, true) && Number() == 4;
+        string earned = File.ReadAllText(whole);
+        foreach (string damaged in new[] { earned.Replace("number=4", "number=1"), earned.Replace("number=4", "number=1").Replace("; sum", "; sxm") })
+        {
+            File.WriteAllText(whole, damaged);
+            twice &= damaged != earned && Number() == 4;
+        }
+        foreach (string left in new[] { "", ".old", ".copy" }) File.Delete(whole + left);
+        Check("what the player has earned comes from the second file when the first one was changed, its sum too", twice);
         Check("a small file is written whole or not at all, and one that cannot be read is kept", written && stays && aside, $"{written} {stays} {aside}");
     }
 
