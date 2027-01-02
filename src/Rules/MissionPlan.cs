@@ -229,7 +229,7 @@ public sealed partial record MissionPlan(string Id, string Campaign, int Number,
         StartMoney: Money?.At(level) ?? 0, MapKnown: Known, Map: Map, Mode: MatchMode.Bases, Forbidden: Forbidden, Weapons: Weapons, Sea: Sea, Landmarks: Landmarks, Weather: Weather, Hour: Hour, Mission: Id);
 
     /// <summary>All who stand there at the start or come later, in the order of the file.</summary>
-    internal IEnumerable<MissionGroup> Groups => (Units ?? []).Concat(Events.SelectMany(e => e.Do).Select(d => d.Send).OfType<MissionGroup>());
+    public IEnumerable<MissionGroup> Groups => (Units ?? []).Concat(Events.SelectMany(e => e.Do).Select(d => d.Send).OfType<MissionGroup>());
 
     /// <summary>Its gold trucks carry the post: they have a name of their own.</summary>
     public bool HasPost => Groups.Any(g => g is { Type: "gold-runner", Name: not null });
