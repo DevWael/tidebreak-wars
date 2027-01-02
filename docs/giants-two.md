@@ -4,15 +4,26 @@ Both giants, the walking island and the eleven big weapons, one after the other.
 
 Everything here is only for the eye. No rule and no number is changed, so matches, replays and saves are the same as before.
 
+Before above, now below:
+
+![Domna walks, wades and falls, the Longlight walks and fires at night](long-run/giants-two-1.jpg)
+![High Dam, Tsar Bomb, submarine, Sunflower and Thousand Wings](long-run/giants-two-2.jpg)
+
+A press on the heart of the walking island, and on a giant; before on the left, now on the right:
+
+![The heart of the island and a giant, before and now](long-run/giants-two-3.jpg)
+
 ## What a player notices
 
 - **Domna throws.** It was a small spark. Now a mass of slag as large as a tank leaves the ladle, pulls a glowing rope behind it, drips, throws a crown where it lands and leaves a pool that stays hot. In the sea it ends in steam. At night it lights the ground below its way.
 - **Giants are heavy.** Each step throws earth, sends a shudder through the ground and shakes dust and rust out of the joints. Feet leave broken prints with toes. In the sea each step throws a crown of water, and it runs off the legs for a while on land.
 - **One feels a giant before one sees it.** When one walks near the view but not in it, dust jumps off the ground and everything small shakes with each step. The ground also beats under its dock before it wakes, faster and faster.
+- **The Longlight cuts.** Its ray was a thin line that left nothing. Now it is as thick as a tower, goes on behind its target and leaves a glowing furrow; its current runs off to all sides. Each of its feet lets a little lightning into the ground.
 - **A fallen giant burns.** A black column stands over the furnace for a minute and a half, thin white smoke over the lighthouse.
 - **Each weapon has its own sign.** It lies white in the red area on the ground and on the small map, and a white ring closes on it: when it is shut, the blow falls. For weapons that go along a line a light runs along it. Nothing has to be read.
 - **Each weapon leaves something else.** See the next table.
 - **Smoke stays.** Lasting smoke and fire were painted over by the next explosions. They have a place of their own now.
+- **A giant is whole in the view.** Who presses on a giant or on a part of the walking island has it in the middle, and no longer behind the clock of the sea.
 - **The walking island tells where to shoot.** In its panel the one part that counts now is large, gold and beats; the others step back.
 
 | Weapon | Its sign | One knows it by | What stays |
@@ -112,6 +123,33 @@ Every warning takes 11 to 30 seconds, and the white ring shows how many of them 
 | All | Break the building before it is loaded. Everybody sees the ground around it, through the clouds |
 
 Nobody has played against it by hand for this page. The fairness is that of the rules, which are not changed.
+
+## What the judge said
+
+One fresh judge, 27 pairs of nine pictures each, 4 of them at night. The judge did not know which was the old one, and the order was random. **The new one is better in 22 pairs, the old one in 3, and 2 are alike.** Marks from 1 to 10, before → now:
+
+| Moment | Mark | Moment | Mark |
+| --- | --- | --- | --- |
+| Ash Storm | 7 → 7.5 | Longlight parts | 7 → 7.5 |
+| Domna falls | 7 → 6 | Longlight wades | 6 → 7 |
+| Domna fires | 5 → 6.5 | Longlight wakes | 7.5 → 7.5 |
+| Domna parts | 6.5 → 6 | Longlight walks | 6 → 6 |
+| Domna wades | 5.5 → 7.5 | Monsoon | 7 → 7.5 |
+| Domna wakes | 6.5 → 6 | Monsoon, at night | 6.5 → 7 |
+| Domna walks | 6.5 → 6 | Nuclear missile | 6.5 → 8.5 |
+| Domna walks, at night | 6.5 → 7 | Submarine | 7 → 7 |
+| Dragon Rain | 7.5 → 8 | Sunflower | 7 → 7 |
+| Hammer from Orbit | 7 → 7.5 | Thousand Wings | 6.5 → 7 |
+| High Dam | 6 → 7 | Thunder Gun | 7 → 7.5 |
+| Longlight falls | 7.5 → 7.5 | Tsar Bomb | 7.5 → 8.5 |
+| Longlight fires | 5.5 → 7 | Tsar Bomb, at night | 7.5 → 8 |
+| Longlight fires, at night | 5 → 7 |  |  |
+
+Where Domna falls the judge chose the new one and still gave the old one the higher mark.
+
+The old one was better where Domna wakes, walks and loses its parts: too much dust and too many small fires alike. That, the rain that hid the base, the string of fire balls around the Tsar Bomb, the black smoke over wrecks, the puddles and the loose white puffs in the sea are repaired since. Only the maker has looked at it after that.
+
+Without any names the judge told most weapons apart. Two pairs are still near to each other: the nuclear missile and the Tsar Bomb have the same ball of fire, and the Sunflower and the Thunder Gun are both a ray from the sky.
 
 ## Measured
 
