@@ -172,6 +172,28 @@ Still weak: **Quick Load** of soldiers is small, **Cover Tracks** is small (a sp
 
 **Sounds.** 17 short sounds, each in two forms, one for each kind of ability. Repairs, the star shell, the crate, the turret, the snare and the copies keep the sounds that they had. Measured, two different ones are never closer than 0.17, and two forms of the same one are at most 0.04 apart. Nobody has listened to them yet.
 
+**Counted again.** 48 matches for each level on the same coasts, seeds from 1. First how many players with the unit used it, then how many of the units.
+
+| Ability | Unit | Medium before | Medium now | Hard before | Hard now |
+| --- | --- | --- | --- | --- | --- |
+| Curtain Up | Illusionist | 55% of 31, 38% | 59% of 29, 41% | 75% of 32, 41% | 90% of 30, 62% |
+| Dig In | Conscripts | 0% of 50, 0% | 94% of 48, 9% | 76% of 50, 6% | 69% of 48, 6% |
+| Dig In | Riflemen | 0% of 50, 0% | 90% of 48, 13% | 78% of 50, 11% | 69% of 48, 8% |
+| Drop Crate | Stork | 0% of 3, 0% | 25% of 4, 20% | 0% of 2, 0% | 67% of 3, 33% |
+| Full Power | Hush | 38% of 16, 32% | 32% of 22, 32% | 32% of 22, 30% | 68% of 22, 58% |
+| Full Power | Static | 61% of 38, 36% | 68% of 37, 48% | 65% of 31, 41% | 94% of 31, 73% |
+| Lead Drone | Dovecote | 51% of 37, 29% | 74% of 42, 41% | 70% of 43, 30% | 61% of 41, 28% |
+| Low Pass | Blizzard | 0% of 7, 0% | 100% of 4, 100% | 100% of 7, 100% | 100% of 5, 100% |
+| Low Pass | Ghost Bomber | 0% of 4, 0% | 100% of 4, 100% | 100% of 1, 50% | - |
+| Low Pass | Nightjar | 0% of 12, 0% | 100% of 15, 96% | 100% of 15, 86% | 100% of 13, 100% |
+| Sandstorm | Sand Conjurer | 83% of 6, 64% | 40% of 5, 13% | 57% of 7, 50% | 50% of 6, 47% |
+| Sonar Ping | Coxswain | 12% of 8, 9% | 12% of 8, 6% | 25% of 16, 17% | 55% of 11, 11% |
+| Sonar Ping | Lamplighter | 36% of 25, 21% | 25% of 28, 11% | 40% of 42, 17% | 49% of 37, 17% |
+| Star Shell | Groundswell | 69% of 36, 39% | 68% of 37, 41% | 72% of 47, 31% | 83% of 42, 34% |
+| Wall of Fire | Furnace | - | 100% of 9, 69% | - | 89% of 9, 48% |
+
+Clearly more: Full Power on Hard, Curtain Up on Hard, and on Medium Dig In and Low Pass, which were never used there. The crate and the Coxswain's sonar come more often too, but too few players had these units. **Hardly better:** Sonar Ping of the Lamplighter, Lead Drone and Star Shell counted by unit, and Dig In on Hard. Sandstorm was used by 2 of 5 and 3 of 6 players, which says nothing. Two units are still used by less than half of their owners on Hard: the Hacker (31 %) and the Lamplighter (49 %). Admiral was not counted again.
+
 ## Balance at the end
 
 Hard against Hard, one against one, matches with an end only. By chance alone a number for one coast can be 5 points off with 90 matches, and twice that is possible.
