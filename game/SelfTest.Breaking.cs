@@ -114,5 +114,18 @@ public partial class SelfTest
         GD.Print($"     12 buildings hit at once: at most {hit:F1} ms of a picture; lost at once: at most {fell:F1} ms");
         Check("there is a limit for what lies in pieces", all is > 10 and <= Breakage.Slots && battle.GetChildren().Count == before, $"{all}");
         Check("many losses at once hold up no picture", worst < 60, $"{worst:F1} ms");
+
+        // More badly hit buildings than may have holes, and then some that were hit before anybody has ever drawn them.
+        int seen = _errors.Seen.Length, power = battle.Match.Own(0, Role.Power);
+        int[] free = [.. Enumerable.Range(0, Map.Cells).Where(c => c % world.Map.Width % 6 == 0 && c / world.Map.Width % 6 == 0).OrderBy(c => world.Map.Between(c, home)).Take(60)];
+        foreach (int[] some in free.Chunk(40))
+        {
+            int[] hurt = [.. some.Select(c => world.Add(power, 0, c))];
+            foreach (int slot in hurt) world.Health[slot] = world.TypeOf(slot).Health / 5;
+            battle.SkipTo(battle.Now.Tick + 20);
+            await Until(() => battle.Now.Count > hurt[^1] && battle.Now.Alive[hurt[^1]], 60);
+            await Frames(90);
+        }
+        Check("buildings that are hit before their first picture burn and break like all others", free.Length == 60 && _errors.Seen.Length == seen, string.Join("; ", _errors.Seen[seen..]));
     }
 }
