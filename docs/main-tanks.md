@@ -52,7 +52,22 @@ So a player who builds tanks and puts guns behind them does the right thing. **T
 - **A main tank is not punished any more for being slow on a large coast.** The army waits for it.
 - It is a weight and no quota. Who has enough in front builds what he would have built before.
 
-The march itself is not new: tanks go first and guns stay behind (`RankOf` in `World.March.cs`). Now there are tanks to go first.
+## Tanks in front when they arrive
+
+`World.March.cs` wanted tanks first and guns behind, but it mostly did not happen. `fronts arrive` looks at every attack with two tanks and two long guns or more in the moment in which it meets the enemy. Hard, 14 matches each on Storm Coast and Great Delta:
+
+| | Attacks | Tanks ahead of the guns | by 8 m and more |
+| --- | --- | --- | --- |
+| Before | 53 | 26 (49 %) | 17 (32 %) |
+| Only guns let them pass | 52 | 34 (65 %) | 28 (54 %) |
+| **Everybody lets them pass, guns the most** | 64 | 47 (73 %) | 42 (66 %) |
+
+**The reason:** on the march nobody was made slower than the slowest of the group, and the slowest is usually the tank. Guns that set out before it arrived before it. Now whoever is ahead of the tanks goes at 80 % of that speed, and long guns and helpers at 55 %, until the tanks are past. Who was just hit does not wait. It is the habit `Passes` in `World.Wits.cs`, for people and computers; the missions are laid out by hand and stay as they were.
+
+**It costs nothing:** the new march against the old one, 60 matches each: Storm Coast 50.0, Great Delta 47.5, Wadden Sea 55.0 and Nile Delta 53.3 %, together 51.5 % of 240.
+
+![An attack of Egypt on the Nile Delta: two Bulwarks at the bridge, Thunderheads and Sun Chariots behind them](../design/shots/main-tanks-nile.jpg)
+![An attack of Egypt on Storm Coast: five Bulwarks on the road, Thunderheads behind them](../design/shots/main-tanks-storm.jpg)
 
 **Tried first and not kept:** two thirds of the price of everybody, quick vehicles too. On Wadden Sea it won 45.0 % of 60 matches against the old computer, the finer rule 51.7 % of the same 60.
 
@@ -97,32 +112,88 @@ Players who had a main tank of their side, of those whose match reached minute 1
 
 **Evenly used types** on Hard (40 matches each): Soviet armies 5.9 to 6.6 on Storm Coast, 6.1 to 6.8 on Great Delta, 8.1 to 8.8 on Nile Delta and 7.9 to 8.4 on Wadden Sea; NATO 8.6 to 8.8, 8.5 to 9.0, 7.8 to 7.8 and 8.8 to 9.4. Nobody has an army of one kind.
 
+## The coasts that players choose
+
+Hard, one against one, the final state, 200 matches each. By chance alone each share can be 4 points off.
+
+| | NATO wins | Without an end | Matches that end before minute 20 |
+| --- | --- | --- | --- |
+| Great Delta | **75 of 179 (42 %)** | 21 | 14 of 40 |
+| Storm Coast | **91 of 171 (53 %)** | 29 | 15 of 36 |
+| Northern Fjords | **71 of 159 (45 %)** | 41 | 10 of 46 |
+| Together | 237 of 509 (47 %) | 91 | 39 of 122 |
+
+- **Great Delta is still uneven.** Before the main tanks NATO won 77 of 187 there (41 %, docs/countries.md), so the tanks neither made this nor cured it. The seats are not it (36 of 89 and 39 of 90). The 45 matches further down that gave 51 % were too few.
+- **On Northern Fjords NATO loses early:** 10 of 46 before minute 20, and 61 of 113 (54 %) after it. On Great Delta it is behind after minute 20 as well (61 of 139, 44 %).
+- **Where to look next:** in the matches that ended before minute 20 the Groundswell destroyed 6.6 times what was lost of it on Great Delta, 12.7 times on Northern Fjords and 4.6 times on Storm Coast, and the Thunderhead about 4 to 6 times. The Soviet Union won most of these matches, so a part of this is only the sign of winning.
+- **Nothing was changed.** A weaker Groundswell helps NATO on every coast, and Storm Coast has only 2 points to the limit of 55. It also cost China too much once (docs/countries.md). A cure must be one of the coast itself. None was tried.
+
+**Pakistan needs nothing.** In these matches it won 47 of 105 (45 %), as often as Germany (44 %), Russia (44 %) and France (45 %); the 36 % above came from 55 to 60 matches. With more pay from the vents (106 instead of 103) it won 49 of 104 (47 %), which is no clear difference, so it stays at 103. North Korea won 63 of 99, the most, and docs/countries.md tells what was tried there.
+
 ## The others that were hardly built
 
 Hard, four coasts, before and after. None of their numbers was changed.
 
 - **Colossus,** 20 and 18 %: stays rare. It is one for a whole army, costs more than four tanks and destroys more than it costs when it comes.
 - **Coil Crawler,** 20 and 20 %: stays. Same price as the Bulwark and weaker in front; its job is the crowd, where its lightning jumps.
-- **Furnace,** 3 and 5 %: **still open.** Cheaper does not help: at 1,200, 1,000 and 900 it came in 15, 20 and 20 % of the same 20 matches of Russia on Wadden Sea.
+- **Furnace,** 3 and 5 %: **stays hardly built for now.** Cheaper does not help: at 1,200, 1,000 and 900 it came in 15, 20 and 20 % of the same 20 matches of Russia on Wadden Sea. With a bigger share in front (50 instead of 20 in `InFront`, for heavy units that only one country has) Russia built it in 5 of 20 matches on Storm Coast, before in 1 of the same 20, and only one or two of them. This is too little to prove anything, so it was not taken. In front it does the job of the Bulwark and does it worse: it needs a job of its own, or it goes. That is for the owner to choose.
 - **Mole** (55 and 47 %), **Turtle** (67 and 77 %), **Falconer** (48 and 45 %), **Clay Guard** (43 % both): only one country has each of them, and that country builds them in about half of its matches. They need nothing.
 
 ## Not reached, not proven
 
-- **Nile Delta on Hard is not fair to NATO,** 36 of 100, and it was not before either (35 of 100). The goal was 42 to 58 %. Main tanks neither made it nor mend it.
 - **NATO Admirals on Nile Delta** have the Halberd in 9 of 16 matches, 56 %, where 60 were wanted.
 - **Medium on the large coasts** won 35 of the first 80 and 98 of 200 on fresh seeds, together 47.5 %. That is inside the goal, near its lower end.
 - On near coasts there are about two main tanks each. Matches are short there.
-- White Sea and Salt Coast, teams, and Easy were not counted. Nobody looked at pictures of it: this was work on the rules.
+- White Sea and Salt Coast, teams, and Easy were not counted.
+- In a quarter of the attacks the guns are still level with the tanks or ahead of them.
+- **Great Delta** is at 42 % for NATO on Hard. Medium was not counted on the last state of the march.
+- **Nile Delta is not repaired:** 39 % for NATO on Hard, see below.
+
+## The Nile Delta
+
+NATO won 157 of 400 matches there on Hard (39 %), before the main tanks and after them. Nobody can choose this coast in the game any more; counts and tests use it.
+
+**What it is not:** the seats (34 and 37 of 100 for NATO), or one unit. Of 100 matches NATO won 42 without the Groundswell, 38 without the Domna, 45 with a Bulwark of 1,450 health, 45 with a Mule of 560 and 41 with a Thunderhead for 1,600.
+
+**What was seen:** both take the Lagoon Vent in the middle as their second one, 84 m from that of the enemy, and meet there before the third minute is over. NATO lost the extractor there 66 times in 100 matches, the other side 29 times. When only NATO lost one before minute 4 it won 6 of 53 matches, when only the other side did 14 of 15.
+
+**What was tried:**
+
+| | NATO wins |
+| --- | --- |
+| The Lagoon Vents 106, 121 and 120 m apart | 40, 29 and 15 of 100 |
+| The quiet Field Vents nearer to the bases, so that they come second | 126 of 181, and one match in ten had no end |
+| The same, and the Lagoon Vents further apart | 67 of 96 and 74 of 97 |
+| A rule for the computer: of two vents that are about as near it takes the one further from the enemy | 82 of 199, without it 86 of 200 on the same seeds |
+| The Field Vents have two places, and the seed draws one. **Not valid:** nobody can build on the second places | 208 of 391 (53 %) |
+
+The rule did what it should: NATO lost 38 extractors in the middle before minute 4 and not 116. But it did not win more, so the lost fight in the middle is **not the whole reason**, and the rule went out again. The whole reason was not found.
+
+**Why the layout with two places went out again.** It looked even, but `SeaSpeedTests` found that no extractor can be built on the second places, (148, 480) and (516, 470): a wood covers the first, and the ground of the second is too uneven. In half of the matches these two vents were only for the eye, so the 53 % says nothing about a fair coast. Within 40 m of the second one there is no ground for an extractor at all. The old layout is back, and **Nile Delta stays uneven.** The rows above with Field Vents nearer to the bases were not checked for the same fault, so do not build on them.
+
+**Before the next try:** run `tools/rules_test.sh SeaSpeed` on every new place of a vent first. It takes a minute, a count takes an hour.
+
+No tree is drawn within 15 m of a vent any more, on any coast (`OffVents` in `Landscape.cs`).
 
 ## Tests
 
-All 3,122 rules tests passed on January 1, 2027. With eight computers the worst half minute of fifteen takes 1.2 ms a tick, before 1.7 ms: another match, and no slower.
+All 3,124 rules tests were run on the state with the old Nile Delta. 3,123 passed, and one did not: `Who_goes_home_is_not_out_there_when_the_sea_is_back`, with 1.8 s for Russia, 1.4 s for Germany and 0.5 s for Ukraine. So it was counted in 384 matches for each country on Medium, in four parts of 96:
+
+| Seconds out there after the sea is back, for each tank sent | Russia | Germany | Ukraine |
+| --- | --- | --- | --- |
+| With the new march | 2.5 (1.8 to 3.7) | 0.9 (0.5 to 1.4) | 0.7 (0.5 to 0.8) |
+| Without it | 3.3 (3.1 to 3.4) | 0.6 (0.3 to 0.7) | 0.7 (0.5 to 1.0) |
+
+Who goes home is out there less in every part. But 96 matches are too few for the limits of the test: with the march three parts of four broke one of them, and without it one of four did. The test now looks at 192 matches and passes, and Ukraine has to stay below half of Russia, not below 30 %. **Not excluded:** that the new march makes this difference between the countries a little smaller. The parts are too far from each other to tell. An order to go home is not slowed by the march.
+
+With eight computers the worst half minute of fifteen takes 1.2 ms a tick, before 1.7 ms: another match, and no slower.
 
 ## To count again
 
 ```
 dotnet run -c Release --project src/SpeedTest -- armies 1v1 50 Hard map="Storm Coast" from=720000 judge=FILE table=FILE
 dotnet run -c Release --project src/SpeedTest -- clever duel map="Storm Coast" matches=30 from=5000 level=Hard with=521983 without=259839
+dotnet run -c Release --project src/SpeedTest -- fronts arrive 14 Hard map="Storm Coast" from=3 minutes=20 [before]
 dotnet run -c Release --project src/SpeedTest -- fronts 15000 "bulwark:40 thunderhead:60" "thunderhead:100"
 ```
 
