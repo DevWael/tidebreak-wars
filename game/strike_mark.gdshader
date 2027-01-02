@@ -65,12 +65,14 @@ void fragment() {
 		cover = body * 0.95;
 	} else if (mark.x > 10.5) {
 		// Pressed earth with a bank around it: dark on the side of the sun, light on the other. Near the sea water stands in it.
-		float rim = far + 0.10 * (lumps.x - 0.5) + 0.05 * (fine.x - 0.5), bank = smoothstep(0.60, 0.72, rim) * smoothstep(0.98, 0.76, rim), sole = smoothstep(0.70, 0.60, rim);
+		// The foot has four toes, and the earth between them stays; its bank is clods and gaps, never a drawn circle.
+		float toes = 0.5 + 0.5 * cos(4.0 * atan(at.y, at.x) + mark.w * TAU), between = smoothstep(0.55, 0.05, toes) * smoothstep(0.22, 0.60, far);
+		float rim = far + 0.34 * between + 0.34 * (lumps.x - 0.5) + 0.20 * (fine.x - 0.5), bank = smoothstep(0.60, 0.72, rim) * smoothstep(0.98, 0.76, rim), sole = smoothstep(0.70, 0.60, rim);
 		vec2 turned = (place.xz - (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xz) / size; // the mark is turned by luck, the sun is not
 		float side = dot(turned, vec2(0.67, 0.74)) / max(far, 0.1);
 		colour = mix(vec3(0.052, 0.038, 0.024) * (0.7 + 0.6 * fine.x), vec3(0.24, 0.19, 0.125) * (0.55 + 0.75 * clamp(0.5 + 0.7 * side, 0.0, 1.0)), bank);
 		colour = mix(colour, vec3(0.055, 0.105, 0.11), sole * smoothstep(1.6, 0.3, ground)) * mix(vec3(1.0), LEFT, night.x);
-		cover = max(0.66 * sole * (0.55 + 0.45 * fine.x), 0.30 * bank * smoothstep(0.35, 0.75, lumps.y + 0.4 * side));
+		cover = max(0.66 * sole * (0.55 + 0.45 * fine.x), 0.42 * bank * smoothstep(0.42, 0.72, 0.5 * lumps.y + 0.5 * fine.x + 0.25 * side)) * smoothstep(1.0, 0.90, far) * (1.0 - 0.55 * smoothstep(0.15, 0.8, mark.z));
 	} else if (mark.x > 9.5) {
 		// Torn open from one end to the other: a deep line of melted ground between two banks of burnt earth. Its middle stays hot for longest.
 		float along = at.x * size, since = age - (at.x * 0.5 + 0.5) * mark.w * 10.0;
@@ -105,7 +107,7 @@ void fragment() {
 		cover = smoothstep(1.0, 0.3, far + 0.6 * (lumps.x - 0.5)) * mix(0.30, 0.88, drift) * smoothstep(0.0, 5.0, age);
 	} else if (mark.x > 4.5) {
 		// What a flood leaves: brown mud with puddles that shine, and it dries up from its edge.
-		float edge = smoothstep(1.0, 0.45, far + 1.0 * (lumps.x - 0.5) + 0.4 * (fine.x - 0.5) + 0.35 * mark.z), puddle = smoothstep(0.52, 0.60, 0.6 * lumps.y + 0.4 * fine.y) * smoothstep(0.8, 0.2, mark.z);
+		float edge = smoothstep(1.0, 0.45, far + 1.0 * (lumps.x - 0.5) + 0.4 * (fine.x - 0.5) + 0.35 * mark.z), puddle = smoothstep(0.53, 0.58, 0.72 * texture(paper_map, place.zx / 74.0).r + 0.20 * lumps.y + 0.08 * fine.y) * smoothstep(0.8, 0.2, mark.z); // few and wide, not a speckle
 		vec3 half_way = normalize(normalize(CAMERA_POSITION_WORLD - place) + vec3(0.45, 0.74, 0.50));
 		float shine = pow(max(0.0, dot(normalize(vec3(0.25 * (fine.x - 0.5), 1.0, 0.25 * (lumps.x - 0.5))), half_way)), 24.0);
 		colour = mix(vec3(0.078, 0.053, 0.030), vec3(0.135, 0.190, 0.215), puddle) * (0.7 + 0.6 * fine.x) + vec3(0.30, 0.34, 0.36) * shine * (0.15 + puddle) * (1.0 - night.x);

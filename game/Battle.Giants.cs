@@ -247,7 +247,7 @@ public partial class Battle
                 bool heavy = Match.World.Types[Now.Type[unit]].Army != "nato", wet = foot.Y < WaterLevel - 0.4f;
                 float size = heavy ? 1.15f : 0.85f;
                 if (wet) { _effects.Wade(foot with { Y = WaterLevel }, size); _terrain.Trails.Stain(foot, 12 * size, true, 235); }
-                else { _effects.Tread(foot, size); _terrain.Trails.Stain(foot, 5 * size, false, 170); }
+                else { _effects.Tread(foot, size); _terrain.Trails.Stain(foot, 5 * size, false, 80); }
                 Presses(unit, foot, heavy, wet);
                 Strides(unit, foot, heavy, wet);
                 _sounds.PlayAt(wet ? "giant_wade" : "giant_step", foot, softer: heavy ? 0 : 3);
