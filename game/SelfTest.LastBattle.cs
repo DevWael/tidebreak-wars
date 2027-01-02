@@ -84,7 +84,7 @@ public partial class SelfTest
         Shoot("last-herald");
         await Skip();
         int[] left = war.Standing;
-        Check("then the card is open, and everybody has his line", Has("Fight") && left.All(p => Find<Label>(main).Any(l => Plain(l) == T(Words.Of(war.Powers[p].Country, Memory.Last)))) && Fits() && Inside());
+        Check("then the card is open, the one who has to be beaten has his line, and the others show their faces", Has("Fight") && Find<Label>(main).Count(l => left.Any(p => Plain(l) == T(Words.Of(war.Powers[p].Country, Memory.Last)))) == 1 && Find<CommanderFace>(main).Count(f => f.IsVisibleInTree()) >= left.Length && Fits() && Inside());
         await Tap(Key.Escape);
         await Frames(4);
         Check("Escape leads back at once: there is nothing else to choose", Find<HomeScreen>(main).Any());

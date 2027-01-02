@@ -182,7 +182,7 @@ Without any names the judge told most weapons apart. Two pairs were near to each
 
 - Nearly all long pictures are as long as what .NET translated in them. The game does that beside its menu (`Rehearsal.cs`), this tool does not. The very first picture after the jump to minute 11 counts here too.
 - The flood of the High Dam did 17 ms of work in one picture. That is spread over several now.
-- One long picture is left, before as now: 13 to 26 ms, 4.7 seconds before that flood. It is no strike: it is `DrawHouses`, where a house of the village that was hit is most likely cut into its pieces. It belongs to the houses and is not repaired here.
+- One long picture is left, before as now: 13 to 26 ms, 4.7 seconds before that flood. It is no strike: it is `DrawHouses`, where a house of the village that was hit is most likely cut into its pieces. Repaired on January 2: the models of all houses of a coast are read back from the graphics card while the match loads (about 10 ms in all), as those of units and buildings were before. The same moment has no picture over 10 ms now, but the first ones after the jump.
 - The six launches came after this table. With eight computers their matches have no long picture at the order or after it that is not translation or tidying of memory.
 - How a graphics card takes it was not measured. There is none here.
 - A tick of the rules costs what it did: nothing in `src/Rules` is changed.

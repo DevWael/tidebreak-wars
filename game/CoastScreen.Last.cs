@@ -35,11 +35,18 @@ public sealed partial class CoastScreen
         Menu.Line(body);
         int friends = _friends?.Here.Length ?? 1;
         int[] bases = _war.Bases;
+        // Only the one who has to be beaten speaks. The others stand beside each other below him.
+        HBoxContainer? others = null;
         for (int n = 0; n < bases.Length; n++)
         {
             if (Array.IndexOf(bases, bases[n]) != n) continue;
-            if (n == 0) Menu.Tag(body, T("Beat this one: all give up"), Menu.Gold, 20);
-            Stands(body, bases[n], MatchChoice.NameOf(_friends?.Alliance.LevelOfBase(n, friends) ?? _war.LevelOfBase(n)), n == 0);
+            string level = MatchChoice.NameOf(_friends?.Alliance.LevelOfBase(n, friends) ?? _war.LevelOfBase(n));
+            if (n == 0) { Menu.Tag(body, T("Beat this one: all give up"), Menu.Gold, 20); Stands(body, bases[n], level, true); continue; }
+            if (others == null) { Menu.Line(body); others = Menu.Row(body, 18); }
+            VBoxContainer one = Menu.Column(others, 3);
+            one.AddChild(new CommanderFace(Nation.Find(_war.Powers[bases[n]].Country)!) { Look = MoodOf(bases[n]), CustomMinimumSize = Menu.Tight ? new Vector2(72, 82) : new Vector2(88, 100), SizeFlagsHorizontal = SizeFlags.ShrinkCenter });
+            one.AddChild(new ColorRect { Color = Sides.Ink(Sides.Colour(bases[n])), CustomMinimumSize = new Vector2(72, 4), MouseFilter = MouseFilterEnum.Ignore });
+            Menu.Words(one, level, 20, Menu.Quiet).HorizontalAlignment = HorizontalAlignment.Center;
         }
         if (_friends?.Alliance.HasComrade(friends) ?? true)
         {
@@ -70,14 +77,14 @@ public sealed partial class CoastScreen
     {
         Nation nation = Nation.Find(country)!;
         HBoxContainer row = Menu.Row(into, 14);
-        row.AddChild(new CommanderFace(nation) { Look = mood, CustomMinimumSize = Menu.Tight ? new Vector2(56, 63) : leads ? new Vector2(92, 104) : new Vector2(76, 86) });
+        row.AddChild(new CommanderFace(nation) { Look = mood, CustomMinimumSize = Menu.Tight ? leads ? new Vector2(96, 109) : new Vector2(56, 63) : leads ? new Vector2(116, 132) : new Vector2(76, 86) });
         VBoxContainer about = Menu.Column(row, 0, true);
         about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         HBoxContainer name = Menu.Row(about, 10);
         Menu.Heading(name, T(Commander.Of(nation.Id)!.Name), 25, ink);
         if (leads) Menu.Sign(name, "best", 26, Menu.Gold); // no text
         Menu.Words(name, level, 20, Menu.Quiet).SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        if (says != "") Menu.Words(about, says, 21, Menu.Ink, wrap: 420);
+        if (says != "") Menu.Words(about, says, leads ? 23 : 21, Menu.Ink, wrap: leads ? 380 : 420);
     }
 
     /// <summary>It has come to it: the map goes dark, they all show their faces, and the drums begin.</summary>

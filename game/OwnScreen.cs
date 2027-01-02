@@ -208,8 +208,9 @@ internal sealed partial class OwnScreen : Control
         _repair = Menu.Key(panel, T("Repair"), _paper.Repair, 0, _tight ? 54 : 60, Menu.Kind.Plain, Kit.Text, "repair");
         _repair.Name = "RepairCoast"; // no text
         foreach (string state in (ReadOnlySpan<string>)["icon_normal_color", "font_color"]) _repair.AddThemeColorOverride(state, Kit.Warning);
-        Menu.Gap(panel);
+        Menu.Line(panel);
         Menu.Tag(panel, T("Share"));
+        panel.GetParent<Control>().SizeFlagsVertical = SizeFlags.ShrinkBegin; // it ends below its last line
         _copy = Menu.Key(panel, T("Copy code"), Copy, 0, Kit.High, size: Kit.Text, icon: "link");
         _copy.Name = "CopyCode"; // no text
         Menu.Key(panel, T("Paste code"), Paste, 0, Kit.High, size: Kit.Text, icon: "folder").Name = "PasteCode"; // no text
