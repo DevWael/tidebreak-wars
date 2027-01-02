@@ -79,6 +79,8 @@ public sealed partial class Snapshot
     public readonly Stance[] Stances = new Stance[Capacity];
     public readonly bool[] Locked = new bool[Capacity], Auto = new bool[Capacity], Cares = new bool[Capacity];
     public readonly int[] AbilityReady = new int[Capacity];
+    /// <summary>Where the abilities would work for whose key the mouse asks: places and radii in mm.</summary>
+    public readonly List<(int X, int Y, int Radius)> WorksAt = [];
     /// <summary>Its ability could do nothing for anybody now: World.IsWasted.</summary>
     public readonly bool[] AbilityWasted = new bool[Capacity];
     public readonly int[] Aim = new int[Capacity]; // the unit it shoots at, or -1
@@ -243,6 +245,7 @@ public sealed partial class Snapshot
 
     private void ReadWorld(Match match, Snapshot? before)
     {
+        WorksAt.Clear();
         World world = match.World;
         TeamView view = world.Views[_own];
         bool all = Open || match.Winner >= 0 && !_replay;
@@ -329,6 +332,7 @@ public sealed partial class Snapshot
             Auto[i] = world.Auto[i];
             Cares[i] = world.Cares[i];
             AbilityReady[i] = world.AbilityReady[i];
+            if (mine && Battle.AsksWhere is { } asks && asks.Contains(Id[i]) && AbilityReady[i] <= Tick) world.WorksAt(i, WorksAt);
             AbilityWasted[i] = mine && world.IsWasted(i); // it looks at everybody on the map, and only his own buttons tell it
             Aim[i] = world.Aim[i];
             Ails[i] = 0;

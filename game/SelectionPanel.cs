@@ -448,6 +448,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         int ready = folds ? same.Length : same.Count(i => now.AbilityReady[i] <= now.Tick), soonest = folds ? 0 : same.Min(i => now.AbilityReady[i]) - now.Tick;
         bool on = folds ? Battle.Unfolding >= 0 : same.All(i => now.Locked[i]), can = on || ready > 0;
         if (on || hot) KeyBox(this, key, hot, on, can);
+        Battle.AskWhere(hot && !folds && can && !on ? same : []);
         string name = folds ? T("Unfold") : on ? EndOf(type) : T(type.Ability.Name);
         bool large = key.Size.Y > 60;
         var sign = new Vector2(key.GetCenter().X, key.Position.Y + (large ? 33 : 20));
