@@ -163,6 +163,7 @@ public partial class SelfTest
         shown.PretendOpen(few);
         shown.Pretend(new Invitation(new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 9), 1, Called.Of("Lena", 3), "Storm Coast", 1, 2, Pack.Rules, Main.Version, false, false)); // no text
         main.ShowForPictures(shown); // no text
+        await Soon(() => Rows().Length == 5 && !ListPicture.AtWork);
         await Frames(20);
         Check("matches of the house first, then the open ones", Rows().Length == 5 && Listed());
         Shoot("open-some");

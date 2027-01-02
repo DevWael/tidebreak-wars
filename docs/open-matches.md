@@ -11,6 +11,8 @@ Anybody can join an open match without a code. There is no account and no server
 - Each row has the coast, the host, how many people and computers play, and how long. Three small strokes say how quick the way is: three good, two fair, one slow.
 - The quickest ways stand first. Full matches and other versions are not shown.
 
+![Who joins chooses an army](../design/shots/open-armies.jpg)
+
 **To open one:** at your table, press *Who may join* until it says **Everybody**, then START. You need nobody: computers take the free armies, and whoever comes later takes one from them. The match stays in the list as long as a computer leads an army.
 
 - **Others may watch** is a second key. It is off until you press it.
@@ -26,8 +28,6 @@ Anybody can join an open match without a code. There is no account and no server
 - There is no chat and no drawing, only the signs on the map, a few at a time.
 - Without an order for two minutes, a computer leads your army. One press takes it back.
 - When you leave, a computer leads on. When the host leaves, the match goes on with another host and stays in the list.
-
-![The host sends somebody away](../design/shots/open-guest.jpg)
 
 ## Try it with one friend, ten minutes
 

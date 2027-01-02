@@ -39,7 +39,7 @@ None of this has been tried on real computers yet: the words of the Mac are from
 | `src/Together/Referee.cs` | The table, the turns, who is away, who comes back |
 | `src/Together/Session.cs` | What the game talks to, and how a new host is found |
 | `src/Together/HouseCall.cs` | Finds the matches in the house |
-| `src/Together/Far/` | Friends in other houses: the code, the phone book, the ways, the locks. [far-friends.md](far-friends.md) |
+| `src/Together/Far/` | Friends in other houses: the code, the phone book, the ways, the locks. [far-friends.md](far-friends.md). Open matches: [open-matches.md](open-matches.md) |
 | `game/TogetherScreen*.cs`, `game/Main.Together.Door.cs` | The door and the table |
 | `src/Rules/Match.Together.cs` | A computer takes over an army, and gives it back |
 | `game/Battle.Together.cs`, `game/Main.Together.cs` | Turns and orders in the battle, loading, leaving, one more match |
@@ -51,7 +51,7 @@ None of this has been tried on real computers yet: the words of the Mac are from
 - **PLAY TOGETHER** on the first screen shows the matches in the house, a field for the own name and one for a code. An address in the house or in a private network can be typed there too.
 - Who looks for a match calls once a second over UDP 47815: to the whole network, to each network card and to this computer. Only a program with an open or running match listens. It answers only addresses of the house, at most 40 times a second.
 - The answer holds the host's name, the map, the places, the rules number and whether the match runs. A match that is silent for 3.5 s leaves the list.
-- The match itself uses UDP 47816, or one of the next seven when that is taken. At the foot of the table stands its code, and who may join: everybody near by, or only with the code. Then the table stands in no list, and everybody new knocks.
+- The match itself uses UDP 47816, or one of the next seven when that is taken. At the foot of the table stands its code, and who may join: everybody near by, only with the code, or [everybody](open-matches.md). Only with the code, the table stands in no list, and everybody new knocks.
 - Name and key are in `user://together.cfg`. The key is never shown. It is how a person gets his own army back.
 - The host chooses the map, the rules, the places and the computers. A guest chooses his country, colour, team and start place, and presses READY. A change of the map or the rules takes READY back. Beside START stands what is still missing. On a coast that the game draws every computer draws it for itself, and nobody can start before all have the same: docs/new-coast.md. A coast that the host has drawn goes the same way. Its drawing comes once as a message of its own, and the table only names it: docs/own-coast.md.
 

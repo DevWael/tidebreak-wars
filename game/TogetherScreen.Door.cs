@@ -210,9 +210,10 @@ public sealed partial class TogetherScreen
             Look.Plain(this, new Vector2(x, foot / 2 + 22 + Kit.Text * 0.36f), about, Menu.Letters(about, Kit.Text, room, Look.Strong, true), new Color(Kit.Quiet, dim), font: Look.Strong);
             string word = Shown(state).Caps();
             int letters = Menu.Letters(word, Kit.Title, side - 30, Look.Title, true);
-            Look.Plain(this, new Vector2(inner - 34, foot / 2 + letters * 0.36f), word, letters, Disabled ? Kit.Quiet : Kit.Rest, HorizontalAlignment.Right, Look.Title);
-            if (!Disabled) Look.Icon(this, "right", new Vector2(inner - 14, foot / 2), 24, Kit.Chosen);
-            if (_way is { } quick) DrawWay(this, new Vector2(inner - 62, foot / 2 + 44), quick, dim);
+            float line = foot / 2 - (_way == null ? 0 : 14); // with the way below it both stand in the middle
+            Look.Plain(this, new Vector2(inner - 34, line + letters * 0.36f), word, letters, Disabled ? Kit.Quiet : Kit.Rest, HorizontalAlignment.Right, Look.Title);
+            if (!Disabled) Look.Icon(this, "right", new Vector2(inner - 14, line), 24, Kit.Chosen);
+            if (_way is { } quick) DrawWay(this, new Vector2(inner - 58, foot / 2 + 34), quick, dim);
             Slab.Line(this, new Vector2(Edge(foot), foot - 1), new Vector2(Size.X, foot - 1));
             if (HasFocus()) DrawPolyline([new(Edge(2) + 8, 2), new(Size.X - 2, 2), new(Size.X - 2, foot - 2), new(Edge(foot - 2) + 8, foot - 2), new(Edge(2) + 8, 2)], Kit.Changed, 4, true);
             Look.Straight(this);

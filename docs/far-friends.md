@@ -14,7 +14,7 @@ Friends play together over the internet with six digits: no account, no server o
 
 - **The code is easy to keep:** each group of three has a pair (772, 288), a mirror (474), three alike (555) or a run (234, 876). A group without one is a typing mistake, and the page says so at once. Digits of other scripts are taken too.
 - **The same code all evening.** The pin keeps it for the next evenings, the round arrow draws another one.
-- **Who may join:** *everybody near me* puts the match into the list of the house, and nobody from there has to knock. *Only with the code* puts it into no list, and everybody new knocks. One press changes it, and it stays.
+- **Who may join:** *everybody near me* puts the match into the list of the house, and nobody from there has to knock. *Only with the code* puts it into no list, and everybody new knocks. One press changes it, and it stays. *Everybody* is the third choice: [open-matches.md](open-matches.md).
 - **A friend from before** stands in the list of PLAY TOGETHER. One press goes to his table, without digits.
 - **Copy and paste:** Cmd+C or Ctrl+C and Cmd+V or Ctrl+V do the same anywhere on the page, and the upper button of a controller. With a controller JOIN opens a pad of digits. The clipboard is read only when somebody asks for it.
 - **Two tables with one code** are possible: the friend sees both hosts and chooses.
@@ -137,7 +137,7 @@ He does not learn from the game: the coast, who sits there, their names, the add
 - **A table with an open chair stands in the phone book at once,** also on "Everybody near me", because a friend with the code can knock. Whoever wants nobody from outside closes the chairs: then nobody outside is asked.
 - **The phone book stays open while a match runs** as long as somebody is missing or a computer leads an army that a late friend could take. Else it is closed.
 - **In the house all still have to agree** when somebody who only walked in asks for an army. Whom the host has let in at the door takes one with one press.
-- **Open matches for strangers** ("EVERYBODY", a list of all open matches of the world) are not built: that is for the next version.
+- **Open matches for strangers** have a door of their own, without a code and without a knock. What was not safe enough for them, also in the files above, was repaired then: [open-matches.md](open-matches.md#was-the-door-safe).
 - **The host leaves:** the one goes on who reaches the most of the others himself, and among those the one with the lowest number. The order is told beforehand.
 - **A saved match** keeps the code of its table when somebody far away was there. Each opens his own save, or types the code. When two have opened it at the same moment the smaller side is told and can go over with one key.
 - **An address can still be typed:** in the house or in a private network (VPN). The computer there is asked for its code. The address stands under the mouse at the code.

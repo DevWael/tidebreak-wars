@@ -9,6 +9,8 @@ internal static class ListPicture
     private static readonly Dictionary<string, Texture2D> _made = [];
     private static readonly Dictionary<string, Task<Image>> _painted = [];
     private static ulong _last;
+    /// <summary>Some are still being painted.</summary>
+    public static bool AtWork => _painted.Count > 0;
 
     /// <summary>Call it from the drawing. Nothing while it is being painted, and for a map that this version does not know.</summary>
     public static Texture2D? Of(string map)
