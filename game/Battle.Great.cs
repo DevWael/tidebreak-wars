@@ -47,7 +47,9 @@ public partial class Battle
         }
         RaiseSea(delta);
         LeaveTracks();
+        BeginSlag();
         DrawWakers(delta);
+        DrawSlag(delta);
         WarnOfGreat(delta);
         float dusk = 0;
         for (int n = _great.Dusks.Count - 1; n >= 0; n--)

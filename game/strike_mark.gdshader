@@ -65,18 +65,21 @@ void fragment() {
 		cover = body * 0.95;
 	} else if (mark.x > 10.5) {
 		// Pressed earth with a bank around it: dark on the side of the sun, light on the other. Near the sea water stands in it.
-		float rim = far + 0.10 * (lumps.x - 0.5) + 0.05 * (fine.x - 0.5), bank = smoothstep(0.60, 0.72, rim) * smoothstep(0.98, 0.76, rim), sole = smoothstep(0.70, 0.60, rim);
+		// The foot has four toes, and the earth between them stays; its bank is clods and gaps, never a drawn circle.
+		float toes = 0.5 + 0.5 * cos(4.0 * atan(at.y, at.x) + mark.w * TAU), between = smoothstep(0.55, 0.05, toes) * smoothstep(0.22, 0.60, far);
+		float rim = far + 0.34 * between + 0.34 * (lumps.x - 0.5) + 0.20 * (fine.x - 0.5), bank = smoothstep(0.60, 0.72, rim) * smoothstep(0.98, 0.76, rim), sole = smoothstep(0.70, 0.60, rim);
 		vec2 turned = (place.xz - (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xz) / size; // the mark is turned by luck, the sun is not
 		float side = dot(turned, vec2(0.67, 0.74)) / max(far, 0.1);
 		colour = mix(vec3(0.052, 0.038, 0.024) * (0.7 + 0.6 * fine.x), vec3(0.24, 0.19, 0.125) * (0.55 + 0.75 * clamp(0.5 + 0.7 * side, 0.0, 1.0)), bank);
 		colour = mix(colour, vec3(0.055, 0.105, 0.11), sole * smoothstep(1.6, 0.3, ground)) * mix(vec3(1.0), LEFT, night.x);
-		cover = max(0.66 * sole * (0.55 + 0.45 * fine.x), 0.30 * bank * smoothstep(0.35, 0.75, lumps.y + 0.4 * side));
+		cover = max(0.66 * sole * (0.55 + 0.45 * fine.x), 0.42 * bank * smoothstep(0.42, 0.72, 0.5 * lumps.y + 0.5 * fine.x + 0.25 * side)) * smoothstep(1.0, 0.90, far) * (1.0 - 0.55 * smoothstep(0.15, 0.8, mark.z));
 	} else if (mark.x > 9.5) {
 		// Torn open from one end to the other: a deep line of melted ground between two banks of burnt earth. Its middle stays hot for longest.
 		float along = at.x * size, since = age - (at.x * 0.5 + 0.5) * mark.w * 10.0;
-		float off = abs(at.y * broad + 2.6 * (lumps.x - 0.5) + 1.2 * sin(along * 0.19) + 0.8 * (fine.x - 0.5)), end = smoothstep(size, size - 7.0, abs(along) + 5.0 * (lumps.y - 0.5));
-		float core = smoothstep(3.6, 1.4, off + 1.6 * (fine.x - 0.5)), burnt = smoothstep(broad * 0.95, broad * 0.35, off + 5.0 * (lumps.y - 0.5));
-		float heat = core * (0.55 * exp(-since / 5.0) + 0.42 * exp(-since / 38.0)) + 0.75 * cracks * burnt * exp(-since / 26.0);
+		float thin = clamp(broad / 9.0, 0.35, 1.0); // a narrow one is cut by a ray: its melted line is thin too, and cools sooner
+		float off = abs(at.y * broad + thin * (2.6 * (lumps.x - 0.5) + 1.2 * sin(along * 0.19) + 0.8 * (fine.x - 0.5))), end = smoothstep(size, size - 7.0, abs(along) + 5.0 * (lumps.y - 0.5));
+		float core = smoothstep(3.6 * thin, 1.4 * thin, off + 1.6 * thin * (fine.x - 0.5)), burnt = smoothstep(broad * 0.95, broad * 0.35, off + 5.0 * (lumps.y - 0.5));
+		float heat = core * (0.55 * exp(-since / (5.0 * thin)) + 0.42 * exp(-since / (38.0 * thin))) + 0.75 * cracks * burnt * exp(-since / (26.0 * thin));
 		colour = mix(vec3(0.085, 0.060, 0.036), vec3(0.016, 0.014, 0.013), max(burnt * 0.8, core)) * (0.6 + 0.8 * fine.x) * mix(vec3(1.0), LEFT, night.x) + hot(clamp(heat, 0.0, 1.0));
 		cover = max(core * 0.97, burnt * 0.86) * end * smoothstep(0.0, 0.25, since);
 	} else if (mark.x > 8.5) {
@@ -105,10 +108,10 @@ void fragment() {
 		cover = smoothstep(1.0, 0.3, far + 0.6 * (lumps.x - 0.5)) * mix(0.30, 0.88, drift) * smoothstep(0.0, 5.0, age);
 	} else if (mark.x > 4.5) {
 		// What a flood leaves: brown mud with puddles that shine, and it dries up from its edge.
-		float edge = smoothstep(1.0, 0.45, far + 1.0 * (lumps.x - 0.5) + 0.4 * (fine.x - 0.5) + 0.35 * mark.z), puddle = smoothstep(0.52, 0.60, 0.6 * lumps.y + 0.4 * fine.y) * smoothstep(0.8, 0.2, mark.z);
+		float edge = smoothstep(1.0, 0.45, far + 1.0 * (lumps.x - 0.5) + 0.4 * (fine.x - 0.5) + 0.35 * mark.z), puddle = smoothstep(0.545, 0.63, 0.72 * texture(paper_map, place.zx / 74.0).r + 0.20 * lumps.y + 0.08 * fine.y) * smoothstep(0.8, 0.2, mark.z); // few and wide, not a speckle
 		vec3 half_way = normalize(normalize(CAMERA_POSITION_WORLD - place) + vec3(0.45, 0.74, 0.50));
 		float shine = pow(max(0.0, dot(normalize(vec3(0.25 * (fine.x - 0.5), 1.0, 0.25 * (lumps.x - 0.5))), half_way)), 24.0);
-		colour = mix(vec3(0.078, 0.053, 0.030), vec3(0.130, 0.140, 0.125), puddle) * (0.7 + 0.6 * fine.x) + vec3(0.30, 0.34, 0.36) * shine * (0.15 + puddle) * (1.0 - night.x);
+		colour = mix(vec3(0.078, 0.053, 0.030), vec3(0.080, 0.118, 0.135), puddle) * (0.7 + 0.6 * fine.x) + vec3(0.30, 0.34, 0.36) * shine * (0.15 + puddle) * (1.0 - night.x);
 		colour *= mix(vec3(1.0), LEFT, night.x);
 		cover = edge * mix(0.78, 0.9, puddle) * smoothstep(0.5, 4.0, age);
 	} else if (mark.x > 3.5) {
@@ -128,7 +131,7 @@ void fragment() {
 		// Ash lies in soft drifts, pale on top of dark.
 		float drift = smoothstep(0.30, 0.75, 0.40 * lumps.x + 0.35 * lumps.y + 0.25 * fine.x);
 		colour = mix(vec3(0.075, 0.070, 0.068), vec3(0.24, 0.23, 0.225), drift) * mix(vec3(1.0), LEFT, night.x);
-		cover = smoothstep(1.0, 0.25, far + 0.5 * (lumps.x - 0.5)) * mix(0.65, 0.92, drift) * smoothstep(0.0, 3.0, age);
+		cover = smoothstep(1.02, 0.45, far + 0.5 * (lumps.x - 0.5)) * mix(0.65, 0.92, drift) * smoothstep(0.0, 3.0, age);
 	} else {
 		// Only light: the hole itself is one of Scars.cs.
 		float throat = smoothstep(0.85, 0.10, far + 0.25 * (fine.x - 0.5)), heat = clamp(throat * 0.95 * (0.35 + 0.65 * fine.x) * exp(-age / 3.0) + 0.70 * cracks * smoothstep(1.0, 0.5, far) * exp(-age / 9.0), 0.0, 1.0); // the ground cools first, its cracks last

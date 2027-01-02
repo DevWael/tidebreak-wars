@@ -90,6 +90,7 @@ public partial class Battle
             _effects.Shine(night);
             _plumes.Shine(night);
             LightEmbers(night);
+            ShineSlag(night);
         }
         night.End();
         _lamps.End();

@@ -47,7 +47,7 @@ public static partial class Ahead
     private static readonly string[] Files =
     [
         "ground", "ground_pages", "water", "plant", "scenery", "undergrowth", "undergrowth_ears", "ring", "beam", "vent_ring", "legs", "ghost", "wall", "wall_ghost", "surf", "gull", "wade", "steps", "above", "scar", "water_mark", "weather", "rain", "spot", "spot_over",
-        "shaft", "night_beam", "strike_mark", "wave", "surge", "whirl", "swirl", "ash", "lava", "slide", "cinders", "oil_fire", "flag", "life", "companion", "giant", "dome", "shell", "cloud_ring", "chip", "hull_wave", "hull_line", "hull_below", "runoff", "chalk", "behind_panels", // no text
+        "shaft", "night_beam", "strike_mark", "wave", "surge", "whirl", "swirl", "ash", "lava", "slide", "cinders", "oil_fire", "flag", "life", "companion", "giant", "molten", "dome", "shell", "cloud_ring", "chip", "hull_wave", "hull_line", "hull_below", "runoff", "chalk", "behind_panels", // no text
     ];
 
     /// <summary>One thing more, from time to time.</summary>

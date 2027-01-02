@@ -112,7 +112,7 @@ public partial class SelfTest
         foreach (int one in town) battle.Wreck(one);
         for (int n = 0; n < 200; n++) { await Frames(1); fell = Math.Max(fell, battle.BreakingCost); }
         GD.Print($"     12 buildings hit at once: at most {hit:F1} ms of a picture; lost at once: at most {fell:F1} ms");
-        Check("there is a limit for what lies in pieces", all is > 10 and <= Breakage.Slots && battle.GetChildren().Count == before, $"{all}");
+        Check("there is a limit for what lies in pieces", all is > 10 and <= Breakage.Slots && battle.GetChildren().Count == before, $"{all}, {battle.GetChildren().Count - before} more things: {string.Join(" ", battle.GetChildren().TakeLast(3).Select(c => c.GetType().Name))}");
         Check("many losses at once hold up no picture", worst < 60, $"{worst:F1} ms");
     }
 }

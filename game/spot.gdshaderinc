@@ -17,6 +17,9 @@ uniform float outer;
 uniform float strength;
 uniform float turn;     // how far the marks have turned
 uniform float washed;   // fallout: the sea has been up to here
+uniform sampler2D sign_map : filter_linear_mipmap, repeat_disable; // a target area: the sign of its weapon, white on nothing
+uniform vec4 sign_lies = vec4(0.0);  // where it lies in m, half its size, and how far the view is turned. Half its size is 0 without one
+uniform float time_left = -1.0;      // from 1 to 0: what is left until the first hit. Below 0 nothing is shown
 varying vec3 place;
 varying float ground;
 
@@ -70,7 +73,26 @@ vec4 look() {
 		vec3 paint = shape == 0 ? mix(colour, vec3(1.0, 0.10, 0.04), 0.85 * (1.0 - smoothstep(inner - 0.7, inner - 0.5, far))) : colour;
 		if (shape == 0) paint = mix(mix(paint, vec3(1.0, 0.13, 0.05), ring(far, inner, 0.9)), vec3(1.0, 0.95, 0.90), cross_lines);
 		float seam = max(ring(far, outer, 2.0), shape == 0 ? 1.4 * ring(far, inner, 3.0) : 0.0) * strength * 0.45;
-		return vec4(paint * all, max(all * 0.75, seam));
+		vec4 area = vec4(paint * all, max(all * 0.75, seam));
+		if (time_left >= 0.0) {
+			// A white ring closes until the blow. On a line the light runs from one end to the other.
+			float closes = shape == 0 ? ring(far, mix(0.5, outer, time_left), 1.5) : (1.0 - smoothstep(0.5, 1.4, abs(along - size * (1.0 - time_left)))) * step(abs(across), outer) * step(0.0, along) * step(along, size);
+			float under = shape == 0 ? ring(far, mix(0.5, outer, time_left), 3.6) : 0.0;
+			area = mix(area, vec4(0.0, 0.0, 0.0, 0.55), 0.5 * under);
+			area = mix(area, vec4(1.5, 1.25, 1.1, 1.0), 0.92 * closes);
+		}
+		if (sign_lies.z > 0.0) {
+			// The sign of the weapon stands upright for whoever looks at it, with a dark edge, so that it is read on sand and on snow.
+			vec2 to = place.xz - sign_lies.xy;
+			float c = cos(sign_lies.w), s = sin(sign_lies.w);
+			vec2 at = vec2(c * to.x - s * to.y, s * to.x + c * to.y) / sign_lies.z * 0.5 + 0.5;
+			if (at.x > -0.1 && at.y > -0.1 && at.x < 1.1 && at.y < 1.1) {
+				float white = texture(sign_map, at).a, dark = textureLod(sign_map, at, 3.0).a;
+				area = mix(area, vec4(0.10, 0.0, 0.0, 0.85), smoothstep(0.05, 0.45, dark) * 0.85);
+				area = mix(area, vec4(1.6, 1.35, 1.2, 1.0), white);
+			}
+		}
+		return area;
 	}
 	if (mode == 1) {
 		vec2 at = place.xz / 90.0;
