@@ -41,7 +41,7 @@ public static partial class Crest
     {
         if (_cloth.TryGetValue((crest, colour), out Texture2D? ready)) return ready;
         string ink = InkOn(colour), svg = $"<svg xmlns='http://www.w3.org/2000/svg' width='288' height='192' viewBox='0 0 36 24'><rect width='36' height='24' fill='#{colour.ToHtml(false)}'/>" // no text
-            + $"<rect width='1.3' height='24' fill='{ink}' opacity='.55'/>" + (IsThere(crest) ? $"<g transform='translate(3.2 2.4) scale(.8)'>{Path(crest, ink)}</g>" : "") + "</svg>"; // no text
+            + $"<path d='M{string.Join("L", Flags.Edge().Select(p => FormattableString.Invariant($"{p.X * 36:0.##} {p.Y * 24:0.##}")))}Z' fill='none' stroke='{ink}' stroke-width='2.2' opacity='.85'/>" + (IsThere(crest) ? $"<g transform='translate(3.4 3.1) scale(.74)'>{Path(crest, ink)}</g>" : "") + "</svg>"; // no text
         var image = new Image();
         image.LoadSvgFromString(svg);
         image.GenerateMipmaps();

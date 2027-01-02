@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 // Below the flag of a person flies a small pennant in his colour with his crest: two who lead the same country are told apart by it. docs/own-name.md
 public partial class Flags
 {
-    private const float Long = 5.4f, Tall = 2.9f, Under = 0.25f; // in m, and the gap below the flag
+    private const float Long = 6.0f, Tall = 3.5f, Under = 0.55f; // in m, and the gap below the flag
     private readonly List<MeshInstance3D> _pennants = [];
     private readonly Dictionary<Texture2D, ShaderMaterial> _painted = [];
     private static ArrayMesh? _swallow;
@@ -45,6 +45,18 @@ public partial class Flags
     private void BeginPennants() => _flown = 0;
     private void EndPennants() { for (int n = _flown; n < _pennants.Count; n++) _pennants[n].Visible = false; }
 
+    private const float Notch = 0.30f;
+    /// <summary>How much of its height the cloth still has at a part of its length.</summary>
+    private static float Width(float far) => 1 - 0.38f * Mathf.SmoothStep(0.45f, 1, far);
+
+    /// <summary>The edge of the cloth, for the light seam along it: from 0 to 1 both ways.</summary>
+    internal static IEnumerable<Vector2> Edge()
+    {
+        for (int n = 0; n <= 10; n++) yield return new(n / 10f, 0.5f - Width(n / 10f) / 2);
+        yield return new(1 - Notch, 0.5f);
+        for (int n = 10; n >= 0; n--) yield return new(n / 10f, 0.5f + Width(n / 10f) / 2);
+    }
+
     /// <summary>One part wide and one high, smaller towards its end and with two tails. The cloth lies on it as it is, so the crest keeps its shape.</summary>
     private static ArrayMesh Swallow()
     {
@@ -55,7 +67,7 @@ public partial class Flags
         for (int y = 0; y <= up; y++)
             for (int x = 0; x <= along; x++)
             {
-                float side = 2f * y / up - 1, far = x / (float)along * (1 - 0.30f * (1 - Math.Abs(side))), high = side / 2 * (1 - 0.42f * Mathf.SmoothStep(0.35f, 1, far));
+                float side = 2f * y / up - 1, far = x / (float)along * (1 - Notch * (1 - Math.Abs(side))), high = side / 2 * Width(far);
                 points.Add(new Vector3(far, high, 0));
                 cloth.Add(new Vector2(far, 0.5f - high));
                 if (x == along || y == up) continue;

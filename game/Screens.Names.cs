@@ -51,14 +51,25 @@ public partial class Screens
             await Pass(1);
             RenderingServer.RenderLoopEnabled = true;
             await Save("names-battle");
-            for (int n = 0; n < 2; n++) { _battle.LookFrom(At(n), 75, 0); await Frames(2); await Save($"names-base-{n}"); } // no text
+            for (int n = 0; n < 2; n++) { _battle.LookFrom(At(n) - new Vector2(0, 26), 105, 0); await Frames(2); await Save($"names-base-{n}"); } // no text
             Minimap map = main.Hud!.Part<Minimap>();
             await Mouse(map.Frame.GetCenter().X, map.Frame.GetCenter().Y);
             await Frames(3);
             if (map.Named.Count > 1) { Vector2 on = map.Named[1].Box.GetCenter(); await Mouse(on.X + 1, on.Y + 1); await Frames(14); }
             await Save("names-map");
         }
-        if (all || Wants("names-victory")) await End("names-victory", BotLevel.Medium, BotLevel.Easy);
+        if (all || Wants("names-victory"))
+        {
+            Open(MatchSetup.Duel(4, BotLevel.Medium, BotLevel.Easy));
+            RenderingServer.RenderLoopEnabled = false; // as above
+            await Settle();
+            _battle.SkipTo(int.MaxValue);
+            for (int n = 0; n < 200 && !main.HasScreen; n++) await Frames(1);
+            await Frames(40); // the table comes up
+            RenderingServer.RenderLoopEnabled = true;
+            await Mouse(1900, 1060);
+            await Save("names-victory", 6);
+        }
 
         void Give() { Identity.SetName(own); Identity.SetCrest(0); }
     }
