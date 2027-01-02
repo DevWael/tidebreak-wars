@@ -53,6 +53,16 @@ public sealed record Palette(Color Sun, Color Shade, Color Low, Color Dusk, Colo
         ["ember"] = Of("ffdeb8", "8898b8", "ffb47c", "7c7498", "c8c0c8", "686878", "ff8c64", "4c4a5c", "345070"),
         // Drowned walls in warm water: saffron and teal, and shallows that stay green in the dark.
         ["sunken"] = Of("ffd88c", "78acd4", "ffc067", "6490a8", "acc8ec", "4e6c9c", "d0f0ff", "306478", "1c7c74"),
+        // The five of the missions. The Mount: wet sand like mother of pearl, a rose evening, and a night of silver and slate.
+        ["bay"] = Of("ffe4bc", "8ca0cc", "ffbc98", "8c84b4", "ccccd4", "606878", "f4f0e4", "5c6478", "44607c", lamp: "ffc070"),
+        // The Nile: copper in the evening, and an indigo night with gold on the water.
+        ["nile-delta"] = Of("ffd68c", "84a4d8", "ffb45c", "90749c", "aca4ec", "5854a0", "ffdc9c", "463e7c", "30508c", lamp: "ffa04c"),
+        // Mud and a wide sky: a lemon evening over slate, and the steel blue of clouds that shine at night.
+        ["wadden-sea"] = Of("fff0c0", "84a4c0", "ffd070", "708494", "98c8dc", "486c80", "b4f0ff", "407898", "2c6080", lamp: "ffd878"),
+        // The far north: in summer its night never gets dark, only pale and rose.
+        ["white-sea"] = Of("ffe4c8", "88a4dc", "ffb4a4", "8488c0", "dccce0", "706c90", "ffc8d4", "745c80", "405878"),
+        // The warm strait: mango and plum, and a night as green as its palms.
+        ["malacca"] = Of("ffe49c", "74acc4", "ffb468", "88709c", "9cd0a8", "46705c", "ccffd0", "2c6450", "206450", lamp: "ffd070"),
     };
 
     /// <summary>The colours of a map. A coast that the game has drawn has those of the map that is like it.</summary>

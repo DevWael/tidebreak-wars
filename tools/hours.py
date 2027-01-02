@@ -9,14 +9,16 @@ import concurrent.futures, os, pathlib, queue, re, signal, subprocess, sys, time
 from PIL import Image, ImageDraw, ImageFont
 
 COASTS = {'storm-coast': 'Storm Coast', 'salt-coast': 'Salt Coast', 'great-delta': 'Great Delta', 'fjords': 'Northern Fjords', 'coral': 'Coral Isles', 'estuary': 'Amber Estuary', 'ember': 'Ember Island', 'sunken': 'Sunken Harbour'}
+STORY = {'bay': 'Bay of the Mount', 'nile-delta': 'Nile Delta', 'wadden-sea': 'Wadden Sea', 'white-sea': 'White Sea', 'malacca': 'Strait of Malacca'}  # only when they are named
 words = [a for a in sys.argv[1:] if not a.startswith('--')]
 option = dict((a[2:].split('=', 1) + [''])[:2] for a in sys.argv[1:] if a.startswith('--'))
 root = pathlib.Path(option.get('game') or pathlib.Path(__file__).resolve().parent.parent)
 HOURS = option.get('hours', 'morning,noon,evening,night,storm,stormnight').split(',')
 SPOTS = option.get('spots', 'base,fight,near').split(',')
 if not words: sys.exit(__doc__)
-names = [w for w in words if w in COASTS] or list(COASTS)
-rest = [w for w in words if w not in COASTS]
+names = [w for w in words if w in COASTS | STORY] or list(COASTS)
+rest = [w for w in words if w not in COASTS | STORY]
+COASTS |= STORY
 
 
 def put(sheet, draw, letters, file, x, y, wide, text):
