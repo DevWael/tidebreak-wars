@@ -64,6 +64,8 @@ public partial class Screens
             RenderingServer.RenderLoopEnabled = false; // as above
             await Settle();
             _battle.SkipTo(int.MaxValue);
+            (TidebreakWars.Saves.ReplayHead head, TidebreakWars.Saves.Tape tape) = _battle.PhotoTape();
+            System.IO.File.WriteAllBytes($"{folder}/names.tape", TidebreakWars.Saves.ReplayFile.Pack(head with { Played = DateTime.UtcNow, Build = TidebreakWars.Saves.ReplayFile.Build }, tape)); // for tools/film.sh
             for (int n = 0; n < 200 && !main.HasScreen; n++) await Frames(1);
             await Frames(40); // the table comes up
             RenderingServer.RenderLoopEnabled = true;
