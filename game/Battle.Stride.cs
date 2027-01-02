@@ -31,7 +31,10 @@ public partial class Battle
             return;
         }
         _plumes.Scatter(foot, 3.4f * size, 11 * size, heavy ? 18 : 10, Clods, 0.75f * size);
-        _plumes.Roll(foot, 6.5f * size, new Color(0.42f, 0.35f, 0.27f, 0.42f), 0, heavy ? 16 : 11);
+        // Dry earth is paler than the ground it comes from: so the dust is seen from the usual height.
+        _plumes.Roll(foot, 9 * size, new Color(0.60f, 0.53f, 0.42f, 0.62f), 0, heavy ? 20 : 16);
+        for (int n = 0; n < (heavy ? 7 : 5); n++) _plumes.Puff(Plumes.Of.Smoke, foot + _plumes.Around(3 * size), Vector3.Up * _plumes.Any(6, 13) * size + _plumes.Around(3), 2.0f * size, 2.6f * size, _plumes.Any(1.5f, 2.4f), new Color(0.50f, 0.43f, 0.33f, 0.75f), -3, 0, brake: 0.9f);
+        if (!heavy) Earths(foot);
         // The blow goes up through the leg, and the joints let go of what lay on them.
         for (int n = 0; n < (heavy ? 7 : 4); n++)
         {
@@ -40,6 +43,18 @@ public partial class Battle
             _plumes.Chip(from, new Vector3(_plumes.Any(-1.5f, 1.5f), -1, _plumes.Any(-1.5f, 1.5f)), new Vector3(0.9f, 0.10f, 0.6f) * _plumes.Any(0.4f, 1), heavy ? new Color(0.17f, 0.08f, 0.05f) : new Color(0.62f, 0.64f, 0.66f), 9, wait: 0.12f);
         }
         Foretells(foot, heavy);
+    }
+
+    /// <summary>The lighthouse stands on needles full of current: each of them lets a little of it into the ground.</summary>
+    private void Earths(Vector3 foot)
+    {
+        float first = foot.X + foot.Z;
+        for (int n = 0; n < 5; n++)
+        {
+            float turn = first + n * 1.257f, far = 8 + 3 * (n % 3);
+            _effects.Lightning(foot + Vector3.Up * 2.5f, On(foot + new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn)) * far) + Vector3.Up * 0.5f, 0.7f, 2);
+        }
+        _effects.Glow(foot + Vector3.Up * 2, 15, new Color(0.45f, 0.75f, 1.5f), 0.28f);
     }
 
     /// <summary>The walking island sets a leg down: a wave through the ground, earth as high as a house on land, and it is felt from twice as far away as a giant.</summary>

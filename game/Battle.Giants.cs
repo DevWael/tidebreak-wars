@@ -23,8 +23,15 @@ public partial class Battle
     internal Vector2 MiddleOf(int unit)
     {
         Vector3 at = Now.Place[unit];
-        if (IsGiant(Match.World.Types[Now.Type[unit]])) at += new Vector3(0, 0, -0.5f * GiantModels.HeightOf(Match.World.Types[Now.Type[unit]].Model) / Mathf.Tan(Mathf.DegToRad(ChosenTilt))).Rotated(Vector3.Up, _yaw);
-        return new Vector2(at.X, at.Z);
+        bool high = IsGiant(Match.World.Types[Now.Type[unit]]);
+        return Raised(new Vector2(at.X, at.Z), high ? 0.5f * GiantModels.HeightOf(Match.World.Types[Now.Type[unit]].Model) : 0);
+    }
+
+    /// <summary>Where to look so that what is so high over a place is in the middle of the view, and not the ground below it.</summary>
+    internal Vector2 Raised(Vector2 place, float high)
+    {
+        Vector3 back = new Vector3(0, 0, -high / Mathf.Tan(Mathf.DegToRad(ChosenTilt))).Rotated(Vector3.Up, _yaw);
+        return place + new Vector2(back.X, back.Z);
     }
 
     private bool _asksForGiants;

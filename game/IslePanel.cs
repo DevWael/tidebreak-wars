@@ -113,7 +113,7 @@ public sealed partial class IslePanel(Hud hud) : HudPart(hud)
         Button(key, press =>
         {
             if (press.ButtonIndex == MouseButton.Right) Battle.AttackPart(slot);
-            else Battle.LookAt(isle.SpotOf(n));
+            else Battle.LookAt(Battle.Raised(isle.SpotOf(n), kind == IslePart.Leg ? 0 : Battle.DeckOfIsle));
         }, new Tip(name, ""));
     }
 
