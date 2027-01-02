@@ -289,9 +289,12 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         {
             if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(index, press.ShiftPressed ? WithShift : 1);
             else Battle.Build(index, press.ShiftPressed && !type.IsBuilding && type.Upgrade == null ? WithShift : 1);
-        }, type.Upgrade is { } better ? new Tip(better.Name, Opens(own, index) == null ? better.Text : "", null, Describe(own, better)) : new Tip(type.Name, Opens(own, index) == null ? type.Job : "", null, Describe(own, type, now.Tick, place)));
+        }, type.Upgrade is { } better ? new Tip(better.Name, Opens(own, index) == null ? better.Text : "", null, Describe(own, better)) : new Tip(type.Name, Opens(own, index) == null && Tells(type) ? type.Job : "", null, Describe(own, type, now.Tick, place)));
         _pictures[index] = box;
     }
+
+    /// <summary>Whether its card says in a sentence what it is for. Of who fights the two lines about its targets say that, and the sentence comes with Alt; a building that makes something shows pictures of it.</summary>
+    private static bool Tells(UnitType type) => Input.IsKeyPressed(Key.Alt) || type.Strong == "" && type.Makes.Length == 0;
 
     /// <summary>What a job is doing, in one or two words, or the time it still takes.</summary>
     public static string StateOf(JobView job) => job.State switch { JobState.NoMoney => T("NO MONEY"), JobState.MapFull => T("UNIT LIMIT"), JobState.NoPad => T("NO ROOM"), JobState.WaitsForEbb => T("WAITS FOR SEA"), JobState.NeedsBuilding => T("STOPPED"), JobState.Ready => T("READY"), JobState.Waiting when job.Share == 0 => T("WAITS"), _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
@@ -403,7 +406,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         {
             bool late = Late(type, tick + Math.Max(0, own.Ticks[type.Index])) != null;
             if (late) drowns = lines.Count;
-            lines.Add((T("Sea"), type.Sea, late ? Gold : Sea));
+            if (late || all) lines.Add((T("Sea"), type.Sea, late ? Gold : Sea)); // only when the sea is in the way
         }
         if (type.Ability.Name != "" && all) lines.Add((T("Ability"), $"{T(type.Ability.Name)}: {T(type.Ability.Text)}", Gold));
         if (Country.Find(type.Army) is { } owner) lines.Add((T("Only for"), Nation.Find(owner.Id)?.Name ?? owner.Id, Gold));

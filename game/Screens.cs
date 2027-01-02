@@ -225,7 +225,7 @@ public partial class Screens(Main main, string folder) : Node
             if (giant >= 0)
             {
                 _battle.SelectOnly(giant);
-                _battle.LookFrom(new Vector2(_battle.Now.Place[giant].X, _battle.Now.Place[giant].Z), 120, 0);
+                _battle.LookFrom(_battle.MiddleOf(giant), 150, 0);
             }
             await Pass(1);
             if (Wants("late-giant" + end)) await Save("late-giant" + end);

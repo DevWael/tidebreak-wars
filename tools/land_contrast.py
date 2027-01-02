@@ -40,16 +40,17 @@ def measure(having, bare):
     return far.mean(), rest.mean(), far.mean() / max(rest.mean(), 1)
 
 
-states = [s.split(':') for s in sys.argv[1:]]
-if not states: sys.exit(__doc__)
-seen = sorted(str(f.relative_to(states[0][1])) for f in pathlib.Path(states[0][1]).glob('*/*.png'))
-print('place'.ljust(38), *(f'{s[0]}: far rest far/rest'.ljust(30) for s in states))
-total = [[] for _ in states]
-for name in seen:
-    row = []
-    for n, (_, having, bare) in enumerate(states):
-        one = measure(pathlib.Path(having) / name, pathlib.Path(bare) / name) if all((pathlib.Path(f) / name).exists() for f in (having, bare)) else None
-        if one: total[n].append(one)
-        row.append(('%5.1f %5.1f %6.2f' % one if one else '-').ljust(30))
-    print(name.ljust(38), *row)
-print('mean'.ljust(38), *(('%5.1f %5.1f %6.2f' % tuple(np.mean(t, 0)) if t else '-').ljust(30) for t in total))
+if __name__ == '__main__':
+    states = [s.split(':') for s in sys.argv[1:]]
+    if not states: sys.exit(__doc__)
+    seen = sorted(str(f.relative_to(states[0][1])) for f in pathlib.Path(states[0][1]).glob('*/*.png'))
+    print('place'.ljust(38), *(f'{s[0]}: far rest far/rest'.ljust(30) for s in states))
+    total = [[] for _ in states]
+    for name in seen:
+        row = []
+        for n, (_, having, bare) in enumerate(states):
+            one = measure(pathlib.Path(having) / name, pathlib.Path(bare) / name) if all((pathlib.Path(f) / name).exists() for f in (having, bare)) else None
+            if one: total[n].append(one)
+            row.append(('%5.1f %5.1f %6.2f' % one if one else '-').ljust(30))
+        print(name.ljust(38), *row)
+    print('mean'.ljust(38), *(('%5.1f %5.1f %6.2f' % tuple(np.mean(t, 0)) if t else '-').ljust(30) for t in total))

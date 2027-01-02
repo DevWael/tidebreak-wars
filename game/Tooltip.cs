@@ -21,7 +21,7 @@ public sealed record TipCard((string Icon, string Text, Color Colour)[] Facts, (
 /// <summary>A small panel next to the button under the mouse.</summary>
 public sealed partial class Tooltip(Hud hud) : HudPart(hud)
 {
-    private const float Rest = 0.35f, Most = 358, Side = 16;
+    private const float Rest = 0.35f, Most = 372, Side = 16;
     private static readonly Color Soft = Kit.Quiet;
 
     /// <summary>The text shown now, for the self-test.</summary>
@@ -102,13 +102,14 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
                 DrawRect(new Rect2(x, top + 43, room, 1), new Color(Line, 0.6f));
             }
             top += card.Facts.Length > 0 ? 52 : 4;
-            const float names = 124;
+            const float names = 130;
+            int letters = card.Lines.Length <= 3 ? Kit.Text : Kit.Small; // few lines are read from a sofa
             for (int n = 0; n < card.Lines.Length; n++)
             {
                 (string name, string says, Color colour) = (T(card.Lines[n].Name).Caps(), card.Lines[n].Text, card.Lines[n].Colour);
-                if (draws) Plain(this, new Vector2(x, top + 15), name, Shrunk(name, Kit.Small, names - 6, Title), colour, font: Title);
+                if (draws) Plain(this, new Vector2(x, top + letters - 2), name, Shrunk(name, Kit.Small, names - 6, Title), colour, font: Title);
                 if (draws && n == card.Drowns) Icon(this, "drowns", new Vector2(x + names - 16, top + 10), 18, colour);
-                top = Words(new Vector2(x + names, top), says, room - names, Kit.Small, Ink, draws) + 5;
+                top = Words(new Vector2(x + names, top), says, room - names, letters, Ink, draws) + 6;
             }
             if (card.Makes is { Length: > 0 } makes)
             {

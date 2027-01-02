@@ -85,7 +85,7 @@ public sealed partial class NightView : Node3D
         Clear();
     }
 
-    private static void Clear() { PaperWhite.Dark = 0; foreach (string name in (ReadOnlySpan<string>)["night", "night_area"]) RenderingServer.GlobalShaderParameterSet(Telling.Name(name), new Vector4()); }
+    private static void Clear() { PaperWhite.Dark = 0; foreach (string name in (ReadOnlySpan<string>)["night", "night_area", "hour_surf"]) RenderingServer.GlobalShaderParameterSet(Telling.Name(name), new Vector4()); }
 
     private void SetSize() => _picture.Size = Vector2I.One * Sizes[Video.Own(Setting.Effects)]; // not what a slow battle takes for a moment: another size makes the picture anew
 
@@ -107,11 +107,11 @@ public sealed partial class NightView : Node3D
         (_count, _shafts, _borne) = (0, 0, 0);
         See(camera, level);
         // Lamps are lit while the sun sets, and evening light is on everything in the middle of it.
-        float lamps = Mathf.SmoothStep(0.15f, 0.60f, Dark), evening = Mathf.SmoothStep(0.05f, 0.45f, Dark) * Mathf.SmoothStep(0.80f, 0.55f, Dark);
+        float lamps = Mathf.SmoothStep(0.10f, 0.40f, Dark), evening = Mathf.SmoothStep(0.05f, 0.45f, Dark) * Mathf.SmoothStep(0.80f, 0.55f, Dark);
         Vector3 back = camera.GlobalBasis.Z;
         float road = Math.Max(evening, Mathf.SmoothStep(0.70f, 1, Dark));
         PaperWhite.Dark = Mathf.SmoothStep(0.12f, 0.95f, Dark);
-        RenderingServer.GlobalShaderParameterSet(Telling.Name("night"), new Vector4(PaperWhite.Dark, evening, road, lamps));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("night"), new Vector4(PaperWhite.Dark, evening, road, 1.3f * lamps));
         // The mirror of the camera, a little lower, so that the road of light lies in the upper half of the view.
         Vector3 moon = new Vector3(-back.X, back.Y * 0.80f, -back.Z).Normalized();
         RenderingServer.GlobalShaderParameterSet(Telling.Name("night_moon"), new Vector4(moon.X, moon.Y, moon.Z, 0));
@@ -159,6 +159,35 @@ public sealed partial class NightView : Node3D
         Add(new Vector2(place.X, place.Z) + way * length / 2, new Vector2(way.Y, -way.X) * wide / 2, way * length / 2, colour, 1);
     }
 
+    public float Part => _part;
+    private float _part = 1; // of its light that the lamp has whose turn it is
+
+    /// <summary>In the evening one lamp goes on after the other, and in the morning they go out in the same way. Whatever is painted after this belongs to one that has this luck, from 0 to 1. False while it is out.</summary>
+    public bool Turn(float luck)
+    {
+        float on = 0.14f + 0.32f * luck;
+        _part = Dark >= 0.52f ? 1 : Mathf.SmoothStep(on, on + 0.035f, Dark);
+        if (_part > 0) return true;
+        _part = 1;
+        return false;
+    }
+
+    /// <summary>The same for a house of the land, in the moment in which its windows light up: scenery.gdshader.</summary>
+    public bool TurnHouse(Vector3 place)
+    {
+        float own = 0.42f * LuckOf(place);
+        _part = Mathf.SmoothStep(own, own + 0.10f, PaperWhite.Dark);
+        if (_part > 0) return true;
+        _part = 1;
+        return false;
+    }
+
+    /// <summary>The luck of a place: the same one that the shader of the houses finds.</summary>
+    public static float LuckOf(Vector3 place) => Mathf.PosMod(MathF.Sin(MathF.Floor(place.X) * 12.99f + MathF.Floor(place.Z) * 78.23f) * 437.58f, 1);
+
+    /// <summary>From here on everything that is painted has all of its light.</summary>
+    public void TurnsEnd() => _part = 1;
+
     /// <summary>Whether there is room for lamps that are only for beauty: those of houses and shots go first.</summary>
     public bool HasRoom => _count < MostLamps * 2 / 3;
 
@@ -168,7 +197,7 @@ public sealed partial class NightView : Node3D
         int at = _count++ * Numbers;
         (_list[at], _list[at + 1], _list[at + 2], _list[at + 3]) = (across.X, along.X, 0, middle.X);
         (_list[at + 4], _list[at + 5], _list[at + 6], _list[at + 7]) = (across.Y, along.Y, 0, middle.Y);
-        (_list[at + 8], _list[at + 9], _list[at + 10], _list[at + 11]) = (colour.R, colour.G, colour.B, 1);
+        (_list[at + 8], _list[at + 9], _list[at + 10], _list[at + 11]) = (colour.R * _part, colour.G * _part, colour.B * _part, 1);
         (_list[at + 12], _list[at + 13], _list[at + 14], _list[at + 15]) = (kind, 0, 0, 0);
     }
 
@@ -179,7 +208,7 @@ public sealed partial class NightView : Node3D
     {
         if (_shafts == MostBeams || !Shows(from, from.DistanceTo(to))) return;
         _beams.SetInstanceTransform(_shafts, new Transform3D(new Vector3(near, 0, 0), new Vector3(0, far, 0), to - from, from));
-        _beams.SetInstanceColor(_shafts++, colour * Mathf.SmoothStep(0.15f, 0.7f, Dark));
+        _beams.SetInstanceColor(_shafts++, colour * _part * Mathf.SmoothStep(0.15f, 0.7f, Dark));
     }
 
     /// <summary>A beam of a lamp on a machine. What they cover together is never more than a few of them alone would: in a crowd each one is shorter and narrower, so an army is no fog

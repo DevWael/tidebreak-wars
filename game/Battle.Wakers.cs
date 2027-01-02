@@ -68,6 +68,7 @@ public partial class Battle
                 Quake(heart, 1);
             });
             if (dry) Strikes.Marks.Burn(StrikeMarks.Kind.Frost, heart, 40, now, 80);
+            Smoulders(from, way * length, dry, heavy: false);
             return;
         }
         Soon(0.55, () =>
@@ -86,6 +87,22 @@ public partial class Battle
         if (dry) Strikes.Marks.Burn(StrikeMarks.Kind.Rift, heart, 46, now, 170);
         Glimmers(heart, 56, Steam * 1.1f, 80);
         LetAshFall(heart, 80, 4, 45, 1);
+        Smoulders(from, way * length, dry, heavy: true);
+    }
+
+    /// <summary>A giant that has fallen is seen from far away for a minute and a half: the furnace burns on under a black column, and out of the hull of the lighthouse comes thin white smoke.</summary>
+    private void Smoulders(Vector3 from, Vector3 along, bool dry, bool heavy)
+    {
+        Vector3 At(float part, float up) => (from + along * part) with { Y = Math.Max(BedAt(from.X + along.X * part, from.Z + along.Z * part), WaterLevel) + up };
+        if (heavy)
+        {
+            _plumes.Pillar(At(0.5f, 9), 5.5f, 95, 0.8f, 3.5f, 11);
+            for (int n = 0; n < 4; n++) _plumes.Pillar(At(0.15f + 0.24f * n, 5), 2.0f, 75, 0.7f, 3 + 0.7f * n, 5);
+            if (dry) for (int n = 0; n < 5; n++) _plumes.Fire(At(0.1f + 0.2f * n, 4) + along.Cross(Vector3.Up).Normalized() * (n % 2 * 14 - 7), 3.4f, 70, 0, 2 + 0.4f * n);
+            return;
+        }
+        for (int n = 0; n < 4; n++) _plumes.Pillar(At(0.1f + 0.27f * n, 4), 3.2f - 0.4f * n, 75, 0.7f, 3 + 0.8f * n, 7, new Color(0.62f, 0.66f, 0.72f));
+        if (dry) for (int n = 0; n < 2; n++) _plumes.Fire(At(0.25f + 0.4f * n, 3), 2.2f, 45, 0.3f, 2.5f);
     }
 
     /// <summary>Its weight stays in the ground for a while, and the joint above the foot lets off steam.</summary>
@@ -131,17 +148,13 @@ public partial class Battle
             (Vector3 from, Vector3 to, double when, float flies) = _slag[n];
             float part = (float)(_clock - when) / flies;
             if (part < 0) { if (part < -9) _slag.RemoveAt(n); continue; }
-            if (part < 1) { _effects.Glowing(from.Lerp(to, part) + Vector3.Up * 88 * part * (1 - part), 1.5f, delta); continue; }
+            if (part < 1) { Rock(from.Lerp(to, part) + Vector3.Up * 88 * part * (1 - part), (to - from) / flies + Vector3.Up * 88 * (1 - 2 * part) / flies, 1.9f, to.X * 0.31f % 1, part * flies, delta); continue; }
             _slag.RemoveAt(n);
             if (part > 1.6f) continue; // a jump in a replay
             bool wet = BedAt(to.X, to.Z) < WaterLevel - 0.3f;
             _effects.Explode(to, 1.5f);
             Quake(to, 0.25f);
-            if (wet) { _plumes.Column(to, 3); continue; }
-            Scars.Burn(to, 4.5f, 90);
-            Strikes.Marks.Burn(StrikeMarks.Kind.Heat, to, 5.5f, Now.Tick / (float)Tide.TicksPerSecond, 40);
-            KeepBurning(to + Vector3.Up * 0.8f, 1.5f, 22);
-            LightField(to);
+            Splashes(to, 0.6f, wet);
         }
         if (_sweep is not var (unit, since)) return;
         float age = (float)(_clock - since), strong = Mathf.SmoothStep(0, 0.35f, age) * Mathf.SmoothStep(Turns + 0.5f, Turns - 0.3f, age);

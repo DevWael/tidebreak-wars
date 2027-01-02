@@ -62,6 +62,19 @@ internal sealed partial class OwnPaper : Control
 
     public OwnPaper(Drawing drawing) { _steps.Add(new(new Drawing { Wide = drawing.Wide, High = drawing.High, Climate = drawing.Climate, Places = drawing.Count, Name = drawing.Name }, null)); _begin = drawing; MouseFilter = MouseFilterEnum.Stop; ClipContents = true; FocusMode = FocusModeEnum.None; }
 
+    /// <summary>The open sea around the sheet, as on a chart: so the sheet lies in one large picture, and not between two dark holes.</summary>
+    public override void _Draw()
+    {
+        DrawRect(new Rect2(Vector2.Zero, Size), new Color("082238"));
+        float step = _sheet.Size.X / 8;
+        if (step < 20) return;
+        var line = new Color(Kit.Chosen, 0.08f);
+        for (float x = _sheet.Position.X % step; x < Size.X; x += step) DrawLine(new Vector2(x, 0), new Vector2(x, Size.Y), line, 1);
+        for (float y = _sheet.Position.Y % step; y < Size.Y; y += step) DrawLine(new Vector2(0, y), new Vector2(Size.X, y), line, 1);
+        DrawRect(new Rect2(_sheet.Position, _sheet.Size).Grow(1.5f), new Color(Kit.Chosen, 0.16f), false, 2);
+        DrawRect(new Rect2(Vector2.Zero, Size), Kit.Corner, false, 2);
+    }
+
     public override void _Ready()
     {
         AddChild(_sheet = new ColorRect { Material = _ink, MouseFilter = MouseFilterEnum.Ignore });
@@ -247,6 +260,7 @@ internal sealed partial class OwnPaper : Control
         float scale = Math.Min(Size.X / Drawing.WideM, Size.Y / Drawing.HighM);
         Vector2 size = new Vector2(Drawing.WideM, Drawing.HighM) * scale;
         (_sheet.Position, _sheet.Size) = ((Size - size) / 2, size);
+        QueueRedraw();
         _marks.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 

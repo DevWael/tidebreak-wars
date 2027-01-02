@@ -55,16 +55,16 @@ internal static class KeptPages
     /// <summary>What the lit row does not say: the kind of match, who the enemy is, and where it is when a reason stands in its place.</summary>
     public static void Facts(VBoxContainer into, SaveHead head, bool place)
     {
-        if (place) Fact(into, "wave", T("Coast"), MapName.Full(head.Map)); // no text
-        Fact(into, "base", T("Match"), head.War != 0 ? T("Conquest") : RecordScreen.NameOf(3, head.Mode)); // no text
-        Fact(into, "person", SavesScreen.Enemies(head).Length > 1 ? T("Enemies") : T("Enemy"), SavesScreen.Levels(head)); // no text
+        if (place) Fact(into, "wave", MapName.Full(head.Map)); // no text
+        Fact(into, "base", head.War != 0 ? T("Conquest") : RecordScreen.NameOf(3, head.Mode)); // no text
+        Fact(into, "person", SavesScreen.Levels(head)); // no text
     }
 
-    public static void Fact(VBoxContainer into, string icon, string name, string text)
+    public static void Fact(VBoxContainer into, string icon, string text, string name = "")
     {
         HBoxContainer line = Menu.Row(into, 12);
-        Menu.Sign(line, icon, 24, Kit.Quiet);
-        Menu.Tag(line, name, size: Kit.Text).CustomMinimumSize = new Vector2(112, 0);
+        Menu.Sign(line, icon, 24, Kit.Quiet); // the sign says what it is; a name stands only where two lines are about persons
+        if (name != "") Menu.Tag(line, name, size: Kit.Text);
         RecordScreen.Cut(Menu.Words(line, text, Kit.Text));
     }
 

@@ -244,7 +244,7 @@ public sealed partial class SetupScreen : SidesScreen
             for (int n = 0; n < lines.Length; n++) Look.Plain(on, new Vector2(box.GetCenter().X, box.End.Y - 9 - (lines.Length - 1 - n) * line), lines[n], letters, locked ? Kit.Quiet : Kit.Rest, HorizontalAlignment.Center, Look.Strong);
         }
 
-        protected override void Paint() => PaintCoast(this, new Rect2(Vector2.Zero, Size), _picture, "", CalledOf(plan), Chosen);
+        protected override void Paint() => PaintCoast(this, new Rect2(Vector2.Zero, Size), _picture, "again", CalledOf(plan), Chosen);
     }
 
     /// <summary>Draws a flag as large as fits, in its own proportions, on a dark ground of one size: flags have many shapes, their frames have one.</summary>

@@ -724,6 +724,7 @@ For pictures: `tools/look.sh` and `tools/stage.sh` with `--weather=Rain:60` (60 
 | `game/NightView.cs`, `night.gdshaderinc` | How it looks |
 | `game/Battle.Night.cs`, `Effects.Night.cs` | Who has a lamp, and that shots and fires give light |
 | `game/Terrain.Night.cs` | Sun, moon and sky |
+| `game/Palettes.cs` | The colours of day, evening and night on each coast: [night-and-colour.md](night-and-colour.md) |
 | `game/DaySign.cs` | The sign beside the tide clock |
 
 **What the computers do,** from Medium on: bombers and gunships look for a target with light on it, and leave those in the dark alone unless they are at their own door. Raiders go out at night at low water too. An army needs less strength for an attack that arrives in the dark: a quarter of the sight that is missing. Aircraft are worth a little less to them in a match with a night. They only know that a target is dark when they see it; of a building that they remember they take for granted that its lamps burn.

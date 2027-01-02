@@ -170,7 +170,7 @@ public partial class Terrain : Node3D
         // What comes back from walls and cliffs. On flat ground the sun gives as much as it stands high.
         Around?.Shine(_sun.LightColor.SrgbToLinear() * _sun.LightEnergy * Math.Max(0, _sun.GlobalBasis.Z.Y), _sun.Rotation.Y);
         _sun.ShadowOpacity = 1 - 0.45f * share;
-        _air.AmbientLightEnergy = (simple ? 1.5f : Fill) * PhotoFill * (Hour.Sky * (1 + 0.12f * share) + 0.7f * flash);
+        _air.AmbientLightEnergy = (simple ? 1.5f : Fill) * PhotoFill * (Hour.Sky * (1 + (Hour.IsDay ? 0.12f : 0.60f) * share) /* a storm at night is no black hole */ + 0.7f * flash);
         _air.AdjustmentSaturation = Land.Air.Saturation * Hour.Saturation * colour * _tint;
         DressSky(); // only for a photo
     }

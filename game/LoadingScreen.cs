@@ -57,31 +57,18 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         Menu.Heading(place, IsLast ? T("The last battle") : mission?.Title ?? setup.Map, IsLast ? Kit.Vast : Kit.Great, IsLast ? Menu.Gold : null);
         if (DailyFace.TwistsOf(setup) is not "" and var special) Menu.Words(place, special, Kit.Text, Kit.Changed);
         else if (setup.Sea is SeaSpeed.LowWater or SeaSpeed.HighWater) Menu.Words(place, setup.Sea == SeaSpeed.LowWater ? T("No tide: low water") : T("No tide: high water"), Kit.Text, Kit.Changed);
-        Menu.Gap(all);
-
-        if (mission != null) Sides.Choose(setup);
-        else if (setup.Players.Length > 2)
+        bool draws = plans && setup.Mode == MatchMode.Bases && setup.Players.Where((p, n) => n != Battle.Player && p.Side == setup.Players[Battle.Player].Side).Any();
+        Sides.Choose(setup); // the signs and colours are those of the match that comes
+        if (mission != null || !draws && Enumerable.Range(0, setup.Players.Length).Any(p => Nation.Find(setup.Players[p].Country) == null)) Menu.Gap(all);
+        else if (draws && setup.Players.Length > 2)
         {
             // Whoever has friends plans with them while the world is built.
-            if (plans && setup.Mode == MatchMode.Bases && setup.Players.Where((p, n) => n != Battle.Player && p.Side == setup.Players[Battle.Player].Side).Any())
-            {
-                HBoxContainer both = Menu.Row(all, 16);
-                AddTeams(Menu.Column(both, 0, true), 1);
-                AddCoast(both);
-            }
-            else AddTeams(all);
+            Menu.Gap(all);
+            HBoxContainer both = Menu.Row(all, 16);
+            AddTeams(Menu.Column(both, 0, true));
+            AddCoast(both);
         }
-        else if (Nation.Find(setup.Players[Battle.Player].Country) is { } own && setup.Players[1 - Battle.Player] is var other && Nation.Find(other.Country) is { } enemy)
-        {
-            HBoxContainer row = Menu.Row(all, 26);
-            Sides.Choose(setup);
-            AddSide(row, own, false, Mine(Battle.Player), Sides.Ink(Sides.Colour(Sides.Own)));
-            Label versus = Menu.Heading(row, T("vs"), Kit.Great);
-            versus.AddThemeColorOverride("font_outline_color", Menu.Dark);
-            versus.AddThemeConstantOverride("outline_size", 14);
-            string level = other.Computer is { } plays ? MatchChoice.NameOf(plays) : "";
-            AddSide(row, enemy, true, setup.Survival ? T($"The waves, {level}") : setup.Isle ? T($"The walking island, {level}") : other.Computer == null ? Sides.PersonOf(1 - Battle.Player) ?? "" : T($"The computer, {level}"), Sides.Ink(Sides.Colour(1 - Sides.Own)));
-        }
+        else AddFaces(all);
         VBoxContainer low = Menu.Panel(all, 10, sides: 26, above: 16);
         if (Newcomer.IsEased(setup) || setup.Mission == Newcomer.First && Campaign.Won(MissionPlan.Find(Newcomer.First)!) == null) { low.AddChild(_bar); return; } // nothing to read before one has seen anything
         HBoxContainer tip = Menu.Row(low, 14);
@@ -100,10 +87,9 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
     private string Mine(int player) => LooksOn && Sides.PersonOf(player) is { } name ? name : T("You");
 
     /// <summary>More than two players: a card for each team, with the flags of those who play in it.</summary>
-    private void AddTeams(VBoxContainer into, int most = 8)
+    private void AddTeams(VBoxContainer into)
     {
-        Sides.Choose(setup); // the signs and colours are those of the match that comes
-        int across = Math.Min(most, 1) == 1 && most < 8 ? Sides.Count > 3 ? 2 : 1 : Sides.Count <= 4 ? Sides.Count : (Sides.Count + 1) / 2;
+        int across = Sides.Count > 3 ? 2 : 1;
         var grid = new GridContainer { Columns = across, MouseFilter = MouseFilterEnum.Ignore };
         grid.AddThemeConstantOverride("h_separation", 16);
         grid.AddThemeConstantOverride("v_separation", 14);
@@ -181,24 +167,44 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         }
     }
 
-    /// <summary>One panel for a side: the portrait of who leads it at the outer edge, and the country.</summary>
-    private void AddSide(HBoxContainer row, Nation nation, bool enemy, string who, Color colour)
+    /// <summary>Everybody who plays, with his face: the own side first.</summary>
+    private void AddFaces(VBoxContainer into)
     {
-        VBoxContainer panel = Menu.Panel(row, 0, fills: true, sides: 20, above: 18);
-        HBoxContainer inside = Menu.Row(panel, 24);
-        VBoxContainer words = Menu.Column(inside, 12, true);
-        words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        if (Settings.CommanderTalk != CommanderTalk.Off && Commander.Of(nation.Id) is { } leads && CommanderFace.Portrait(nation) != null)
+        var faces = new LoadingFaces();
+        bool two = setup.Players.Length == 2, talks = Settings.CommanderTalk != CommanderTalk.Off;
+        foreach (int side in Enumerable.Range(0, Sides.Count).OrderBy(s => s == Sides.Own ? 0 : 1))
         {
-            const float high = 300; // the two who meet are all that is there to see
-            var face = new CommanderPoster(nation, leads, this) { Name = enemy ? "Poster" : "OwnPoster", Rivalry = enemy ? _rival?.Rivalry : null, Says = enemy ? _rival?.Says ?? "" : "", CustomMinimumSize = new Vector2(high * CommanderPoster.Ratio, high), SizeFlagsVertical = SizeFlags.ShrinkCenter }; // no text
-            inside.AddChild(face);
-            if (!enemy) inside.MoveChild(face, 0);
+            int[] players = [.. Enumerable.Range(0, setup.Players.Length).Where(p => setup.Players[p].Side == side)];
+            if (players.Length == 0) continue;
+            List<LoadingFace> cards = [.. players.Select(p => Face(p, players.Length == 1 && !two))];
+            faces.Add(cards, players.Length == 1 ? null : TeamName(side));
         }
-        Menu.Tag(words, who, colour, Kit.Title);
-        HBoxContainer country = Menu.Row(words, 16);
-        country.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(120, 78) });
-        Menu.Fitted(Menu.Heading(country, nation.Name, Kit.Vast), Kit.Vast, Look.Title);
+        into.AddChild(faces);
+
+        LoadingFace Face(int p, bool alone)
+        {
+            PlayerSetup player = setup.Players[p];
+            Nation nation = Nation.Find(player.Country)!;
+            string level = player.Computer is { } plays ? MatchChoice.NameOf(plays) : "";
+            string who = player.Computer == null ? p == Battle.Player ? Mine(p) : Sides.PersonOf(p) ?? "" : !two ? level : setup.Survival ? T($"The waves, {level}") : setup.Isle ? T($"The walking island, {level}") : level;
+            bool speaks = _rival is { } rival && rival.Player == p;
+            return new LoadingFace(nation, Sides.ColourOf(p), this)
+            {
+                Name = two ? p == Battle.Player ? "OwnPoster" : "Poster" : $"Face{p}", Who = Shown(who), Mine = p == Battle.Player && !LooksOn, Commander = two && talks ? T(Commander.Of(nation.Id)?.Name ?? "") : "", // no text
+                Side = alone ? player.Side : null, Leads = setup.Leader == p, Rivalry = speaks ? _rival!.Value.Rivalry : null, Says = speaks ? _rival!.Value.Says : "",
+            };
+        }
+    }
+
+    private Control TeamName(int side)
+    {
+        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", Kit.Gap(8)); // no text
+        row.AddChild(new SignMark(side, 10));
+        Label name = Menu.Tag(row, side == Sides.Own && !LooksOn ? T("Your team") : Sides.Count == 2 ? T("Enemies") : T($"Team {SignNames[(int)Sides.SignOf(side)]}"), Sides.Ink(Sides.Colour(side)), Kit.Text);
+        name.AddThemeColorOverride("font_outline_color", Kit.Ground); // no text
+        name.AddThemeConstantOverride("outline_size", 10); // no text
+        return row;
     }
 
     /// <param name="share">How much is done when this step is over, 0 to 1.</param>

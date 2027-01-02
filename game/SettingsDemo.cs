@@ -113,6 +113,7 @@ public sealed partial class Demo : Control
         {
             if (demo._what.StartsWith("key") || demo._what == "fixed") Board();
             else if (demo._what.StartsWith("pad@")) PadPicture.Paint(this, new Rect2(Vector2.Zero, Size).Grow(-6), Enum.TryParse(demo._what[4..], out PadKey named) ? Pad.Get(named) : -1); // no text. The names stand beside it
+            else if (demo._what.StartsWith("pad!")) OnWheel(Enum.Parse<Act>(demo._what[4..])); // no text
             else if (demo._what.StartsWith("pad")) { Ground(); PadPicture.PaintNamed(this, new Rect2(Vector2.Zero, Size).Grow(-18), demo._what is ['p', 'a', 'd', '#', ..] ? demo._what[4..].ToInt() : Enum.TryParse(demo._what[3..], out PadKey pad) ? Pad.Get(pad) : -1); }
             else if (demo._what.StartsWith("mouse")) { Ground(); MousePicture.Paint(this, new Rect2(Vector2.Zero, Size).Grow(-20), demo._what[5..], demo._clock); }
             else if (demo._what.StartsWith("sound")) Loudness();
@@ -122,6 +123,17 @@ public sealed partial class Demo : Control
         }
 
         private void Ground() => DrawRect(new Rect2(Vector2.Zero, Size), Kit.Ground);
+
+        /// <summary>An action of the wheel: the button that opens it, and the page with its place lit. A sign and a number alone were a riddle.</summary>
+        private void OnWheel(Act act)
+        {
+            Ground();
+            float outer = Math.Min(Size.Y / 2 - 14, Size.X / 4 - 14);
+            bool rtl = Game.Language.Rtl;
+            var pad = new Rect2(rtl ? Size.X / 2 : 0, 0, Size.X / 2, Size.Y);
+            PadPicture.Paint(this, pad.Grow(-24), Pad.Get(PadKey.Orders));
+            PadBoard.PaintWheel(this, new Vector2(Size.X * (rtl ? 0.25f : 0.75f), Size.Y / 2), outer, PadWheel.Find(PadWheel.IndexOf(act)).Page, act, -1);
+        }
 
         private void Pointer(Vector2 at)
         {
@@ -288,7 +300,7 @@ public sealed partial class Demo : Control
             var used = new HashSet<Key>();
             var hot = new HashSet<Key>();
             bool mouse = demo._what == "fixed";
-            if (mouse) for (Key key = Key.Key0; key <= Key.Key9; key++) used.Add(key);
+            if (mouse) foreach (Key key in (ReadOnlySpan<Key>)[Key.Shift, Key.Ctrl, .. Enumerable.Range((int)Key.Key0, 10).Select(k => (Key)k)]) used.Add(key);
             else if (Enum.TryParse(demo._what[3..], out Act act) && Enum.IsDefined(act) && !char.IsDigit(demo._what[3]))
             {
                 Group(Array.FindLastIndex(Keys.Parts, p => p.First <= act));
@@ -323,7 +335,8 @@ public sealed partial class Demo : Control
                         foreach (int side in (ReadOnlySpan<int>)[-1, 1]) DrawRect(new Rect2(box.GetCenter() + new Vector2(side * unit * 0.12f - unit * 0.05f, -unit * 0.18f), new Vector2(unit * 0.1f, unit * 0.36f)), ink);
                         continue;
                     }
-                    int size = unit < 40 ? 14 : name.Length > 3 && wide < 1.5f ? 14 : Kit.Small;
+                    int size = unit < 40 ? 14 : name.Length > 3 && wide < 1.5f ? 14 : Math.Max(Kit.Small, (int)(unit * 0.38f)); // as large as on a real one
+                    size = Menu.Letters(says, size, box.Size.X - 8, Look.Strong, true);
                     if (says == "Option") (says, size) = Look.Fit(box.Size.X - 6, size, says, "Opt"); // no text
                     string own = Language.Now.Id == "ar" ? Cairo.GetValueOrDefault(key, "") : ""; // no text
                     // Two letters share a key as they do on the real one: the Latin one at the upper left, the own one at the lower right.

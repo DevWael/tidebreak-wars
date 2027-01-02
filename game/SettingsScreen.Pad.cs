@@ -32,15 +32,15 @@ public partial class SettingsScreen
         ShowPicture("pad"); // no text
     }
 
-    /// <summary>The controller large in the middle, and at both its sides what its buttons do: each is said once, and a press on it changes it.</summary>
+    /// <summary>What each button does, said once, and a press on it changes it. Between the lines the controller, with the button of the line under the mouse lit.</summary>
     private void AddPadKeys(VBoxContainer right)
     {
         _padKeys.Clear();
         PadKey[] all = Enum.GetValues<PadKey>();
+        // Between its two lists each button is near its line. The frame is as high as they are: in a taller one the controller is small and alone.
         HBoxContainer three = Menu.Row(right, 24);
-        three.SizeFlagsVertical = SizeFlags.ExpandFill;
         VBoxContainer first = Menu.Column(three, 0), middle = Menu.Column(three, 0, true), last = Menu.Column(three, 0);
-        middle.AddChild(_demo = new Demo { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(240, Menu.Tight ? 300 : 440) });
+        middle.AddChild(_demo = new Demo { CustomMinimumSize = new Vector2(240, all.Length / 2 * (RowHigh + 4)) });
         foreach (VBoxContainer side in (ReadOnlySpan<VBoxContainer>)[first, last]) side.CustomMinimumSize = new Vector2(Menu.Tight ? 430 : 490, 0);
         foreach (PadKey key in all)
         {
@@ -89,14 +89,19 @@ public partial class SettingsScreen
             if (n == half) _rows = columns[1];
             var act = (Act)n;
             HBoxContainer row = Line(PadWheel.LongName(act), out PanelContainer back, () => !Pad.IsStandard(act));
-            back.MouseEntered += () => { if (_question == null) ShowPicture($"pad#{(Pad.SpotOf(act) is { } spot ? Pad.ButtonOf(spot.Place) : PadWheel.IsBuild(act) ? Pad.Get(PadKey.Build) : Pad.Get(PadKey.Orders))}"); }; // no text
+            back.MouseEntered += () => { if (_question == null) ShowPicture(PictureOf(act)); };
             Button button = _padDeeds[act] = Menu.Key(row, "", () => AskDeed(act), KeyWide + 60, Kit.Low, size: Kit.Text, option: true);
             button.Name = $"Deed{act}";
             button.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }) { Pad.Take(act); ShowPadKeys(); } };
         }
         ShowPadKeys();
-        ShowPicture("pad"); // no text
+        // At rest the first one that stands on the wheel: so everybody sees what the signs in the lines mean.
+        ShowPicture(PictureOf(Enumerable.Range((int)first, end - (int)first).Select(n => (Act)n).FirstOrDefault(OnWheel, first)));
     }
+
+    private static bool OnWheel(Act act) => Pad.SpotOf(act) == null && PadWheel.IsOrder(act);
+    /// <summary>Where it is: the button lit, or the page of the wheel.</summary>
+    private static string PictureOf(Act act) => OnWheel(act) ? $"pad!{act}" : $"pad#{(Pad.SpotOf(act) is { } spot ? Pad.ButtonOf(spot.Place) : PadWheel.IsBuild(act) ? Pad.Get(PadKey.Build) : Pad.Get(PadKey.Orders))}"; // no text
 
     /// <summary>A window with the controller and the wheels: one press gives the action its place.</summary>
     internal void AskDeed(Act act)

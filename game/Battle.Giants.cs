@@ -19,6 +19,21 @@ public partial class Battle
         get { if (_giants == null) AddChild(_giants = new GiantModels(_terrain.Land)); _giants.MakeAll(); return _giants; }
     }
 
+    /// <summary>The place to look at so that one sees all of a unit. A giant is so high that with its feet in the middle of the view its head is behind the clock of the sea.</summary>
+    internal Vector2 MiddleOf(int unit)
+    {
+        Vector3 at = Now.Place[unit];
+        bool high = IsGiant(Match.World.Types[Now.Type[unit]]);
+        return Raised(new Vector2(at.X, at.Z), high ? 0.5f * GiantModels.HeightOf(Match.World.Types[Now.Type[unit]].Model) : 0);
+    }
+
+    /// <summary>Where to look so that what is so high over a place is in the middle of the view, and not the ground below it.</summary>
+    internal Vector2 Raised(Vector2 place, float high)
+    {
+        Vector3 back = new Vector3(0, 0, -high / Mathf.Tan(Mathf.DegToRad(ChosenTilt))).Rotated(Vector3.Up, _yaw);
+        return place + new Vector2(back.X, back.Z);
+    }
+
     private bool _asksForGiants;
 
     /// <summary>Their models are 50 MB, and most matches never see one. They come from the disk beside the drawing as soon as a dock for one stands, which is long before it grows.</summary>
@@ -76,6 +91,7 @@ public partial class Battle
             Vector3 weld = Giants.DrawGrowing(grows, Now.Team[i], Now.Player[i], PlaceOf(i), Now.Heading[i], Now.Grows[i], BedAt);
             for (int n = 0; n < 2; n++) _effects.Weld(weld, 13, delta * 1.4f);
             _effects.Vent(weld + Vector3.Down * 6, Vector3.Up * 3, 1.6f, 3, delta);
+            Stirs(i, grows.Army != "nato");
         }
         _foamed = Now.Tick;
         foreach (WreckView wreck in Now.Lying)
@@ -158,6 +174,7 @@ public partial class Battle
         Giants.Hurts[i] = HurtLook(i);
         for (int n = 0; n < (int)((1 - Now.Health[i]) * 7); n++) _effects.Burn(Giants.PlaceOn(i, new Vector3(4.5f * Mathf.Sin(n * 2.4f + 1), 1 + 3.6f * n, 4.5f * Mathf.Cos(n * 2.4f + 1))), 0.42f + 0.09f * n, delta, 3.0f + 0.35f * n, who: 900 + 9 * i + n);
         Bleeds(i, slender, place, delta);
+        RunsOff(giant, slender, level, delta);
         // Waves around its legs.
         for (int n = 0; n < giant.Feet.Length; n++)
             if (n != giant.LostLeg && Giants.FootOf(i, n) is var foot && foot.Y < level - 0.4f && delta > 0 && _foamed != Now.Tick && Now.Tick % 6 == n % 6) _terrain.Trails.Stain(foot, 4.4f, true, 150);
@@ -208,6 +225,7 @@ public partial class Battle
                 // It goes on behind its target until it meets the ground.
                 if (end.Y < to.Y) end = to;
                 _effects.LanternRay(from, end, ours ? new Color(0.55f, 1.0f, 1.7f) : new Color(1.7f, 0.75f, 0.35f));
+                RayBurns(from, to, ours ? new Color(0.55f, 1.0f, 1.7f) : new Color(1.7f, 0.75f, 0.35f));
                 return true;
             case "ladle-slag": _effects.Pour(from, to); return true;
             case "eruption-rock" or "wall-rocket": return true; // they are seen as they fly
@@ -237,8 +255,9 @@ public partial class Battle
                 bool heavy = Match.World.Types[Now.Type[unit]].Army != "nato", wet = foot.Y < WaterLevel - 0.4f;
                 float size = heavy ? 1.15f : 0.85f;
                 if (wet) { _effects.Wade(foot with { Y = WaterLevel }, size); _terrain.Trails.Stain(foot, 12 * size, true, 235); }
-                else { _effects.Tread(foot, size); _terrain.Trails.Stain(foot, 5 * size, false, 170); }
+                else { _effects.Tread(foot, size); _terrain.Trails.Stain(foot, 5 * size, false, 80); }
                 Presses(unit, foot, heavy, wet);
+                Strides(unit, foot, heavy, wet);
                 _sounds.PlayAt(wet ? "giant_wade" : "giant_step", foot, softer: heavy ? 0 : 3);
                 Tread(foot, 1, heavy ? 34 : 26);
                 Quake(foot, heavy ? 0.42f : 0.24f);

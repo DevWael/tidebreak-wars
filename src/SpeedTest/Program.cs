@@ -249,6 +249,7 @@ if (mode == "defences") return Defences(Number(1, 10));
 if (mode == "medals") return MedalCheck.All(Number(1, 10), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), map, sea, args.FirstOrDefault(a => a.StartsWith("kind="))?[5..] ?? "", args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel player) ? player : BotLevel.Admiral, parallel);
 if (mode == "wild") return WildCheck.Show(map, Number(1, 0), Level(2), args.FirstOrDefault(a => a.StartsWith("teams="))?[6..] ?? "1v1", sea, ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("table"), new() { MaxDegreeOfParallelism = int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "3") });
 if (mode == "giants") return GiantCheck.Show(map, Number(1, 6), Level(2), args.FirstOrDefault(a => a.StartsWith("teams="))?[6..] ?? "1v1", sea, ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("off"), args.Contains("story"), args.Contains("full"), parallel);
+if (mode == "largest") return Largest.Show(map, Number(1, 6), Level(2), args.FirstOrDefault(a => a.StartsWith("teams="))?[6..] ?? "1v1", ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), parallel);
 if (mode == "bases") return Bases(Number(1, 12), Level(2), Level(3), args.Contains("story"));
 return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10), Number(4, 0));
 

@@ -555,7 +555,7 @@ public partial class Battle
         foreach (ShotView shot in Now.Shots)
         {
             Weapon gun = Match.World.Types.Weapons[shot.Gun];
-            if (!MissileModels.Shows(gun.Flight) || tick < shot.Start) continue;
+            if (!MissileModels.Shows(gun.Flight) || tick < shot.Start || IsSlag(gun)) continue;
             DrawFlying(shot, gun, tick, delta);
         }
         DrawHoming();

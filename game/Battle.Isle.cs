@@ -44,6 +44,9 @@ public partial class Battle
     /// <summary>Whether a place is in the rock of the walking island as it is drawn, also while it leans. Below its belly one can go through between its legs.</summary>
     private bool InIsle(Vector3 place, float room = 0) => _isle != null && _isle.Body.AffineInverse() * place is var at && at.Y > -room && IsleView.IsRock(at.X, at.Y, at.Z, room);
 
+    /// <summary>How high its deck is now, in m over the sea.</summary>
+    internal float DeckOfIsle => _isle == null ? 0 : Math.Max(0, _isle.Body.Origin.Y + IslePlan.Deck / 1000f - WaterLevel);
+
     private float? AimOfIsle(int gun)
     {
         if (_isleAims[gun].Until > _clock) return _isleAims[gun].Way;
@@ -325,6 +328,7 @@ public partial class Battle
                 Tread(foot, 1.6f, 80);
                 _units.Feel(foot, 1);
                 QuakeFar(foot, 0.75f);
+                IsleStrides(foot, wet);
                 break;
             case EventKind.IsleShoots when happened.Unit >= 0:
                 if (_isle == null || Now.Isle is not { } shooter) break;
