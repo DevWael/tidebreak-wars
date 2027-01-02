@@ -19,6 +19,7 @@
     "away": [600, 1040, 34], "light": [905, 600, 26], "hers": [1340, 1000, 34], "road": [1080, 1035, 30], "west-beach": [480, 1010, 30], "north-east": [1330, 520, 30], "bay": [1130, 640, 30]
   },
   "truce": {"who": "simsim", "reach": 52, "until": "bill"},
+  "things": [{"type": "tower", "at": "light", "then": "there"}],
   "units": [
     {"type": "gold-runner", "player": 1, "at": "village", "tag": "simsim", "name": "Sesame", "model": "tea-cart", "calm": true, "least": 100, "order": "Serves"},
     {"type": "magnet-crane", "player": 2, "at": "watch", "tag": "crane", "name": "The Crane", "calm": true, "least": 45, "order": "Stand"},
@@ -50,15 +51,13 @@
     {"id": "nudge", "when": [{"after": "go", "seconds": 60}, {"near": "stand", "least": 4}, {"not": "stands"}, {"not": "inside"}], "do": [{"order": "simsim", "task": "Move", "to": "stand"}]},
     {"id": "inside", "when": [{"after": "go", "seconds": 10}, {"near": "watch", "least": 4}], "wait": 3, "do": [{"done": "wait"}, {"done": "in"}, {"join": "guns"}, {"join": "guard"}, {"join": "crane"},
       {"say": "iran", "text": "You came in behind a tea tray. I am annoyed. And a little in love.", "mood": "claps, slowly, with gloves"}]},
-    {"id": "order", "when": [{"after": "inside", "seconds": 8}], "do": [{"order": "simsim", "task": "Move", "to": "my-gate"}, {"say": "iran", "text": "Sesame! Twenty-five teas, please. At the Commander's gate.", "mood": "snaps her fingers, very politely"},
-      {"send": {"type": "conscripts", "player": 2, "count": [6, 8, 9, 11], "at": "west-beach", "tag": "guests", "calm": true, "least": 60, "order": "Hold", "to": "my-gate"}},
-      {"send": {"type": "mule", "player": 2, "count": [2, 3, 4, 5], "at": "west-beach", "tag": "guests", "calm": true, "least": 60, "order": "Hold", "to": "my-gate"}}]},
-    {"id": "guests", "when": [{"after": "order"}, {"near": "my-gate", "who": "simsim", "least": 1}], "wait": 3, "do": [{"goal": "lure"}, {"look": "my-gate", "seconds": 14}, {"fights": "guests"}, {"say": "awadein", "text": "They're at our gate. One of them just asked me for sugar.", "mood": "his world has no order any more"}]},
+    {"id": "order", "when": [{"after": "inside", "seconds": 8}], "do": [{"order": "simsim", "task": "Move", "to": "my-gate"}, {"say": "iran", "text": "Sesame! Twenty-five teas, please. At the Commander's gate.", "mood": "snaps her fingers, very politely"}, {"send": {"type": "conscripts", "player": 2, "count": [6, 8, 9, 11], "at": "west-beach", "tag": "guests", "calm": true, "least": 60, "order": "Hold", "to": "my-gate"}}, {"send": {"type": "mule", "player": 2, "count": [2, 3, 4, 5], "at": "west-beach", "tag": "guests", "calm": true, "least": 60, "order": "Hold", "to": "my-gate"}}, {"goal": "lure"}]},
+    {"id": "guests", "when": [{"after": "order"}, {"near": "my-gate", "who": "simsim", "least": 1}], "wait": 3, "do": [{"done": "in"}, {"look": "my-gate", "seconds": 14}, {"fights": "guests"}, {"say": "awadein", "text": "They're at our gate. One of them just asked me for sugar.", "mood": "his world has no order any more"}]},
     {"id": "customer", "when": [{"after": "guests", "seconds": 6}], "do": [{"say": "simsim", "text": "They're customers, Rayes. I can't throw out customers.", "mood": "pours the eleventh"}]},
     {"id": "more-guests", "when": [{"after": "guests", "seconds": 20}], "every": [40, 34, 30, 26], "times": 5, "until": "lured", "do": [
       {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 2, 3], "at": "west-beach", "tag": "guests", "least": 60, "order": "Hold", "to": "my-gate"}},
       {"send": {"type": "mirror-tank", "player": 2, "count": [0, 0, 1, 1], "at": "west-beach", "tag": "guests", "least": 60, "order": "Hold", "to": "my-gate"}}]},
-    {"id": "lured", "when": [{"after": "guests", "seconds": 8}, {"near": "away", "least": 5}], "wait": 6, "do": [{"done": "lure"}, {"goal": "clear"}, {"frail": "guests"}, {"order": "simsim", "task": "Move", "to": "away"}, {"say": "iran", "text": "Sesame? I was only on my second sugar!", "mood": "for the first time a little loud"}]},
+    {"id": "lured", "when": [{"after": "guests", "seconds": 16}, {"near": "away", "least": 5}], "wait": 6, "do": [{"done": "lure"}, {"goal": "clear"}, {"frail": "guests"}, {"order": "simsim", "task": "Move", "to": "away"}, {"say": "iran", "text": "Sesame? I was only on my second sugar!", "mood": "for the first time a little loud"}]},
     {"id": "own-again", "when": [{"after": "lured", "seconds": 15}, {"near": "my-gate", "who": "theirs", "most": 1}], "wait": 3, "do": [{"done": "clear"}, {"goal": "crane"}, {"order": "simsim", "task": "Serves"}, {"say": "awadein", "text": "The crane waits for the sea. I'll say when. I'm good at when.", "mood": "wets one finger and holds it up"}]},
     {"id": "now", "when": [{"after": "own-again", "seconds": 12}, {"tide": "Ebb"}], "do": [{"calm": [260, 250, 240, 240]}, {"say": "awadein", "text": "Now! No. Wait. Now!", "mood": "conducts the sea with one finger"}]},
     {"id": "wants-back", "when": [{"after": "own-again", "seconds": 15}, {"alive": "theirs", "most": 18}], "every": [70, 60, 58, 46], "times": 40, "until": "bill", "do": [

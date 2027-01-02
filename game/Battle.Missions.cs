@@ -52,6 +52,7 @@ public partial class Battle
     public string WhyLost => Match.Mission is { LostBy: >= 0 } mission ? T(Mission!.Events[mission.LostBy].Do.First(d => d.End != null).Text!) : T(Baseless ? "All your units are lost." : "Your base is lost.");
 
     private readonly Dictionary<int, ParcelModel> _parcels = [];
+    private readonly Dictionary<int, TentModel> _tents = [];
     private readonly Dictionary<int, LeverModel> _levers = [];
     private readonly Dictionary<int, LampModel> _lampPosts = [];
 
@@ -64,6 +65,12 @@ public partial class Battle
             MissionThing thing = Mission!.Things![n];
             if (thing.Type == MissionThing.Parcel)
             {
+                if (thing.Tent)
+                {
+                    if (!_tents.TryGetValue(n, out TentModel? tent)) AddChild(_tents[n] = tent = new TentModel(n));
+                    tent.Show(new Transform3D(new Basis(Vector3.Up, (n - 1) * 0.5f), Snapshot.OnGround(Map, Match.PlaceOf(thing.At!))), owner != 0, delta);
+                    continue;
+                }
                 if (!_parcels.TryGetValue(n, out ParcelModel? parcel)) AddChild(_parcels[n] = parcel = new ParcelModel());
                 parcel.Visible = thing.On == null || carrier >= 0;
                 if (thing.On == null) parcel.Show(new Transform3D(new Basis(Vector3.Up, n * 1.3f + 0.4f), Snapshot.OnGround(Map, Match.PlaceOf(thing.At!))), owner != 0, delta);
@@ -84,6 +91,7 @@ public partial class Battle
                 continue;
             }
             if (thing.Type == MissionThing.Chair) { DrawChair(n, owner, foot, delta); continue; }
+            if (thing.Type == MissionThing.Tower) { RaiseTower(owner / 1000f, delta); continue; }
             if (thing.Type == MissionThing.Door) { DrawDoor(n, owner != 0, foot, delta); continue; }
             UnitType type = Match.World.Types[Match.World.Types.Find(thing.Type)];
             if (!_buildings.Has(type) || Fog != null && _clock != 0 && !Fog.Bares(foot)) continue;

@@ -406,7 +406,7 @@ public sealed partial class Snapshot
         Duty = GoalView.Of(match, Battle.Player);
         FriendDuty = match.FriendOf(Battle.Player) is >= 0 and var friend ? GoalView.Of(match, friend) : null;
         Counts = match.MissionPlan?.Stars is { } stars ? [.. stars.Select(s => match.CountOf(s.Count, s.Of))] : [];
-        Things = match.MissionPlan?.Things is { } things ? [.. things.Select((t, n) => (t.Opens ? match.IsOpened(n) ? 1 : 0 : t.Type == MissionThing.Lever ? match.IsPulled(t) ? 1 : 0 : t.Type == MissionThing.Lamp ? match.LampOf(n) : t.Type == MissionThing.Chair ? match.ChairOf(n) : t.Type == MissionThing.Door ? match.IsOpenNow(t) ? 1 : 0 : match.OwnerOf(t), match.CarrierOf(t)))] : [];
+        Things = match.MissionPlan?.Things is { } things ? [.. things.Select((t, n) => (t.Opens ? match.IsOpened(n) ? 1 : 0 : t.Type == MissionThing.Lever ? match.IsPulled(t) ? 1 : 0 : t.Type == MissionThing.Lamp ? match.LampOf(n) : t.Type == MissionThing.Chair ? match.ChairOf(n) : t.Type == MissionThing.Door ? match.IsOpenNow(t) ? 1 : 0 : t.Type == MissionThing.Tower ? match.RaisedOf(t) : match.OwnerOf(t), match.CarrierOf(t)))] : [];
         ReadStory(match);
         Village = VillageView.Of(match);
         Called.Clear();

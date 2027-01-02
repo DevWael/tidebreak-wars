@@ -21,7 +21,7 @@
   },
   "quiet": {"place": "village", "shots": [60, 45, 36, 30], "windows": 5},
   "things": [
-    {"type": "parcel", "at": "tent-a"}, {"type": "parcel", "at": "tent-b"}, {"type": "parcel", "at": "tent-c"}
+    {"type": "parcel", "at": "tent-a", "tent": true}, {"type": "parcel", "at": "tent-b", "tent": true}, {"type": "parcel", "at": "tent-c", "tent": true}
   ],
   "units": [
     {"type": "conscripts", "player": 0, "count": [7, 7, 8, 9], "at": "camp"},

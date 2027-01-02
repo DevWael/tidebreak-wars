@@ -70,6 +70,8 @@ public partial class Battle
                 else if (night.TurnHouse(place)) night.Glow(place, reach, _terrain.Palette.Lamp * 0.50f);
             }
             night.TurnsEnd();
+            foreach (TentModel tent in _tents.Values) night.Glow(tent.Position + tent.Basis.Z * 7, 20, Warm * (0.9f * tent.Bright));
+            if (_tower is { Visible: true, Bright: > 0 } tower) Turn(night, tower.Lamp, now * 0.55f, 120, level);
             foreach (LampModel lamp in _lampPosts.Values)
                 if (lamp.Bright > 0 && night.Shows(lamp.Position, 90)) { night.Glow(lamp.Position, 62, lamp.Colour * (0.75f * lamp.Bright)); night.Glow(lamp.Position, 18, lamp.Colour * (0.9f * lamp.Bright)); }
             for (int n = 0; n < Places.Length; n++)

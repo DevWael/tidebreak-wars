@@ -14,6 +14,16 @@ public sealed partial class Match
     /// <summary>Whether a door of the mission has been opened.</summary>
     public bool IsOpenNow(MissionThing door) => door.Then is { } then && HasHappened(then);
 
+    /// <summary>How far the fallen lighthouse has been set up, from 0 to 1000: it takes as long as the goal that came with its event.</summary>
+    public int RaisedOf(MissionThing tower)
+    {
+        int n = Array.FindIndex(MissionPlan!.Events, e => e.Id == tower.Then);
+        if (n < 0 || Mission!.Happened[n] < 0) return 0;
+        string? goal = MissionPlan.Events[n].Do.FirstOrDefault(d => d.Goal != null)?.Goal;
+        int takes = (MissionPlan.Goals.FirstOrDefault(g => g.Id == goal)?.Seconds?.At(MissionLevel) ?? 60) * Tide.TicksPerSecond;
+        return (int)Math.Clamp((World.Tick - Mission.Happened[n]) * 1000L / takes, 1, 1000);
+    }
+
     /// <summary>The nearest place without a chair of the player's, or -1.</summary>
     private int NextChair()
     {
