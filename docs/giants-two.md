@@ -182,7 +182,7 @@ Without any names the judge told most weapons apart. Two pairs were near to each
 
 ## Tested
 
-- The parts PARTS pass. `tools/check.py` has 0 problems. SHADERS The full test was not run.
+- The parts breaking, giants, powers, saves, replays, isle, isle2, weather, night, scenes, film, together, land and wild pass. `tools/check.py` has 0 problems. `tools/shaders.sh`: no shader comes late, on Low and on High. The full test was not run.
 - New in the part `giants`: a save in the middle of a fight of two giants with a missile on its way. The loaded match and the one that goes on have the same fingerprint 500 ticks later, and the loaded one is drawn all the way.
 - The rules tests of giants (35), big weapons (52) and the walking island (23) pass.
 
