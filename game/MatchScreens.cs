@@ -183,6 +183,7 @@ public static class TeamList
 public sealed partial class OutScreen(Battle battle) : Control
 {
     public event Action? Watch, Leave;
+    internal void GoOn() => Watch?.Invoke();
 
     public override void _Ready()
     {
