@@ -175,7 +175,7 @@ public partial class Battle
         EndPending(queue);
         int unit = UnitAt(screen, force ? null : team => team != Side);
         if (pending == null && !force && OrderAtHouse(screen, unit, queue)) return;
-        if (unit >= 0 && pending == null) { Give(OrderKind.Attack, CellAt(Now.Place[unit]), unit, queue); Mark(Now.Place[unit], new Color("ff6a50")); return; }
+        if (unit >= 0 && pending == null) { OrderAttack(unit, queue); return; }
         if (pending == null && !force && Serve(screen, queue)) return;
         if (pending == null && !force && UnitAt(screen, team => team == Side) is var ally && Followed(ally)) { EscortAt(ally, queue); return; }
         if (unit < 0 && (pending == null || force) && WallUnder(screen) is >= 0 and var wall && (force || CanShootWall(wall)))
@@ -210,13 +210,25 @@ public partial class Battle
     private int CellAt(Vector3 place) => BesidePlace(Map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)));
 
     /// <summary>An order given on the minimap.</summary>
-    public void OrderToPlace(Vector3 place, bool queue)
+    /// <param name="near">So near to the mark of the goal, in m, the enemy who has it is meant.</param>
+    public void OrderToPlace(Vector3 place, bool queue, float near = 0)
     {
         if (Selected.Count == 0 || Pending == null && (SetRally(CellAt(place)) || FetchAt(CellAt(place), -1, queue || Planning))) return;
+        if (Pending == null && MarkedFoe(place, near) is >= 0 and var foe) { OrderAttack(foe, queue); return; }
         if (Pending == OrderKind.Escort) { EscortAt(-1, queue); return; } // a dot there can be ten units
         if (Pending == OrderKind.LayMines) { LayMines(place, place, false, queue); return; }
         if (Pending == OrderKind.Patrol) PatrolTo(place, queue); else Give(Pending ?? OrderKind.Move, CellAt(place), -1, queue);
         EndPending(queue);
+    }
+
+    /// <summary>The enemy whom the goal marks, when a place on the minimap is at his mark and he could be clicked on the ground too, or -1. Transports alone go there as before.</summary>
+    private int MarkedFoe(Vector3 place, float near) => near > 0 && Now.Duty is { Foe: >= 0 and var foe, Place: { } mark } && new Vector2(mark.X - place.X, mark.Z - place.Z).Length() <= near
+        && (Now.Alive[foe] || Now.Remembered[foe]) && !Now.IsInside(foe) && Selected.Any(i => Match.World.Types[Now.Type[i]].Seats == 0) ? foe : -1;
+
+    private void OrderAttack(int unit, bool queue)
+    {
+        Give(OrderKind.Attack, CellAt(Now.Place[unit]), unit, queue);
+        Mark(Now.Place[unit], new Color("ff6a50"));
     }
 
     private void OrderFormation(Vector3 start, Vector3 end, bool queue)

@@ -95,10 +95,12 @@ public sealed partial class Match
         if (MissionPlan!.Places.ContainsKey(at)) return PlaceOf(at);
         if (at == "parcels") return MissionPlan.Things!.Where((t, n) => t.Opens && !IsOpened(n)).Select(t => PlaceOf(t.At!)).DefaultIfEmpty(-1).First();
         if (at == "chairs") return NextChair();
-        // Of several the first one who is still an enemy, or simply the first.
-        int slot = Those(at).Where(i => World.Team[i] == 1).Concat(Those(at)).DefaultIfEmpty(-1).First();
+        int slot = SlotOfGoal(at);
         return slot < 0 ? -1 : World.CellOf(slot);
     }
+
+    /// <summary>Who has the mark of a goal: of several the first one who is still an enemy, or simply the first. -1: nobody, or it is a place.</summary>
+    public int SlotOfGoal(string at) => MissionPlan!.Places.ContainsKey(at) || at is "parcels" or "chairs" ? -1 : Those(at).Where(i => World.Team[i] == 1).Concat(Those(at)).DefaultIfEmpty(-1).First();
 
     /// <summary>The slots of all whom the mission calls something else than their type, with that name.</summary>
     public IEnumerable<(int Slot, string Name)> NamedUnits()

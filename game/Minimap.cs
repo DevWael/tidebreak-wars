@@ -118,7 +118,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } when _onMap: _onMap = false; break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when inside:
                 Vector2 place = OnMap(point);
-                Battle.OrderToPlace(new Vector3(place.X, 0, place.Y), ((InputEventMouseButton)input).AltPressed || ((InputEventMouseButton)input).ShiftPressed);
+                Battle.OrderToPlace(new Vector3(place.X, 0, place.Y), ((InputEventMouseButton)input).AltPressed || ((InputEventMouseButton)input).ShiftPressed, 12 * _size.X / MapBox.Size.X);
                 GetViewport().SetInputAsHandled();
                 return;
             default: if (!_onMap || input is not InputEventMouseMotion) return; break;
