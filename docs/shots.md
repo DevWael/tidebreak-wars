@@ -1317,3 +1317,5 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [conquest.jpg](pages-two/conquest.jpg) | [pages-two](pages-two.md) | Before and now | today | no row |
 | [loading.jpg](pages-two/loading.jpg) | [pages-two](pages-two.md) | Before and now | today | no row |
 | [menus.jpg](pages-two/menus.jpg) | [pages-two](pages-two.md) | Before and now | today | no row |
+| [today-home.jpg](skirmish/today-home.jpg) | [skirmish](next/skirmish.md) | The home page today | today | no row |
+| [today-setup.jpg](skirmish/today-setup.jpg) | [skirmish](next/skirmish.md) | The set-up page today: one against one, and four against four | today | no row |
