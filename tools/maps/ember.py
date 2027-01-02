@@ -21,6 +21,8 @@ from places import Finder
 NAME = "ember"
 WIDE, HIGH = 1980, 1960
 SEED = 7307
+# Start 4 held 3 vents at minute 10 where start 5 held 8, and won 4 of 28 (docs/fair-countries.md). Two vents in the middle that hardly anybody used lie near it now.
+FAIRER = {"vents": {"Crater Vent": ("Valley Vent", (1525, 997)), "Sulphur Floor Vent": ("Fell Vent", (1357, 685))}}
 LOOK = {"sun": [-42, -66], "sun_colour": "fff0dc", "sun_energy": 2.0, "sky_top": "5c86a6", "sky_horizon": "dfe4e0", "exposure": 0.92, "saturation": 0.98, "snow": 0.0, "water": [0.86, 1.06, 1.04]}
 MIDDLE_AT = (985, 975)
 

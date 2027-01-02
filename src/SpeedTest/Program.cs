@@ -163,6 +163,7 @@ if (mode == "slow")
     string Said(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
     return SlowHand.Show(Number(1, 40), [.. (args.Length > 2 && !args[2].Contains('=') ? args[2] : "Easy,Medium").Split(',').Select(l => Enum.Parse<BotLevel>(l, true))], Said("maps", string.Join(',', UsualSeats.Pairs.Keys)).Split(','), args);
 }
+if (mode == "spots") return Spots.Show(named ?? "Ember Island", Number(1, 1) - 1, int.Parse(args.FirstOrDefault(a => a.StartsWith("near="))?[5..] ?? "140"), int.Parse(args.FirstOrDefault(a => a.StartsWith("far="))?[4..] ?? "330"), args.Contains("floods"));
 if (mode == "gold") return GoldCheck.Show(named, Number(1, 6), args.Contains("story"));
 if (mode == "walls") { WallCheck.Show(named); return 0; }
 if (mode == "circle") return Room.Circle(named);
