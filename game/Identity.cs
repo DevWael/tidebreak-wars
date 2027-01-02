@@ -27,7 +27,7 @@ internal static class Identity
     /// <summary>The name with its crest, as others get it.</summary>
     public static string Called => Together.Called.Of(Name, Crest);
     /// <summary>The colour that I have chosen for my matches.</summary>
-    public static Color Colour { get { MatchChoice.Load(); return Sides.CoatOf(MatchChoice.Colour ?? 0); } }
+    public static Color Colour { get { MatchChoice.Load(); return Sides.CoatOf(MatchChoice.Colour); } }
 
     public static Passport Passport { get { Load(); return new Passport(Called, _key, MatchChoice.Country); } }
 

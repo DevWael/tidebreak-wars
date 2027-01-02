@@ -4,7 +4,7 @@ using TidebreakWars.Together;
 namespace TidebreakWars.Game;
 
 /// <summary>The own name and the own crest: one field and all crests, in one window. The first screen, the settings and PLAY TOGETHER open the same. docs/own-name.md</summary>
-internal static class NameWindow
+internal static partial class NameWindow
 {
     private const int Across = 10;
 

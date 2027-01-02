@@ -69,7 +69,7 @@ public partial class Flags
         all[(int)Mesh.ArrayType.TexUV] = cloth.ToArray();
         all[(int)Mesh.ArrayType.Index] = order.ToArray();
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, all);
+        Handed.Surface(mesh, all);
         return mesh;
     }
 }
