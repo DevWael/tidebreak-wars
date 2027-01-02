@@ -15,6 +15,10 @@ public sealed class Pen
     private int _length;
     internal readonly Dictionary<object, int> Met;
     internal readonly Origin? Origin;
+    /// <summary>How many objects it has met. Some of them may not be in the list.</summary>
+    internal int Count;
+    /// <summary>The state of a match that must go on soon: see <see cref="Saves.Taking"/>.</summary>
+    internal Taking? Taking;
     /// <summary>A list that is written as if it were empty.</summary>
     internal object? Hollow;
 
@@ -24,10 +28,10 @@ public sealed class Pen
     /// <summary>What it writes into. It is another one after it had to grow.</summary>
     internal byte[] Room() => _bytes;
 
-    public ReadOnlySpan<byte> Written => _bytes.AsSpan(0, _length);
+    internal int Length => _length;
+    internal void Empty() => _length = 0;
 
-    /// <summary>So many bytes, for somebody who fills them himself.</summary>
-    internal Memory<byte> Take(int count) { Room(count); return _bytes.AsMemory(_length - count, count); }
+    public ReadOnlySpan<byte> Written => _bytes.AsSpan(0, _length);
 
     /// <summary>Puts a number where another one stood.</summary>
     internal void PutLong(int at, long value) => BinaryPrimitives.WriteInt64LittleEndian(_bytes.AsSpan(at, 8), value);

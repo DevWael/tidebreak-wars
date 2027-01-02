@@ -43,6 +43,9 @@ internal static class Fields
     /// <summary>A record that never changes. Only its values count, and not which copy it is.</summary>
     public static bool IsValueRecord(Type type) => IsValueRecord(type, []);
 
+    /// <summary>A thing in a list that never changes as long as it lies there: such a record, or a pair with one.</summary>
+    public static bool NeverChanges(Type type) => IsValueRecord(type) || type.IsValueType && !IsPlain(type) && Of(type).All(f => Never(f.FieldType, []));
+
     private static bool IsValueRecord(Type type, HashSet<Type> above) =>
         type.IsClass && type.GetMethod("<Clone>$") != null && above.Add(type) && Of(type).All(f => f.IsInitOnly && Never(f.FieldType, [.. above]));
 
