@@ -181,8 +181,8 @@ Still weak: **Quick Load** of soldiers is small, **Cover Tracks** is small (a sp
 ## Count again
 
 ```sh
-SpeedTest abilities count 50 Hard "map=Storm Coast,Great Delta" from=1           # how often each is used
-SpeedTest abilities count 100 Hard half "map=Storm Coast,Great Delta" from=1001  # the same with every second unit without it
+SpeedTest abilities count 50 Hard from=1           # how often each is used
+SpeedTest abilities count 100 Hard half from=1001  # the same with every second unit without it
 SpeedTest fronts helps rounds=60                                                 # who helps others
 python3 tools/ability_table.py Hard=FILE                                         # the table
 tools/abilities.py FOLDER [--night] [--plain] [--where]                          # pictures; --plain: as it was before
