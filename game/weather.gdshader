@@ -17,6 +17,7 @@ uniform float flutter;    // m: flakes dance
 uniform float apart;      // how much their lengths differ
 uniform vec4 colour : source_color = vec4(0.8, 0.86, 0.92, 0.4);
 varying flat float faint;
+varying flat vec3 lit;
 
 void vertex() {
 	vec3 seed = MODEL_MATRIX[3].xyz;
@@ -32,13 +33,20 @@ void vertex() {
 	// They come in gusts: here many, there few.
 	float gust = textureLod(cloud_map, (at.xz + weather_drift) / 240.0, 3.0).g;
 	faint = weather_here(at.xz, 0.0) * mix(0.25, 1.35, smoothstep(0.12, 0.62, gust)) * smoothstep(0.0, 0.12, (at.y - middle.y) / box.y) * smoothstep(1.0, 0.8, (at.y - middle.y) / box.y) * smoothstep(12.0, 40.0, length(eye)) * mix(0.2, 1.0, other);
+	// Beside a lamp each drop, flake and grain has its light, and in the dark between them one hardly sees it.
+	lit = colour.rgb;
+	if (night.x > 0.0) {
+		vec3 lamp = lamps(at.xz) * smoothstep(26.0, 3.0, at.y - middle.y);
+		lit = colour.rgb * mix(1.0, 0.55, night.x) + 2.6 * lamp;
+		faint *= mix(1.0, 0.75, night.x) + 1.6 * min(max(lamp.r, max(lamp.g, lamp.b)), 0.8);
+	}
 	if (faint * colour.a < 0.04) broad = 0.0; // nobody would see it, so it is not painted
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + side * VERTEX.x * broad + lie * VERTEX.y * high, 1.0);
 }
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
-	ALBEDO = colour.rgb;
+	ALBEDO = lit;
 	// With smooth edges a piece thinner than a point is asked for places outside of itself, where this would be below 0 and paint black dashes.
 	p = clamp(p, -1.0, 1.0);
 	ALPHA = colour.a * faint * (tall > wide * 3.0 ? (1.0 - abs(p.x)) * (1.0 - p.y * p.y) : smoothstep(1.0, 0.25, length(p)));

@@ -22,6 +22,8 @@ public sealed partial class HoursRow(Main main, string folder) : Node
         System.Environment.Exit(0); // it only takes pictures, so nothing has to be put away
     }
 
+    private static void Told(string what) => GD.Print($"HOURS {Time.GetTicksMsec() / 1000.0:F1} s: {what}"); // no text
+
     private async Task Frames(int count) { for (int n = 0; n < count; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
 
     /// <summary>Somebody as near to a place as they can stand.</summary>
@@ -44,9 +46,12 @@ public sealed partial class HoursRow(Main main, string folder) : Node
     private async Task Run()
     {
         MatchSetup setup = (MatchSetup.Bases(3, BotLevel.Medium, BotLevel.Medium) with { Map = Main.WantedMap ?? "Storm Coast", PointsToWin = 1_000_000 }).With("france", "russia"); // no text
-        _battle = main.StartMatch(setup, open: true);
-        RenderingServer.RenderLoopEnabled = false;
+        Told("begins");
+        _battle = main.StartMatch(setup, open: true); // no text
+        Told("loaded"); // no text
+        GetViewport().Disable3D = true;
         _battle.SkipTo((int)(Option("minute", "5").ToFloat() * 60 * Tide.TicksPerSecond));
+        Told("played"); // no text
         int home = Enumerable.Range(0, World.Count).First(i => World.Alive[i] && World.Player[i] == 0 && World.TypeOf(i).Role == Role.Command);
         Vector2 baseAt = new(World.X[home] / 1000f, World.Y[home] / 1000f);
         // Where ships and tanks can meet: the harbour of this home.
@@ -70,8 +75,13 @@ public sealed partial class HoursRow(Main main, string folder) : Node
         if (Option("preset", "") is { Length: > 0 } level) Video.SetPreset(level.ToInt(), save: false); // no text
         int now = World.Tick, wait = (int)(Option("seconds", "5").ToFloat() * Tide.TicksPerSecond);
         _battle.LookFrom(middle, 75, 0);
-        while (World.Tick < now + wait) await Frames(1);
+        Told("placed"); // no text
+        _battle.ReadForShow();
+        await Frames(1);
+        _battle.LookFrom(middle, 75, 0);
+        while (World.Tick < now + wait) _battle.RunTo(_battle.TickNow + 1); // many times quicker than whole frames of the engine
         _battle.Paused = true;
+        Told("fought"); // no text
         bool dark = true;
         WeatherKind[] kinds = WeatherClock.ClimateOf(Map.Plan.Id);
         WeatherKind storm = kinds.Contains(WeatherKind.Snow) ? WeatherKind.Snow : kinds.Contains(WeatherKind.Sand) && !kinds.Contains(WeatherKind.Rain) ? WeatherKind.Sand : WeatherKind.Rain;
@@ -87,9 +97,11 @@ public sealed partial class HoursRow(Main main, string folder) : Node
                 WeatherView.Forced = hour.StartsWith("storm") ? (storm, 60, false) : null; // no text
                 _battle.LookFrom(at, zoom, 0);
                 await Frames(12); // pages of the ground, lamps and the light of the sky
-                RenderingServer.RenderLoopEnabled = true;
-                await Frames(4);
+                Told("waited"); // no text
+                GetViewport().Disable3D = false;
+                await Frames(3);
                 Save($"{spot}-{hour}"); // no text
+                Told($"{spot}-{hour}"); // no text
                 if (OS.GetCmdlineUserArgs().Contains("--bare")) // no text
                 {
                     Node3D[] hidden = [.. _battle.GetChildren().OfType<Node3D>().Where(c => c.Visible && c is not (Terrain or NightView or WeatherView or Camera3D or BuildingLamps))];
@@ -98,7 +110,7 @@ public sealed partial class HoursRow(Main main, string folder) : Node
                     Save($"{spot}-{hour}-bare"); // no text
                     foreach (Node3D one in hidden) one.Visible = true;
                 }
-                RenderingServer.RenderLoopEnabled = false;
+                GetViewport().Disable3D = true;
             }
         }
         GD.Print("HOURS done"); // no text

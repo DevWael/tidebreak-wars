@@ -3,6 +3,7 @@
   tools/hours.py FOLDER [COAST ...] [--jobs=2] [--game=/another/checkout] [--hours=night,evening] [--spots=base,fight,near] [--more="--bare --preset=0"] [--size=1280x720]
   tools/hours.py --sheet SHEET.jpg FOLDER [COAST ...] [--spots=fight] [--hours=...] [--wide=640]      a row for each coast and spot, a column for each hour
   tools/hours.py --pair SHEET.jpg BEFORE NOW [COAST ...] [--spots=...] [--hours=...] [--wide=960]      before on the left, now on the right
+  tools/hours.py --measure=1 FOLDER [FOLDER]      how far units stand out from the ground (needs pictures taken with --more=--bare), and how far the coasts are from each other, in steps of CIE Lab
 It needs the same as tools/look.sh, and Pillow. ROUGH=1 leaves out the smooth edges."""
 import concurrent.futures, os, pathlib, queue, re, signal, subprocess, sys, time
 from PIL import Image, ImageDraw, ImageFont
@@ -35,6 +36,27 @@ if 'sheet' in option or 'pair' in option:
     sheet.save(rest[0], quality=86)
     sys.exit()
 
+if 'measure' in option:
+    import itertools
+    import numpy as np
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    sys.argv = sys.argv[:1]
+    from land_contrast import lab, measure
+    for hour in HOURS:
+        line = f'{hour:11}'
+        for f in rest:
+            at, looks, stands = pathlib.Path(f), [], []
+            for n in names:
+                files = [at / n / f'{s}-{hour}.png' for s in SPOTS]
+                if not all(f.exists() for f in files): continue
+                looks.append(np.concatenate([lab(Image.open(f).convert('RGB').resize((160, 90))).reshape(-1, 3) for f in files]))
+                stands += [m[0] for f in files if (b := f.with_name(f.stem + '-bare.png')).exists() and (m := measure(f, b))]
+            # Between two coasts: the distance of the middles of their colour alone (a and b), and of their light and colour.
+            far = [(np.linalg.norm((a.mean(0) - b.mean(0))[1:]), np.linalg.norm(a.mean(0) - b.mean(0))) for a, b in itertools.combinations(looks, 2)]
+            line += f"  | light {np.mean([l[:, 0].mean() for l in looks]):5.1f}  coasts apart {np.mean([x[0] for x in far]):5.1f} in colour, the two nearest {min(x[0] for x in far):4.1f}" + (f"  units {np.mean(stands):5.1f}, the worst {min(stands):4.1f}" if stands else '') if far else '  | nothing'
+        print(line)
+    sys.exit()
+
 folder, jobs = pathlib.Path(rest[0]).resolve(), int(option.get('jobs', 2))
 homes = queue.SimpleQueue()
 for n in range(jobs): homes.put(folder / f'home-{n}')
@@ -46,7 +68,7 @@ def take(name):
     home.mkdir(exist_ok=True)
     began, log = time.time(), folder / name / 'log.txt'
     with open(log, 'w') as out:
-        subprocess.run(['xvfb-run', '-a', '-s', f'-screen 0 {size}x24', 'timeout', '-k', '5', '1500', os.environ['GODOT'], '--path', str(root / 'game'), '--audio-driver', 'Dummy', '--fixed-fps', '15', '--rendering-method', 'forward_plus', '--windowed', '--resolution', size,
+        subprocess.run(['xvfb-run', '-a', '-s', f'-screen 0 {size}x24', 'timeout', '-k', '5', os.environ.get('LIMIT', '1500'), os.environ['GODOT'], '--path', str(root / 'game'), '--audio-driver', 'Dummy', '--fixed-fps', '15', '--rendering-method', 'forward_plus', '--windowed', '--resolution', size,
                         '--', f'--hours-row={folder / name}', f'--map={COASTS[name]}', f"--hours={','.join(HOURS)}", f"--spots={','.join(SPOTS)}", *(['--rough'] if os.environ.get('ROUGH') else []), *option.get('more', '').split()], stdout=out, stderr=out,
                        env={**os.environ, 'XDG_DATA_HOME': str(home), 'MALLOC_ARENA_MAX': '2', 'DOTNET_GCConserveMemory': '8'})
     homes.put(home)

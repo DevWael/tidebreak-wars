@@ -65,7 +65,7 @@ public partial class Terrain
         }
         Color top = new Color(Land.Air.SkyTop).SrgbToLinear(), far = new Color(Land.Air.SkyHorizon).SrgbToLinear(), sun = _sunNow.SrgbToLinear();
         float bright = _air.BackgroundEnergyMultiplier * Hour.Sky;
-        if (!Hour.IsDay) (top, far) = (top.Lerp(new Color(0.030f, 0.040f, 0.062f), 0.85f), far.Lerp(_air.AmbientLightColor.SrgbToLinear(), 0.7f));
+        if (!Hour.IsDay) (top, far) = (top.Lerp(new Color(0.030f, 0.040f, 0.062f), 0.85f), far.Lerp(_farNow.SrgbToLinear(), 0.8f));
         if (_filmSky is { } shown) (top, far) = (shown.Top.SrgbToLinear(), shown.Far.SrgbToLinear()); // what one sees above it in a film
         else far = far.Lerp(far * sun * 1.15f, 0.6f);
         Color grey = new Color(0.30f, 0.34f, 0.38f);
@@ -143,7 +143,7 @@ public partial class Terrain
         Air look = Land.Air;
         float pitch = look.Sun?[0] ?? -44, yaw = look.Sun?[1] ?? -92;
         _sun.RotationDegrees = new Vector3(Mathf.Lerp(pitch, Math.Max(pitch, -27), warm), yaw - 26 * early + 24 * late, 0);
-        _hour = new HourLight(look.SunEnergy * (1 + 0.06f * warm), new Color(look.SunColour).Lerp(Evening, 0.52f * warm), 1 - 0.12f * warm, 1, true);
+        _hour = new HourLight(look.SunEnergy * (1 + 0.06f * warm), new Color(look.SunColour).Lerp(Palette.Low, 0.52f * warm), 1 - 0.12f * warm, 1, true);
         if (!_oldLight && Telling.Renderer != "gl_compatibility") Daylight(warm);
         Darken(0, Colors.White, 1, 0);
     }
