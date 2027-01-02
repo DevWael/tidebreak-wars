@@ -150,9 +150,9 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
         {
             KeptPages.Facts(into, Facts(head), false);
             // As a save: with whom it was played.
-            if (head.Persons is { Count: > 1 } persons) KeptPages.Fact(into, "person", T("Friends"), Menu.Facts([.. persons.Where(p => p.Key != head.Me).OrderBy(p => p.Key).Select(p => Together.Called.Clean(p.Value, Together.Post.MostName))])); // no text
+            if (head.Persons is { Count: > 1 } persons) KeptPages.Fact(into, "person", Menu.Facts([.. persons.Where(p => p.Key != head.Me).OrderBy(p => p.Key).Select(p => Together.Called.Clean(p.Value, Together.Post.MostName))]), T("Friends")); // no text
         }
-        else KeptPages.Fact(into, "folder", T("File"), one.File); // no text
+        else KeptPages.Fact(into, "folder", one.File); // no text
         if (_watch != null) _watch.Disabled = wrong != "";
         HBoxContainer keys = Menu.Row(into, 14);
         Button film = Menu.Key(keys, T("Film"), () => { if (_question == null && Chosen is { } two && WrongWith(two) == "") Film?.Invoke(two.File); }, 0, Kit.High, size: Kit.Text, icon: "film");
