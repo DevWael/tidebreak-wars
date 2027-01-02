@@ -21,6 +21,8 @@ Friends play together over the internet with six digits: no account, no server o
 - **While the match runs** the code stands in the menu of the pause. Who comes late chooses the army of a computer, and sees nothing of the battle before that. Who gives it back can take another one of the same side only.
 - **At most three knocks** are shown, small and at the edge, with one soft sound. A no holds until the game is closed, for the game and for the internet address of that person. After five times no the table takes only known friends, until the host presses that key again.
 
+![Who comes late chooses an army](../design/shots/far-armies.jpg)
+
 ## To try it: the owner and a friend in another house
 
 Both have the same version and are in their own network, no cable, no VPN.
