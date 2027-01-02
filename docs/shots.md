@@ -72,7 +72,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [camera-rain.jpg](../design/shots/camera-rain.jpg) | [camera](camera.md) | a giant in the rain | old | `stage.sh` |
 | [camera-night.jpg](../design/shots/camera-night.jpg) | [camera](camera.md) | a base at night | old | `stage.sh` |
 | [camera-snow.jpg](../design/shots/camera-snow.jpg) | [camera](camera.md) | snow | old | `stage.sh` |
-| [camera-row.jpg](../design/shots/camera-row.jpg) | [camera](camera.md) | the row of signs | old | `echo` |
+| [camera-row.jpg](../design/shots/camera-row.jpg) | [camera](camera.md) | the row of signs | today | `echo` |
 
 ### Powers, plans and allies
 
@@ -81,7 +81,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [POINT-15-choose.jpg](../design/shots/POINT-15-choose.jpg) | [powers](powers.md) | A choice is open | old | `stage.sh` |
 | [POINT-15-fight.jpg](../design/shots/POINT-15-fight.jpg) | [powers](powers.md) | Repair drop, smoke and a power cut | old | `stage.sh` |
 | [POINT-15-held.jpg](../design/shots/POINT-15-held.jpg) | [powers](powers.md) | The sea is held | old | `stage.sh` |
-| [POINT-33-asks.jpg](../design/shots/POINT-33-asks.jpg) | [teams](teams.md) | An ally who asks for help | old | `screens.sh` |
+| [POINT-33-asks.jpg](../design/shots/POINT-33-asks.jpg) | [teams](teams.md) | An ally who asks for help | today | `screens.sh` |
 | [POINT-33-coming.jpg](../design/shots/POINT-33-coming.jpg) | [teams](teams.md) | Two allies on their way | old | `screens.sh` |
 | [POINT-33-there.jpg](../design/shots/POINT-33-there.jpg) | [teams](teams.md) | An ally who is there | old | `screens.sh` |
 | [plan-arrow.jpg](../design/shots/plan-arrow.jpg) | [war-plan](war-plan.md) | An arrow over a flat waits for the sea | old | `plan-loading` |
@@ -328,6 +328,11 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [third-evening-ground.jpg](../design/shots/third-evening-ground.jpg) | [third-evening](third-evening.md) | The ground of a fight of 50: 0.32, 0.33, now | stays | the third evening: what was found in 0.33 and how it looks after its repair |
 | [third-evening-sides.jpg](../design/shots/third-evening-sides.jpg) | [third-evening](third-evening.md) | Missile teams and guards of clay, before and now | stays | the third evening: what was found in 0.33 and how it looks after its repair |
 | [third-evening-signs.jpg](../design/shots/third-evening-signs.jpg) | [third-evening](third-evening.md) | A fight of 500, 0.33 and now | stays | the third evening: what was found in 0.33 and how it looks after its repair |
+| [fifth-evening-first.jpg](../design/shots/fifth-evening-first.jpg) | [fifth-evening](fifth-evening.md) | Minute 7:27, minute 8:34, the end | stays | the diary of an evening that was played, with what was repaired |
+| [fifth-evening-ford.jpg](../design/shots/fifth-evening-ford.jpg) | [fifth-evening](fifth-evening.md) | Match 9, match 10 three times, match 11 twice | stays | the diary of an evening that was played, with what was repaired |
+| [fifth-evening-lost.jpg](../design/shots/fifth-evening-lost.jpg) | [fifth-evening](fifth-evening.md) | Matches 2, 3, 4, 5, 6 and 8 | stays | the diary of an evening that was played, with what was repaired |
+| [fifth-evening-missions.jpg](../design/shots/fifth-evening-missions.jpg) | [fifth-evening](fifth-evening.md) | The Parcel, The Wrong Light, This Seat Is Taken | stays | the diary of an evening that was played, with what was repaired |
+| [fifth-evening-repairs.jpg](../design/shots/fifth-evening-repairs.jpg) | [fifth-evening](fifth-evening.md) | The sign for a missing truck, the gate, the vent of one's own | stays | the diary of an evening that was played, with what was repaired |
 | [first-hour-now-1.jpg](../design/shots/first-hour-now-1.jpg) | [first-hour](first-hour.md) |  | stays | what a stranger saw in the first hour, then and after the repair |
 | [first-hour-now-2.jpg](../design/shots/first-hour-now-2.jpg) | [first-hour](first-hour.md) |  | stays | what a stranger saw in the first hour, then and after the repair |
 | [first-hour-now-3.jpg](../design/shots/first-hour-now-3.jpg) | [first-hour](first-hour.md) |  | stays | what a stranger saw in the first hour, then and after the repair |
@@ -512,6 +517,9 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [villages-evening.jpg](long-run/villages-evening.jpg) | [villages](villages.md) | Evening on Storm Coast, the same street 15 seconds after a shot, evening on the Nile, and the signs of a bakery and a grocer | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [villages-high.jpg](long-run/villages-high.jpg) | [villages](villages.md) | Six villages from 205 m | stays | before and now, of the thread that changed it, and the sheets of its judge |
 | [width-repair.jpg](long-run/width-repair.jpg) | [firepower](firepower.md) | Left before, right now: bullets of the rifle and the machine gun from near, the lance's trail at night from 205 m, the wires from 205 m and from 70 m | stays | before and now, of the thread that changed it, and the sheets of its judge |
+| [first.jpg](wind-and-leaves/first.jpg) | [wind-and-leaves](wind-and-leaves.md) | Wheat on Storm Coast, rice on Coral Isles, young corn on the Salt Coast and a wood of Storm Coast: before on the left, now on the right | stays | before and now, of the thread that made the wind |
+| [gust.jpg](wind-and-leaves/gust.jpg) | [wind-and-leaves](wind-and-leaves.md) | A gust goes over a field of Storm Coast, half a second from picture to picture | old | by hand: python3 tools/wind_strip.py {to} storm-coast X,Z,ZOOM 6, over a field of ripe corn; strip.jpg is the picture |
+| [amber.jpg](wind-and-leaves/amber.jpg) | [wind-and-leaves](wind-and-leaves.md) | Amber Estuary: the village, and people at a washing place | old | by hand: tools/look.sh on Amber Estuary, the village and a washing place beside each other |
 | [army-after.jpg](ui-review/army-after.jpg) | a tool or a folder |  | stays | before and after the first review of the screens: the page links the folder |
 | [army-before.jpg](ui-review/army-before.jpg) | a tool or a folder |  | stays | before and after the first review of the screens: the page links the folder |
 | [base-after.jpg](ui-review/base-after.jpg) | a tool or a folder |  | stays | before and after the first review of the screens: the page links the folder |
@@ -669,7 +677,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [card-saltkeep.webp](../wiki/images/card-saltkeep.webp) | [Pakistan](../wiki/Pakistan.md) and 1 more | Saltkeep | today | `python3` |
 | [card-sand-conjurer.webp](../wiki/images/card-sand-conjurer.webp) | [Egypt](../wiki/Egypt.md) and 1 more | Sand Conjurer | today | `python3` |
 | [card-sappers.webp](../wiki/images/card-sappers.webp) | [Sappers](../wiki/Sappers.md) and 1 more | Sappers | today | `python3` |
-| [card-sea-tigers.webp](../wiki/images/card-sea-tigers.webp) | [North-Korea](../wiki/North-Korea.md) and 1 more | Sea Tigers | old | `python3` |
+| [card-sea-tigers.webp](../wiki/images/card-sea-tigers.webp) | [North-Korea](../wiki/North-Korea.md) and 1 more | Sea Tigers | today | `python3` |
 | [card-seawall.webp](../wiki/images/card-seawall.webp) | [Germany](../wiki/Germany.md) and 1 more | Seawall | today | `python3` |
 | [card-sentinel-turret.webp](../wiki/images/card-sentinel-turret.webp) | [NATO](../wiki/NATO.md) and 1 more | Sentinel Turret | today | `python3` |
 | [card-shield-bearer.webp](../wiki/images/card-shield-bearer.webp) | [Germany](../wiki/Germany.md) and 1 more | Shield Bearer | today | `python3` |
@@ -986,7 +994,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [near-coxswain.webp](../wiki/images/near-coxswain.webp) | [Coxswain](../wiki/Coxswain.md) | Coxswain up close | today | `python3` |
 | [near-crawling-bastion.webp](../wiki/images/near-crawling-bastion.webp) | [Crawling-Bastion](../wiki/Crawling-Bastion.md) | Crawling Bastion up close | today | `python3` |
 | [near-crossing-rig.webp](../wiki/images/near-crossing-rig.webp) | [Crossing-Rig](../wiki/Crossing-Rig.md) | Crossing Rig up close | today | `python3` |
-| [near-crystal-spire.webp](../wiki/images/near-crystal-spire.webp) | [Crystal-Spire](../wiki/Crystal-Spire.md) | Crystal Spire up close | old | `python3` |
+| [near-crystal-spire.webp](../wiki/images/near-crystal-spire.webp) | [Crystal-Spire](../wiki/Crystal-Spire.md) | Crystal Spire up close | today | `python3` |
 | [near-cuirassier.webp](../wiki/images/near-cuirassier.webp) | [Cuirassier](../wiki/Cuirassier.md) | Cuirassier up close | today | `python3` |
 | [near-deep-cradle.webp](../wiki/images/near-deep-cradle.webp) | [Deep-Cradle](../wiki/Deep-Cradle.md) | Deep Cradle up close | old | `python3` |
 | [near-domna.webp](../wiki/images/near-domna.webp) | [Domna](../wiki/Domna.md) | Domna up close | today | `python3` |
@@ -999,14 +1007,14 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [near-dry-dock.webp](../wiki/images/near-dry-dock.webp) | [Dry-Dock](../wiki/Dry-Dock.md) | Dry Dock up close | today | `python3` |
 | [near-engineers.webp](../wiki/images/near-engineers.webp) | [Engineers](../wiki/Engineers.md) | Engineers up close | old | `python3` |
 | [near-exo-ranger.webp](../wiki/images/near-exo-ranger.webp) | [Exo-Ranger](../wiki/Exo-Ranger.md) | Exo Ranger up close | old | `python3` |
-| [near-falcon-loft.webp](../wiki/images/near-falcon-loft.webp) | [Falcon-Loft](../wiki/Falcon-Loft.md) | Falcon Loft up close | old | `python3` |
+| [near-falcon-loft.webp](../wiki/images/near-falcon-loft.webp) | [Falcon-Loft](../wiki/Falcon-Loft.md) | Falcon Loft up close | today | `python3` |
 | [near-falconer.webp](../wiki/images/near-falconer.webp) | [Falconer](../wiki/Falconer.md) | Falconer up close | old | `python3` |
 | [near-field-hospital.webp](../wiki/images/near-field-hospital.webp) | [Field-Hospital](../wiki/Field-Hospital.md) | Field Hospital up close | old | `python3` |
-| [near-field-turret.webp](../wiki/images/near-field-turret.webp) | [Field-Turret](../wiki/Field-Turret.md) | Field Turret up close | old | `python3` |
-| [near-fire-gate.webp](../wiki/images/near-fire-gate.webp) | [Fire-Gate](../wiki/Fire-Gate.md) | Fire Gate up close | old | `python3` |
-| [near-firework-battery.webp](../wiki/images/near-firework-battery.webp) | [Firework-Battery](../wiki/Firework-Battery.md) | Firework Battery up close | old | `python3` |
-| [near-flak-tower.webp](../wiki/images/near-flak-tower.webp) | [Flak-Tower](../wiki/Flak-Tower.md) | Flak Tower up close | old | `python3` |
-| [near-fort-gun.webp](../wiki/images/near-fort-gun.webp) | [Fort-Gun](../wiki/Fort-Gun.md) | Fort Gun up close | old | `python3` |
+| [near-field-turret.webp](../wiki/images/near-field-turret.webp) | [Field-Turret](../wiki/Field-Turret.md) | Field Turret up close | today | `python3` |
+| [near-fire-gate.webp](../wiki/images/near-fire-gate.webp) | [Fire-Gate](../wiki/Fire-Gate.md) | Fire Gate up close | today | `python3` |
+| [near-firework-battery.webp](../wiki/images/near-firework-battery.webp) | [Firework-Battery](../wiki/Firework-Battery.md) | Firework Battery up close | today | `python3` |
+| [near-flak-tower.webp](../wiki/images/near-flak-tower.webp) | [Flak-Tower](../wiki/Flak-Tower.md) | Flak Tower up close | today | `python3` |
+| [near-fort-gun.webp](../wiki/images/near-fort-gun.webp) | [Fort-Gun](../wiki/Fort-Gun.md) | Fort Gun up close | today | `python3` |
 | [near-foundry.webp](../wiki/images/near-foundry.webp) | [Foundry](../wiki/Foundry.md) | Foundry up close | old | `python3` |
 | [near-frost-walker.webp](../wiki/images/near-frost-walker.webp) | [Frost-Walker](../wiki/Frost-Walker.md) | Frost Walker up close | old | `python3` |
 | [near-furnace.webp](../wiki/images/near-furnace.webp) | [Furnace](../wiki/Furnace.md) | Furnace up close | today | `python3` |
@@ -1024,7 +1032,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [near-halberd.webp](../wiki/images/near-halberd.webp) | [Halberd](../wiki/Halberd.md) | Halberd up close | old | `python3` |
 | [near-hammerhead.webp](../wiki/images/near-hammerhead.webp) | [Hammerhead](../wiki/Hammerhead.md) | Hammerhead up close | old | `python3` |
 | [near-harbour-command.webp](../wiki/images/near-harbour-command.webp) | [Harbour-Command](../wiki/Harbour-Command.md) | Harbour Command up close | old | `python3` |
-| [near-harpoon-pier.webp](../wiki/images/near-harpoon-pier.webp) | [Harpoon-Pier](../wiki/Harpoon-Pier.md) | Harpoon Pier up close | old | `python3` |
+| [near-harpoon-pier.webp](../wiki/images/near-harpoon-pier.webp) | [Harpoon-Pier](../wiki/Harpoon-Pier.md) | Harpoon Pier up close | today | `python3` |
 | [near-haversack.webp](../wiki/images/near-haversack.webp) | [Haversack](../wiki/Haversack.md) | Haversack up close | old | `python3` |
 | [near-hearthlight.webp](../wiki/images/near-hearthlight.webp) | [Hearthlight](../wiki/Hearthlight.md) | Hearthlight up close | today | `python3` |
 | [near-heat-plant.webp](../wiki/images/near-heat-plant.webp) | [Heat-Plant](../wiki/Heat-Plant.md) | Heat Plant up close | old | `python3` |
@@ -1035,12 +1043,12 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [near-icebreaker.webp](../wiki/images/near-icebreaker.webp) | [Icebreaker](../wiki/Icebreaker.md) | Icebreaker up close | today | `python3` |
 | [near-illusionist.webp](../wiki/images/near-illusionist.webp) | [Illusionist](../wiki/Illusionist.md) | Illusionist up close | old | `python3` |
 | [near-indus.webp](../wiki/images/near-indus.webp) | [Indus](../wiki/Indus.md) | Indus up close | today | `python3` |
-| [near-iron-watch.webp](../wiki/images/near-iron-watch.webp) | [Iron-Watch](../wiki/Iron-Watch.md) | Iron Watch up close | old | `python3` |
+| [near-iron-watch.webp](../wiki/images/near-iron-watch.webp) | [Iron-Watch](../wiki/Iron-Watch.md) | Iron Watch up close | today | `python3` |
 | [near-kestrel.webp](../wiki/images/near-kestrel.webp) | [Kestrel](../wiki/Kestrel.md) | Kestrel up close | old | `python3` |
 | [near-lammergeier.webp](../wiki/images/near-lammergeier.webp) | [Lammergeier](../wiki/Lammergeier.md) | Lammergeier up close | old | `python3` |
 | [near-lamplighter.webp](../wiki/images/near-lamplighter.webp) | [Lamplighter](../wiki/Lamplighter.md) | Lamplighter up close | today | `python3` |
 | [near-lenj.webp](../wiki/images/near-lenj.webp) | [Lenj](../wiki/Lenj.md) | Lenj up close | today | `python3` |
-| [near-lens-tower.webp](../wiki/images/near-lens-tower.webp) | [Lens-Tower](../wiki/Lens-Tower.md) | Lens Tower up close | old | `python3` |
+| [near-lens-tower.webp](../wiki/images/near-lens-tower.webp) | [Lens-Tower](../wiki/Lens-Tower.md) | Lens Tower up close | today | `python3` |
 | [near-lighthouse.webp](../wiki/images/near-lighthouse.webp) | [Lighthouse](../wiki/Lighthouse.md) | Lighthouse up close | old | `python3` |
 | [near-lightkeeper.webp](../wiki/images/near-lightkeeper.webp) | [Lightkeeper](../wiki/Lightkeeper.md) | Lightkeeper up close | old | `python3` |
 | [near-longhorn.webp](../wiki/images/near-longhorn.webp) | [Longhorn](../wiki/Longhorn.md) | Longhorn up close | old | `python3` |
@@ -1070,10 +1078,10 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [near-orbital-hammer.webp](../wiki/images/near-orbital-hammer.webp) | [Orbital-Uplink](../wiki/Orbital-Uplink.md) | Orbital Uplink up close | old | `python3` |
 | [near-oxcart.webp](../wiki/images/near-oxcart.webp) | [Oxcart](../wiki/Oxcart.md) | Oxcart up close | today | `python3` |
 | [near-panther.webp](../wiki/images/near-panther.webp) | [Panther](../wiki/Panther.md) | Panther up close | today | `python3` |
-| [near-pharos.webp](../wiki/images/near-pharos.webp) | [Pharos](../wiki/Pharos.md) | Pharos up close | old | `python3` |
+| [near-pharos.webp](../wiki/images/near-pharos.webp) | [Pharos](../wiki/Pharos.md) | Pharos up close | today | `python3` |
 | [near-pike.webp](../wiki/images/near-pike.webp) | [Pike](../wiki/Pike.md) | Pike up close | today | `python3` |
-| [near-pillbox.webp](../wiki/images/near-pillbox.webp) | [Pillbox](../wiki/Pillbox.md) | Pillbox up close | old | `python3` |
-| [near-pulse-array.webp](../wiki/images/near-pulse-array.webp) | [Pulse-Array](../wiki/Pulse-Array.md) | Pulse Array up close | old | `python3` |
+| [near-pillbox.webp](../wiki/images/near-pillbox.webp) | [Pillbox](../wiki/Pillbox.md) | Pillbox up close | today | `python3` |
+| [near-pulse-array.webp](../wiki/images/near-pulse-array.webp) | [Pulse-Array](../wiki/Pulse-Array.md) | Pulse Array up close | today | `python3` |
 | [near-radar-uplink.webp](../wiki/images/near-radar-uplink.webp) | [Radar-Uplink](../wiki/Radar-Uplink.md) | Radar Uplink up close | old | `python3` |
 | [near-radio-mast.webp](../wiki/images/near-radio-mast.webp) | [Radio-Mast](../wiki/Radio-Mast.md) | Radio Mast up close | old | `python3` |
 | [near-refractor.webp](../wiki/images/near-refractor.webp) | [Refractor](../wiki/Refractor.md) | Refractor up close | old | `python3` |
@@ -1087,7 +1095,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [near-seawall.webp](../wiki/images/near-seawall.webp) | [Seawall](../wiki/Seawall.md) | Seawall up close | today | `python3` |
 | [near-sentinel-turret.webp](../wiki/images/near-sentinel-turret.webp) | [Sentinel-Turret](../wiki/Sentinel-Turret.md) | Sentinel Turret up close | old | `python3` |
 | [near-shield-bearer.webp](../wiki/images/near-shield-bearer.webp) | [Shield-Bearer](../wiki/Shield-Bearer.md) | Shield Bearer up close | old | `python3` |
-| [near-shield-dome.webp](../wiki/images/near-shield-dome.webp) | [Shield-Dome](../wiki/Shield-Dome.md) | Shield Dome up close | old | `python3` |
+| [near-shield-dome.webp](../wiki/images/near-shield-dome.webp) | [Shield-Dome](../wiki/Shield-Dome.md) | Shield Dome up close | today | `python3` |
 | [near-shrike.webp](../wiki/images/near-shrike.webp) | [Shrike](../wiki/Shrike.md) | Shrike up close | old | `python3` |
 | [near-siege-mortar.webp](../wiki/images/near-siege-mortar.webp) | [Siege-Mortar](../wiki/Siege-Mortar.md) | Siege Mortar up close | old | `python3` |
 | [near-simurgh.webp](../wiki/images/near-simurgh.webp) | [Simurgh](../wiki/Simurgh.md) | Simurgh up close | old | `python3` |
@@ -1102,7 +1110,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [near-steppe-raider.webp](../wiki/images/near-steppe-raider.webp) | [Steppe-Raider](../wiki/Steppe-Raider.md) | Steppe Raider up close | today | `python3` |
 | [near-stoker.webp](../wiki/images/near-stoker.webp) | [Stoker](../wiki/Stoker.md) | Stoker up close | old | `python3` |
 | [near-stork.webp](../wiki/images/near-stork.webp) | [Stork](../wiki/Stork.md) | Stork up close | old | `python3` |
-| [near-storm-coil.webp](../wiki/images/near-storm-coil.webp) | [Storm-Coil](../wiki/Storm-Coil.md) | Storm Coil up close | old | `python3` |
+| [near-storm-coil.webp](../wiki/images/near-storm-coil.webp) | [Storm-Coil](../wiki/Storm-Coil.md) | Storm Coil up close | today | `python3` |
 | [near-storm-glider.webp](../wiki/images/near-storm-glider.webp) | [Storm-Glider](../wiki/Storm-Glider.md) | Storm Glider up close | old | `python3` |
 | [near-strider.webp](../wiki/images/near-strider.webp) | [Strider](../wiki/Strider.md) | Strider up close | old | `python3` |
 | [near-strike-submarine.webp](../wiki/images/near-strike-submarine.webp) | [Submarine-Pen](../wiki/Submarine-Pen.md) | Submarine Pen up close | old | `python3` |
@@ -1116,16 +1124,16 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [near-thunder-gun.webp](../wiki/images/near-thunder-gun.webp) | [Thunder-Gun](../wiki/Thunder-Gun.md) | Thunder Gun up close | old | `python3` |
 | [near-thunderhead.webp](../wiki/images/near-thunderhead.webp) | [Thunderhead](../wiki/Thunderhead.md) | Thunderhead up close | today | `python3` |
 | [near-tsar-bomb.webp](../wiki/images/near-tsar-bomb.webp) | [Bomber-Base](../wiki/Bomber-Base.md) | Bomber Base up close | old | `python3` |
-| [near-tunnel-gun.webp](../wiki/images/near-tunnel-gun.webp) | [Tunnel-Gun](../wiki/Tunnel-Gun.md) | Tunnel Gun up close | old | `python3` |
+| [near-tunnel-gun.webp](../wiki/images/near-tunnel-gun.webp) | [Tunnel-Gun](../wiki/Tunnel-Gun.md) | Tunnel Gun up close | today | `python3` |
 | [near-turtle.webp](../wiki/images/near-turtle.webp) | [Turtle](../wiki/Turtle.md) | Turtle up close | today | `python3` |
 | [near-understudy.webp](../wiki/images/near-understudy.webp) | [Understudy](../wiki/Understudy.md) | Understudy up close | old | `python3` |
-| [near-vanishing-gun.webp](../wiki/images/near-vanishing-gun.webp) | [Vanishing-Gun](../wiki/Vanishing-Gun.md) | Vanishing Gun up close | old | `python3` |
+| [near-vanishing-gun.webp](../wiki/images/near-vanishing-gun.webp) | [Vanishing-Gun](../wiki/Vanishing-Gun.md) | Vanishing Gun up close | today | `python3` |
 | [near-volt-trooper.webp](../wiki/images/near-volt-trooper.webp) | [Volt-Trooper](../wiki/Volt-Trooper.md) | Volt Trooper up close | old | `python3` |
 | [near-wagon-fort.webp](../wiki/images/near-wagon-fort.webp) | [Wagon-Fort](../wiki/Wagon-Fort.md) | Wagon Fort up close | today | `python3` |
 | [near-war-hangar.webp](../wiki/images/near-war-hangar.webp) | [War-Hangar](../wiki/War-Hangar.md) | War Hangar up close | old | `python3` |
 | [near-wind-rider.webp](../wiki/images/near-wind-rider.webp) | [Wind-Rider](../wiki/Wind-Rider.md) | Wind Rider up close | old | `python3` |
-| [near-windmill-coil.webp](../wiki/images/near-windmill-coil.webp) | [Windmill-Coil](../wiki/Windmill-Coil.md) | Windmill Coil up close | old | `python3` |
-| [near-winter-tower.webp](../wiki/images/near-winter-tower.webp) | [Winter-Tower](../wiki/Winter-Tower.md) | Winter Tower up close | old | `python3` |
+| [near-windmill-coil.webp](../wiki/images/near-windmill-coil.webp) | [Windmill-Coil](../wiki/Windmill-Coil.md) | Windmill Coil up close | today | `python3` |
+| [near-winter-tower.webp](../wiki/images/near-winter-tower.webp) | [Winter-Tower](../wiki/Winter-Tower.md) | Winter Tower up close | today | `python3` |
 | [near-workshop-walker.webp](../wiki/images/near-workshop-walker.webp) | [Workshop-Walker](../wiki/Workshop-Walker.md) | Workshop Walker up close | today | `python3` |
 | [near-zeppelin.webp](../wiki/images/near-zeppelin.webp) | [Iron-Zeppelin](../wiki/Iron-Zeppelin.md) | Iron Zeppelin up close | old | `python3` |
 | [battle-arrow.webp](../wiki/images/battle-arrow.webp) | [Arrow](../wiki/Arrow.md) | Arrow in battle | old | `python3` |
@@ -1158,11 +1166,11 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [battle-drone-truck.webp](../wiki/images/battle-drone-truck.webp) | [Drone-Truck](../wiki/Drone-Truck.md) | Drone Truck in battle | old | `python3` |
 | [battle-engineers.webp](../wiki/images/battle-engineers.webp) | [Engineers](../wiki/Engineers.md) | Engineers in battle | old | `python3` |
 | [battle-exo-ranger.webp](../wiki/images/battle-exo-ranger.webp) | [Exo-Ranger](../wiki/Exo-Ranger.md) | Exo Ranger in battle | old | `python3` |
-| [battle-falcon-loft.webp](../wiki/images/battle-falcon-loft.webp) | [Falcon-Loft](../wiki/Falcon-Loft.md) | Falcon Loft in battle | old | `python3` |
+| [battle-falcon-loft.webp](../wiki/images/battle-falcon-loft.webp) | [Falcon-Loft](../wiki/Falcon-Loft.md) | Falcon Loft in battle | today | `python3` |
 | [battle-falconer.webp](../wiki/images/battle-falconer.webp) | [Falconer](../wiki/Falconer.md) | Falconer in battle | old | `python3` |
 | [battle-field-turret.webp](../wiki/images/battle-field-turret.webp) | [Field-Turret](../wiki/Field-Turret.md) | Field Turret in battle | old | `python3` |
-| [battle-fire-gate.webp](../wiki/images/battle-fire-gate.webp) | [Fire-Gate](../wiki/Fire-Gate.md) | Fire Gate in battle | old | `python3` |
-| [battle-firework-battery.webp](../wiki/images/battle-firework-battery.webp) | [Firework-Battery](../wiki/Firework-Battery.md) | Firework Battery in battle | old | `python3` |
+| [battle-fire-gate.webp](../wiki/images/battle-fire-gate.webp) | [Fire-Gate](../wiki/Fire-Gate.md) | Fire Gate in battle | today | `python3` |
+| [battle-firework-battery.webp](../wiki/images/battle-firework-battery.webp) | [Firework-Battery](../wiki/Firework-Battery.md) | Firework Battery in battle | today | `python3` |
 | [battle-flak-tower.webp](../wiki/images/battle-flak-tower.webp) | [Flak-Tower](../wiki/Flak-Tower.md) | Flak Tower in battle | old | `python3` |
 | [battle-fort-gun.webp](../wiki/images/battle-fort-gun.webp) | [Fort-Gun](../wiki/Fort-Gun.md) | Fort Gun in battle | old | `python3` |
 | [battle-frost-walker.webp](../wiki/images/battle-frost-walker.webp) | [Frost-Walker](../wiki/Frost-Walker.md) | Frost Walker in battle | old | `python3` |
@@ -1178,7 +1186,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [battle-halberd.webp](../wiki/images/battle-halberd.webp) | [Halberd](../wiki/Halberd.md) | Halberd in battle | old | `python3` |
 | [battle-hammerhead.webp](../wiki/images/battle-hammerhead.webp) | [Hammerhead](../wiki/Hammerhead.md) | Hammerhead in battle | old | `python3` |
 | [battle-harbour-command.webp](../wiki/images/battle-harbour-command.webp) | [Harbour-Command](../wiki/Harbour-Command.md) | Harbour Command in battle | old | `python3` |
-| [battle-harpoon-pier.webp](../wiki/images/battle-harpoon-pier.webp) | [Harpoon-Pier](../wiki/Harpoon-Pier.md) | Harpoon Pier in battle | old | `python3` |
+| [battle-harpoon-pier.webp](../wiki/images/battle-harpoon-pier.webp) | [Harpoon-Pier](../wiki/Harpoon-Pier.md) | Harpoon Pier in battle | today | `python3` |
 | [battle-haversack.webp](../wiki/images/battle-haversack.webp) | [Haversack](../wiki/Haversack.md) | Haversack in battle | old | `python3` |
 | [battle-hearthlight.webp](../wiki/images/battle-hearthlight.webp) | [Hearthlight](../wiki/Hearthlight.md) | Hearthlight in battle | old | `python3` |
 | [battle-hornets.webp](../wiki/images/battle-hornets.webp) | [Hornets](../wiki/Hornets.md) | Hornets in battle | old | `python3` |
@@ -1187,12 +1195,12 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [battle-icebreaker.webp](../wiki/images/battle-icebreaker.webp) | [Icebreaker](../wiki/Icebreaker.md) | Icebreaker in battle | old | `python3` |
 | [battle-illusionist.webp](../wiki/images/battle-illusionist.webp) | [Illusionist](../wiki/Illusionist.md) | Illusionist in battle | old | `python3` |
 | [battle-indus.webp](../wiki/images/battle-indus.webp) | [Indus](../wiki/Indus.md) | Indus in battle | old | `python3` |
-| [battle-iron-watch.webp](../wiki/images/battle-iron-watch.webp) | [Iron-Watch](../wiki/Iron-Watch.md) | Iron Watch in battle | old | `python3` |
+| [battle-iron-watch.webp](../wiki/images/battle-iron-watch.webp) | [Iron-Watch](../wiki/Iron-Watch.md) | Iron Watch in battle | today | `python3` |
 | [battle-kestrel.webp](../wiki/images/battle-kestrel.webp) | [Kestrel](../wiki/Kestrel.md) | Kestrel in battle | old | `python3` |
 | [battle-lammergeier.webp](../wiki/images/battle-lammergeier.webp) | [Lammergeier](../wiki/Lammergeier.md) | Lammergeier in battle | old | `python3` |
 | [battle-lamplighter.webp](../wiki/images/battle-lamplighter.webp) | [Lamplighter](../wiki/Lamplighter.md) | Lamplighter in battle | old | `python3` |
 | [battle-lenj.webp](../wiki/images/battle-lenj.webp) | [Lenj](../wiki/Lenj.md) | Lenj in battle | old | `python3` |
-| [battle-lens-tower.webp](../wiki/images/battle-lens-tower.webp) | [Lens-Tower](../wiki/Lens-Tower.md) | Lens Tower in battle | old | `python3` |
+| [battle-lens-tower.webp](../wiki/images/battle-lens-tower.webp) | [Lens-Tower](../wiki/Lens-Tower.md) | Lens Tower in battle | today | `python3` |
 | [battle-lightkeeper.webp](../wiki/images/battle-lightkeeper.webp) | [Lightkeeper](../wiki/Lightkeeper.md) | Lightkeeper in battle | old | `python3` |
 | [battle-longhorn.webp](../wiki/images/battle-longhorn.webp) | [Longhorn](../wiki/Longhorn.md) | Longhorn in battle | old | `python3` |
 | [battle-longlight.webp](../wiki/images/battle-longlight.webp) | [Longlight](../wiki/Longlight.md) | Longlight in battle | old | `python3` |
@@ -1213,10 +1221,10 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [battle-noonday.webp](../wiki/images/battle-noonday.webp) | [Noonday](../wiki/Noonday.md) | Noonday in battle | old | `python3` |
 | [battle-oxcart.webp](../wiki/images/battle-oxcart.webp) | [Oxcart](../wiki/Oxcart.md) | Oxcart in battle | old | `python3` |
 | [battle-panther.webp](../wiki/images/battle-panther.webp) | [Panther](../wiki/Panther.md) | Panther in battle | old | `python3` |
-| [battle-pharos.webp](../wiki/images/battle-pharos.webp) | [Pharos](../wiki/Pharos.md) | Pharos in battle | old | `python3` |
+| [battle-pharos.webp](../wiki/images/battle-pharos.webp) | [Pharos](../wiki/Pharos.md) | Pharos in battle | today | `python3` |
 | [battle-pike.webp](../wiki/images/battle-pike.webp) | [Pike](../wiki/Pike.md) | Pike in battle | old | `python3` |
-| [battle-pillbox.webp](../wiki/images/battle-pillbox.webp) | [Pillbox](../wiki/Pillbox.md) | Pillbox in battle | old | `python3` |
-| [battle-pulse-array.webp](../wiki/images/battle-pulse-array.webp) | [Pulse-Array](../wiki/Pulse-Array.md) | Pulse Array in battle | old | `python3` |
+| [battle-pillbox.webp](../wiki/images/battle-pillbox.webp) | [Pillbox](../wiki/Pillbox.md) | Pillbox in battle | today | `python3` |
+| [battle-pulse-array.webp](../wiki/images/battle-pulse-array.webp) | [Pulse-Array](../wiki/Pulse-Array.md) | Pulse Array in battle | today | `python3` |
 | [battle-refractor.webp](../wiki/images/battle-refractor.webp) | [Refractor](../wiki/Refractor.md) | Refractor in battle | old | `python3` |
 | [battle-ricochet.webp](../wiki/images/battle-ricochet.webp) | [Ricochet](../wiki/Ricochet.md) | Ricochet in battle | old | `python3` |
 | [battle-riflemen.webp](../wiki/images/battle-riflemen.webp) | [Riflemen](../wiki/Riflemen.md) | Riflemen in battle | old | `python3` |
@@ -1226,10 +1234,10 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [battle-sappers.webp](../wiki/images/battle-sappers.webp) | [Sappers](../wiki/Sappers.md) | Sappers in battle | old | `python3` |
 | [battle-sea-tigers.webp](../wiki/images/battle-sea-tigers.webp) | [Sea-Tigers](../wiki/Sea-Tigers.md) | Sea Tigers in battle | old | `python3` |
 | [battle-seawall.webp](../wiki/images/battle-seawall.webp) | [Seawall](../wiki/Seawall.md) | Seawall in battle | old | `python3` |
-| [battle-sentinel-turret.webp](../wiki/images/battle-sentinel-turret.webp) | [Sentinel-Turret](../wiki/Sentinel-Turret.md) | Sentinel Turret in battle | old | `python3` |
+| [battle-sentinel-turret.webp](../wiki/images/battle-sentinel-turret.webp) | [Sentinel-Turret](../wiki/Sentinel-Turret.md) | Sentinel Turret in battle | today | `python3` |
 | [battle-shield-bearer.webp](../wiki/images/battle-shield-bearer.webp) | [Shield-Bearer](../wiki/Shield-Bearer.md) | Shield Bearer in battle | old | `python3` |
 | [battle-shrike.webp](../wiki/images/battle-shrike.webp) | [Shrike](../wiki/Shrike.md) | Shrike in battle | old | `python3` |
-| [battle-siege-mortar.webp](../wiki/images/battle-siege-mortar.webp) | [Siege-Mortar](../wiki/Siege-Mortar.md) | Siege Mortar in battle | old | `python3` |
+| [battle-siege-mortar.webp](../wiki/images/battle-siege-mortar.webp) | [Siege-Mortar](../wiki/Siege-Mortar.md) | Siege Mortar in battle | today | `python3` |
 | [battle-simurgh.webp](../wiki/images/battle-simurgh.webp) | [Simurgh](../wiki/Simurgh.md) | Simurgh in battle | old | `python3` |
 | [battle-skiff-lancer.webp](../wiki/images/battle-skiff-lancer.webp) | [Skiff-Lancer](../wiki/Skiff-Lancer.md) | Skiff Lancer in battle | old | `python3` |
 | [battle-sky-carrier.webp](../wiki/images/battle-sky-carrier.webp) | [Sky-Carrier](../wiki/Sky-Carrier.md) | Sky Carrier in battle | old | `python3` |
@@ -1242,7 +1250,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [battle-steppe-raider.webp](../wiki/images/battle-steppe-raider.webp) | [Steppe-Raider](../wiki/Steppe-Raider.md) | Steppe Raider in battle | old | `python3` |
 | [battle-stoker.webp](../wiki/images/battle-stoker.webp) | [Stoker](../wiki/Stoker.md) | Stoker in battle | old | `python3` |
 | [battle-stork.webp](../wiki/images/battle-stork.webp) | [Stork](../wiki/Stork.md) | Stork in battle | old | `python3` |
-| [battle-storm-coil.webp](../wiki/images/battle-storm-coil.webp) | [Storm-Coil](../wiki/Storm-Coil.md) | Storm Coil in battle | old | `python3` |
+| [battle-storm-coil.webp](../wiki/images/battle-storm-coil.webp) | [Storm-Coil](../wiki/Storm-Coil.md) | Storm Coil in battle | today | `python3` |
 | [battle-storm-glider.webp](../wiki/images/battle-storm-glider.webp) | [Storm-Glider](../wiki/Storm-Glider.md) | Storm Glider in battle | old | `python3` |
 | [battle-strider.webp](../wiki/images/battle-strider.webp) | [Strider](../wiki/Strider.md) | Strider in battle | old | `python3` |
 | [battle-summit-guard.webp](../wiki/images/battle-summit-guard.webp) | [Summit-Guard](../wiki/Summit-Guard.md) | Summit Guard in battle | old | `python3` |
@@ -1250,15 +1258,15 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [battle-swallow.webp](../wiki/images/battle-swallow.webp) | [Swallow](../wiki/Swallow.md) | Swallow in battle | old | `python3` |
 | [battle-thunder-drummer.webp](../wiki/images/battle-thunder-drummer.webp) | [Thunder-Drummer](../wiki/Thunder-Drummer.md) | Thunder Drummer in battle | old | `python3` |
 | [battle-thunderhead.webp](../wiki/images/battle-thunderhead.webp) | [Thunderhead](../wiki/Thunderhead.md) | Thunderhead in battle | old | `python3` |
-| [battle-tunnel-gun.webp](../wiki/images/battle-tunnel-gun.webp) | [Tunnel-Gun](../wiki/Tunnel-Gun.md) | Tunnel Gun in battle | old | `python3` |
+| [battle-tunnel-gun.webp](../wiki/images/battle-tunnel-gun.webp) | [Tunnel-Gun](../wiki/Tunnel-Gun.md) | Tunnel Gun in battle | today | `python3` |
 | [battle-turtle.webp](../wiki/images/battle-turtle.webp) | [Turtle](../wiki/Turtle.md) | Turtle in battle | old | `python3` |
 | [battle-understudy.webp](../wiki/images/battle-understudy.webp) | [Understudy](../wiki/Understudy.md) | Understudy in battle | old | `python3` |
-| [battle-vanishing-gun.webp](../wiki/images/battle-vanishing-gun.webp) | [Vanishing-Gun](../wiki/Vanishing-Gun.md) | Vanishing Gun in battle | old | `python3` |
+| [battle-vanishing-gun.webp](../wiki/images/battle-vanishing-gun.webp) | [Vanishing-Gun](../wiki/Vanishing-Gun.md) | Vanishing Gun in battle | today | `python3` |
 | [battle-volt-trooper.webp](../wiki/images/battle-volt-trooper.webp) | [Volt-Trooper](../wiki/Volt-Trooper.md) | Volt Trooper in battle | old | `python3` |
 | [battle-wagon-fort.webp](../wiki/images/battle-wagon-fort.webp) | [Wagon-Fort](../wiki/Wagon-Fort.md) | Wagon Fort in battle | old | `python3` |
 | [battle-wind-rider.webp](../wiki/images/battle-wind-rider.webp) | [Wind-Rider](../wiki/Wind-Rider.md) | Wind Rider in battle | old | `python3` |
-| [battle-windmill-coil.webp](../wiki/images/battle-windmill-coil.webp) | [Windmill-Coil](../wiki/Windmill-Coil.md) | Windmill Coil in battle | old | `python3` |
-| [battle-winter-tower.webp](../wiki/images/battle-winter-tower.webp) | [Winter-Tower](../wiki/Winter-Tower.md) | Winter Tower in battle | old | `python3` |
+| [battle-windmill-coil.webp](../wiki/images/battle-windmill-coil.webp) | [Windmill-Coil](../wiki/Windmill-Coil.md) | Windmill Coil in battle | today | `python3` |
+| [battle-winter-tower.webp](../wiki/images/battle-winter-tower.webp) | [Winter-Tower](../wiki/Winter-Tower.md) | Winter Tower in battle | today | `python3` |
 | [battle-workshop-walker.webp](../wiki/images/battle-workshop-walker.webp) | [Workshop-Walker](../wiki/Workshop-Walker.md) | Workshop Walker in battle | old | `python3` |
 | [battle-zeppelin.webp](../wiki/images/battle-zeppelin.webp) | [Iron-Zeppelin](../wiki/Iron-Zeppelin.md) | Iron Zeppelin in battle | old | `python3` |
 | [coast-coral-high.webp](../wiki/images/coast-coral-high.webp) | [Coral-Isles](../wiki/Coral-Isles.md) | Coral Isles at high water | today | `python3` |
@@ -1291,11 +1299,3 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [giant-domna.webp](../wiki/images/giant-domna.webp) | [Giants](../wiki/Giants.md) | Domna wakes up | old | `python3` |
 | [giant-longlight.webp](../wiki/images/giant-longlight.webp) | [Giants](../wiki/Giants.md) | Longlight gets up out of its dock | old | `python3` |
 | [scene-powers.webp](../wiki/images/scene-powers.webp) | [Powers](../wiki/Powers.md) | Smoke in front of the turrets, and a repair drop behind it | old | `python3` |
-| [fifth-evening-first.jpg](../design/shots/fifth-evening-first.jpg) | [fifth-evening](fifth-evening.md) | Minute 7:27, minute 8:34, the end | today | no row |
-| [fifth-evening-ford.jpg](../design/shots/fifth-evening-ford.jpg) | [fifth-evening](fifth-evening.md) | Match 9, match 10 three times, match 11 twice | today | no row |
-| [fifth-evening-lost.jpg](../design/shots/fifth-evening-lost.jpg) | [fifth-evening](fifth-evening.md) | Matches 2, 3, 4, 5, 6 and 8 | today | no row |
-| [fifth-evening-missions.jpg](../design/shots/fifth-evening-missions.jpg) | [fifth-evening](fifth-evening.md) | The Parcel, The Wrong Light, This Seat Is Taken | today | no row |
-| [fifth-evening-repairs.jpg](../design/shots/fifth-evening-repairs.jpg) | [fifth-evening](fifth-evening.md) | The sign for a missing truck, the gate, the vent of one's own | today | no row |
-| [amber.jpg](wind-and-leaves/amber.jpg) | [wind-and-leaves](wind-and-leaves.md) | Amber Estuary: the village, and people at a washing place | today | no row |
-| [first.jpg](wind-and-leaves/first.jpg) | [wind-and-leaves](wind-and-leaves.md) | Wheat on Storm Coast, rice on Coral Isles, young corn on the Salt Coast and a wood of Storm Coast: before on the left, now on the right | today | no row |
-| [gust.jpg](wind-and-leaves/gust.jpg) | [wind-and-leaves](wind-and-leaves.md) | A gust goes over a field of Storm Coast, half a second from picture to picture | today | no row |
