@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 /// <summary>The small picture of a map from above, with the sea at any height. For the choice of map.</summary>
 public static class MapCard
 {
-    private static readonly Dictionary<string, (Image Colour, Image Height, Image Ice)> _loaded = [];
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (Image Colour, Image Height, Image Ice)> _loaded = [];
 
     /// <summary>The same three pictures of a coast that the game has drawn itself, a point for each cell of 2 m.</summary>
     internal static (Image Colour, Image Height, Image Ice) OfCoast(NewCoast.Coast coast)

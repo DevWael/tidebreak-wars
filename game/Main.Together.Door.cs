@@ -31,6 +31,9 @@ public partial class Main
         Show(page, page.Leave);
     }
 
+    /// <summary>For pictures and tests: a page that shows what it is told.</summary>
+    internal void ShowForPictures(TogetherScreen page) => ShowTogether(page);
+
     private HouseKeeper? _keeper;
 
     /// <summary>One more match: the same people sit at the table again.</summary>

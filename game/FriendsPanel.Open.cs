@@ -16,6 +16,9 @@ public sealed partial class FriendsPanel
     private readonly Dictionary<int, Rect2> _outs = [];
     public Rect2? IsHere { get; private set; }
 
+    // Room for the key, and for the question while it is asked: the name stays readable.
+    private float OutRoom(Session? session) => session is not { Open: true, IsHost: true } ? 0 : _sends >= 0 && Clock < _sendsUntil ? Wide(T("Send away?"), Kit.Small, Title) + 32 : OutWide;
+
     /// <summary>Whether this row belongs to the question now: then nothing else stands at its end.</summary>
     private bool OutKey(Session session, int player, Rect2 key, Rect2 box)
     {

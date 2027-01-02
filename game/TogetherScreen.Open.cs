@@ -14,8 +14,10 @@ public sealed partial class TogetherScreen
     private bool _openChanged, _openLooked, _openSilent;
 
     /// <summary>For pictures and tests: these stand in the list, and nobody is looked for.</summary>
-    internal void PretendOpen(params OpenMatch[] all) { _pretendedOpen = all; if (IsInsideTree()) ShowHouses(Houses); }
+    internal void PretendOpen(params OpenMatch[] all) { _pretendedOpen = all; if (IsInsideTree()) ShowOpen(); }
     internal IReadOnlyList<OpenMatch> OpenOnes => _pretendedOpen ?? _open?.Found ?? [];
+
+    internal OpenSearch? Search => _open;
 
     // Who looks writes himself down too, so nobody is looked for before the player knows what that means.
     private void LookForOpen()
@@ -29,7 +31,7 @@ public sealed partial class TogetherScreen
         // Not under a finger.
         if (!_openChanged || Input.IsMouseButtonPressed(MouseButton.Left)) return;
         _openChanged = false;
-        ShowHouses(Houses);
+        ShowOpen();
     }
 
     private void EndOpen() { _open?.Dispose(); _open = null; }
@@ -38,17 +40,50 @@ public sealed partial class TogetherScreen
     {
         if (_choices.Length > 0) return;
         bool agreed = FarDoor.Agreed || _pretendedOpen != null;
-        IReadOnlyList<OpenMatch> all = agreed ? OpenOnes : [];
         var head = new OpenHead(this) { Name = "OpenHead", CustomMinimumSize = new Vector2(0, Strip), MouseFilter = MouseFilterEnum.Ignore }; // no text
         list.AddChild(head);
         if (!agreed)
         {
-            var show = new HouseKey("", T("Open matches"), T("With people you do not know"), T("Show"), this) { Name = "ShowOpen", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = _session != null }; // no text
+            var show = new HouseKey("", T("Open matches"), "", T("Show"), this) { Name = "ShowOpen", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = _session != null }; // no text
             show.SetMeta(Says, T("Open matches"));
             show.Pressed += () => { Main.Click(); AgreeFirst(() => { ShowHouses(Houses); FocusOn("OpenMatch"); }); }; // no text
             list.AddChild(show);
             head.Visible = false;
             return;
+        }
+        FillOpen(list, head);
+    }
+
+    // Cards come all the time. The rows that are there stay, and only what is new is made: nothing jumps away from a pointer.
+    private void ShowOpen()
+    {
+        if (_choices.Length == 0 && _houses?.FindChildren("OpenHead", "Control", true, false).OfType<OpenHead>().FirstOrDefault(h => h.Visible) is { } head && head.GetParent() is VBoxContainer list) // no text
+        {
+            string focused = Focused;
+            if (!FillOpen(list, head)) return;
+            SizeHouses();
+            if (_letters == null) Reach(_window ?? this);
+            if (focused != Focused) FocusOn(focused);
+        }
+        else ShowHouses(Houses);
+    }
+
+    private readonly Dictionary<ulong, HouseKey> _openRows = [];
+
+    /// <returns>Whether a row has come or gone.</returns>
+    private bool FillOpen(VBoxContainer list, OpenHead head)
+    {
+        IReadOnlyList<OpenMatch> all = OpenOnes;
+        bool other = false;
+        foreach ((ulong id, HouseKey key) in _openRows.ToArray())
+        {
+            bool here = IsInstanceValid(key) && key.GetParent() == list;
+            if (here && all.Any(o => o.Id == id)) continue;
+            _openRows.Remove(id);
+            if (!here) continue;
+            list.RemoveChild(key);
+            key.QueueFree();
+            other = true;
         }
         head.Now = all.Count > 0 ? "" : _openSilent ? T("No internet") : _openLooked ? T("None now") : T("Looking");
         foreach (OpenMatch one in all)
@@ -57,11 +92,19 @@ public sealed partial class TogetherScreen
             string people = P(card.People, $"{card.People} player", $"{card.People} players"), computers = card.Computers == 0 ? "" : P(card.Computers, $"{card.Computers} computer", $"{card.Computers} computers");
             string about = Menu.Facts([.. new[] { card.Map == "" ? "" : MapName.Full(card.Map), people, computers, card.Minutes > 0 ? P(card.Minutes, $"{card.Minutes} minute", $"{card.Minutes} minutes") : "" }.Where(f => f != "")]);
             bool mine = FarDoor.LastOpen == one.Id;
-            var key = new HouseKey(card.Map, Full(card.Host), about, mine ? T("COME BACK") : T("JOIN"), this, one.Way) { Name = $"Open{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = _session != null }; // no text
+            string state = mine ? T("COME BACK") : T("JOIN");
+            if (!_openRows.TryGetValue(one.Id, out HouseKey? key))
+            {
+                key = _openRows[one.Id] = new HouseKey(card.Map, Full(card.Host), about, state, this) { Name = $"Open{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+                key.Pressed += () => { Main.Click(); if (OpenOnes.FirstOrDefault(o => o.Id == one.Id) is { } now) JoinOpen(now); };
+                list.AddChild(key);
+                other = true;
+            }
             key.SetMeta(Says, Full(card.Host));
-            key.Pressed += () => { Main.Click(); JoinOpen(one); };
-            list.AddChild(key);
+            key.Disabled = _session != null;
+            key.Tell(Full(card.Host), about, state, one.Way);
         }
+        return other;
     }
 
     private void JoinOpen(OpenMatch match)

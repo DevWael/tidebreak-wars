@@ -105,8 +105,8 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
     {
         var box = new Rect2(16, Hud.LeftBottom + 12, 0, session.Persons.Count * 27 + 12);
         float wide = session.Persons.Max(p => Wide(p.Name, Kit.Small, Strong)) + 74;
-        if (session.Open && session.IsHost) wide += OutWide;
-        box.Size = box.Size with { X = Math.Clamp(wide, 130, 300) };
+        float outs = OutRoom(session);
+        box.Size = box.Size with { X = Math.Clamp(wide, 130, 300) + outs };
         Box(this, box);
         Turn(this, box);
         Area(box);
@@ -176,7 +176,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
         const float row = 46, keyWide = 48;
         bool gives = all.Any(p => Battle.CanGiveTo(p));
         float names = all.Max(p => Math.Max(Wide(Sides.PlayerName(p), Kit.Small, Strong), Wide("00,000", Kit.Small, Title))), keys = gives ? 2 * (keyWide + 4) + 6 : 0;
-        float outs = Battle.Together is { Open: true, IsHost: true } ? OutWide : 0; // the host can send a stranger away
+        float outs = OutRoom(Battle.Together); // the host can send a stranger away
         keys += outs;
         var box = new Rect2(16, Hud.LeftBottom + 12, Math.Clamp(names, 60, 200) + 88 + keys, all.Length * row + 10);
         Box(this, box);

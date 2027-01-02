@@ -166,14 +166,23 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>A match that somebody in the house has opened, or one that was left, as a band like that of a player: who is in it, its coast, and what a press does.</summary>
-    private sealed partial class HouseKey(string map, string called, string about, string state, TogetherScreen page, WayKind? way = null) : SetupScreen.Tile
+    private sealed partial class HouseKey(string map, string called, string about, string state, TogetherScreen page) : SetupScreen.Tile
     {
-        private readonly Texture2D? _picture = map.StartsWith(HouseCall.Coast) ? Handed.Picture("coast") : Rules.MapFile.All.FirstOrDefault(m => m.Title == map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
+        private Texture2D? _picture = map.StartsWith(HouseCall.Coast) ? Handed.Picture("coast") : ListPicture.Of(map); // no text
         private float _at;
+        private WayKind? _way;
+
+        /// <summary>A row of an open match stays the same key while the match goes on.</summary>
+        public void Tell(string nowCalled, string nowAbout, string nowState, WayKind way)
+        {
+            if ((called, about, state, _way) == (nowCalled, nowAbout, nowState, way)) return;
+            (called, about, state, _way) = (nowCalled, nowAbout, nowState, way);
+            QueueRedraw();
+        }
 
         public override void _Ready() { base._Ready(); AddThemeStyleboxOverride("disabled", new StyleBoxEmpty()); MouseEntered += () => { if (!Disabled) Main.Point(); }; } // no text
         // Its edge is that of the page, also while the list moves.
-        public override void _Process(double delta) { if (!Mathf.IsEqualApprox(_at, GlobalPosition.Y)) { _at = GlobalPosition.Y; QueueRedraw(); } }
+        public override void _Process(double delta) { if (_picture == null && ListPicture.Of(map) is { } ready) { _picture = ready; QueueRedraw(); } if (!Mathf.IsEqualApprox(_at, GlobalPosition.Y)) { _at = GlobalPosition.Y; QueueRedraw(); } }
         private float Edge(float y) => page.Slant * (1 - (GlobalPosition.Y - page.GlobalPosition.Y + y) / page.FootTop);
         public override bool _HasPoint(Vector2 at) => new Rect2(Vector2.Zero, Size).HasPoint(at) && (Game.Language.Rtl ? Size.X - at.X : at.X) > Edge(at.Y);
 
@@ -197,13 +206,13 @@ public sealed partial class TogetherScreen
             float x = page.Slant + 24, room = inner - side - 24 - x;
             string host = called.Caps();
             int size = Menu.Letters(host, Kit.Page, room, Look.Title, true);
-            Look.Plain(this, new Vector2(x, foot / 2 - 20 + size * 0.36f), host, size, new Color(Kit.Rest, dim), font: Look.Title);
+            Look.Plain(this, new Vector2(x, foot / 2 - (about == "" ? 0 : 20) + size * 0.36f), host, size, new Color(Kit.Rest, dim), font: Look.Title);
             Look.Plain(this, new Vector2(x, foot / 2 + 22 + Kit.Text * 0.36f), about, Menu.Letters(about, Kit.Text, room, Look.Strong, true), new Color(Kit.Quiet, dim), font: Look.Strong);
             string word = Shown(state).Caps();
             int letters = Menu.Letters(word, Kit.Title, side - 30, Look.Title, true);
             Look.Plain(this, new Vector2(inner - 34, foot / 2 + letters * 0.36f), word, letters, Disabled ? Kit.Quiet : Kit.Rest, HorizontalAlignment.Right, Look.Title);
             if (!Disabled) Look.Icon(this, "right", new Vector2(inner - 14, foot / 2), 24, Kit.Chosen);
-            if (way is { } quick) DrawWay(this, new Vector2(inner - 62, foot / 2 + 44), quick, dim);
+            if (_way is { } quick) DrawWay(this, new Vector2(inner - 62, foot / 2 + 44), quick, dim);
             Slab.Line(this, new Vector2(Edge(foot), foot - 1), new Vector2(Size.X, foot - 1));
             if (HasFocus()) DrawPolyline([new(Edge(2) + 8, 2), new(Size.X - 2, 2), new(Size.X - 2, foot - 2), new(Edge(foot - 2) + 8, foot - 2), new(Edge(2) + 8, 2)], Kit.Changed, 4, true);
             Look.Straight(this);

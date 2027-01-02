@@ -20,7 +20,7 @@ public sealed record OpenMatch(IPEndPoint At, OpenCard Card, WayKind Way)
 /// </summary>
 public sealed class OpenSearch : IDisposable
 {
-    private const int MostKnown = 600, MostAsked = 64, MostShown = 60, Again = 2500, Renews = 20_000, Forgets = 65_000, AnswersIn = 3000, Hopeless = 600;
+    private const int MostKnown = 600, MostAsked = 64, MostShown = 24, Again = 2500, Renews = 20_000, Forgets = 65_000, AnswersIn = 3000, Hopeless = 600;
 
     private sealed class Place { public long AskedAt = -1, AnsweredAt = -1, Next; public int Asks, Calls; public double Trip = -1; public OpenCard? Card; public ulong Token; }
 
@@ -85,6 +85,9 @@ public sealed class OpenSearch : IDisposable
         Found = list;
         return true;
     }
+
+    /// <summary>For tests in one program, which have no phone book: somebody of this computer may have an open match.</summary>
+    public void Hint(int port) => _places[new IPEndPoint(IPAddress.Loopback, port)] = new Place { Next = _clock() };
 
     private static readonly IEqualityComparer<OpenMatch> Same = EqualityComparer<OpenMatch>.Create((a, b) => a!.At.Equals(b!.At) && a.Way == b.Way && a.Card with { Secret = [] } == b.Card with { Secret = [] } && a.Id == b.Id);
     internal static WayKind WayOf(double trip) => trip < 110 ? WayKind.Good : trip < 230 ? WayKind.Fair : WayKind.Slow;

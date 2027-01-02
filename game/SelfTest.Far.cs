@@ -223,8 +223,12 @@ public partial class SelfTest
             beside.Clear();
         }
         Seen("Who")!.GrabFocus();
+        FarDoor.Agreed = true;
         await Tap(Key.Enter);
-        Check("Enter on the same key opens it again", await Soon(() => host.Near && FarDoor.Near, 2));
+        Check("Enter on the same key opens it for everybody", await Soon(() => host.Open && Seen("Who")!.Text == "EVERYBODY", 2) && Fits() && Inside(), Seen("Who")?.Text ?? "");
+        await Frames(6);
+        await Tap(Key.Enter);
+        Check("and once more for those near me", await Soon(() => host.Near && !host.Open && FarDoor.Near && !FarDoor.Everybody, 2));
         await Frames(6);
         await Tap(Key.Enter);
         foreach (int size in (int[])[4, 0])
