@@ -297,14 +297,16 @@ public partial class Battle
 
     private const int MostOfHouse = 5; // models of one house that break: a block of flats is one, a farm three
 
+    // A stone is made by the code, and a palm in a yard is a plant: neither has a file to cut, and a shot at such a house ended in an error.
+    private static bool HasModel(string name) => name != "stone" && !Flora.IsPlant(name); // no text
     private IEnumerable<Landscape.Thing> ThingsOf(int house)
     {
         LandPlan plan = _terrain.Land.Worked; // it is drawn in the shape that it has here
-        Landscape.Thing[] all = [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) == house).OrderByDescending(t => t.Size).Take(MostOfHouse).Select(plan.Dress)];
+        Landscape.Thing[] all = [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && HasModel(t.Name) && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) == house).OrderByDescending(t => t.Size).Take(MostOfHouse).Select(plan.Dress)];
         if (all.Length > 0) return all;
         // The middle of a round tower is a court and belongs to nobody: then it is the one that stands there.
         (float x, float z) = (Map.Houses[house].X / 1000f, Map.Houses[house].Y / 1000f);
-        return [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && Math.Abs(t.X - x) + Math.Abs(t.Z - z) < 3 && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) < 0).OrderBy(t => Math.Abs(t.X - x) + Math.Abs(t.Z - z)).Take(1).Select(plan.Dress)];
+        return [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && HasModel(t.Name) && Math.Abs(t.X - x) + Math.Abs(t.Z - z) < 3 && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) < 0).OrderBy(t => Math.Abs(t.X - x) + Math.Abs(t.Z - z)).Take(1).Select(plan.Dress)];
     }
 
     private Breakage.Look LookOf(Landscape.Thing thing, bool read = false) => _breakage.Prepare("scenery/" + thing.Name, () => (LandShapes.Levels(thing.Name), Scenery.Paint(thing.Name)), new CutModel.Manner(2.2f, 22, 0.4f), 1300, read);
