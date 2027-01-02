@@ -88,7 +88,7 @@ All three on Medium, all three **won at the first try**, and never was it unclea
 | 9 | Missions 2 and 3, the end | The flag goes up between the legs of the lighthouse. Three soldiers celebrate in the air at the height of a roof | repaired: both on free ground |
 | 10 | 3, 4 | A lake behind the base is part of the sea at high water, and warships come in | open: a mark on the small map would do |
 | 11 | 9, 10 | Soldiers in shallow water are easy prey. Nothing says so until they are dead | open |
-| 12 | 10, 18:40 | Of the giant that he builds I hear nothing before it stands in front of me | open. I saw no warning, but I may have missed it in a long jump |
+| 12 | 10, 18:40 | The giant that he builds surprised me | no fault: the game tells it with a deep sound, a ring on the small map and a line. My hand hears nothing, and I had jumped over the line |
 | 13 | 6, 7:50 | One wrong press orders a second main building for 3,535. Nobody says where the money goes | open |
 | 14 | all | "Pause and give orders" is the best help for somebody slow, and nobody tells him of it while he is losing | open |
 | 15 | 10, 12:30 | The ford is nearly shut, and tanks take a long way round over another sandbank | open |
