@@ -67,6 +67,13 @@ public static class MapCard
         return Paint(card, level);
     }
 
+    /// <summary>Its three pictures, for whoever shows the land in relief. What is read only for this is not kept.</summary>
+    internal static (Image Colour, Image Height, Image Ice) Of(string id)
+    {
+        lock (_loaded) if (_loaded.TryGetValue(id, out var known)) return known;
+        return Read(id);
+    }
+
     private static (Image Colour, Image Height, Image Ice) Read(string id)
     {
         if (NewCoast.Coast.Knows(id)) return PrepareCoast(id);

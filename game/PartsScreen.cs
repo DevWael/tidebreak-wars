@@ -71,7 +71,7 @@ public sealed partial class PartsScreen : Control
         Menu.Line(keys);
         foreach ((string country, bool on) in new[] { ("france", true), ("", true), ("egypt", false) }) // no text
         {
-            keys.AddChild(new SidesScreen.Band { Nation = Nation.Find(country), Called = Nation.Find(country) is { } nation ? Shown(nation.Name) : T("Surprise"), Says = [(T("Medium"), Kit.Rest)], HasDisc = true, Colour = country == "" ? null : country == "france" ? 1 : 0, Start = country == "france" ? 2 : null, CustomMinimumSize = new Vector2(0, 84), Disabled = !on }.Alone()); // no text
+            keys.AddChild(new SidesScreen.Band { Nation = Nation.Find(country), Called = Nation.Find(country) is { } nation ? Shown(nation.Name) : T("Surprise"), Level = BotLevel.Medium, HasDisc = true, Colour = country == "" ? null : country == "france" ? 1 : 0, Start = country == "france" ? 2 : null, CustomMinimumSize = new Vector2(0, 62), Disabled = !on }); // no text
         }
 
         // ---- Rules: as usual, changed, locked, off ----

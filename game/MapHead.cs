@@ -8,8 +8,9 @@ namespace TidebreakWars.Game;
 /// coast by chance. On the set-up and at the table of a match together.
 /// </summary>
 /// <param name="type">Takes a number that was typed, or nothing for somebody who may only look.</param>
+/// <param name="named">Whether the name of the coast stands here, or already elsewhere on the page.</param>
 /// <param name="another">Draws another coast.</param>
-internal sealed partial class MapHead(bool tight, Action<int>? type = null, Action? another = null) : HBoxContainer
+internal sealed partial class MapHead(bool tight, Action<int>? type = null, Action? another = null, bool named = true) : HBoxContainer
 {
     private Label _name = null!;
     private Container? _row;
@@ -52,7 +53,7 @@ internal sealed partial class MapHead(bool tight, Action<int>? type = null, Acti
     /// <param name="more">Another map can be had with one press too, not only another coast.</param>
     public void Show(string name, int? coast, bool more = false)
     {
-        _name.Text = name;
+        _name.Text = named ? name : "";
         bool types = _row != null && (_typed > 0 || _field.HasFocus() && _field.Text != Number); // his digits stay
         _number = coast ?? 0;
         if (_row != null)

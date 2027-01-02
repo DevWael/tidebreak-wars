@@ -11,7 +11,6 @@ public sealed partial class TogetherScreen
     private Table? _shown;
     private bool _stands;       // the page of the table is there
     private Button? _go;
-    private Label? _goAbout;
     /// <summary>For the self-test and for pictures.</summary>
     internal Session? Session => _session;
 
@@ -24,16 +23,22 @@ public sealed partial class TogetherScreen
     private protected override MatchSetup Frame => (_session?.Table ?? _shown!).Frame;
     private protected override string MapNow => SharpNow?.Map ?? Frame.Map;
     private protected override SeaSpeed SeaNow => SharpNow?.Sea ?? Frame.Sea;
-    private protected override bool Many => _shown!.Chairs.Count(c => c.Plays) > 2;
-    private protected override int? OwnColour => Mine.Colour < 0 ? null : Mine.Colour;
-    private protected override int? EnemyColour => _shown!.Chairs.Where(c => c.Plays && c.Team != Mine.Team).ToArray() is [{ Colour: >= 0 and var only }] ? only : null;
+    private protected override DayChoice DayNow => SharpNow?.Setup(BotLevel.Medium).Hour ?? Frame.Hour;
+    private protected override string PageName => T("PLAY TOGETHER");
 
     private protected override Holder? HolderOf(int start)
     {
         Chair[] all = _shown!.Chairs;
-        int who = Array.FindIndex(all, c => c.Plays && c.Start == start);
+        if (_shown.Frame.Isle && start == MatchSetup.IsleSeats(all.Count(c => c.Plays))[^1]) return new Holder(T("The walking island"), 1, false, false) { Band = "Isle", Level = _shown.Waves?.Level, Picture = Handed.Picture("isle"), Dealt = true }; // no text
+        int who = _shown.Frame.Isle ? Array.IndexOf(MatchSetup.IsleSeats(all.Count(c => c.Plays)), start) is >= 0 and var seat ? Enumerable.Range(0, all.Length).Where(n => all[n].Plays).ElementAt(seat) : -1 : Array.FindIndex(all, c => c.Plays && c.Start == start);
+        if (who < 0) return null;
+        Chair chair = all[who];
+        bool person = chair.Kind == ChairKind.Person, mine = who == _session!.Chair;
         // Nobody takes the place of another person.
-        return who < 0 ? null : new Holder(NameOf(all, who), all[who].Colour < 0 ? null : all[who].Colour, who == _session!.Chair, all[who].Team == Mine.Team, who != _session.Chair && all[who].Kind == ChairKind.Person);
+        return new Holder(NameOf(all, who), chair.Colour < 0 ? null : chair.Colour, mine, chair.Team == Mine.Team, !mine && person)
+        {
+            Band = $"Country{who}", Nation = Nation.Find(chair.Country), Level = person ? null : chair.Level, Called = !person && Nation.Find(chair.Country) == null ? T("Surprise") : "", Says = Nation.Find(chair.Country) is { } nation ? Shown(nation.Name) : mine ? T("You") : T("Surprise"), // no text
+        };
     }
 
     private protected override void TakePlace(int start) => Wish(_session!.Mine with { Start = _session.Mine.Start == start ? -1 : start });
@@ -41,7 +46,7 @@ public sealed partial class TogetherScreen
     private protected override (string, bool) Title => (SharpNow?.Title ?? _shown!.Story?.Plan.Title) is { } tale ? (T(tale), IsHost && !RaceGoes) : (IsHost ? Shown(MapNow) : MapName.Full(MapNow), IsHost && !Frame.Isle);
     private protected override ChalkBoard Board() => new(() => _shown?.Frame.Map ?? "", () => Metres, () => CoastWork.IsReady(MapNow) && _session is { } at && _shown is { Story: null } table && HasPartner(table, at.Chair),
         () => _session?.Chair ?? 0, chair => _shown is { } sits && chair < sits.Chairs.Length ? ShadeOf(sits.Chairs[chair].Colour is >= 0 and var c ? c : null) : Open, _session,
-        () => _shown is { } sits ? $"{_session?.Chair} {string.Join(' ', sits.Chairs.Select(c => $"{c.Kind}{c.Team}{c.Name}"))}" : "") { Name = "Chalk" }; // no text
+        () => _shown is { } sits ? $"{_session?.Chair} {string.Join(' ', sits.Chairs.Select(c => $"{c.Kind}{c.Team}{c.Name}"))}" : "", Lies) { Name = "Chalk" }; // no text
     /// <summary>Whether somebody plays on the side of a chair, so that a plan has a reader.</summary>
     private static bool HasPartner(Table table, int me) => table.Race == null && table.Running == null && table.Chairs.Where((c, n) => n != me && c.Plays && (table.Waves != null || c.Team == table.Chairs[me].Team)).Any();
     private protected override void OpenAll() { if (SharpNow != null) OpenBattles(); else if (_shown!.Story != null) OpenTales(); else OpenCoasts(); }
@@ -102,8 +107,6 @@ public sealed partial class TogetherScreen
         AddPage();
         _go = _foot.Begin(T("START"), Go);
         _go.Name = "Go"; // no text
-        _goAbout = Slab.Under(_go, "", 16, 16, 10, font: Look.Strong);
-        _goAbout.HorizontalAlignment = HorizontalAlignment.Center;
         _stands = true;
         ReturnToStory();
         ShowTable();
@@ -113,7 +116,7 @@ public sealed partial class TogetherScreen
     {
         ClearFoot();
         _foot.Small(T("Back"), "back", Leave);
-        AddRules(IsHost && !RaceGoes);
+        AddUsual();
         AddCode();
     }
 
@@ -162,8 +165,8 @@ public sealed partial class TogetherScreen
     }
 
     private protected override bool HasRules => _shown is { Story: null, Race: null };
+    private protected override bool CanRule => IsHost;
     private protected override void TakeRules() { if (_session is { Table: { Story: null, Race: null } }) _session.SetFrame(FrameNow(), WavesNow()); }
-    private protected override void RulesDone() { if (_ruled) TakeRules(); Close(); }
 
     private void Go()
     {
@@ -199,7 +202,7 @@ public sealed partial class TogetherScreen
         if (IsHost && _shown.Story == null && _shown.Race == null && _shown.Frame.Map == MatchChoice.Map && MatchChoice.SuitCoast(Teams)) { Callable.From(() => TakeMap(() => { })).CallDeferred(); return; }
         // What is behind a window or a list is shown when it closes: else it would close under the hand of the player.
         _late = true;
-        if (_window != null) Callable.From(() => { Refresh(); RenewRules(); }).CallDeferred();
+        if (_window != null) Callable.From(() => { Refresh(); Fill(); }).CallDeferred();
     }
 
     private static bool _dealt; // I have a colour that I did not choose, because mine was taken. The page is built anew after each match, and this stays as long as the session
@@ -278,15 +281,11 @@ public sealed partial class TogetherScreen
         DressGo(IsHost ? _shown.Running != null ? T("NEXT MATCH") : _shown.Race == null && _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("WAIT FOR ME") : T("READY", "person"), IsHost || !Mine.Ready, IsHost && (waits || _shown.Missing != null), why);
     }
 
-    /// <summary>The large key always says what it does, and small below it why it rests or what is missing.</summary>
+    /// <summary>The golden key always says what it does, and beside it stands why it rests or what is missing.</summary>
     private void DressGo(string says, bool main, bool locked, string why)
     {
-        const float room = SlabFoot.Wide - 40;
         (_go!.Disabled, _go.Text) = (locked, Shown(says).Caps());
-        Menu.Dress(_go, main ? Menu.Kind.Main : Menu.Kind.Plain, Menu.Letters(_go.Text, Language.Rtl && why != "" ? Kit.Great : Kit.Vast, room, Look.Title)); // Arabic letters reach down into the small line
-        _goAbout!.Text = why;
-        _goAbout.AddThemeColorOverride("font_color", locked ? Kit.Rest : main ? new Color(Kit.Ground, 0.9f) : Kit.Quiet); // no text
-        _goAbout.AddThemeFontSizeOverride("font_size", Menu.Letters(why, Kit.Text, room, Look.Strong, true)); // no text
-        if (why != "") foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) (_go.GetThemeStylebox(state).ContentMarginTop, _go.GetThemeStylebox(state).ContentMarginBottom) = (0, 26); // no text
+        Menu.Dress(_go, main ? Menu.Kind.Main : Menu.Kind.Plain, Menu.Letters(_go.Text, Kit.Page, SlabFoot.FlatWide - 32, Look.Title, true));
+        _foot.Why(why, locked ? Kit.Rest : Kit.Quiet);
     }
 }

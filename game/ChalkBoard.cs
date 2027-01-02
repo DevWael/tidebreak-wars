@@ -49,8 +49,9 @@ internal static class EarlyPlan
 /// <param name="map">Its title.</param>
 /// <param name="metres">How large the coast is.</param>
 /// <param name="colour">Of a player, or of a chair at the table.</param>
+/// <param name="lies">Where a place of the coast, in m, is seen on it, and the other way: for land that is seen from the side.</param>
 /// <param name="company">Who sits there with whom. When it changes everybody shows his own again to those who are on his side now.</param>
-internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres, Func<bool> can, Func<int> me, Func<int, Color> colour, Session? session = null, Func<string>? company = null) : Control
+internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres, Func<bool> can, Func<int> me, Func<int, Color> colour, Session? session = null, Func<string>? company = null, (Func<Vector2, Vector2> On, Func<Vector2, Vector2> Under)? lies = null) : Control
 {
     private readonly List<List<Vector2>> _strokes = [];
     private readonly Dictionary<int, List<List<Vector2>>> _hands = []; // of the friends, while they draw
@@ -69,9 +70,9 @@ internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres,
     }
 
     /// <summary>For the self-test: where a place of the coast lies on the screen.</summary>
-    internal Vector2 On(Vector2 place) => place * Scale1;
+    internal Vector2 On(Vector2 place) => lies is { } seen ? seen.On(place) : place * Scale1;
     private Vector2 Scale1 => metres() is { X: > 0 } all ? Size / all : Vector2.One;
-    private Vector2 Place(Vector2 at) => at.Clamp(Vector2.Zero, Size - Vector2.One) / Scale1;
+    private Vector2 Place(Vector2 at) => lies is { } seen ? seen.Under(at.Clamp(Vector2.Zero, Size - Vector2.One)) : at.Clamp(Vector2.Zero, Size - Vector2.One) / Scale1;
 
     public override void _GuiInput(InputEvent input)
     {
@@ -84,7 +85,7 @@ internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres,
                 (_pen, _toldPoints) = (true, 0);
                 break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } when _pen: Lift(); break;
-            case InputEventMouseMotion motion when _pen: if (Place(motion.Position) is var at && at.DistanceTo(_strokes[^1][^1]) * Scale1.X > 1.5f) _strokes[^1].Add(at); break;
+            case InputEventMouseMotion motion when _pen: if (Place(motion.Position) is var at && On(at).DistanceTo(On(_strokes[^1][^1])) > 1.5f) _strokes[^1].Add(at); break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }: Wipe(); break;
             default: return;
         }

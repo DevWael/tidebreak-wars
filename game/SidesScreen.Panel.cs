@@ -59,7 +59,6 @@ public abstract partial class SidesScreen
         Band? band = _about == "" ? null : FindChildren(_about, "Button", true, false).OfType<Band>().FirstOrDefault(); // no text
         About? about = band == null || band.Disabled ? null : AboutOf(_about);
         if (about == null) _about = "";
-        _name.Modulate = new Color(1, 1, 1, about is { Facts: true, Country: not null } ? 0 : 1); // the army lies over most of it, and half a name is none
         foreach (Band one in FindChildren("*", "Button", true, false).OfType<Band>()) one.Open = one == band && about != null; // no text
         if (band == null || about == null) return;
 
@@ -67,6 +66,7 @@ public abstract partial class SidesScreen
         AddChild(_panel = new Control { Theme = Menu.Theme, MouseFilter = MouseFilterEnum.Stop });
         _panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _panel.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true } press) Callable.From(() => Elsewhere(press.GlobalPosition)).CallDeferred(); };
+        if (about.Facts && about.Country is { } own) { ShowHall(about, own, focused); return; }
         // The frame lets a little through, and below it are words.
         var ground = new PanelContainer();
         ground.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Menu.Dark }); // no text
@@ -76,30 +76,12 @@ public abstract partial class SidesScreen
         ground.AddChild(frame);
         VBoxContainer body = Menu.Column(frame, _tight ? 8 : 12);
         Rect2 of = new(band.GlobalPosition - GlobalPosition, band.Size);
-        bool hall = about.Facts && about.Country != null, left = of.GetCenter().X < Size.X / 2;
-        // With an army in it the panel goes on over the coast to the other side.
-        float inner = Room + Slant * (1 - Math.Clamp(of.GetCenter().Y / FootTop, 0, 1)) + 10, wide = hall ? Math.Min(1240, Size.X - inner - 64) : _tight ? 560 : 640;
+        bool left = of.GetCenter().X < Size.X / 2;
+        float inner = Room + 12, wide = _tight ? 560 : 640;
         body.CustomMinimumSize = new Vector2(wide, 0);
-        if (about.Country is { } country) if (hall) AddHall(body, country, wide); else AddCountries(body, country, about.Has, wide);
+        if (about.Country is { } country) AddCountries(body, country, about.Has, wide);
         if (about.Levels.Length > 0) AddChoices(body, T("Level"), about.Levels, about.Levels.Length > 4 ? 3 : 4, wide);
-        // Below an army colour and place stand beside each other.
-        bool beside = hall && about is { Colour: not null, Place: not null };
-        HBoxContainer? pair = beside ? Menu.Row(body, 24) : null;
-        VBoxContainer Half() { if (pair == null) return body; VBoxContainer half = Menu.Column(pair, 8); half.SizeFlagsHorizontal = SizeFlags.ExpandFill; return half; }
-        if (about.Colour is { } colour)
-        {
-            // Every colour and every place has a disc of one size. Under the mouse stands its name, and who has it.
-            Action<int?, string> say = Discs(Half(), colour.Now, colour.Random ? "PickRandom" : "", n => $"Pick{n}", Sides.Colours, c => T($"Colour: {(c is { } n ? Sides.ColourNames[n] : T("Random"))}"), // no text
-                colour.Has, (n, on, room) => PaintDisc(on, room, n, null, most: 20), colour.Take);
-            say(colour.Now, "");
-        }
-        if (about.Place is { } place)
-        {
-            string Called(int? p) => p is { } n ? T($"Place {n + 1}") : $"{T("Start place")}: {T("Random", "place")}"; // no text
-            Action<int?, string> say = Discs(Half(), place.Now, "SpotRandom", n => $"Spot{n + 1}", MapFile.PlacesOf(MapNow), Called, p => (place.Has(p).Who, place.Has(p).On), // no text
-                (n, on, room) => PaintDisc(on, room, n is not { } p ? about.Colour?.Now : place.Now == p ? about.Colour?.Now : place.Has(p).Colour, n, most: 20, chance: true), place.Take);
-            say(place.Now, "");
-        }
+        AddDiscs(about, body, body);
         if (about.Sides.Length > 0) AddChoices(body, T("Team"), about.Sides, about.Sides.Length > 4 ? 4 : about.Sides.Length == 3 ? 3 : 2, wide);
         if (about.Extra.Length > 0) AddChoices(body, T("More money"), about.Extra, about.Extra.Length, wide);
         if (about.Away is { } away)
@@ -117,6 +99,78 @@ public abstract partial class SidesScreen
         _stood = (ground.Position, Size, size);
         Reach(_panel);
         if (_byKeys) FocusOn(focused != "" ? focused : _panel.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.FocusMode == FocusModeEnum.All)?.Name ?? ""); // no text
+    }
+
+    /// <summary>His colour and his place: each has a disc of one size. Under the mouse stands its name, and who has it.</summary>
+    private void AddDiscs(About about, VBoxContainer first, VBoxContainer second)
+    {
+        if (about.Colour is { } colour)
+        {
+            Action<int?, string> say = Discs(first, colour.Now, colour.Random ? "PickRandom" : "", n => $"Pick{n}", Sides.Colours, c => T($"Colour: {(c is { } n ? Sides.ColourNames[n] : T("Random"))}"), // no text
+                colour.Has, (n, on, room) => PaintDisc(on, room, n, null, most: 20), colour.Take);
+            say(colour.Now, "");
+        }
+        if (about.Place is { } place)
+        {
+            string Called(int? p) => p is { } n ? T($"Place {n + 1}") : $"{T("Start place")}: {T("Random", "place")}"; // no text
+            Action<int?, string> say = Discs(second, place.Now, "SpotRandom", n => $"Spot{n + 1}", MapFile.PlacesOf(MapNow), Called, p => (place.Has(p).Who, place.Has(p).On), // no text
+                (n, on, room) => PaintDisc(on, room, n is not { } p ? about.Colour?.Now : place.Now == p ? about.Colour?.Now : place.Has(p).Colour, n, most: 20, chance: true), place.Take);
+            say(place.Now, "");
+        }
+    }
+
+    /// <summary>The own country in place of the coast: its army as large as the page allows, everything that only it has, and all ten, a row for each union. The mouse on one is enough to see its army.</summary>
+    private void ShowHall(About about, (string Now, bool Chance, Action<string> Take) country, string focused)
+    {
+        var all = new PanelContainer { Name = "HallPage", MouseFilter = MouseFilterEnum.Stop }; // no text
+        all.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color("08141c") }); // no text
+        _panel!.AddChild(all);
+        VBoxContainer page = Menu.Column(all, _tight ? 6 : 10);
+        (all.Size, all.Position) = (StageSize, new Vector2(Game.Language.Rtl ? 0 : Room, 0));
+        float wide = StageSize.X - 2 * Edge;
+        _other.Clear();
+        bool armed = Frame is { Mode: MatchMode.Bases, Weapons: not MassWeapons.None };
+        var hall = new CountryHall { Name = "Hall", SizeFlagsVertical = SizeFlags.ExpandFill }; // no text
+        page.AddChild(hall);
+        var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        foreach (string side in (ReadOnlySpan<string>)["left", "right"]) edges.AddThemeConstantOverride("margin_" + side, (int)Edge); // no text
+        edges.AddThemeConstantOverride("margin_bottom", _tight ? 8 : 16); // no text
+        page.AddChild(edges);
+        VBoxContainer body = Menu.Column(edges, _tight ? 6 : 10);
+        var own = new OwnThings { Name = "OwnThings", CustomMinimumSize = new Vector2(wide, _tight ? 100 : 124) }; // no text
+        body.AddChild(own);
+        foreach (Union union in Enum.GetValues<Union>())
+        {
+            VBoxContainer part = Menu.Column(body, 2);
+            Menu.Tag(part, Nation.NameOf(union), Kit.Quiet);
+            HBoxContainer flags = Menu.Row(part, 8);
+            foreach (Nation nation in Nation.All.Where(n => n.Union == union))
+            {
+                var key = _other[nation.Id] = new SetupScreen.FlagKey(nation, true) { Name = $"Flag-{nation.Id}", Army = true, CustomMinimumSize = new Vector2(0, _tight ? 84 : 104), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+                key.Pressed += () => { Main.Click(); country.Take(nation.Id); };
+                key.Mark(nation.Id == country.Now);
+                key.MouseEntered += () => Show(nation.Id);
+                key.FocusEntered += () => Show(nation.Id);
+                key.MouseExited += () => Show(country.Now);
+                flags.AddChild(key);
+            }
+        }
+        if (about.Colour != null || about.Place != null)
+        {
+            HBoxContainer pair = Menu.Row(body, 32);
+            VBoxContainer Half() { VBoxContainer half = Menu.Column(pair, 4); half.SizeFlagsHorizontal = SizeFlags.ExpandFill; return half; }
+            AddDiscs(about, Half(), about.Place != null ? Half() : null!);
+        }
+        Show(country.Now);
+        Reach(_panel);
+        if (_byKeys) FocusOn(focused != "" ? focused : $"Flag-{country.Now}"); // no text
+
+        void Show(string id)
+        {
+            if (Nation.Find(id) is not { } nation) return;
+            hall.Show(nation);
+            own.Show(nation, armed && nation.Armed);
+        }
     }
 
     private void Elsewhere(Vector2 at)
@@ -163,36 +217,6 @@ public abstract partial class SidesScreen
         }
 
         void Show(string id) => name.Text = Shown(Nation.Find(id)?.Name ?? T("Surprise")).Caps();
-    }
-
-    /// <summary>The own country: ten flags, each with a unit of its own and the sign of what it is best at, below them the army large and everything that only it has. The mouse on a flag is enough to see the other army.</summary>
-    private void AddHall(VBoxContainer body, (string Now, bool Chance, Action<string> Take) country, float wide)
-    {
-        _other.Clear();
-        bool armed = Frame is { Mode: MatchMode.Bases, Weapons: not MassWeapons.None };
-        HBoxContainer flags = Menu.Row(body, 8);
-        var hall = new CountryHall { Name = "Hall", CustomMinimumSize = new Vector2(wide, _tight ? 330 : 440) }; // no text
-        body.AddChild(hall);
-        var own = new OwnThings { Name = "OwnThings", CustomMinimumSize = new Vector2(wide, _tight ? 112 : 140) }; // no text
-        body.AddChild(own);
-        foreach (Nation nation in Nation.All)
-        {
-            var key = _other[nation.Id] = new SetupScreen.FlagKey(nation, true) { Name = $"Flag-{nation.Id}", Stands = nation.Telling, Sign = nation.Sign, CustomMinimumSize = new Vector2(0, _tight ? 104 : 124), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
-            key.Pressed += () => { Main.Click(); country.Take(nation.Id); };
-            key.Mark(nation.Id == country.Now);
-            key.MouseEntered += () => Show(nation.Id);
-            key.FocusEntered += () => Show(nation.Id);
-            key.MouseExited += () => Show(country.Now);
-            flags.AddChild(key);
-        }
-        Show(country.Now);
-
-        void Show(string id)
-        {
-            if (Nation.Find(id) is not { } nation) return;
-            hall.Show(nation);
-            own.Show(nation, armed && nation.Armed);
-        }
     }
 
     private static void AddChoices(VBoxContainer body, string title, Choice[] all, int across, float wide)

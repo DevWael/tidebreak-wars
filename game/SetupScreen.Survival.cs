@@ -15,19 +15,19 @@ public sealed partial class SetupScreen
 
     private void FillWaves()
     {
-        Heading(true, T("Your team"), true);
+        KindField();
+        LevelField(MatchChoice.Level, level => Change(() => { MatchChoice.SetLevel(level); return ""; }), about: WavesAt);
+        Heading(true, T("Your team"));
         AddPlayer();
         // Alone, or with a friend: he belongs to your side, and stands below you.
         BotLevel?[] friends = [null, .. Enum.GetValues<BotLevel>()];
-        Field(Column(true), "Friend", Room - 48, true, (on, room) => PaintField(on, room, T("Ally"), Called(MatchChoice.Friend)), under => OpenList(under, T("Ally"), 1, // no text
+        Field(Column(), "Friend", Room - 2 * Edge, true, (on, room) => PaintField(on, room, T("Ally"), Called(MatchChoice.Friend)), under => OpenList(under, T("Ally"), 1, // no text
             [.. friends.Select(f => ($"Friend{(f == null ? "Alone" : f)}", Called(f), "", true, f == MatchChoice.Friend, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); Change(() => { MatchChoice.SetFriend(f); return ""; }); })))]), firm: true) // no text
             .SetMeta(Stands, Called(MatchChoice.Friend));
-        FormField(T("Survival"), -1);
-        LevelField(MatchChoice.Level, level => Change(() => { MatchChoice.SetLevel(level); return ""; }), about: WavesAt);
 
-        Heading(false, T("Enemies"), true);
+        Heading(false, T("Enemies"));
         Nation? enemy = Nation.Find(MatchChoice.Enemy);
-        AddBand(false, new Band { Name = "Country1", Nation = enemy, Called = enemy == null ? T("Surprise") : Shown(enemy.Name), Says = [(T($"First wave after {Records.Time(SurvivalLevel.Of(MatchChoice.Level).First)}"), Kit.Rest)] }); // no text
+        AddBand(new Band { Name = "Country1", Nation = enemy, Called = enemy == null ? T("Surprise") : Shown(enemy.Name), Says = [(T($"First wave after {Records.Time(SurvivalLevel.Of(MatchChoice.Level).First)}"), Kit.Rest)] }); // no text
 
         static string Called(BotLevel? friend) => friend is { } plays ? T(MatchChoice.NameOf(plays)) : T("Alone");
     }

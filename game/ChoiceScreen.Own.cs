@@ -20,7 +20,7 @@ public abstract partial class ChoiceScreen
 
     private protected void AddOwn(Container shores, Control map, float high)
     {
-        _ownCoast = new OwnTile(PaintOwn) { Name = "OwnCoast", CustomMinimumSize = new Vector2(0, high), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+        _ownCoast = new OwnTile(PaintOwn) { Name = "OwnCoast", CustomMinimumSize = new Vector2(0, high), SizeFlagsHorizontal = SizeFlags.Fill }; // no text
         _ownCoast.Pressed += () =>
         {
             Main.Click();
@@ -29,14 +29,12 @@ public abstract partial class ChoiceScreen
             else TakeOwn(title);
         };
         shores.AddChild(_ownCoast);
-        // On the picture, where the hand is anyway.
+        // Over the tiles, beside the coast that it is about.
         var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         map.AddChild(row);
         _ownKeys = row;
         Menu.Key(row, T("Coasts"), OpenOwn, 0, Kit.Low, size: Kit.Small, icon: "folder").Name = "OwnAll"; // no text
         Menu.Key(row, T("Draw"), () => DrawOwn(MatchChoice.Map), 0, Kit.Low, size: Kit.Small, icon: "pen").Name = "OwnDraw"; // no text
-        row.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, LayoutPresetMode.Minsize, 8);
-        row.GrowHorizontal = GrowDirection.Begin;
     }
 
     private protected void MarkOwn()

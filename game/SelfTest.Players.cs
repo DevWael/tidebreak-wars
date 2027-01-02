@@ -21,14 +21,14 @@ public partial class SelfTest
         await CheckMaps();
         // The words of a player stand in the same columns with one enemy and with seven, on a high band and on a low one.
         string map = MatchChoice.Map;
-        var columns = new HashSet<SidesScreen.Form>();
+        var columns = new HashSet<(float, float, float)>();
         foreach (string teams in (string[])["Usual1", "Usual011", "Usual0001111", "Usual1111111"])
         {
             MatchChoice.SetMap(MatchChoice.Open.First(m => m.Starts.Length == 8).Title);
             MatchChoice.Arrange([.. teams[5..].Select(t => t - '0')]);
             main.ShowStart();
             await Frames(4);
-            foreach (SidesScreen.Band band in Find<SidesScreen.Band>(main).Where(b => b.IsVisibleInTree())) columns.Add(band.Columns with { Foes = false });
+            foreach (SidesScreen.Band band in Find<SidesScreen.Band>(main).Where(b => b.IsVisibleInTree())) columns.Add(band.Columns);
         }
         Check("flag, disc, name and level stand in the same columns at every size of the teams", columns.Count == 1, string.Join(", ", columns));
         MatchChoice.Arrange([1]);

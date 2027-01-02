@@ -91,12 +91,14 @@ public sealed partial class TogetherScreen
     private void AddBattle()
     {
         MissionPlan plan = SharpNow!;
-        Heading(false, T("Sharp battle"), true);
-        AddBand(false, new Band { Name = "Battle", Disabled = true, Picture = Handed.Picture(MissionScreen.PictureOf(plan)) }); // no text
-        VBoxContainer stars = Column(false);
+        Heading(false, T("Sharp battle"));
+        AddBand(new Band { Name = "Battle", Disabled = true, Picture = Handed.Picture(MissionScreen.PictureOf(plan)) }); // no text
+        VBoxContainer stars = Column();
         for (int n = 0; n < 3; n++) stars.AddChild(new AimPlate(plan, n) { CustomMinimumSize = new Vector2(0, _tight ? 72 : 78) });
-        Menu.Sign(_fields, "clock", 32, Kit.Rest); // no text
-        _raceClock = Menu.Words(_fields, RaceList.Left(RaceGoes ? _session!.RaceLeft : Race.Lasts), Kit.Great, Kit.Rest, Look.Title);
+        HBoxContainer clock = Menu.Row(_fields, 8);
+        clock.Alignment = BoxContainer.AlignmentMode.End;
+        Menu.Sign(clock, "clock", 32, Kit.Rest); // no text
+        _raceClock = Menu.Words(clock, RaceList.Left(RaceGoes ? _session!.RaceLeft : Race.Lasts), Kit.Great, Kit.Rest, Look.Title);
         _raceClock.Name = "RaceClock"; // no text
     }
 

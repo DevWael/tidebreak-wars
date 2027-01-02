@@ -28,10 +28,10 @@ public sealed partial class TogetherScreen
     {
         if (_session!.Evening is not { IsEmpty: false }) return;
         // A long name of the side gets smaller letters, so that the key keeps its room.
-        Label name = head.GetChild<Label>(0);
-        int size = Menu.Letters(name.Text, Kit.Title, Room - 84 - 140, Look.Title);
+        Label name = head.GetChildren().OfType<Label>().First();
+        int size = Menu.Letters(name.Text, Kit.Text, Room - 120 - 160, Look.Title);
         name.AddThemeFontSizeOverride("font_size", size); // no text
-        Button key = Menu.Key(head, T("Last matches"), OpenCups, Math.Min(220, Room - 84 - Look.Wide(name.Text, size, Look.Title)), Kit.Low, size: Kit.Small, icon: "best");
+        Button key = Menu.Key(head, T("Last matches"), OpenCups, Math.Min(220, Room - 120 - Look.Wide(name.Text, size, Look.Title)), Kit.Low, size: Kit.Small, icon: "best");
         (key.Name, key.SizeFlagsVertical) = ("Cups", SizeFlags.ShrinkCenter); // no text
     }
 
@@ -51,7 +51,7 @@ public sealed partial class TogetherScreen
     {
         if (_session!.Evening is not { IsEmpty: false } evening || _session.Persons.Count == 0) return; // back from a match nobody is counted yet
         (string, int)[] away = [.. evening.Friends.Where(f => _session.Persons.All(p => p.Key != f.Key)).Select(f => (f.Name, evening.CupsOf(f.Key)))];
-        if (away.Length > 0) Under(true, new Away(away) { Name = "Away", CustomMinimumSize = new Vector2(0, 30) }); // no text
+        if (away.Length > 0) Under(new Away(away) { Name = "Away", CustomMinimumSize = new Vector2(0, 30) }); // no text
     }
 
     private sealed partial class Away((string Name, int Cups)[] all) : Control
@@ -96,7 +96,7 @@ public sealed partial class TogetherScreen
     private void AddNextSides()
     {
         string words = Shown(T("Change sides")).Caps();
-        Menu.Key(_fields, T("Change sides"), ChangeSides, Math.Min(Look.Wide(words, Kit.Text, Look.Title) + 36, (Size.X - 2 * (Room + Slant) - 60) / 2), Kit.High, size: Kit.Text).Name = "NextSides"; // no text
+        Menu.Key(_fields, T("Change sides"), ChangeSides, Math.Min(Look.Wide(words, Kit.Text, Look.Title) + 36, (Room - 2 * Edge - 8) / 2), _tight ? Kit.Low : 50, size: Kit.Text).Name = "NextSides"; // no text
     }
 
     private void ShowEvening()
@@ -160,8 +160,8 @@ public sealed partial class TogetherScreen
     /// <summary>Its plan, and above the coast what is played in each match of it.</summary>
     private void AddPlan()
     {
-        Heading(false, T("Tournament"), true);
-        TourneyPlan plan = Under(false, new TourneyPlan(_shown!.Tourney!, Who) { Name = "Plan", SizeFlagsVertical = SizeFlags.ExpandFill }); // no text
+        Heading(false, T("Tournament"));
+        TourneyPlan plan = Under(new TourneyPlan(_shown!.Tourney!, Who) { Name = "Plan", SizeFlagsVertical = SizeFlags.ExpandFill }); // no text
         if (_shown.Running == null) return;
         MatchSetup frame = _shown.Frame;
         (string Id, string Name, bool Now, Action Take)[] all = [("DuelBases", T("With bases"), frame is { Harbour: false, Mode: MatchMode.Bases }, () => MatchChoice.SetBases(true)), ("DuelHarbour", T("King of the harbour"), frame.Harbour, MatchChoice.SetHarbour), ("DuelVents", T("Vents only"), frame.Mode == MatchMode.Vents, () => MatchChoice.SetBases(false))]; // no text

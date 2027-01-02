@@ -12,7 +12,32 @@ public sealed partial class TogetherScreen
     private const float Strip = 56; // the steel behind the names of both parts
     private LineEdit? _name;
     private Button _crest = null!;
-    private Control _heading = null!;
+    private Control _heading = null!, _face = null!;
+
+    /// <summary>The player himself, large, with the flag of his country.</summary>
+    private sealed partial class OwnFace(Nation nation) : Control
+    {
+        private readonly FaceView _view = new(nation, 0);
+        public override void _Ready()
+        {
+            MouseFilter = MouseFilterEnum.Ignore;
+            AddChild(_view);
+            _view.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            var over = new Control { MouseFilter = MouseFilterEnum.Ignore };
+            AddChild(over);
+            over.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            over.Draw += () =>
+            {
+                Look.Turn(over);
+                Color deep = new(0.02f, 0.06f, 0.09f, 0.9f), none = new(deep, 0);
+                over.DrawPolygon([new(0, over.Size.Y - 120), new(over.Size.X, over.Size.Y - 120), new(over.Size.X, over.Size.Y), new(0, over.Size.Y)], [none, none, deep, deep]);
+                SetupScreen.DrawFlag(over, nation.Flag, new Rect2(16, over.Size.Y - 58, 64, 42));
+                Look.Plain(over, new Vector2(96, over.Size.Y - 26), Shown(nation.Name), Menu.Letters(Shown(nation.Name), Kit.Title, over.Size.X - 110, Look.Title, true), Kit.Rest, font: Look.Title);
+                over.DrawRect(new Rect2(Vector2.Zero, over.Size), new Color(Kit.Corner, 0.7f), false, 1.5f);
+                Look.Straight(over);
+            };
+        }
+    }
 
     private void BuildDoor(string typed)
     {
@@ -22,24 +47,20 @@ public sealed partial class TogetherScreen
         page.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddSides(page);
         ClearSides();
-        _foes.Visible = false;
-        Heading(true, T("Play together"), true).GetChild<Label>(0).AddThemeColorOverride("font_color", Kit.Rest); // no text
-        AddBand(true, new Band { Name = "Own", Nation = Nation.Find(MatchChoice.Country), Mine = true, Disabled = true }); // no text
-        _name = NameWindow.Field(_own, Kit.High);
-        _own.AddChild(_crest = NameWindow.CrestKey(this, () => Callable.From(Rebuild).CallDeferred()));
+        _side.AddChild(_face = new OwnFace(Nation.Find(MatchChoice.Country)!) { Name = "Own" }); // no text
+        _name = NameWindow.Field(_side, Kit.High);
+        _side.AddChild(_crest = NameWindow.CrestKey(this, () => Callable.From(Rebuild).CallDeferred()));
 
         page.AddChild(_shore = new Shore { MouseFilter = MouseFilterEnum.Ignore });
         _shore.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         page.AddChild(_houses = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
-        page.AddChild(_edges = new Edges { MouseFilter = MouseFilterEnum.Ignore, Alone = true });
-        _edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var heading = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         page.AddChild(_heading = heading);
         Menu.Tag(heading, T("Matches near you"), Kit.Rest, Kit.Title);
         _message = Menu.Words(heading, "", Kit.Text, font: Look.Strong);
         (_message.SizeFlagsHorizontal, _message.HorizontalAlignment, _message.ClipText, _message.TextOverrunBehavior) = (SizeFlags.ExpandFill, HorizontalAlignment.Right, true, TextServer.OverrunBehavior.TrimEllipsis);
 
-        _foot = SlabFoot.On(page);
+        _foot = SlabFoot.On(page, flat: true);
         _foot.Small(T("Back"), "back", Leave);
         Conquest.Alliance? war = Wars.Newest;
         Button coast = _foot.Small(war == null ? T("CONQUEST") : Menu.Facts(T("CONQUEST"), T($"Round {war.War.Round}")), "flag", OpenWar);
@@ -60,19 +81,16 @@ public sealed partial class TogetherScreen
         if (_shore == null || _name == null || Size.X <= 0) return;
         bool rtl = Game.Language.Rtl;
         ArrangeSides();
-        (_shore.Room, _shore.Slant, _shore.Foot) = (Room, Slant, FootTop);
-        (_edges.Room, _edges.Slant, _edges.Foot) = (Room, Slant, FootTop);
+        (_shore.Room, _shore.Foot) = (Room, FootTop);
         _shore.QueueRedraw();
-        _edges.QueueRedraw();
-        // Beside his flag, where the name of a band stands.
-        const float left = 110;
-        const float side = Kit.High + 8; // the own crest, and the gap to the name
-        float line = FootTop - 42 - Kit.High / 2;
-        (_crest.Size, _crest.Position) = (new Vector2(Kit.High, Kit.High), new Vector2(rtl ? _own.Size.X - left - Kit.High : left, line));
-        (_name.Size, _name.Position) = (new Vector2(Room - 24 - left - side, Kit.High), new Vector2(rtl ? _own.Size.X - Room + 24 : left + side, line));
-        float from = Room + Slant + 24, wide = Size.X - from - 24;
+        // His face as large as the panel, and below it his crest and his name.
+        float above = _tight ? 56 : 84, line = FootTop - Kit.High - (_tight ? 16 : 28), inner = Room - 2 * Edge;
+        (_face.Size, _face.Position) = (new Vector2(inner, line - above - 16), new Vector2(Edge, above));
+        (_crest.Size, _crest.Position) = (new Vector2(Kit.High, Kit.High), new Vector2(rtl ? Room - Edge - Kit.High : Edge, line));
+        (_name.Size, _name.Position) = (new Vector2(inner - Kit.High - 8, Kit.High), new Vector2(rtl ? Edge : Edge + Kit.High + 8, line));
+        float from = Room + 24, wide = Size.X - from - 24;
         (_heading.Size, _heading.Position) = (new Vector2(wide, Strip), new Vector2(rtl ? 24 : from, 0));
-        (_houses!.Size, _houses.Position) = (new Vector2(Size.X - Room, Size.Y - SlabFoot.High - Strip), new Vector2(rtl ? 0 : Room, Strip));
+        (_houses!.Size, _houses.Position) = (new Vector2(Size.X - Room, FootTop - Strip), new Vector2(rtl ? 0 : Room, Strip));
         SizeHouses();
     }
 
@@ -127,7 +145,7 @@ public sealed partial class TogetherScreen
         {
             SaveHead head = left.Head!;
             string with = Menu.Facts([.. head.Friends!.Where(f => f.Player != head.Me).Select(f => f.Name)]);
-            var key = new HouseKey(head.Map, with, Menu.Facts(head.Mission != "" ? T(head.Mission) : MapName.Full(head.Map), Game.Saves.TimeOf(head)), T("Continue"), this) { Name = "HouseLeft", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = _session != null }; // no text
+            var key = new HouseKey(head.Map, with, Menu.Facts(head.Mission != "" ? T(head.Mission) : MapName.Full(head.Map), Game.Saves.TimeOf(head)), T("Continue")) { Name = "HouseLeft", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = _session != null }; // no text
             key.SetMeta(Says, with);
             key.Pressed += () => { Main.Click(); GoesOn?.Invoke(left.File); };
             list.AddChild(key);
@@ -137,7 +155,7 @@ public sealed partial class TogetherScreen
         {
             int before = all.Count(o => o.Id < one.Id && Called.NameOf(o.Host).Equals(Called.NameOf(one.Host), StringComparison.OrdinalIgnoreCase));
             string host = before == 0 ? one.Host : $"{one.Host} {before + 1}"; // no text
-            var key = new HouseKey(one.Map, host, AboutOf(one), StateOf(one), this) { Name = $"House{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine && !CanWatch(one) || !one.Runs && one.People >= one.Places || _session != null }; // no text
+            var key = new HouseKey(one.Map, host, AboutOf(one), StateOf(one)) { Name = $"House{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine && !CanWatch(one) || !one.Runs && one.People >= one.Places || _session != null }; // no text
             key.SetMeta(Says, host);
             key.Pressed += () => { Main.Click(); JoinHouse(one); };
             list.AddChild(key);
@@ -145,7 +163,7 @@ public sealed partial class TogetherScreen
         // Friends from before, at whose tables I have sat: wherever they are, and without a code.
         foreach (var friend in friends)
         {
-            var key = new HouseKey("", Full(friend.Name), T("Friend from before"), T("JOIN"), this) { Name = $"Friend{list.GetChildCount()}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = _session != null }; // no text
+            var key = new HouseKey("", Full(friend.Name), T("Friend from before"), T("JOIN")) { Name = $"Friend{list.GetChildCount()}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = _session != null }; // no text
             key.SetMeta(Says, Full(friend.Name));
             key.Pressed += () => { Main.Click(); if (_session == null && !_finds) Join(() => FarDoor.Join(FarDoor.To(friend)), friend.Name); };
             list.AddChild(key);
@@ -164,18 +182,14 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>A match that somebody in the house has opened, or one that was left, as a band like that of a player: who is in it, its coast, and what a press does.</summary>
-    private sealed partial class HouseKey(string map, string called, string about, string state, TogetherScreen page) : SetupScreen.Tile
+    private sealed partial class HouseKey(string map, string called, string about, string state) : SetupScreen.Tile
     {
         private readonly string? _coast = Rules.MapFile.All.FirstOrDefault(m => m.Title == map)?.Id;
         private Texture2D? _picture;
         private Texture2D? Picture => _picture ??= map.StartsWith(HouseCall.Coast) ? Handed.PictureSoon("coast") : _coast != null ? MapCard.Tile(_coast) : null; // no text
-        private float _at;
 
         public override void _Ready() { base._Ready(); AddThemeStyleboxOverride("disabled", new StyleBoxEmpty()); MouseEntered += () => { if (!Disabled) Main.Point(); }; } // no text
-        // Its edge is that of the page, also while the list moves.
-        public override void _Process(double delta) { if (!Mathf.IsEqualApprox(_at, GlobalPosition.Y)) { _at = GlobalPosition.Y; QueueRedraw(); } if (_picture == null && Picture != null) QueueRedraw(); }
-        private float Edge(float y) => page.Slant * (1 - (GlobalPosition.Y - page.GlobalPosition.Y + y) / page.FootTop);
-        public override bool _HasPoint(Vector2 at) => new Rect2(Vector2.Zero, Size).HasPoint(at) && (Game.Language.Rtl ? Size.X - at.X : at.X) > Edge(at.Y);
+        public override void _Process(double delta) { if (_picture == null && Picture != null) QueueRedraw(); }
 
         protected override void Paint() { }
 
@@ -185,7 +199,7 @@ public sealed partial class TogetherScreen
             bool hot = !Disabled && (IsHovered() || HasFocus());
             float dim = Disabled ? 0.5f : 1, foot = Size.Y;
             Color ground = hot ? new Color("0c1a23").Lerp(Kit.Rest, 0.16f) : new Color("0c1a23");
-            DrawColoredPolygon([new(Edge(0), 0), new(Size.X, 0), new(Size.X, foot), new(Edge(foot), foot)], ground);
+            DrawRect(new Rect2(Vector2.Zero, Size), ground);
             // The coast at the edge of the screen, as the faces of the set-up.
             var photo = new Rect2(Size.X - foot * 1.9f, 0, foot * 1.9f, foot);
             if (Picture is { } picture) SetupScreen.Cover(this, picture, photo, new Color(1, 1, 1, dim));
@@ -194,7 +208,7 @@ public sealed partial class TogetherScreen
             DrawPolygon([new(inner - 1, 0), new(reach, 0), new(reach, foot), new(inner - 1, foot)], [ground, new(ground, 0), new(ground, 0), ground]);
 
             const float side = 170;
-            float x = page.Slant + 24, room = inner - side - 24 - x;
+            float x = 24, room = inner - side - 24 - x;
             string host = called.Caps();
             int size = Menu.Letters(host, Kit.Page, room, Look.Title, true);
             Look.Plain(this, new Vector2(x, foot / 2 - 20 + size * 0.36f), host, size, new Color(Kit.Rest, dim), font: Look.Title);
@@ -203,8 +217,8 @@ public sealed partial class TogetherScreen
             int letters = Menu.Letters(word, Kit.Title, side - 30, Look.Title, true);
             Look.Plain(this, new Vector2(inner - 34, foot / 2 + letters * 0.36f), word, letters, Disabled ? Kit.Quiet : Kit.Rest, HorizontalAlignment.Right, Look.Title);
             if (!Disabled) Look.Icon(this, "right", new Vector2(inner - 14, foot / 2), 24, Kit.Chosen);
-            Slab.Line(this, new Vector2(Edge(foot), foot - 1), new Vector2(Size.X, foot - 1));
-            if (HasFocus()) DrawPolyline([new(Edge(2) + 8, 2), new(Size.X - 2, 2), new(Size.X - 2, foot - 2), new(Edge(foot - 2) + 8, foot - 2), new(Edge(2) + 8, 2)], Kit.Changed, 4, true);
+            Slab.Line(this, new Vector2(0, foot - 1), new Vector2(Size.X, foot - 1));
+            if (HasFocus()) DrawRect(new Rect2(2, 2, Size.X - 4, foot - 4), Kit.Changed, false, 4);
             Look.Straight(this);
         }
     }
@@ -212,7 +226,7 @@ public sealed partial class TogetherScreen
     /// <summary>The sea beside the own side, in the shape of the stage. While nobody is found it says so where the name of a coast would stand.</summary>
     private sealed partial class Shore : Control
     {
-        public float Room, Slant, Foot;
+        public float Room, Foot;
         public bool Looks { get; set { field = value; QueueRedraw(); } }
         /// <summary>What happens now with the table that somebody goes to. Empty: it is looked for matches near by.</summary>
         public string Now { get; set { field = value; QueueRedraw(); } } = "";
@@ -233,13 +247,13 @@ public sealed partial class TogetherScreen
             Vector2 size = _sea.GetSize(), part = place.Size / Math.Max(place.Size.X / size.X, place.Size.Y / size.Y) / size, from = (Vector2.One - part) / 2;
             // No ship is cut: the last match lies above the masts, and where too little room is left there is only the sea.
             if (Taken > 0) from.Y = Math.Min(Masts + part.Y * (1 - 60 / place.Size.Y) > Keels ? Masts : Keels, 1 - part.Y);
-            Vector2[] round = [new(Room + Slant * (1 - top / Foot), top), new(Size.X, top), new(Size.X, Foot), new(Room, Foot)];
+            Vector2[] round = [new(Room, top), new(Size.X, top), new(Size.X, Foot), new(Room, Foot)];
             // The steel of the head is that of the own side.
-            Slab.Paint(this, [new(Room + Slant, -8), new(Size.X + 8, -8), new(Size.X + 8, Size.Y + 8), new(Room, Size.Y + 8)]);
+            Slab.Paint(this, [new(Room, -8), new(Size.X + 8, -8), new(Size.X + 8, Size.Y + 8), new(Room, Size.Y + 8)]);
             DrawPolygon(round, new[] { Colors.White, Colors.White, Colors.White, Colors.White }, round.Select(p => from + (p - place.Position) / place.Size * part).ToArray(), _sea);
             if (Looks)
             {
-                float foot = Size.Y - SlabFoot.High, middle = (Room + Size.X) / 2;
+                float foot = Foot, middle = (Room + Size.X) / 2;
                 Color deep = new(Kit.Ground, 0.86f), clear = new(Kit.Ground, 0);
                 DrawPolygon([new(Room, foot - 190), new(Size.X, foot - 190), new(Size.X, foot - 70), new(Room, foot - 70)], [clear, clear, deep, deep]);
                 DrawRect(new Rect2(Room, foot - 70, Size.X - Room, 200), deep);

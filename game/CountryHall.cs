@@ -30,7 +30,7 @@ public sealed partial class CountryHall : Control
             if (string.Format(Path, nation.Id) is var file && !_armies.ContainsKey(nation.Id) && !_asked.Contains(nation.Id) && ResourceLoader.Exists(file) && ResourceLoader.LoadThreadedRequest(file) == Error.Ok) _asked.Add(nation.Id);
     }
 
-    private static Texture2D? ArmyOf(Nation nation)
+    internal static Texture2D? ArmyOf(Nation nation)
     {
         if (_armies.TryGetValue(nation.Id, out Texture2D? ready)) return ready;
         string file = string.Format(Path, nation.Id);

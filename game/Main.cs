@@ -302,7 +302,7 @@ public partial class Main : Node
         return setup with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, SeaFrom = UsualMatch.BeginsAt(MatchChoice.SeaOption ?? SeaSpeed.Normal, setup), Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Giants = OS.GetCmdlineUserArgs().Contains("--giants"), Harbour = OS.GetCmdlineUserArgs().Contains("--harbour") };
     }
 
-    private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();
+    internal static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();
 
     public Battle StartMatch(MatchSetup setup, bool open = false)
     {
@@ -346,7 +346,7 @@ public partial class Main : Node
     }
 
     /// <summary>Building the world takes a moment. The loading screen says what is being done, and stays until the first pictures are drawn.</summary>
-    private void LoadMatch() => LoadMatch(MatchChoice.Setup(NewSeed()));
+    private void LoadMatch() => LoadMatch(MatchChoice.Begun());
 
     internal async void LoadMatch(MatchSetup setup)
     {
@@ -602,7 +602,7 @@ public partial class Main : Node
             case "start-coasts": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).OpenCoasts(); break;
             case "start-country": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).PressField("OwnCountry"); break;
             case "parts": Show(new PartsScreen()); break;
-            case "rules": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
+            case "rules": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).PressField("RuleWeatherField"); break;
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;

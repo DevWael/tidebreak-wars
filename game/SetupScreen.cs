@@ -3,7 +3,7 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>The match set-up: the page with the two sides (SidesScreen), against computers. Who plays: SetupScreen.Players.cs. Every choice is saved at once.</summary>
+/// <summary>The match set-up: the page SidesScreen, against computers. Who plays: SetupScreen.Players.cs. Every choice is saved at once.</summary>
 public sealed partial class SetupScreen : SidesScreen
 {
     public event Action? Start, Back;
@@ -24,6 +24,7 @@ public sealed partial class SetupScreen : SidesScreen
         string focused = Focused;
         LeaveCoasts();
         foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
+        _dealtFor = null;
         (_window, _leave, _list) = (null, null, null);
         _tight = Menu.Tight;
         _short = Newcomer.HasShortSetup;
@@ -39,7 +40,7 @@ public sealed partial class SetupScreen : SidesScreen
         ClearFoot();
         _foot.Small(T("Back"), "back", () => Back?.Invoke());
         if (_short) { _foot.Small(T("More"), "plus", () => { Newcomer.OpenSetup(); Callable.From(Rebuild).CallDeferred(); }).Name = "More"; return; } // no text
-        AddRules(true);
+        AddUsual();
     }
 
     private protected override Kind[] KindsNow =>
@@ -52,19 +53,57 @@ public sealed partial class SetupScreen : SidesScreen
     {
         take();
         _note = "";
-        Callable.From(() => { Refresh(); RenewRules(); }).CallDeferred();
+        TakeRules();
     });
+
+    private protected override void TakeRules() => Callable.From(() => { Refresh(); Fill(); }).CallDeferred();
 
     // ---- What the page asks ----
 
+    private protected override string PageName => MatchChoice.Survival ? T("SURVIVAL") : T("SKIRMISH");
     private protected override MatchSetup Frame => MatchChoice.Setup(1);
     private protected override string MapNow => MatchChoice.Map;
     private protected override SeaSpeed SeaNow => MatchChoice.Sea;
-    private protected override bool Many => MatchChoice.Many;
-    private protected override int? OwnColour => MatchChoice.Colour;
-    private protected override ChalkBoard Board() => new(() => MatchChoice.Map, () => Metres, () => CoastWork.IsReady(MatchChoice.Map) && MatchChoice.HasAlly, () => 0, _ => ShadeOf(MatchChoice.Colour)) { Name = "Chalk" }; // no text
-    private protected override int? EnemyColour => Array.FindIndex(MatchChoice.Seats, s => s.Level != null) is >= 0 and var only && !MatchChoice.Many && !MatchChoice.Survival && !MatchChoice.Isle ? MatchChoice.ColourOf(only + 1) : null;
-    private protected override Holder? HolderOf(int start) => MatchChoice.HolderOfStart(start) is >= 0 and var who ? new Holder(MatchChoice.NameOf(who), MatchChoice.ColourOf(who), who == 0, who == 0 || MatchChoice.Seats[who - 1].Team == 0) : null;
+    private protected override ChalkBoard Board() => new(() => MatchChoice.Map, () => Metres, () => CoastWork.IsReady(MatchChoice.Map) && MatchChoice.HasAlly, () => 0, _ => ShadeOf(MatchChoice.Colour), lies: Lies) { Name = "Chalk" }; // no text
+    // ---- Who stands where ----
+
+    private (MatchSetup Of, Dictionary<int, int> Who)? _dealtFor;
+
+    /// <summary>Where everybody would stand in the next match: START begins with the same seed (MatchChoice.Coming), so what is seen here is what comes.</summary>
+    /// <returns>The player, 0 for oneself, of each place that is taken.</returns>
+    private Dictionary<int, int> Dealt
+    {
+        get
+        {
+            MatchSetup match = MatchChoice.Setup(MatchChoice.Coming);
+            if (_dealtFor is { } known && known.Of with { Players = [] } == match with { Players = [] } && known.Of.Players.SequenceEqual(match.Players)) return known.Who;
+            var who = new Dictionary<int, int>();
+            MapPlan plan = MatchChoice.PlanOf(match.Map);
+            int[] seats = match.Isle ? [.. match.Players.Select(p => p.Start!.Value)] : Seating.Deal(match, plan) ?? [.. match.Players.Select(p => (int)p.Side)], all = [0, .. MatchChoice.Survival || MatchChoice.Isle ? Array.Empty<int>() : Enumerable.Range(0, MatchChoice.Seats.Length).Where(n => MatchChoice.Seats[n].Level != null).Select(n => n + 1)];
+            for (int n = 0; n < match.Players.Length; n++) who.TryAdd(seats[n], n < all.Length ? all[n] : MatchChoice.Isle ? Isle_ : match.Players[n].Side == 0 ? Friend_ : Waves_);
+            _dealtFor = (match, who);
+            return who;
+        }
+    }
+    private const int Isle_ = -1, Friend_ = -2, Waves_ = -3;
+
+    private protected override Holder? HolderOf(int start)
+    {
+        int chosen = MatchChoice.HolderOfStart(start);
+        bool dealt = chosen < 0;
+        int who = chosen;
+        if (dealt && !Dealt.TryGetValue(start, out who)) return null;
+        switch (who)
+        {
+            case Waves_: return null; // they come over the sea
+            case Isle_: return new Holder(T("The walking island"), 1, false, false) { Band = "Isle", Level = MatchChoice.Level, Picture = Handed.Picture("isle"), Dealt = true }; // no text
+            case Friend_: return new Holder(T("Ally"), null, false, true) { Level = MatchChoice.Friend, Dealt = true };
+            case 0: return new Holder(Shown(Nation.Find(MatchChoice.Country)!.Name), MatchChoice.Colour, true, true) { Band = "OwnCountry", Nation = Nation.Find(MatchChoice.Country), Says = T("You"), Dealt = dealt }; // no text
+        }
+        Seat seat = MatchChoice.Seats[who - 1];
+        return new Holder(MatchChoice.NameOf(who), MatchChoice.ColourOf(who), false, seat.Team == 0) { Band = $"Country{who}", Nation = Nation.Find(seat.Country), Level = seat.Level, Dealt = dealt, Called = Nation.Find(seat.Country) == null ? T("Surprise") : "" }; // no text
+    }
+
     private protected override void TakePlace(int start) => Change(() => MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start));
 
     private protected override void Refresh()
@@ -146,13 +185,30 @@ public sealed partial class SetupScreen : SidesScreen
     internal sealed partial class FlagKey(Nation? nation, bool alone = false) : Tile
     {
         public void Mark(bool chosen) { Chosen = chosen; QueueRedraw(); }
+        private bool _waits; // for its army, which comes from the disk beside the drawing
+        public override void _Process(double delta) { if (_waits && nation != null && CountryHall.ArmyOf(nation) != null) { _waits = false; QueueRedraw(); } }
         /// <summary>Its own unit stands large below the flag.</summary>
         public UnitType? Stands { get; init; }
+        /// <summary>Its army lies in the tile, and its flag and name on a dark line at the foot.</summary>
+        public bool Army { get; init; }
         /// <summary>And in its corner what the country is best at.</summary>
         public string Sign { get; init; } = "";
 
         protected override void Paint()
         {
+            if (Army && nation != null)
+            {
+                var room = new Rect2(Vector2.Zero, Size).Grow(Chosen ? -3 : -1);
+                bool bright = Chosen || IsHovered() || HasFocus();
+                if (CountryHall.ArmyOf(nation) is { } army) Cover(this, army, room, bright ? Colors.White : new Color(0.72f, 0.76f, 0.80f)); else _waits = true;
+                const float line = 38;
+                DrawRect(new Rect2(room.Position.X, room.End.Y - line, room.Size.X, line), new Color(Chosen ? Lit : Kit.Ground, 0.9f));
+                DrawFlag(this, nation.Flag, new Rect2(room.Position.X + 10, room.End.Y - line / 2 - 13, 40, 26));
+                string told = Shown(nation.Name);
+                int fit = Menu.Letters(told, Kit.Text, room.Size.X - 68, Look.Title, true);
+                Look.Plain(this, new Vector2(room.Position.X + 60, room.End.Y - line / 2 + fit * 0.36f), told, fit, bright ? Colors.White : Kit.Rest, font: Look.Title);
+                return;
+            }
             if (alone)
             {
                 if (nation == null) { Unknown.Draw(this, new Rect2(3, 3, Size.X - 6, Size.Y - 6), 2, lit: true); return; }
@@ -193,13 +249,13 @@ public sealed partial class SetupScreen : SidesScreen
     /// <param name="plan">Nothing for the coast that the game draws.</param>
     internal sealed partial class ShoreKey(MapPlan? plan) : Tile
     {
-        private Texture2D? _picture = plan == null ? null : MapCard.Tile(plan.Id);
+        private Texture2D? _picture = plan == null ? null : ReliefTile.Of(plan);
         // The small picture is made beside the drawing, and the tile shows a chart until then.
         public override void _Process(double delta)
         {
             if (_picture != null) return;
             if (plan == null) { if (CoastWork.IsReady(NewCoast.Coast.TitleOf(MatchChoice.CoastNumber))) Mark(); }
-            else if ((_picture = MapCard.Tile(plan.Id)) != null) QueueRedraw();
+            else if ((_picture = ReliefTile.Of(plan)) != null) QueueRedraw();
         }
         private string _of = "";
 
@@ -207,7 +263,7 @@ public sealed partial class SetupScreen : SidesScreen
         {
             Chosen = plan == null ? MatchChoice.OnCoast : plan.Title == MatchChoice.Map;
             string coast = NewCoast.Coast.TitleOf(MatchChoice.CoastNumber);
-            if (plan == null && _of != coast) (_of, _picture) = CoastWork.IsReady(coast) && MapCard.Tile(coast) is { } made ? (coast, made) : ("", null);
+            if (plan == null && _of != coast) (_of, _picture) = CoastWork.IsReady(coast) && ReliefTile.Of(MatchChoice.PlanOf(coast)) is { } made ? (coast, made) : ("", null);
             QueueRedraw();
         }
 

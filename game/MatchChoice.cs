@@ -133,6 +133,11 @@ public static partial class MatchChoice
         return Near(together ? wished : Newcomer.Ease(wished));
     }
 
+    /// <summary>The seed of the next match. The page before it shows where everybody will stand, so START takes this one, and then another comes.</summary>
+    internal static ulong Coming { get { if (_coming == 0) _coming = Main.NewSeed(); return _coming; } }
+    private static ulong _coming;
+    internal static MatchSetup Begun() { MatchSetup match = Setup(Coming); _coming = 0; return match; }
+
     private static string Someone(ulong seed)
     {
         Rules.Country[] others = [.. Rules.Country.All.Where(c => c.Union != Rules.Country.Find(Country)!.Union)];

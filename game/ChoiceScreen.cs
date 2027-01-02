@@ -85,65 +85,12 @@ public abstract partial class ChoiceScreen : Control
         on.DrawRect(plate, new Color(1, 1, 1, 0.55f), false, 1.2f);
     }
 
-    private protected Button Field(Control row, string name, float wide, bool on, Action<CanvasItem, Rect2> paint, Action<Control> open, bool firm = false)
+    private protected Button Field(Control row, string name, float wide, bool on, Action<CanvasItem, Rect2> paint, Action<Control> open, bool firm = false, float high = 0)
     {
-        var key = new FieldKey(paint) { Name = name, Firm = firm, CustomMinimumSize = new Vector2(wide, firm ? Kit.High : Kit.Low), Disabled = !on };
+        var key = new FieldKey(paint) { Name = name, Firm = firm, CustomMinimumSize = new Vector2(wide, high > 0 ? high : firm ? Kit.High : Kit.Low), Disabled = !on };
         key.Pressed += () => { Main.Click(); open(key); };
         row.AddChild(key);
         return key;
-    }
-
-    /// <summary>The room for the picture of the map. Where the map has another shape than its room, the sea around it goes on, out of focus.</summary>
-    private protected sealed partial class MapRoom : Control
-    {
-        private readonly Texture2D _picture;
-        public TextureRect Map { get; }
-        private Vector2 _of;
-
-        public MapRoom(Texture2D picture)
-        {
-            (_picture, SizeFlagsVertical, MouseFilter) = (picture, SizeFlags.ExpandFill, MouseFilterEnum.Ignore);
-            AddChild(_around);
-            _around.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            _around.Material = new ShaderMaterial { Shader = _mirror };
-            AddChild(Map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, Texture = picture });
-            Resized += Fit;
-        }
-
-        public override void _Process(double delta) { if (_picture.GetSize() != _of) Fit(); }
-
-        private void Fit()
-        {
-            _of = _picture.GetSize();
-            Vector2 size = _of.X > 0 ? _of * Math.Min(Size.X / _of.X, Size.Y / _of.Y) : Size;
-            (Map.Size, Map.Position) = (size, ((Size - size) / 2).Round());
-            _around.Visible = _of.X > 0;
-            var mirror = (ShaderMaterial)_around.Material;
-            mirror.SetShaderParameter("map", _picture); // no text
-            mirror.SetShaderParameter("room", Size / size.Max(Vector2.One)); // no text
-        }
-
-        // Beyond its edges the map is mirrored, darker and out of focus: nothing ends there, and nobody takes it for a part of the map.
-        private readonly ColorRect _around = new() { MouseFilter = MouseFilterEnum.Ignore };
-        private static readonly Shader _mirror = new() { Code = "shader_type canvas_item;\n#include \"res://flat_light.gdshaderinc\"\nuniform sampler2D map : filter_linear; uniform vec2 room; void fragment() { vec2 at = (UV - 0.5) * room + 0.5; vec2 out_ = max(-at, at - 1.0); float far = 0.004 + 0.2 * max(0.0, max(out_.x, out_.y)); vec3 c = vec3(0.0); for (int x = -3; x <= 3; x++) for (int y = -3; y <= 3; y++) c += texture(map, 1.0 - abs(1.0 - abs(at + vec2(float(x), float(y)) * far))).rgb; COLOR = as_shown(vec4(c / 49.0 * 0.78, 1.0)); }" }; // no text
-    }
-
-    /// <summary>A start place on a map: large in the colour of who has it, small and quiet while it is free.</summary>
-    private protected static void DressPlace(Button key, float reach, Color? holder, Color edge, int wide)
-    {
-        foreach ((string state, float lighter) in (ReadOnlySpan<(string, float)>)[("normal", 0), ("hover", 0.35f), ("pressed", 0.5f), ("disabled", 0)])
-        {
-            bool quiet = holder == null && state is "normal" or "disabled" && holder == null; // no text
-            var round = new StyleBoxFlat { BgColor = quiet ? new Color(Kit.Ground, 0.75f) : (holder ?? Open).Lightened(lighter), BorderColor = quiet ? Kit.Quiet : edge, AntiAliasingSize = 0.8f };
-            round.SetCornerRadiusAll((int)reach);
-            round.SetBorderWidthAll(quiet ? 1 : wide);
-            if (quiet) round.SetExpandMarginAll(-reach * 0.34f);
-            key.AddThemeStyleboxOverride(state, round);
-        }
-        Color ink = holder is { } shade ? shade.Luminance > 0.42f ? Kit.Ground : Colors.White : Kit.Rest, over = holder == null ? Kit.Ground : ink;
-        foreach (string state in (ReadOnlySpan<string>)["font_color", "font_focus_color", "font_disabled_color"]) key.AddThemeColorOverride(state, ink);
-        foreach (string state in (ReadOnlySpan<string>)["font_hover_color", "font_pressed_color"]) key.AddThemeColorOverride(state, over);
-        key.AddThemeFontSizeOverride("font_size", holder == null ? Kit.Small : Kit.Text); // no text
     }
 
     /// <summary>One line of a list that opens below a field.</summary>
@@ -263,6 +210,8 @@ public abstract partial class ChoiceScreen : Control
     // ---- With the keys ----
 
     private protected static StyleBox? _ring;
+    /// <summary>A second way to something that the keys reach elsewhere: they pass it.</summary>
+    private protected const string OnlyMouse = "only_mouse"; // no text
 
     /// <summary>The arrows and Enter reach the buttons of this part and no others: what lies behind a window has to wait.</summary>
     private protected void Reach(Control part)
@@ -285,8 +234,8 @@ public abstract partial class ChoiceScreen : Control
                 if (child is LineEdit field) field.FocusMode = now ? FocusModeEnum.All : FocusModeEnum.None;
                 if (child is Button key)
                 {
-                    key.FocusMode = now && !key.Disabled ? FocusModeEnum.All : FocusModeEnum.None;
-                    if (now) key.AddThemeStyleboxOverride("focus", key is SidesScreen.Band ? new StyleBoxEmpty() : _ring); // a band shows it at its slanted edge
+                    key.FocusMode = now && !key.Disabled && !key.HasMeta(OnlyMouse) ? FocusModeEnum.All : FocusModeEnum.None;
+                    if (now) key.AddThemeStyleboxOverride("focus", key is SidesScreen.Band ? new StyleBoxEmpty() : _ring); // a row shows it at its own edge
                 }
                 Visit(child, now);
             }

@@ -3,14 +3,14 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-// The window of all coasts: the chosen one large, with its number and a button for another one (MapHead), and a tile for each.
+// All coasts, as tiles below the one that is chosen: it stays in sight above them, and every press shows the next one there at once. On a coast that the game draws its number stands over them (MapHead).
 public abstract partial class SidesScreen
 {
     private MapHead? _head;
-    private readonly List<CoastSign> _drawing = []; // on the page and in the window: a sign until the coast is drawn
+    private Control? _strip;
     private readonly List<SetupScreen.ShoreKey> _shores = [];
 
-    /// <summary>For the self-test: every map can be read in the window of the maps.</summary>
+    /// <summary>For the self-test: every map can be read among the tiles.</summary>
     internal bool MapNamesFit => _shores.Count > 0 && _shores.All(k => k.Fits);
 
     // What a match together does in its own way: it has more people to think of.
@@ -25,60 +25,60 @@ public abstract partial class SidesScreen
         Shut();
         NoteOpener();
         _leave = null;
-        float side = _tight ? 560 : 660, high = _tight ? 150 : 176;
-        (_window, VBoxContainer body) = Menu.Window(this, T("Coasts"), _tight ? 1460 : 1640, Close);
-        HBoxContainer both = Menu.Row(body, 24);
-        VBoxContainer left = Menu.Column(both, 8);
-        left.CustomMinimumSize = new Vector2(side, 0);
-        left.AddChild(_head = new MapHead(_tight, number => { TypeCoast(number); ShowMap(); }, () => { DrawCoast(); ShowMap(); }));
-        var room = new MapRoom(_mapPicture) { CustomMinimumSize = new Vector2(side, side) };
-        left.AddChild(room);
-        AddSign(room, _drawing.Count > 0 && _drawing[0].Visible);
+        // A press beside the tiles closes them, and counts for what it meets.
+        var window = new Control { Theme = Menu.Theme, MouseFilter = MouseFilterEnum.Stop, Name = "Coasts" }; // no text
+        _window = window;
+        AddChild(window);
+        window.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        window.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true } press) Callable.From(() => { if (_window != window) return; Close(); PassOn(this, press.GlobalPosition, _name); }).CallDeferred(); };
 
-        // The two that one makes stand above those that are there. Together they are as high as the large picture, and no row has a hole.
-        VBoxContainer all = Menu.Column(both, 8, true);
-        HBoxContainer first = Menu.Row(all, 8);
-        int count = MatchChoice.Open.Length;
-        var shores = new GridContainer { Columns = new[] { 4, 3, 5 }.MinBy(c => (c - count % c) % c), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
-        first.SizeFlagsVertical = SizeFlags.ExpandFill;
-        shores.SizeFlagsStretchRatio = (count + shores.Columns - 1) / shores.Columns;
+        int count = MatchChoice.Open.Length + 2;
+        float wide = StageSize.X - 2 * 16;
+        int across = new[] { (count + 1) / 2, (count + 2) / 3 }.FirstOrDefault(n => (wide - 8 * (n - 1)) / n >= 168, (count + 3) / 4), rows = (count + across - 1) / across;
+        var strip = new PanelContainer { MouseFilter = MouseFilterEnum.Stop };
+        strip.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color("08141c"), BorderColor = Kit.Corner, BorderWidthTop = 2, ContentMarginLeft = 16, ContentMarginRight = 16, ContentMarginTop = 12, ContentMarginBottom = 14 }); // no text
+        window.AddChild(_strip = strip);
+        var shores = new GridContainer { Columns = across };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 8); // no text
-        all.AddChild(shores);
-        Shore(first, null, () => { if (!MatchChoice.OnCoast) ChooseCoast(); }).Name = "NewCoast"; // no text
-        AddOwn(first, room, high);
-        foreach (MapPlan plan in MatchChoice.Open) Shore(shores, plan, () => MatchChoice.SetMap(plan.Title)).Name = $"Coast{plan.Id}"; // no text
-        Refresh();
-        Reach(_window);
+        strip.AddChild(shores);
+        var tile = new Vector2((wide - 8 * (across - 1)) / across, rows > 2 ? _tight ? 84 : 100 : _tight ? 96 : 112);
+        foreach (MapPlan plan in MatchChoice.Open) Shore(plan, () => MatchChoice.SetMap(plan.Title)).Name = $"Coast{plan.Id}"; // no text
+        Shore(null, () => { if (!MatchChoice.OnCoast) ChooseCoast(); }).Name = "NewCoast"; // no text
 
-        SetupScreen.ShoreKey Shore(Container into, MapPlan? plan, Action choose)
+        // What one can do with the coast that is chosen stands over the tiles.
+        var over = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        window.AddChild(over);
+        over.AddChild(_head = new MapHead(_tight, number => { TypeCoast(number); ShowMap(); }, () => { DrawCoast(); ShowMap(); }, named: false) { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        AddOwn(shores, over, tile.Y);
+        strip.Size = new Vector2(StageSize.X, strip.GetCombinedMinimumSize().Y);
+        strip.Position = new Vector2(Game.Language.Rtl ? 0 : Room, FootTop - strip.Size.Y);
+        (over.Size, over.Position) = (new Vector2(wide, Kit.Low), strip.Position + new Vector2(16, -Kit.Low - 10));
+        Refresh();
+        Reach(window);
+        if (_byKeys) (_shores.FirstOrDefault(s => s.Told != "") ?? _shores[0]).GrabFocus();
+
+        SetupScreen.ShoreKey Shore(MapPlan? plan, Action choose)
         {
-            var key = new SetupScreen.ShoreKey(plan) { CustomMinimumSize = new Vector2(0, high), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+            var key = new SetupScreen.ShoreKey(plan) { CustomMinimumSize = tile };
             key.Pressed += () => { Main.Click(); choose(); ShowMap(); };
-            into.AddChild(key);
+            shores.AddChild(key);
             _shores.Add(key);
             return key;
         }
     }
 
-    /// <summary>The window of the coasts goes: a number that was typed counts, and its keys are forgotten.</summary>
+    /// <summary>The tiles go: a number that was typed counts, and they are forgotten.</summary>
     private protected void LeaveCoasts()
     {
         if (_head is { } head && IsInstanceValid(head)) { _head = null; head.TakeNumber(); }
+        _strip = null;
         _shores.Clear();
-        if (_drawing.Count > 1) _drawing.RemoveRange(1, _drawing.Count - 1);
-    }
-
-    private void AddSign(Control on, bool seen)
-    {
-        var sign = new CoastSign { Visible = seen };
-        on.AddChild(sign);
-        _drawing.Add(sign);
     }
 
     /// <summary>Another map was chosen. It can have more places, or fewer, so the computers are shown anew too.</summary>
     private protected virtual void ShowMap()
     {
-        (_sea, _note) = (-1, "");
+        _note = "";
         Refresh();
         Callable.From(Fill).CallDeferred();
     }
@@ -89,25 +89,7 @@ public abstract partial class SidesScreen
         if (_head is not { } head || !IsInstanceValid(head) || _shores.Count == 0) return;
         head.Show(Shown(MatchChoice.Map).Caps(), MatchChoice.OnCoast ? MatchChoice.CoastNumber : null, OffersAnother);
         // The arrows would jump over them.
-        foreach (SetupScreen.ShoreKey key in _shores) key.FocusNeighborTop = MatchChoice.OnCoast && key.GetParent() == _shores[0].GetParent() ? key.GetPathTo(head.Another) : "";
+        foreach (SetupScreen.ShoreKey key in _shores) key.FocusNeighborTop = MatchChoice.OnCoast && key.GetIndex() < key.GetParent<GridContainer>().Columns ? key.GetPathTo(head.Another) : "";
         head.Below(_shores[0]);
-    }
-
-    private string _painted = "";
-
-    /// <summary>Whether the picture of the map can be painted. Until then the sign moves in its place.</summary>
-    private bool ReadyToShow()
-    {
-        bool ready = CoastWork.Want(MapNow, CoastWork.Page.Match);
-        if (_painted != MapNow)
-        {
-            (_painted, _sea) = (MapNow, -1);
-            Refresh();
-        }
-        if (ready != _drawing[0].Visible) return ready;
-        foreach (CoastSign sign in _drawing) sign.Visible = !ready;
-        _sea = -1;
-        Refresh();
-        return ready;
     }
 }

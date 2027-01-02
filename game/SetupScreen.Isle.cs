@@ -9,12 +9,13 @@ public sealed partial class SetupScreen
 {
     private void FillIsle()
     {
-        Heading(true, T("Your team"), true);
+        KindField();
+        LevelField(MatchChoice.Level, level => Change(() => { MatchChoice.SetLevel(level); return ""; }));
+        Heading(true, T("Your team"));
         AddPlayer();
-        HBoxContainer head = Heading(false, T("Enemies"), true);
+        HBoxContainer head = Heading(false, T("Enemies"));
         PlayedMatch[] won = [.. Records.Book.Matches.Where(m => m.Kind == PlayedMatch.Isle && m.Result == PlayedMatch.Win && m.Level == $"{MatchChoice.Level}")];
         if (won.Length > 0) Menu.Words(head, T($"Best time: {Records.Time((int)won.Min(m => m.Seconds))}"), Kit.Text, Kit.Changed, Look.Strong);
         AddIsle();
-        LevelField(MatchChoice.Level, level => Change(() => { MatchChoice.SetLevel(level); return ""; }));
     }
 }

@@ -3,94 +3,117 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-// The two sides at the edges of the screen: for everybody who plays a band with his face, below the name of his side. Everything is measured from left to right and mirrored as a whole.
+// The panel at the edge of the screen: what kind of match it is, a row for everybody who plays below the name of his side, and the rules at its foot. Everything is measured from left to right and mirrored as a whole.
 public abstract partial class SidesScreen
 {
-    private protected Control _own = null!, _foes = null!;
-    private readonly List<(Control Part, float High)> _ownParts = [], _foeParts = []; // without a height: a band, which takes its share of the room
+    private protected Control _side = null!;
+    private readonly List<(Control Part, float High)> _parts = []; // without a height: a row, which takes its share of the room, or something as high as it needs
+    private Label _title = null!;
+
+    /// <summary>What stands above all of it.</summary>
+    private protected abstract string PageName { get; }
 
     private protected void AddSides(Control page)
     {
-        _ownParts.Clear();
-        _foeParts.Clear();
-        page.AddChild(_own = new SideGround { MouseFilter = MouseFilterEnum.Ignore });
-        page.AddChild(_foes = new SideGround { MouseFilter = MouseFilterEnum.Ignore });
+        _parts.Clear();
+        page.AddChild(_side = new SideGround { MouseFilter = MouseFilterEnum.Ignore, Name = "Side" }); // no text
+        _title = Menu.Heading(_side, "", Kit.Great, Kit.Rest);
+        _side.AddChild(_fields = new GridContainer { Columns = 2, MouseFilter = MouseFilterEnum.Ignore });
+        foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) _fields.AddThemeConstantOverride(gap, 8); // no text
+        _side.AddChild(_ruleGrid = new GridContainer { Columns = 2, MouseFilter = MouseFilterEnum.Ignore });
+        (_ruleGrid.Name, _levels) = ("Rules", null); // no text
+        _ruleGrid.AddThemeConstantOverride("h_separation", 24); // no text
+        _ruleGrid.AddThemeConstantOverride("v_separation", 0); // no text
     }
 
     private protected void ClearSides()
     {
-        foreach (Control side in (Control[])[_own, _foes]) foreach (Node old in side.GetChildren()) { side.RemoveChild(old); old.QueueFree(); }
-        _ownParts.Clear();
-        _foeParts.Clear();
-        Even = false;
+        foreach ((Control old, float _) in _parts) { _side.RemoveChild(old); old.QueueFree(); }
+        _parts.Clear();
+        _levels = null;
     }
 
     private sealed partial class SideGround : Control
     {
-        public override void _Draw() => Slab.Paint(this, [new(-8, -8), new(Size.X + 8, -8), new(Size.X + 8, Size.Y + 8), new(-8, Size.Y + 8)]);
+        public override void _Draw() => Slab.Paint(this, [new(-8, -8), new(Size.X, -8), new(Size.X, Size.Y + 8), new(-8, Size.Y + 8)]);
     }
 
-    /// <summary>A name above the bands of a side, and at its end room for one key.</summary>
-    /// <param name="all">What holds for everybody below it, so that no band says it again.</param>
-    private protected HBoxContainer Heading(bool own, string name, bool first, string all = "")
+    /// <summary>A name above the rows of a side with the sign of that side, and at its end room for one key.</summary>
+    /// <param name="all">What holds for everybody below it, so that no row says it again.</param>
+    private protected HBoxContainer Heading(bool own, string name, string all = "")
     {
         var head = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        head.AddThemeConstantOverride("separation", 12); // no text
-        (own ? _own : _foes).AddChild(head);
-        Label words = Menu.Tag(head, name, own ? Kit.Ally : Kit.Enemy, first ? Kit.Title : Kit.Text), also = words;
+        head.AddThemeConstantOverride("separation", 10); // no text
+        _side.AddChild(head);
+        head.AddChild(new SideMark(own) { CustomMinimumSize = new Vector2(20, 20), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        Label words = Menu.Tag(head, name, own ? Kit.Ally : Kit.Enemy, Kit.Text), also = words;
         if (all != "") also = Menu.Words(head, all, Kit.Text, Kit.Quiet, Look.Strong);
-        // As its bands: the words of the enemies stand at the edge of the screen.
-        if (own) also.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        else
-        {
-            head.MoveChild(words, -1);
-            (head.GetChild<Label>(0).SizeFlagsHorizontal, head.GetChild<Label>(0).HorizontalAlignment) = (SizeFlags.ExpandFill, HorizontalAlignment.Right);
-        }
-        (own ? _ownParts : _foeParts).Add((head, first ? 56 : _tight ? 34 : 40));
+        also.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        bool level = !own && _levels != null;
+        if (level) { _levels!(head); _levels = null; } // the level of all of them stands at the first side that fights against the player
+        _parts.Add((head, level ? Kit.Low + 2 : _tight ? 34 : 42));
         return head;
     }
 
-    /// <summary>Something else that stands on a side below its bands, as high as it needs.</summary>
-    private protected T Under<T>(bool own, T part) where T : Control
+    /// <summary>The sign of a side, for whoever does not see its colour: a ring for friends, a square on its corner for enemies.</summary>
+    internal static void PaintSide(CanvasItem on, Vector2 at, bool friend, float size)
     {
-        (own ? _own : _foes).AddChild(part);
-        (own ? _ownParts : _foeParts).Add((part, -1));
+        if (friend) { on.DrawArc(at, size * 0.42f, 0, Mathf.Tau, 28, Kit.Ally, size * 0.14f, true); return; }
+        float half = size * 0.52f;
+        on.DrawPolyline([at + new Vector2(0, -half), at + new Vector2(half, 0), at + new Vector2(0, half), at + new Vector2(-half, 0), at + new Vector2(0, -half), at + new Vector2(half * 0.2f, -half * 0.8f)], Kit.Enemy, size * 0.14f, true);
+    }
+
+    private sealed partial class SideMark(bool friend) : Control
+    {
+        public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
+        public override void _Draw() => PaintSide(this, Size / 2, friend, 17);
+    }
+
+    /// <summary>Something else that stands below the rows, as high as it needs.</summary>
+    private protected T Under<T>(T part) where T : Control
+    {
+        _side.AddChild(part);
+        _parts.Add((part, -1));
         return part;
     }
 
-    private protected VBoxContainer Column(bool own, int gap = 8)
+    private protected VBoxContainer Column(int gap = 8)
     {
-        VBoxContainer all = Under(own, new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
+        VBoxContainer all = Under(new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
         all.AddThemeConstantOverride("separation", gap); // no text
         return all;
     }
 
-    private protected Band AddBand(bool own, Band band)
+    private protected Band AddBand(Band band)
     {
         band.Pressed += () => { Main.Click(); Press(band.Name); };
-        (own ? _own : _foes).AddChild(band);
-        (own ? _ownParts : _foeParts).Add((band, -1));
+        _side.AddChild(band);
+        _parts.Add((band, -1));
         return band;
     }
 
-    /// <summary>The keys for one more, at the foot of the side of the enemies.</summary>
+    /// <summary>The keys for one more, below the last row.</summary>
     private protected void AddMore(params (string Id, string Name, Action Press)[] all)
     {
-        VBoxContainer keys = Column(false);
+        var keys = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        keys.AddThemeConstantOverride("separation", 4); // no text
+        Under(keys);
         foreach ((string id, string name, Action press) in all)
         {
-            Button key = Menu.Key(keys, name, press, Room - 48, Kit.Low, size: Kit.Text, icon: "plus"); // no text
+            Button key = Menu.Key(keys, name, press, (Room - 2 * Edge - 4 * (all.Length - 1)) / all.Length, Kit.Low, size: Kit.Text, icon: "plus"); // no text
+            Slab.Bare(key, 8);
             (key.Name, key.Alignment) = (id, HorizontalAlignment.Left); // the word stands beside its sign
+            foreach (string part in (ReadOnlySpan<string>)["font_color", "icon_normal_color"]) key.AddThemeColorOverride(part, Kit.Quiet); // no text
         }
     }
 
     /// <summary>In place of enemies: the island that walks.</summary>
-    private protected void AddIsle() => AddBand(false, new Band { Name = "Isle", Called = T("The walking island"), Disabled = true, Picture = Handed.Picture("isle") }); // no text
+    private protected void AddIsle() => AddBand(new Band { Name = "Isle", Called = T("The walking island"), Disabled = true, Picture = Handed.Picture("isle") }); // no text
 
     /// <summary>The levels as keys beside each other, for the short page of a new player, who has no fields.</summary>
     private protected void LevelKeys(Container into, string id, BotLevel? now, Action<BotLevel> take, bool on = true)
     {
-        int size = LevelNamesIn((Room - 72) / 4 - 32, _tight ? Kit.Small : Kit.Text), across = size < Kit.Small ? 2 : 4; // long words stand in two rows
+        int size = LevelNamesIn((Room - 2 * Edge - 24) / 4 - 32, _tight ? Kit.Small : Kit.Text), across = size < Kit.Small ? 2 : 4; // long words stand in two rows
         if (across == 2) size = Kit.Text;
         var levels = new GridContainer { Columns = across };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) levels.AddThemeConstantOverride(gap, 8); // no text
@@ -98,7 +121,7 @@ public abstract partial class SidesScreen
         var group = new ButtonGroup();
         foreach (BotLevel level in Enum.GetValues<BotLevel>())
         {
-            Button key = Menu.Key(levels, T(MatchChoice.NameOf(level)), () => take(level), (Room - 48 - 8 * (across - 1)) / across, across == 2 ? Kit.Low : Kit.High, size: size, option: true);
+            Button key = Menu.Key(levels, T(MatchChoice.NameOf(level)), () => take(level), (Room - 2 * Edge - 8 * (across - 1)) / across, across == 2 ? Kit.Low : Kit.High, size: size, option: true);
             (key.Name, key.ButtonGroup, key.Disabled) = ($"{id}{level}", group, !on); // no text
             key.SetPressedNoSignal(level == now);
         }
@@ -107,85 +130,122 @@ public abstract partial class SidesScreen
     /// <summary>One size of letters for all levels, however long one of them is.</summary>
     private static int LevelNamesIn(float room, int size) => MatchChoice.LevelNames.Min(n => Menu.Letters(T(n), size, room, Look.Strong));
 
-    private bool Even { get; set; } // nobody of the own side is larger than the others: a race has no sides
-    private protected void AllAlike() => Even = true;
+    /// <summary>What is written on the panel stays so far away from its edges.</summary>
+    private protected const float Edge = 28;
 
     private protected void ArrangeSides()
     {
-        float wide = Room + Slant;
         bool rtl = Game.Language.Rtl;
-        (_own.Size, _own.Position) = (new Vector2(wide, Size.Y), new Vector2(rtl ? Size.X - wide : 0, 0));
-        (_foes.Size, _foes.Position) = (new Vector2(wide, Size.Y), new Vector2(rtl ? 0 : Size.X - wide, 0));
-        Place(_ownParts, false, FootTop);
-        Place(_foeParts, true, Size.Y - SlabFoot.High); // the golden key stands higher
-
-        void Place(List<(Control Part, float High)> parts, bool foes, float foot)
+        float wide = Room, inner = wide - 2 * Edge, foot = FootTop, y = _tight ? 4 : 12;
+        (_side.Size, _side.Position) = (new Vector2(wide, Size.Y), new Vector2(rtl ? Size.X - wide : 0, 0));
+        string name = PageName.Caps();
+        int letters = Menu.Letters(name, _tight ? Kit.Page : Kit.Great, inner - 16, Look.Title, true);
+        _title.Text = name;
+        _title.AddThemeFontSizeOverride("font_size", letters); // no text
+        Put(_title, _tight ? 44 : 58);
+        if (_fields.GetChildCount() > 0) { Put(_fields, _fields.GetCombinedMinimumSize().Y); y += _tight ? 2 : 8; }
+        if (_ruleGrid.GetChildCount() > 0)
         {
-            if (parts.Count == 0) return;
-            float inner = Room - 16;
-            float Of((Control Part, float High) part) => part.High >= 0 ? Math.Max(part.High, part.Part.GetCombinedMinimumSize().Y) : part.Part.GetCombinedMinimumSize().Y + 20;
-            Control[] bands = [.. parts.Select(p => p.Part).Where(Shares)];
-            float room = foot - parts.Where(p => !Shares(p.Part)).Sum(Of);
-            // The own face is the largest of its side, and gives up height for friends.
-            bool alike = foes || Even;
-            int friends = foes ? 0 : bands.Length - 1;
-            float each = alike ? Math.Min(room / Math.Max(1, bands.Length), Even && bands.Length > 1 ? 200 : room) : friends == 0 ? 0 : Math.Clamp(room / (friends + 2.3f), 76, 200);
-            // He stays large as long as his friends have room for their two lines.
-            if (!alike && friends > 0 && room - each * friends < Band.Tall && (room - Band.Tall) / friends is >= 88 and var lower) each = lower;
-            var form = new Form(wide, inner, foes);
-            float y = 0;
-            foreach ((Control part, float _) in parts)
+            float high = _ruleGrid.GetCombinedMinimumSize().Y;
+            foot -= high + (_tight ? 4 : 10);
+            (_ruleGrid.Size, _ruleGrid.Position) = (new Vector2(inner, high), new Vector2(Edge, foot));
+            foot -= _tight ? 4 : 10;
+        }
+        if (_parts.Count == 0) return;
+        float Of((Control Part, float High) part) => part.High >= 0 ? Math.Max(part.High, part.Part.GetCombinedMinimumSize().Y) : part.Part.GetCombinedMinimumSize().Y + 8;
+        // The rows share the room that the rest leaves. A picture among them gets what they do not need.
+        Band[] rows = [.. _parts.Select(p => p.Part).OfType<Band>().Where(b => b.Picture == null)];
+        Control[] wants = [.. _parts.Select(p => p.Part).Where(p => p is Band { Picture: not null } || p is not Band && p.SizeFlagsVertical.HasFlag(SizeFlags.Expand))];
+        float room = foot - y - _parts.Where(p => p.Part is not Band && !wants.Contains(p.Part)).Sum(Of);
+        float each = Math.Clamp((room - wants.Length * 120) / Math.Max(1, rows.Length), 40, _tight ? 54 : 62), rest = (room - each * rows.Length) / Math.Max(1, wants.Length);
+        foreach ((Control part, float given) in _parts)
+        {
+            if (part is Band row)
             {
-                float high = Shares(part) ? alike ? each : part is Band { Mine: true } ? room - each * friends : each : Of((part, parts.First(p => p.Part == part).High));
-                if (part is Band one) { (one.Size, one.Position) = (new Vector2(wide, high), new Vector2(0, y)); one.Take(form, Slant * (1 - (y + high) / FootTop), Slant / FootTop); }
-                else
-                {
-                    var box = new Rect2(foes ? wide - inner + 8 : 24, y, inner - 32, high);
-                    if (rtl) box.Position = new Vector2(wide - box.End.X, y);
-                    bool given = parts.First(p => p.Part == part).High >= 0;
-                    (part.Size, part.Position) = (new Vector2(box.Size.X, high - (given ? 0 : 20)), box.Position + new Vector2(0, given ? 0 : 10));
-                }
+                float high = row.Picture == null ? each : Math.Min(rest, wide * 0.62f);
+                (row.Size, row.Position) = (new Vector2(wide, high), new Vector2(0, y));
                 y += high;
             }
+            else Put(part, wants.Contains(part) ? rest : Of((part, given)), given >= 0 ? 0 : 8);
+        }
+
+        void Put(Control part, float high, float less = 0)
+        {
+            (part.Size, part.Position) = (new Vector2(inner, high - less), new Vector2(Edge, y + less / 2));
+            y += high;
         }
     }
 
-    // The bands of a side share its room. Something else that wants all of it does too.
-    private static bool Shares(Control part) => part is Band || part.SizeFlagsVertical.HasFlag(SizeFlags.Expand);
+    // ---- The face ----
 
-    /// <summary>Where the parts of a band stand, so that those of all bands of a side stand below each other although its edge is slanted. Measured from the edge of the screen: the enemies are the mirror of the own side.</summary>
-    /// <param name="Room">What is as wide as the side at its foot. All words stand in it.</param>
-    internal readonly record struct Form(float Wide, float Room, bool Foes)
+    /// <summary>A face, or the outline of somebody who is not known, in the serious light of these pages: less colour, more shadow. docs/skirmish.md</summary>
+    internal sealed partial class FaceView(Nation? nation, int which) : Control
     {
-        /// <summary>How wide the faces are beside the words. It is the same for one and for seven, so the words never move.</summary>
-        public float Face { get; init; } = Room - 300;
-        /// <summary>The middle of the flag, and below it that of the disc.</summary>
-        public float Sign => Face + 36;
-        /// <summary>The name, and below it all the other words.</summary>
-        public float Words => Face + 74;
-        public const float Margin = 24;
+        public Texture2D? Instead { get; init; }
+
+        public override void _Ready() => (MouseFilter, TextureFilter, Material, ClipContents) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, _serious, true);
+        public override void _Process(double delta) { if (nation != null) QueueRedraw(); } // he breathes
+
+        public override void _Draw()
+        {
+            var box = new Rect2(Vector2.Zero, Size);
+            if (Size.X < 2) return;
+            if (Instead != null) SetupScreen.Cover(this, Instead, box, Colors.White);
+            else if (nation == null) Unknown.Draw(this, box, which);
+            else if (FaceArt.Of(nation.Id) is { } art) art.Draw(this, box, 1, default, art.Near(box.Size));
+            else CommanderFace.Draw(this, nation, box);
+        }
+
+        private static readonly ShaderMaterial _serious = new() { Shader = new Shader { Code = """
+            shader_type canvas_item;
+            #include "res://flat_light.gdshaderinc"
+            void fragment() {
+                vec3 c = COLOR.rgb;
+                if (in_light > 0.5) c = to_screen(c);
+                c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.42);
+                c = pow(clamp(c, 0.0, 1.0), vec3(1.24)) * vec3(0.93, 1.0, 1.06);
+                c = clamp((c - 0.5) * 1.12 + 0.5, 0.0, 1.0);
+                COLOR = as_shown(vec4(c, COLOR.a));
+            }
+            """ } }; // no text
     }
 
-    /// <summary>One who plays, and the key to all that can be chosen for him: his face, his flag and name, below them his disc and how he plays.</summary>
+    /// <summary>How well a computer plays, as four strokes: seen before the word is read.</summary>
+    internal static void PaintLevel(CanvasItem on, Vector2 at, BotLevel level, float high)
+    {
+        float wide = high * 0.5f, step = high * 0.72f, lean = high * 0.28f;
+        for (int n = 0; n < 4; n++)
+        {
+            float x = at.X + n * step;
+            on.DrawColoredPolygon([new(x + lean, at.Y - high / 2), new(x + lean + wide, at.Y - high / 2), new(x + wide, at.Y + high / 2), new(x, at.Y + high / 2)], n <= (int)level ? Kit.Rest : new Color("2b4250"));
+        }
+    }
+    internal static float LevelWide(float high) => high * (3 * 0.72f + 0.78f);
+
+    // ---- A row ----
+
+    /// <summary>One who plays, and the key to all that can be chosen for him: his colour, his face, his flag and name, how he plays, and his disc.</summary>
     internal sealed partial class Band : Button
     {
-        /// <summary>From this height on the face fills the band and the words stand at its foot.</summary>
-        public const float Tall = 340;
-
         public Nation? Nation { get; init; }
         public string Called { get; init; } = "";
-        /// <summary>What stands below the name, one after the other.</summary>
+        /// <summary>What stands beside the name, one after the other.</summary>
         public (string Words, Color Colour)[] Says { get; init; } = [];
-        /// <summary>What he does in a mission, in a line of its own.</summary>
+        /// <summary>How well a computer plays.</summary>
+        public BotLevel? Level { get; init; }
+        /// <summary>What he does in a mission, below his name.</summary>
         public string Part { get; init; } = "";
         public bool HasDisc { get; init; }
         public int? Colour { get; init; }
+        /// <summary>The place that was chosen for him.</summary>
         public int? Start { get; init; }
+        /// <summary>The place that chance has given him for the next match.</summary>
+        public int? Dealt { get; init; }
         /// <summary>Places are chosen in this match.</summary>
         public bool Places { get; init; }
-        /// <summary>A person, where computers play too: with a sign before the words.</summary>
+        /// <summary>A person, where computers play too.</summary>
         public bool Person { get; init; }
-        /// <summary>The player himself: the one bright face.</summary>
+        /// <summary>The player himself.</summary>
         public bool Mine { get; init; }
         /// <summary>Which outline he has while nobody knows him.</summary>
         public int Which { get; init; }
@@ -201,11 +261,17 @@ public abstract partial class SidesScreen
         /// <summary>His panel is open.</summary>
         public bool Open { get; set { field = value; QueueRedraw(); } }
 
-        private Form _form;
-        /// <summary>For the self-test.</summary>
-        internal Form Columns => _form;
-        private float _lean, _step;
-        private bool Large => Size.Y >= Tall;
+        private FaceView? _face;
+        private bool _hot;
+
+        private const float Bar = 6;
+        private float Face => Bar + Size.X * 0.1f;
+        /// <summary>For the self-test: where the flag, the name and what he says begin.</summary>
+        internal (float Flag, float Name, float Says) Columns => (Face, Words, Second);
+        /// <summary>Where the name begins, and where what he says.</summary>
+        private float Words => Face + 74;
+        private float Second => Size.X * 0.57f;
+        private const float DiscRoom = 68;
 
         public override void _Ready()
         {
@@ -213,163 +279,130 @@ public abstract partial class SidesScreen
             MouseDefaultCursorShape = Disabled ? CursorShape.Arrow : CursorShape.PointingHand;
             foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) AddThemeStyleboxOverride(state, new StyleBoxEmpty()); // no text
             MouseEntered += () => { if (!Disabled) Main.Point(); };
+            if (Picture == null && !Awaits) AddChild(_face = new FaceView(Nation, Which));
+            Resized += Arrange;
+            Arrange();
         }
 
-        // What lies beyond the slanted edge belongs to the coast.
-        public override bool _HasPoint(Vector2 at) => at.Y >= 0 && at.Y < Size.Y && at.X >= 0 && at.X <= Size.X && (_form.Foes != Game.Language.Rtl ? Size.X - at.X : at.X) < Edge(at.Y);
-        private float Edge(float y) => _form.Room + 16 + _lean + (Size.Y - y) * _step;
-
-        internal void Take(Form form, float lean, float step)
+        private void Arrange()
         {
-            (_form, _lean, _step) = (form, lean, step);
-            QueueRedraw();
+            if (_face == null) return;
+            float less = HasFocus() ? 4 : 1, wide = Face - Bar;
+            (_face.Size, _face.Position) = (new Vector2(wide - (HasFocus() ? 2 : 0), Size.Y - 2 * less), new Vector2(Game.Language.Rtl ? Size.X - Face + (HasFocus() ? 2 : 0) : Bar, less));
         }
 
-        /// <summary>On no side, as wide as its room.</summary>
-        public Band Alone() { Resized += () => Take(new Form(Size.X, Size.X - 16, false) { Face = Size.Y * 1.1f }, 0, 0); return this; }
-
-        public override void _Process(double delta) => QueueRedraw(); // he breathes
-
-        // ---- How it is painted ----
+        public override void _Process(double delta)
+        {
+            bool hot = HasFocus() || Awaits;
+            if (hot != _hot) Arrange();
+            if (hot || _hot || Won != null || Also != null) QueueRedraw();
+            _hot = hot;
+        }
 
         private static readonly Color _ground = new("0c1a23");
 
         public override void _Draw()
         {
-            if (_form.Room <= 0) return;
+            if (Size.X < 10) return;
             Look.Turn(this);
-            bool narrow = false, large = Large, hot = !Disabled && (IsHovered() || HasFocus()) || Open, bright = Mine || hot;
-            Color ground = Open ? _ground.Lerp(Kit.Lit, 0.8f) : hot ? _ground.Lerp(Kit.Rest, 0.16f) : _ground;
-            float lean = (_form.Wide - _form.Room - 16) / 2, middle = Middle(large);
-            // Beside the words the face goes a little below them and fades there.
-            const float fade = 40;
-            Rect2 face = large ? new Rect2(_form.Foes ? 0 : -lean, 0, Size.X + lean, Size.Y) : new Rect2(_form.Foes ? Size.X - _form.Face - fade / 2 : 0, 0, _form.Face + fade / 2, Size.Y);
-            DrawRect(new Rect2(Vector2.Zero, Size), ground);
-            if (Picture != null) SetupScreen.Cover(this, Picture, new Rect2(_form.Foes ? 0 : -lean, 0, Size.X + lean, Size.Y), Colors.White);
-            else if (Awaits)
+            bool hot = !Disabled && (IsHovered() || HasFocus());
+            float middle = Size.Y / 2;
+            DrawRect(new Rect2(Vector2.Zero, Size), Open ? Kit.Lit : hot ? _ground.Lerp(Kit.Rest, 0.16f) : Mine ? new Color("16384a") : _ground);
+            if (Picture != null) { Shows(); Look.Straight(this); return; }
+            // His colour runs along the edge of the screen, and his face stands beside it.
+            DrawRect(new Rect2(0, 0, Bar, Size.Y), Colour is { } own ? Sides.Shade(own) : Kit.Corner);
+            if (Awaits) Look.Icon(this, "person", new Vector2((Face + Bar) / 2, middle), Size.Y * 0.56f, new Color(hot ? Colors.White : Kit.Quiet, 0.6f + 0.3f * Mathf.Sin(Time.GetTicksMsec() / 500f))); // no text
+            if (Nation != null) SetupScreen.DrawFlag(this, Nation.Flag, new Rect2(new Vector2(Face + 38, middle) - new Vector2(25, 16.5f), new Vector2(50, 33)));
+            else if (!Awaits)
             {
-                DrawRect(face, new Color("142a35"));
-                Look.Icon(this, "person", large ? new Vector2(Size.X / 2, middle / 2) : new Vector2(_form.Foes ? Size.X - _form.Face / 2 : _form.Face / 2, Size.Y / 2), Math.Min(face.Size.X, face.Size.Y) * (large ? 0.4f : 0.66f), new Color(hot ? Colors.White : Kit.Quiet, 0.6f + 0.3f * Mathf.Sin(Time.GetTicksMsec() / 500f)));
+                var frame = new Rect2(new Vector2(Face + 38, middle) - new Vector2(25, 16.5f), new Vector2(50, 33));
+                DrawRect(frame, new Color(Kit.Corner, 0.9f), false, 1.5f);
+                Look.Plain(this, frame.GetCenter() + new Vector2(0, 8), Game.Language.Rtl ? "؟" : "?", Kit.Text, Kit.Quiet, HorizontalAlignment.Center, Look.Strong); // no text
             }
-            else if (Nation == null)
-            {
-                float seen = Unknown.Draw(this, face, Which, large ? middle - 56 : null, _form.Foes, hot);
-                if (large && seen < face.Size.X) (narrow, face) = (true, new Rect2(_form.Foes ? Size.X - seen : 0, 0, seen, Size.Y));
-            }
-            else
-            {
-                if (FaceArt.Of(Nation.Id) is { } art)
-                {
-                    Rect2 view = art.Near(face.Size);
-                    if (large)
-                    {
-                        (float seen, view) = art.Over(face.Size, middle - 56);
-                        if (seen < face.Size.X) (narrow, face) = (true, new Rect2(_form.Foes ? Size.X - seen : 0, 0, seen, Size.Y));
-                    }
-                    art.Draw(this, face, 1, default, view);
-                }
-                else CommanderFace.Draw(this, Nation, face);
-                if (!bright) DrawRect(face, new Color(_ground, 0.22f));
-            }
-            if (large)
-            {
-                float from = middle - 130, full = middle - 50;
-                DrawPolygon([new(0, from), new(Size.X, from), new(Size.X, full), new(0, full)], [new(ground, 0), new(ground, 0), new(ground, 0.86f), new(ground, 0.86f)]);
-                DrawRect(new Rect2(0, full, Size.X, Size.Y - full), new Color(ground, 0.86f));
-            }
-            if (Picture == null && (narrow || !large))
-            {
-                float inner = _form.Foes ? face.Position.X : face.End.X, reach = narrow ? 2.5f * fade : fade, outer = inner + (_form.Foes ? reach : -reach);
-                DrawPolygon([new(inner, 0), new(outer, 0), new(outer, Size.Y), new(inner, Size.Y)], [ground, new(ground, 0), new(ground, 0), ground]);
-            }
-            Words(large, middle, hot);
+            bool says = Says.Length > 0 || Level != null || Also != null || Won != null;
+            float end = Size.X - (HasDisc ? DiscRoom : 20), to = says ? Second - 12 : end - 8;
+            NameIn(Words, Part == "" ? middle : middle - 11, to - Words, hot);
+            if (Part != "") Look.Plain(this, new Vector2(Words, middle + 20), Part, Menu.Letters(Part, Kit.Small, end - Words, Look.Strong, true), Kit.Quiet, font: Look.Strong);
+            if (HasDisc) PaintDisc(this, new Rect2(Size.X - 24 - 36, middle - 24, 36, 48), Colour, Start, Mine, 18, Places, Dealt);
+            if (says) Tell(Second, Part == "" ? middle : middle - 11, end);
             Slab.Line(this, new Vector2(0, Size.Y - 1), new Vector2(Size.X, Size.Y - 1));
-            if (Open || HasFocus())
-            {
-                // The whole band is the key, so its edge goes around all of it.
-                Vector2[] round = [new(2, 2), new(Edge(2) - 8, 2), new(Edge(Size.Y - 2) - 8, Size.Y - 2), new(2, Size.Y - 2), new(2, 2)];
-                if (_form.Foes) for (int n = 0; n < round.Length; n++) round[n].X = Size.X - round[n].X;
-                DrawPolyline(round, HasFocus() ? Menu.Gold : Kit.Chosen, 4, true);
-            }
+            if (HasFocus()) DrawRect(new Rect2(2, 2, Size.X - 4, Size.Y - 4), Menu.Gold, false, 4);
             Look.Straight(this);
         }
 
-        private bool Second => Says.Length > 0 || HasDisc;
-        private float Middle(bool large) => large ? Size.Y - (Part != "" ? 94 : Second ? 66 : 42) : Size.Y / 2 - (Part != "" ? 14 : 0); // of the words
-
-        private void Words(bool large, float middle, bool hot)
+        private void NameIn(float left, float middle, float room, bool hot)
         {
-            // A picture is nobody who plays, and beside the own flag stands the field for a name.
-            float left = Picture != null ? Form.Margin : _form.Words, room = _form.Room - 8 - left, sign = Called == "" && Mine ? Form.Margin + 36 : _form.Sign;
-            bool two = Second && Called != "";
-            float named = left;
-            float y = middle - (two ? large ? 28 : Math.Min(19, Size.Y * 0.22f) : 0), below = middle + (two ? large ? 30 : Math.Min(21, Size.Y * 0.25f) : 0);
-            float At(float x) => _form.Foes ? Size.X - x : x;
-            HorizontalAlignment side = _form.Foes ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-            if (Nation != null)
+            if (Called == "") return;
+            // The crest of a person lies on a plate in his colour, as on his pennant.
+            int crest = Together.Called.CrestOf(Called);
+            string called = crest < 0 ? Called : Crest.Plain(Called);
+            if (!Disabled) room -= 26; // for the arrow
+            int size = LettersIn(room);
+            if (crest >= 0)
             {
-                Vector2 cloth = Called == "" && Mine ? new Vector2(72, 46) : new Vector2(48, 31);
-                SetupScreen.DrawFlag(this, Nation.Flag, new Rect2(new Vector2(At(sign), y) - cloth / 2, cloth));
+                const float plate = 30;
+                Crest.Draw(this, crest, new Rect2(left, middle - plate / 2, plate, plate), Colour is { } own ? Sides.CoatOf(own) : Kit.Corner.Darkened(0.35f));
+                (left, room) = (left + plate + 8, room - plate - 8);
             }
-            if (Called != "")
-            {
-                // The crest of a person lies on a plate in his colour, as on his pennant.
-                int crest = Together.Called.CrestOf(Called);
-                string called = (crest < 0 ? Called : Crest.Plain(Called)).Caps();
-                float free = room - Arrow * (large ? Kit.Great : Kit.Title); // kept on every band, so that all names have one size
-                int usual = large ? Kit.Great : LettersIn(free); // that of all names, whatever stands before this one
-                if (crest >= 0)
-                {
-                    float plate = large ? 50 : 34;
-                    Crest.Draw(this, crest, new Rect2(At(left + plate / 2) - plate / 2, y - plate / 2, plate, plate), Colour is { } own ? Sides.CoatOf(own) : Kit.Corner.Darkened(0.35f));
-                    (left, free) = (left + plate + 10, free - plate - 10);
-                }
-                int size = Menu.Letters(called, usual, free, Look.Title, true);
-                Look.Plain(this, new Vector2(At(left), y + size * 0.36f), called, size, Mine || hot ? Colors.White : Kit.Rest, side, Look.Title);
-                Opens(left + Look.Wide(called, size, Look.Title), y, size);
-                left = named;
-            }
-            if (HasDisc) PaintDisc(this, new Rect2(At(sign) - 24, below - 24, 48, 48), Colour, Start, Mine, 18, Places);
-            if (Part != "") Look.Plain(this, new Vector2(At(left), below + (large ? 40 : 32)), Part, Menu.Letters(Part, Kit.Text, room, Look.Strong, true), Kit.Quiet, side, Look.Strong);
-            // The words one after the other, from the name on.
-            int letters = large ? Kit.Title : Kit.Text;
+            size = Menu.Letters(called, size, room, Look.Title, true);
+            Look.Plain(this, new Vector2(left, middle + size * 0.36f), called, size, Awaits ? Kit.Quiet : Mine || hot || Open ? Colors.White : Kit.Rest, font: Look.Title);
+            // A press opens what can be chosen. Who only looks at others sees no arrow.
+            if (Disabled) return;
+            Vector2 at = new(left + Look.Wide(called, size, Look.Title) + 18, middle + 2);
+            DrawPolyline([at + new Vector2(-5, -3), at + new Vector2(0, 3), at + new Vector2(5, -3)], Kit.Chosen, 2.2f, true);
+        }
+
+        private void Tell(float from, float middle, float end)
+        {
+            float x = from;
             (bool cup, int? number) = Won?.Invoke() ?? default;
-            float x = left;
-            if (Person) { Look.Icon(this, "person", new Vector2(At(x + letters / 2f - 2), below), letters, Kit.Quiet); x += letters + 6; }
-            float rest = room - (x - left) - (cup ? number == null ? 34 : 62 : 0), all = Says.Sum(s => Look.Wide(s.Words, letters, Look.Strong) + 14);
-            while (all > rest && letters > Kit.Small) { letters--; all = Says.Sum(s => Look.Wide(s.Words, letters, Look.Strong) + 14); }
-            float end = x + rest;
+            float keep = cup ? number == null ? 34 : 60 : 0;
+            if (Level is { } level)
+            {
+                // All words have one size, and the strokes stand below each other.
+                const float high = 17;
+                float strokes = end - LevelWide(high) - 8;
+                string word = T(MatchChoice.NameOf(level));
+                int size = LevelNamesIn(strokes - x - 10, Kit.Text);
+                Look.Plain(this, new Vector2(x, middle + size * 0.36f), word, size, Kit.Rest, font: Look.Strong);
+                PaintLevel(this, new Vector2(strokes, middle), level, high);
+                return;
+            }
+            float room = end - x - keep;
+            int letters = Kit.Text;
+            float All() => Says.Sum(s => Look.Wide(s.Words, letters, Look.Strong) + 12) - 12;
+            while (letters > Kit.Small && All() > room) letters--;
+            float last = x + room;
             foreach ((string words, Color colour) in Says)
             {
-                int fit = Menu.Letters(words, letters, end - x, Look.Strong, true);
-                Look.Plain(this, new Vector2(At(x), below + fit * 0.36f), words, fit, colour, side, Look.Strong);
-                x += Look.Wide(words, fit, Look.Strong) + 14;
+                int fit = Menu.Letters(words, letters, last - x, Look.Strong, true);
+                Look.Plain(this, new Vector2(x, middle + fit * 0.36f), words, fit, Open && colour == Kit.Quiet ? Kit.Rest : colour, font: Look.Strong);
+                x += Look.Wide(words, fit, Look.Strong) + 12;
             }
-            if (Also != null) x += Also(this, new Vector2(At(x), below)) + 14;
-            if (Called == "") Opens(x - 14, below, letters);
+            if (Also != null) x += Also(this, new Vector2(x, middle)) + 12;
             if (!cup) return;
             Color gold = number == 0 ? new Color("5c6b74") : Menu.Gold; // no text
-            Cups.Draw(this, new Vector2(At(x + 10), below), large ? 26 : 22, gold);
-            if (number is { } cups) Look.Plain(this, new Vector2(At(x + 28), below + Kit.Text * 0.36f), $"{cups}", Kit.Text, number == 0 ? Kit.Quiet : gold, side, Look.Title);
+            x = end - keep;
+            Cups.Draw(this, new Vector2(x + 12, middle), 22, gold);
+            if (number is { } cups) Look.Plain(this, new Vector2(x + 30, middle + Kit.Text * 0.36f), $"{cups}", Kit.Text, number == 0 ? Kit.Quiet : gold, font: Look.Title);
         }
 
-        /// <summary>How much room the arrow takes, for letters of a height of 1.</summary>
-        private const float Arrow = 0.85f;
-
-        // The same arrow as behind the name of the coast: a press opens what can be chosen. Who only looks at others sees none.
-        private void Opens(float after, float y, int letters)
+        // A picture is nobody who plays: it fills its row, and its name stands at its foot.
+        private void Shows()
         {
-            if (Disabled) return;
-            float half = letters * 0.2f, middle = after + letters * 0.6f;
-            var at = new Vector2(_form.Foes ? Size.X - middle : middle, y + 2);
-            DrawPolyline([at + new Vector2(-half, -half / 2), at + new Vector2(0, half / 2), at + new Vector2(half, -half / 2)], Kit.Chosen, Math.Max(2, letters * 0.075f), true);
+            SetupScreen.Cover(this, Picture!, new Rect2(Vector2.Zero, Size), Colors.White);
+            if (Called == "") return;
+            Color deep = new(_ground, 0.9f), none = new(_ground, 0);
+            DrawPolygon([new(0, Size.Y - 90), new(Size.X, Size.Y - 90), new(Size.X, Size.Y), new(0, Size.Y)], [none, none, deep, deep]);
+            string name = Called.Caps();
+            Look.Plain(this, new Vector2(Edge, Size.Y - 18), name, Menu.Letters(name, Kit.Page, Size.X - 2 * Edge, Look.Title, true), Kit.Rest, font: Look.Title);
         }
 
-        // One size for all bands: the one with which most countries have room.
+        // One size for all rows: the one with which most countries have room.
         private static int LettersIn(float room)
         {
             int size = Kit.Title;
-            while (size > Kit.Small && Nation.All.Count(n => Look.Wide(Shown(n.Name).Caps(), size, Look.Title) > room) > 1) size--;
+            while (size > Kit.Small && Nation.All.Count(n => Look.Wide(Shown(n.Name), size, Look.Title) > room) > 1) size--;
             return size;
         }
     }

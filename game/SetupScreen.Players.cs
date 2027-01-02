@@ -24,7 +24,7 @@ public sealed partial class SetupScreen
         Seat[] seats = MatchChoice.Seats;
         Seat[] open = [.. seats.Where(s => s.Level != null)];
 
-        // A new player has keys, everybody else fields above the coast.
+        // A new player has keys, everybody else fields at the head of the panel.
         BotLevel?[] plays = [.. open.Select(s => s.Level).Distinct()];
         BotLevel? level = plays.Length == 1 ? plays[0] : null;
         (string Name, int[] Teams)[] forms = [.. Forms()];
@@ -32,19 +32,18 @@ public sealed partial class SetupScreen
         int form = first.Length != open.Length ? -1 : Array.FindIndex(forms, f => first.Select(s => s.Team).SequenceEqual(f.Teams));
         if (!_short)
         {
+            KindField();
             FormField(form < 0 ? MatchChoice.Line : forms[form].Name, form);
-            if (open.Length > 1) LevelField(level, TakeLevel); // that of a single one stands in his band
+            if (open.Length > 1) LevelField(level, TakeLevel, below: true); // that of a single one stands in his row
         }
 
-        // ---- A band for each who plays, the player first, below the names of the sides ----
+        // ---- A row for each who plays, the player first, below the names of the sides ----
         int[] used = [0, .. open.Select(s => s.Team)];
-        bool begins = true, nobody = open.Length > 1 && open.All(s => Nation.Find(s.Country) == null); // then the word stands once
         foreach (Group group in GroupsOf(used, 0))
         {
-            Heading(group.Own, group.Name, group.Own || begins, nobody && !group.Own && begins ? T("Surprise") : "");
+            Heading(group.Own, group.Name);
             if (group.Own) AddPlayer();
-            else begins = false;
-            for (int n = 0; n < seats.Length; n++) if (seats[n].Level != null && group.Teams.Contains(seats[n].Team)) AddComputer(n, seats[n], nobody);
+            for (int n = 0; n < seats.Length; n++) if (seats[n].Level != null && group.Teams.Contains(seats[n].Team)) AddComputer(n, seats[n]);
         }
         if (!_short)
         {
@@ -52,7 +51,7 @@ public sealed partial class SetupScreen
             return;
         }
 
-        VBoxContainer keys = Column(false, 12);
+        VBoxContainer keys = Column(12);
         LevelKeys(keys, "All", level, l => TakeLevel(l)); // no text
         var usual = new GridContainer { Columns = 2 };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) usual.AddThemeConstantOverride(gap, 8); // no text
@@ -60,18 +59,18 @@ public sealed partial class SetupScreen
         for (int n = 0; n < forms.Length; n++)
         {
             (string name, int[] teams) = forms[n];
-            Button key = Menu.Key(usual, name, () => TakeForm(teams), (Room - 56) / 2, Kit.Low, size: Kit.Text, option: true);
+            Button key = Menu.Key(usual, name, () => TakeForm(teams), (Room - 2 * Edge - 8) / 2, Kit.Low, size: Kit.Text, option: true);
             (key.Name, key.SizeFlagsHorizontal) = (IdOf(teams), SizeFlags.ExpandFill);
             key.SetPressedNoSignal(n == form);
         }
     }
 
-    /// <summary>Who plays: the usual matches, and survival, where all others are waves.</summary>
+    /// <summary>Who plays: the usual matches.</summary>
     /// <param name="now">Which of the usual ones it is, or -1.</param>
     private void FormField(string called, int now)
     {
         (string Name, int[] Teams)[] forms = [.. Forms()];
-        (string Id, string Name, bool Now, Action Take)[] all = [.. forms.Select((f, n) => (IdOf(f.Teams), f.Name, n == now, (Action)(() => TakeForm(f.Teams)))), ("TeamSurvival", T("Survival"), MatchChoice.Survival, () => Change(() => { MatchChoice.SetSurvival(true); return ""; }))]; // no text
+        (string Id, string Name, bool Now, Action Take)[] all = [.. forms.Select((f, n) => (IdOf(f.Teams), f.Name, n == now, (Action)(() => TakeForm(f.Teams))))];
         SetField("TeamForm", "", called, under => OpenList(under, T("Who plays"), 1, // no text
             [.. all.Select(f => (f.Id, f.Name, "", true, f.Now, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); f.Take(); })))]))
             .SetMeta(Lists, all.Select(f => f.Name).ToArray());
@@ -101,16 +100,19 @@ public sealed partial class SetupScreen
     private void AddPlayer()
     {
         Nation own = Nation.Find(MatchChoice.Country)!;
-        AddBand(true, new Band { Name = "OwnCountry", Nation = own, Called = Shown(own.Name), Says = [(T("You"), Kit.Chosen)], Mine = true, HasDisc = !_short, Colour = MatchChoice.Colour, Start = MatchChoice.Start, Places = CanPlace }); // no text
+        AddBand(new Band { Name = "OwnCountry", Nation = own, Called = Shown(own.Name), Says = [(T("You"), Kit.Quiet)], Mine = true, HasDisc = !_short, Colour = MatchChoice.Colour, Start = MatchChoice.Start, Dealt = DealtTo(0), Places = CanPlace }); // no text
     }
 
-    private void AddComputer(int at, Seat seat, bool nobody)
+    /// <summary>The place that chance has given to a player for the next match.</summary>
+    private int? DealtTo(int player) => CanPlace && Dealt.FirstOrDefault(d => d.Value == player, new(-1, 0)).Key is >= 0 and var place ? place : null;
+
+    private void AddComputer(int at, Seat seat)
     {
         Nation? nation = Nation.Find(seat.Country);
-        AddBand(seat.Team == 0, new Band
+        AddBand(new Band
         {
-            Name = $"Country{at + 1}", Nation = nation, Called = nation != null ? Shown(nation.Name) : nobody && seat.Team != 0 ? "" : T("Surprise"), Which = at, Disabled = _short, // no text
-            HasDisc = !_short, Colour = seat.Colour, Start = MatchChoice.StartOf(at + 1), Places = CanPlace, Says = _short ? [] : [(T(MatchChoice.NameOf((BotLevel)seat.Level!)), Kit.Rest)],
+            Name = $"Country{at + 1}", Nation = nation, Called = nation != null ? Shown(nation.Name) : T("Surprise"), Which = at, Disabled = _short, // no text
+            HasDisc = !_short, Colour = seat.Colour, Start = MatchChoice.StartOf(at + 1), Dealt = DealtTo(at + 1), Places = CanPlace, Level = _short ? null : seat.Level,
         });
     }
 

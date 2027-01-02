@@ -27,7 +27,7 @@ public sealed partial class PageTimes(Main main, string wanted) : Node
         new("pad", "settings-controls", m => Settings(m).OpenPad(0)), new("pad-buttons", "pad", m => Settings(m).OpenPad(1)), new("pad-actions", "pad", m => Settings(m).OpenPad(2)), new("mouse", "settings-controls", m => Settings(m).OpenMouse()),
         new("help", "", m => m.ShowHelp(false, m.ShowHome)), new("keys", "help", m => m.ShowHelp(true, m.ShowHome)), new("credits", "", m => m.ShowCredits()),
         new("name", "", m => Key(m, "OwnName")), new("language", "", m => Key(m, "LanguageKey")),
-        new("rules", "start", m => ((SetupScreen)m.ScreenNow!).OpenRules()), new("coasts", "start", m => ((SetupScreen)m.ScreenNow!).OpenCoasts()), new("country", "start", m => Key(m, "OwnCountry")), new("opponent", "start", m => Key(m, "Country1")),
+        new("rules", "start", m => Key(m, "RuleWeatherField")), new("coasts", "start", m => ((SetupScreen)m.ScreenNow!).OpenCoasts()), new("country", "start", m => Key(m, "OwnCountry")), new("opponent", "start", m => Key(m, "Country1")),
         new("own", "start", m => m.ShowOwn(null)), new("missions-other", "missions", m => m.ShowMissions("xi1")),
     ];
 

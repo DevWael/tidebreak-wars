@@ -50,13 +50,16 @@ public static class Slab
 public sealed partial class SlabFoot : Control
 {
     public const float Low = 104, High = 152, Wide = 460;
+    /// <summary>On the pages before a match the steel is flat from edge to edge, and the golden key small: what one chooses is large there, and not the key. docs/skirmish.md</summary>
+    public const float Flat = 88, FlatWide = 312;
 
     /// <summary>The small keys, and the place of the golden one.</summary>
     public HBoxContainer Keys { get; private set; } = null!;
     public HBoxContainer Main { get; private set; } = null!;
 
     /// <summary>Without a golden key the steel stays low from edge to edge.</summary>
-    private bool _rises;
+    private bool _rises, _flat;
+    private Label? _why;
     private MarginContainer? _above;
 
     /// <summary>The foot of every page that was made by <see cref="Menu.Screen"/>: the way back stands first. The golden key, where a page has one, comes with <see cref="Begin"/>.</summary>
@@ -81,15 +84,23 @@ public sealed partial class SlabFoot : Control
     private void MakeRoom() => _above?.AddThemeConstantOverride("margin_bottom", (int)(_rises ? High : Low) + (Menu.Tight ? 8 : 12)); // no text
 
     /// <summary>Puts it at the foot of a page.</summary>
-    public static SlabFoot On(Control page)
+    public static SlabFoot On(Control page, bool flat = false)
     {
-        var foot = new SlabFoot { MouseFilter = MouseFilterEnum.Ignore, Name = "SlabFoot" }; // no text
+        var foot = new SlabFoot { MouseFilter = MouseFilterEnum.Ignore, Name = "SlabFoot", _flat = flat }; // no text
         page.AddChild(foot);
         foot.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
-        (foot.OffsetTop, foot.OffsetBottom) = (-High, 0);
+        (foot.OffsetTop, foot.OffsetBottom) = (flat ? -Flat : -High, 0);
         foot.AddChild(foot.Keys = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
         foot.AddChild(foot.Main = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
         foot.Keys.AddThemeConstantOverride("separation", 8); // no text
+        if (flat)
+        {
+            // Why it does not begin yet stands beside the key, not in it.
+            foot.Main.AddThemeConstantOverride("separation", 20); // no text
+            foot._why = Menu.Words(foot.Main, "", Kit.Text, Kit.Rest, Look.Strong);
+            (foot._why.Name, foot._why.SizeFlagsHorizontal, foot._why.HorizontalAlignment) = ("Why", SizeFlags.ExpandFill, HorizontalAlignment.Right); // no text
+            (foot._why.ClipText, foot._why.TextOverrunBehavior) = (true, TextServer.OverrunBehavior.TrimEllipsis);
+        }
         foot.Resized += foot.Arrange;
         foot.Arrange();
         return foot;
@@ -98,6 +109,15 @@ public sealed partial class SlabFoot : Control
     private void Arrange()
     {
         bool rtl = Game.Language.Rtl;
+        if (_flat)
+        {
+            Fit();
+            float keep = Math.Min(Keys.GetCombinedMinimumSize().X, Room), rest = Size.X - keep - 32 - 40 - 24;
+            (Keys.Size, Keys.Position) = (new Vector2(keep, Flat - 24), new Vector2(rtl ? Size.X - 24 - keep : 24, 12));
+            (Main.Size, Main.Position) = (new Vector2(rest, Flat - 24), new Vector2(rtl ? 24 : Size.X - 24 - rest, 12));
+            QueueRedraw();
+            return;
+        }
         float main = rtl ? 24 : Size.X - Wide - 24, keys = rtl && _rises ? Wide + 24 + 2 * Slab.Cut + 16 : 32;
         Fit();
         // First the size: from right to left a box grows to the left, away from its place.
@@ -108,6 +128,7 @@ public sealed partial class SlabFoot : Control
 
     public override void _Draw()
     {
+        if (_flat) { Slab.Paint(this, [new(-8, 0), new(Size.X + 8, 0), new(Size.X + 8, Flat + 8), new(-8, Flat + 8)]); return; }
         float step = High - Low, turn = Size.X - Wide - 48;
         Vector2[] all = !_rises ? [new(-8, step), new(Size.X + 8, step), new(Size.X + 8, High + 8), new(-8, High + 8)] : [new(-8, step), new(turn - step, step), new(turn, 0), new(Size.X + 8, 0), new(Size.X + 8, High + 8), new(-8, High + 8)];
         if (Game.Language.Rtl) for (int n = 0; n < all.Length; n++) all[n].X = Size.X - all[n].X;
@@ -120,7 +141,7 @@ public sealed partial class SlabFoot : Control
     public Button Small(string name, string icon, Action press, bool lit = false, bool ends = false)
     {
         if (Keys.GetChildCount() > 0 && Keys.GetChild(-1) is Button) Keys.AddChild(new Groove { CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
-        Button key = Menu.Key(Keys, name, press, 0, Low - 24, size: Kit.Title, icon: icon);
+        Button key = Menu.Key(Keys, name, press, 0, (_flat ? Flat : Low) - 24, size: Kit.Title, icon: icon);
         Slab.Bare(key);
         key.AddThemeStyleboxOverride("disabled", new StyleBoxFlat { DrawCenter = false, ContentMarginLeft = 16, ContentMarginRight = 16 }); // no text
         foreach (string part in (ReadOnlySpan<string>)["font_disabled_color", "icon_disabled_color"]) key.AddThemeColorOverride(part, Kit.Quiet); // no text
@@ -131,7 +152,7 @@ public sealed partial class SlabFoot : Control
         }
         (key.ToggleMode, key.ButtonPressed) = (lit, lit);
         _small.Add(key);
-        Callable.From(Fit).CallDeferred();
+        Callable.From(_flat ? Arrange : Fit).CallDeferred();
         return key;
     }
 
@@ -185,7 +206,7 @@ public sealed partial class SlabFoot : Control
     /// <summary>Where the foot has too little room this key is its sign alone. The page says its name under the mouse.</summary>
     public static Button ShrinksToSign(Button key) { key.SetMeta(Word, key.Text); return key; }
 
-    private float Room => _rises ? Size.X - Wide - 24 - 2 * Slab.Cut - 48 : Size.X - 64;
+    private float Room => _flat ? Size.X - FlatWide - 24 - 32 - (_why!.Text == "" ? 24 : Math.Min(440, Look.Wide(_why.Text, Kit.Text, Look.Strong) + 64)) : _rises ? Size.X - Wide - 24 - 2 * Slab.Cut - 48 : Size.X - 64;
 
     private sealed partial class Groove : Control
     {
@@ -196,6 +217,13 @@ public sealed partial class SlabFoot : Control
     /// <param name="about">With what it goes on, in one line.</param>
     public Button Begin(string name, Action press, string about = "")
     {
+        if (_flat)
+        {
+            Button flat = Menu.Key(Main, name, press, FlatWide, Flat - 24, Menu.Kind.Main, Kit.Page);
+            MakeRoom();
+            Arrange();
+            return flat;
+        }
         Button key = Menu.Key(Main, name, press, Wide, High - 40, Menu.Kind.Main, Kit.Vast);
         const float room = Wide - 2 * 36; // the letters never come near its edges
         if (Look.Wide(key.Text, Kit.Vast, Look.Title) > room) key.AddThemeFontSizeOverride("font_size", Menu.Letters(key.Text, Kit.Vast, room, Look.Title, true)); // no text
@@ -207,6 +235,15 @@ public sealed partial class SlabFoot : Control
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed"]) if (key.GetThemeStylebox(state) is var plate) (plate.ContentMarginTop, plate.ContentMarginBottom) = (0, 24); // no text
         Slab.Under(key, about, 16, 16, 10, new Color(Kit.Ground, 0.9f), Look.Strong).HorizontalAlignment = HorizontalAlignment.Center;
         return key;
+    }
+
+    /// <summary>On a flat foot: why the golden key rests, or what is missing. Empty: nothing.</summary>
+    public void Why(string words, Color? colour = null)
+    {
+        if (_why == null) return;
+        _why.Text = Shown(words);
+        _why.AddThemeColorOverride("font_color", colour ?? Kit.Rest); // no text
+        Arrange();
     }
 
     /// <summary>A line in the golden key that comes and goes while the page stands.</summary>

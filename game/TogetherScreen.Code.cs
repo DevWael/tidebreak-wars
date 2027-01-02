@@ -212,7 +212,7 @@ public sealed partial class TogetherScreen
     {
         foreach (FarTable one in _choices)
         {
-            var key = new HouseKey("", Full(one.Host), one.OtherKey ? T("Another key than last time") : _session?.Code?.Text ?? "", T("JOIN"), this) { Name = $"Table{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+            var key = new HouseKey("", Full(one.Host), one.OtherKey ? T("Another key than last time") : _session?.Code?.Text ?? "", T("JOIN")) { Name = $"Table{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
             key.SetMeta(Says, Full(one.Host));
             key.Pressed += () => { Main.Click(); _session?.Choose(one); };
             list.AddChild(key);
