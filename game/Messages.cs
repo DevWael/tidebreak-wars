@@ -44,7 +44,7 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         // Below the tide clock and all countdowns, never over them.
-        float y = Math.Max(Hud.Part<PowerPanel>().Bottom, Hud.Part<FriendsPanel>().Bottom) + 34;
+        float y = Math.Max(Math.Max(Hud.Part<PowerPanel>().Bottom, Hud.Part<FriendsPanel>().Bottom), Hud.Part<Guide>().LossEnds) + 34;
         Top = null;
         Shown = null;
         if (_defeats.Count > 0) Fall(_defeats[0].Defeat, (float)(Clock - _defeats[0].From));
