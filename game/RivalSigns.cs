@@ -107,7 +107,11 @@ public sealed partial class SpeechBubble : Control
     /// <param name="foot">How much of the picture below stays free.</param>
     public void Below(Nation nation, Vector2 picture, float part, float foot, bool on)
     {
-        if (!Follow(on, part, 25, picture.X - 46 * part, picture.X * 0.72f)) return; // with its edge it is never wider than the picture
+        // Two lines leave the mouth free; only what is long gets smaller letters for it.
+        int letters = 25;
+        float room = picture.X - 46 * part;
+        while (letters > 20 && Look.Strong.GetMultilineStringSize(_words.Text, HorizontalAlignment.Center, room, (int)MathF.Round(letters * part)).Y > 2.5f * Look.Strong.GetHeight((int)MathF.Round(letters * part))) letters--;
+        if (!Follow(on, part, letters, picture.X - 46 * part, picture.X * 0.72f)) return; // with its edge it is never wider than the picture
         Position = new Vector2((picture.X - Size.X) / 2, picture.Y - foot - Size.Y);
         _tail = new Vector2((FaceMap.Of(nation.Id)?.Eyes.X ?? 0.5f) * picture.X - Position.X, -20 * part);
         PivotOffset = new Vector2(_tail.X, 0);

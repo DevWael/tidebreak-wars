@@ -136,7 +136,7 @@ public sealed partial class GoalPanel
             string text = T(star.Text); // the same words as on the page before and after
             float room = RoomOfStar(said);
             string[] lines = LinesOfStar(text, room);
-            int letters = lines.Min(l => Menu.Letters(l, 17, room, Strong, true));
+            int letters = lines.Min(l => Menu.Letters(l, 17, room - 8, Strong, true));
             for (int l = 0; l < lines.Length; l++) Plain(this, new Vector2(box.Position.X + 40, middle + (lines.Length == 1 ? 6 : l == 0 ? -3 : 13)), lines[l], Math.Min(letters, lines.Length == 1 ? 17 : 14), ink, font: Strong);
             Straight(this);
         }
