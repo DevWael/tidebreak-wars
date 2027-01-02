@@ -13,7 +13,7 @@
 <tr><td><b>Needs</b></td><td><a href="Radar-Uplink">Radar Uplink</a></td></tr>
 </table>
 
-The Illusionist, a man in a top hat, makes three false units out of your real ones. His Curtain Up copies the most expensive units within 32 m of him for 25 seconds. The copies drive and appear to fire, but do no damage, and each one bursts at the first hit.
+The Illusionist, a man in a top hat, makes three false units out of your real ones. His Curtain Up copies the most expensive units within 32 m of him for 25 seconds. The copies drive and appear to fire, but do no damage, and each one bursts when it has lost half of its health.
 
 What you gain is the shots that go into them. A heavy shell that hits a copy of your [Longhorn](Longhorn) is a shell the real one didn't take, and slow, powerful guns such as the [Siege Mortar](Siege-Mortar) waste the most.
 
@@ -23,7 +23,7 @@ Start it just before the armies meet. The copies follow the orders of the units 
 
 He can copy most fighting vehicles, soldiers and surface ships. Aircraft, submarines and anything whose job is to help others, like a [Lightkeeper](Lightkeeper), don't count, and neither do your allies' units.
 
-It takes 45 seconds before he can do it again. Weapons that hit several targets at once clear the copies away in no time, and a scout drone on a sweep sees through all of them. He has 170 health himself and no weapon, so keep him at the back.
+It takes 45 seconds before he can do it again. Weapons that hit several targets at once clear the copies away sooner, and a scout drone on a sweep sees through all of them. He has 170 health himself and no weapon, so keep him at the back.
 
 <br clear="right">
 

@@ -252,6 +252,7 @@ public sealed partial class World
         (_store, _empty, _heat, _heatOn, _bondDamage, _bondRange, _fed) = (new int[capacity], new bool[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity]);
         (_haste, _rapid, _slack) = (new int[capacity], new int[capacity], new int[capacity]);
         (_landsAt, _setOffAt, _overX, _overY, _downAt, _crossFrom) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity]);
+        _copyLeast = Each<int>();
         (_copyOf, _copyUntil, _charmedBy, _native, _charmFrom, _lure, _lured) = (new int[capacity], new int[capacity], new int[capacity], new byte[capacity], new int[capacity], new int[capacity], new int[capacity]);
         (_movedAt, _watch) = (new int[capacity], new int[capacity]);
         (Upgrades, _gifts, _giver) = (new int[_sides.Length], new int[_sides.Length * Types.Count], new int[_sides.Length * GiftKinds]);

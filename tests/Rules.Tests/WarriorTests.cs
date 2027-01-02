@@ -161,7 +161,7 @@ public class WarriorTests
     // ---- Copies ----
 
     [Fact]
-    public void Copies_draw_fire_hurt_nobody_and_are_gone_after_one_hit()
+    public void Copies_draw_fire_hurt_nobody_and_are_gone_after_a_real_hit()
     {
         int magician = Put("illusionist", 0, 0), tank = Put("halberd", 0, 4), foe = Quiet(Put("bulwark", 1, 26));
         Order(OrderKind.Ability, magician, -1);
@@ -169,6 +169,9 @@ public class WarriorTests
         int[] copies = [.. Enumerable.Range(0, _world.Count).Where(i => _world.Alive[i] && _world.IsCopy(i))];
         Assert.Equal(3, copies.Length);
         Assert.All(copies, i => Assert.Equal(_world.Type[tank], _world.Type[i]));
+        _world.Harm(copies[1], 1, 1);
+        Run(1);
+        Assert.True(_world.Alive[copies[1]]); // a scratch is not enough
         // They shoot, and it does no harm.
         _world.Remove(tank, EventKind.Destroyed);
         Run(Second);
@@ -179,7 +182,7 @@ public class WarriorTests
         Assert.Contains(_world.Events, e => e.Kind == EventKind.Shot && copies.Contains(e.Unit));
         Assert.Equal(before, Lost(foe));
         int lost = _world.LostInBattle[0];
-        _world.Harm(copies[0], 1, 1);
+        _world.Harm(copies[0], _world.TypeOf(tank).Health * 6 / 10, 1);
         Run(1);
         Assert.False(_world.Alive[copies[0]]);
         Assert.Contains(_world.Events, e => e.Kind == EventKind.CopyGone && e.Unit == copies[0]);

@@ -10,6 +10,8 @@ public sealed partial class World
 {
     // ---- Copies ----
 
+    private readonly int[] _copyLeast;                      // the health at which one bursts
+    private const int CopyStands = 50;                      // percent of the health of whom it looks like
     private readonly int[] _copyOf, _copyUntil;             // the id of the unit that it looks like, plus 1, or 0; and when it fades
     private int _copies;                                    // how many there are now: most matches have none
 
@@ -47,6 +49,7 @@ public sealed partial class World
             if (copy < 0) return;
             (_copyOf[copy], _copyUntil[copy]) = (IdOf(like) + 1, Tick + ability.Lasts);
             (Health[copy], Rank[copy], FaceX[copy], FaceY[copy], Stances[copy], Auto[copy], _reload[copy]) = (Health[like], Rank[like], FaceX[like], FaceY[like], Stances[like], false, _reload[like]);
+            _copyLeast[copy] = Health[like] - TypeOf(like).Health * CopyStands;
             _copies++;
             if (Order[like] is OrderKind.Move or OrderKind.AttackMove && GoalOf(like) is >= 0 and var goal) Go(copy, Order[like], goal);
             else if (Order[like] == OrderKind.Attack) Attack(copy, _target[like]);

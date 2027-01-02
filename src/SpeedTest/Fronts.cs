@@ -80,7 +80,25 @@ internal static class Fronts
         static double Metres(World w, int a, int b) => Math.Sqrt(Math.Pow((w.X[a] - w.X[b]) / 1000.0, 2) + Math.Pow((w.Y[a] - w.Y[b]) / 1000.0, 2));
     }
 
-    private static double Fight(Catalogue types, int money, string one, string other, ulong seed, bool turned)
+    /// <summary>Who only helps others destroys nothing himself: the same army on both sides with two of him, and on one side he may not use his ability.</summary>
+    public static int Helps(string[] args)
+    {
+        string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+        int rounds = int.Parse(Said("rounds") ?? "60");
+        string army = Said("army") ?? "halberd:40 missile-team:20 skiff-lancer:25 riflemen:15";
+        foreach (string helper in (Said("only") ?? "engineers,illusionist,sand-conjurer,stork,static,hush,workshop-walker,furnace,halberd").Split(','))
+        {
+            UnitType type = Catalogue.Standard[Catalogue.Standard.Find(helper)];
+            var left = new double[rounds];
+            string with = $"{army} {helper}:{(type.Cost * 2 + 119) / 120}";
+            Parallel.For(0, rounds, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads") ?? "2") }, n => left[n] = Fight(Catalogue.Standard, 12000, with, with, (ulong)(n / 2 + 1), n % 2 == 1, type.Ability.Id));
+            double mean = left.Average(), off = Math.Sqrt(left.Sum(l => (l - mean) * (l - mean)) / (rounds - 1) / rounds);
+            Console.WriteLine($"{type.Ability.Id,-16} {helper,-16} {mean,6:F1} points of 100 more are left with it, give or take {off * 2:F1}");
+        }
+        return 0;
+    }
+
+    private static double Fight(Catalogue types, int money, string one, string other, ulong seed, bool turned, string? without = null)
     {
         var world = new World(seed, 160, WorldSettings.WithBases, types: types);
         string[] sides = turned ? [other, one] : [one, other];
@@ -112,6 +130,7 @@ internal static class Fronts
                     int there = world.Map.CellAt((int)foes.Average(i => world.X[i]), (int)foes.Average(i => world.Y[i]));
                     world.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. own.Select(world.IdOf)]));
                 }
+            if (without != null) for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == (turned ? 0 : 1) && world.TypeOf(i).Ability.Id == without) world.AbilityReady[i] = int.MaxValue / 2;
             world.Step();
         }
         double left = 100 * Worth(0) / start[0] - 100 * Worth(1) / start[1];
@@ -120,7 +139,7 @@ internal static class Fronts
         double Worth(int player)
         {
             double sum = 0;
-            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == player) sum += (double)world.TypeOf(i).Cost * world.Health[i] / (world.TypeOf(i).Health * 100.0);
+            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == player && !world.IsCopy(i)) sum += (double)world.TypeOf(i).Cost * world.Health[i] / (world.TypeOf(i).Health * 100.0);
             return sum;
         }
     }

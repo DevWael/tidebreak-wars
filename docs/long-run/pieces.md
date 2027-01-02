@@ -236,41 +236,44 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10: t
 | Ash Mast, the strike |  |  |  |  |  |  |
 | Drone Hive, the strike |  |  |  |  |  |  |
 
-## Special abilities (31)
+## Special abilities (32)
+
+Marks from 1 to 10 of January 2, 2027, by who made them, from the pictures in [abilities.md](../abilities.md). "One hears it" says which sound it has: nobody has listened to them yet, so there is no mark. "Use" is what it is worth and how easy it is to use.
 
 | Piece | One sees it | One hears it | Use | Computer uses it |
 | --- | --- | --- | --- | --- |
-| lock-down |  |  |  |  |
-| surge-boost |  |  |  |  |
-| sonar-ping |  |  |  |  |
-| dig-in |  |  |  |  |
-| quick-load |  |  |  |  |
-| field-workshop |  |  |  |  |
-| sweep |  |  |  |  |
-| afterburner |  |  |  |  |
-| wide-drop |  |  |  |  |
-| jink |  |  |  |  |
-| overcharge |  |  |  |  |
-| full-power |  |  |  |  |
-| ram-speed |  |  |  |  |
-| rapid-salvo |  |  |  |  |
-| silent-running |  |  |  |  |
-| full-steam |  |  |  |  |
-| cover-tracks |  |  |  |  |
-| head-on |  |  |  |  |
-| curtain-up |  |  |  |  |
-| lunge |  |  |  |  |
-| sandstorm |  |  |  |  |
-| second-magazine |  |  |  |  |
-| field-turret |  |  |  |  |
-| star-shell |  |  |  |  |
-| lead-drone |  |  |  |  |
-| set-down |  |  |  |  |
-| let-go |  |  |  |  |
-| drop-crate |  |  |  |  |
-| lay-snare |  |  |  |  |
-| great-light |  |  |  |  |
-| eruption |  |  |  |  |
+| lock-down | 8 | own | 8 | 7 |
+| surge-boost | 9 | own | 8 | 9 |
+| sonar-ping | 8 | own, and the sonar | 7 | 5 |
+| dig-in | 9 | own | 7 | 5 |
+| quick-load | 7 | own | 8 | 9 |
+| field-workshop | 7 | welding | 8 | 8 |
+| sweep | 8 | own, and the sonar | 7 | 7 |
+| afterburner | 9 | own | 7 | 8 |
+| wide-drop | 7 | own | 8 | 8 |
+| wall-of-fire | 10 | its rockets | 9 | 9 |
+| jink | 9 | own | 8 | 9 |
+| overcharge | 7 | own | 8 | 7 |
+| full-power | 9 | own | 6 | 6 |
+| ram-speed | 8 | own | 8 | 8 |
+| rapid-salvo | 6 | own | 8 | 9 |
+| silent-running | 8 | own | 7 | 8 |
+| full-steam | 9 | own | 8 | 9 |
+| cover-tracks | 7 | own | 6 | 4 |
+| head-on | 7 | own | 8 | 9 |
+| curtain-up | 9 | own | 8 | 7 |
+| lunge | 8 | the leap | 7 | 8 |
+| sandstorm | 9 | the storm | 8 | 6 |
+| second-magazine | 8 | own | 9 | 8 |
+| field-turret | 5 | building | 7 | 8 |
+| star-shell | 8 | flare | 6 | 5 |
+| lead-drone | 7 | flare | 6 | 5 |
+| set-down | 5 | the same as lock-down | 7 | 7 |
+| let-go | 6 | own | 6 | 7 |
+| drop-crate | 7 | none | 7 | 4 |
+| lay-snare | 6 | building | 7 | 9 |
+| great-light | 8 | own | 8 | 9 |
+| eruption | 9 | own | 8 | 8 |
 
 ## Coasts (14)
 
