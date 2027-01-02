@@ -34,7 +34,7 @@ public partial class BuildingModels
         // The Soviet Union: wheels and men. They need a while, and swing once at the end.
         ["ironward-pillbox"] = new(3.4f, 1.7f, 2, 0, -0.10f, -0.14f, 0.30f, 1.5f, 3.0f, 0.5f, 1.3f, Over: 0.14f),
         ["ironward-flak"] = new(9.1f, 0.9f, 2, 0, -0.04f, -0.05f, 1.25f, 2.6f, 7, 1.1f, 0.32f, Pairs: true),
-        ["siege-mortar"] = new(1.7f, -0.3f, 2, 1.25f, 0.42f, 0.85f, 1.38f, 0.8f, 1.1f, 0.35f, 2.2f, Lobs: true),
+        ["siege-mortar"] = new(2.65f, -0.3f, 2, 1.07f, 0.72f, 0.85f, 1.38f, 0.8f, 1.1f, 0.35f, 2.2f, Lobs: true),
         ["fire-gate"] = new(4.2f, 0, 2, 0, -0.06f, -0.20f, 0.20f, 2.8f, 10, 1.2f),
         ["winter-tower"] = new(9.2f, 0, 2, 0, 0.35f, -0.28f, 0.40f, 1.4f, 2.6f, 0.5f),
         ["firework-battery"] = new(1.1f, -1.2f, 1, 0, 0, 0.16f, 0.42f, 1.8f, 4, 0.5f, 0.3f, Over: 0.34f),
@@ -65,10 +65,6 @@ public partial class BuildingModels
     public void Look(int slot, Sight? sees) => _gunners[slot].Sees = sees;
     /// <summary>How hot its barrel is, 0 to 1.</summary>
     public float HeatOf(int slot) => _gunners[slot].Heat;
-    /// <summary>How many shots it has fired: for the cases that lie beside it.</summary>
-    public int ShotsOf(int slot) => _gunners[slot].Shots;
-    /// <summary>Whether its crew is at the gun, 0 to 1.</summary>
-    public float MannedOf(int slot) => _gunners[slot].Mans;
     /// <summary>How far up it looks now, in radians.</summary>
     public float LiftOf(int slot) => _gunners[slot].Lift;
     /// <summary>Whether it has a gun that comes up.</summary>

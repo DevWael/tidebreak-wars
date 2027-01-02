@@ -8,7 +8,7 @@ from pathlib import Path
 BUILDINGS = Path(__file__).resolve().parent.parent.parent / "game/assets/buildings"
 # Which pieces tilt: (low, high) of the piece along x, y, z -> yes or no. Measured on the models.
 HEADS = {
-    "concord-skyguard": lambda x, y, z: y[1] > 3.4 and min(abs(x[0]), abs(x[1])) > 0.5 and max(abs(x[0]), abs(x[1])) < 2.31 or y[0] > 3.45,
+    "concord-skyguard": lambda x, y, z: x[0] * x[1] > 0 and min(abs(x[0]), abs(x[1])) > 0.52,
     "lens-tower": lambda x, y, z: y[1] > 7.7 and not (x[1] - x[0] > 5.8 and y[1] < 9.6) and not (y[0] < 7.05 and y[1] < 9.6 and x[1] - x[0] > 2),
     "pulse-array": lambda x, y, z: y[0] > 2.7 and not (y[1] < 5.2 and y[0] < 2.6),
     "winter-tower": lambda x, y, z: y[1] > 7.4 and not (y[0] < 7.15 and y[1] < 9.7 and x[1] - x[0] < 0.7),

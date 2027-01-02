@@ -284,7 +284,7 @@ public sealed partial class HomeGlow(Control of, string text, int most) : Contro
 public sealed partial class HomeShade : Control
 {
     internal static readonly Color Dark = new(4 / 255f, 13 / 255f, 20 / 255f);
-    private const float Deep = 0.86f, Top = 0.49f, TopHigh = 260;
+    private const float Deep = 0.86f, Top = 0.54f, TopHigh = 260;
     private const int Steps = 48;
     private float _reach = 420;
 

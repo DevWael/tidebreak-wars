@@ -17,12 +17,12 @@ public sealed partial class UnitBars
         _idle.Clear();
         PaintShutGates(now);
         if (Battle.Base is not { } own || Battle.Watching) return;
-        IReadOnlyList<UnitType> types = Battle.Match.World.Types.All;
-        int missing = -own.Jobs.Count(j => Battle.Match.World.Types[j.Type].Role == Role.GoldTruck); // an upgrade is a job too, and not among the types
+        IReadOnlyList<UnitType> types = Battle.Match.World.Types.All; // without the upgrades: they too are ordered, offered and waited for
+        int missing = -own.Jobs.Count(j => Battle.Match.World.Types[j.Type].Role == Role.GoldTruck);
         for (int i = 0; i < now.Count; i++)
             if (now.Alive[i] && now.Player[i] == Battle.Player) missing += types[now.Type[i]].Role switch { Role.GoldRefinery => 1, Role.GoldTruck => -1, _ => 0 };
         if (missing <= 0) return;
-        int truck = own.Offers(Tab.Vehicles).FirstOrDefault(t => types[t].Role == Role.GoldTruck, -1);
+        int truck = own.Offers(Tab.Vehicles).FirstOrDefault(t => Battle.Match.World.Types[t].Role == Role.GoldTruck, -1);
         if (truck < 0) return;
         for (int i = now.Count - 1; i >= 0 && missing > 0; i--)
         {
