@@ -104,7 +104,7 @@ public sealed partial class Match
                 if (World.Alive[i] && World.TypeOf(i).Role == Role.GoldTruck && !IsBaseless(World.Player[i]) && World.IdOf(i) is var id && Mission?.Units.Exists(u => u.Id == id) != true && !Trucks.Exists(t => t.Unit == id)) Trucks.Add(new Truck(id, TruckJob.Idle, Since: tick));
         }
         if (tick % TruckEvery != 0) return;
-        for (int n = 0; n < Trucks.Count; n++) if (World.SlotOf(Trucks[n].Unit) is >= 0 and var slot) Trucks[n] = Lead(Trucks[n], slot);
+        for (int n = 0; n < Trucks.Count; n++) if (World.SlotOf(Trucks[n].Unit) is >= 0 and var slot) { Trucks[n] = Lead(Trucks[n], slot); TendGate(Trucks[n], slot); }
     }
 
     /// <summary>Lost trucks are forgotten only after their wrecks lie there: see GoldIn.</summary>
@@ -132,7 +132,7 @@ public sealed partial class Match
                 return !stands || World.Stances[slot] == Stance.HoldGround ? truck with { Since = tick } : tick - truck.Since < Obeys ? truck : truck with { Job = TruckJob.Idle, Since = tick };
             case TruckJob.Rests: return truck;
             case TruckJob.Idle:
-                if (tick < truck.Shy) return truck;
+                if (tick < truck.Shy || World.HousedIn(slot) >= 0) return truck;
                 if (truck.Load >= CapacityOf(World.TypeOf(slot)) * 3 / 4) return truck with { Job = TruckJob.Home, Since = tick, Asked = 0 };
                 if (tick < truck.Asked) return truck;
                 if (ChooseField(truck, slot) is >= 0 and var field) return Send(truck with { Job = TruckJob.ToGold, Field = field, Since = tick }, slot, Gold[field].Cell);

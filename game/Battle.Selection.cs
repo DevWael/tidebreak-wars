@@ -78,7 +78,7 @@ public partial class Battle
         _sight.Refresh(Camera, again: true);
         for (int i = 0; i < Now.Count; i++)
         {
-            if (!Now.Alive[i] && !Now.Remembered[i] || Now.Young[i] && !IsEnemy(i) || wanted != null && !wanted(Now.Team[i])) continue;
+            if (!Now.Alive[i] && !Now.Remembered[i] || Now.Young[i] && !IsEnemy(i) || Now.IsInside(i) || wanted != null && !wanted(Now.Team[i])) continue;
             if (Match.World.Types[Now.Type[i]].IsOfIsle)
             {
                 if (OffPart(i, screen) is var off && off < nearest) (nearest, best) = (off, i);

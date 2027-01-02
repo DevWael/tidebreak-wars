@@ -190,7 +190,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         Battle.SpySigns.Clear();
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i] || now.Within[i] >= 0 || now.Young[i] && now.CarriedBy[i] >= 0 || now.Spies[i] == SpyLook.Guise) continue;
+            if (!now.Alive[i] || now.Within[i] >= 0 || now.IsInside(i) || now.Young[i] && now.CarriedBy[i] >= 0 || now.Spies[i] == SpyLook.Guise) continue;
             bool spy = now.Spies[i] != SpyLook.None, chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit && Battle.Aiming < 0;
             if (now.Kind[i] == Mover.Foot && !spy && !chosen && i != Battle.HoverUnit && NoteSquad(i, now.Player[i]) && !now.Caught[i] && !now.Exposed[i]) continue; // the ring of the badge is its health, and a bar would lie below it
             // A bar is there for who is chosen, under the mouse or was just hit, and for all when the setting says so. Of a large army that is chosen only the hurt ones have one: the ring says the rest.

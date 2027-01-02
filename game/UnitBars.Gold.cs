@@ -15,6 +15,7 @@ public sealed partial class UnitBars
     private void PaintIdleGold(Snapshot now)
     {
         _idle.Clear();
+        PaintShutGates(now);
         if (Battle.Base is not { } own || Battle.Watching) return;
         IReadOnlyList<UnitType> types = Battle.Match.World.Types.All;
         int missing = -own.Jobs.Count(j => types[j.Type].Role == Role.GoldTruck);
@@ -36,6 +37,30 @@ public sealed partial class UnitBars
             Disc(this, at, 16.5f, new Color(Dark, 1));
             Icon(this, "truck", at, 24, Bad);
             Button(box, press => { if (press.ButtonIndex == MouseButton.Left) Battle.Build(truck); }, new Tip(types[truck].Name, $"{own.Price[truck]:N0}"));
+        }
+    }
+
+    /// <summary>The refineries of his side with a truck behind the shut gate, as their signs stand now, for the self-test.</summary>
+    public IReadOnlyList<(Rect2 Box, int Refinery)> Shut => _shut;
+    private readonly List<(Rect2 Box, int Refinery)> _shut = [];
+
+    /// <summary>A truck with a shield over the refinery: it is not lost, it waits inside until the raider is gone.</summary>
+    private void PaintShutGates(Snapshot now)
+    {
+        _shut.Clear();
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (!now.Alive[i] || now.Housed[i] < 0 || now.Player[i] != Battle.Player || _shut.Exists(s => s.Refinery == now.Housed[i])) continue;
+            if (!Hud.Sight.See(now.Place[now.Housed[i]] + Vector3.Up * 13, out Vector2 at)) continue;
+            at.Y -= 34;
+            var box = new Rect2(at - Vector2.One * 19, Vector2.One * 38);
+            if (!GetViewportRect().Intersects(box) || Hud.IsUnderPanel(box)) continue;
+            _shut.Add((box, now.Housed[i]));
+            Disc(this, at, 19, Sea);
+            Disc(this, at, 16.5f, new Color(Dark, 1));
+            Icon(this, "truck", at, 24, Ink);
+            Disc(this, at + new Vector2(14, 13), 9, new Color(Dark, 1));
+            Icon(this, "shield", at + new Vector2(14, 13), 15, Sea);
         }
     }
 }

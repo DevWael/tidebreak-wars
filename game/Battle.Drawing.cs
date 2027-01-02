@@ -343,7 +343,7 @@ public partial class Battle
             float heading = i < _before.Count && _before.Alive[i] ? Mathf.LerpAngle(_before.Heading[i], Now.Heading[i], blend) : Now.Heading[i];
             Mover kind = Now.Kind[i];
             if (kind == Mover.Fixed) { DrawBuilding(i, place, level, delta); continue; }
-            if (Now.Within[i] >= 0) continue; // at a window: DrawHouses
+            if (Now.Within[i] >= 0 || Now.IsInside(i)) continue; // at a window: DrawHouses. Or behind the gate of a refinery
             if (IsGiant(Match.World.Types[Now.Type[i]])) continue; // DrawGiants
             if (IsOfIsle(Match.World.Types[Now.Type[i]])) { if (Selected.Contains(i)) Ring(place, Vector3.Up, 15, 0.4f, new Color(1f, 0.5f, 0.3f, 0.95f)); continue; } // DrawIsle
             if (Now.Depths[i] != Depth.None) place.Y -= Sink(i, place, level, delta);
