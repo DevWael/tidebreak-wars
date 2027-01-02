@@ -68,7 +68,7 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
             army = [.. army.Where(i => !World.IsInside(i) && World.Order[i] != OrderKind.Enter)];
         }
         // Who is needed for a goal that is an enemy attacks it, and the others stay where they are.
-        if (goal.Carry is { } fighters && !plan.Places.ContainsKey(at) && match.UnitsOf(at).Any(i => World.Team[i] == 1))
+        if (goal.Carry is { } fighters && !plan.Places.ContainsKey(at) && match.UnitsOf(at).Any(i => match.IsFoe(i)))
         {
             int[] idle = [.. Named(fighters).Where(i => World.Order[i] == OrderKind.None && World.Aim[i] < 0).Select(World.IdOf)];
             if (idle.Length > 0) match.Give(new Command(Who, OrderKind.AttackMove, cell, -1, idle));
@@ -91,7 +91,7 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
         bool fresh = _goal != goalNow || goal.Until != null && plan.Players[Who].Base || World.Tick - _sent > 45 * Tide.TicksPerSecond; // the computer that builds calls them home at once
         if (fresh) (_goal, _sent) = (goalNow, World.Tick);
         int[] go = [.. army.Where(i => World.Map.Between(World.CellOf(i), cell) > 12_000L * 12_000 && (fresh || World.Order[i] == OrderKind.None && World.Aim[i] < 0)).Select(World.IdOf)];
-        if (go.Length > 0) match.Give(new Command(Who, OrderKind.AttackMove, cell, -1, go));
+        if (go.Length > 0) match.Give(new Command(Who, goal.Runs ? OrderKind.Move : OrderKind.AttackMove, cell, -1, go));
     }
 
     /// <summary>Most of the army stays with somebody and goes for whoever comes near him. Returns those who go on to the mark.</summary>
@@ -101,7 +101,7 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
         army = [.. army.Where(i => i != ward)];
         int at = World.CellOf(ward), near = army.Count(i => World.Map.Between(World.CellOf(i), at) < 45_000L * 45_000);
         int[] first = goal.Carry != null ? [] : [.. army.OrderByDescending(i => World.TypeOf(i).Speed).Take(Math.Max(3, army.Length / 4))], guards = [.. army.Except(first)];
-        int enemy = Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Team[i] == 1 && World.Kind[i] is not (Mover.Air or Mover.Fixed) && World.Views[0].CanSee(i) && World.DistanceBetween(ward, i) < 110_000L * 110_000).DefaultIfEmpty(-1).MinBy(i => i < 0 ? 0 : World.DistanceBetween(ward, i));
+        int enemy = Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && match.IsFoe(i) && World.Kind[i] is not (Mover.Air or Mover.Fixed) && World.Views[0].CanSee(i) && World.DistanceBetween(ward, i) < 110_000L * 110_000).DefaultIfEmpty(-1).MinBy(i => i < 0 ? 0 : World.DistanceBetween(ward, i));
         bool goes = near >= Math.Min(4, army.Length) && (enemy < 0 || World.DistanceBetween(ward, enemy) > 75_000L * 75_000 || match.World.Tick - (Who == 0 ? match.Mission!.GoalSince : match.Mission!.SecondSince) > 6 * 60 * Tide.TicksPerSecond);
         if (goal.Carry != null) match.Give(new Command(Who, goes ? OrderKind.Move : OrderKind.None, goes ? cell : -1, -1, [World.IdOf(ward)]));
         int to = enemy >= 0 ? World.CellOf(enemy) : at;
@@ -145,7 +145,7 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
         int[] crews = [.. army.Where(i => World.TypeOf(i).Repairs && Far(i) > 40_000L * 40_000)];
         if (crews.Length == 0) return [];
         bool found = crews.Any(i => World.Mines.Any(m => !m.Sea && m.Side != 0 && m.IsKnownTo(0) && World.Map.Between(World.CellOf(i), World.Map.CellAt(m.X, m.Y)) < 27_000L * 27_000));
-        int front = crews.MinBy(Far), enemy = Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Team[i] == 1 && World.TypeOf(i).Damage > 0 && World.Views[0].CanSee(i) && World.DistanceBetween(front, i) < 90_000L * 90_000).DefaultIfEmpty(-1).MinBy(i => i < 0 ? 0 : World.DistanceBetween(front, i));
+        int front = crews.MinBy(Far), enemy = Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && match.IsFoe(i) && World.TypeOf(i).Damage > 0 && World.Views[0].CanSee(i) && World.DistanceBetween(front, i) < 90_000L * 90_000).DefaultIfEmpty(-1).MinBy(i => i < 0 ? 0 : World.DistanceBetween(front, i));
         if (enemy >= 0 && !found)
         {
             match.Give(new Command(Who, OrderKind.None, -1, -1, [.. crews.Select(World.IdOf)]));

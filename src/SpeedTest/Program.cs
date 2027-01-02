@@ -215,6 +215,7 @@ if (mode == "lasttogether") return LastTogether.Run(args[1..]);
 if (mode == "wars") { WarCheck.Run(Number(1, 300)); return 0; }
 if (mode == "hunt") return Hunt.Run(args[1..]) == 0 ? 0 : 1;
 if (mode == "ferries") return Ferries.Run(args[1..]) == 0 ? 0 : 1;
+if (mode == "orders") return Orders.Run(args[1..]);
 if (mode == "missions") { Missions.Run(args[1..]); return 0; }
 if (mode == "pace") { Pace.Run(args[1..]); return 0; }
 if (mode == "ground") return Ground.Show(args[1..]);

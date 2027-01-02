@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
-  <ItemGroup><EmbeddedResource Include="../../data/game/*.csv;../../data/game/*.txt" LogicalName="%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/maps/*.*" LogicalName="maps/%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/missions/*.json" LogicalName="missions/%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/missions/together/*.json" LogicalName="together/%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/sharp/*.json" LogicalName="sharp/%(Filename)%(Extension)" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="../../data/game/*.csv;../../data/game/*.txt" LogicalName="%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/maps/*.*" LogicalName="maps/%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/missions/*.json" LogicalName="missions/%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/missions/together/*.json" LogicalName="together/%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/sharp/*.json" LogicalName="sharp/%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/orders/*.*" LogicalName="orders/%(Filename)%(Extension)" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../NewCoast/TidebreakWars.NewCoast.csproj" /></ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="TidebreakWars.Rules.Tests" />

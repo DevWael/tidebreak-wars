@@ -1,0 +1,340 @@
+# The sentences of the field orders: docs/field-orders.md. Each line: moment | who | mood | sentence. Several lines with the same moment are a choice, and "who" may be left out.
+# Whole sentences only, never one that is put together from words. 15 words at most, goals 30 letters at most.
+
+[any]
+first | usa | calm | Good morning. Your file is thin. I shall write in it today.
+first | usa | calm | I have coffee, a telescope and all day. And you?
+first | france | calm | We have not met. What a pity, and what a nice evening for it.
+first | france | calm | I came early. One should see the stage before the play.
+first | germany | calm | Twelve minutes, then lunch. I do not plan for delays.
+first | germany | calm | You are number four on my list. Please do not move.
+first | pakistan | calm | Sit down, the tea is hot. We can fight when it is cold.
+first | pakistan | calm | No hurry. The sea is late too.
+first | ukraine | happy | First one to the water wins! You did not hear me? Too late!
+first | ukraine | happy | I have parked already. Where are you?
+first | russia | calm | Good day. That was my speech.
+first | russia | calm | I am here. That is usually enough.
+first | china | calm | I open with a small move. The large ones come later.
+first | china | calm | You have the white pieces. I like to see what people do.
+first | egypt | happy | Welcome to my building site! Mind the cement, and mind my tanks.
+first | egypt | happy | We open today! Well, we finish the roof tomorrow.
+first | north-korea | calm | The harbour is swept. Please keep it that way.
+first | north-korea | calm | I have inspected this coast. You are the only thing out of place.
+first | iran | calm | The birds have told me that you are coming. They were not impressed.
+first | iran | calm | A quiet morning. Let us see how long the birds stay.
+beaten | usa | worried | I have read my notes on you. All of them. Twice.
+beaten | usa | calm | Last time I ran out of coffee. Today I brought the machine.
+beaten | france | calm | You were better last time. I have told nobody.
+beaten | france | happy | I have thought of you all week. Not kindly.
+beaten | germany | worried | You are not on my list any more. You have a list of your own.
+beaten | germany | calm | My last report had one page. It said: again.
+beaten | pakistan | calm | Last time my tea went cold because of you. I remember such things.
+beaten | pakistan | happy | You won. I have slept well all the same. Shall we?
+beaten | ukraine | happy | Last time I had a flat tyre. Everybody knows that!
+beaten | ukraine | worried | I want that one back. Ready? I am not waiting!
+beaten | russia | worried | Last time. Hm. Now.
+beaten | russia | calm | You won. I was there.
+beaten | china | calm | I have played our last game again. You had one good move.
+beaten | china | calm | I lost a tower to you. Today I bring two.
+beaten | egypt | happy | You knocked down my wall! I have built it thicker. Look!
+beaten | egypt | worried | My workers still talk about you. It is not good for the work.
+beaten | north-korea | calm | After your last visit I swept for three days.
+beaten | north-korea | worried | My report about you was short. I did not like it.
+beaten | iran | calm | After our last meeting no bird sang here for a week.
+beaten | iran | calm | You cut down a tree of mine last time. I have planted ten.
+won | usa | happy | You again! I had closed your file.
+won | usa | happy | Last time was easy to write down. Half a page.
+won | france | happy | Back so soon? You did not like the ending?
+won | france | happy | The same play again? I know my part.
+won | germany | happy | You are still on my list. I had already made the tick.
+won | germany | calm | Same time, same place, same result. I like order.
+won | pakistan | happy | Welcome back. Your cup still stands here.
+won | pakistan | calm | You learn slowly. So does the sea, and look how large it is.
+won | ukraine | happy | Ha! Do you want to see my back lights again?
+won | ukraine | happy | Slow one! I nearly went home without you.
+won | russia | happy | Again. Good.
+won | russia | calm | You came back. I like that.
+won | china | happy | The same opening? I have kept the board as it was.
+won | china | calm | Last time you lost in the middle. People always do.
+won | egypt | happy | My friend! Your old place is still a hole. Mind it.
+won | egypt | happy | You came back to help with the roof? No? Pity.
+won | north-korea | calm | You left things lying here last time. I have numbered them.
+won | north-korea | happy | Punctual. At least that.
+won | iran | happy | You are back before the storks. How nice.
+won | iran | calm | The grass has just grown over last time.
+twice | usa | calm | Twice is no accident. I have asked for more tanks, and I got them.
+twice | france | calm | Twice! So tonight I have brought the whole orchestra.
+twice | germany | worried | Twice. I have written a new list. It is called more of everything.
+twice | pakistan | calm | Twice you have beaten me. My uncle has sent tanks. He has many.
+twice | ukraine | worried | Twice? Good. I have bought a bigger engine. For everybody.
+twice | russia | worried | Two times. So now twice as many.
+twice | china | calm | Two games lost. Today I play with a second queen.
+twice | egypt | happy | Twice! I have called all my cousins. They brought their tanks.
+twice | north-korea | calm | Two defeats. I have written to the ministry, and the ministry has answered.
+twice | iran | calm | Twice. I have called every bird that I know. Look up, and then look down.
+help | | calm | You are nearly alone. I have found somebody who was asleep.
+help | | worried | Hold on. These were my cooks, but they can shoot.
+help | | calm | Here are a few more. Please bring some of them back.
+help | | happy | They volunteered! I only had to shout a little.
+help | usa | calm | I have people left from page two. Take them.
+help | france | happy | Nobody should dance alone. I send you company.
+help | germany | calm | Reserves. They were on the list under rainy days.
+help | pakistan | calm | My guests have finished their tea. They are yours now.
+help | ukraine | happy | I send you my fastest! They will be there before this sentence.
+help | russia | calm | Take these. Do not thank me.
+help | china | calm | Pawns. Never forget what a pawn can become.
+help | egypt | happy | The whole night shift is on its way to you! With sandwiches!
+help | north-korea | calm | Replacements, in order of height.
+help | iran | calm | They were watching birds. Now they help you.
+
+[late]
+title | | | The Last Ship
+title | | | Four Ships Home
+title | | | Somebody Is Late
+title | | | The Long Pier
+order | | calm | Four ships take our people home. Hold the pier until the last one leaves.
+order | | calm | We close this pier today. Nobody stays behind, and nobody pushes.
+order | | calm | Four ships, one pier, and an army that wants it. Keep it for us.
+goal | | | Hold the pier
+goal-wait | | | Hold the pier until high water
+start | | calm | The captains say: we wait for nobody. So let us be quick.
+start | | calm | All aboard! The timetable says that we wait for nobody.
+start | | calm | I have a bell and a list. We wait for nobody, not even for me.
+start | germany | calm | Four ships, four times on my list. We wait for nobody.
+start | france | happy | Four ships and no orchestra. One leaves as one can. We wait for nobody.
+start | russia | calm | People. Ships. Go. We wait for nobody.
+away1 | | calm | The first one is off. The school, two teachers and a parrot.
+away1 | | happy | One is away. They wave. Do wave back, if you have a hand free.
+away1 | | calm | Number one has left. The baker took his oven.
+away2 | | calm | Number two. It lies deep in the water: somebody took the piano.
+away2 | | calm | Two are away. The mayor wanted to speak, so we left quickly.
+away2 | | happy | The second one is gone. Two hundred chickens are on it. We counted twice.
+away3 | | calm | Three are away. One more, and then the last one turns off the light.
+away3 | | happy | Number three! Only ours is missing now. It must come any minute.
+away3 | | calm | Three. The fourth is mine, and it is never late.
+turn | | worried | The last ship is late. No, worse: it sits on a sandbank, and the water leaves.
+turn | | worried | I can see our ship. It does not move. There is sand under it and no sea.
+turn | | embarrassed | About the last ship. The captain wanted to take a short way. It was very short.
+turn-foe | | happy | One ship on the sand? Then I have time. You do not.
+turn-foe | | calm | I see your ship. It leans a little. I shall come over and help you wait.
+turn-foe | pakistan | happy | Your ship is late? Tea teaches one to wait. My tanks never learned it.
+turn-foe | germany | calm | Your ship is eleven minutes late. I do not say that with pleasure. Yes, I do.
+turn-foe | ukraine | happy | Your ship has parked? On sand? I like that captain!
+flat | | worried | And now there is a second way to us, where the sea was.
+flat | | worried | Look behind you. That was water a moment ago.
+free | | happy | The water is back! She floats! Keep them off until she is here.
+free | | happy | She moves! She moves! Who said that this captain is no good? I did. I take it back.
+free | | happy | High water! The last ship is on her way, backwards, but on her way.
+there | | happy | She is here. Everybody aboard, and mind the step, it is new.
+there | | calm | She is at the pier. Her captain is very red. Say nothing.
+end | | happy | The captains wait for nobody. This one waits for you. So do I.
+end | | happy | I said that we wait for nobody. That was before I had seen you on this pier.
+end-foe | | calm | An empty pier. I have won a bench and a lamp.
+end-foe | | tired | They left me the chickens' food. It is something.
+end-foe | france | calm | Everybody has gone, and I had only just arrived. How rude, and how well done.
+end-foe | russia | calm | Empty. Good bench.
+end-last | | calm | Did somebody turn off the light? No? Then we have to come back one day.
+end-last | | happy | Keep the bell. Next time you are the one who says that we wait for nobody.
+lost | | | The pier was lost before the last ship came.
+part1 | | | holds the road
+part2 | | | holds the sand
+
+[back]
+title | | | The Wrong Direction
+title | | | Home Before the Water
+title | | | Forgotten Something
+title | | | There and Back
+order | | worried | We have lost this battle. Now run, and run before the sea does.
+order | | worried | It went badly. There is sand between us and home, and later there is sea.
+order | | calm | An orderly retreat, please. That means quickly.
+goal-home | | | Home, before the water comes
+goal-back | | | Go back over the water
+goal-stay | | | Hold it until everybody is there
+start | | worried | That is not one army, that is all of them. Leave the coffee. Go!
+start | | worried | Run! The coffee is still hot, leave it where it is!
+start | | worried | I have counted them and then I stopped. Home, over the sand. Leave the coffee!
+start-foe | | happy | You are going? But we have only just set the table.
+start-foe | | happy | Run as you like. I have more tanks than you have road.
+start-foe | russia | calm | They run. We follow. Simple.
+start-foe | ukraine | happy | A race? You should have said so! Everybody after them!
+start-foe | china | calm | You give up the centre of the board. I accept.
+sea | | happy | The sea turns. Do they know what they are standing on? Nobody tell them.
+sea | | calm | Water. Off the sand, all of you! They do not look at it. Look at them!
+sea | | happy | Keep going. The sea is coming, and it is on our side today.
+count | | worried | We are all here. One, two, three. No. Somebody is missing.
+count | | worried | Everybody home? Then why is there a chair free?
+count | | worried | I have counted three times. We left somebody over there, beside the coffee.
+count-foe | | tired | My tanks. They are wet. They are very, very wet.
+count-foe | | worried | Nobody had told me about this sea. I shall speak to somebody.
+count-foe | germany | worried | I had high water on my list. On the other side of the page.
+count-foe | egypt | worried | I work with water all my life, and it does this to me!
+count-foe | north-korea | worried | My column is under water, in a perfect line. I am almost proud.
+turn | | calm | Now it is water, and we have boats. They look the other way. Shall we?
+turn | | happy | They think that we are still running. Take the boats and turn round.
+turn | | calm | Nobody expects an army that has just run away. I like that. Boats!
+found | | happy | We have them! And look, the coffee stands where we left it.
+found | | happy | There they are. They say that it was rather quiet without us.
+found | | happy | Found! They had locked the door and turned off the light. Clever people.
+end | | happy | Here we ran away this morning. And here we stand. The coffee is still warm.
+end | | happy | The same place, the same table. Only the others have gone.
+end-foe | | tired | You ran away and you won. How do I write that down?
+end-foe | | calm | Next time I run away first.
+end-foe | russia | tired | You ran. You came back. I did not understand it.
+end-foe | france | calm | You left, I was happy, you returned. That is a whole play.
+end-foe | pakistan | calm | I had just sat down at your table. Is this your coffee? It is good.
+end-last | | happy | And the next time somebody stays behind, he makes the coffee.
+end-last | | calm | Let us not tell anybody which way we went first.
+lost | | | Nobody came home before the water.
+lost-late | | | Nobody came back for them.
+
+[swims]
+title | | | Borrowed for the Night
+title | | | No Handbook
+title | | | It Has No Brakes Either
+title | | | The Shed on the Hill
+order | | calm | In their shed stands a new tank. I would like to look at it, at home.
+order | | happy | They have built something, and they are very proud of it. Fetch it, please.
+order | | calm | Go over the sand, open the shed, come back. Nobody has lost a tank to me yet.
+name | | | The New One
+goal-get | | | Get the tank in the shed
+goal-home | | | Bring it home over the sand
+goal-guard | | | Guard it, it has stopped
+goal-leave | | | Leave it! Home, off the sand!
+goal-wait | | | Hold the shore
+start | | calm | There is a handbook too, but it is thick. Leave it. How hard can it be?
+start | | calm | They say that the handbook has four hundred pages. We only need the tank.
+start | | happy | Quietly. Take the tank and leave the handbook, nobody reads those.
+start-foe | | calm | Everything is quiet here. I have just looked at our new one. It shines.
+start-foe | | happy | I have shown it to my mother. She wants one too.
+start-foe | russia | calm | New tank. Shed is shut. Good.
+got | | happy | It starts! Listen to that! Now home, over the sand, gently.
+got | | happy | You have it. Two pedals, one wheel and eleven red buttons. Touch none.
+got | | calm | It is ours. It smells of paint. Drive it home before they smell it too.
+alarm | | worried | Who is out with my tank? It has not been waxed yet!
+alarm | | worried | My shed is open, and there is a hole in it that looks like my tank.
+alarm | germany | worried | One tank too few. I have counted twice. Stop them!
+alarm | ukraine | worried | Hey! Nobody drives it before me! Nobody!
+turn | | worried | It has stopped. In the middle of the sea. I mean, where the sea will be.
+turn | | worried | It stands still, and a small lamp is on. There is a fish on the lamp.
+turn | | worried | Nothing moves. Somebody must have touched a red button.
+why | | worried | The lamp is not in my notes. It would be in the handbook.
+why | | worried | I have hit it with a spanner. Now there are two lamps.
+why | | worried | Perhaps it is thirsty. Do not laugh. Do you have a better idea?
+leave | | worried | The water is coming. Leave it, everybody off the sand! I stay with it a little.
+leave | | sad for one | It was a beautiful tank. Go home, all of you, before the sea is here.
+leave | | worried | We cannot pull it. We cannot push it. Run! I am sorry, little one.
+leave-foe | | worried | You leave it in the SEA? Get it out, all of you, everybody, now!
+leave-foe | | worried | My tank! In salt water! Forward, all of you, never mind your shoes!
+swims | | happy | Wait. What is that wave? It moves. It SWIMS! It was waiting for the water!
+swims | | happy | I do not believe it. It comes home by itself. The fish on the lamp: that was it!
+swims | | happy | It floats! Page one of the handbook, I bet: please add sea!
+swims-foe | | embarrassed | Of course it swims. That was the secret. And now everybody knows it.
+swims-foe | | worried | It swims better with you than with us. That hurts.
+end | | happy | It has come home, and it shakes itself like a dog. May we keep it?
+end | | happy | Now I know why there was a handbook. Next time we take both.
+end-foe | | calm | Keep it. But read page two hundred, before you turn left.
+end-foe | | tired | I send you the handbook. I cannot look at it any more.
+end-foe | russia | calm | It likes you. Keep it. Wax it on Sundays.
+end-last | | calm | Who touches the red button now? Nobody. Good.
+end-last | | happy | It stands in our shed now. I have told my mother.
+lost | | | They took it back on the beach.
+lost-slow | | | It took too long, and they moved the tank away.
+
+[lamp]
+title | | | Light On, Light Off
+title | | | The Lamp on the Pier
+title | | | Three Ships in the Dark
+title | | | Please Leave It On
+order | | calm | Three ships come tonight without a chart. Show them a light.
+order | | calm | Stand at the lamp and it burns. The ships will find it, and so will others.
+goal | | | Light the lamp, bring them in
+goal-fourth | | | Keep the lamp burning
+start | | calm | The ships only sail while the lamp burns. Three are on the list. Three.
+start | | calm | No moon, no chart, one lamp. Three ships are on my list for tonight.
+start | | calm | Put somebody beside the lamp. There are three ships on the list, not one more.
+rule | | calm | When it gets hot, step away from the lamp. In the dark nobody finds you.
+rule | | calm | Too many guests? Turn off the light. The ships wait, and so do the others.
+start-foe | | happy | A light! How kind. I had nearly gone past you.
+start-foe | | happy | Who sits there with a lamp, in the middle of the night? I shall ask.
+start-foe | france | happy | A candle by the sea! And I was not invited?
+start-foe | russia | calm | Light. Good. We go to light.
+start-foe | north-korea | worried | That lamp is not in my register. I shall correct it.
+in1 | | happy | The first one is in. The captain kisses the pier. Let him.
+in1 | | calm | One is here. Two are out there, with their eyes wide open.
+in2 | | happy | Number two. They say that the light went off and on. I said: wind.
+in2 | | calm | Two are in. Their cook has made soup for your people.
+in3 | | happy | Three! That is the whole list. Light off, good night.
+in3 | | calm | Number three. I fold up my list. We can all go to bed.
+turn | | worried | That is strange. There is a fourth one out there. I have only three on the list.
+turn | | worried | Wait, do not go to bed. Somebody else is sailing to our lamp.
+asks | | worried | That one is mine. Please. Would you leave the light on?
+asks | | ashamed | This is not easy for me. It is my ship, and it has no light. Would you?
+asks | russia | worried | My ship. Dark out there. Leave it on. Please.
+asks | germany | worried | It is mine. I forgot a lamp on my list. Please leave yours on.
+asks | ukraine | worried | My little brother steers that one, and he drives like me! Leave it on, please!
+asks | pakistan | worried | My whole family is on it. I ask you as a neighbour: the light.
+who | | worried | Those who come now are not my people. They want the ship. Mine fight beside you.
+who | | worried | Pirates! They saw the light as well. My people stand with you now.
+end-foe | | happy | They are in, all of them. You burned your oil for me. I shall not forget it.
+end-foe | | touched | All safe. I had a fine speech about beating you. I have lost the page.
+end | | happy | Four ships. I write it on the list by hand. It looks better so.
+end | | happy | Three on the list and one from the heart. Light off, everybody.
+end-last | | happy | Good night, lamp. Tomorrow we are enemies again. Not before breakfast.
+end-last | | calm | I owe you one lamp full of oil. Shall I bring it with tanks or without?
+lost | | | The lamp was lost.
+lost-old | | | The night is over, and the ships have sailed on.
+
+[liar]
+title | | | Two Voices
+title | | | One of Them Lies
+title | | | Who Do You Believe?
+title | | | North, He Said
+order | | calm | Our radio has two voices tonight, and one of the two always lies.
+order | | calm | Somebody lies on this radio. It is always the same one. Find out who.
+goal-choose | | | One is right: you decide
+goal-other | | | Now take the other one
+goal-same | | | Go where both of them say
+goal-save | | | Protect them
+start | | calm | There are two crates near you, and one is a trap. I know which. Believe me.
+start | | calm | I only ever want your best. Remember that when the other one speaks.
+start-foe | | calm | Your friend talks a lot. I am your enemy, so why would I lie?
+start-foe | | happy | Ask yourself which of us has something to hide. I have a whole army, and I show it.
+says-up | | calm | Take the northern one. Not the southern one.
+says-up | | calm | North. I would bet my boots on it.
+says-up | | calm | The good one lies in the north, as always.
+says-up | russia | calm | North.
+says-up | ukraine | happy | North, and quickly!
+says-up | germany | calm | North. It is underlined on my list.
+says-up | iran | calm | The birds sit in the north. They know where it is quiet.
+says-up | france | calm | North, my dear. The south is so loud this year.
+says-down | | calm | Take the southern one. Not the northern one.
+says-down | | calm | South. Would I lie to you?
+says-down | | calm | The good one lies in the south. Trust me.
+says-down | russia | calm | South.
+says-down | ukraine | happy | South! Go, go, go!
+says-down | germany | calm | South. I have checked it three times.
+says-down | iran | calm | South. There is a nest in the crate, be gentle.
+says-down | france | calm | South. One always goes south for pleasure.
+caught | | embarrassed | Oh. That one. I must have held the map the wrong way round.
+caught | | happy | Did I say that one? How strange. Somebody is waiting there for you.
+caught | | amused | You believed me! Nobody ever does. I am touched.
+right1 | | happy | You see? That was true. There were people in the crate, they want to help.
+right1 | | happy | I said so. Now you know whose voice is worth something.
+right2 | | happy | Again the right one. We two should talk more often.
+right2 | | calm | Two times I told you the truth. It was not hard at all.
+same-liar | | worried | Listen! They have surrounded me. I am at the mark. This time it is true!
+same-liar | | worried | I need help, quickly, at the mark! I know what you think. But it is TRUE!
+same-honest | | worried | I do not like to say it, but there is no lie in that. Go there.
+same-honest | | worried | For once we say the same. Somebody has to go, and it is you.
+turn | | ashamed | You came. I would not have come. Not after everything that I said.
+turn | | touched | You believed me? Me? Then my people are your people.
+why | | ashamed | My own boss never believed me either. He has sent these here.
+why | | embarrassed | I only lie when I am nervous. I have been nervous for eleven years.
+end-honest | | happy | So. And which of us two do you believe from now on?
+end-honest | | happy | That was the truth, three times, and once from somebody else.
+end-liar | | happy | I shall never lie again. That was the last one. No, this one.
+end-liar | | happy | From today on I only tell the truth. Your shoes are open.
+end-last | | happy | Your shoes are fine. Come home.
+end-last | | calm | I have looked. They are not open.
+lost | | | Nobody was there to help in time.
+lost-slow | | | It took too long, and both voices are silent.

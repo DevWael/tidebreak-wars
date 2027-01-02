@@ -18,7 +18,7 @@ public sealed record GoalView(int Number, string Text, Vector3? Place, float Rea
         if (match.Mission is not { } mission || match.GoalOf(player) is not (>= 0 and var number) || match.MissionPlan is not { } plan) return null;
         MissionGoal goal = plan.Goals[number];
         (Vector3? place, float reach) = (null, 0);
-        if (goal.At is { } at && !match.IsHidden(goal) && match.SpotOfGoal(at) is >= 0 and var cell)
+        if (goal.At is { } at && !goal.Choice && !match.IsHidden(goal) && match.SpotOfGoal(at) is >= 0 and var cell)
             (place, reach) = (Snapshot.OnGround(match.World.Map, cell), plan.Places.TryGetValue(at, out int[]? spot) ? spot[2] : 16);
         return new(number, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, IsOpen(match, goal) || plan.IsSharp && goal.Until != null ? 0 : match.TicksOfGoal(goal), player == plan.Friend && plan.IsTwo ? mission.SecondSince : mission.GoalSince, goal.Need?.At(match.MissionLevel) ?? 0, match.CountOfGoal(goal),
             goal.Carry is { } ward ? Array.Find(match.UnitsOf(ward), i => match.World.Player[i] == player) is var i && match.UnitsOf(ward).Contains(i) && match.World.Player[i] == player ? i : -1 : -1);

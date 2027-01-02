@@ -96,7 +96,7 @@ public sealed partial class Match
         if (at == "parcels") return MissionPlan.Things!.Where((t, n) => t.Opens && !IsOpened(n)).Select(t => PlaceOf(t.At!)).DefaultIfEmpty(-1).First();
         if (at == "chairs") return NextChair();
         // Of several the first one who is still an enemy, or simply the first.
-        int slot = Those(at).Where(i => World.Team[i] == 1).Concat(Those(at)).DefaultIfEmpty(-1).First();
+        int slot = Those(at).Where(IsFoe).Concat(Those(at)).DefaultIfEmpty(-1).First();
         return slot < 0 ? -1 : World.CellOf(slot);
     }
 
@@ -184,6 +184,7 @@ public sealed partial class Match
     {
         foreach (MissionGroup group in MissionPlan!.Units ?? []) Send(group, quietly: true);
         SetTruce();
+        if (MissionPlan.Order is { Wear: > 0 } order) Wear(order);
     }
 
     private void RunMission()
@@ -246,6 +247,9 @@ public sealed partial class Match
         for (int d = 0; d < what.Do.Length; d++) Do(mission, plan, n, d);
     }
 
+    // In a field order two enemies can fight each other: then there is a side 2.
+    internal bool IsFoe(int i) => World.Team[i] == 1 || World.Team[i] == 2 && MissionPlan!.Order != null;
+
     private bool HasHappened(string id) => Mission!.Happened[Array.FindIndex(MissionPlan!.Events, e => e.Id == id)] >= 0;
 
     private bool IsSo(Mission mission, MissionQuestion q)
@@ -262,6 +266,7 @@ public sealed partial class Match
         if (q.Money is { } money) return Players[0].Money >= money.At(MissionLevel);
         if (q.Not != null) return !HasHappened(q.Not);
         if (q.Counts is { } counts) return CountOf(counts, q.Of) is var so && so >= (q.Least ?? 0) && so <= (q.Most ?? int.MaxValue);
+        if (q.Ahead != null) return Those(q.Ahead).Count() - Those(q.Of!).Count() >= (q.Least ?? 1);
         if (q.Isle is { } does) return World.Isle?.State == does;
         if (q.Opened is { } opened) return mission.Opened.Count(t => t >= 0) >= opened;
         return mission.Happened[Array.FindIndex(MissionPlan!.Events, e => e.Id == q.After)] is >= 0 and var at && World.Tick - at >= seconds;
@@ -306,7 +311,7 @@ public sealed partial class Match
         }
         int player = who is "own" or "first" ? 0 : who == "second" ? MissionPlan!.Friend : who.StartsWith("player:") ? int.Parse(who.AsSpan(7)) : -1;
         bool both = who == "own" && MissionPlan!.IsTwo;
-        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && (both ? MissionPlan!.IsPerson(World.Player[i]) : player >= 0 ? World.Player[i] == player : World.Team[i] == (who == "ours" ? 0 : 1))) yield return i;
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && (both ? MissionPlan!.IsPerson(World.Player[i]) : player >= 0 ? World.Player[i] == player : (who == "ours" ? World.Team[i] == 0 : IsFoe(i)))) yield return i;
     }
 
     private void Do(Mission mission, MissionPlan plan, int n, int d)
@@ -330,6 +335,7 @@ public sealed partial class Match
             if (whose != 0) Tell(EventKind.GoalDone, goal, whose == 2 ? 2 : plan.IsTwo && whose == 1 ? 1 : 0);
         }
         if (deed.Send is { } group) Send(group, quietly: false);
+        if (deed.Mirror > 0) Mirror(deed);
         DoLight(mission, deed);
         if (deed.Sits) SitDown(World.Isle!);
         if (deed.Calm is { } calm) World.HoldSea(calm.At(MissionLevel) * Tide.TicksPerSecond);
@@ -364,7 +370,7 @@ public sealed partial class Match
         if (deed.Peace)
         {
             (mission.Peace, mission.Goal, mission.Second) = (true, -1, -1);
-            int[] enemies = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Team[i] == 1 && World.Kind[i] != Mover.Fixed)];
+            int[] enemies = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && IsFoe(i) && World.Kind[i] != Mover.Fixed)];
             foreach (int i in enemies)
             {
                 World.Give(new Command(World.Player[i], OrderKind.SetStance, (int)Stance.HoldFire, -1, [World.IdOf(i)]));

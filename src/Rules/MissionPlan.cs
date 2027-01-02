@@ -65,10 +65,13 @@ public enum MissionTask : byte { Guard, Move, Attack, Hold, Hunt, Inside, Stand,
 /// <param name="Fell">The goal shows how many of this tag are gone, of Need.</param>
 /// <param name="Counts">The goal shows this number, of Need. Of is as in a question.</param>
 /// <param name="Lures">Only for the pilot: soldiers stand still at the mark, so that whoever has this tag comes there. The others follow him.</param>
+/// <param name="Choice">The player has to decide where to go: no mark, and the pilot knows it.</param>
+/// <param name="Runs">Only for the pilot: nobody stops to fight on the way.</param>
+/// <param name="There">Who is counted is counted at this place, and the mark stands at At.</param>
 /// <param name="Escort">Only for the pilot: most of the army stays with whoever has this tag, and only a few go to the mark.</param>
 public sealed record MissionGoal(string Id, string Text, string? At = null, ByLevel? Money = null, TidePhase? Until = null, ByLevel? Seconds = null, string? Carry = null, string? By = null, string? Dock = null, string? Stay = null, ByLevel? Hidden = null,
     string? Who = null, ByLevel? Need = null, bool Storm = false, string? Escort = null, string? Fell = null,
-    MissionCount? Counts = null, string? Of = null, string? Lures = null);
+    MissionCount? Counts = null, string? Of = null, string? Lures = null, bool Choice = false, string? There = null, bool Runs = false);
 
 /// <summary>Something that has to be so. One question for each entry: the first of Near, Alive, Vent, Place, Tide, Money, After, Not that is there says which.</summary>
 /// <param name="Near">So many of Who are within a place, or within Reach m of the first one who has this tag.</param>
@@ -83,9 +86,10 @@ public sealed record MissionGoal(string Id, string Text, string? At = null, ByLe
 /// <param name="Not">An event has not happened.</param>
 /// <param name="Opened">So many parcels are open.</param>
 /// <param name="Isle">The walking island does this now.</param>
+/// <param name="Ahead">There are at least Least more of this tag than of Of.</param>
 /// <param name="Counts">Something that is counted is at Least or at Most so much: see MissionCount. Of is the tag or the event that it asks for.</param>
 public sealed record MissionQuestion(string? Near = null, string? Alive = null, string Who = "own", string? Type = null, int? Least = null, int? Most = null, string? Vent = null, string? Place = null, int Side = 0,
-    TidePhase? Tide = null, ByLevel? Money = null, string? After = null, string? Not = null, ByLevel? Seconds = null, int? Opened = null, int Reach = 0, MissionCount? Counts = null, string? Of = null, IsleState? Isle = null, bool Out = false);
+    TidePhase? Tide = null, ByLevel? Money = null, string? After = null, string? Not = null, ByLevel? Seconds = null, int? Opened = null, int Reach = 0, MissionCount? Counts = null, string? Of = null, IsleState? Isle = null, bool Out = false, string? Ahead = null);
 
 /// <summary>Something that happens. One thing for each entry.</summary>
 /// <param name="Say">Who speaks: Text are his words, Mood how he says them.</param>
@@ -116,11 +120,12 @@ public sealed record MissionQuestion(string? Near = null, string? Alive = null, 
 /// <param name="Holds">These do not shoot any more, until Fights.</param>
 /// <param name="Sits">The walking island sits down for good, and does no more harm.</param>
 /// <param name="Dive">For the eye only: the camera goes under the sea and looks at this place, for Seconds. It has to be after Peace.</param>
+/// <param name="Mirror">Player gets the same army that the player has made himself, so many percent of it: it comes at At and attacks To.</param>
 /// <param name="End">"won", or "lost" with Text for why.</param>
 /// <param name="For">In a mission for two: the goal is only for the first person (0) or for the second (1), and words are said to this one. Left out: both.</param>
 public sealed record MissionDeed(string? Say = null, string? Text = null, string Mood = "", string? Goal = null, string? Done = null, MissionGroup? Send = null, string? Order = null, MissionTask Task = MissionTask.Attack, string? To = null,
     string? Join = null, int Player = 0, ByLevel? Pay = null, ByLevel? Give = null, string? Look = null, int Seconds = 0, bool Ask = false, string? At = null, string? Take = null, bool Peace = false, string? End = null, string? Mines = null, bool Sea = false, ByLevel? Calm = null, ByLevel? Skip = null, string? Gone = null,
-    WeatherKind? Weather = null, ByLevel? Lasts = null, string? Wake = null, string? Sleep = null, bool? Dark = null, bool Morning = false, string? Frail = null, string? Fights = null, string? Safe = null, string? Holds = null, int? For = null, bool Sits = false, string? Dive = null)
+    WeatherKind? Weather = null, ByLevel? Lasts = null, string? Wake = null, string? Sleep = null, bool? Dark = null, bool Morning = false, string? Frail = null, string? Fights = null, string? Safe = null, string? Holds = null, int? For = null, bool Sits = false, string? Dive = null, int Mirror = 0)
 {
     /// <summary>Seconds from the order to the first gust: so long the sign beside the clock says it.</summary>
     public const int WeatherComes = 30;
@@ -178,12 +183,13 @@ public sealed record MissionIsle(string At, ByLevel Harm, ByLevel Money);
 /// <param name="Of">A mission for two: the id of the one that it is made from. See MissionPlan.Two.cs.</param>
 /// <param name="Friend">The player whom the second person leads, or 0.</param>
 /// <param name="Parts">What each of the two does, in a few words for the table.</param>
+/// <param name="Order">It was made by the game itself, from a number: docs/field-orders.md.</param>
 /// <param name="Tight">It is laid out so closely that vehicles stand where they are sent, and do not find themselves room (Wit.Parks).</param>
 /// <param name="Lasts">Minutes that two need on each level, for the table. Left out: Minutes.</param>
 public sealed partial record MissionPlan(string Id, string Campaign, int Number, string Title, string Map, int Minutes, MissionLine[] Briefing, MissionPlayer[] Players, Dictionary<string, int[]> Places, MissionGoal[] Goals, MissionEvent[] Events,
     MissionGroup[]? Units = null, SeaSpeed Sea = SeaSpeed.Slow, DayChoice Hour = DayChoice.Day, WeatherChoice Weather = WeatherChoice.None, bool Known = true, bool Landmarks = false, ByLevel? Money = null, MassWeapons Weapons = MassWeapons.None, string[]? Forbidden = null, int Seed = 1, MissionLock? Lock = null, MissionThing[]? Things = null,
     int SeaFrom = 0, MissionAim? Aim = null, MissionStar[]? Stars = null, int[]? Look = null, string? Of = null, int Friend = 0, string[]? Parts = null, ByLevel? Lasts = null,
-    MissionQuiet? Quiet = null, MissionTruce? Truce = null, MissionIsle? Isle = null, bool Tight = false)
+    MissionQuiet? Quiet = null, MissionTruce? Truce = null, MissionIsle? Isle = null, bool Tight = false, MissionOrder? Order = null)
 {
     /// <summary>All missions, campaign by campaign and in their order.</summary>
     public static readonly MissionPlan[] All = [.. typeof(MissionPlan).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("missions/") && n.EndsWith(".json")).Order(StringComparer.Ordinal)
@@ -207,7 +213,7 @@ public sealed partial record MissionPlan(string Id, string Campaign, int Number,
     /// <summary>Missions that are not in the list: for tests.</summary>
     internal static readonly List<MissionPlan> Extra = [];
 
-    public static MissionPlan? Find(string? id) => id == null ? null : Named(id); // most matches are none, and ask in each tick
+    public static MissionPlan? Find(string? id) => id == null ? null : FieldOrder.Is(id) ? FieldOrder.Find(id) : Named(id); // most matches are none, and ask in each tick
     private static MissionPlan? Named(string id) => All.FirstOrDefault(m => m.Id == id) ?? Sharp.FirstOrDefault(m => m.Id == id) ?? Two.FirstOrDefault(m => m.Id == id) ?? Extra.Find(m => m.Id == id);
 
     /// <summary>The next one of the campaign, or null after the last.</summary>
@@ -240,12 +246,12 @@ public sealed partial record MissionPlan(string Id, string Campaign, int Number,
     }
 
     /// <summary>The first mistake in a file, in words, or null. A name that is spelt wrongly must not wait for the player to find it.</summary>
-    private static string? Wrong(MissionPlan plan)
+    internal static string? Wrong(MissionPlan plan)
     {
         if (plan.Players.Length is < 2 or > World.MostPlayers) return "needs 2 to 8 players";
-        if (plan.Players[0].Side != 0 || plan.Players.Any(p => p.Side > 1) || plan.Players.All(p => p.Side == 0)) return "the player is on side 0, and there is a side 1";
+        if (plan.Players[0].Side != 0 || plan.Players.Any(p => p.Side > (plan.Order == null ? 1 : 2)) || plan.Players.All(p => p.Side == 0)) return "the player is on side 0, and there is a side 1";
         if (plan.Of != null && (plan.Friend <= 0 || plan.Friend >= plan.Players.Length || plan.Players[plan.Friend].Side != 0 || plan.Parts?.Length != 2)) return "a mission for two has a friend on side 0 and says what each does";
-        if (plan.Briefing.Length != (plan.IsSharp ? 1 : 3)) return "a briefing has three sentences, and a sharp battle one";
+        if (plan.Order == null && plan.Briefing.Length != (plan.IsSharp ? 1 : 3)) return "a briefing has three sentences, and a sharp battle one";
         if (plan.IsSharp && (plan.Aim == null || plan.Stars!.Length != 2)) return "a sharp battle has an aim and two more stars";
         if (plan.Players.Where((p, n) => n > 0 && !p.Base && p.Country == null && p.Army == null).Any()) return "who has no country needs an army";
         if (!MapFile.Knows(plan.Map)) return $"there is no map '{plan.Map}'";
@@ -271,18 +277,19 @@ public sealed partial record MissionPlan(string Id, string Campaign, int Number,
         foreach (MissionGoal goal in plan.Goals) if ((goal.Carry ?? goal.By) != null && !tags.Contains((goal.Carry ?? goal.By)!)) return $"the goal {goal.Id} carries '{goal.Carry ?? goal.By}', and nobody has that name";
         foreach (MissionGoal goal in plan.Goals) if (goal.Escort != null && !tags.Contains(goal.Escort)) return $"the goal {goal.Id} looks after '{goal.Escort}', and nobody has that name";
         foreach (MissionGoal goal in plan.Goals) if (goal.By != null && !Place(goal.Dock) || goal.Stay != null && !Place(goal.Stay)) return $"the goal {goal.Id} has no place for its transports, or for who stays";
-        foreach (MissionGoal goal in plan.Goals) if (goal.Who != null && (!Who(goal.Who) || !Place(goal.At) || goal.Need == null)) return $"the goal {goal.Id} counts '{goal.Who}', and does not say where or how many";
+        foreach (MissionGoal goal in plan.Goals) if (goal.Who != null && (!Who(goal.Who) || !Place(goal.There ?? goal.At) || goal.Need == null)) return $"the goal {goal.Id} counts '{goal.Who}', and does not say where or how many";
         foreach (MissionGoal goal in plan.Goals) if (goal.At != null && !Place(goal.At) && !(goal.At == "parcels" && parcels) && !(goal.At == "chairs" && plan.Things?.Any(t => t.Type == MissionThing.Chair) == true) && !tags.Contains(goal.At)) return $"the goal {goal.Id} is at '{goal.At}', and that is nowhere";
         foreach (MissionEvent e in plan.Events)
         {
             if (!Happens(e.Until)) return $"{e.Id} ends with '{e.Until}', which never happens";
             foreach (MissionQuestion q in e.When ?? [])
             {
-                bool one = q.Near != null || q.Alive != null || q.Vent != null || q.Place != null || q.Tide != null || q.Money != null || q.After != null || q.Not != null || q.Opened != null && parcels || q.Counts != null || q.Isle != null && plan.Isle != null;
+                bool one = q.Near != null || q.Alive != null || q.Vent != null || q.Place != null || q.Tide != null || q.Money != null || q.After != null || q.Not != null || q.Opened != null && parcels || q.Counts != null || q.Isle != null && plan.Isle != null || q.Ahead != null;
+                if (q.Ahead != null && (!tags.Contains(q.Ahead) || q.Of == null || !tags.Contains(q.Of))) return $"{e.Id} compares '{q.Ahead}' with '{q.Of}', and one of them is not there";
                 if (!one) return $"{e.Id} asks for nothing";
                 if (q.Near != null && !Place(q.Near) && !(tags.Contains(q.Near) && q.Reach > 0) || q.Vent != null && !Place(q.Vent) || q.Place != null && !Place(q.Place)) return $"{e.Id} asks about a place that is not there";
                 if (!Who(q.Who) || q.Alive != null && !Who(q.Alive)) return $"{e.Id} asks about '{q.Alive ?? q.Who}', and nobody has that name";
-                if (q.Counts == MissionCount.Chairs ? q.Of is not ("own" or "theirs") : q.Of != null ? q.Counts == null || !(q.Counts == MissionCount.Happened ? Happens(q.Of) : tags.Contains(q.Of)) : q.Counts is MissionCount.Left or MissionCount.Fell or MissionCount.Happened or MissionCount.Glasses) return $"{e.Id} counts '{q.Of}', and nobody has that name";
+                if (q.Counts == MissionCount.Chairs ? q.Of is not ("own" or "theirs") : q.Ahead != null ? false : q.Of != null ? q.Counts == null || !(q.Counts == MissionCount.Happened ? Happens(q.Of) : tags.Contains(q.Of)) : q.Counts is MissionCount.Left or MissionCount.Fell or MissionCount.Happened or MissionCount.Glasses) return $"{e.Id} counts '{q.Of}', and nobody has that name";
                 if (!Happens(q.After) || !Happens(q.Not)) return $"{e.Id} waits for '{q.After ?? q.Not}', which never happens";
                 if (q.Type != null && Catalogue.Standard.Find(q.Type) < 0) return $"there is no unit '{q.Type}'";
                 if (((q.Near ?? q.Alive) != null || q.Counts != null) && q.Least == null && q.Most == null) return $"{e.Id} does not say how many: Least or Most";
@@ -298,6 +305,7 @@ public sealed partial record MissionPlan(string Id, string Campaign, int Number,
                 if ((d.Order ?? d.Join ?? d.Gone ?? d.Wake ?? d.Sleep ?? d.Frail ?? d.Fights ?? d.Safe ?? d.Holds) is { } who && !Who(who)) return $"{e.Id} speaks of '{who}', and nobody has that name";
                 if (d.Order != null && d.Task is MissionTask.Move or MissionTask.Attack or MissionTask.Hold && d.Order != null && d.To == null) return $"{e.Id} sends '{d.Order}' nowhere";
                 if (d.Weather != null && d.Lasts == null) return $"{e.Id} does not say how long the weather lasts";
+                if (d.Mirror > 0 && (!Place(d.At) || d.To == null)) return $"{e.Id} sends the same army nowhere";
                 if ((uint)d.Player >= plan.Players.Length) return $"{e.Id} speaks of a player who is not there";
             }
         }

@@ -64,6 +64,8 @@ internal static class Missions
         return plan;
     }
 
+    internal static void PlayOrder(MissionPlan plan, bool story, bool trace, int skill) => Play(plan, new OrderCode(0, plan.Order!.Hard).Level, skill, skill, story, trace);
+
     private static void Play(MissionPlan plan, BotLevel level, int skill, int friend, bool story, bool trace)
     {
         var match = new Match(plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null));
