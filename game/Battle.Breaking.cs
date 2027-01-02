@@ -34,6 +34,8 @@ public partial class Battle
         // Reading a model back stops the drawing until the graphics card has done everything before it. So it is done now for all who play, and not in the battle.
         HashSet<string> cast = Cast.Of(Match.Setup, Match.World.Types);
         LoadClock.Of("models to break", () => { foreach (UnitType type in Match.World.Types.All.Where(t => cast.Contains(t.Model))) { LookOf(type, read: true); if (type.IsBuilding && _buildings.Has(type)) _buildings.ReadParts(type); } });
+        // The houses of the land too: a shot at a village stopped the picture for 13 to 40 ms, and on a busy graphics card for longer.
+        LoadClock.Of("houses to break", () => { for (int house = 0; house < Map.Houses.Length; house++) foreach (Landscape.Thing thing in ThingsOf(house)) LookOf(thing, read: true); });
     }
 
     private static bool Sails(UnitType type) => type.Mover == Mover.Ship;
@@ -305,7 +307,7 @@ public partial class Battle
         return [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && Math.Abs(t.X - x) + Math.Abs(t.Z - z) < 3 && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) < 0).OrderBy(t => Math.Abs(t.X - x) + Math.Abs(t.Z - z)).Take(1).Select(plan.Dress)];
     }
 
-    private Breakage.Look LookOf(Landscape.Thing thing) => _breakage.Prepare("scenery/" + thing.Name, () => (LandShapes.Levels(thing.Name), Scenery.Paint(thing.Name)), new CutModel.Manner(2.2f, 22, 0.4f), 1300);
+    private Breakage.Look LookOf(Landscape.Thing thing, bool read = false) => _breakage.Prepare("scenery/" + thing.Name, () => (LandShapes.Levels(thing.Name), Scenery.Paint(thing.Name)), new CutModel.Manner(2.2f, 22, 0.4f), 1300, read);
 
     /// <summary>Somebody shoots at a house: its models are cut, before it falls.</summary>
     internal void PrepareHouse(int house) { foreach (Landscape.Thing thing in ThingsOf(house).ToArray()) LookOf(thing); }
