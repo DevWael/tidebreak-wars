@@ -23,7 +23,7 @@ def jungle(n):
     """The tall wood of the tropics: even crowns, crowns like umbrellas, and leaning ones with two heads."""
     return [
         tree(3, n, T("jungle"), T("bark"), 4.6, 6.3, 2.7, 0.72, 9, 600, 0.90, 0.42, outline="small", top=0.54, spread=0.70, heap=(0.36, 0.50)),
-        tree(12, n, T("jungle-dark"), T("bark-grey"), 5.3, 7.6, 1.6, 0.48, 10, 620, 0.94, 0.58, outline="small", top=0.46, spread=0.78, ragged=0.45, heap=(0.34, 0.48), gaps=0.22),
+        tree(12, n, T("jungle-dark"), T("bark-grey"), 5.3, 7.6, 1.6, 0.48, 10, 620, 0.94, 0.58, outline="small", top=0.46, spread=0.78, ragged=0.45, heap=(0.34, 0.48), gaps=0.16),
         tree(21, n, T("jungle"), T("bark"), 3.9, 5.0, 3.2, 0.94, 7, 480, 0.86, 0.26, outline="small", lean=(0.06, 0.04), top=0.54, spread=0.70, ragged=0.4, heap=(0.36, 0.50), gaps=0.07),
     ]
 
@@ -33,7 +33,7 @@ def oak(n):
     return [
         tree(5, n, T("oak"), T("bark"), 4.9, 4.6, 3.4, 0.74, 10, 360, 1.20, 0.50, outline="small", top=0.54, spread=0.72, fork=0.38, heap=(0.36, 0.50), ragged=0.45),
         tree(16, n, T("poplar"), T("bark-grey"), 3.6, 4.2, 3.6, 1.02, 6, 250, 1.12, 0.26, outline="small", top=0.62, spread=0.56, fork=0.5, gaps=0.08),
-        tree(27, n, T("oak"), T("bark"), 5.3, 5.0, 3.3, 0.66, 10, 370, 1.24, 0.66, lean=(0.10, 0.03), outline="small", top=0.46, spread=0.82, ragged=0.8, fork=0.34, crooked=0.3, gaps=0.26),
+        tree(27, n, T("oak"), T("bark"), 5.3, 5.0, 3.3, 0.66, 10, 370, 1.24, 0.66, lean=(0.10, 0.03), outline="small", top=0.46, spread=0.82, ragged=0.8, fork=0.34, crooked=0.3, gaps=0.17),
     ]
 
 
@@ -41,7 +41,7 @@ def plane(n):
     return [
         tree(8, n, T("poplar"), T("bark-white"), 5.0, 5.6, 3.6, 0.80, 9, 480, 1.02, 0.52, outline="small", top=0.58, spread=0.68, fork=0.45),
         tree(9, n, T("poplar"), T("bark-white"), 3.6, 4.4, 3.4, 1.0, 6, 340, 1.00, 0.28, outline="small", top=0.64, spread=0.56, fork=0.5, gaps=0.08),
-        tree(10, n, T("oak"), T("bark-white"), 5.3, 5.4, 3.4, 0.74, 9, 480, 1.06, 0.68, outline="small", top=0.50, spread=0.78, ragged=0.7, fork=0.4, gaps=0.24),
+        tree(10, n, T("oak"), T("bark-white"), 5.3, 5.4, 3.4, 0.74, 9, 480, 1.06, 0.68, outline="small", top=0.50, spread=0.78, ragged=0.7, fork=0.4, gaps=0.17),
     ]
 
 
@@ -55,7 +55,7 @@ def birch(n, leaf="poplar"):
     return [
         tree(31, n, T(leaf), T("bark-white"), 2.9, 4.6, 5.0, 1.10, 8, 270, 1.00, 0.20, **more),
         tree(34, n, T(leaf), T("bark-white"), 2.1, 3.0, 4.4, 1.35, 6, 190, 0.90, 0.11, lean=(0.05, 0), gaps=0.05, **more),
-        tree(37, n, T(leaf), T("bark-white"), 3.3, 4.8, 5.4, 1.00, 9, 290, 1.04, 0.30, lean=(0.08, 0.03), gaps=0.27, **{**more, "droop": 0.28, "ragged": 1.0, "fork": 0.42}),
+        tree(37, n, T(leaf), T("bark-white"), 3.3, 4.8, 5.4, 1.00, 9, 290, 1.04, 0.30, lean=(0.08, 0.03), gaps=0.17, **{**more, "droop": 0.28, "ragged": 1.0, "fork": 0.42}),
     ]
 
 
@@ -65,7 +65,7 @@ def pine(n):
     return [
         tree(41, n, T("pine"), T("bark-red"), 3.5, 7.0, 2.7, 0.56, 7, 420, 1.00, 0.30, top=0.52, spread=0.80, ragged=0.7, **more),
         tree(43, n, T("pine"), T("bark-red"), 2.6, 3.4, 4.2, 0.92, 7, 330, 0.95, 0.20, lean=(0.04, 0.03), top=0.56, spread=0.62, ragged=0.5, gaps=0.06, **more),
-        tree(46, n, T("pine"), T("bark-red"), 3.9, 7.4, 2.4, 0.46, 8, 430, 1.04, 0.42, lean=(0.12, 0.06), top=0.42, spread=0.86, ragged=1.0, gaps=0.26, crooked=0.3, **more),
+        tree(46, n, T("pine"), T("bark-red"), 3.9, 7.4, 2.4, 0.46, 8, 430, 1.04, 0.42, lean=(0.12, 0.06), top=0.42, spread=0.86, ragged=1.0, gaps=0.17, crooked=0.3, **more),
     ]
 
 
@@ -125,7 +125,7 @@ def acacia(n):
     return [
         tree(121, n, T("acacia"), T("bark"), 4.4, 5.2, 0.7, 0.26, 9, 290, 1.10, 0.26, top=0.44, spread=0.80, ragged=0.22, **more),
         tree(123, n, T("acacia"), T("bark"), 3.1, 3.3, 1.3, 0.46, 6, 210, 1.00, 0.16, lean=(0.10, 0), top=0.50, spread=0.72, ragged=0.20, gaps=0.05, **more),
-        tree(126, n, T("acacia"), T("bark"), 4.9, 5.0, 0.9, 0.26, 10, 290, 1.10, 0.38, lean=(0.14, 0.04), top=0.40, spread=0.86, ragged=0.45, gaps=0.26, **more),
+        tree(126, n, T("acacia"), T("bark"), 4.9, 5.0, 0.9, 0.26, 10, 290, 1.10, 0.38, lean=(0.14, 0.04), top=0.40, spread=0.86, ragged=0.45, gaps=0.17, **more),
     ]
 
 
@@ -134,7 +134,7 @@ def olive(n):
     return [
         tree(131, n, T("olive"), T("bark-grey"), 3.2, 2.7, 1.9, 0.78, 7, 270, 1.00, 0.42, top=0.52, spread=0.76, ragged=0.5, **more),
         tree(134, n, T("olive"), T("bark-grey"), 2.3, 1.8, 2.1, 1.0, 5, 200, 0.90, 0.20, lean=(0.06, 0), top=0.60, spread=0.60, ragged=0.4, gaps=0.06, **more),
-        tree(137, n, T("olive"), T("bark-grey"), 3.5, 2.5, 2.1, 0.74, 8, 270, 1.02, 0.66, lean=(0.10, 0.05), top=0.46, spread=0.82, ragged=0.7, gaps=0.26, **more),
+        tree(137, n, T("olive"), T("bark-grey"), 3.2, 2.5, 2.1, 0.74, 8, 260, 1.02, 0.66, lean=(0.10, 0.05), top=0.46, spread=0.82, ragged=0.7, gaps=0.17, **more),
     ]
 
 

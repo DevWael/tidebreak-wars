@@ -66,7 +66,7 @@ def crown(plant, level, all_, tile, count, size, outline="broad", hull=0.76, hul
     elif core:
         for h in all_:
             times = 1 if level == 0 else 0
-            plant.blob(h.middle, h.radii * (hull - 0.10) * (1 if times else 1.10), times, tile if hull_tile is None else hull_tile, lambda p, h=h: 0.22 * sky(p, h, unit(p - h.middle)), luck=0.15 + 0.25 * dice.random(),
+            plant.blob(h.middle, h.radii * (hull - 0.10) * (1 if times else 1.10), times, tile if hull_tile is None else hull_tile, lambda p, h=h: 0.36 * sky(p, h, unit(p - h.middle)), luck=0.15 + 0.25 * dice.random(),
                        soft=lambda p, h=h: unit(0.65 * unit((p - h.middle) / h.radii) + light * lit(p)))
     # Even points all over each heap, larger heaps get more of them.
     area = np.array([h.radii[0] * h.radii[2] + 2 * h.radii[0] * h.radii[1] for h in all_])

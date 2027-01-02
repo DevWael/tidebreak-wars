@@ -130,7 +130,7 @@ void vertex() {
 		vec2 way = wind_way();
 		gust = gust_at(root, way, weather.w) * (1.0 - laid);
 		vec3 wash = rotor_wash(root);
-		vec2 lean = way * (0.03 + 0.95 * gust * (1.0 + 0.34 * waves_at(root, way)) + 0.45 * weather.w * (1.0 - laid)) + wash.xy * (1.3 + 0.4 * sin(TIME * 17.0 + root.x)) + 1.6 * press;
+		vec2 lean = way * (0.03 + 0.62 * gust * (1.0 + 0.34 * waves_at(root, way)) + 0.45 * weather.w * (1.0 - laid)) + wash.xy * (1.3 + 0.4 * sin(TIME * 17.0 + root.x)) + 1.6 * press;
 		if (shock_one.w + shock_two.w > 0.0) lean += pushed(root) * 1.5;
 		float flat_ = length(lean);
 		// The foot stands firm and the tip goes far. Every leaf of a tuft answers a little later than the one beside it.
