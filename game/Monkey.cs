@@ -118,6 +118,11 @@ internal sealed partial class Monkey(Main main, int seed) : Node
         return true;
     }
 
+    // Without a graphics card one drawn picture takes as long as twenty others. --seldom needs --fixed-fps, and the deeds are the same.
+    private static readonly bool Seldom = OS.GetCmdlineUserArgs().Contains("--seldom"); // no text
+    private long _passed;
+    public override void _Process(double delta) { if (Seldom) RenderingServer.RenderLoopEnabled = ++_passed % 20 == 0; }
+
     private async Task Frames(int count) { for (int n = 0; n < count; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
 
     private void Act()
