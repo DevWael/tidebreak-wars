@@ -27,10 +27,10 @@ internal enum Calm
 // survival and the walking island were weighed with the Medium of before and keep it.
 public sealed partial class Builder
 {
-    internal static int CalmUntil = 12 * Minute;      // from then on it is the Medium of always
-    internal static int CalmVents = 4, CalmTrucks = 2;
-    internal static int CalmArmy = 8, CalmGrows = 3;  // strength of its army at minute 3, and what comes on top in each minute
-    internal static int CalmAttack = 9 * Minute;
+    internal static int CalmUntil = 14 * Minute;      // from then on it is the Medium of always
+    internal static int CalmVents = 2, CalmTrucks = 2;
+    internal static int CalmArmy = 6, CalmGrows = 1;  // strength of its army at minute 3, and what comes on top in each minute
+    internal static int CalmAttack = 11 * Minute;
 
     private readonly Calm _calm;
 
