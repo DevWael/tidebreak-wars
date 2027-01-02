@@ -107,7 +107,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 return;
             // A key of an order was pressed and now the place follows, as on the ground.
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } order when inside && Battle.Pending != null && Battle.Selected.Count > 0:
-                Battle.OrderToPlace(new Vector3(OnMap(point).X, 0, OnMap(point).Y), order.AltPressed || order.ShiftPressed);
+                Battle.OrderToPlace(new Vector3(OnMap(point).X, 0, OnMap(point).Y), order.AltPressed || order.ShiftPressed, 8 * _size.X / MapBox.Size.X);
                 GetViewport().SetInputAsHandled();
                 return;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside && ArrowAt(point) is >= 0 and var arrow:

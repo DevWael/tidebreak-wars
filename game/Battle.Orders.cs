@@ -215,6 +215,8 @@ public partial class Battle
     {
         if (Selected.Count == 0 || Pending == null && (SetRally(CellAt(place)) || FetchAt(CellAt(place), -1, queue || Planning))) return;
         if (Pending == null && MarkedFoe(place, near) is >= 0 and var foe) { OrderAttack(foe, queue); return; }
+        // Beside the mark of the goal the goal is meant: a step on the small map is twenty on the ground.
+        if (Pending is null or OrderKind.AttackMove && near > 0 && Now.Duty is { Place: { } mark } && IsNear(mark, place, near) && Selected.Any(i => Match.World.Types[Now.Type[i]].Seats == 0)) place = mark;
         if (Pending == OrderKind.Escort) { EscortAt(-1, queue); return; } // a dot there can be ten units
         if (Pending == OrderKind.LayMines) { LayMines(place, place, false, queue); return; }
         if (Pending == OrderKind.Patrol) PatrolTo(place, queue); else Give(Pending ?? OrderKind.Move, CellAt(place), -1, queue);
@@ -222,8 +224,10 @@ public partial class Battle
     }
 
     /// <summary>The enemy whom the goal marks, when a place on the minimap is at his mark and he could be clicked on the ground too, or -1. Transports alone go there as before.</summary>
-    private int MarkedFoe(Vector3 place, float near) => near > 0 && Now.Duty is { Foe: >= 0 and var foe, Place: { } mark } && new Vector2(mark.X - place.X, mark.Z - place.Z).Length() <= near
+    private int MarkedFoe(Vector3 place, float near) => near > 0 && Now.Duty is { Foe: >= 0 and var foe, Place: { } mark } && IsNear(mark, place, near)
         && (Now.Alive[foe] || Now.Remembered[foe]) && !Now.IsInside(foe) && Selected.Any(i => Match.World.Types[Now.Type[i]].Seats == 0) ? foe : -1;
+
+    private static bool IsNear(Vector3 mark, Vector3 place, float near) => new Vector2(mark.X - place.X, mark.Z - place.Z).Length() <= near;
 
     private void OrderAttack(int unit, bool queue)
     {

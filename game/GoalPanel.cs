@@ -50,12 +50,25 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(box.End.X - 18, bar.End.Y + 3), sum, Kit.Small, Gold, HorizontalAlignment.Right, Strong);
             Said += $" {sum}";
         }
+        PaintWard(goal, box);
         Straight(this);
         PaintStars(now, new Vector2(box.Position.X, box.End.Y + 6));
         if (Shared(now) is { } other) PaintFriend(other, box.End.Y + 5);
         // Somebody has to be brought there. Until he is on his way the mark stands over him, and a click takes him.
         if (Waits(now, goal)) Button(box, _ => { Battle.SelectWith(goal.Ward); Battle.LookAtSelected(); });
         else if (goal.Place is { } at) Button(box, _ => Battle.LookAt(new Vector2(at.X, at.Z))); else Area(box);
+    }
+
+    // How well whoever one has to protect is: he may stand far outside the picture. Not before something has happened to him.
+    private (int Goal, float Well, double At) _ward = (-1, 1, -9);
+    private void PaintWard(GoalView goal, Rect2 box)
+    {
+        if (_ward.Goal != goal.Number) _ward = (goal.Number, goal.Well, -9);
+        else if (goal.Well != _ward.Well) _ward = (goal.Number, goal.Well, goal.Well < _ward.Well ? Clock : _ward.At);
+        if (goal.Well > 0.99f) return;
+        bool hit = Clock - _ward.At < 2;
+        var bar = new Rect2(box.Position.X + 54, box.Position.Y + 47, WideBox - 72, 5);
+        Bar(this, bar, goal.Well, hit && Clock % 0.5 < 0.25 ? Ink : goal.Well > 0.6f ? Good : goal.Well > 0.3f ? Gold : Danger);
     }
 
     internal bool Waits(Snapshot now, GoalView goal) => goal.Ward >= 0 && now.Alive[goal.Ward] && !now.Moving[goal.Ward] && !Battle.Selected.Contains(goal.Ward);

@@ -10,8 +10,9 @@ namespace TidebreakWars.Game;
 /// <param name="Money">How much money it needs, or 0.</param>
 /// <param name="Ward">Who has to get there, or -1.</param>
 /// <param name="Foe">The enemy who has the mark, or -1.</param>
+/// <param name="Well">How well whoever has to be protected or brought there is, from 0 to 1.</param>
 /// <param name="Ticks">Until the sea is as the goal wants it, or 0.</param>
-public sealed record GoalView(int Number, string Text, Vector3? Place, float Reach, int Money, int Have, int Ticks, int Since, int Need = 0, int There = 0, int Ward = -1, int Foe = -1)
+public sealed record GoalView(int Number, string Text, Vector3? Place, float Reach, int Money, int Have, int Ticks, int Since, int Need = 0, int There = 0, int Ward = -1, int Foe = -1, float Well = 1)
 {
     /// <param name="player">Whose goal: in a mission for two each has his own.</param>
     public static GoalView? Of(Match match, int player)
@@ -23,7 +24,16 @@ public sealed record GoalView(int Number, string Text, Vector3? Place, float Rea
             (place, reach) = (Snapshot.OnGround(match.World.Map, cell), plan.Places.TryGetValue(at, out int[]? spot) ? spot[2] : 16);
         return new(number, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, IsOpen(match, goal) || plan.IsSharp && goal.Until != null ? 0 : match.TicksOfGoal(goal), player == plan.Friend && plan.IsTwo ? mission.SecondSince : mission.GoalSince, goal.Need?.At(match.MissionLevel) ?? 0, match.CountOfGoal(goal),
             goal.Carry is { } ward ? Array.Find(match.UnitsOf(ward), i => match.World.Player[i] == player) is var i && match.UnitsOf(ward).Contains(i) && match.World.Player[i] == player ? i : -1 : -1,
-            place != null && match.SlotOfGoal(goal.At!) is >= 0 and var foe && match.World.Team[foe] != match.World.SideOf(player) ? foe : -1);
+            place != null && match.SlotOfGoal(goal.At!) is >= 0 and var foe && match.World.Team[foe] != match.World.SideOf(player) ? foe : -1,
+            WellOf(match, goal, player));
+    }
+
+    // Of several the one who is worst.
+    private static float WellOf(Match match, MissionGoal goal, int player)
+    {
+        int[] wards = (goal.Escort ?? goal.Carry) is { } tag ? [.. match.UnitsOf(tag)] : goal.At is { } at && match.SlotOfGoal(at) is >= 0 and var one ? [one] : [];
+        World world = match.World;
+        return wards.Where(i => world.Alive[i] && world.Team[i] == world.SideOf(player)).Select(i => world.Health[i] / (world.TypeOf(i).Health * 100f)).DefaultIfEmpty(1).Min();
     }
 
     // In a sharp battle the clock of the sea stands above it: one number for the sea and not two.
