@@ -7,22 +7,24 @@ Friends play together over the internet without an account, without a server of 
 ## What a player does
 
 1. He opens a match. At the table stands a code, with one key that copies it.
-2. He sends it to his friends in any way he likes.
+2. He tells it to his friends in a call, or sends it.
 3. They press PLAY TOGETHER, type or paste it, and sit at his table. Who is in the same house sees the match in the list as today, or types the same code.
 
 **Who may join** is one switch at the table, kept for the next time:
 
 - **Everybody near me:** as today. The match stands in the list of the house, and whoever has the code can come too.
 - **Only with the code:** it stands in no list, nobody can join, watch or take an army without the code, and the large key of somebody else never points to it (`TogetherScreen.LookBeside`).
+- **Everybody:** the match stands in a list of open matches for everybody in the world with the same version. One press joins, without a code and without a knock. Built last, and only when codes work well. Strangers see each other's internet address, so the page asks once before the first time. The host can send somebody away. No chat. The host starts at once with computers, the match stays in the list while it runs, and whoever joins chooses one of the computers and takes over its army. When he leaves a computer leads it on.
 
 ## How they find each other
 
-- **The code** is drawn by chance for each table, easy to read aloud and to type (no 0 and O, no 1 and I, small letters and missing lines are fine), and too long to be guessed: at least 50 bits, and what is looked for is worked out from it with a slow hash. Nobody who reads the phone book can get from there to the code.
+- **The code is six digits with a rhythm** that one can say in a call and keep in mind, such as 772 234: two groups of three, and each has a pair, a mirror, three alike or a run. There are 87,616 of them. What is looked for in the phone book is worked out from it and the day with a slow hash. One click copies it, and a pasted message may hold more than the code. A group can keep its code for the next evening.
+- **Such a code finds a table and protects nothing, so whoever is new knocks.** The host sees the name with LET IN and NO. Before that nobody learns who else sits at the table or where they are. Whom he has let in once is known by the key of his game and comes in directly the next time.
 - **The phone book is the public network of the torrents** (the Mainline DHT, BEP 5; BEP 44 if what is stored shall be locked with the code). A small reader and writer of our own, no large library. It speaks through the same UDP socket as the match, so that the router opens the door that the friends need. At most what the rules of that network ask for: few questions, no role as a store for others, and it ends when the table is full, closed or the match begins and nobody is missing.
 - **Nothing of this runs before somebody opens a match that can be joined from outside, or types a code.** A match in the house alone asks nobody outside.
 - **The ways, tried at the same time:** the same house, IPv6, a door that the router opens by itself (UPnP, NAT-PMP, PCP; closed again at the end), and both calling each other at the same moment. The quickest that works is taken, and a better one later without a stop.
 - **When no way works** the page says so in few plain words within 20 s, and what helps: another person opens the match, or a private network between them. No server of ours is planned. Write down what one would cost and do, as an open question.
-- **All letters of a match that was found by a code are locked** with a key that comes from it: nobody on the way can read or change them, or sit down in somebody's name. Use what .NET has, nothing of our own making.
+- **All letters of a match that was found by a code are locked** with a fresh key for each match, bound to the known keys of the games. Use what .NET has, nothing of our own making.
 
 ## Near and far in one match
 
