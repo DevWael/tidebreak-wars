@@ -130,7 +130,7 @@ internal sealed partial class Monkey(Main main, int seed) : Node
         int what = _dice.Next(1000);
         if (what < 330)
         {
-            BaseButton[] all = [.. Buttons(GetTree().Root).Where(b => b.IsVisibleInTree() && !b.Disabled)];
+            BaseButton[] all = [.. Buttons(GetTree().Root).Where(b => b.IsVisibleInTree() && !b.Disabled && !(Stays && (string)b.Name == "GiveUp"))]; // who gives up ends the match for both
             if (all.Length == 0) return;
             BaseButton one = all[_dice.Next(all.Length)];
             Click(one.GetGlobalRect().GetCenter(), MouseButton.Left, $"{page} {one.Name} '{(one as Button)?.Text}'", _dice.Next(5) == 0); // no text
