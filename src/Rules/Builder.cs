@@ -845,7 +845,7 @@ public sealed partial class Builder
             Consider(cell, Far(Base, cell) / 2);
         }
         if (best >= 0 && !TakesTheNearest) return best;
-        for (int f = 0; f < (_habits.Thrifty ? _match.Fields.Length : 0); f++)
+        for (int f = 0; f < (_habits.Thrifty && !Holds(Calm.Salvage) ? _match.Fields.Length : 0); f++)
         {
             int cell = _world.Map.Salvage[f];
             // What lies there it only knows when it looks. Under water there is nothing to get.

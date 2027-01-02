@@ -173,6 +173,7 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
         int minutes = int.Parse(Said("minutes", "45"));
         // calm=Army,Vents: what Medium holds back against him, or None. docs/fair-countries.md.
         if (Said("calm", "") is { Length: > 0 } calm) Builder.CalmOf = (_, _) => Enum.Parse<Calm>(calm);
+        if (Said("plan", "") is { Length: > 0 } plan && plan.Split(',').Select(int.Parse).ToArray() is var n6) (Builder.CalmUntil, Builder.CalmArmy, Builder.CalmGrows, Builder.CalmVents, Builder.CalmAttack) = (n6[0] * Minute, n6[1], n6[2], n6[3], n6[4] * Minute);
         object gate = new();
         foreach (BotLevel level in levels)
         {
@@ -190,6 +191,7 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
                     hand.Think();
                     match.Step();
                     match.World.Events.Clear();
+                    if (args.Contains("purse") && match.World.Tick % (2 * Minute) == 0) lock (gate) Console.WriteLine($"  {seed} minute {match.World.Tick / Minute}: " + string.Join(" | ", new[] { own, (byte)(1 - own) }.Select(p => Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == p).ToArray() is var all ? $"money {match.Players[p].Money} income {match.Players[p].Income} vents {all.Count(i => match.World.TypeOf(i).OnVent)} trucks {all.Count(i => match.World.TypeOf(i).Role == Role.GoldTruck)} army {all.Where(i => !match.World.TypeOf(i).IsBuilding).Sum(i => match.World.TypeOf(i).Cost)} buildings {all.Count(i => match.World.TypeOf(i).IsBuilding)} guns {all.Count(i => match.World.TypeOf(i) is { IsBuilding: true, Damage: > 0 })} earned {string.Join(",", Enum.GetValues<Source>().Select(s => $"{s}:{match.Players[p].EarnedFrom(s)}"))}" : "")) + $" | queue {string.Join(",", match.Players[own].Queue.Select(j => match.World.Types[j.Type].Id + ":" + j.State))}");
                     for (int k = 0; k < at.Length; k++) if (match.World.Tick == at[k] * Minute) for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && !match.World.TypeOf(i).IsBuilding) army[2 * k + (match.World.Player[i] == own ? 0 : 1)] += match.World.TypeOf(i).Cost;
                 }
                 rows[n] = (map, match.Winner < 0 ? -1 : match.Winner == own ? 1 : 0, match.World.Tick / (double)Minute, hand.Went / (double)Minute, hand.Orders, match.Setup.Players[own].Country!, army);

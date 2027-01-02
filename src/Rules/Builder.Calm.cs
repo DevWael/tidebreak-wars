@@ -17,7 +17,9 @@ internal enum Calm
     Waits = 16,
     /// <summary>Its raiders stay at home.</summary>
     Raids = 32,
-    All = 63,
+    /// <summary>It leaves the salvage on the sea floor to him: by minute 8 that was a third of all it had earned, and somebody slow had picked up nothing.</summary>
+    Salvage = 64,
+    All = 127,
 }
 
 // Medium against a person. Easy falls to six tanks at minute 7, and Medium stood there with twice the army of somebody slow at minute 8: the largest step of all.
@@ -25,10 +27,10 @@ internal enum Calm
 // survival and the walking island were weighed with the Medium of before and keep it.
 public sealed partial class Builder
 {
-    private const int CalmUntil = 12 * Minute;      // from then on it is the Medium of always
-    private const int CalmVents = 4, CalmTrucks = 2;
-    private const int CalmArmy = 8, CalmGrows = 3;  // strength of its army at minute 3, and what comes on top in each minute
-    private const int CalmAttack = 9 * Minute;
+    internal static int CalmUntil = 12 * Minute;      // from then on it is the Medium of always
+    internal static int CalmVents = 4, CalmTrucks = 2;
+    internal static int CalmArmy = 8, CalmGrows = 3;  // strength of its army at minute 3, and what comes on top in each minute
+    internal static int CalmAttack = 9 * Minute;
 
     private readonly Calm _calm;
 
