@@ -218,6 +218,9 @@ public sealed partial class FarCarrier : ICarrier
     /// <summary>The same table once more, after a break: it begins with the addresses where everybody was.</summary>
     public FarCarrier Again(ICarrier inner, IPEndPoint? host = null) => new(inner, Code, _clock, _settings, _friends.Values.SelectMany(f => f.Ways.Where(w => w.AnsweredAt >= 0 && w.At != null).Select(w => w.At!)).Take(MostCalls)) { Seeks = Seeks, Prefers = host, _atTable = _atTable, _sentAway = _sentAway };
 
+    /// <summary>For a test: somebody with a changed program says what he likes, with the right lock.</summary>
+    internal void Shout(ReadOnlySpan<byte> inside) { foreach (Friend friend in _friends.Values) if (friend.Best is { } way) Tell(friend, way, (Inside)inside[0], inside[1..]); }
+
     // --- Letters go out ---
 
     private byte[] Seal(Friend friend, Inside kind, ReadOnlySpan<byte> what)

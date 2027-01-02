@@ -30,9 +30,15 @@ public static class Nonsense
         code.Make();
         var ears = new Listens(new UdpCarrier(onlyHere: true));
         Table table = Villages.Table(4, 0, "Storm Coast");
-        using Session host = Session.Host(new FarCarrier(ears, code, settings: settings) { Near = true }, Passport.New("Host"), table, rules: 1);
+        using Session host = Session.Host(new FarCarrier(ears, code, settings: settings with { LetsAllIn = false }), Passport.New("Host"), table, rules: 1);
         using Session guest = Session.Join(new FarCarrier(new UdpCarrier(onlyHere: true), code, settings: settings, knocks: [new IPEndPoint(IPAddress.Loopback, host.Port)]), Passport.New("Guest"), rules: 1);
         var at = new IPEndPoint(IPAddress.Loopback, host.Port);
+        for (int n = 0; n < 1000 && guest.Stage != Stage.Table; n++) { host.Look(); guest.Look(); foreach (FarKnock knock in host.Knocks) host.Answer(knock, true); Thread.Sleep(10); }
+        // Strangers who know the code and have changed their program: what they say has the right lock and makes no sense. Nobody lets them in.
+        FarCarrier Liar() => new(new UdpCarrier(onlyHere: true), code, settings: new FarSettings(), knocks: [at]) { Leads = dice.Next(3) == 0, Called = "Liar" };
+        FarCarrier[] liars = [.. Enumerable.Range(0, 4).Select(_ => Liar())];
+        var box = new byte[2048];
+        long changed = 0, lies = 0;
         UdpClient[] bad = [.. Enumerable.Range(0, 8).Select(_ => new UdpClient(new IPEndPoint(IPAddress.Loopback, 0)))];
         long sent = 0, answers = 0, answered = 0, told = 0;
         double longest = 0, sum = 0;
@@ -62,6 +68,17 @@ public static class Nonsense
                     for (int k = dice.Next(4); k > 0; k--) answer[dice.Next(answer.Length)] = (byte)dice.Next(256);
                     if (dice.Next(3) > 0) book[n].Send(answer, from);
                 }
+            foreach (FarCarrier liar in liars)
+            {
+                while (liar.Receive(box, out _) >= 0) { }
+                var lie = new byte[1 + dice.Next(dice.Next(4) == 0 ? 1200 : 60)];
+                dice.NextBytes(lie);
+                lie[0] = (byte)dice.Next(11);
+                for (int k = 1; k < lie.Length && dice.Next(2) == 0; k++) lie[k] = (byte)dice.Next(3); // small numbers are read further
+                liar.Shout(lie);
+                lies++;
+            }
+            if (clock.ElapsedMilliseconds - changed > 3000) { changed = clock.ElapsedMilliseconds; int n = dice.Next(liars.Length); liars[n].Dispose(); liars[n] = Liar(); }
             long began = Stopwatch.GetTimestamp();
             host.Look();
             double took = Stopwatch.GetElapsedTime(began).TotalMilliseconds;
@@ -71,11 +88,12 @@ public static class Nonsense
             {
                 told += (long)Math.Clamp(minutes * 6000, 5000, 300_000);
                 memory = GC.GetTotalMemory(true) / 1024;
-                Console.WriteLine($"{clock.Elapsed.TotalMinutes:F1} min: {sent} letters, {answers} answers with {answered} bytes, a look takes {sum / looks:F2} ms, the longest {longest:F1}, {memory} KB, {host.Table!.Chairs.Count(c => c.Kind == ChairKind.Person)} at the table");
+                Console.WriteLine($"{clock.Elapsed.TotalMinutes:F1} min: {sent} letters and {lies} lies, {answers} answers with {answered} bytes, a look takes {sum / looks:F2} ms, the longest {longest:F1}, {memory} KB, {host.Table!.Chairs.Count(c => c.Kind == ChairKind.Person)} at the table");
                 Console.Out.Flush();
             }
             Thread.Sleep(10);
         }
+        foreach (FarCarrier liar in liars) liar.Dispose();
         bool good = host.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) == 2 && guest.Stage == Stage.Table;
         Console.WriteLine(good ? "NONSENSE PASS" : $"NONSENSE FAIL {guest.Stage} {guest.Refusal}\n{string.Join("\n", host.FarReport())}");
         return good ? 0 : 1;
