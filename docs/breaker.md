@@ -55,7 +55,7 @@ None of it changes how a match runs (no other fingerprint, `Crowd.Expected` stay
 
 **Hands.** 22 whole runs with 1,200 to 1,500 deeds each, from nine places, and one of 800 with a real window: every time there was a way back to the first screen, and the only faults were those above. The game held 2.1 to 2.8 GB afterwards.
 
-**Orders.** 60 matches on all kinds of coasts, 2.5 minutes each, up to three wild orders a tick for everybody: every kind of order, gladly to who dies in the same tick, buildings sold while they are built. Nothing broke, and every save from the middle went the same way to the end (`OrderChaosTests`, 4 seeds in the usual tests, `CHAOS=60` for all).
+**Orders.** Matches on all kinds of coasts, 2.5 minutes each, up to three wild orders a tick for everybody: `OrderChaosTests`, 4 seeds in the usual tests, `CHAOS=60` for all. What stood here before was worth little: among the wild orders was the one that gives up, and most of these matches were over after a few seconds. [steady.md](steady.md) tells of the new ones.
 
 **Memory.** Twenty matches (2 against 2, two coasts, one minute each), after each one back to the first screen:
 
