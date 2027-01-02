@@ -27,7 +27,7 @@ public sealed partial class Session
     public void PretendReunion(Reunion there) => (_reunion, _reunionAt) = (there, _clock());
 
     /// <summary>The way to them. He is the same person there, so his army is his again. This match goes on without him, or ends.</summary>
-    public Session GoTo(Reunion there, string version = "") => Join(new UdpCarrier(), there.At, _me, version: version);
+    public Session GoTo(Reunion there, string version = "") => Far is { } far ? Join(far.Again(new UdpCarrier()), _me, version: version) : Join(new UdpCarrier(), there.At, _me, version: version);
 
     /// <summary>The same for all who are in a match, and it tells a stranger nothing.</summary>
     private ulong MarkOfMatch => BitConverter.ToUInt64(SHA256.HashData(BitConverter.GetBytes(Setup!.Seed ^ 0x5745414C4C574552UL)));

@@ -41,6 +41,7 @@ public sealed partial class Session : IDisposable
     private readonly Queue<Command> _mine = new();                  // orders of my own that have not come back in a turn yet
     private readonly Queue<(Command, long)> _asked = new();
     private Dictionary<int, IPEndPoint> _peers = [];
+    private Dictionary<int, int> _rank = [];                        // in this order they go on when the host is gone
     private readonly Queue<News> _news = new();
     private Arrival? _arrival;
     private bool _wantsState;                                       // I have begun to come back, and the turns begin with the state
@@ -303,6 +304,7 @@ public sealed partial class Session : IDisposable
             catch (BadParcelException problem) { Note($"the host says something wrong: {problem.Message}"); }
         if (Stage == Stage.Playing && _done != _didTold && now - _toldDid >= 100) { (_toldDid, _didTold) = (now, _done); _up?.Send(new Parcel(Word.Did).Num(_done)); }
         if (Stage == Stage.Table && Table is { } table && (uint)Chair < (uint)table.Chairs.Length && table.Chairs[Chair].Land == LandState.Waits) TellLand(table.Frame.Map, now);
+        TendFar();
         // What he had said before gets a moment more to arrive.
         if (_farewell >= 0 && now - _farewell > 500 && _up is Link) HostLeaves(now);
         _referee?.Look(now);
@@ -377,6 +379,7 @@ public sealed partial class Session : IDisposable
                 Refusal why = letter.One<Refusal>();
                 if (_tableHeir >= 0) break; // he has not noticed yet that he is the host
                 if (_lost >= 0) { if (why == Refusal.NotTheHost) break; NextHeir(now); break; }
+                if (why == Refusal.NotTheHost && Far != null && _hostAt == null) break; // another one leads since just now
                 if (why == Refusal.NotTheHost) why = Refusal.NoAnswer;
                 (Stage, Refusal, OtherVersion) = (Stage.Refused, why, letter.Text(40));
                 break;
@@ -451,16 +454,17 @@ public sealed partial class Session : IDisposable
             case Word.Folk: Meet(Post.ReadPersons(ref from)); LookForArmy(); break;
             case Word.Peers:
                 Dictionary<int, IPEndPoint> peers = [];
+                Dictionary<int, int> rank = [];
                 for (int n = from.Num(0, World.MostPlayers); n > 0; n--)
                 {
                     byte who = from.Byte();
                     IPEndPoint at = Post.ReadPoint(ref from);
                     // Somebody on the computer of the host himself: from here he is where the host is.
                     if (IPAddress.IsLoopback(at.Address) && _up is Link up) at = new IPEndPoint(up.There.Address, at.Port);
-                    peers[who] = at;
+                    (peers[who], rank[who]) = (at, rank.Count);
                     NoteWhere(who, at);
                 }
-                _peers = peers;
+                (_peers, _rank) = (peers, rank);
                 break;
             case Word.Give:
                 int since = from.Num(0);
@@ -590,7 +594,7 @@ public sealed partial class Session : IDisposable
         (_up, _knock, _heirSince, _farewell) = (null, 0, now, -1);
         _links.Clear();
         // Who is just coming back has no match to go on with, and all others know that too. Who builds his world is the last choice.
-        Person? next = Persons.OrderBy(p => p.Presence == Presence.Loading).ThenBy(p => p.Player).FirstOrDefault(p => !_tried.Contains(p.Player) && p.Presence != Presence.Led && (p.Player == Player || _peers.ContainsKey(p.Player)));
+        Person? next = Persons.OrderBy(p => p.Presence == Presence.Loading).ThenBy(p => _rank.GetValueOrDefault(p.Player, 99)).ThenBy(p => p.Player).FirstOrDefault(p => !_tried.Contains(p.Player) && p.Presence != Presence.Led && (p.Player == Player || _peers.ContainsKey(p.Player)));
         if ((next == null || next.Player == Player) && (!CanGoOn || Watches)) { (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer); return; } // nothing is there to go on with
         if (next == null || next.Player == Player) { BecomeHost(now, next == null || Persons.All(p => p.Player == Player || _tried.Contains(p.Player) || !_peers.ContainsKey(p.Player))); return; }
         _heir = next.Player;
@@ -621,8 +625,8 @@ public sealed partial class Session : IDisposable
         {
             if (_up == null)
             {
-                Knock(_hostAt!, now);
-                if (now - _knocksSince > 8000) (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer);
+                if (HostAt is { } at) Knock(at, now);
+                if (FarGivesUp(now)) (Stage, Refusal) = (Stage.Refused, Refusal == Refusal.None ? Refusal.NoAnswer : Refusal);
             }
             else if (_up.Silence(now) > _settings.Gone) (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer);
             return;

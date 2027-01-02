@@ -301,6 +301,7 @@ internal sealed partial class Referee
         if (Setup == null) { foreach (Member member in _members.Where(m => m.Pipe!.Silence(now) > _settings.Gone).ToArray()) Stand(member); TellTrips(now); LookRace(now); TellPeersAtTable(); }
         else if (!Playing) WaitForLoading(now);
         else Play(now);
+        LookAtOrder(now);
         TellNews(now);
         if (_back.Count > 0 && Over) Again(); // as soon as nobody is in the middle of the list
         _last = now;
@@ -716,7 +717,7 @@ internal sealed partial class Referee
     private void TellPeers(Func<Member, int> number)
     {
         _peersChanged = false;
-        var at = _members.Where(m => m.Pipe is Link).ToArray();
+        Member[] at = InOrder(number); // the first one goes on when the host is gone
         var parcel = new Parcel(Word.Peers).Num(at.Length);
         foreach (Member member in at) parcel.Byte((byte)number(member)).Put(((Link)member.Pipe!).There);
         ToAll(parcel);

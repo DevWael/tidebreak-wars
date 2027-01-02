@@ -8,7 +8,7 @@ namespace TidebreakWars.Together;
 public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume, Land, Drawing, War, Mark, Evening, Watch, Ask, Answer, Tourney, Sign, Race, Try, Hand }
 
 /// <summary>Why somebody is not let in.</summary>
-public enum Refusal : byte { None, OtherVersion, Full, Running, SentAway, NoAnswer, NotTheHost }
+public enum Refusal : byte { None, OtherVersion, Full, Running, SentAway, NoAnswer, NotTheHost, Nobody, NoWay }
 
 /// <summary>What happens to an army between two orders.</summary>
 public enum ChangeKind : byte { ComputerTakes, PersonIsBack, PersonTakes }

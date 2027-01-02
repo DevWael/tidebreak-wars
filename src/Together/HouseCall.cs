@@ -26,7 +26,7 @@ public static class HouseCall
     public const string Coast = "coast/"; // no map has such a name
     internal const int MostLetter = 512, MostVersion = 40, MostMap = 60;
     internal static ReadOnlySpan<byte> Mark => "TBWH"u8;
-    internal enum Kind : byte { Question, Answer }
+    internal enum Kind : byte { Question, Answer, WithCode, ThatIsMe, AskCode, Code }
 
     /// <summary>Tells a host that I was in his match, without telling anybody else who I am: with another number each time it looks different.</summary>
     internal static ulong Sign(ulong print, ulong question)
@@ -99,6 +99,17 @@ public static class HouseCall
 
     /// <summary>The address of this computer in the house, or null without a network: what a host tells his friends.</summary>
     public static IPAddress? Own() => Ways().OrderBy(w => w.Leads ? 0 : 1).ThenBy(w => IsOfHouse(w.Address.Address) && w.Address.Address.GetAddressBytes()[0] != 169 ? 0 : 1).FirstOrDefault().Address?.Address;
+
+    /// <summary>All addresses under which this computer may be reached: those of the house, of a private network, and the long ones that count everywhere.</summary>
+    internal static IEnumerable<IPAddress> AllOwn()
+    {
+        foreach (NetworkInterface one in NetworkInterface.GetAllNetworkInterfaces())
+        {
+            if (one.OperationalStatus != OperationalStatus.Up || one.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
+            foreach (UnicastIPAddressInformation way in one.GetIPProperties().UnicastAddresses)
+                if (way.Address.AddressFamily == AddressFamily.InterNetwork ? way.Address.GetAddressBytes() is not [169, 254, ..] : !way.Address.IsIPv6LinkLocal && !way.Address.IsIPv6SiteLocal && !way.Address.IsIPv6Multicast && !IPAddress.IPv6Loopback.Equals(way.Address)) yield return way.Address;
+        }
+    }
 
     internal static IPAddress[] Everybody()
     {
