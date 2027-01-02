@@ -10,6 +10,9 @@ namespace TidebreakWars.Game;
 public sealed partial class Plumes : Node3D
 {
     private const int MostPuffs = 1800, MostChips = 700;
+    private const int Lasting = 900; // the first of the list: what smokes and burns for long. Among the others it was gone after some seconds of a great fight, because each new puff takes the place of the oldest
+    private const float Long = 12;    // s
+    private int _nextLasting;
     private static readonly float[] Share = [0.4f, 0.75f, 1];
     public enum Of { Fire = 1, Smoke = 2, Spray = 3, Blast = 8, Flame = 9 } // the numbers are those of effect.gdshader
 
@@ -44,7 +47,7 @@ public sealed partial class Plumes : Node3D
         _paint.Shader = _look ??= LookOf(_paint.Shader);
         _paint.Tell("plume_wind", new Vector3(1.9f, 0, 0.7f));
         Aabb field = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600));
-        _puffs = Fill(new QuadMesh { Size = new Vector2(2, 2), Material = _paint }, MostPuffs);
+        _puffs = Fill(new QuadMesh { Size = new Vector2(2, 2), Material = _paint }, Lasting + MostPuffs);
         AddChild(new MultiMeshInstance3D { Multimesh = _puffs, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = field });
         _stuff = new ShaderMaterial { Shader = GD.Load<Shader>("res://chip.gdshader") };
         _chips = Fill(Splinter(), MostChips);
@@ -134,11 +137,13 @@ public sealed partial class Plumes : Node3D
     public void Puff(Of kind, Vector3 place, Vector3 way, float size, float grow, float life, Color colour, float rise = 0, float wait = 0, float burns = 0, float brake = 1.6f)
     {
         if (Skips) return;
-        _puffs.SetInstanceTransform(_nextPuff, new Transform3D(way, new Vector3(size, grow, life), new Vector3((float)_clock + wait, rise, (int)kind), place));
-        _puffs.SetInstanceColor(_nextPuff, colour);
-        _puffs.SetInstanceCustomData(_nextPuff, new Color(_dice.NextSingle(), burns, brake, kind == Of.Spray ? -30 : Bottom(place)));
-        _nextPuff = (_nextPuff + 1) % MostPuffs;
-        if (_puffs.VisibleInstanceCount < MostPuffs) _puffs.VisibleInstanceCount = Math.Max(_puffs.VisibleInstanceCount, _nextPuff == 0 ? MostPuffs : _nextPuff);
+        bool stays = burns > Long || life > Long; // a flame has all its time as its life
+        int at = stays ? _nextLasting : Lasting + _nextPuff;
+        _puffs.SetInstanceTransform(at, new Transform3D(way, new Vector3(size, grow, life), new Vector3((float)_clock + wait, rise, (int)kind), place));
+        _puffs.SetInstanceColor(at, colour);
+        _puffs.SetInstanceCustomData(at, new Color(_dice.NextSingle(), burns, brake, kind == Of.Spray ? -30 : Bottom(place)));
+        if (stays) _nextLasting = (_nextLasting + 1) % Lasting; else _nextPuff = (_nextPuff + 1) % MostPuffs;
+        if (_puffs.VisibleInstanceCount < Lasting + MostPuffs) _puffs.VisibleInstanceCount = Math.Max(Math.Max(_puffs.VisibleInstanceCount, Lasting), !stays && _nextPuff == 0 ? Lasting + MostPuffs : Lasting + _nextPuff);
     }
 
     /// <summary>One small piece.</summary>
