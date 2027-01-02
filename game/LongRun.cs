@@ -86,7 +86,7 @@ internal sealed partial class LongRun(Main main, string kind) : Node
             seed => MissionPlan.All[(int)(seed % (ulong)MissionPlan.All.Count())].Setup(BotLevel.Medium),
             seed => MatchSetup.Teams(seed, "Coral Isles", "2v2", hard, true).With("japan", "france", "china", "iran") with { Harbour = true, Hour = DayChoice.Night, Boons = true }, // no text
             seed => MatchSetup.AgainstIsle(seed, SkerryBay.Title, hard, null, hard).With("egypt", "france", "russia"), // no text
-            seed => MatchSetup.Teams(seed, $"New Coast 1.{10000 + seed * 7919 % 80000}", "2v2v2", hard, true).With([.. Nation.All.Take(6).Select(n => n.Id)]) with { Landmarks = true, Boons = true, Wild = true }, // no text
+            seed => MatchSetup.Teams(seed, $"New Coast 1.{10000 + seed * 7919 % 80000}", "2v2", hard, true).With([.. Nation.All.Take(4).Select(n => n.Id)]) with { Landmarks = true, Boons = true, Wild = true }, // no text
             seed => MatchSetup.Teams(seed, "Ember Island", "1v1v1v1", hard, true).With("turkey", "russia", "usa", "china") with { Hour = DayChoice.Changing, Giants = true, StartMoney = 50_000 }, // no text
             seed => MatchSetup.Teams(seed, "Salt Coast", "1v7", hard, true).With([.. Nation.All.Take(8).Select(n => n.Id)]) with { Weather = WeatherChoice.Often, Boons = true }, // no text
         ];
@@ -100,7 +100,7 @@ internal sealed partial class LongRun(Main main, string kind) : Node
             await Frames(30);
             main.ShowHome();
             await Frames(60);
-            Tell($"match {n + 1}, {setup.Map}{(setup.Mission is { } mission ? $" {mission}" : "")}"); // no text
+            Tell($"match {n + 1}, {(setup.Map.Length > 30 ? "a drawn coast" : setup.Map)}{(setup.Mission is { } mission ? $" {mission}" : "")}"); // no text
         }
     }
 
