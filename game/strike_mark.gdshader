@@ -131,7 +131,7 @@ void fragment() {
 		// Ash lies in soft drifts, pale on top of dark.
 		float drift = smoothstep(0.30, 0.75, 0.40 * lumps.x + 0.35 * lumps.y + 0.25 * fine.x);
 		colour = mix(vec3(0.075, 0.070, 0.068), vec3(0.24, 0.23, 0.225), drift) * mix(vec3(1.0), LEFT, night.x);
-		cover = smoothstep(1.0, 0.25, far + 0.5 * (lumps.x - 0.5)) * mix(0.65, 0.92, drift) * smoothstep(0.0, 3.0, age);
+		cover = smoothstep(1.02, 0.45, far + 0.5 * (lumps.x - 0.5)) * mix(0.65, 0.92, drift) * smoothstep(0.0, 3.0, age);
 	} else {
 		// Only light: the hole itself is one of Scars.cs.
 		float throat = smoothstep(0.85, 0.10, far + 0.25 * (fine.x - 0.5)), heat = clamp(throat * 0.95 * (0.35 + 0.65 * fine.x) * exp(-age / 3.0) + 0.70 * cracks * smoothstep(1.0, 0.5, far) * exp(-age / 9.0), 0.0, 1.0); // the ground cools first, its cracks last

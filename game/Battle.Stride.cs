@@ -25,9 +25,9 @@ public partial class Battle
             {
                 float turn = n * Mathf.Tau / 12 + foot.X;
                 var way = new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn));
-                _plumes.Puff(Plumes.Of.Spray, foot with { Y = WaterLevel } + way * 4 * size, (way * 11 + Vector3.Up * _plumes.Any(8, 13)) * size, 1.9f * size, 1.8f * size, _plumes.Any(1.1f, 1.6f), Plumes.Foam with { A = 0.85f }, 0, 0, brake: 0.5f);
+                _plumes.Puff(Plumes.Of.Spray, foot with { Y = WaterLevel } + way * 4 * size, (way * 11 + Vector3.Up * _plumes.Any(8, 13)) * size, 1.5f * size, 1.5f * size, _plumes.Any(0.9f, 1.3f), Plumes.Foam with { A = 0.85f }, 0, 0, brake: 0.5f);
             }
-            WaterMarks.Foam(foot with { Y = WaterLevel }, 9 * size, 7);
+            WaterMarks.Foam(foot with { Y = WaterLevel }, 7 * size, 5);
             return;
         }
         _plumes.Scatter(foot, 3.4f * size, 11 * size, heavy ? 18 : 10, Clods, 0.75f * size);
@@ -96,7 +96,7 @@ public partial class Battle
     /// <summary>It is not in the view yet, but near: with each of its steps dust jumps off the ground that one looks at, and what is small there shakes.</summary>
     private void Foretells(Vector3 foot, bool heavy)
     {
-        float far = new Vector2(foot.X - _focus.X, foot.Z - _focus.Z).Length(), half = _zoom * 0.45f, much = Mathf.SmoothStep(half + 190, half + 30, far) * Mathf.SmoothStep(half * 0.7f, half * 1.1f, far) * (heavy ? 1 : 0.6f);
+        float far = new Vector2(foot.X - _focus.X, foot.Z - _focus.Z).Length(), half = _zoom * 0.45f, much = Mathf.SmoothStep(half * 1.5f + 190, half * 1.5f + 30, far) * Mathf.SmoothStep(half * 1.3f, half * 1.7f, far) * (heavy ? 1 : 0.6f);
         if (much < 0.05f) return;
         _shock = Math.Max(_shock, 0.10f * much);
         for (int n = 0; n < 16 * much; n++)

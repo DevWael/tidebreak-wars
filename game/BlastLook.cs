@@ -72,13 +72,15 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
             for (int n = 0; n < 3 && !wet; n++) Plumes.Fire(place + new Vector3(Mathf.Sin(n * 2.1f), 0, Mathf.Cos(n * 2.1f)) * 17 * size, 2.6f, 55, 0.9f, 6 + n);
             return;
         }
-        Plumes.Pillar(place + Vector3.Up * 2, 8.5f, 95, 0.95f, 8, 12);
+        Plumes.Pillar(place + Vector3.Up * 2, 7, 95, 0.85f, 8, 11); // one sees the ruins through its edge
         for (int n = 0; n < 5; n++)
         {
             Vector3 at = place + new Vector3(Mathf.Sin(n * 1.257f + 0.4f), 0, Mathf.Cos(n * 1.257f + 0.4f)) * 34 * size;
             at.Y = Math.Max(Terrain.Land.HeightAt(at.X, at.Z), place.Y - 3) + 0.5f;
-            Plumes.Pillar(at, 3.2f, 80, 0.9f, 7 + 0.6f * n, 7);
-            if (!wet) Plumes.Fire(at, 3.4f, 60, 0, 6);
+            // Two great fires and three small ones, not five alike.
+            float large = n % 3 == 0 ? 1 : 0.5f;
+            Plumes.Pillar(at, 3.4f * large, 80, 0.8f, 7 + 0.6f * n, 6);
+            if (!wet) Plumes.Fire(at, 4.4f * large, 70, 0, 6);
         }
     }
 
@@ -92,13 +94,16 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
             for (int n = 0; n < many; n++)
             {
                 // Uneven, or it looks like a string of lamps.
-                float turn = (n + GD.Randf()) * Mathf.Tau / many, tall = GD.Randf();
+                float turn = (n + GD.Randf()) * Mathf.Tau / many, tall = GD.Randf(), strong = 0.5f + 0.3f * Mathf.Sin(turn * 3 + middle.X) + 0.2f * Mathf.Sin(turn * 7 + middle.Z + ring);
                 var way = new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn));
                 Vector3 at = middle + way * (far + 15 * GD.Randf() - 9);
                 at.Y = Math.Max(Terrain.Land.HeightAt(at.X, at.Z), level) + 1;
-                Plumes.Puff(Plumes.Of.Fire, at, way * (11 + 9 * GD.Randf()) + Vector3.Up * (4 + 13 * tall), 4.6f + 4.4f * tall * tall, 9, 0.75f + 0.4f * tall, Colors.White, 2, wait + 0.3f * GD.Randf(), brake: 1.4f);
+                // Dust rolls everywhere, and the fire in it has tongues and gaps.
+                if (n % 2 == 0) Plumes.Puff(Plumes.Of.Smoke, at, way * 15 + Vector3.Up * 3, 5, 6, 2.2f, new Color(0.34f, 0.25f, 0.17f, 0.6f), 1, wait + 0.15f, brake: 1.2f);
+                if (GD.Randf() > 0.25f + 0.95f * strong) continue;
+                Plumes.Puff(Plumes.Of.Fire, at, way * (11 + 9 * GD.Randf()) + Vector3.Up * (4 + 13 * tall), 3.2f + 7.5f * tall * tall * strong, 9, 0.75f + 0.4f * tall, Colors.White, 2, wait + 0.3f * GD.Randf(), brake: 1.4f);
                 if (n % 3 == 0) Plumes.Puff(Plumes.Of.Smoke, at, way * 9 + Vector3.Up * 7, 3.5f, 4, 2.4f, Plumes.Soot with { A = 0.6f }, 2, wait + 0.45f, brake: 1.4f);
-                if (ring == 5 && n % 7 == 0 && at.Y > level + 1.2f) Plumes.Fire(at, 2.6f, 26, 0.7f, wait);
+                if (ring == 5 && n % 9 == 0 && at.Y > level + 1.2f) Plumes.Fire(at, 2.6f, 26, 0.7f, wait);
             }
         }
     }

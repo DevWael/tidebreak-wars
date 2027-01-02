@@ -96,8 +96,8 @@ public partial class Battle
         Vector3 At(float part, float up) => (from + along * part) with { Y = Math.Max(BedAt(from.X + along.X * part, from.Z + along.Z * part), WaterLevel) + up };
         if (heavy)
         {
-            _plumes.Pillar(At(0.5f, 9), 7.5f, 95, 0.95f, 3.5f, 12);
-            for (int n = 0; n < 4; n++) _plumes.Pillar(At(0.15f + 0.24f * n, 5), 2.8f, 75, 0.9f, 3 + 0.7f * n, 6);
+            _plumes.Pillar(At(0.5f, 9), 5.5f, 95, 0.8f, 3.5f, 11);
+            for (int n = 0; n < 4; n++) _plumes.Pillar(At(0.15f + 0.24f * n, 5), 2.0f, 75, 0.7f, 3 + 0.7f * n, 5);
             if (dry) for (int n = 0; n < 5; n++) _plumes.Fire(At(0.1f + 0.2f * n, 4) + along.Cross(Vector3.Up).Normalized() * (n % 2 * 14 - 7), 3.4f, 70, 0, 2 + 0.4f * n);
             return;
         }

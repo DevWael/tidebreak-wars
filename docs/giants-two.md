@@ -19,7 +19,7 @@ Everything here is only for the eye. No rule and no number is changed, so matche
 | --- | --- | --- | --- |
 | Missile Silo | Atom | One missile, a white flash, a mushroom | One tall grey column and fires |
 | Orbital Uplink | Hammer | Rods of light from above along a line | A glowing furrow, rods that stand in it |
-| Submarine Pen | Three missiles out of a boat | Three blows, one after the other | Pale ash and white steam, no fire |
+| Submarine Pen | Three missiles out of a boat | Three blows, one after the other | A short glow, then pale ash and white steam |
 | Thunder Gun | Lightning | One shell after the other, lightning over the ground | Blue glowing cracks |
 | Sunflower Array | Flower | A beam that wanders | A cut through the base, yellow smoke |
 | Monsoon Tower | Cloud | Dark clouds, rain, lightning | Puddles and wet ground |
