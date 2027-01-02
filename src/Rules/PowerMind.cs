@@ -26,6 +26,7 @@ public sealed class PowerMind
     private const int Army = 18;                // supply that guards the base while it saves
     private const int Enough = 2500;            // brine-fire that a strike should destroy
     private const int Patience = 2 * Minute;    // then a smaller target will do
+    private const int Idle = 3 * Minute;
     private const int Spare = 8000;             // brine-fire that lies idle, for a second weapon
 
     private readonly Match _match;
@@ -72,7 +73,8 @@ public sealed class PowerMind
         if (_world.Tick < _habits.From || Me.Queue.Any(j => Power.Of(_world.Types[j.Type]) != null)) return;
         int[] has = [.. _match.PowersOf(_player)];
         if (_asked >= 0) { if (!has.Any(i => _world.Type[i] == _asked)) _failed++; _asked = -1; }
-        if (has.Length > 0 && (Me.Money < Spare || Me.Supply < 2 * Army)) return;
+        bool idle = _ready >= 0 && _world.Tick - _ready > Idle; // what it has finds nothing worth a strike: the wave of Egypt needs high water and low ground
+        if (has.Length > (idle ? 1 : 0) && (Me.Money < Spare || Me.Supply < 2 * Army)) return;
         int extractors = 0;
         for (int i = 0; i < _world.Count; i++) if (_world.Alive[i] && _world.Player[i] == _player && _world.TypeOf(i).OnVent) extractors++;
         if (extractors < _habits.Extractors && !(_admiral && Me.Money > 30_000)) return;

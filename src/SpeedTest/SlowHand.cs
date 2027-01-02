@@ -10,7 +10,7 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
     public const int Every = 8 * Second;
     private const int Second = Tide.TicksPerSecond, Minute = 60 * Second;
     private const int Later = 8;                        // so many units he waits for before he sends more
-    private readonly int First = match.Setup.Players[foe].Computer == BotLevel.Easy ? 14 : 22; // and before he goes: he knows whom he has chosen
+    private readonly int First = match.Setup.Players[foe].Computer == BotLevel.Easy ? 14 : 18; // and before he goes: he knows whom he has chosen
     private const long HisBase = 130_000, Close = 110_000; // mm
     private static readonly Role[] Plan = [Role.Power, Role.Extractor, Role.GoldRefinery, Role.Barracks, Role.Factory, Role.Extractor, Role.Turret, Role.Tech, Role.Power, Role.Extractor, Role.Turret, Role.Factory, Role.Power, Role.Extractor, Role.Turret, Role.AntiAir, Role.Turret, Role.Power];
     private static readonly Role[] Army = [Role.Tank, Role.Rifles, Role.Tank, Role.Rockets, Role.Tank, Role.Rifles];
@@ -37,7 +37,7 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
         if (_world.Tick < _next || Me.Out) return;
         _next = _world.Tick + Every;
         int[] mine = [.. Of(own)];
-        _ = Defend(mine) || Place() || Truck(mine) || Take(mine) || Structure(mine) || Go(mine) || Unit(mine);
+        _ = Defend(mine) || Place() || Truck(mine) || Take(mine) || Structure(mine) || Go(mine) || Unit(mine) || Look();
     }
 
     private bool Defend(int[] mine)
@@ -87,7 +87,7 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
         return match.HasGold && type >= 0 && mine.Any(i => _world.TypeOf(i).Role == Role.GoldRefinery) && mine.Count(i => _world.Type[i] == type) < 2 && !Me.Queue.Any(j => j.Type == type) && Order(type);
     }
 
-    /// <summary>One vehicle goes from vent to vent on his own half, and looks at what is still dark there when it has nothing to take: so his trucks find the next gold.</summary>
+    /// <summary>One vehicle goes from vent to vent on his own half, one after the other.</summary>
     private bool Take(int[] mine)
     {
         if (_taker < 0 || !_world.Alive[_taker] || _world.Player[_taker] != own) _taker = mine.Where(i => Fights(_world.TypeOf(i)) && !_sent.Contains(_world.IdOf(i))).OrderBy(i => _world.TypeOf(i).Role == Role.Raider ? 0 : 1).FirstOrDefault(-1);
@@ -95,6 +95,13 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
         int vent = Enumerable.Range(0, match.Owner.Length).Where(v => match.Owner[v] != own && match.Extractors[v] < 0 && Map.Vents[v].Cell is var cell && Far(cell, _home) < Far(cell, _goal)).OrderBy(v => Far(_home, Map.Vents[v].Cell)).FirstOrDefault(-1);
         bool enough = match.Owner.Where((o, v) => o == own && match.Extractors[v] < 0).Any() || mine.Count(i => _world.TypeOf(i).OnVent) >= 5;
         if (vent >= 0 && !enough) return Far(_world.CellOf(_taker), Map.Vents[vent].Cell) > 12_000L * 12_000 && Send(OrderKind.Move, Map.Vents[vent].Cell, [_taker]);
+        return false;
+    }
+
+    /// <summary>When there is nothing else to do the same vehicle looks at what is still dark on his half.</summary>
+    private bool Look()
+    {
+        if (_taker < 0 || !_world.Alive[_taker] || _world.Player[_taker] != own || _world.Order[_taker] != OrderKind.None || _world.Aim[_taker] >= 0) return false;
         int dark = -1, here = _world.CellOf(_taker), step = Map.Wide / 24;
         for (int y = step / 2; y < Map.High; y += step)
             for (int x = step / 2; x < Map.Wide; x += step)
