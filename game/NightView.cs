@@ -111,7 +111,7 @@ public sealed partial class NightView : Node3D
         Vector3 back = camera.GlobalBasis.Z;
         float road = Math.Max(evening, Mathf.SmoothStep(0.70f, 1, Dark));
         PaperWhite.Dark = Mathf.SmoothStep(0.12f, 0.95f, Dark);
-        RenderingServer.GlobalShaderParameterSet(Telling.Name("night"), new Vector4(PaperWhite.Dark, evening, road, lamps));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("night"), new Vector4(PaperWhite.Dark, evening, road, 1.3f * lamps));
         // The mirror of the camera, a little lower, so that the road of light lies in the upper half of the view.
         Vector3 moon = new Vector3(-back.X, back.Y * 0.80f, -back.Z).Normalized();
         RenderingServer.GlobalShaderParameterSet(Telling.Name("night_moon"), new Vector4(moon.X, moon.Y, moon.Z, 0));

@@ -33,10 +33,10 @@ public partial class Terrain
         (HourLight day, float pitch) = simple ? (new HourLight(look.SunEnergy, new Color(look.SunColour), 1, 1, true), look.Sun?[0] ?? -44) : Noon();
         float yaw = look.Sun?[1] ?? -92;
         _sun.RotationDegrees = moon ? new Vector3(-46, yaw + 128, 0) : new Vector3(Mathf.Lerp(pitch, -19, set), yaw + 14 * set, 0);
-        float strength = moon ? look.SunEnergy * Mathf.Lerp(0.05f, 0.56f, risen) : Mathf.Lerp(Mathf.Lerp(day.Sun, look.SunEnergy * 2.35f, set), look.SunEnergy * 0.05f, gone);
+        float strength = moon ? look.SunEnergy * Mathf.Lerp(0.05f, 0.47f, risen) : Mathf.Lerp(Mathf.Lerp(day.Sun, look.SunEnergy * 2.2f, set), look.SunEnergy * 0.05f, gone);
         // Before it is gone the sun is red: the last light lies only on what stands high.
         Color colour = moon ? Palette.Moon : day.Colour.Lerp(Palette.Low, set).Lerp(Palette.Low * new Color(1.1f, 0.62f, 0.5f), gone);
-        _hour = new HourLight(strength, colour, Mathf.Lerp(Mathf.Lerp(day.Sky, 0.92f, set), 0.72f, night), Mathf.Lerp(1, 0.96f, night), dark <= 0);
+        _hour = new HourLight(strength, colour, Mathf.Lerp(Mathf.Lerp(day.Sky, 0.92f, set), 0.66f, night), Mathf.Lerp(1, 0.96f, night), dark <= 0);
         _air.AmbientLightSkyContribution = Mathf.Lerp(Mathf.Lerp(simple ? 1 : SkyPart, 0.30f, set), 0.06f, night);
         // Without light from the sky the one colour has to turn too.
         Color shade = simple ? new Color("d2d8d2") : Palette.Shade;

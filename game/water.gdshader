@@ -300,9 +300,9 @@ void fragment() {
 	EMISSION = (sky * mirror * mix(0.45, 1.0, fog.y) * (1.0 - night.x * 0.6) + vec3(1.0, 0.93, 0.78) * spark * smoothstep(0.0, 0.5, depth) * fog.y * (1.0 - weather_falls.z) * (1.0 - night.x)) * (1.0 - foam) * (1.0 - iced) * (1.0 - mist) * dim * (1.0 - covered) + mist_light(air.rgb) * mist * mix(0.62, 1.0, fog.y) * (1.0 - covered) + unknown(sheet.rgb, place.xz) * covered;
 	if (night.x > 0.0) {
 		vec2 away = way.xz / max(length(way.xz), 0.1);
-		float facing = dot(lean, away) + 0.06 * (bubbles - 0.5), flakes = smoothstep(0.015, 0.11, facing) + 0.5 * smoothstep(-0.02, -0.12, facing); // the sides of the waves that mirror what stands behind them
+		float facing = dot(lean, away) + 0.06 * (bubbles - 0.5), flakes = smoothstep(0.045, 0.16, facing) + 0.4 * smoothstep(-0.06, -0.18, facing); // the sides of the waves that mirror what stands behind them
 		// A lamp over water lights little of it. What one sees is its mirror, drawn out towards the eye and broken by every wave: gold and dark side by side, and no pale disc.
-		vec3 lit = 0.55 * lamps(place.xz + lean * 9.0) * colour + lamps(place.xz + away * (5.0 + 9.0 * lean.y) + lean * vec2(5.0, 16.0)) * (1.3 * colour * (1.0 - 0.7 * foam) + vec3(0.03 + 0.34 * flakes) * (1.0 - foam));
+		vec3 lit = 0.55 * lamps(place.xz + lean * 9.0) * colour + lamps(place.xz + away * (5.0 + 9.0 * lean.y) + lean * vec2(5.0, 16.0)) * (0.9 * colour * (1.0 - 0.8 * foam) + vec3(0.022 + 0.26 * flakes) * (1.0 - foam));
 		EMISSION += lit * (1.0 - 0.6 * iced) /* white ice under a lamp burnt out */ * mix(0.10, 1.0, fog.y) * (1.0 - covered);
 		// On some coasts the surf and the wake of a ship glow by themselves.
 		EMISSION += hour_surf.rgb * (0.55 * foam * foam + 0.35 * churned * grain) * mix(0.25, 1.0, fog.y) * (1.0 - iced) * (1.0 - covered) * (1.0 - mist);
@@ -316,7 +316,7 @@ void fragment() {
 		// In the middle it is nearly whole, to the sides only the waves that lean the right way still catch it.
 		float catches = abs(dot(lean, away) + 0.05 * (bubbles - 0.5)) * (0.55 + 0.6 * bubbles), long_ = exp(-far_off * far_off * mix(14.0, 6.0, wide)), core = exp(-side * side * mix(260.0, 90.0, wide)), wing = exp(-side * side * mix(42.0, 14.0, wide));
 		float sheen = 0.7 * core * long_, glints = long_ * (0.75 * core * smoothstep(0.03, 0.14, catches) + wing * smoothstep(0.10 + 0.13 * (1.0 - wing), 0.17 + 0.13 * (1.0 - wing), catches));
-		EMISSION += hour_road.rgb * night.z * (mix(0.05, 0.15, wide) * sheen + mix(0.85, 1.25, wide) * glints * (1.0 + over_white)) * smoothstep(0.4, 2.2, depth) * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
+		EMISSION += hour_road.rgb * night.z * (mix(0.05, 0.15, wide) * sheen + mix(0.46, 0.95, wide) * (1.0 - 0.70 * weather.w) /* in a storm every wave would catch it, and the sea were full of white rags */ * glints * (1.0 + over_white)) * smoothstep(0.4, 2.2, depth) * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
 		EMISSION += colour * night.x * 0.35 * stripe * (1.0 - covered);
 	}
 	if (held > 0.0) {

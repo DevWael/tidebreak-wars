@@ -37,21 +37,21 @@ public sealed record Palette(Color Sun, Color Shade, Color Low, Color Dusk, Colo
     private static readonly Dictionary<string, Palette> All = new()
     {
         // The Atlantic: pewter and moss. Copper under a violet cloud, and a night of petrol.
-        ["storm-coast"] = Of("ffdfb0", "7ea3c4", "ffb06a", "7a7fc0", "8fd0e0", "3f7286", "b4ecf0", "2f6a7c", "1d5a62"),
+        ["storm-coast"] = Of("ffe0b4", "7c9cc4", "ffb878", "7a80b8", "98c4e0", "48708c", "c0e4f0", "3a6678", "285a68"),
         // Salt and dunes: pale gold by day, rose in the evening, lilac sand under the moon.
-        ["salt-coast"] = Of("ffdc98", "8aa2dc", "ff9f86", "8f78c4", "c0b0ff", "6a5aa8", "e0d0ff", "5c4f9c", "3a4a94"),
+        ["salt-coast"] = Of("ffdc98", "88a0dc", "ffac80", "8a7cc0", "aeaaf0", "5e5c9c", "d8d0ff", "524e84", "4a5a80"),
         // Rice and a walled city: jade, and red lanterns.
-        ["great-delta"] = Of("ffe08c", "7fb0b4", "ffb262", "6f93a0", "9fe0c4", "3f7a6c", "c8ffe0", "2f7466", "1f6450"),
+        ["great-delta"] = Of("ffe090", "7cacb8", "ffb868", "74909c", "a0d0c0", "4a7870", "c8f4e0", "38685f", "2c6054"),
         // Ice and rock: rose on the snow in the evening, and at night the green of the northern lights.
-        ["fjords"] = Of("ffdcae", "7fa6e0", "ffac9c", "7c8ed4", "8cc8ff", "3f6cb0", "7dffc0", "2a8a78", "1a5878"),
+        ["fjords"] = Of("ffdcb0", "7fa4e0", "ffb496", "7c8acc", "8cbcf8", "4668a4", "90f4c8", "348070", "285c70"),
         // The south: turquoise and coral. At night the surf glows.
-        ["coral"] = Of("ffe2a0", "74aede", "ff9c84", "8c7cc8", "9cb4ff", "4a5cb4", "b8c8ff", "3c48a0", "1c5c9c", "1ad8ff"),
+        ["coral"] = Of("ffe2a4", "76a8dc", "ffaa84", "847cbc", "98b0f4", "4e5ca4", "b8ccff", "444e8c", "2c6088", "18c8f4"),
         // Reeds and mud in the autumn: honey, and a harvest moon.
-        ["estuary"] = Of("ffd07a", "8ea0c4", "ffb44c", "8a84a0", "ffdc9c", "566a94", "ffd898", "5a5c70", "3c5468"),
+        ["estuary"] = Of("ffd484", "8a9cc4", "ffb850", "84849c", "ecd4a0", "5c6c90", "ffdca0", "5a5a68", "3e5464"),
         // A volcano: ash by day, blood in the evening, and a red sky over black land at night.
-        ["ember"] = Of("ffdcb4", "8c9ab8", "ff8858", "84688c", "c8b8d8", "6e5a7c", "ff9a78", "7c3a34", "4a3c54"),
+        ["ember"] = Of("ffdeb8", "8898b8", "ff9868", "806c90", "c0b0cc", "6c5c78", "ffa888", "74443e", "4a4454"),
         // Drowned walls in warm water: saffron and teal, and shallows that stay green in the dark.
-        ["sunken"] = Of("ffd684", "78b0d4", "ffbe58", "5c94a8", "b4d4ff", "4a70a8", "d0f0ff", "2c6c8c", "10887c"),
+        ["sunken"] = Of("ffd88c", "78acd4", "ffc064", "6490a8", "acc8ec", "4e6c9c", "d0f0ff", "306478", "1c7c74"),
     };
 
     /// <summary>The colours of a map. A coast that the game has drawn has those of the map that is like it.</summary>
