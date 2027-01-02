@@ -15,7 +15,7 @@
     {"side": 1, "army": "Nato", "colour": 4, "start": 1}
   ],
   "places": {
-    "home": [1652, 1077, 34], "meadow": [1490, 905, 16], "road": [1500, 900, 20],
+    "home": [1652, 1077, 60], "meadow": [1490, 905, 16], "road": [1500, 900, 20],
     "fort": [1423, 1105, 45], "flag": [1401, 1083, 16], "yard": [1421, 1100, 18], "gate": [1380, 1060, 18], "breach": [1433, 1155, 16],
     "ferry": [1325, 695, 22], "camp": [1345, 725, 20], "river": [1240, 1010, 25], "north": [1500, 640, 25], "sea-east": [1880, 1180, 25]
   },
@@ -53,7 +53,7 @@
     {"id": "fair", "when": [{"after": "raid", "seconds": 5}], "do": [{"say": "germany", "text": "You visit my safe, I visit your kitchen. That is only fair.", "mood": "polite, wipes his boots"}]},
     {"id": "drill", "when": [{"after": "start", "seconds": 330}], "every": 160, "times": 30, "until": "caught", "do": [
       {"send": {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "sea-east", "order": "Hunt"}},
-      {"send": {"type": "shrike", "player": 3, "count": [0, 1, 2, 2], "at": "sea-east", "order": "Hunt"}}]},
+      {"send": {"type": "shrike", "player": 3, "count": [0, 0, 2, 2], "at": "sea-east", "order": "Hunt"}}]},
     {"id": "sorry", "when": [{"after": "drill", "seconds": 6}], "do": [{"say": "ten", "text": "This is a drill! The bullets are real. Page twelve wants it so.", "mood": "cheerful, like a gym teacher"}]},
     {"id": "patience", "when": [{"after": "start", "seconds": [2400, 2160, 1920, 1800]}], "every": 80, "times": 200, "until": "caught", "do": [
       {"send": {"type": "panther", "player": 2, "count": [3, 4, 5, 6], "at": "river", "order": "Hunt"}},
