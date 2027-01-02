@@ -7,6 +7,8 @@ public sealed partial class Session
 {
     /// <summary>So long a code is looked for before the page says that there is no way.</summary>
     public const int FarPatience = 20_000;
+    /// <summary>And so long when somebody stands there and does not answer: perhaps his host is just asked whether a friend may help.</summary>
+    private const int FarPatienceWhenFound = 45_000;
     private FarCarrier? Far => _carrier as FarCarrier;
 
     /// <summary>The code of this table, or null when it is one without.</summary>
@@ -75,7 +77,7 @@ public sealed partial class Session
         if (far.AtDoor != null || far.Choices.Length > 0) { _knocksSince = now; return false; } // a person is asked
         if (!far.IsReady) _knocksSince = now;
         // Who is reached and builds his match answers later.
-        if (now - _knocksSince <= FarPatience) return false;
+        if (now - _knocksSince <= (far.Found ? FarPatienceWhenFound : FarPatience)) return false;
         Note($"no way after {(now - _knocksSince) / 1000} s");
         Refusal = far.Found ? Refusal.NoWay : Refusal.Nobody;
         return true;

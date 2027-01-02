@@ -86,7 +86,7 @@ The imitated town (`TogetherTest routers`) has more kinds. There routers that co
 
 ## When no way works
 
-Within 20 seconds the page says **Nobody is at this table**, or **No answer. If the table is open, try a phone as the network, or UPnP in the router**. The phone book keeps an entry for about half an hour, so the second one also comes when the host has just left. Without an answer from the phone book the host reads **No internet: only friends near you**.
+Within 20 seconds the page says **Nobody is at this table**. When the host stands in the phone book and does not answer it is 45 seconds, because his game may just ask him whether a friend can help: **No answer. If the table is open, try a phone as the network, or UPnP in the router**. The phone book keeps an entry for about half an hour, so the second one also comes when the host has just left. Without an answer from the phone book the host reads **No internet: only friends near you**.
 
 **An open question: a server of ours that passes letters on.** It would mend the last pairs. A match takes about 2 KB a second for each guest, up to 6 KB/s for the host: 20 MB an hour. The smallest rented computer (about 5 euros a month, 20 TB) carries a thousand matches at once. But somebody has to keep it alive, guard it against misuse and answer for it, and the game would hang on it. The letters are locked, so it could read nothing. Nothing of it is built.
 

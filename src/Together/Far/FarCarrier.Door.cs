@@ -116,7 +116,7 @@ public sealed partial class FarCarrier
     }
 
     // Somebody stands in the phone book and does not hear me, for a while already.
-    private bool NeedsHelp(long now) => _friends.Values.Any(f => f.IsIn && f.Best != null) && _calls.Any(c => !_guessed.Contains(c.Key) && now - c.Value.Since is > 6000 and < CallsFor && now - c.Value.NamedAt < 10_000);
+    private bool NeedsHelp(long now) => _friends.Values.Any(f => f.IsIn && f.Best != null) && _calls.Any(c => !_guessed.Contains(c.Key) && now - c.Value.Since is > 4000 and < CallsFor && now - c.Value.NamedAt < 10_000);
 
     // --- Is the code free? ---
 
