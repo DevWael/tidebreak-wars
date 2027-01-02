@@ -177,6 +177,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         (_hit, _painted, _tick, _jumped) = (0, Clock, now.Tick, Math.Max(_jumped, 0));
         foreach (HackView hack in now.Hacks) PaintHack(now, hack);
         PaintUnpowered(now);
+        PaintIdleGold(now);
         foreach (CharmView charm in now.Charms) PaintCharm(now, charm);
         foreach (StormView storm in now.Storms) PaintStorm(storm);
         foreach (ChargeView charge in now.Charges) PaintCharge(now, charge);
