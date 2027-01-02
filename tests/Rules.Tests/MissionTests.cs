@@ -51,6 +51,18 @@ public class MissionTests
         }
     }
 
+    /// <summary>The flags go up there, also when the mast that had the mark has fallen.</summary>
+    [Fact]
+    public void The_last_goal_that_was_done_has_a_place()
+    {
+        var match = new Match(MissionPlan.Find("nine1")!.Setup(BotLevel.Easy));
+        Assert.Equal(-1, match.SpotOfLastDone());
+        MissionPlays.Go(match, new MissionPilot(match, 100), 40 * 60 * Tide.TicksPerSecond);
+        Assert.Equal(0, match.Winner);
+        Assert.Equal(-1, match.SpotOfGoal("mast-itself"));
+        Assert.Equal(match.PlaceOf("mast"), match.SpotOfLastDone());
+    }
+
     /// <summary>What is written for a click or a glance: docs/wording.md.</summary>
     [Theory, MemberData(nameof(All))]
     public void Its_texts_are_short(string id)
