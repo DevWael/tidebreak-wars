@@ -86,3 +86,4 @@ cleanup 90 3000 1.6
 last-battle 90 4000 1.1
 land 30 2600 1.2
 lightfire 60 3000 1.6
+turns 60 2200 1.1

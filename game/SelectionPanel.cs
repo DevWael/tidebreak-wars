@@ -104,7 +104,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Button(frame, press =>
         {
             if (press.ButtonIndex == MouseButton.Right) Battle.Do(more ? Act.NextType : Act.SameType); else Battle.LookAtSelected();
-        }, new Tip(type.Name, T("Click to look there."), more ? Act.NextType : Act.SameType, type.IsBuilding ? null : Profile(type)));
+        }, new Tip(type.Name, "", more ? Act.NextType : Act.SameType, type.IsBuilding ? null : Profile(type)));
         PictureBox = Seen(frame);
     }
 
@@ -311,11 +311,22 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintCrew(Rect2 strip, int rank, float learned)
     {
         if (rank == 0 && learned <= 0.02f) return;
+        // A new crew has no name yet: the first sign that it can earn, still dark, and how far it is on its way.
+        if (rank == 0) strip = strip with { Size = new Vector2(strip.Size.X, 24) };
         DrawRect(strip, new Color(Dark, 0.84f));
-        if (rank > 0) UnitBars.Chevrons(this, strip.Position + new Vector2(15, 14), rank, 1.35f);
-        string crew = (rank == 0 ? T("New crew") : T(RankNames[rank])).Caps();
-        Plain(this, strip.Position + new Vector2(rank > 0 ? 31 : 9, 21), crew, Shrunk(crew, Kit.Small, strip.Size.X - (rank > 0 ? 37 : 15), Title), rank > 0 ? Gold : Soft, font: Title);
-        if (rank < World.Ranks) Bar(this, new Rect2(strip.Position.X + 6, strip.End.Y - 6, strip.Size.X - 12, 4), learned, Gold);
+        if (rank == 0)
+        {
+            UnitBars.Chevrons(this, strip.Position + new Vector2(15, 12), 1, 1.35f);
+            DrawRect(new Rect2(strip.Position.X, strip.Position.Y, 28, strip.Size.Y), new Color(Dark, 0.5f));
+            Bar(this, new Rect2(strip.Position.X + 30, strip.GetCenter().Y - 3, strip.Size.X - 38, 6), learned, Gold);
+        }
+        else
+        {
+            UnitBars.Chevrons(this, strip.Position + new Vector2(15, 14), rank, 1.35f);
+            string crew = T(RankNames[rank]).Caps();
+            Plain(this, strip.Position + new Vector2(31, 21), crew, Shrunk(crew, Kit.Small, strip.Size.X - 37, Title), Gold, font: Title);
+        }
+        if (rank > 0 && rank < World.Ranks) Bar(this, new Rect2(strip.Position.X + 4, strip.End.Y - 8, strip.Size.X - 8, 5), learned, Gold);
         string next = rank == World.Ranks ? T("Repairs itself.") : T($"Next level: +{World.SkillOf(rank + 1) - 100}% damage.");
         Button(strip, _ => { }, new Tip(rank == 0 ? T("A new crew") : T($"{RankNames[rank]}: +{World.SkillOf(rank) - 100}% damage, {100 - World.GuileOf(rank)}% less harm"), next));
     }
@@ -592,7 +603,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         else if (Battle.Pending == OrderKind.Patrol) (title, keys) = (T("Patrol"), [(click, T("a point")), (behind, T("more points")), (T("Click the start"), T("a circle")), (leave, cancel)]);
         else if (Battle.Pending == OrderKind.Escort) (title, keys) = (T("Escort"), [(click, T("a friendly unit")), (leave, cancel)]);
         else if (Battle.Pending == OrderKind.LayMines) (title, keys) = (T("Lay mines"), [(drag, T("a line")), .. Game.Pad.InUse ? (ReadOnlySpan<(string, string)>)[] : [(T("Ctrl + drag"), T("an area")), (T("Click"), T("a few"))], (esc, cancel)]);
-        else if (!Settings.Has(Habit.Hints) || Battle.Mission?.IsSharp == true || Battle.LooksOn || Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;
+        else if (!Settings.Has(Habit.Hints) || Battle.Mission?.IsSharp == true || Battle.LooksOn || Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8 || Hud.Part<Guide>() is { Rebuild: not null }) return; // whoever lost his main building has one thing to do
         else keys = [(drag, T("select")), (Keys.Short(Act.Army), T("whole army")), (MouseWays.LeftGives ? click : esc, T("move, attack")), (Keys.Short(Act.AttackMove), T("attack-move")), (Keys.Short(Act.Retreat), T("retreat")), (Game.Pad.Or(PadKey.Menu, T("Esc")), T("menu"))];
 
         // Whoever has switched off the hints knows the mouse. What a strike would do, and sea legs, he sees all the same.

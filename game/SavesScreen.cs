@@ -253,21 +253,26 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
     {
         VBoxContainer into = _about!;
         foreach (Node old in into.GetChildren()) { into.RemoveChild(old); old.QueueFree(); }
-        // Its picture, or the shore from above.
-        var frame = new AspectRatioContainer { Ratio = 16f / 9, StretchMode = AspectRatioContainer.StretchModeEnum.WidthControlsHeight, AlignmentVertical = AspectRatioContainer.AlignmentMode.Begin, CustomMinimumSize = new Vector2(0, (Aside - 52) * 9 / 16), MouseFilter = MouseFilterEnum.Ignore };
-        into.AddChild(frame);
+        // Its picture, or the map from above. Of a broken file there is only a sign.
         Texture2D? shot = Chosen is { } picked ? SavePicture.Read(picked.Picture) : null;
-        var picture = new TextureRect { Texture = shot ?? Handed.Picture("loading"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, Name = "Shot" };
-        if (shot == null) picture.Modulate = new Color(1, 1, 1, 0.35f);
-        frame.AddChild(picture);
+        TextureRect picture = shot == null && Chosen?.Head is { } seen && MapFile.Knows(seen.Map) ? new MapPicture(seen.Map, CoastWork.Page.List) { Name = "Shot" } // no text
+            : new TextureRect { Texture = shot, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, Name = "Shot" }; // no text
+        (picture.CustomMinimumSize, picture.SizeFlagsVertical) = (new Vector2(0, 230), SizeFlags.ExpandFill); // it takes all the room that the facts leave
+        into.AddChild(picture);
         var edge = new ReferenceRect { EditorOnly = false, BorderColor = Kit.Corner, BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
         edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         picture.AddChild(edge);
+        if (Chosen is { Head: null })
+        {
+            var middle = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
+            middle.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            picture.AddChild(middle);
+            Menu.Sign(middle, "warning", 120, new Color(Kit.Warning, 0.7f)); // no text
+        }
         if (Chosen is not { } save) return;
         if (save.Head is { } head) KeptPages.Facts(into, head, WrongWith(save) != "");
-        if (save.Head is { IsForFriends: true } ours) KeptPages.Fact(into, "person", T("Friends"), Menu.Facts([.. ours.Friends!.Where(f => f.Player != ours.Me).Select(f => f.Name)])); // no text
-        if (save.Head == null) KeptPages.Fact(into, "folder", T("File"), save.File); // no text
-        Menu.Gap(into);
+        if (save.Head is { IsForFriends: true } ours) KeptPages.Fact(into, "person", Menu.Facts([.. ours.Friends!.Where(f => f.Player != ours.Me).Select(f => f.Name)]), T("Friends")); // no text
+        if (save.Head == null) KeptPages.Fact(into, "folder", save.File); // no text
         HBoxContainer keys = Menu.Row(into, 14);
         if (naming && !WithFriends) _load = Menu.Key(keys, T("Load"), LoadChosen, 190, Kit.High, size: Kit.Text);
         if (_load != null) _load.Disabled = WrongWith(save) != "";

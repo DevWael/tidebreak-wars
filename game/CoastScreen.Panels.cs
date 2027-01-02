@@ -145,7 +145,7 @@ public sealed partial class CoastScreen
 
         // Where: a wide picture of the land. On its foot stands only what is not as always; the hour stands beside the round at the top.
         string land = _friends != null ? place.Map : _war.GroundOf(region);
-        var where = new MapPicture(land, CoastWork.Page.Day, 1.2f) { CustomMinimumSize = new Vector2(0, Menu.Tight ? 84 : 116), StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, Name = "Land" }; // no text
+        var where = new MapPicture(land, CoastWork.Page.Day, 1.2f) { CustomMinimumSize = new Vector2(0, Menu.Tight ? 128 : 160), StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, Name = "Land" }; // no text
         body.AddChild(where);
         if (_friends == null) Ahead.Want(land, place.Sea);
         var plate = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -169,7 +169,13 @@ public sealed partial class CoastScreen
         Aid[] mine = _war.AidsOf(War.Player, region), theirs = _war.EnemyAids(fight);
         Aid[] kinds = [.. Enum.GetValues<Aid>().Where(a => mine.Contains(a) || theirs.Contains(a))];
         if (_friends != null) { Kinds(body, kinds); BringTogether(body, fight, kinds, ink); }
-        else Gifts(body, mine, theirs, Sides.Ink(Sides.Colour(War.Player)), ink);
+        else
+        {
+            float each = (488 - First) / (float)Math.Max(4, kinds.Length);
+            Kinds(body, kinds, each);
+            Brings(body, T("You"), mine, kinds, Sides.Ink(Sides.Colour(War.Player)), each);
+            Brings(body, T("Enemy"), theirs, kinds, ink, each);
+        }
         Menu.Line(body);
 
         // What is won.
@@ -199,12 +205,14 @@ public sealed partial class CoastScreen
         }
     }
 
-    /// <summary>With large letters and much to win the card would reach over the golden key: it stands closer then, and the picture of the land goes. All words stay.</summary>
+    /// <summary>With large letters and much to win the card would reach over the golden key: the picture gets lower then, all stands closer, and the picture of the land goes. All words stay.</summary>
     private void Squeeze(VBoxContainer body)
     {
         if (!IsInstanceValid(body) || !body.IsInsideTree()) return;
         float room = GetViewportRect().Size.Y - Menu.HeadHigh - SlabFoot.High - 2 * (Menu.Tight ? 8 : 12);
         bool Fits() => body.GetParent<Control>().GetCombinedMinimumSize().Y <= room;
+        if (Fits()) return;
+        if (body.FindChild("Land", true, false) is Control wide) wide.CustomMinimumSize = new Vector2(0, Math.Max(84, wide.CustomMinimumSize.Y - (body.GetParent<Control>().GetCombinedMinimumSize().Y - room))); // no text
         if (Fits()) return;
         body.AddThemeConstantOverride("separation", 5); // no text
         if (!Fits() && body.FindChild("Land", true, false) is Control land) land.Hide(); // no text
@@ -253,52 +261,23 @@ public sealed partial class CoastScreen
         Menu.Words(line, holds ? T("Holds", "region") : T("Lost", "if we stay away"), 21, ink);
     }
 
-    /// <summary>What both bring: a cell for each kind of gift, with its name, and how many he and the enemy have of it. The colours say whose number it is.</summary>
-    private static void Gifts(Container into, Aid[] mine, Aid[] theirs, Color own, Color ink)
-    {
-        HBoxContainer head = Menu.Row(into, 10);
-        Menu.Tag(head, T("You"), own, 20);
-        Menu.Heading(head, ":", 22, Menu.Quiet); // no text
-        Menu.Tag(head, T("Enemy"), ink, 20);
-        var grid = new GridContainer { Columns = 2, MouseFilter = MouseFilterEnum.Ignore, Name = "Gifts" }; // no text
-        grid.AddThemeConstantOverride("h_separation", 26);
-        grid.AddThemeConstantOverride("v_separation", 0);
-        into.AddChild(grid);
-        foreach (Aid kind in Enum.GetValues<Aid>())
-        {
-            (int one, int other) = (mine.Count(a => a == kind), theirs.Count(a => a == kind));
-            if (one + other == 0) continue;
-            HBoxContainer cell = Menu.Row(grid, 8);
-            cell.CustomMinimumSize = new Vector2(230, Menu.Tight ? 30 : 36);
-            Menu.Sign(cell, CoastSigns.IconOf(kind), 28, Menu.Ink);
-            Label name = Menu.Words(cell, NameOf(kind), 20);
-            (name.SizeFlagsHorizontal, name.ClipText, name.CustomMinimumSize) = (SizeFlags.ExpandFill, false, new Vector2(120, 0));
-            name.AddThemeFontSizeOverride("font_size", Menu.Letters(name.Text, 20, 132, Look.Letters)); // no text
-            Number(one, own);
-            Menu.Heading(cell, ":", 22, Menu.Quiet); // no text
-            Number(other, ink);
-
-            void Number(int count, Color colour) => Menu.Heading(cell, $"{count}", 27, count == 0 ? new Color(Menu.Quiet, 0.45f) : colour); // no text
-        }
-    }
-
     private const int First = 104, Each = 62; // the width of the names and of a column
 
     /// <summary>The head of the table: one sign for each kind of help.</summary>
-    private static void Kinds(Container into, Aid[] kinds)
+    private static void Kinds(Container into, Aid[] kinds, float each = Each)
     {
         HBoxContainer line = Menu.Row(into, 0);
         line.AddChild(new Control { CustomMinimumSize = new Vector2(First, 0), MouseFilter = MouseFilterEnum.Ignore });
         foreach (Aid kind in kinds)
         {
             HBoxContainer one = Menu.Row(line, 0);
-            (one.TooltipText, one.MouseFilter, one.CustomMinimumSize, one.Alignment) = (NameOf(kind), MouseFilterEnum.Stop, new Vector2(Each, 38), BoxContainer.AlignmentMode.Center);
+            (one.TooltipText, one.MouseFilter, one.CustomMinimumSize, one.Alignment) = (NameOf(kind), MouseFilterEnum.Stop, new Vector2(each, 38), BoxContainer.AlignmentMode.Center);
             Menu.Sign(one, CoastSigns.IconOf(kind), 32, Menu.Ink);
         }
     }
 
     /// <summary>How many of each kind one side has.</summary>
-    private static void Brings(Container into, string who, Aid[] aids, Aid[] kinds, Color colour)
+    private static void Brings(Container into, string who, Aid[] aids, Aid[] kinds, Color colour, float each = Each)
     {
         HBoxContainer line = Menu.Row(into, 0);
         Menu.Tag(line, who, colour, 21).CustomMinimumSize = new Vector2(First, 0);
@@ -306,7 +285,7 @@ public sealed partial class CoastScreen
         {
             int count = aids.Count(a => a == kind);
             Label number = Menu.Heading(line, $"{count}", 28, count == 0 ? new Color(Menu.Quiet, 0.45f) : colour); // no text
-            (number.CustomMinimumSize, number.HorizontalAlignment) = (new Vector2(Each, 0), HorizontalAlignment.Center);
+            (number.CustomMinimumSize, number.HorizontalAlignment) = (new Vector2(each, 0), HorizontalAlignment.Center);
         }
     }
 

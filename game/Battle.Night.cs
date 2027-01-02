@@ -52,21 +52,24 @@ public partial class Battle
             float now = (float)_clock;
             for (int i = 0; i < Now.Count; i++)
             {
-                if (!Now.Alive[i] || Now.Remembered[i] || Now.Within[i] >= 0 || Now.IsInside(i)) continue;
+                if (!Now.Alive[i] || Now.Remembered[i] || Now.Within[i] >= 0 || Now.IsInside(i) || !night.Turn(i * 0.618034f % 1)) continue;
                 Vector3 place = PlaceOf(i);
                 UnitType type = Match.World.Types[Now.Type[i]];
                 if (Now.Kind[i] == Mover.Fixed) { if (Now.Lamps[i]) LightBuilding(night, i, type, place, level, now); }
                 else if (IsGiant(type)) LightGiant(night, i, type, place, level);
                 else if (night.Shows(place, 40)) LightUnit(night, i, type, place, now);
             }
+            night.TurnsEnd();
             LightIsle(night, level);
             LightTorches(night, now);
             foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)
             {
                 if (house >= 0 && house < _houseFell.Length && _houseFell[house] || !beacon && (_life?.IsDarkAt(place) == true || Sleeps(place) || _blackouts.Count > 0 && IsOut(place))) continue;
                 if (!night.Shows(place, beacon ? 130 : reach) || Fog != null && !Fog.Bares(place)) continue;
-                if (beacon) Turn(night, place + Vector3.Up * 19, now * 0.55f + place.X, 120, level); else night.Glow(place, reach, Warm * 0.40f);
+                if (beacon) { night.TurnsEnd(); Turn(night, place + Vector3.Up * 19, now * 0.55f + place.X, 120, level); }
+                else if (night.TurnHouse(place)) night.Glow(place, reach, _terrain.Palette.Lamp * 0.50f);
             }
+            night.TurnsEnd();
             foreach (LampModel lamp in _lampPosts.Values)
                 if (lamp.Bright > 0 && night.Shows(lamp.Position, 90)) { night.Glow(lamp.Position, 62, lamp.Colour * (0.75f * lamp.Bright)); night.Glow(lamp.Position, 18, lamp.Colour * (0.9f * lamp.Bright)); }
             for (int n = 0; n < Places.Length; n++)
