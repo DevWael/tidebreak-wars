@@ -16,7 +16,8 @@ public sealed class CoastLand
     public readonly Dictionary<string, float[][]> Things;
     public readonly ArrayMesh Ground;
 
-    private static CoastLand? _made;
+    private static volatile CoastLand? _made;
+    public static bool IsMade => _made != null;
     private static readonly object _door = new();
     public static CoastLand Get() { lock (_door) return _made ??= new CoastLand(); }
 

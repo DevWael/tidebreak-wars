@@ -121,6 +121,7 @@ public static partial class Ahead
         foreach (string file in _asked.Where(f => !_kept.ContainsKey(f) && Cast.ModelIn(f) is { } model && !models.Contains(model) && ResourceLoader.LoadThreadedGetStatus(f) == ResourceLoader.ThreadLoadStatus.Loaded).ToArray()) { ResourceLoader.LoadThreadedGet(file)?.Dispose(); _asked.Remove(file); }
         UnitModels.KeepOnly(models);
         (_next, _shapes, _picture) = (null, null, null);
+        ForgetPages();
         Leave();
     }
 

@@ -25,13 +25,13 @@ internal static class Cups
         Way.Survival => "wave", Way.Isle => "legs", Way.Harbour => "anchor", Way.Vents => "vent", Way.Mission => "folder", Way.Computers => "gear", Way.Tournament => "best", Way.Sharp => "clock", _ => "attack", // no text
     };
 
-    private static readonly Dictionary<string, Texture2D?> _coasts = [];
+    private static readonly Dictionary<string, string?> _coasts = [];
 
     /// <summary>The coast of a match as a small picture, or null for one that nobody keeps a picture of.</summary>
     public static Texture2D? Coast(string map)
     {
-        if (_coasts.TryGetValue(map, out Texture2D? known) && (known == null || GodotObject.IsInstanceValid(known))) return known;
-        return _coasts[map] = MapFile.All.FirstOrDefault(m => m.Title == map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
+        if (!_coasts.TryGetValue(map, out string? id)) _coasts[map] = id = MapFile.All.FirstOrDefault(m => m.Title == map)?.Id;
+        return id == null ? null : MapCard.Tile(id);
     }
 }
 

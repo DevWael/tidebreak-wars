@@ -91,7 +91,8 @@ public sealed partial class Demo : Control
         }
         else if (Is(Habit.LowView) && !Settings.Has(Habit.LowView)) (file, at) = ("above", new Vector3(480, 270, 540));
         string path = $"res://assets/menu/{file}.webp";
-        if (_picture.Texture?.ResourcePath != path) _picture.Texture = Handed.Picture(ResourceLoader.Exists(path) ? file : "home");
+        if (_picture.Texture?.ResourcePath != path) _picture.Texture = Handed.PictureSoon(ResourceLoader.Exists(path) ? file : "home") ?? _picture.Texture;
+        if (_picture.Texture == null) return; // it is still on its way
         _picture.Size = Size;
         Vector2 whole = _picture.Texture!.GetSize(), part = new(at.Z * Size.X / Size.Y, at.Z);
         part *= Math.Min(1, Math.Min(whole.X / part.X, whole.Y / part.Y) * 0.999f);

@@ -547,8 +547,12 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         {
             (MouseFilter, TextureFilter, SizeFlagsVertical) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, SizeFlags.ShrinkCenter);
             if (group == 0) _picture = Nation.Find(key)?.Flag;
-            if (group == 2 && MatchChoice.Maps.FirstOrDefault(m => m.Title == key) is { } plan) _picture = Handed.Texture(MapCard.Paint(plan.Id, 1.2f));
+            if (group == 2 && MatchChoice.Maps.FirstOrDefault(m => m.Title == key) is { } plan) (_coast, _picture) = (plan.Id, MapCard.Tile(plan.Id));
+            SetProcess(_coast != null && _picture == null);
         }
+
+        private string? _coast;
+        public override void _Process(double delta) { if ((_picture = MapCard.Tile(_coast!)) == null) return; SetProcess(false); QueueRedraw(); }
 
         public override void _Draw()
         {

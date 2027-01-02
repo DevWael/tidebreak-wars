@@ -82,8 +82,7 @@ public sealed partial class CoastView : Node3D
         AddThings();
         FindPlaces();
         FindSeaways();
-        string[] units = [.. war.Powers.Select(p => Tank(p).Model), .. war.Powers.Select(p => Ship(p).Model)];
-        string[] buildings = [.. war.Powers.SelectMany(p => Enum.GetValues<Aid>().Select(aid => HouseOf(aid, p)?.Model).OfType<string>()), "mast-apron"];
+        (string[] units, string[] buildings) = ModelsOf(war);
         AddChild(_units = new UnitModels(only: units, wide: true));
         AddChild(_buildings = new BuildingModels(only: buildings, wide: true));
         AddChild(_flags);
@@ -92,6 +91,22 @@ public sealed partial class CoastView : Node3D
         _dark = Dark = DarkOf(war.Hour);
         Look(null, 0, true);
     }
+
+    private static (string[] Units, string[] Buildings) ModelsOf(War war) => ([.. war.Powers.Select(p => Tank(p).Model), .. war.Powers.Select(p => Ship(p).Model)],
+        [.. war.Powers.SelectMany(p => Enum.GetValues<Aid>().Select(aid => HouseOf(aid, p)?.Model).OfType<string>()), "mast-apron"]); // no text
+
+    private static readonly string[] Shared = ["res://assets/terrain/clouds.webp", "res://assets/terrain/foam.webp", "res://assets/terrain/floes.webp", "res://assets/terrain/waves.webp"];
+
+    /// <summary>The files that the map of this war needs, without those of its plants.</summary>
+    internal static string[] FilesAhead(War war)
+    {
+        (string[] units, string[] buildings) = ModelsOf(war);
+        IEnumerable<(string, string)> marks = Regions.Select(Landmark).OfType<(string Folder, string File, float)>().Select(m => (m.Folder, m.File));
+        IEnumerable<(string Folder, string File)> all = units.Select(u => ("units", u)).Concat(buildings.Select(b => ("buildings", b))).Concat(marks).Concat(Scenes.Select(s => ("scenery", s))).Distinct(); // no text
+        return [.. Shared, .. all.SelectMany(a => (string[])[$"res://assets/{a.Folder}/{a.File}.glb", $"res://assets/{a.Folder}/{a.File}_colour.webp", $"res://assets/{a.Folder}/{a.File}_detail.webp"]).Where(f => ResourceLoader.Exists(f))];
+    }
+    // What tools/coast/land.py puts on the land, except plants.
+    private static IEnumerable<string> Scenes => CoastLand.IsMade ? CoastLand.Get().Things.Keys.Where(n => !Flora.IsPlant(n)) : [];
 
     public static float DarkOf(DayChoice hour) => hour switch { DayChoice.Dusk => 0.42f, DayChoice.Night => 1, _ => 0 };
 

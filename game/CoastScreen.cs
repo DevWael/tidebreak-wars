@@ -49,7 +49,7 @@ public sealed partial class CoastScreen(War? war) : Control
             sea.Finished += () => sea.Play();
             AddChild(sea);
         }
-        _war = war ?? War.Begin(NewSeed(), MatchChoice.Country, MatchChoice.Level, MatchChoice.Colour);
+        _war = war ?? Offer();
         AddChild(_view = new CoastView(_war));
         AddChild(_signs = new CoastSigns(this));
         AddFriends();
@@ -60,6 +60,17 @@ public sealed partial class CoastScreen(War? war) : Control
         if (_war.News.Count > 0 && !(_friends != null && Wars.IsTold(_friends.Alliance))) { PlayNews(); return; }
         Rest();
     }
+
+    private static (string, BotLevel, int, War War)? _next;
+    /// <summary>The war that would begin here. It is drawn before anybody opens the map, so that the pictures of its powers come from the disk meanwhile, and it stays the same until one begins.</summary>
+    internal static War Offer()
+    {
+        if (_next is { } n && (n.Item1, n.Item2, n.Item3) == (MatchChoice.Country, MatchChoice.Level, MatchChoice.Colour) && !SelfTest.Started) return n.War;
+        War war = War.Begin(NewSeed(), MatchChoice.Country, MatchChoice.Level, MatchChoice.Colour);
+        _next = (MatchChoice.Country, MatchChoice.Level, MatchChoice.Colour, war);
+        return war;
+    }
+    internal static void TakeOffer() => _next = null;
 
     internal static ulong SeedOfTests = 7;
     private static ulong NewSeed() => SelfTest.Started || OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--screens=")) ? SeedOfTests : (ulong)Time.GetUnixTimeFromSystem();

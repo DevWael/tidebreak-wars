@@ -127,7 +127,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
 
         HBoxContainer pictures = Menu.Row(_briefing, 16);
         pictures.SizeFlagsVertical = SizeFlags.ExpandFill;
-        TextureRect picture = Menu.Picture(pictures, Handed.Picture(PictureOf(mission)), 0, 0, true);
+        TextureRect picture = Menu.PictureSoon(pictures, PictureOf(mission), 0, 0, true);
         (picture.SizeFlagsHorizontal, picture.SizeFlagsVertical, picture.SizeFlagsStretchRatio) = (SizeFlags.ExpandFill, SizeFlags.ExpandFill, 1.12f); // so the map beside it is about as high
         Edge(picture);
         pictures.AddChild(new MissionMap(mission) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill });
@@ -222,11 +222,12 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
         string id = MapFile.Plan(mission.Map).Id;
         double part = 0.5 - 0.5 * Math.Cos(_clock / Beat * Math.Tau);
         int step = (int)Math.Round(part * Steps);
-        // One picture in a frame at most: each takes some ms.
-        Texture2D sea = _sea[step] ??= Handed.Texture(MapCard.Paint(id, step * Tide.FloodLevel / 1000f / Steps));
+        // Each takes some ms, so they are painted beside the drawing. Until one is there the last one stays.
+        if (_sea[step] == null) Paint(id, step);
+        if ((_sea[step] ?? _last) is not { } sea) { DrawRect(new Rect2(Vector2.Zero, Size), new Color("0b2a40")); DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), Kit.Corner, false, 2); return; }
+        _last = sea;
         Vector2 whole = sea.GetSize(), size = whole * Math.Max(Size.X / whole.X, Size.Y / whole.Y);
-        (int wide, _) = _size ??= SizeOf(id);
-        float scale = size.X / (wide * Map.CellSize / 1000f);
+        float scale = size.X / (whole.X * (MapFile.Plan(mission.Map).Practice ? PlainLand.CardStep : 1) * Map.CellSize / 1000f); // a point for each cell
         // It fills its frame, which is the same for every mission. What does not fit is cut where nothing is marked.
         Vector2[] marks = [.. Marks().Select(m => m * scale)];
         Vector2 middle = marks.Length == 0 ? size / 2 : (marks.Aggregate(Vector2.Zero, (a, b) => a + b) / marks.Length).Lerp(size / 2, 0.35f);
@@ -270,6 +271,17 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
         foreach (MissionGoal one in first) if (one.At is { } at && mission.Places.TryGetValue(at, out int[]? goal)) yield return goal;
     }
 
-    private (int Wide, int High)? _size;
-    private static (int, int) SizeOf(string id) { (int wide, int high, _, _) = MapFile.Read(id); return (wide, high); }
+    private Texture2D? _last;
+    private Task<Image>? _work;
+    private int _makes;
+
+    private void Paint(string id, int step)
+    {
+        float level = step * Tide.FloodLevel / 1000f / Steps;
+        if (Soft.AtOnce) { _sea[step] = Handed.Texture(MapCard.Paint(id, level)); return; }
+        if (_work == null) { (_makes, _work) = (step, Beside.Run(() => MapCard.Paint(id, level))); return; }
+        if (!_work.IsCompleted) return;
+        _sea[_makes] = Handed.Texture(_work.Result);
+        _work = null;
+    }
 }

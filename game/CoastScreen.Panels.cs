@@ -364,6 +364,7 @@ public sealed partial class CoastScreen
         Golden("Begin", T("Start"), () => // no text
         {
             // The same coast as on the map behind this panel, at the level that is chosen now.
+            TakeOffer();
             Conquests.Set(War.Begin(_war.Seed, MatchChoice.Country, MatchChoice.Level, MatchChoice.Colour));
             Changed?.Invoke();
         });

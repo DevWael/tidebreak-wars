@@ -166,12 +166,14 @@ public sealed partial class TogetherScreen
     /// <summary>A match that somebody in the house has opened, or one that was left, as a band like that of a player: who is in it, its coast, and what a press does.</summary>
     private sealed partial class HouseKey(string map, string called, string about, string state, TogetherScreen page) : SetupScreen.Tile
     {
-        private readonly Texture2D? _picture = map.StartsWith(HouseCall.Coast) ? Handed.Picture("coast") : Rules.MapFile.All.FirstOrDefault(m => m.Title == map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
+        private readonly string? _coast = Rules.MapFile.All.FirstOrDefault(m => m.Title == map)?.Id;
+        private Texture2D? _picture;
+        private Texture2D? Picture => _picture ??= map.StartsWith(HouseCall.Coast) ? Handed.PictureSoon("coast") : _coast != null ? MapCard.Tile(_coast) : null; // no text
         private float _at;
 
         public override void _Ready() { base._Ready(); AddThemeStyleboxOverride("disabled", new StyleBoxEmpty()); MouseEntered += () => { if (!Disabled) Main.Point(); }; } // no text
         // Its edge is that of the page, also while the list moves.
-        public override void _Process(double delta) { if (!Mathf.IsEqualApprox(_at, GlobalPosition.Y)) { _at = GlobalPosition.Y; QueueRedraw(); } }
+        public override void _Process(double delta) { if (!Mathf.IsEqualApprox(_at, GlobalPosition.Y)) { _at = GlobalPosition.Y; QueueRedraw(); } if (_picture == null && Picture != null) QueueRedraw(); }
         private float Edge(float y) => page.Slant * (1 - (GlobalPosition.Y - page.GlobalPosition.Y + y) / page.FootTop);
         public override bool _HasPoint(Vector2 at) => new Rect2(Vector2.Zero, Size).HasPoint(at) && (Game.Language.Rtl ? Size.X - at.X : at.X) > Edge(at.Y);
 
@@ -186,7 +188,7 @@ public sealed partial class TogetherScreen
             DrawColoredPolygon([new(Edge(0), 0), new(Size.X, 0), new(Size.X, foot), new(Edge(foot), foot)], ground);
             // The coast at the edge of the screen, as the faces of the set-up.
             var photo = new Rect2(Size.X - foot * 1.9f, 0, foot * 1.9f, foot);
-            if (_picture != null) SetupScreen.Cover(this, _picture, photo, new Color(1, 1, 1, dim));
+            if (Picture is { } picture) SetupScreen.Cover(this, picture, photo, new Color(1, 1, 1, dim));
             else CoastSign.Chart(this, photo, null); // nobody draws a coast only for this list
             float inner = photo.Position.X, reach = inner + 90;
             DrawPolygon([new(inner - 1, 0), new(reach, 0), new(reach, foot), new(inner - 1, foot)], [ground, new(ground, 0), new(ground, 0), ground]);
@@ -214,13 +216,13 @@ public sealed partial class TogetherScreen
         public bool Looks { get; set { field = value; QueueRedraw(); } }
         /// <summary>What happens now with the table that somebody goes to. Empty: it is looked for matches near by.</summary>
         public string Now { get; set { field = value; QueueRedraw(); } } = "";
-        private readonly Texture2D _sea = Handed.Picture("victory"); // no text
+        private Texture2D? _sea = Handed.PictureSoon("victory"); // no text
         /// <summary>So much of its height is covered by the matches. The picture begins below them.</summary>
         public float Taken { get; set { field = value; QueueRedraw(); } }
         // In the picture the ships stand between these two parts of its height, and nothing but the sea is below them.
         private const float Masts = 0.10f, Keels = 0.46f;
 
-        public override void _Process(double delta) { if (Looks) QueueRedraw(); }
+        public override void _Process(double delta) { if (Looks || _sea == null) { _sea ??= Handed.PictureSoon("victory"); QueueRedraw(); } } // no text
 
         public override void _Draw()
         {

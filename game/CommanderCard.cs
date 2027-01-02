@@ -89,7 +89,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         Plain(on, new Vector2(x + (side >= 0 ? 24 : 0), y), T(speech.Commander.Name), Kit.Text, new Color(colour.Lightened(0.25f), strength), font: Title);
         float end = box.End.X - Pad - 6;
         // The flag stands beside the name when a portrait has its place.
-        if (speech.Nation is { } nation && CommanderFace.Portrait(nation) != null)
+        if (speech.Nation is { } nation && CommanderFace.HasPortrait(nation))
         {
             Vector2 flag = nation.Flag.GetSize() * (20 / nation.Flag.GetSize().Y);
             Look.Unmirrored(on, nation.Flag, new Rect2(end - flag.X, y - 17, flag), new Color(1, 1, 1, strength));

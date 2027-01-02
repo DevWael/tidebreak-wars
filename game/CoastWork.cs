@@ -165,6 +165,8 @@ public sealed partial class MapPicture : TextureRect
     private readonly string _title;
     private readonly CoastWork.Page _page;
     private readonly float _level;
+    private Task<Image>? _work;
+    private bool _waited;
 
     /// <param name="title">Of a map that this version knows.</param>
     /// <param name="level">The height of the sea, as in <see cref="MapCard.Paint"/>.</param>
@@ -182,7 +184,8 @@ public sealed partial class MapPicture : TextureRect
 
     public override void _Process(double delta)
     {
-        if (!Take()) return;
+        if (Texture != null) { if ((SelfModulate = new Color(1, 1, 1, Math.Min(1, SelfModulate.A + (float)delta / 0.16f))).A >= 1) SetProcess(false); return; }
+        if (!Take()) { _waited = true; return; }
         foreach (Node sign in GetChildren().Where(c => c is CoastSign)) sign.QueueFree();
     }
 
@@ -194,11 +197,18 @@ public sealed partial class MapPicture : TextureRect
         if (!_made.TryGetValue(key, out Texture2D? picture))
         {
             if (!CoastWork.Want(_title, _page)) return false;
+            string id = MapFile.Plan(_title).Id;
+            if (!Soft.AtOnce)
+            {
+                _work ??= Beside.Run(() => MapCard.Paint(id, _level));
+                if (!_work.IsCompleted) return false;
+            }
             if (_made.Count > 12) _made.Clear(); // those of coasts would become more and more
-            _made[key] = picture = Handed.Texture(MapCard.Paint(MapFile.Plan(_title).Id, _level));
+            _made[key] = picture = Handed.Texture(_work?.Result ?? MapCard.Paint(id, _level));
+            _work = null;
         }
         Texture = picture;
-        SetProcess(false);
+        if (_waited) SelfModulate = new Color(1, 1, 1, 0); else SetProcess(false); // it comes softly
         return true;
     }
 }

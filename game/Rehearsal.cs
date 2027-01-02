@@ -11,11 +11,11 @@ namespace TidebreakWars.Game;
 /// wreck, the first alarm. So all of it is translated once beside the menu, on a processor that has nothing else to do. Nothing is run, and nothing needs it:
 /// what is not ready when the match begins is translated when it comes, as before.
 /// </summary>
-public static class Rehearsal
+public static partial class Rehearsal
 {
     private static bool _begun;
     // Not for players, or only for menus that have time.
-    private static readonly string[] Leaves = ["SelfTest", "Screens", "Stage", "Showcase", "Portraits", "Parade", "Weigh", "Firsts", "Heaps", "Goodbye", "SpeedTest", "Views", "Range", "Diary", "Pictures", "Budget", "MedalArt", "LoadTest", "PageTimes"]; // no text
+    private static readonly string[] Leaves = ["SelfTest", "Screens", "Stage", "Showcase", "Portraits", "Parade", "Weigh", "Firsts", "Heaps", "Goodbye", "SpeedTest", "Views", "Range", "Diary", "Pictures", "Budget", "LoadTest", "PageTimes"]; // no text
 
     /// <summary>How many pieces were translated and how long that took, in s. For the speed test and --times.</summary>
     public static (int Methods, double Seconds) Done { get; private set; }

@@ -309,13 +309,14 @@ public static partial class Menu
     public static void Gap(Container into) => into.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
 
     /// <summary>A picture that keeps its own proportions, or fills its room when it may be cut.</summary>
-    public static TextureRect Picture(Container into, Texture2D? picture, float wide, float high, bool cut = false)
+    public static TextureRect Picture(Container into, Texture2D? picture, float wide, float high, bool cut = false) => Put(into, new TextureRect { Texture = picture }, wide, high, cut);
+    /// <summary>The same of a large one, which comes softly when it is there.</summary>
+    public static TextureRect PictureSoon(Container into, string name, float wide, float high, bool cut = false) => Put(into, new SoftPicture(() => Handed.PictureSoon(name)), wide, high, cut);
+
+    private static TextureRect Put(Container into, TextureRect rect, float wide, float high, bool cut)
     {
-        var rect = new TextureRect
-        {
-            Texture = picture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = cut ? TextureRect.StretchModeEnum.KeepAspectCovered : TextureRect.StretchModeEnum.KeepAspectCentered,
-            CustomMinimumSize = new Vector2(wide, high), ClipContents = cut, MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
-        };
+        (rect.ExpandMode, rect.StretchMode) = (TextureRect.ExpandModeEnum.IgnoreSize, cut ? TextureRect.StretchModeEnum.KeepAspectCovered : TextureRect.StretchModeEnum.KeepAspectCentered);
+        (rect.CustomMinimumSize, rect.ClipContents, rect.MouseFilter, rect.SizeFlagsVertical) = (new Vector2(wide, high), cut, Control.MouseFilterEnum.Ignore, Control.SizeFlags.ShrinkCenter);
         into.AddChild(rect);
         return rect;
     }
@@ -498,7 +499,8 @@ public sealed partial class Emblem : Control
 /// <param name="name">The picture, or null when something else lies below and only the shade is needed.</param>
 public sealed partial class Backdrop(string? name, float dark, float shade = 0) : Control
 {
-    private readonly Texture2D? _picture = name == null ? null : Handed.Picture(name);
+    private Texture2D? _picture = name == null ? null : Handed.PictureSoon(name);
+    private float _seen = 1; // it comes softly when it was not there at once
     private static double _clock; // it goes on when the next screen has the same picture
 
     public override void _Ready()
@@ -507,11 +509,17 @@ public sealed partial class Backdrop(string? name, float dark, float shade = 0) 
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 
-    public override void _Process(double delta) { _clock += delta; QueueRedraw(); }
+    public override void _Process(double delta)
+    {
+        _clock += delta;
+        if (_picture == null && name != null) (_picture, _seen) = (Handed.PictureSoon(name), 0); else _seen = Math.Min(1, _seen + (float)delta * 5);
+        QueueRedraw();
+    }
 
     public override void _Draw()
     {
         if (Language.Rtl) DrawSetTransformMatrix(new Transform2D(-1, 0, 0, 1, Size.X, 0)); // the menu stands at the right, so the ship and the tank go to the left
+        if (_picture != null && _seen < 1) DrawRect(new Rect2(Vector2.Zero, Size), new Color("0b2230")); // the sea at night, until it is there
         if (_picture != null) DrawPicture(_picture);
         DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.012f, 0.040f, 0.062f, dark));
         Color deep = new(0.012f, 0.035f, 0.055f, 0.94f), clear = new(deep, 0);
@@ -529,7 +537,7 @@ public sealed partial class Backdrop(string? name, float dark, float shade = 0) 
         Vector2 size = picture.GetSize();
         float scale = Math.Max(Size.X / size.X, Size.Y / size.Y) * 1.06f, turn = (float)_clock * 0.045f;
         Vector2 spare = size * scale - Size;
-        DrawTextureRect(picture, new Rect2(-spare / 2 + new Vector2(Mathf.Sin(turn) * 0.5f * Size.X * 0.05f, Mathf.Cos(turn * 0.7f) * 0.5f * Size.Y * 0.05f), size * scale), false);
+        DrawTextureRect(picture, new Rect2(-spare / 2 + new Vector2(Mathf.Sin(turn) * 0.5f * Size.X * 0.05f, Mathf.Cos(turn * 0.7f) * 0.5f * Size.Y * 0.05f), size * scale), false, new Color(1, 1, 1, _seen));
     }
 
     private void Fade(Rect2 box, Color from, Color to, bool across) => DrawPolygon([box.Position, new(box.End.X, box.Position.Y), box.End, new(box.Position.X, box.End.Y)], across ? [from, to, to, from] : [from, from, to, to]);

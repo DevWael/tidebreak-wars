@@ -7,6 +7,26 @@ namespace TidebreakWars.Game;
 // The war for the coast: from the first screen to the map, into a match, and back.
 public partial class Main
 {
+    /// <summary>From the first screen. Mostly the menu has made the map ready, and it is there at once. Who is quicker sees that it comes, and the game does not stand still meanwhile.</summary>
+    internal async void EnterCoast()
+    {
+        if (_loading) return;
+        if (Ahead.CoastReady || Soft.AtOnce) { ShowCoast(); return; }
+        bool left = false;
+        _loading = true;
+        var wait = new WaitScreen(T("Conquest"), () => left = true);
+        _layer.AddChild(wait);
+        while (!left && !Ahead.CoastReady)
+        {
+            Ahead.CoastFirst();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (!IsInstanceValid(this) || !IsInsideTree()) return;
+        }
+        _loading = false;
+        wait.QueueFree();
+        if (!left) ShowCoast();
+    }
+
     /// <summary>The map. Without a war one begins there.</summary>
     internal CoastScreen ShowCoast()
     {
