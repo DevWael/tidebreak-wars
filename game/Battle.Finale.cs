@@ -146,6 +146,7 @@ public partial class Battle
             {
                 Vector3 at = fell + new Vector3(Mathf.Sin(round + turn), 0, Mathf.Cos(round + turn)) * far;
                 at.Y = HeightAt(at.X, at.Z);
+                if (IsHouseAround(at)) continue;
                 if (at.Y < WaterLevel + 0.3f || Math.Abs(HeightAt(at.X + 3, at.Z) - HeightAt(at.X - 3, at.Z)) > 1.6f || Math.Abs(HeightAt(at.X, at.Z + 3) - HeightAt(at.X, at.Z - 3)) > 1.6f) continue;
                 if (rubble.Any(r => r.Place != fell && new Vector2(r.Place.X - at.X, r.Place.Z - at.Z).Length() < r.Half + 4)) continue; // a flag never stands on what burns
                 if (Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Kind[i] != Mover.Air && Now.Place[i].DistanceTo(at) < 4 + Match.World.Types[Now.Type[i]].Reach / 1000f)) continue;
@@ -392,11 +393,11 @@ public partial class Battle
             float row = n % 3, angle = end.Won ? end.Turns + (n - (Party - 1) / 2f) * 0.19f : end.Turns + (n - 2.5f) * 0.42f, far = end.Won ? 7.4f + 1.5f * row : 6.2f + 0.5f * (n % 2);
             Vector3 post = end.Place + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * (far + StepsBack(end, n, angle, far));
             post.Y = HeightAt(post.X, post.Z);
-            if (post.Y < WaterLevel - 0.6f) continue;
+            if (post.Y < WaterLevel - 0.6f || IsHouseAround(post)) continue;
             float joy = end.Won && !end.Hushed ? since - 2.2f - 0.11f * ((n * 4) % Party) : -1;
             float heading = Mathf.LerpAngle(angle + Mathf.Pi, end.Turns + 0.25f * (row - 1), Mathf.SmoothStep(0, 0.4f, joy));
             _units.Say(Parade + 20 + n, joy > 0.3f ? Deed.Cheers : Deed.Salutes);
-            _units.Draw(Parade + 20 + n, type, end.Side, player, post, new Basis(Vector3.Up, heading), heading, null, 0, 0, 1, FootAt);
+            _units.Draw(Parade + 20 + n, type, end.Side, player, post, new Basis(Vector3.Up, heading), heading, null, 0, 0, 1, FootBeside);
         }
     }
 
@@ -416,6 +417,9 @@ public partial class Battle
         }
     }
 
+    /// <summary>Whether a squad there would stand in a house: whoever celebrates stands on the ground, not in the air at the height of a roof.</summary>
+    private bool IsHouseAround(Vector3 post) => IsFull(post.X, post.Z) || IsFull(post.X - 1.4f, post.Z) || IsFull(post.X + 1.4f, post.Z) || IsFull(post.X, post.Z - 1.4f) || IsFull(post.X, post.Z + 1.4f);
+
     /// <summary>Nobody stands in a tank that has stopped there: so far further from the flag he is, in m.</summary>
     private float StepsBack(Finale end, int number, float angle, float far)
     {
@@ -423,7 +427,7 @@ public partial class Battle
         for (float more = 0; more < 9; more += 0.8f)
         {
             Vector3 post = end.Place + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * (far + more);
-            bool free = true;
+            bool free = !IsHouseAround(post);
             for (int i = 0; i < Now.Count && free; i++) free = !Now.Alive[i] || Now.Kind[i] == Mover.Air || Now.Within[i] >= 0 || new Vector2(Now.Place[i].X - post.X, Now.Place[i].Z - post.Z).Length() > (Now.Kind[i] == Mover.Foot ? 0.9f : Match.World.Types[Now.Type[i]].Reach / 1000f + 0.7f);
             if (free) return end.Back[number] = more;
         }
