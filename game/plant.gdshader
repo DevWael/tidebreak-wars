@@ -84,7 +84,7 @@ void vertex() {
 	tone *= mix(1.0, mix(0.86 + 0.28 * luck, 0.98 + 0.04 * luck, far_off), leaf);
 	tone *= mix(vec3(1.0), mix(vec3(0.60, 0.66, 0.74), vec3(0.88, 0.90, 1.0), smoothstep(0.55, 1.0, sky)), far_off * leaf);
 	tone *= mix(vec3(0.26, 0.33, 0.38), vec3(1.0), sky); // the shade between the leaves is cool
-	tone *= mix(vec3(1.0), mix(vec3(0.95), vec3(1.30, 1.33, 1.38), gust), leaf * sky * stands);
+	tone *= mix(vec3(1.0), mix(vec3(1.06), vec3(1.44, 1.46, 1.48), gust), leaf * sky * stands);
 	tone *= mix(1.0, 0.52, wet);
 	thing.z = leaf * (0.25 + 0.75 * sky) * (0.30 + 0.70 * COLOR.b) * (0.7 + 0.5 * luck) * (1.0 - burnt); // thin at its tip, and deep inside of the crown nothing comes through
 	thing.w = smoothstep(0.15, 0.72, sky) * mix(0.35, 1.0, smoothstep(0.35, 0.75, luck)) * (1.0 - 0.6 * burnt); // in cushions, on what the sky sees
@@ -92,7 +92,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 colour = texture(leaves, vec3(fract(UV.x), UV.y, floor(UV.x)), calm).rgb * tone;
+	float finer = UV.y > 2.0 ? 4.0 : 1.0; // the inside of a crown is one body, and has as many leaves as what stands before it
+	vec3 colour = texture(leaves, vec3(fract(UV.x) * finer, UV.y * finer, floor(UV.x)), calm).rgb * tone;
 	float leaf = thing.x, burnt = state.y;
 	vec3 normal = FRONT_FACING ? NORMAL : -NORMAL; // both sides of a leaf take the light of the crown
 	NORMAL = normal;
@@ -119,7 +120,7 @@ void light() {
 	float facing = dot(NORMAL, LIGHT), into = max(dot(-LIGHT, VIEW), 0.0), thin = BACKLIGHT.r;
 	vec3 sent = LIGHT_COLOR / PI, through = sent * (1.0 - 0.65 * night.x) * vec3(1.30, 1.18, 0.34);
 	DIFFUSE_LIGHT += sent * ATTENUATION * mix(max(facing, 0.0), clamp((facing + 0.25) / 1.25, 0.0, 1.0), thin);
-	if (thin > 0.0) DIFFUSE_LIGHT += through * thin * mix(ATTENUATION, 1.0, 0.22) * (0.34 * clamp(0.35 - facing, 0.0, 1.0) + 1.5 * into * into * clamp(0.75 - facing, 0.0, 1.0));
+	if (thin > 0.0) DIFFUSE_LIGHT += through * thin * mix(ATTENUATION, 1.0, 0.22) * (0.46 * clamp(0.35 - facing, 0.0, 1.0) + 1.5 * into * into * clamp(0.75 - facing, 0.0, 1.0));
 	// Only wet leaves shine, and never as one smooth ball.
 	float gloss = max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0);
 	SPECULAR_LIGHT += sent * ATTENUATION * SPECULAR_AMOUNT * 0.10 * smoothstep(0.66, 0.40, ROUGHNESS) * pow(gloss, 24.0) * step(0.0, facing);
