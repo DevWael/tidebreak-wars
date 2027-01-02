@@ -15,6 +15,7 @@ Every gun, tower, wall and gate of a base: who serves it, how it aims, what one 
 | **He is near enough** | The crew walks to its places, the gun lies on him, and last of all the barrel comes up |
 | **It fires** | The barrel jumps back and comes forward slowly, one after the other where there are two. Dust jumps out of the ground around the house and out of the joints of the walls beside it. Cases fly and make a heap that grows. After many shots the end of the barrel glows, and it smokes when the fight is over |
 | **After it** | It looks around for some seconds, lets the barrel down, and turns back |
+| **It has no barrel** | Storm Coil, Windmill Coil and Falcon Loft tell it by their light: low at rest, it flickers when somebody is there but too far away, and burns when they can hit him |
 | **Nearly gone** | It leans away from where the shots came from, and it falls to that side |
 
 **Each in its own way.** The Skyguard Battery jerks from one aircraft to the next. The Sentinel Turret turns quickly and stops without a swing. Pillbox and Fort Gun need a while to start and to stop. The Siege Mortar is the slowest, and the nearer its target, the steeper it stands; at rest it lies almost flat. Lens Tower and Pharos turn like something of glass. The numbers: `Manners` in `game/BuildingModels.Gunnery.cs`.
@@ -48,3 +49,25 @@ Every gun, tower, wall and gate of a base: who serves it, how it aims, what one 
 - **Gates still go down into the ground.** Leaves that swing or fall would go through tanks.
 - **A shell falls on its way, so a gun looks higher the farther it shoots.** That also makes the difference between "follows" and "can hit" larger.
 - **A gun of the enemy does not look at somebody it has not found.** Otherwise it would tell the player something that the rules keep secret, and the other way round.
+
+![Every gun from its rest to its end](../design/shots/strongholds-strips.jpg)
+
+## The judge
+
+A fresh judge saw 42 pairs, the version before and this one, each pair in an order drawn by lot: 19 guns and both walls, once from near and once from the height of play (205 m, as large as on a screen of 1440 lines). He knew neither which is which nor that one is older.
+
+| | This version | Equal | The one before |
+| --- | --- | --- | --- |
+| **From near** | 20 | 0 | 1 (Firework Battery) |
+| **From the height of play** | 3 (both walls, Siege Mortar) | 18 | 0 |
+
+**So from the usual height most guns look as before.** What one gains there is the walls, and where a gun looks.
+
+What he disliked, in both versions, and what became of it after him. No judge has seen these repairs:
+
+1. Coils, mill and loft gave no sign of an enemy. Their light does now. It shows well at the Storm Coil and weakly at the Windmill Coil.
+2. Smoke hid a gun that was badly hurt. Guns smoke less than houses now.
+3. **A black tower was clean again in the moment it fell.** Its pieces keep their soot now, and so do those of every other building.
+4. The Firework Battery looked ready to shoot while it only followed. Its fan stays flat now and comes up last.
+5. Blue guns are only darker when they are nearly gone. Not changed.
+6. The Field Turret is too small for a crew. Not changed.
