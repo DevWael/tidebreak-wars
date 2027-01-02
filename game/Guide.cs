@@ -40,7 +40,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
-        (Bottom, Rebuild, Sign) = (0, null, null);
+        (Bottom, Rebuild, Sign, LossEnds) = (0, null, null, 0);
         if (Battle.OnlyWatches) { _hint = null; return; }
         if (now.Wave?.Shared != null) { _hint = null; if (now.Wave.Shared.Down[Battle.Player]) return; if (Battle.Base is { LacksCommand: false }) return; } // friends who play together know the game
         if (now.Isle is { Homeless.Length: > 1 } isle && isle.Homeless[Battle.Player]) { _hint = null; return; } // nothing of his can build it: only a friend can help
@@ -68,54 +68,6 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Straight(this); // the light stands where the menu, the map and the land say, and those are not turned
         if (hint.Picture >= 0) Light(hint.Picture);
         if (hint.Place is { } place) Light(place);
-    }
-
-    /// <summary>The button for a new command structure while there is none, for the self-test.</summary>
-    public Rect2? Rebuild { get; private set; }
-
-    /// <summary>
-    /// The last command structure is gone. This is no hint for beginners: it stays until a new one stands, and one click on
-    /// it does what comes next, whatever page of the build menu is open.
-    /// </summary>
-    private void PaintRebuild(BaseView own)
-    {
-        Catalogue types = Battle.Match.World.Types;
-        UnitType command = types[own.Command];
-        JobView job = own.Jobs.FirstOrDefault(j => j.Type == own.Command, new JobView(-1, -1, default, 0, 0));
-        bool ordered = job.Type >= 0 || Battle.Waiting(own.Command) > 0, ready = job.Type >= 0 && job.State == JobState.Ready, placing = Battle.Placing == own.Command, poor = job.Type >= 0 && job.State == JobState.NoMoney;
-        string text = placing ? T("Click flat ground near your buildings.") : ready ? T("Ready. Place it near your buildings.")
-            : poor ? T("Not enough money. Sell something, or collect wrecks.") : job.Type >= 0 && job.State == JobState.Waiting ? Battle.Now.Hacks.Any(h => h.Building == job.Maker && h.Done) ? T("Stopped by a hacker.") : T("Stopped. It needs power and dry ground.") : ordered ? T("A new one is being built.")
-            : own.Money < own.Price[own.Command] ? T("You cannot build without it.") + " " + T("You need more money.") : T("You cannot build without it.");
-        float high = Tall(text, WideCard - 44, Kit.Small) + 124;
-        var box = new Rect2(16, Above, WideCard, high);
-        Bottom = box.End.Y;
-        Box(this, box);
-        Turn(this, box);
-        Area(box);
-        DrawRect(new Rect2(box.Position + new Vector2(6, 14), 4, high - 28), Danger);
-        string lost = T($"{command.Name} lost").Caps();
-        Plain(this, box.Position + new Vector2(22, 31), lost, Shrunk(lost, Kit.Text, WideCard - 44, Title), Bad, font: Title);
-        Lines(this, box.Position + new Vector2(22, 54), text, WideCard - 44, Kit.Small, Ink);
-
-        var key = new Rect2(box.Position.X + 22, box.End.Y - 72, WideCard - 44, 60);
-        bool waits = ordered && !ready;
-        float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
-        Color edge = ready ? Good : poor ? Gold : waits ? Sea : Gold;
-        Color ground = waits ? Kit.Steel : Dark.Lerp(edge, 0.22f + 0.10f * beat);
-        Part(this, key, Hovers(key) ? ground.Lerp(Ink, 0.16f) : ground, edge, waits ? 1.2f : 2);
-        Photo(this, command, new Rect2(key.Position + new Vector2(4, 4), 76, 52), Colors.White);
-        float x = key.Position.X + 92;
-        string call = placing ? T("FIND A PLACE") : ready ? T("PLACE IT") : waits ? T("BEING BUILT") : T("BUILD A NEW ONE"), state = !waits ? "" : job.Type < 0 ? T("ORDERED") : BuildMenu.StateOf(job);
-        int small = Shrunk(state, Kit.Small, (key.End.X - x) / 2 - 12, Title);
-        Plain(this, new Vector2(x, key.Position.Y + 26), call, Shrunk(call, Kit.Text, key.End.X - x - 22 - (waits ? Wide(state, small, Title) : 0), Title), waits ? Ink : edge, font: Title);
-        if (waits)
-        {
-            Plain(this, new Vector2(key.End.X - 12, key.Position.Y + 26), state, small, poor ? Gold : Ink, HorizontalAlignment.Right, Title);
-            Bar(this, new Rect2(x, key.Position.Y + 38, key.End.X - x - 12, 8), Math.Max(0, job.Share), poor ? Gold : Sea);
-        }
-        else Plain(this, new Vector2(x, key.Position.Y + 48), placing ? T("Click the ground") : ready ? T("Click, then click the ground") : $"{own.Price[own.Command]:N0}, {Minutes(Math.Max(0, own.Ticks[own.Command]) + Tide.TicksPerSecond - 1)}", Kit.Small, own.Money < own.Price[own.Command] && !ready ? Bad : Ink, font: Strong);
-        Button(key, press => { if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(own.Command); else if (ready || !ordered) Battle.Build(own.Command); }, new Tip(command.Name, waits ? T("A right-click cancels it and pays back.") : T("Click to build it.")));
-        Rebuild = key;
     }
 
     private Hint? Think(Snapshot now, BaseView own)
