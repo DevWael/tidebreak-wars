@@ -71,6 +71,37 @@ public sealed record SaveHead
         && (Friends is not { } friends || friends.Length <= Players.Length && friends.All(f => (object?)f is not null && (object?)f.Name is not null && f.Name.Length <= 200 && f.Player >= 0 && f.Player < Players.Length) && friends.Select(f => f.Player).Distinct().Count() == friends.Length);
 }
 
+/// <summary>Bytes that are packed already.</summary>
+/// <param name="Length">How many they were.</param>
+public sealed record Packed(int Length, ReadOnlyMemory<byte> Bytes)
+{
+    private const int Room = 1 << 16;
+
+    public static Packed Of(byte[] bytes) => Of(into => into(bytes));
+
+    /// <param name="write">Gives all of them, in pieces of any size.</param>
+    public static Packed Of(Action<Action<ReadOnlySpan<byte>>> write)
+    {
+        var small = new MemoryStream();
+        int length = 0, used = 0;
+        using (var zip = new DeflateStream(small, CompressionLevel.Fastest, true))
+        {
+            byte[] room = System.Buffers.ArrayPool<byte>.Shared.Rent(Room);
+            write(piece =>
+            {
+                length += piece.Length;
+                if (piece.Length > Room - used) { zip.Write(room, 0, used); used = 0; }
+                if (piece.Length > Room) { zip.Write(piece); return; }
+                piece.CopyTo(room.AsSpan(used));
+                used += piece.Length;
+            });
+            zip.Write(room, 0, used);
+            System.Buffers.ArrayPool<byte>.Shared.Return(room);
+        }
+        return new Packed(length, small.GetBuffer().AsMemory(0, (int)small.Length));
+    }
+}
+
 /// <summary>
 /// The file of one saved match:
 /// <code>
@@ -98,29 +129,30 @@ public static class SaveFile
         Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(string.Join(" ", others.Prepend(typeof(NewCoast.Coast)).Prepend(typeof(SaveFile)).Prepend(typeof(Match)).Select(t => t.Module.ModuleVersionId)))))[..16];
 
     /// <param name="key">32 bytes that only this installation has.</param>
-    public static byte[] Pack(SaveHead head, ReadOnlySpan<byte> picture, byte[] match, byte[] screen, byte[] key)
+    public static byte[] Pack(SaveHead head, ReadOnlySpan<byte> picture, byte[] match, byte[] screen, byte[] key) => Pack(head, picture, Packed.Of(match), screen, key);
+
+    /// <param name="key">32 bytes that only this installation has.</param>
+    public static byte[] Pack(SaveHead head, ReadOnlySpan<byte> picture, Packed match, byte[] screen, byte[] key)
     {
         if (!head.MakesSense) throw new ArgumentException("The head of the save makes no sense", nameof(head));
-        using var file = new MemoryStream();
+        using var file = new MemoryStream(match.Bytes.Length + screen.Length + picture.Length + 4096);
         file.Write(Magic);
         file.WriteByte(Layout);
         Block(file, JsonSerializer.SerializeToUtf8Bytes(head, Json));
         Block(file, picture);
         file.Write(SHA256.HashData(Sofar()));
-        Packed(match);
-        Packed(screen);
+        Put(match);
+        Put(Packed.Of(screen));
         file.Write(HMACSHA256.HashData(key, Sofar()));
         file.Write(SHA256.HashData(Sofar()));
         return file.ToArray();
 
         ReadOnlySpan<byte> Sofar() => file.GetBuffer().AsSpan(0, (int)file.Length);
 
-        void Packed(byte[] bytes)
+        void Put(Packed bytes)
         {
             Number(file, bytes.Length);
-            using var small = new MemoryStream();
-            using (var zip = new DeflateStream(small, CompressionLevel.Fastest, true)) zip.Write(bytes);
-            Block(file, small.GetBuffer().AsSpan(0, (int)small.Length));
+            Block(file, bytes.Bytes.Span);
         }
     }
 

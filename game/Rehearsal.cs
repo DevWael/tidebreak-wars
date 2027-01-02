@@ -73,24 +73,33 @@ public static class Rehearsal
                 if (Beside.Ends) return;
                 if (type.ContainsGenericParameters || type.IsInterface || Leaves.Any(l => (type.FullName ?? "").Contains("." + l))) continue;
                 foreach (MethodBase method in type.GetMethods(all).Cast<MethodBase>().Concat(type.GetConstructors(all))) Note(method);
-                while (!Beside.Ends && _next.TryPop(out MethodBase? method))
-                    try
-                    {
-                        long from = Stopwatch.GetTimestamp();
-                        Translate(method);
-                        if (slow != null) slow.Add((Stopwatch.GetElapsedTime(from).TotalMilliseconds, $"{method.DeclaringType?.Name}.{method.Name}")); // no text
-                        count++;
-                        foreach (MethodBase called in CallsOf(method)) if (NotReady(called)) Note(called);
-                    }
-                    catch (Exception) { } // some cannot be: then it comes when it is needed
+                Drain();
             }
         }
+        // Last, and only for who stays in the menu for so long.
+        foreach (Type made in _made.ToArray()) { NoteMade(made); Drain(); }
         _seen.Clear();
         _seen.TrimExcess();
+        _made.Clear();
+        _made.TrimExcess();
         Done = (count, Stopwatch.GetElapsedTime(began).TotalSeconds);
         if (slow == null) return;
         GD.Print($"rehearsal: {count} methods in {Done.Seconds:F1} s"); // no text
         foreach ((double took, string of) in slow.OrderByDescending(s => s.Took).Take(30)) GD.Print($"  {took:F0} ms {of}"); // no text
+
+        void Drain()
+        {
+            while (!Beside.Ends && _next.TryPop(out MethodBase? method))
+                try
+                {
+                    long from = Stopwatch.GetTimestamp();
+                    Translate(method);
+                    if (slow != null) slow.Add((Stopwatch.GetElapsedTime(from).TotalMilliseconds, $"{method.DeclaringType?.Name}.{method.Name}")); // no text
+                    count++;
+                    foreach (MethodBase called in CallsOf(method)) if (NotReady(called)) { Note(called); if (called is ConstructorInfo) _made.Add(called.DeclaringType!); }
+                }
+                catch (Exception) { } // some cannot be: then it comes when it is needed
+        }
     }
 
     // Only for who changes the program while it runs, or writes a record of it as a text: nobody in a match.
@@ -101,6 +110,18 @@ public static class Rehearsal
         if (Needless.Contains(method.Name)) return;
         if (!method.IsAbstract && !method.ContainsGenericParameters && method.DeclaringType?.ContainsGenericParameters != true && _seen.Add((method.MethodHandle.Value, method.DeclaringType))) _next.Push(method);
     }
+
+    // A query of .NET is only made by the code, and then somebody else asks it for the next one. Nothing in the code says which of its methods that will be. These are the usual ones: with all of them this would take twice as long.
+    private static readonly HashSet<string> Asked = ["MoveNext", "get_Current", "GetEnumerator", "Dispose", "ToArray", "GetEnumerableSorter", "ComputeKeys", "CompareAnyKeys", "QuickSort"]; // no text
+    private static void NoteMade(Type made)
+    {
+        for (Type? type = made; type != null && type.Assembly == typeof(Enumerable).Assembly && Holds(type); type = type.BaseType)
+        {
+            foreach (MethodInfo method in type.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)) if (method.IsVirtual && Asked.Contains(method.Name[(method.Name.LastIndexOf('.') + 1)..])) Note(method);
+            if (type.TypeInitializer is { } first) Note(first);
+        }
+    }
+    private static readonly HashSet<Type> _made = [];
 
     private static void Translate(MethodBase method)
     {

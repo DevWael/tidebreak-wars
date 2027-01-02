@@ -90,16 +90,10 @@ public sealed partial class Collapse
             Ruin.Fold or Ruin.Burst => Fold(), Ruin.Topple => Topple(), Ruin.Wound => Wound(), Ruin.Vehicle => Vehicle(), Ruin.Ship => Ship(), _ => Crash(),
         };
         int steps = Math.Min(900, (int)(most / Step));
-        // It is not known how long everything takes. So it is written down in arrays that are used again, and only what was needed is kept.
+        // It is not known how long everything takes. So it is written down in arrays that are used again: see KeepOnlyTheHeart.
         _places = [.. _bodies.Select(_ => System.Buffers.ArrayPool<Vector3>.Shared.Rent(steps))];
         _turns = [.. _bodies.Select(_ => System.Buffers.ArrayPool<Quaternion>.Shared.Rent(steps))];
         Run(most, steps);
-        for (int n = 0; n < _places.Length; n++)
-        {
-            Vector3[] whole = _places[n];
-            _places[n] = whole[.._steps];
-            System.Buffers.ArrayPool<Vector3>.Shared.Return(whole);
-        }
     }
 
     // ---- Buildings ----
@@ -535,6 +529,22 @@ public sealed partial class Collapse
     /// <summary>Where the middle of a piece is after a time, in the world.</summary>
     public Vector3 PlaceOf(int body, float time) => _places[body][Math.Clamp((int)(time / Step), 0, _steps - 1)];
 
+    /// <summary>Once the picture is made, only the way of the heart is still asked for. The others are long lists, and the next one that falls can use them.</summary>
+    internal Collapse KeepOnlyTheHeart()
+    {
+        for (int n = 0; n < _places.Length; n++)
+        {
+            Vector3[] whole = _places[n];
+            _places[n] = n == Heart ? whole[.._steps] : [];
+            System.Buffers.ArrayPool<Vector3>.Shared.Return(whole);
+        }
+        return this;
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentBag<byte[]> _pictures = [];
+    /// <summary>The graphics card has this picture: the next one can be made in the same place.</summary>
+    internal static void GiveBack(byte[] picture) { if (_pictures.Count < 4) _pictures.Add(picture); }
+
     /// <summary>A piece of a ruin that did not fall.</summary>
     public bool Stands(int body) => _bodies[body].Stays;
 
@@ -550,7 +560,7 @@ public sealed partial class Collapse
     {
         if (_scene.How == Ruin.Vehicle && Array.FindIndex(_model.Pieces, p => p.Kind == Piece.Hull) is > 0 and var hull)
             (_bodies[0], _bodies[hull], _places[0], _places[hull], _turns[0], _turns[hull]) = (_bodies[hull], _bodies[0], _places[hull], _places[0], _turns[hull], _turns[0]);
-        var bytes = new byte[Keys * Rows * 4 * 2];
+        if (!_pictures.TryTake(out byte[]? bytes)) bytes = new byte[Keys * Rows * 4 * 2]; else Array.Clear(bytes);
         Transform3D back = _scene.Stands.AffineInverse();
         Quaternion stands = _scene.Stands.Basis.GetRotationQuaternion(), undo = stands.Inverse();
         for (int n = 0; n < _bodies.Length; n++)

@@ -196,7 +196,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
         }
         // While the time stands still one hears the blow, not the band.
         float slow = IsSlow ? 0.62f : 1;
-        _music.VolumeDb = Mathf.LinearToDb(Math.Max(0.001f, Mathf.Lerp(Mathf.DbToLinear(_music.VolumeDb), slow, 0.12f) * (float)(1 - leave)));
-        _voice.VolumeDb = Mathf.LinearToDb(Math.Max(0.001f, (float)(1 - leave)));
+        _music.Follow(Mathf.LinearToDb(Math.Max(0.001f, Mathf.Lerp(Mathf.DbToLinear(_music.VolumeDb), slow, 0.12f) * (float)(1 - leave))));
+        _voice.Follow(Mathf.LinearToDb(Math.Max(0.001f, (float)(1 - leave))));
     }
 }

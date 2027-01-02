@@ -11,6 +11,30 @@ public class StateTests
     // ---- No field is forgotten ----
 
     /// <summary>If this fails, its message names a field of yours that a save would lose. See docs/saves.md, "A new field".</summary>
+    /// <summary>Several processors take a save, and it is put together when the match goes on already. It has to be the one that a single thread writes while all stands still.</summary>
+    [Theory]
+    [InlineData("Wadden Sea", "1v1", false)]
+    [InlineData("Great Delta", "2v2", false)]
+    [InlineData("Storm Coast", "1v1v1", true)]
+    public void A_save_is_one_moment_while_the_match_goes_on(string map, string teams, bool withoutOrders)
+    {
+        MatchState state = MatchState.Begin(new Match(MatchSetup.Teams(11, map, teams) with { UnlimitedMoney = true }));
+        state.MakeReady();
+        for (int t = 1; t <= 3600; t++)
+        {
+            state.Match.Step();
+            state.Match.World.Events.Clear();
+            if (t % 600 != 7 && t != 3600) continue;
+            byte[] then = state.SaveInTurn(!withoutOrders);
+            using MatchState.Held held = state.Hold(!withoutOrders);
+            for (int n = 0; n < 25; n++) { state.Match.Step(); state.Match.World.Events.Clear(); }
+            byte[] taken = held.ToArray();
+            Assert.True(then.AsSpan().SequenceEqual(taken), $"tick {t}: {then.Length} and {taken.Length} bytes, the first other one at {then.AsSpan().CommonPrefixLength(taken)}");
+        }
+        Assert.True(state.Match.Log.Count > 128, "too few orders to write them later");
+        Assert.Null(MatchState.Difference(state.Match, MatchState.Load(state.Save()).Match));
+    }
+
     [Fact]
     public void Every_field_of_a_match_can_be_saved()
     {

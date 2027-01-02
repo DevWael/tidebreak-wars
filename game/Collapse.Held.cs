@@ -31,12 +31,27 @@ public sealed partial class Collapse
     /// <summary>The walls and roofs that hold what turns, down to the ground: no hole takes them.</summary>
     private HashSet<int> Carries()
     {
+        int walls = _model.Pieces.Count(p => p.Kind is Piece.Wall or Piece.Roof);
+        HashSet<int> all = [];
+        // Under a high gun a thinner and thinner pillar stays, until enough of the tower can be shot away.
+        foreach (float much in (ReadOnlySpan<float>)[0.5f, 0.25f, 0.02f])
+            if ((all = Pillar(much)).Count(n => _model.Pieces[n].Kind is Piece.Wall or Piece.Roof) <= 0.55f * walls) return all;
+        if (_model.Box.Size.Y > 9 && _model.Box.Size.Y > 0.9f * Math.Min(_model.Box.Size.X, _model.Box.Size.Z)) return all;
+        // A small tower can be all foot. Then it may still be hit, or it would never show a hole.
+        all = Pillar(0.5f);
+        all.RemoveWhere(n => !_model.Pieces.Where((p, m) => p.Part > 0 && !OnGround(m) && Under(m).Any(u => u.By == n)).Any());
+        return all;
+    }
+
+    /// <param name="much">How much of the foot of each piece has to stay.</param>
+    private HashSet<int> Pillar(float much)
+    {
         var all = new HashSet<int>();
         var ask = new Queue<int>(Enumerable.Range(0, _model.Pieces.Length).Where(n => _model.Pieces[n].Part > 0 && !OnGround(n)));
         while (ask.TryDequeue(out int piece))
         {
             (int By, float Share)[] under = [.. Under(piece).OrderByDescending(u => u.Share)];
-            float held = 0, enough = 0.5f * under.Sum(u => u.Share);
+            float held = 0, enough = much * under.Sum(u => u.Share);
             foreach ((int by, float share) in under)
             {
                 if (all.Add(by) && !OnGround(by)) ask.Enqueue(by);
@@ -44,9 +59,6 @@ public sealed partial class Collapse
                 if (held >= enough) break;
             }
         }
-        // A small tower can be all foot. Then it may still be hit, or it would never show a hole.
-        int walls = _model.Pieces.Count(p => p.Kind is Piece.Wall or Piece.Roof), kept = all.Count(n => _model.Pieces[n].Kind is Piece.Wall or Piece.Roof);
-        if (kept > 0.55f * walls) all.RemoveWhere(n => !_model.Pieces.Where((p, m) => p.Part > 0 && !OnGround(m) && Under(m).Any(u => u.By == n)).Any());
         return all;
     }
 

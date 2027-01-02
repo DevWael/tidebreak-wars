@@ -10,7 +10,7 @@ namespace TidebreakWars.Saves;
 /// </summary>
 internal sealed class Origin
 {
-    private const int PieceSize = 4096;
+    internal const int PieceSize = 4096;
     internal const int Large = 2 * PieceSize; // bytes
     private const int Small = 256; // bytes: below that it is written always. A large map has tens of thousands of lists between the two, for its ways, and nearly all stay as they were
 

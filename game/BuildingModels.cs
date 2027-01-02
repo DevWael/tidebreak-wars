@@ -93,6 +93,8 @@ public partial class BuildingModels : Node3D
             for (int m = 0; m < Models.Length; m++) if (Models[m].Own.Lives == 5) _paints[m]?.SetShaderParameter("sun_way", value);
         }
     }
+    /// <summary>What lies beside the guns, and who works there.</summary>
+    public GunStores Stores { get; }
     private readonly Edges _edges = new();
     private float _points, _delta;
     private double _clock;
@@ -105,6 +107,7 @@ public partial class BuildingModels : Node3D
     {
         (_land, _wide) = (land, wide);
         AddChild(_dress = new Dressing(land, wide));
+        AddChild(Stores = new GunStores(land, Landscape.Field(land, new Vector3(-50, -20, -50), wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600))));
         var steel = new ShaderMaterial { Shader = GD.Load<Shader>("res://legs.gdshader") };
         _legs = Add(new CylinderMesh { TopRadius = 0.45f, BottomRadius = 0.55f, Height = 1, RadialSegments = 8, Rings = 0 }, steel, GeometryInstance3D.ShadowCastingSetting.On);
         _decks = Add(new BoxMesh { Size = Vector3.One }, steel, GeometryInstance3D.ShadowCastingSetting.On);
@@ -138,6 +141,7 @@ public partial class BuildingModels : Node3D
         paint.SetShaderParameter("hit_marks", Marks.Picture);
         paint.SetShaderParameter("signs_map", Ahead.Load<Texture2D>(UnitModels.Shared[1]));
         paint.SetShaderParameter("walls_map", Ahead.Load<Texture2D>(WallsFile));
+        if (MannerOf(model) is { } manner) paint.SetShaderParameter("lifts", new Vector4(manner.Y, manner.Z, manner.Part, 1));
         paint.SetShaderParameter("sags", new Vector4(model.Sags.Y, model.Sags.Z, model.Sags.Angle, model.Sags.Part));
         _paints[m] = paint;
         for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, _close && level < 2 ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
@@ -180,6 +184,7 @@ public partial class BuildingModels : Node3D
         _delta = delta;
         _clock += delta;
         _dress.Begin(_eye, _points, _clock);
+        Stores.Begin();
     }
 
     /// <param name="slot">Its number in the match, for the parts that move.</param>
@@ -198,8 +203,14 @@ public partial class BuildingModels : Node3D
         Model model = Models[m];
         float since = (float)(_clock - _fired[slot]);
         if (since < 1) aim = _shotWay[slot];
-        Basis? leans = Heave(slot, model, aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : LooksFor(slot, type, model, asleep || unpowered), aim != null, asleep, works, unpowered, out float spins); // BuildingModels.Weight.cs
+        Manner? manner = MannerOf(model);
+        float rest = aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : LooksFor(slot, type, model, asleep || unpowered), most = aim != null ? 3 : 0.6f, push = aim != null ? 9 : 1.5f;
+        if (aim is { } shown && _gunners[slot].Sees == null) _gunners[slot].Sees = new Sight(shown, 0.06f, 0.5f, true); // in the armoury nobody says more
+        if (manner != null) (rest, most, push) = Mind(slot, manner, heading, since < 1 ? rest : LooksFor(slot, type, model, asleep || unpowered), asleep || unpowered);
+        Basis? leans = Heave(slot, model, rest, most, push, asleep, works, unpowered, out float spins); // BuildingModels.Weight.cs
         float load = _bulk[slot].Load;
+        bool wakes = Wakes(slot, type, manner, asleep || unpowered, since, out float awake);
+        if (wakes) load = awake;
         spins = BuildingLife.Told(spins, load);
         bool dim = IsDim(slot, asleep);
         float sag = Sag(slot, unpowered);
@@ -218,6 +229,9 @@ public partial class BuildingModels : Node3D
         var turn = new Basis(Vector3.Up, heading);
         Basis shape = turn;
         if (leans is { } lean) shape *= lean;
+        if (manner != null) shape = Crooked(slot, burnt, risen) * shape;
+        (float kicked, int hand) = manner != null && model.Moves == 0 && model.Recoil < 9 && since < 4 ? Recoils(slot, manner, since) : (0, 0);
+        if (manner != null) shape = Telling3(shape, _gunners[slot].Heat, _gunners[slot].Lift - manner.Built + (model.Recoil == 0 ? 0 : 0.02f * kicked), hand);
         var where = new Transform3D(shape, place + turn * model.Shift);
         _pose[slot] = where;
         if (risen >= 1 && burnt < 0.98f) Around?.Stands(slot, model.File, new Vector3(place.X, 0, place.Z) + turn * model.Shift, heading);
@@ -228,8 +242,9 @@ public partial class BuildingModels : Node3D
         while (level < Levels - 1 && size < (level == 2 && model.Light ? 220 : FinerAbove[level])) level++;
         // One that lies under the ground comes up when it has somebody to shoot at, and goes down again a little later.
         if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * (since < 0.4f ? 8 : 1.6f)); // who fires is up
-        float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : sag > 0 ? -sag : model.Recoil > 9 ? since < 2.6f ? 1 : 0.97f * Mathf.SmoothStep(3.9f, 2.6f, since) : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
-        var pose = new Color(part, kick, spins, (light is > 0 and < 7 || !model.Surge ? light : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
+        float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : sag > 0 ? -sag : model.Recoil > 9 ? since < 2.6f ? 1 : 0.97f * Mathf.SmoothStep(3.9f, 2.6f, since) : manner != null ? kicked : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
+        if (manner != null && model.Moves == 0 && model.Recoil < 9) kick = Math.Max(0, kick) is var k && sag > 0.002f ? -sag : k;
+        var pose = new Color(part, kick, spins, (wakes && light is 0 or 7 ? awake > 0.98f ? 5 : 3 : light is > 0 and < 7 || !model.Surge ? light : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
         _moves[slot] = pose;
         Color colour = Paint.Of(team, player), marked = colour with { A = colour.A + marks };
         if (risen < 1)
@@ -250,6 +265,8 @@ public partial class BuildingModels : Node3D
             _groups[b * Levels + level]!.Put(where, colour, pose);
             if (!_close || level > 1) _shadows[b]!.Put(where, colour, pose);
         }
+        if (risen >= 1 && burnt < 0.55f && !legs && !floats && !type.OnWater && footing < 1.2f && _land != null && Dressing.Shows && (type.Guns.Length > 0 || type.Role is Role.Turret or Role.AntiAir or Role.Defence) && size > 34)
+            Stores.Draw(slot, type, place, heading, colour, asleep || unpowered ? 0 : _gunners[slot].Mans, _gunners[slot].Shots, _clock, _points / (place - _eye).Length(), _dress);
         if (!(legs || floats || footing > 0) || type.OnWater) return;
         float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;
         // On a slope it stands on a foundation that goes down into the ground.
@@ -279,6 +296,7 @@ public partial class BuildingModels : Node3D
         foreach (Throng? shadow in _shadows) shadow?.End();
         foreach (Throng list in _raised.Values) list.End();
         _dress.End();
+        Stores.End();
         _legs.End();
         _decks.End();
         _floats.End();
@@ -298,10 +316,11 @@ public partial class BuildingModels : Node3D
     public (Transform3D Where, Color Moves) LastOf(int slot) => (_pose[slot], _moves[slot]);
 
     /// <summary>Where a point of a moving part is, as building.gdshader puts it.</summary>
-    public static Vector3 Moved(UnitType type, Color moves, int part, Vector3 at)
+    public static Vector3 Moved(UnitType type, Color moves, int part, Vector3 at, float lift = 0)
     {
         if (part == 0 || Models.FirstOrDefault(m => m.File == type.Model) is not { } model) return at;
         if (part == 3) return model.Axle + new Basis(model.Mill ? Vector3.Forward : Vector3.Up, moves.B) * (at - model.Axle);
+        if (lift != 0 && moves.G >= 0 && MannerOf(model) is { } manner && part >= manner.Part) at = Lifted(manner, lift + manner.Built, at);
         return model.Moves switch
         {
             1 => at + Vector3.Up * moves.R, 2 => at + Vector3.Right * moves.R, 3 => at + Vector3.Right * Math.Sign(at.X) * moves.R,
@@ -329,6 +348,8 @@ public partial class BuildingModels : Node3D
         _fired[slot] = _clock;
         _shotWay[slot] = Mathf.Atan2(target.X - ring.X, target.Z - ring.Z);
         _turret[slot] = Mathf.RotateToward(_turret[slot], _turret[slot] + Mathf.AngleDifference(_turret[slot], _shotWay[slot] - heading), 1.2f);
+        Fires(slot, model, type, pose * (model.Ring + Vector3.Up * 1.2f), target);
+        if (MannerOf(model) is { } manner) end = Lifted(manner, _gunners[slot].Lift, model.Ring + end) - model.Ring;
         return pose * (model.Ring + new Basis(Vector3.Up, _turret[slot]) * end);
     }
 

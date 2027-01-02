@@ -22,7 +22,12 @@ public enum Duty
 }
 
 /// <summary>One of a crew: where he stands on the model, in m of its file, and where he looks (0 ahead, in radians). Part 1 turns with the turret. To: the other end of his way.</summary>
-public readonly record struct Hand(Duty Duty, float X, float Y, float Z, float Turn = 0, int Part = 0, float ToX = 0, float ToZ = 0);
+public readonly record struct Hand(Duty Duty, float X, float Y, float Z, float Turn = 0, int Part = 0, float ToX = 0, float ToZ = 0)
+{
+    /// <summary>Where he is when nobody comes, and what he does there.</summary>
+    public (float X, float Z, float Turn, Duty Duty)? Rests { get; init; }
+    public Hand From(float x, float z, float turn = 0, Duty duty = Duty.Stands) => this with { Rests = (x, z, turn, duty) };
+}
 
 /// <summary>Blades that turn too fast to see: their mast, how far they reach, how many there are, and whether they pull ahead or lift.</summary>
 public readonly record struct Blur(float X, float Y, float Z, float Wide, int Blades, bool Ahead = false);
@@ -69,7 +74,8 @@ public sealed partial class Dressing : Node3D
 
     private Throng Add(Mesh mesh, Material paint, bool shadow) => Throng.Under(this, mesh, paint, Field, shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
 
-    private IEnumerable<Throng> All => [_blurs, _lamps, .. _gems.Values];
+    private Throng[]? _all;
+    private Throng[] All => _all ??= [_blurs, _lamps, .. _gems.Values];
 
     public void Begin(Vector3 eye, float points, double clock)
     {
@@ -100,7 +106,7 @@ public sealed partial class Dressing : Node3D
     /// <param name="lit">Whether its lamps burn.</param>
     /// <param name="since">How long ago it fired, in s: men duck.</param>
     /// <param name="larger">How much larger than life it is drawn, as on the coast of the conquest.</param>
-    public void Wear(string model, int who, in Transform3D where, Color colour, Vector3 ring, float turret, float spins, float burnt, bool lit = true, float larger = 1, float since = 10, bool manned = true)
+    public void Wear(string model, int who, in Transform3D where, Color colour, Vector3 ring, float turret, float spins, float burnt, bool lit = true, float larger = 1, float since = 10, bool manned = true, float mans = 1, float lift = 0, Vector3 joint = default)
     {
         if (!Shows || !Outfits.TryGetValue(model, out Outfit? outfit)) return;
         float seen = _points / Math.Max(1, (where.Origin - _eye).Length()); // points of the picture for a metre
@@ -109,7 +115,9 @@ public sealed partial class Dressing : Node3D
         if (outfit.Gems != null)
             foreach (Gem gem in outfit.Gems)
             {
-                Transform3D stands = (gem.Part > 0 ? turned : where) * new Transform3D(new Basis(Vector3.Up, gem.Turn) * new Basis(Vector3.Right, gem.Tilt) * Basis.FromScale(Vector3.One * gem.Size), new Vector3(gem.X, gem.Y, gem.Z));
+                Transform3D held = gem.Part > 0 ? turned : where;
+                if (gem.Part > 0 && lift != 0) { var up = new Basis(Vector3.Right, -lift); held *= new Transform3D(up, joint - up * joint); }
+                Transform3D stands = held * new Transform3D(new Basis(Vector3.Up, gem.Turn) * new Basis(Vector3.Right, gem.Tilt) * Basis.FromScale(Vector3.One * gem.Size), new Vector3(gem.X, gem.Y, gem.Z));
                 _gems[gem.Shape].Put(stands, Cuts[gem.Shape].Light is { } own ? own.Lerp((colour with { A = 1 }) * 2, 0.2f) : Inside(colour), new Color(lit ? gem.Light : 0.12f, who * 0.71f % 6, burnt, 0));
             }
         if (Canopies.TryGetValue(model, out var canopy) && seen > 4) _gems[model].Put(where * new Transform3D(Basis.Identity, canopy.Place), Inside(colour), new Color(lit ? 1 : 0.2f, who * 0.71f % 6, burnt, 0));
@@ -132,7 +140,7 @@ public sealed partial class Dressing : Node3D
         float grows = larger * Large * (1 + 0.08f * Mathf.SmoothStep(24, 9, seen)); // from the height of play a little more
         CrewKind kind = Posts.Under(outfit.Kind, colour);
         Basis stand = where.Basis.Orthonormalized(), swung = turret != 0 ? turned.Basis.Orthonormalized() : stand;
-        for (int n = 0; n < outfit.Crew.Length; n++) Post(kind, outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, outfit.Crew[n].Part > 0 ? swung : stand, colour, grows, since);
+        for (int n = 0; n < outfit.Crew.Length; n++) Post(kind, outfit.Crew[n], n, who, outfit.Crew[n].Part > 0 ? turned : where, outfit.Crew[n].Part > 0 ? swung : stand, colour, grows, since, Math.Clamp(mans * (1 + 0.12f * outfit.Crew.Length) - 0.12f * n, 0, 1));
     }
 
     /// <summary>How the wings of the one that is dressed next are bent: see UnitModels.Wings.cs. Nothing for what has none.</summary>
@@ -147,14 +155,28 @@ public sealed partial class Dressing : Node3D
 
     private static float Luck(int seed) { float s = Mathf.Sin(seed * 12.9898f) * 43758.547f; return s - MathF.Floor(s); }
 
-    private void Post(CrewKind kind, in Hand hand, int n, int who, in Transform3D on, in Basis upright, Color coat, float grows, float since)
+    private void Post(CrewKind kind, in Hand hand, int n, int who, in Transform3D on, in Basis upright, Color coat, float grows, float since, float mans)
     {
         int own = who * 13 + n * 7, key = who * 16 + n;
         double now = _clock + Luck(own) * 40;
         var at = new Vector3(hand.X, hand.Y, hand.Z);
         float turn = hand.Turn, part = -1;
         string move = "stand"; // no text
-        switch (hand.Duty)
+        // Before anybody comes he is at his rest, and he walks to his place when the gun turns to somebody.
+        Duty duty = hand.Duty;
+        if (hand.Rests is { } rests && mans < 1)
+        {
+            var home = new Vector3(rests.X, hand.Y, rests.Z);
+            if (mans > 0)
+            {
+                Vector3 path = at - home;
+                float long_ = path.Length();
+                _crews.Put(kind, key, new Transform3D(upright * new Basis(Vector3.Up, Mathf.Atan2(path.X, path.Z)) * Basis.FromScale(Vector3.One * grows), on * home.Lerp(at, mans)), "walk", mans * long_ / (Posts.Of(kind, "walk").Stride * grows), coat); // no text
+                return;
+            }
+            (at, turn, duty) = (home, rests.Turn, rests.Duty);
+        }
+        switch (duty)
         {
             case Duty.Scrubs: move = "scrub"; break; // no text
             case Duty.Serves: move = "serve"; break; // no text
@@ -180,6 +202,11 @@ public sealed partial class Dressing : Node3D
         if (part < 0) part = (float)(now / Posts.Of(kind, move).Seconds % 1);
         _crews.Put(kind, key, new Transform3D(upright * new Basis(Vector3.Up, turn) * Basis.FromScale(Vector3.One * grows), on * at), move, part, coat);
     }
+
+    /// <summary>Somebody who stands on the ground beside a gun: GunStores.cs.</summary>
+    public void Man(CrewKind kind, int key, in Transform3D where, string move, float? part, Color coat) =>
+        _crews.Put(kind, key, where.ScaledLocal(Vector3.One * Large), move, part ?? (float)((_clock + Luck(key) * 40) / Posts.Of(kind, move).Seconds % 1), coat);
+    public float StrideOf(CrewKind kind, string move) => Posts.Of(kind, move).Stride * Large;
 
     private static Color LightOf(Glow glow, Color side) => glow switch
     {

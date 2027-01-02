@@ -10,6 +10,7 @@ public partial class Flock : Node3D
 {
     private enum Kind { Cloud, Wedge, String, Loose }
     private const int Most = 150;
+    private const float Wide = 115; // m from the middle of a flock: none of it is farther away, in any bend
     private const float High = 30, From = 300; // m over the ground, and m from the middle of the view where they begin
     private readonly Throng _birds;
     private readonly Landscape _land;
@@ -54,7 +55,8 @@ public partial class Flock : Node3D
     public int Count => _birds.Count;
 
     /// <param name="calm">Day, and no storm.</param>
-    public void Show(Vector3 focus, float zoom, bool calm, float delta)
+    /// <param name="view">What the camera sees.</param>
+    public void Show(Vector3 focus, float zoom, bool calm, float delta, Edges view)
     {
         _birds.Begin();
         if (_always && calm) (_wait, _gone) = (0, -1);
@@ -70,7 +72,7 @@ public partial class Flock : Node3D
             _gone += delta * (_kind == Kind.Cloud ? 15 : _kind == Kind.Wedge ? 14 : 10);
             _ground = Mathf.Lerp(_ground, Math.Max(0, _land.HeightAt(_start.X + _way.X * _gone, _start.Z + _way.Z * _gone)), 1 - Mathf.Exp(-0.5f * delta));
             if (_gone > From * 2 + 80) (_gone, _wait) = (-1, 55 + 60 * _dice.NextSingle());
-            else Put(zoom);
+            else if (view.See(Along(_gone) with { Y = _ground + High }, Wide)) Put(zoom); // most of their way lies outside the view
         }
         _birds.End();
     }
@@ -96,7 +98,7 @@ public partial class Flock : Node3D
             // Each follows the way at its own place on it, so that a turn runs through all of them like a wave.
             float far = _gone + off.Z;
             Vector3 middle = Along(far), ahead = (Along(far + 0.6f) - Along(far - 0.6f)).Normalized(), side = new(ahead.Z, 0, -ahead.X);
-            float curve = (Along(far + 5) - Along(far)).Normalized().Cross((Along(far) - Along(far - 5)).Normalized()).Y;
+            float curve = (Along(far + 5) - middle).Normalized().Cross((middle - Along(far - 5)).Normalized()).Y;
             Vector3 at = (middle + side * (off.X + off.Y * curve * 6)) with { Y = _ground + High + off.Y };
             Basis turn = Basis.LookingAt(-ahead, Vector3.Up) * new Basis(Vector3.Back, Math.Clamp(curve * 5, -0.9f, 0.9f));
             float glides = _kind is Kind.Cloud or Kind.Wedge ? 0.8f : 0.35f + 0.5f * Mathf.SmoothStep(-0.3f, 0.3f, Mathf.Sin(time * 0.9f + n * 0.5f));
