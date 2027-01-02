@@ -2,7 +2,7 @@
 
 For 0.36. Trees, grass and fields come alive. For the eye only: where a tree stands, what it hides and what it stops is as before, and so are saves, replays and matches together. Before it: [nature.md](nature.md) for the plants, [rich-land.md](rich-land.md) for the fields.
 
-![Before on the left and now on the right](wind-and-leaves/first.jpg)
+![Wheat on Storm Coast, rice on Coral Isles, young corn on the Salt Coast and a wood of Storm Coast: before on the left, now on the right](wind-and-leaves/first.jpg)
 
 ## What one sees
 
@@ -11,10 +11,12 @@ For 0.36. Trees, grass and fields come alive. For the eye only: where a tree sta
 ![A gust goes over a field of Storm Coast, half a second from picture to picture](wind-and-leaves/gust.jpg)
 
 - **Leaves let light through.** Who looks against the sun sees crowns glow at their edge. Crowns have gaps and an inside, and each kind has a young, a grown and an old shape.
-- **Ripe corn is corn.** Ears with beards on thin stems, all nodding one way, a closed golden field from higher up. Young corn, rice, rape, clover and cane stand as stalks, vegetables in beds where each has another kind, vines in rows. Flowers grow at the edge, where no plough comes. The furrow follows the slope.
+- **Ripe corn is corn.** Ears with beards on thin stems, all nodding one way, a closed golden field from higher up. Young corn, rice, rape, clover and cane are green blades, young corn in its rows. Vegetables stand in beds where each has another kind, and vines in rows. Flowers grow at the edge, where no plough comes. The furrow follows the slope.
 - **The war leaves marks.** Where a tank went through corn, two lanes lie flat and stay so. Boughs come down where a shell hit, trees beside a fire turn brown, and trunks fall away from what pushed them.
 - **Green beds with narrow ditches** lie beside the villages of Great Delta and Sunken Harbour, and as before on the Nile.
-- **Amber Estuary has a face of its own.** Sieves and troughs on the beach where people wash amber out of the sand, smoke houses with open roofs, log houses under reed, a wooden church, birches.
+- **Amber Estuary has a face of its own.** Sieves and troughs on the beach where people wash amber out of the sand, smoke houses, log houses under reed, a wooden church, birches.
+
+![Amber Estuary: the village, and people at a washing place](wind-and-leaves/amber.jpg)
 
 ## Where it is
 
@@ -27,15 +29,15 @@ For 0.36. Trees, grass and fields come alive. For the eye only: where a tree sta
 | `game/Scenery.Boughs.cs` | Boughs, leaves in the wind, crowns that dry |
 | `game/Trails.cs` | Tracks that stay in corn and in grass |
 | `game/LandPlan.cs`, `LandStyle.cs` | Furrows, vines, beds, and which coast has what |
-| `tools/blender/nature/` | The plants, and `ears.py` for the picture of corn |
+| `tools/blender/nature/` | The plants, and `ears.py` for the picture of ears and blades |
 | `tools/blender/models/land_amber.py` | Church, smoke house, log house and washing place |
 | `tools/wind_strip.py` | The strip of pictures above, for any place |
 
 ## How it works
 
 - **A gust costs no look into a picture.** It is a sum of two rows of tongues, worked out for each plant and not for each point. The ground works out the same formula, so the sheen that runs over a field from high above is where the stems bend from near.
-- **Ripe corn is a picture on cards.** Triangles were tried four times: they looked like paper, like birds and like strewn hay. A card turns to the camera, leans back from it, and is mirrored so that the ears nod with the wind. From far away it throws fewer of its points away, or stems thinner than a point would leave bare ground. While the camera is low, more cards stand between the others.
-- **The ears are bright and dark only,** and the field gives the colour. So wheat and ripe rice share them.
+- **What stands thick is a picture on cards.** Triangles were tried four times: they looked like paper, like birds and like strewn hay. A card turns to the camera, leans back from it, and is mirrored so that the ears nod with the wind. From far away it throws fewer of its points away, or stems thinner than a point would leave bare ground. While the camera is low, more cards stand between the others.
+- **The ears are bright and dark only,** and the field gives the colour. So wheat and ripe rice share them, and all green crops share the blades beside them.
 - **A track is told by the ground.** What is soft, corn or grass, keeps the least depth that it once had; paths and sand forget as before.
 
 ## Decided
@@ -46,7 +48,17 @@ For 0.36. Trees, grass and fields come alive. For the eye only: where a tree sta
 
 ## Judge
 
-JUDGE
+Somebody who knew nothing of this work saw 24 pairs: eight coasts (Storm Coast, Great Delta, Amber Estuary, Sunken Harbour, Nile Delta, Salt Coast, Coral Isles, Northern Fjords) from 15, 60 and 205 m. The lot decided which picture was above. Before is the shared game of the same day without this work.
+
+| From | Now is better | Equal | Before is better | Mark before | Mark now |
+| --- | --- | --- | --- | --- | --- |
+| 15 m | 8 | 0 | 0 | 2.1 | 5.5 |
+| 60 m | 5 | 3 | 0 | 5.9 | 6.6 |
+| 205 m | 1 | 7 | 0 | 6.0 | 6.1 |
+
+Where units, houses and roads stand out better: 9 times now, 8 equal, 7 before. Five of those seven are fields from 15 m, where the ground was bare before.
+
+He called the clover of the Nile and the young corn of the Salt Coast loose green chips. Both have blades since then, and no judge has seen those. Seven of the eight views from 15 m show a field, because fields changed most, so the marks from there say little about a meadow or a wood.
 
 ## What it costs
 
@@ -54,4 +66,10 @@ COSTS
 
 ## Limits, and what is not proven
 
-LIMITS
+- **From the height of play little is new to a still picture,** seven of eight pairs were equal. That was the order: calm from 205 m. The gusts are there, but a pair of pictures does not show them.
+- **No picture was seen on a real graphics card,** and no time for a frame is known.
+- **Dense corn hides the feet of men from near.** What the rules hide has not changed.
+- **Thin cards show their straight lower edge** at the border of a field when one looks along it from 15 m.
+- The crowns of planes look a little large and pale from 60 m; the judge saw it too.
+- Not looked at: the simple renderer for old computers, and the coasts Bay of the Mount, Ember Island, Strait of Malacca and Wadden Sea from near.
+- Tracks in corn, boughs on the ground and brown crowns begin anew in a loaded match, as craters do.

@@ -149,8 +149,8 @@ public partial class Undergrowth : Node3D
             foreach ((int x, int up) in (ReadOnlySpan<(int, int)>)[(0, 0), (1, 0), (1, 1), (0, 0), (1, 1), (0, 1)])
             {
                 float high = (n + up) / (float)pieces;
-                places.Add(new Vector3((x - 0.5f) * wide, high * 1.28f, 0));
-                spots.Add(new Vector2(x, 1 - high));
+                places.Add(new Vector3((x - 0.5f) * wide, high * 1.16f, 0));
+                spots.Add(new Vector2(x, 1 - 0.91f * high)); // the picture is empty above that, and an empty point costs as much as any other
                 colours.Add(new Color(1, 0.5f, high, 1));
             }
         var data = new Godot.Collections.Array();
@@ -193,7 +193,7 @@ public partial class Undergrowth : Node3D
     }
 
     public static void MakeReady() { foreach ((int across, int along, float loose) in Sizes) ListOf(across, along, loose); }
-    private static readonly (int Across, int Along, float Loose)[] Sizes = [(84, 84, 1), (58, 58, 1), (24, 24, 1), (27, 27, 1), (21, 21, 1), (100, 100, 0.8f), (140, 140, 1), (72, 72, 0.9f), (132, 132, 0.9f)];
+    private static readonly (int Across, int Along, float Loose)[] Sizes = [(84, 84, 1), (58, 58, 1), (24, 24, 1), (27, 27, 1), (21, 21, 1), (100, 100, 0.8f), (140, 140, 1), (58, 58, 0.9f), (124, 124, 0.9f)];
 
     /// <summary>Before the things of a picture are named.</summary>
     /// <param name="focus">Where the player looks.</param>
