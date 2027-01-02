@@ -483,3 +483,18 @@ January 2, 2027, in the cloud, without a graphics card, measured in the same way
 
 - **Battles cost 7 to 8 % less**, and the slow pictures of the largest one are a third shorter: [lighter-two.md](lighter-two.md). The late game is the same, and the slowest pictures of the battle of 220 differ by chance.
 - Walls and guns with their new shapes are in it: [strongholds.md](strongholds.md).
+
+## What version 0.37 costs
+
+January 2, 2027, in the cloud, without a graphics card, measured in the same way: the finished 0.36 and 0.37 side by side, each started as `tools/play.sh` does, both with the newly repaired library of the engine. The middle of four runs, three for the late game.
+
+| Work of the processor for one picture | The middle, 0.36 → 0.37 | The slowest 1 of 100 |
+| --- | --- | --- |
+| A base | 1.02 → 0.98 ms | 3.0 → 2.9 ms |
+| Battle of 220 | 1.84 → 1.71 ms | 5.5 → 5.6 ms |
+| The same in a storm at night | 2.12 → 2.05 ms | 5.0 → 5.0 ms |
+| Battle of 800 | 2.92 → 2.96 ms | 8.0 → 8.1 ms |
+| Late game of eight, Great Delta | 2.78 → 2.48 ms | 7.0 → 7.2 ms |
+
+- **The late game is a tenth lighter:** all three runs of 0.37 lie below all of 0.36. Which parts a damaged house has is looked up once and not in each picture.
+- The other differences are smaller than those between two runs of the same version. So the nights of each coast, the heavy steps of giants, the signs of the big weapons and the new abilities cost the processor nothing that one can measure. What they cost a graphics card nobody has measured.
