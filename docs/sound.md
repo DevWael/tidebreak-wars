@@ -67,7 +67,7 @@ Missing, for the sound agent. All are quiet beds of 30 to 60 seconds without any
 
 ## The thread that mixes
 
-Godot mixes on a thread of its own. Each time a volume is set, it makes a new list of volumes for that thread and throws the old one away about two pictures later, also when the thread still reads it. On a computer with far too much to do and very short pictures the program can end there; that was seen once, at the start of a part of the self-test beside the rules tests. So what follows something in every picture (music, the coast, alarms, commanders) tells only what is new: `Follow` in `game/Volumes.cs`. The music alone told two volumes in every picture and tells none now while nothing changes. Sounds in the world are told by the engine itself, so it is rarer now and not impossible.
+Godot mixes on a thread of its own. Each time a volume is set, it makes a new list of volumes for that thread and throws the old one away about two pictures later, also when the thread still reads it. On a computer with far too much to do and very short pictures the program can end there; that was seen twice in many hundred runs: at the start of a part of the self-test beside the rules tests, and on January 2, 2027, in the part `evening`, with two games in one program beside two other programs. So what follows something in every picture (music, the coast, alarms, commanders) tells only what is new: `Follow` in `game/Volumes.cs`. The music alone told two volumes in every picture and tells none now while nothing changes. Sounds in the world are told by the engine itself, so it is rarer now and not impossible.
 
 ## Measuring without ears
 
