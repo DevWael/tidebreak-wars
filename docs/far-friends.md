@@ -68,9 +68,17 @@ For the match all this is one carrier like every other (`FarCarrier`, an `ICarri
 
 ## Who meets
 
-Real programs, real sockets, each house in a network of its own with the address rules of Linux (`tools/routers.py meet`). Each pair found each other by the code. The times are those of twelve pairs at once on four processors; two alone need about 1 s.
+Real programs, real sockets, each house in a network of its own with the address rules of Linux (`tools/routers.py meet`). Each pair found each other by the code. The times run from JOIN until both sit at one table, with four pairs at once on four processors. In them are the slow key (about half a second) and a second and a half in which the game waits whether another table has the same code. Everybody was let in by himself here; a host needs a moment for LET IN.
 
-ROUTERS
+| host \ friend | open | door kept open | usual | provider | another door | upnp | natpmp |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| open | 4.5 s | 4.6 s | 4.6 s | 4.7 s | 2.9 s | 3.5 s | 4.1 s |
+| door kept open | 3.9 s | 4.1 s | 6.5 s | 7.1 s | 6.5 s | 2.9 s | 2.8 s |
+| usual | 5.6 s | 4.8 s | 3.6 s | 5.2 s | – | 5.4 s | 5.1 s |
+| provider | 5.1 s | 5.5 s | 4.9 s | 3.1 s | – | 5.0 s | 5.8 s |
+| another door | 3.6 s | 4.9 s | – | – | – | 4.5 s | 4.8 s |
+| upnp | 2.7 s | 3.2 s | 2.9 s | 3.0 s | 3.1 s | 3.0 s | 2.8 s |
+| natpmp | 3.0 s | 2.8 s | 3.4 s | 3.4 s | 2.6 s | 2.7 s | 2.6 s |
 
 **How to read it.** "Usual" is most home routers: only who was called may answer. "Provider" is a usual one behind another one that shares an address among many. "Another door" gives every friend a new door and tells nobody its number: some telephones as a network, some companies. UPnP and NAT-PMP are such a router that opens a door when it is asked. Only "another door" fails, against a usual one, a provider and its own kind. A third friend who reaches both mends it.
 
