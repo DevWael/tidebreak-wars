@@ -11,6 +11,7 @@ public partial class Undergrowth : Node3D
     private const float Square = 124; // m
     private const float Near = 95, Gone = 150; // zoom: all of it, and nothing any more
     private const float TurfSquare = 52, TurfNear = 34, TurfGone = 52; // the short grass, in m and zoom
+    private const float EarsSquare = 37, EarsNear = 24, EarsGone = 36; // corn with stems and ears
     private int _turf = -1, _corn = -1, _ears = -1;
     private const int Most = 24, Numbers = 20; // things that press it down, and numbers of one plant: see Planting
     // How thick each of the sixteen materials of the ground carries it: sand, grass, rock, wet sand, mud, ripples, soil, meadow, snow, ice, forest, paving, desert, gravel, salt, jungle.
@@ -74,7 +75,8 @@ public partial class Undergrowth : Node3D
             // While the camera is low each stalk has a stem and an ear, and stands where it did not pay before.
             ShaderMaterial paint = Plant(Ears(), Sizes[7], 0, 0, new float[8], new Vector4[2]);
             paint.SetShaderParameter("sown", 1f);
-            paint.SetShaderParameter("side", TurfSquare);
+            paint.SetShaderParameter("side", EarsSquare);
+            paint.SetShaderParameter("eared", 1f);
             _ears = _layers.Count - 1;
         }
 
@@ -133,7 +135,7 @@ public partial class Undergrowth : Node3D
         return mesh;
     }
 
-    /// <summary>A handful of corn from near: seven stems, each with an ear that hangs over, and some with a leaf. The colours as in Stalks; what is no leaf has no green.</summary>
+    /// <summary>A handful of corn from near: six stems, each with an ear that hangs over, and some with a leaf. The colours as in Stalks; what is no leaf has no green.</summary>
     private static ArrayMesh Ears()
     {
         var dice = new Random(11);
@@ -145,15 +147,17 @@ public partial class Undergrowth : Node3D
         {
             foreach ((Vector3 at, float up) in (ReadOnlySpan<(Vector3, float)>)[(a, upA), (b, upB), (c, upC)]) { places.Add(at); ways.Add(way); spots.Add(Vector2.Zero); colours.Add(new Color(1, luck, up, 1)); }
         }
-        for (int n = 0; n < 7; n++)
+        for (int n = 0; n < 6; n++)
         {
-            float turn = dice.NextSingle() * Mathf.Tau, high = 0.80f + 0.26f * dice.NextSingle(), luck = dice.NextSingle();
-            Vector3 foot = new((dice.NextSingle() - 0.5f) * 0.72f, 0, (dice.NextSingle() - 0.5f) * 0.72f), side = new(Mathf.Cos(turn), 0, Mathf.Sin(turn)), over = new(-side.Z, 0, side.X);
-            Vector3 neck = foot + over * 0.07f + Vector3.Up * high * 0.84f, tip = neck + over * 0.19f + Vector3.Up * 0.15f, belly = neck + over * 0.06f + Vector3.Up * 0.14f;
-            Three(foot - side * 0.022f, 0, foot + side * 0.022f, 0, neck, 0.45f, Vector3.Up, luck);
-            Three(neck, 0.66f, belly + side * 0.036f, 0.95f, tip, 1, side + Vector3.Up, luck);
-            Three(neck, 0.66f, tip, 1, belly - side * 0.036f, 0.90f, Vector3.Up - side, luck);
-            if (n % 2 == 0) Three(foot + Vector3.Up * high * 0.30f, 0.25f, foot + Vector3.Up * high * 0.38f, 0.35f, foot - over * 0.24f + side * 0.05f + Vector3.Up * high * 0.52f, 0.55f, Vector3.Up, luck);
+            float turn = dice.NextSingle() * Mathf.Tau, high = 0.82f + 0.24f * dice.NextSingle(), luck = dice.NextSingle(), nods = 0.05f + 0.10f * dice.NextSingle();
+            Vector3 foot = new((dice.NextSingle() - 0.5f) * 0.46f, 0, (dice.NextSingle() - 0.5f) * 0.46f), side = new(Mathf.Cos(turn), 0, Mathf.Sin(turn)), over = new(-side.Z, 0, side.X);
+            // An ear is six times as long as wide, hangs over with its stem, is dark at its foot, and ends in a beard of thin hairs.
+            Vector3 neck = foot + over * 0.05f + Vector3.Up * high * 0.82f, belly = neck + over * nods * 0.55f + Vector3.Up * 0.085f, tip = neck + over * nods * 1.7f + Vector3.Up * 0.165f;
+            Three(foot - side * 0.010f, 0, foot + side * 0.010f, 0, neck, 0.50f, Vector3.Up, luck);
+            Three(neck, 0.40f, belly + side * 0.016f, 0.92f, tip, 0.98f, side * 0.6f + Vector3.Up, luck);
+            Three(neck, 0.32f, tip, 0.90f, belly - side * 0.016f, 0.74f, Vector3.Up - side * 0.6f, luck);
+            Three(belly, 0.95f, tip + over * nods * 1.1f + side * 0.035f + Vector3.Up * 0.10f, 1, tip + over * nods * 1.3f - side * 0.02f + Vector3.Up * 0.06f, 1, Vector3.Up, luck);
+            if (n % 3 == 0) Three(foot + Vector3.Up * high * 0.28f, 0.16f, foot + Vector3.Up * high * 0.33f, 0.20f, foot - over * 0.22f + side * 0.05f + Vector3.Up * high * 0.50f, 0.42f, Vector3.Up, luck);
         }
         var data = new Godot.Collections.Array();
         data.Resize((int)Mesh.ArrayType.Max);
@@ -175,7 +179,7 @@ public partial class Undergrowth : Node3D
         {
             if (_lists.TryGetValue((across, along, loose), out float[]? known)) return known;
             var dice = new Random(across * 1000 + along);
-            float wide = (turf || ears ? TurfSquare : Square) / across, deep = (turf || ears ? TurfSquare : Square) / along;
+            float square = turf ? TurfSquare : ears ? EarsSquare : Square, wide = square / across, deep = square / along;
             var data = new float[across * along * Numbers];
             for (int n = 0; n < across * along; n++)
             {
@@ -195,7 +199,7 @@ public partial class Undergrowth : Node3D
     }
 
     public static void MakeReady() { foreach ((int across, int along, float loose) in Sizes) ListOf(across, along, loose); }
-    private static readonly (int Across, int Along, float Loose)[] Sizes = [(84, 84, 1), (58, 58, 1), (24, 24, 1), (27, 27, 1), (21, 21, 1), (100, 100, 0.8f), (140, 140, 1), (96, 96, 0.9f)];
+    private static readonly (int Across, int Along, float Loose)[] Sizes = [(84, 84, 1), (58, 58, 1), (24, 24, 1), (27, 27, 1), (21, 21, 1), (100, 100, 0.8f), (140, 140, 1), (92, 92, 0.9f)];
 
     /// <summary>Before the things of a picture are named.</summary>
     /// <param name="focus">Where the player looks.</param>
@@ -217,7 +221,8 @@ public partial class Undergrowth : Node3D
                 continue;
             }
             // Corn has two layers: the stalks of the whole view, and from near the fine ones in their place.
-            float much = n == _ears ? Mathf.SmoothStep(TurfGone, TurfNear, zoom) : n == _corn ? amount * Mathf.SmoothStep(TurfNear - 4, TurfGone - 6, zoom) : amount;
+            float much = n == _ears ? Mathf.SmoothStep(EarsGone, EarsNear, zoom) : amount;
+            if (n == _corn) paint.Tell("gives_way", Mathf.SmoothStep(EarsGone - 4, EarsNear, zoom));
             group.VisibleInstanceCount = much <= 0.02f ? 0 : setting == 1 ? group.InstanceCount / 2 : group.InstanceCount;
             paint.Tell("centre", new Vector2(focus.X, focus.Z));
             paint.Tell("amount", much);
