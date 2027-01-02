@@ -34,6 +34,7 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
             // After a jump in a replay there may be none.
             if (_made.TryDequeue(out NuclearBlast? ball)) ball.Strike(place, Seconds(hit.Tick), wet);
             else AddChild(ball = new NuclearBlast(Terrain, Effects, place, size, Seconds(hit.Tick), wet, pale: strike.Power.Shots > 1));
+            ball.Sick = strike.Power.Shots == 1 && strike.Power.Health == 0;
             _bursts.Add(new Burst(ball, place, size, Seconds(hit.Tick)));
             if (!wet) { Terrain.Trails.Stain(place, strike.Power.Inner / 1000f * 1.5f, false, 235); BurnFor(strike, place, Seconds(hit.Tick)); }
             if (at.Now - Seconds(hit.Tick) < 1) Stays(place with { Y = Math.Max(place.Y, at.Level) }, size, pale: strike.Power.Shots > 1, black: strike.Power.Health > 0, wet, Seconds(hit.Tick));
