@@ -111,7 +111,7 @@ public sealed partial class Breakage : Node3D
         {
             Raws.Remove(name, out CutModel.Raw? raw);
             raw ??= CutModel.Read(skin().Levels, most);
-            Cuts[name] = cutting = Workers.StartNew(() => new CutModel(raw, manner));
+            Cuts[name] = cutting = Workers.StartNew(() => { var cut = new CutModel(raw, manner); _ = cut.Shape; return cut; }); // the shape is packed here too, and not in the picture in which the first one falls
         }
         look.Cutting = cutting;
         return look;
@@ -383,7 +383,7 @@ public sealed partial class Breakage : Node3D
         if (look.Cut != null) return look.Cut;
         if (look.Cutting is not { IsCompleted: true } cutting) return null;
         if (cutting.IsFaulted) { GD.PushError($"a model cannot be cut: {cutting.Exception}"); (look.Cutting, look.Failed) = (null, true); return null; }
-        look.Group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = cutting.Result.ToMesh(), InstanceCount = Slots, VisibleInstanceCount = 0 };
+        look.Group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = cutting.Result.Shape, InstanceCount = Slots, VisibleInstanceCount = 0 };
         AddChild(look.Draw = new MultiMeshInstance3D { Multimesh = look.Group, MaterialOverride = look.Paint, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
         return look.Cut = cutting.Result;
     }

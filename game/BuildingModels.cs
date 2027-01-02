@@ -115,6 +115,7 @@ public partial class BuildingModels : Node3D
         AddChild(_ghost = new MeshInstance3D { MaterialOverride = _ghostPaint, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(_ghostBeside = new MeshInstance3D { MaterialOverride = _ghostPaint, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(_ghostDeck = new MeshInstance3D { MaterialOverride = _ghostPaint, Mesh = new BoxMesh { Size = Vector3.One }, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        _ = new ShaderMaterial { Shader = RisingShader }; // it is read now, for who was too quick for the menu, and not when the first building goes up
         if (only != null) for (int m = 0; m < Models.Length; m++) if (only.Contains(Models[m].File) || Models.Any(o => o.Beside == Models[m].File && only.Contains(o.File))) Load(m);
     }
 

@@ -42,6 +42,18 @@ public partial class Flags
         pennant.Transform = new Transform3D(new Basis(Vector3.Up, _turn) * Basis.FromScale(Vector3.One * size), place) * new Transform3D(Basis.FromScale(new Vector3(Long, Tall * grown, 1)), new Vector3(0.1f, top - Tall * grown / 2, 0));
     }
 
+    /// <summary>Makes what these will need, while the match loads: a cloth from the disk and a crest that is painted take 5 ms, and would take them in the middle of a picture.</summary>
+    public void Ready(IEnumerable<(Nation? Nation, string? Called, Color Colour)> who)
+    {
+        foreach ((Nation? nation, string? called, Color colour) in who)
+        {
+            Draw(nation, Vector3.Zero, 1);
+            if (called != null) Pennant(called, colour, Vector3.Zero, 1);
+        }
+        (_next, _flown) = (0, 0);
+        End();
+    }
+
     private void BeginPennants() => _flown = 0;
     private void EndPennants() { for (int n = _flown; n < _pennants.Count; n++) _pennants[n].Visible = false; }
 
