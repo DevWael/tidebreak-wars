@@ -34,6 +34,7 @@ public partial class Battle
     private void ShowVolley(Weapon gun, int unit, int target, Vector3 from, Vector3 to)
     {
         if (gun.Id == "snare-hold") _caught[unit] = _clock;
+        if (Now.Kind[unit] == Mover.Fixed) Thunders(unit, gun, from, to);
         Effects.Dress dress = DressOf(Match.World.Types[Now.Type[unit]].Army);
         Span<Effects.Round> rounds = stackalloc Effects.Round[Math.Clamp(gun.Volley, 1, 16)];
         int found = 0;
@@ -240,6 +241,7 @@ public partial class Battle
         if (flying is { Wing: not Wing.None }) _effects.Lands(flying.Wing, dress, on, spot, way, flying.Along);
         if (on == Struck.Stone && slot >= 0 && way != Vector3.Zero && IsNaval(gun)) _effects.Broadside(gun, spot, way);
         if (wet) GoesOff(gun, slot, spot);
+        if (onWall) _walls.Strikes(place, way);
         Shakes(gun, slot, way);
         Marks(gun, slot, way);
         if (gun.Damage >= 400 && gun.Blast < 6000 && gun.Flight is Flight.Missile or Flight.Shell) Jolt(spot, 2.3f);

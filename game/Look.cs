@@ -400,9 +400,13 @@ public static class Look
     }
 
     /// <param name="size">In units of the screen, of which there are 1080 from top to bottom.</param>
+    private static (ulong Picture, CanvasItem? On) _scaled;
+    private static float _scale;
     public static void Icon(CanvasItem on, string name, Vector2 middle, float size, Color colour)
     {
-        float scale = on.GetViewportTransform().Scale.X;
+        // A panel has many, and all of them at one scale.
+        if (_scaled != (Engine.GetProcessFrames(), on)) (_scaled, _scale) = ((Engine.GetProcessFrames(), on), on.GetViewportTransform().Scale.X);
+        float scale = _scale;
         if (IsTurned(on)) { name = Icons.Way(name); middle.X = _turned!.Value.Axis - middle.X; on.DrawSetTransformMatrix(Transform2D.Identity); }
         on.DrawTextureRect(Icons.Get(name, (int)(size * scale)), new Rect2(middle - Vector2.One * size / 2, Vector2.One * size), false, colour);
         TurnedAgain(on);

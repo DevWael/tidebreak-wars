@@ -198,6 +198,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=controls")) { await CheckAllControls(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=patrol")) { await CheckPatrol(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=life")) { await CheckLife(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=guns")) { await CheckGuns(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=walls")) { await CheckWalls(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=powerbar")) { await CheckPowerBar(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=spies")) { await CheckSpies(); CheckErrors(); return; }

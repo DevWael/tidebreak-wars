@@ -44,6 +44,7 @@ internal abstract class Body : Form
 internal sealed class ClassBody<T> : Body where T : class
 {
     private readonly FieldForm<T>[] _fields = FieldForm<T>.All();
+    protected override IEnumerable<Form> Inside() => _fields.Select(f => f.Form);
     private readonly Part? _more = Part.Of.GetValueOrDefault(typeof(T));
     // "I know that already" is not saved. A loaded match was a new one a moment ago, and that one has looked around before its first tick.
     private readonly At<T, bool>[] _known = [.. Fields.Of(typeof(T)).Where(f => f.FieldType == typeof(bool) && LeftOut.Fields.ContainsKey((f.DeclaringType!, Fields.NameOf(f)))).Select(Fields.At<T, bool>)];
@@ -120,34 +121,8 @@ internal sealed class NumbersBody<T> : Body
             pen.Int(-1);
             return;
         }
-        // A large map has 120 MB of them, and a match stands still meanwhile: several processors look at the largest lists.
-        bool[]? changed = null;
-        if (bytes.Length > 1 << 20)
-        {
-            bool[] found = changed = new bool[prints!.Length];
-            Parallel.For(0, (prints.Length + 63) / 64, part =>
-            {
-                for (int n = part * 64; n < Math.Min(prints.Length, part * 64 + 64); n++) found[n] = Origin.Print(Origin.Piece(BytesOf(thing), n)) != prints[n];
-            });
-        }
-        if (changed != null)
-        {
-            // They also take it away together: most of the time goes into fetching it from the memory.
-            int[] which = [.. Enumerable.Range(0, changed.Length).Where(n => changed[n])];
-            int full = Origin.Piece(bytes, 0).Length + 4, all = bytes.Length;
-            Memory<byte> into = pen.Take(which.Sum(n => 4 + Math.Min(full - 4, all - n * (full - 4)))); // only the last one can be shorter, and it comes last
-            Parallel.For(0, (which.Length + 63) / 64, part =>
-            {
-                for (int k = part * 64; k < Math.Min(which.Length, part * 64 + 64); k++)
-                {
-                    Span<byte> place = into.Span[(k * full)..];
-                    System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(place, which[k]);
-                    Origin.Piece(BytesOf(thing), which[k]).CopyTo(place[4..]);
-                }
-            });
-            pen.Int(-1);
-            return;
-        }
+        // A large map has 180 MB of them, and a match stands still meanwhile: several processors look at the larger ones.
+        if (pen.Taking is { } taking && bytes.Length >= Taking.Shared) { taking.Compare(pen, new NumbersSource<T>((T[])thing), prints!); return; }
         for (int n = 0; n < prints!.Length; n++)
         {
             Span<byte> piece = Origin.Piece(bytes, n);
@@ -247,11 +222,17 @@ internal sealed class GridBody<T> : Body
 internal sealed class ArrayBody<T> : Body
 {
     private readonly Form<T> _form = Form<T>.The;
+    protected override IEnumerable<Form> Inside() => [_form];
 
     public override void WriteSize(Pen pen, object thing) => pen.Int(((T[])thing).Length);
     public override void CheckSize(Reading from, object thing) { if (from.Int() != ((T[])thing).Length) throw new BrokenSaveException("A list has another length"); }
     public override object New(Reading from) => new T[from.Count()];
-    public override void Write(Pen pen, object thing) { foreach (ref T item in ((T[])thing).AsSpan()) _form.Write(pen, ref item); }
+    public override void Write(Pen pen, object thing)
+    {
+        Span<T> things = ((T[])thing).AsSpan();
+        if (pen.Taking is { } taking && things.Length >= Taking.Many && Lasting<T>.Is) taking.Later(pen, new WaitingRow<T>(things));
+        else foreach (ref T item in things) _form.Write(pen, ref item);
+    }
     public override void Read(Reading from, object thing) { foreach (ref T item in ((T[])thing).AsSpan()) _form.Read(from, ref item); }
     public override void Visit(Origin origin, object thing) { foreach (ref T item in ((T[])thing).AsSpan()) _form.Visit(origin, ref item); }
 
@@ -264,10 +245,17 @@ internal sealed class ArrayBody<T> : Body
     }
 }
 
+/// <summary>What is known about the things in a list, asked once.</summary>
+internal static class Lasting<T>
+{
+    public static readonly bool IsPlain = Fields.IsPlain(typeof(T)), Is = Fields.NeverChanges(typeof(T));
+}
+
 /// <summary>Everything that is a row of things and is filled one by one.</summary>
 internal abstract class RowBody<TRow, T> : Body where TRow : class, IReadOnlyCollection<T>, new()
 {
     private readonly Form<T> _form = Form<T>.The;
+    protected override IEnumerable<Form> Inside() => [_form];
 
     protected abstract void Clear(TRow row);
     protected abstract void Add(TRow row, T item);
@@ -279,6 +267,9 @@ internal abstract class RowBody<TRow, T> : Body where TRow : class, IReadOnlyCol
         var row = (TRow)thing;
         if (ReferenceEquals(thing, pen.Hollow)) { pen.Int(0); return; }
         pen.Int(row.Count);
+        // The bytes of numbers are the same one by one and all at once.
+        if (row is List<T> list && Lasting<T>.IsPlain) { pen.Bytes(Plain.Bytes(CollectionsMarshal.AsSpan(list))); return; }
+        if (row is List<T> { Count: >= Taking.Many } many && pen.Taking is { } taking && Lasting<T>.Is) { taking.Later(pen, new WaitingRow<T>(CollectionsMarshal.AsSpan(many))); return; }
         foreach (T item in row) { T copy = item; _form.Write(pen, ref copy); }
     }
 

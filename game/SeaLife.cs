@@ -20,6 +20,8 @@ public sealed partial class SeaLife : Node3D
     private bool _made;
     private readonly Throng _wades;
     private readonly MultiMesh _gulls;
+    private readonly Throng.Row[] _birds; // all of them go to the graphics card in one piece
+    private int _told;
     private readonly List<Flock> _flocks = [];
     private double _clock, _flown;
 
@@ -56,6 +58,7 @@ public sealed partial class SeaLife : Node3D
         AddChild(new MultiMeshInstance3D { Multimesh = _wades.Draw, MaterialOverride = wade, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = all });
         Settle(land);
         _gulls = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = GullShape(), InstanceCount = Math.Max(1, _flocks.Count * FlockSize), VisibleInstanceCount = 0 };
+        _birds = new Throng.Row[_gulls.InstanceCount];
         AddChild(new MultiMeshInstance3D { Multimesh = _gulls, MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://gull.gdshader") }, CastShadow = GeometryInstance3D.ShadowCastingSetting.On, CustomAabb = all });
     }
 
@@ -200,12 +203,12 @@ public sealed partial class SeaLife : Node3D
                 Basis turn = Basis.LookingAt(-ahead, Vector3.Up) * new Basis(Vector3.Back, -lean);
                 // They beat hard while they climb, and glide in between when they are up.
                 float glide = up >= 1 ? Mathf.SmoothStep(-0.2f, 0.5f, MathF.Sin(since * 0.9f + bird.Phase * 3)) : 0, hard = up > 0 ? Mathf.Lerp(1, 0.12f, glide) : 0;
-                _gulls.SetInstanceTransform(shown, new Transform3D(turn.Scaled(Vector3.One * size), at));
-                _gulls.SetInstanceCustomData(shown++, new Color(hard, ((float)_clock * 14 + bird.Phase * 7) % Mathf.Tau, 1 - Math.Min(1, up * 6), 0));
+                _birds[shown++].Be(new Transform3D(turn.Scaled(Vector3.One * size), at), new Color(hard, ((float)_clock * 14 + bird.Phase * 7) % Mathf.Tau, 1 - Math.Min(1, up * 6), 0));
             }
         }
         _flown = _clock;
-        _gulls.VisibleInstanceCount = shown;
+        if (shown > 0) RenderingServer.MultimeshSetBuffer(_gulls.GetRid(), System.Runtime.InteropServices.MemoryMarshal.Cast<Throng.Row, float>(_birds.AsSpan()));
+        if (shown != _told) _gulls.VisibleInstanceCount = _told = shown;
     }
 
     /// <summary>A body, a tail, a beak and two wings with a joint, flying towards +Z, 2.4 m from tip to tip.</summary>

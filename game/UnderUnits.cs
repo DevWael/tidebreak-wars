@@ -99,7 +99,7 @@ public partial class Battle
     /// <summary>Who stands on the land darkens it, and who swims or wades deep makes the water pale. Not in the air, and not under the sea.</summary>
     private void Parts(int i, UnitType type, Vector3 place, float heading, in Basis turn, float level)
     {
-        float ground = _terrain.Land.HeightAt(place.X, place.Z), half = UnitModels.LengthOf(type) * 0.5f, deep = level - ground;
+        float ground = LandAt(place), half = UnitModels.LengthOf(type) * 0.5f, deep = level - ground;
         bool foot = Now.Kind[i] == Mover.Foot;
         if (deep > 0.5f)
         {

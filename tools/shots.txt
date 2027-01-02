@@ -204,10 +204,13 @@ design/shots/39-*.jpg | units land | {id} | SIZE=400x400 tools/strips.sh {to} {i
 
 [Ships and fleets]
 design/shots/fleet-night.jpg | sea units | fleet-night | <stage> "saltkeep,0,196,246,1,300,0,200;hearthlight,0,170,232,1,300,0,200;black-ice,0,214,226,1,300,0,200;noonday,0,184,214,1,300,0,200;lamplighter,0,160,256,1,300,0,200;splinter,1,76,196,1,300,0,20;splinter,1,84,216,1,300,0,20" "7,150,226,115,fleet-night" 1600x900 --quality=High --day=Night --level=3 --tide=285
+design/shots/main-tanks-nile.jpg | stays | the moment of an attack in a match that was measured on that day
+design/shots/main-tanks-storm.jpg | stays | the moment of an attack in a match that was measured on that day
 design/shots/sea-power-hand.jpg | stays | the diary of a match that was played by hand
 design/shots/sea-power-landing.jpg | stays | the diary of one match, with its seed
 design/shots/sea-power-reach.jpg | stays | the diary of a match that was played by hand
 design/shots/fourth-evening-*.jpg | stays | the diary of an evening that was played, with before and now
+design/shots/strongholds-*.jpg | stays | before and now, of the work on guns and walls
 design/shots/sea-power-arrival.jpg | panels | arrival | by hand: choose warships and point at water far away, then cut the clock out
 design/shots/sea-power-hits.jpg | units fire sea | a:0.4+b:0.4+c:0.4/d:0.4+e:0.4+f:0.4 | <stage> "foundry,1,216,300,1,60;lamplighter,0,176,262,1,100,0,40;lamplighter,0,190,248,1,100,0,40" "2,206,288,70,a;2.6,206,288,70,b;3.2,206,288,70,c;4,206,288,70,d;5,206,288,70,e;7,206,288,70,f" 1600x900 --quality=High --level=3 --tide=285
 design/shots/sea-power-*.jpg | units sea land fire | {name} | by hand
@@ -277,6 +280,7 @@ design/shots/download/* | stays | measurements, before and now
 design/shots/trailer-sheet.jpg | stays | the trailer as it is: a new one gets a new sheet
 design/shots/clear-two-*.jpg | stays | before and now, of the thread that made units stand out from the ground
 docs/lighter/* | stays | version 0.33 and the lighter one beside each other
+docs/lighter-two/* | stays | the same moment without the lighter work and with it
 docs/open-mistakes/* | stays | before and now, of the thread that repaired them
 docs/long-run/* | stays | before and now, of the thread that changed it, and the sheets of its judge
 docs/ui-review/* | stays | before and after the first review of the screens: the page links the folder

@@ -44,6 +44,7 @@ ships 37 2576 1.1
 forts 36 2538 1.1
 gold 35 2618 1.0
 walls 35 2028 0.9
+guns 20 1700 1.0
 powerbar 40 1900 0.8
 spies 35 2028 0.9
 vehicles 34 1867 1.1
