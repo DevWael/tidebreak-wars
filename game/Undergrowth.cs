@@ -149,10 +149,10 @@ public partial class Undergrowth : Node3D
         {
             float turn = dice.NextSingle() * Mathf.Tau, high = 0.80f + 0.26f * dice.NextSingle(), luck = dice.NextSingle();
             Vector3 foot = new((dice.NextSingle() - 0.5f) * 0.72f, 0, (dice.NextSingle() - 0.5f) * 0.72f), side = new(Mathf.Cos(turn), 0, Mathf.Sin(turn)), over = new(-side.Z, 0, side.X);
-            Vector3 neck = foot + over * 0.07f + Vector3.Up * high * 0.84f, tip = neck + over * 0.11f + Vector3.Up * 0.13f, belly = neck + over * 0.035f + Vector3.Up * 0.09f;
-            Three(foot - side * 0.014f, 0, foot + side * 0.014f, 0, neck, 0.70f, Vector3.Up, luck);
-            Three(neck, 0.82f, belly + side * 0.036f, 0.95f, tip, 1, side + Vector3.Up, luck);
-            Three(neck, 0.82f, tip, 1, belly - side * 0.036f, 0.90f, Vector3.Up - side, luck);
+            Vector3 neck = foot + over * 0.07f + Vector3.Up * high * 0.84f, tip = neck + over * 0.19f + Vector3.Up * 0.15f, belly = neck + over * 0.06f + Vector3.Up * 0.14f;
+            Three(foot - side * 0.022f, 0, foot + side * 0.022f, 0, neck, 0.45f, Vector3.Up, luck);
+            Three(neck, 0.82f, belly + side * 0.055f, 0.95f, tip, 1, side + Vector3.Up, luck);
+            Three(neck, 0.82f, tip, 1, belly - side * 0.055f, 0.90f, Vector3.Up - side, luck);
             if (n % 2 == 0) Three(foot + Vector3.Up * high * 0.30f, 0.25f, foot + Vector3.Up * high * 0.38f, 0.35f, foot - over * 0.24f + side * 0.05f + Vector3.Up * high * 0.52f, 0.55f, Vector3.Up, luck);
         }
         var data = new Godot.Collections.Array();
@@ -195,7 +195,7 @@ public partial class Undergrowth : Node3D
     }
 
     public static void MakeReady() { foreach ((int across, int along, float loose) in Sizes) ListOf(across, along, loose); }
-    private static readonly (int Across, int Along, float Loose)[] Sizes = [(84, 84, 1), (58, 58, 1), (24, 24, 1), (27, 27, 1), (21, 21, 1), (100, 100, 0.8f), (140, 140, 1), (88, 88, 0.9f)];
+    private static readonly (int Across, int Along, float Loose)[] Sizes = [(84, 84, 1), (58, 58, 1), (24, 24, 1), (27, 27, 1), (21, 21, 1), (100, 100, 0.8f), (140, 140, 1), (96, 96, 0.9f)];
 
     /// <summary>Before the things of a picture are named.</summary>
     /// <param name="focus">Where the player looks.</param>
