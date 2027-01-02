@@ -9,6 +9,7 @@ public partial class Stage
 {
     private async Task Guns(Battle battle, string[] who, int field, float far, float turn, float steep)
     {
+        battle.Camera.Fov = Option("fov", "40").ToFloat(); // 11.6 with a picture of 400 lines shows from 205 m what a player has on a screen of 1440
         World world = battle.Match.World;
         Map map = world.Map;
         async Task Frames(int n) { for (; n > 0; n--) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
@@ -76,6 +77,7 @@ public partial class Stage
     /// <summary>--who=wall0 or wall1: an L of wall with a gate near the base of that player.</summary>
     private async Task Walls(Battle battle, byte own, float far, float turn, float steep)
     {
+        battle.Camera.Fov = Option("fov", "40").ToFloat(); // 11.6 with a picture of 400 lines shows from 205 m what a player has on a screen of 1440
         World world = battle.Match.World;
         Map map = world.Map;
         async Task Frames(int n) { for (; n > 0; n--) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
