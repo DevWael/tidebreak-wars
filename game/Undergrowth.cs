@@ -71,8 +71,8 @@ public partial class Undergrowth : Node3D
         void Corn()
         {
             Plant(Stalks(), Sizes[5], 0, 0, new float[8], new Vector4[2]).SetShaderParameter("sown", 1f);
-            if (!terrain.Land.Worked.Fields.Any(f => f.Crop is Game.Crop.Wheat or Game.Crop.RiceGold or Game.Crop.Rice or Game.Crop.Rape or Game.Crop.Cane)) return;
-            // Corn, rice, rape and cane are painted cards: no triangle is as thin as an ear. While the camera is low more of them stand between the others.
+            if (!terrain.Land.Worked.Fields.Any(f => f.Crop is Game.Crop.Wheat or Game.Crop.RiceGold or Game.Crop.Rice or Game.Crop.Rape or Game.Crop.Cane or Game.Crop.Young or Game.Crop.Clover)) return;
+            // What stands thick are painted cards: no triangle is as thin as an ear. While the camera is low more of them stand between the others.
             foreach ((int size, float wide, float side) in (ReadOnlySpan<(int, float, float)>)[(8, 1.35f, Square), (7, 1.25f, EarsSquare)])
             {
                 ShaderMaterial paint = Plant(Card(wide, size == 8 ? 2 : 4), Sizes[size], 0, 0, new float[8], new Vector4[2], "undergrowth_ears");

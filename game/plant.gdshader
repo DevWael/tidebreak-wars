@@ -118,7 +118,7 @@ void fragment() {
 // A leaf is no wall. What the sun does not find on this side comes through from the other, yellower and deeper, and most of it where one looks towards the sun.
 void light() {
 	float facing = dot(NORMAL, LIGHT), into = max(dot(-LIGHT, VIEW), 0.0), thin = BACKLIGHT.r;
-	vec3 sent = LIGHT_COLOR / PI, through = sent * (1.0 - 0.65 * night.x) * vec3(1.30, 1.18, 0.34);
+	vec3 sent = LIGHT_COLOR / PI, through = sent * (1.0 - 0.65 * night.x) * vec3(1.16, 1.16, 0.48);
 	DIFFUSE_LIGHT += sent * ATTENUATION * mix(max(facing, 0.0), clamp((facing + 0.25) / 1.25, 0.0, 1.0), thin);
 	if (thin > 0.0) DIFFUSE_LIGHT += through * thin * mix(ATTENUATION, 1.0, 0.22) * (0.46 * clamp(0.35 - facing, 0.0, 1.0) + 1.5 * into * into * clamp(0.75 - facing, 0.0, 1.0));
 	// Only wet leaves shine, and never as one smooth ball.

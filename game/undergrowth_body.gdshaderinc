@@ -84,7 +84,7 @@ void vertex() {
 		corn = as.rgb;
 		high_ = as.a;
 		grows = as.a > 0.0 ? 1.4 * field : 0.0;
-		bool ripe = crop == 2 || crop == 9, bladed = crop == 8 || crop == 11 || crop == 15; // rice, rape and cane have blades
+		bool ripe = crop == 2 || crop == 9, bladed = crop == 8 || crop == 11 || crop == 15 || crop == 5 || crop == 14; // rice, rape, cane, young corn and clover have blades
 #ifdef EARS
 		if (!ripe && !bladed) grows = 0.0;
 		half_ = bladed ? 0.5 : 0.0;
@@ -92,7 +92,7 @@ void vertex() {
 		if (ripe || bladed) grows = 0.0;
 #endif
 		// What is sown in rows stands in the rows that ground_fields.gdshaderinc paints.
-		float apart = crop == 5 ? 0.9 : crop == 6 ? 1.05 : crop == 14 ? 1.0 : vines ? 2.4 : 0.0;
+		float apart = crop == 5 ? 0.9 : crop == 6 ? 1.05 : vines ? 2.4 : 0.0;
 		if (apart > 0.0) {
 			float turn_ = told.g * 255.0 / 255.99 * PI;
 			row_way = vec2(cos(turn_), sin(turn_));
