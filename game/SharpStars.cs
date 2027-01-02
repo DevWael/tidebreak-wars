@@ -106,11 +106,17 @@ public sealed partial class GoalPanel
         return cuts.Select(n => (string[])[text[..n], text[n..].Trim()]).MinBy(two => two.Max(l => Wide(l, Least, Strong)))!;
     }
 
+    /// <summary>What is counted for a star.</summary>
+    private static string SaidOf(MissionStar star, int count) => star.Count == MissionCount.Seconds ? Minutes(Math.Max(0, star.Wants - count) * Tide.TicksPerSecond)
+        : star.Count == MissionCount.Wounds ? $"{count} / {star.Wants}%" : star.Wants == 0 ? $"{count}" : Of(count, star.Wants); // no text
+
     private void PaintStars(Snapshot now, Vector2 at)
     {
         if (Battle.Mission is not { Stars: { } stars } || now.Counts.Length != stars.Length) return;
         float wide = (WideBox - 6) / 2;
         StarsSaid = new string[stars.Length];
+        // Both say it in letters of the same size.
+        int plain = Enumerable.Range(0, stars.Length).Min(n => SaidOf(stars[n], now.Counts[n]) is var said && RoomOfStar(said) - 8 is var room ? LinesOfStar(T(stars[n].Text), RoomOfStar(said)).Min(l => Menu.Letters(l, 17, room, Strong, true)) : 17);
         for (int n = 0; n < stars.Length; n++)
         {
             var box = new Rect2(at.X + n * (wide + 6), at.Y, wide, StarsHigh);
@@ -122,8 +128,7 @@ public sealed partial class GoalPanel
             Look.Turn(this, box);
             float middle = box.GetCenter().Y;
             SharpStars.Star(this, new Vector2(box.Position.X + 21, middle), 24, met && star.Most == null, gone ? 0.45f : 1);
-            string said = star.Count == MissionCount.Seconds ? Minutes(Math.Max(0, star.Wants - count) * Tide.TicksPerSecond) : star.Wants == 0 ? $"{count}" : Of(count, star.Wants);
-            if (star.Count == MissionCount.Wounds) said = $"{count} / {star.Wants}%"; // no text
+            string said = SaidOf(star, count);
             StarsSaid[n] = said;
             // The last one that may be lost is a warning, and each step shines for a moment: nobody watches these two all the time.
             bool last = star.Most is > 0 && count == star.Wants;
@@ -136,8 +141,7 @@ public sealed partial class GoalPanel
             string text = T(star.Text); // the same words as on the page before and after
             float room = RoomOfStar(said);
             string[] lines = LinesOfStar(text, room);
-            int letters = lines.Min(l => Menu.Letters(l, 17, room - 8, Strong, true));
-            for (int l = 0; l < lines.Length; l++) Plain(this, new Vector2(box.Position.X + 40, middle + (lines.Length == 1 ? 6 : l == 0 ? -3 : 13)), lines[l], Math.Min(letters, lines.Length == 1 ? 17 : 14), ink, font: Strong);
+            for (int l = 0; l < lines.Length; l++) Plain(this, new Vector2(box.Position.X + 40, middle + (lines.Length == 1 ? 6 : l == 0 ? -3 : 13)), lines[l], Math.Min(plain, lines.Length == 1 ? 17 : 14), ink, font: Strong);
             Straight(this);
         }
     }
