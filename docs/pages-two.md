@@ -12,7 +12,7 @@ What is missing to 10, times how often it is seen.
 | loading, two players | 6.5 | 0.95 | Two boxes, two thirds of each empty | done |
 | card of a building or unit at the mouse | 5.5 | 1 | A wall of small words | done |
 | the main building is lost | 6.5 | 1 | Told small in a corner, while keys for beginners lie below it | done |
-| too little power or money | 6.5 | 1 | Two helpers at once: the hint above, the strip of keys below | done |
+| too little power or money | 6.5 | 1 | Two helpers at once: the hint above, the strip of keys below | as before: the judge wants the first keys beside a hint |
 | a chosen unit | 7 | 1 | "Click to look there.", a word for a new crew | done |
 | an upgrade is being made | 3 | 0.3 | The health bars of all units were gone: a fault | done |
 | controller, all actions | 5.5 | 0.65 | "LB 3" and an arrow is a riddle, and below it the page of the layout came once more | done |
@@ -47,7 +47,9 @@ Looked at and left, 7 to 9: first screen, set-up in all sizes, rules, country, o
 
 - The main building is lost: one large line below the clock, and one golden key that brings it back. What is less urgent waits below it.
 - The card of what can be built has two or three lines with larger words. Everything else comes with Alt.
-- While a hint is there, the strip of keys is not.
+- The strip with the first keys goes away when the main building is lost. Beside a hint it stays.
+- A new crew shows the sign that it can earn, still dark, and how far it is on its way. The words "New crew" are gone.
+- Both stars of a sharp battle speak in letters of one size, and their numbers stand apart.
 - **A fault:** while an upgrade was being made, no unit had its health bar. The shared state had found the same one on the same night.
 
 ## Conquest
@@ -63,7 +65,7 @@ Looked at and left, 7 to 9: first screen, set-up in all sizes, rules, country, o
 ![Before and now](pages-two/menus.jpg)
 
 - Saves: the picture takes all the room. Signs stand before the facts, no names. A broken file shows a sign, a save without a picture shows its map.
-- Controller: the picture shows the wheel where the order lies, and the button that opens it.
+- Controller, buttons: the frame is as high as the lists beside it. Controller, all actions: the picture shows the wheel where the order lies, and the button that opens it.
 - Keys: an empty place for a second key is almost invisible until the mouse is on it.
 - Own coast: the sea goes on to the edge of the page, with the grid of a chart.
 - Coasts: the two that are made are in a row of their own, so no coast stands alone below.
@@ -72,3 +74,17 @@ Looked at and left, 7 to 9: first screen, set-up in all sizes, rules, country, o
 ## From page to page
 
 `tools/selftest.sh turns` opens one page after the other, in English and in Arabic. What stands on a page has to stand there from its first picture on, and no picture between two pages may be dark.
+
+## The fresh judge
+
+Somebody who knew neither state saw 24 pairs at 1280 x 720, without being told which was which, mixed by chance:
+
+| | Pairs |
+| --- | --- |
+| The page as it is now | 20 |
+| As good as each other | 1 (saving with a name) |
+| The page as it was | 3 (buttons of the controller, a chosen unit, the strip of keys beside a hint) |
+
+The three were changed once more afterwards, and have not been judged again: the controller stands between its two lists as before, the strip of keys is back, and a new crew has a sign in place of its words.
+
+What the judge misses in the new pages: the names of the commanders where many play, the words beside the five signs of a conquest (they come under the mouse), and that the card of a vehicle says it can swim (it comes with Alt, and always when that matters soon).
