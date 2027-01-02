@@ -289,6 +289,7 @@ public sealed partial class Snapshot
             Place[i] = new Vector3(world.X[i] / 1000f, height, world.Y[i] / 1000f);
             ReadFlyer(world, i, water, before);
             Heading[i] = Mathf.Atan2(world.FaceX[i], world.FaceY[i]);
+            if ((Housed[i] = world.HousedIn(i)) >= 0) Place[i] = Place[i].Lerp(Place[i] with { X = world.X[Housed[i]] / 1000f, Z = world.Y[Housed[i]] / 1000f }, DrivesIn[i] = Mathf.Min(1, world.HousedFor(i) / DriveInTicks)); // it drives through the gate
             if ((Within[i] = world.HouseOf(i)) >= 0) Place[i] = AtWindow(world.Map, Within[i], Place[i]);
             Health[i] = world.Health[i] / (world.TypeOf(i).Health * 100f);
             Caught[i] = world.IsCaught(i) && world.TypeOf(i).Settles == 0 && !world.IsLifted(i) || world.SinkingOf(i) > 0;

@@ -178,6 +178,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         (_hit, _painted, _tick, _jumped) = (0, Clock, now.Tick, Math.Max(_jumped, 0));
         foreach (HackView hack in now.Hacks) PaintHack(now, hack);
         PaintUnpowered(now);
+        PaintIdleGold(now);
         foreach (CharmView charm in now.Charms) PaintCharm(now, charm);
         foreach (StormView storm in now.Storms) PaintStorm(storm);
         foreach (ChargeView charge in now.Charges) PaintCharge(now, charge);
@@ -191,7 +192,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         TideClock? rises = Hud.Alarms.Calls.Count > 0 && Hud.Alarms.Calls[0].Kind == AlarmKind.Sea && Hud.Part<TideClock>() is var clock && clock.Threatens(now) != 0 ? clock : null;
         for (int i = 0; i < now.Count; i++)
         {
-            if (!now.Alive[i] || now.Within[i] >= 0 || now.Young[i] && now.CarriedBy[i] >= 0 || now.Spies[i] == SpyLook.Guise) continue;
+            if (!now.Alive[i] || now.Within[i] >= 0 || now.IsInside(i) || now.Young[i] && now.CarriedBy[i] >= 0 || now.Spies[i] == SpyLook.Guise) continue;
             bool spy = now.Spies[i] != SpyLook.None, chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit && Battle.Aiming < 0;
             if (now.Kind[i] == Mover.Foot && !spy && !chosen && i != Battle.HoverUnit && NoteSquad(i, now.Player[i]) && !now.Caught[i] && !now.Exposed[i]) continue; // the ring of the badge is its health, and a bar would lie below it
             // A bar is there for who is chosen, under the mouse or was just hit, and for all when the setting says so. Of a large army that is chosen only the hurt ones have one: the ring says the rest.
