@@ -33,7 +33,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [fleet-day.jpg](../design/shots/fleet-day.jpg) | [README](../README.md) and 1 more | A fleet runs into a bay | old | `stage.sh` |
 | [camera-airship.jpg](../design/shots/camera-airship.jpg) | [README](../README.md) and 1 more | An airship over an old fortress | old | `stage.sh` |
 | [isle-rises.jpg](../design/shots/isle-rises.jpg) | [README](../README.md) and 1 more | The walking island stands up out of the sea | today | `stage.sh` |
-| [rivals-page.jpg](../design/shots/rivals-page.jpg) | [README](../README.md) and 1 more | The ten commanders | today | `screens.sh` |
+| [rivals-page.jpg](../design/shots/rivals-page.jpg) | [README](../README.md) and 1 more | The ten commanders | old | `screens.sh` |
 
 ### For those who build the game
 
@@ -46,14 +46,14 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [base-ebb.jpg](../design/shots/base-ebb.jpg) | [developers](developers.md) | A base on high ground, ships at the naval yard, an extractor on legs on the dry shore | old | `stage.sh` |
 | [base-flood.jpg](../design/shots/base-flood.jpg) | [developers](developers.md) | The same base when the sea has come in | old | `stage.sh` |
 | [hidden.jpg](../design/shots/hidden.jpg) | [developers](developers.md) | The first seconds of a match: the own shore, a place for the first plant, and clouds over everything else | old | `screens.sh` |
-| [start.jpg](../design/shots/start.jpg) | [developers](developers.md) | The match set-up: ten countries, the shores, the computer and the rules of the match | today | `screens.sh` |
+| [start.jpg](../design/shots/start.jpg) | [developers](developers.md) | The match set-up: ten countries, the shores, the computer and the rules of the match | old | `screens.sh` |
 | [countries.jpg](../design/shots/countries.jpg) | [developers](developers.md) | Dark tanks of Egypt against French ones in camouflage | today | `stage.sh` |
 | [launch.jpg](../design/shots/launch.jpg) | [developers](developers.md) | A missile leaves its silo | old | `xvfb-run` |
 | [nuclear.jpg](../design/shots/nuclear.jpg) | [developers](developers.md) | The fireball and the shock wave over the enemy's base | old | `xvfb-run` |
 | [weapons.jpg](../design/shots/weapons.jpg) | [developers](developers.md) | The ten national weapons at work | today | `cp` |
 | [base.jpg](../design/shots/base.jpg) | [developers](developers.md) | A base with the build menu, and a Foundry making a Mule | old | `screens.sh` |
-| [record-page.jpg](../design/shots/record-page.jpg) | [developers](developers.md) | Your record: totals, a table by country, and the last matches | today | `screens.sh` |
-| [medals-page.jpg](../design/shots/medals-page.jpg) | [developers](developers.md) | The medals: four ranks of six, some won and some with a bar for what is still missing | today | `screens.sh` |
+| [record-page.jpg](../design/shots/record-page.jpg) | [developers](developers.md) | Your record: totals, a table by country, and the last matches | old | `screens.sh` |
+| [medals-page.jpg](../design/shots/medals-page.jpg) | [developers](developers.md) | The medals: four ranks of six, some won and some with a bar for what is still missing | old | `screens.sh` |
 
 ### The armoury
 
@@ -88,8 +88,8 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [plan-moment.jpg](../design/shots/plan-moment.jpg) | [war-plan](war-plan.md) | The sea has gone | today | `plan-loading` |
 | [plan-ring.jpg](../design/shots/plan-ring.jpg) | [war-plan](war-plan.md) | Two allies hold what is ringed | today | `plan-loading` |
 | [plan-snow.jpg](../design/shots/plan-snow.jpg) | [war-plan](war-plan.md) | The two lightest colours on snow | old | `plan-loading` |
-| [plan-loading.jpg](../design/shots/plan-loading.jpg) | [war-plan](war-plan.md) | While the world is built | today | `plan-loading` |
-| [place-and-colour-setup.jpg](../design/shots/place-and-colour-setup.jpg) | [teams](teams.md) | Eight players with places and colours | today | `screens.sh` |
+| [plan-loading.jpg](../design/shots/plan-loading.jpg) | [war-plan](war-plan.md) | While the world is built | old | `plan-loading` |
+| [place-and-colour-setup.jpg](../design/shots/place-and-colour-setup.jpg) | [teams](teams.md) | Eight players with places and colours | old | `screens.sh` |
 | [place-and-colour-battle.jpg](../design/shots/place-and-colour-battle.jpg) | [teams](teams.md) | Chosen colours in a battle and on its small map | today | `screens.sh` |
 | [place-and-colour-switch.jpg](../design/shots/place-and-colour-switch.jpg) | [teams](teams.md) | The same with the switch on | old | `screens.sh` |
 
@@ -97,21 +97,26 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
-| [rivals-loading.jpg](../design/shots/rivals-loading.jpg) | [rivals](rivals.md) | Before a match | today | `screens.sh` |
-| [rivals-page-arabic.jpg](../design/shots/rivals-page-arabic.jpg) | [rivals](rivals.md) | The page in Arabic | today | `screens.sh` |
-| [rivals-result.jpg](../design/shots/rivals-result.jpg) | [rivals](rivals.md) | After it | today | `screens.sh` |
-| [evenings-rivals.jpg](../design/shots/evenings-rivals.jpg) | [evenings](evenings.md) | Ten rivals and the cup | today | `screens.sh` |
-| [ten-countries-rivals.jpg](../design/shots/ten-countries-rivals.jpg) | [ten-countries](ten-countries.md) | Rivals | today | `screens.sh` |
-| [ten-countries-now.jpg](../design/shots/ten-countries-now.jpg) | [ten-countries](ten-countries.md) | Now | today | `screens.sh` |
+| [rivals-loading.jpg](../design/shots/rivals-loading.jpg) | [rivals](rivals.md) | Before a match | old | `screens.sh` |
+| [rivals-page-arabic.jpg](../design/shots/rivals-page-arabic.jpg) | [rivals](rivals.md) | The page in Arabic | old | `screens.sh` |
+| [rivals-result.jpg](../design/shots/rivals-result.jpg) | [rivals](rivals.md) | After it | old | `screens.sh` |
+| [evenings-rivals.jpg](../design/shots/evenings-rivals.jpg) | [evenings](evenings.md) | Ten rivals and the cup | old | `screens.sh` |
+| [ten-countries-rivals.jpg](../design/shots/ten-countries-rivals.jpg) | [ten-countries](ten-countries.md) | Rivals | old | `screens.sh` |
+| [ten-countries-now.jpg](../design/shots/ten-countries-now.jpg) | [ten-countries](ten-countries.md) | Now | old | `screens.sh` |
 | [ten-countries-armies.jpg](../design/shots/ten-countries-armies.jpg) | [ten-countries](ten-countries.md) | The ten armies | today | `cp` |
-| [evenings-war.jpg](../design/shots/evenings-war.jpg) | [evenings](evenings.md) | The map says what is attacked meanwhile | today | `screens.sh` |
-| [whole-war-last.jpg](../design/shots/whole-war-last.jpg) | [whole-war](whole-war.md) | The last battle | today | `screens.sh` |
-| [whole-war-won.jpg](../design/shots/whole-war-won.jpg) | [whole-war](whole-war.md) | The coast is yours | today | `screens.sh` |
-| [tidy-last-page.jpg](../design/shots/tidy-last-page.jpg) | [whole-war](whole-war.md) | The last page | today | `screens.sh` |
-| [sharp-new.jpg](../design/shots/sharp-new.jpg) | [sharp-battles](sharp-battles.md) | The page, for somebody who has won nothing yet | today | `screens.sh` |
+| [evenings-war.jpg](../design/shots/evenings-war.jpg) | [evenings](evenings.md) | The map says what is attacked meanwhile | old | `screens.sh` |
+| [whole-war-last.jpg](../design/shots/whole-war-last.jpg) | [whole-war](whole-war.md) | The last battle | old | `screens.sh` |
+| [whole-war-won.jpg](../design/shots/whole-war-won.jpg) | [whole-war](whole-war.md) | The coast is yours | old | `screens.sh` |
+| [tidy-last-page.jpg](../design/shots/tidy-last-page.jpg) | [whole-war](whole-war.md) | The last page | old | `screens.sh` |
+| [own-name-pennants.jpg](../design/shots/own-name-pennants.jpg) | [own-name](own-name.md) | Two who lead the same country | today | by hand: PARTS=names-battle tools/screens.sh {to} 1600x900 --quality=High, a cut of 800 x 760 out of names-base-0 and names-base-1 beside each other |
+| [own-name-home.jpg](../design/shots/own-name-home.jpg) | [own-name](own-name.md) | The first screen | old | `screens.sh` |
+| [own-name-window.jpg](../design/shots/own-name-window.jpg) | [own-name](own-name.md) | One window for name and crest | old | `screens.sh` |
+| [own-name-table.jpg](../design/shots/own-name-table.jpg) | [own-name](own-name.md) | The table | old | `screens.sh` |
+| [own-name-victory.jpg](../design/shots/own-name-victory.jpg) | [own-name](own-name.md) | The page of the victory | old | `screens.sh` |
+| [sharp-new.jpg](../design/shots/sharp-new.jpg) | [sharp-battles](sharp-battles.md) | The page, for somebody who has won nothing yet | old | `screens.sh` |
 | [sharp-battle.jpg](../design/shots/sharp-battle.jpg) | [sharp-battles](sharp-battles.md) | At the beginning | today | `screens.sh` |
-| [sharp-won.jpg](../design/shots/sharp-won.jpg) | [sharp-battles](sharp-battles.md) | The end | today | `screens.sh` |
-| [survival-together-table.jpg](../design/shots/survival-together-table.jpg) | [survival](survival.md) | The table before the match | today | `screens.sh` |
+| [sharp-won.jpg](../design/shots/sharp-won.jpg) | [sharp-battles](sharp-battles.md) | The end | old | `screens.sh` |
+| [survival-together-table.jpg](../design/shots/survival-together-table.jpg) | [survival](survival.md) | The table before the match | old | `screens.sh` |
 | [own-coast-page.jpg](../design/shots/own-coast-page.jpg) | [own-coast](own-coast.md) | The page: a coast on it, with everything that stands there | old | `screens.sh` |
 | [arabic.jpg](controls/arabic.jpg) | [controls](controls.md) | The controller in Arabic | old | `screens.sh` |
 | [settings.jpg](controls/settings.jpg) | [controller](controller.md) and 1 more | The settings with both layouts | old | `screens.sh` |
@@ -263,9 +268,9 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [mission-pace-mount.jpg](../design/shots/mission-pace-mount.jpg) | [mission-pace](mission-pace.md) | The Mount at high water: the ships are yours | today | `look.sh` |
 | [mission-pace-parcel.jpg](../design/shots/mission-pace-parcel.jpg) | [mission-pace](mission-pace.md) | The first seconds of The Parcel: the goal, the crate and the army in one picture | today | `look.sh` |
 | [mission-pace-shift.jpg](../design/shots/mission-pace-shift.jpg) | [mission-pace](mission-pace.md) | First Shift: the last wave stands on the sand, and the sea comes in | today | `look.sh` |
-| [story-lost.jpg](../design/shots/story-lost.jpg) | [story](story.md) | The page, at the moment where it was lost | today | `story.sh` |
-| [story-run.jpg](../design/shots/story-run.jpg) | [story](story.md) | A lost match from its beginning to its end, six moments of the twenty seconds | today | `story.sh` |
-| [story-sides.jpg](../design/shots/story-sides.jpg) | [story](story.md) | Three sides in one match: the own one, in blue, falls behind in the second half | today | `story.sh` |
+| [story-lost.jpg](../design/shots/story-lost.jpg) | [story](story.md) | The page, at the moment where it was lost | old | `story.sh` |
+| [story-run.jpg](../design/shots/story-run.jpg) | [story](story.md) | A lost match from its beginning to its end, six moments of the twenty seconds | old | `story.sh` |
+| [story-sides.jpg](../design/shots/story-sides.jpg) | [story](story.md) | Three sides in one match: the own one, in blue, falls behind in the second half | old | `story.sh` |
 | [35-film-giant.jpg](../design/shots/35-film-giant.jpg) | [film](film.md) | A giant is shot at, staggers, and falls into the sea | old | `film.sh` |
 | [arabic-together.jpg](../design/shots/arabic-together.jpg) | [arabic](arabic.md) | One match on two computers | today | `together.sh` |
 | [whole-war-battle.jpg](../design/shots/whole-war-battle.jpg) | [whole-war](whole-war.md) | In the leader's base | stays | the diary of a war that was played |

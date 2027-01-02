@@ -57,6 +57,7 @@ public sealed partial class HomeScreen : Control
         corner.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         HBoxContainer keys = Menu.Row(corner, 4);
         keys.Alignment = BoxContainer.AlignmentMode.End;
+        Slab.Bare(NameWindow.Key(keys, this), 12);
         if (!isNew) Slab.Bare(Menu.Key(keys, T("HOW TO PLAY"), () => Help?.Invoke(), 0, Kit.Low, size: Kit.Text, icon: "book"), 12);
         Slab.Bare(LanguageWindow.Key(keys, this, () => Changed?.Invoke()), 12);
         Slab.Bare(Menu.Key(keys, T("QUIT"), () => Quit?.Invoke(), 0, Kit.Low, size: Kit.Text, icon: "door"), 12);

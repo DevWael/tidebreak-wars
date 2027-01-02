@@ -78,7 +78,7 @@ None of this has been tried on real computers yet: the words of the Mac are from
 | Nobody else can be found | He plays on alone, with computers in place of the others, at once and without another wait |
 | After a long break the others can be reached again | The host of each half asks every 1.5 s where the lost ones were. The half with fewer persons sees IS BACK with a key that leads to the others (`Session.Reunion.cs`) |
 | He wants to save | He can. In the middle of the match no other one can be loaded: it would take him away from all others |
-| Two persons have the same name | The second becomes "Player 2". A key, not the name, says who somebody is |
+| Two persons have the same name | The second becomes "Player 2". A key, not the name, says who somebody is. Each keeps his crest: [own-name.md](own-name.md) |
 | Two computers do not agree | Both keep their state of the same tick. The one of the host counts. The other loads it, everybody waits for him, and `together-report.txt` in the user data folder says in which field they differed |
 
 While others still load, the short way in over the coast is flown, and it is cut when all are there. After the last tick everybody sees the end of the match, then his result: docs/first-last.md.
