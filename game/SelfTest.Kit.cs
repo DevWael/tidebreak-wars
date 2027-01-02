@@ -7,6 +7,8 @@ public sealed partial class SelfTest
 {
     private async Task CheckKit()
     {
+        // A line is as tall as the tallest font behind it, also when none of its letters is used.
+        foreach (Font font in (Font[])[Look.Letters, Look.Strong, Look.Title]) Check("letters for the names of others make no line taller", Math.Abs(font.GetHeight(100) - 120) < 1.5f, $"{font.GetHeight(100)}");
         int[] letters = [Kit.Small, Kit.Text, Kit.Title, Kit.Page, Kit.Great];
         foreach (int size in (int[])[2, 4])
         {
