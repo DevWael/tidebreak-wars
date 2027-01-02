@@ -197,6 +197,12 @@ Hard against Hard, one against one, matches with an end only. By chance alone a 
 
 **Not reached:** four of the eight coasts lie between 45 and 55 %. Amber Estuary, Coral Isles and Salt Coast are above, Northern Fjords is below. The new prices were counted with 100 matches for each coast and not with 240, so for these four nobody can say yet whether it is the coast or chance. What helps the small coasts hurts the large ones: the next step is the coasts themselves, not another price.
 
+On Medium only 50 matches on each of two coasts: NATO 22 of 50 on Great Delta and 31 of 50 on Amber Estuary.
+
+## What it costs
+
+Eight computers, four against four, twelve minutes, two matches: the worst half minute takes 6.1 to 6.6 ms for a tick. Without this work it is 4.8 to 6.1 ms, and 50 ms are there. The matches are not the same ones, so part of it is the match. The budget of the drawn game still passes, but nobody has seen how long a single picture takes on a real graphics card when ten abilities go off at once.
+
 ## For the player
 
 - **How many keys:** one, F. No place has to be clicked.
