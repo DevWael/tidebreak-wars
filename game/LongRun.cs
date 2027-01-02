@@ -134,7 +134,8 @@ internal sealed partial class LongRun(Main main, string kind) : Node
             await Frames(1);
             if (!IsInstanceValid(battle)) throw new InvalidOperationException("the battle is gone"); // no text
             if (battle.Now.Tick != seen) (moved, seen) = (Stopwatch.GetTimestamp(), battle.Now.Tick);
-            if (_pictures % 20 == 0) Hold(battle);
+            Hold(battle);
+            if (main.ScreenName == nameof(OutScreen)) main.FindChildren("*", "", true, false).OfType<OutScreen>().FirstOrDefault()?.GoOn(); // he looks on
             if (battle.Paused && !main.HasScreen) battle.Paused = false;
             if (Stopwatch.GetElapsedTime(moved).TotalSeconds > 120) throw new InvalidOperationException($"it stands still at tick {seen}, page '{main.ScreenName}', paused {battle.Paused}"); // no text
             // All over the coast, near and far, as a player looks around. So every kind of thing is drawn once.
