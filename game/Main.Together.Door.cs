@@ -76,7 +76,7 @@ public partial class Main
         if (name.EndsWith("plan")) table.BeginTourney(); // no text
         if (name.EndsWith("sharp")) table.Host.SetRace(Campaign.NextSharp.Id); // no text
         var screen = new TogetherScreen(session: name.StartsWith("together-guest") ? table.Guest : table.Host); // no text
-        screen.PretendCode("KXQ7-M4TR-9WBG"); // no text
+        screen.PretendCode("772 234"); // no text
         ShowTogether(screen);
         if (name == "together-list") screen.PressField("Country4"); // no text
     }

@@ -48,6 +48,9 @@ public sealed partial class Session
         return session;
     }
 
+    /// <summary>For tests in one program, which have no phone book: somebody of this computer may have the code.</summary>
+    public void KnockAt(int port) { lock (_door) Far?.KnockAt(new IPEndPoint(IPAddress.Loopback, port)); }
+
     private void TendFar()
     {
         if (Far is not { } far) return;

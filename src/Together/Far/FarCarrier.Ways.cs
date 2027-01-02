@@ -122,6 +122,7 @@ public sealed partial class FarCarrier
 
     private void FoundInBook(IPEndPoint at, IPEndPoint teller)
     {
+        IsNamed = true;
         if (_role == 4) { _taken = true; return; }
         if (!_settings.Everywhere && at.AddressFamily == AddressFamily.InterNetworkV6 && _here.Any(h => h.AddressFamily == AddressFamily.InterNetworkV6 && h.GetAddressBytes().AsSpan(0, 8).SequenceEqual(at.Address.GetAddressBytes().AsSpan(0, 8)))) return; // into the own house nobody is sent by a stranger
         if (!_calls.ContainsKey(at) && _doors.GetValueOrDefault(at.Address)?.Contains(at.Port) != true) Note($"the phone book names {Mask(at)}");

@@ -47,6 +47,7 @@ public partial class Main : Node
         PadHand.Serve(this);
         string[] arguments = OS.GetCmdlineUserArgs();
         FarDoor.Begin(arguments);
+        AddChild(new FarBell(this));
         // The speed test has begun the game again for its next part. After that it is a game like every other.
         bool part = !_begun && arguments.Length == 0 && SpeedTest.GoesOn();
         if (!part && !_begun && arguments.Length == 0) SpeedTest.TidyParts();

@@ -141,6 +141,12 @@ public sealed partial class FarCarrier : ICarrier
     public FarStage Stage => _friends.Values.Any(f => f.Best != null) ? FarStage.Here : Found || _friends.Count > 0 ? FarStage.Calls : FarStage.Asks;
     /// <summary>The phone book is silent: nobody far away can find this table.</summary>
     public bool BookIsSilent => _book.Runs && !_book.Answers && _book.Since(_clock()) > 8000 && !_friends.Values.Any(f => f.Best != null);
+    /// <summary>For tools/far_check.sh: what the phone book and the router have said.</summary>
+    internal bool IsWritten => _book.Written;
+    internal bool BookAnswers => _book.Answers;
+    internal bool IsNamed { get; private set; }
+    internal bool? EachAnotherDoor => _book.EachAnotherDoor;
+    internal bool HasDoor => _door?.Outside != null;
     /// <summary>Those of the phone book who have answered. The next match begins with them.</summary>
     public IEnumerable<IPEndPoint> Good => _book.Good;
     /// <summary>How the way to a friend goes: for the page and the report.</summary>

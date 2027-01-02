@@ -135,7 +135,7 @@ public sealed partial class TogetherScreen : SidesScreen
         (_finds, _said) = (true, "");
         ShowFoot();
         TableCode? code = TableCode.Read(text);
-        if (code == null && !TableCode.LooksLikeOne(text))
+        if (code == null && !TableCode.IsMeant(text))
         {
             // As it was before there were codes: the address of a computer in the house or in a private network. It tells its code.
             IPEndPoint? at = await HouseCall.Find(text);
@@ -147,7 +147,7 @@ public sealed partial class TogetherScreen : SidesScreen
             return;
         }
         _finds = false;
-        if (code == null) { _said = T("A letter of this code is wrong"); ShowFoot(); return; }
+        if (code == null) { _said = T("No code has these digits"); ShowFoot(); return; }
         Join(() => FarDoor.Join(FarDoor.To(code)), "");
     }
 
@@ -210,6 +210,7 @@ public sealed partial class TogetherScreen : SidesScreen
         _search?.Dispose(); // it still knows my own table
         _search = null;
         (_session, _door, _said, _shown, _handed, _other) = (null, null, said, null, false, null);
+        (_choices, _stoodAt) = ([], null);
         Callable.From(Rebuild).CallDeferred();
     }
 
@@ -222,7 +223,8 @@ public sealed partial class TogetherScreen : SidesScreen
         Refusal.Running => T("The match has begun without you"),
         Refusal.SentAway => T("The host has sent you away"),
         Refusal.Nobody => T("Nobody is at this table"),
-        Refusal.NoWay => T("No way to this table. Let another friend open it, or use a VPN"),
+        Refusal.NoWay => T("No way between your networks. Try a phone as the network, or UPnP in the router"),
+        Refusal.NotLetIn => T("The host did not let you in"),
         _ => T("No answer"),
     };
 
@@ -233,6 +235,7 @@ public sealed partial class TogetherScreen : SidesScreen
         if (_session is { } session)
         {
             session.Look();
+            FollowDoor(session);
             switch (session.Stage)
             {
                 case Phase.Refused:
@@ -246,7 +249,7 @@ public sealed partial class TogetherScreen : SidesScreen
                     return;
                 case Phase.Table:
                     if (FollowRace(session)) return;
-                    if (session.IsHost) { (_door ??= new HouseDoor(session)).Look(); LookBeside(session); FollowBook(session); }
+                    if (session.IsHost) { (_door ??= new HouseDoor(session)).Look(); LookBeside(session); FollowBook(session); FollowCode(); }
                     if (!ReferenceEquals(session.Table, _shown)) TableChanged();
                     if (!_sat && !session.IsHost) FarDoor.Keep(session.Code);
                     _sat = true;

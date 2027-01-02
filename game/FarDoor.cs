@@ -14,6 +14,11 @@ internal static class FarDoor
     private static bool _loaded, _near = true, _forgets; // a test begins as if nobody had played before, and leaves nothing
     private static string _last = "";
     private static string[] _good = [];
+    private static string _own = "", _self = "";
+    private static bool _keeps;
+    private static double _ownAt;
+    private static FarGuests _guests = new();
+    private static int _saved;
 
     /// <summary>Only a game that somebody plays asks anybody outside. For a test the phone book is named: --book=ADDRESS:PORT,… --router</summary>
     public static void Begin(string[] arguments)
@@ -28,10 +33,28 @@ internal static class FarDoor
             Good = plays ? Kept : [],
             AsksRouter = plays || arguments.Contains("--router"), // no text
             CallsHouse = true,
+            Self = Me(),
+            Guests = _guests,
             Works = work => Beside.Knows(work),
         };
         _plays = plays;
     }
+
+    // By it the friends know this game again. It is drawn once, and nobody ever sees it.
+    private static FarSelf Me()
+    {
+        if (FarSelf.From(_self) is { } kept) return kept;
+        FarSelf drawn = FarSelf.New();
+        _self = drawn.Kept;
+        Save();
+        return drawn;
+    }
+
+    /// <summary>For the self-test: whom this game knows, and whom it has not let in.</summary>
+    internal static FarGuests Guests { get => _guests; set { _guests = value; FarSettings.Usual = FarSettings.Usual with { Guests = value }; } }
+
+    /// <summary>Somebody new was let in: he is known from now on.</summary>
+    public static void Follow() { if (_guests.Changes != _saved) { _saved = _guests.Changes; Save(); } }
 
     private static bool _plays;
     private static IPEndPoint[] Kept => [.. _good.Select(g => IPEndPoint.TryParse(g, out IPEndPoint? at) ? at : null).OfType<IPEndPoint>()];
@@ -43,21 +66,42 @@ internal static class FarDoor
     public static string Last { get { Load(); return _last; } }
     public static void Keep(TableCode? code) { if (code == null || code.Text == Last) return; _last = code.Text; Save(); }
 
+    /// <summary>The code of my own table. It stays for the evening, and for the next ones when I want that.</summary>
+    public static bool Keeps { get { Load(); return _keeps; } }
+    public static void KeepOwn(TableCode? code, bool always)
+    {
+        Load();
+        if (code == null || code.Text == _own && always == _keeps) return;
+        if (code.Text != _own) _ownAt = Time.GetUnixTimeFromSystem();
+        (_own, _keeps) = (code.Text, always);
+        Save();
+    }
+    public static void Forget() { Load(); _own = ""; }
+
     /// <summary>The key with the code says for a moment that it was copied.</summary>
     public static void Copy(Button key, string code)
     {
         DisplayServer.ClipboardSet(code);
-        if (key.Text == "") return;
-        string said = key.Text;
-        (key.CustomMinimumSize, key.Text, key.Disabled) = (key.Size, T("Copied").Caps(), true);
-        key.GetTree().CreateTimer(1.5).Timeout += () => { if (GodotObject.IsInstanceValid(key)) (key.CustomMinimumSize, key.Text, key.Disabled) = (new Vector2(0, key.CustomMinimumSize.Y), said, false); };
+        Label? small = key.GetChildren().OfType<Label>().FirstOrDefault();
+        string said = small?.Text ?? key.Text;
+        if (said == "" || said == T("Copied").Caps()) return;
+        key.CustomMinimumSize = key.Size;
+        Say(T("Copied").Caps());
+        key.GetTree().CreateTimer(2).Timeout += () => { if (GodotObject.IsInstanceValid(key)) { Say(said); key.CustomMinimumSize = new Vector2(0, key.CustomMinimumSize.Y); } };
+
+        void Say(string words) { if (small != null) small.Text = words; else key.Text = words; }
     }
 
     private static bool _warm;
     public static void Warm() { if (!_warm) Beside.Run(FarCarrier.Warm); _warm = true; }
 
     /// <summary>A way for a new table, or to one with a code.</summary>
-    public static FarCarrier Table(UdpCarrier way, TableCode? code = null) => new(way, code ?? TableCode.Draw(), Main.HandClock) { Near = Near };
+    public static FarCarrier Table(UdpCarrier way, TableCode? code = null)
+    {
+        Load();
+        code ??= TableCode.Read(_own);
+        return new(way, code ?? TableCode.Draw(), Main.HandClock) { Near = Near, Checks = code == null };
+    }
     public static FarCarrier To(TableCode code, params IPEndPoint[] at) => new(new UdpCarrier(), code, Main.HandClock, knocks: at);
 
     /// <summary>Goes to a match of the house: its host tells the code to whoever wants to come in.</summary>
@@ -71,7 +115,7 @@ internal static class FarDoor
 
     /// <summary>The same for the friends of a test, who sit in this program.</summary>
     public static Session Visit(Session host, Passport who) => host.Code is { } code
-        ? Session.Join(new FarCarrier(new UdpCarrier(), code, knocks: [new IPEndPoint(IPAddress.Loopback, host.Port)]), who, version: Main.Version)
+        ? Session.Join(new FarCarrier(new UdpCarrier(), code, settings: FarSettings.Usual with { Self = null, Guests = null }, knocks: [new IPEndPoint(IPAddress.Loopback, host.Port)]), who, version: Main.Version)
         : Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), who, version: Main.Version);
 
     /// <summary>A table is left, or nobody was found: what happened on the way is written down for whoever wants to send it.</summary>
@@ -100,6 +144,10 @@ internal static class FarDoor
         if (!file.LoadWhole(Path)) return;
         _near = file.GetValue("table", "near", true).AsBool();
         if (Time.GetUnixTimeFromSystem() - file.GetValue("table", "at", 0.0).AsDouble() < 20 * 3600) _last = file.GetValue("table", "code", "").AsString();
+        (_keeps, _ownAt) = (file.GetValue("table", "keeps", false).AsBool(), file.GetValue("table", "ownat", 0.0).AsDouble());
+        if (_keeps || Time.GetUnixTimeFromSystem() - _ownAt < 20 * 3600) _own = file.GetValue("table", "own", "").AsString();
+        _self = file.GetValue("me", "self", "").AsString();
+        _guests = new FarGuests { Kept = file.GetValue("friends", "known", Array.Empty<string>()).AsStringArray() };
         _good = file.GetValue("book", "good", Array.Empty<string>()).AsStringArray();
     }
 
@@ -110,6 +158,11 @@ internal static class FarDoor
         file.SetValue("table", "near", _near);
         file.SetValue("table", "code", _last);
         file.SetValue("table", "at", Time.GetUnixTimeFromSystem());
+        file.SetValue("table", "own", _own);
+        file.SetValue("table", "keeps", _keeps);
+        file.SetValue("table", "ownat", _ownAt);
+        file.SetValue("me", "self", _self);
+        file.SetValue("friends", "known", _guests.Kept);
         file.SetValue("book", "good", _good);
         if (!file.SaveWhole(Path, true)) GD.PushWarning("The last table could not be kept.");
     }

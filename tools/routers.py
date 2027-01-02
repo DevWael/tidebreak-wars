@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Friends behind imitated home routers: real programs, real sockets and the rules of Linux, each house in a network of its own. Needs root. docs/far-friends.md
     tools/routers.py meet [ONE OTHER]      two friends behind these routers, with a short match; or all pairs, only until both sit at one table
+    tools/routers.py check KIND            what tools/far_check.sh says behind this router
     tools/routers.py mix                   two in one house and two outside: the host goes in the middle, and one outside comes back
 Kinds: open, usual, each (another door for every friend), wide (keeps the door open), provider (one address for many), upnp and natpmp (the router opens a door itself; its own kind is "each")"""
 import os, subprocess, sys, time, itertools, re
@@ -8,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEST = f"{HERE}/src/TogetherTest/bin/Release/net10.0/TidebreakWars.TogetherTest"
-CODE = "KXQ7-M4TR-9WB"
+CODE = "772234"
 KINDS = ["open", "wide", "usual", "provider", "each", "upnp", "natpmp"]
 
 def run(line): subprocess.run(line, shell=True, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -86,11 +87,6 @@ class Lab:
         for one in self.programs: one.wait()
         for space in self.spaces: subprocess.run(f"ip netns del {space}", shell=True)
 
-def code(first=None): # the last letter is made from the others
-    letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-    plain = (first or CODE).replace("-", "")
-    return (first or CODE) + letters[(7 + sum((2 * n + 1) * letters.index(c) for n, c in enumerate(plain))) % 32]
-
 ROOTS = "--roots=45.9.0.1:6881,45.9.0.2:6881"
 
 def meet(one, other, number, plays=True):
@@ -98,7 +94,7 @@ def meet(one, other, number, plays=True):
     try:
         home, away = lab.house(one)[0], lab.house(other)[0]
         time.sleep(1)
-        common = [f"--code={code()}", ROOTS, "--router", "--ways", "--ticks=200", "--speed=8", "--people=2", "--computers=1", "--usual-port", "--longest=50"] + ([] if plays else ["--sits"])
+        common = [f"--code={CODE}", ROOTS, "--router", "--ways", "--ticks=200", "--speed=8", "--people=2", "--computers=1", "--usual-port", "--longest=50"] + ([] if plays else ["--sits"])
         host = lab.start(home, [TEST, "host", *common], "host")
         time.sleep(4)
         guest = lab.start(away, [TEST, "join", *common], "guest")
@@ -115,6 +111,16 @@ def meet(one, other, number, plays=True):
         return f"{int(table[1]) / 1000:.1f} s" + ("" if same else " but the match did not end")
     finally: lab.close()
 
+def check(kind):
+    lab = Lab("check")
+    try:
+        home = lab.house(kind)[0]
+        time.sleep(1)
+        one = lab.start(home, [TEST, "check", ROOTS, "--out=/dev/null"], "check")
+        one.wait(60)
+        return open(one.log).read()
+    finally: lab.close()
+
 def mix():
     """Two in one house, two outside, each behind a router of his own. The host goes at 30 s of the match, somebody outside dies at 60 s and comes back with the same code."""
     lab = Lab("mix")
@@ -123,8 +129,8 @@ def mix():
         # Another group in the same house, with another code. Nobody of them may ever sit at the other table.
         strange = lab.house("usual")[0]
         time.sleep(1)
-        common = [f"--code={code()}", ROOTS, "--ways", "--ticks=3000", "--speed=2", "--people=4", "--computers=0", "--usual-port", "--longest=140", "--map=Practice for eight", "--weather=20,10,10,0"]
-        other = [f"--code={code('ABCD-EFGH-JKL')}", ROOTS, "--people=2", "--computers=0", "--longest=40", "--sits"]
+        common = [f"--code={CODE}", ROOTS, "--ways", "--ticks=3000", "--speed=2", "--people=4", "--computers=0", "--usual-port", "--longest=140", "--map=Practice for eight", "--weather=20,10,10,0"]
+        other = [f"--code=474321", ROOTS, "--people=2", "--computers=0", "--longest=40", "--sits"]
         programs = {"host": lab.start(home[0], [TEST, "host", *common, "--name=Nour", "--do=600:leave"], "nour")}
         beside = lab.start(home[1], [TEST, "host", *other, "--name=Lena", "--port=47900"], "lena")
         time.sleep(4)
@@ -188,6 +194,7 @@ if __name__ == "__main__":
     match sys.argv[1:]:
         case ["router", kind, address]: router(kind, address)
         case ["mix"]: mix()
+        case ["check", kind]: print(check(kind))
         case ["meet", one, other]: print(meet(one, other, 1))
         case ["meet"]:
             pairs = list(itertools.product(KINDS, KINDS))

@@ -143,26 +143,6 @@ public sealed partial class TogetherScreen
     private protected override bool OffersAnother => _shown!.Running == null && _session!.Evening is { IsEmpty: false };
     private protected override void ShowMap() { TakeMap(() => { }); Refresh(); }
 
-    /// <summary>The code that a friend types, wherever he is. A press copies it. Under the mouse stands the address of this computer, for a house without internet.</summary>
-    private void AddCode()
-    {
-        if (CodeShown is not { Length: > 0 } shown) return;
-        Button copy = null!;
-        copy = _foot.Small(shown, "copy", () => FarDoor.Copy(copy, shown)); // no text
-        (copy.Name, copy.TextDirection) = ("Copy", TextDirection.Ltr); // no text
-        foreach (string part in (ReadOnlySpan<string>)["font_color", "icon_normal_color"]) copy.AddThemeColorOverride(part, Kit.Chosen); // it is what a friend needs // no text
-        if (_code4 == null && HouseCall.Own() is { } own && IsHost) copy.TooltipText = $"{T("Address")}: {own}{(_session!.Port == UdpCarrier.UsualPort ? "" : $":{_session.Port}")}"; // no text
-        if (!IsHost) return;
-        // Who may come in. One press changes it, and it stays for the next table.
-        bool near = _session!.Near;
-        Button who = SlabFoot.ShrinksToSign(_foot.Small(near ? T("Everybody near me") : T("Only with the code"), near ? "home" : "lock", () =>
-        {
-            FarDoor.Near = _session.Near = !_session.Near;
-            ShowTable();
-        }));
-        (who.Name, who.TooltipText) = ("Who", T("Who may join")); // no text
-    }
-
     private bool _onlyHouse;    // the phone book is silent, so nobody far away finds this table
     private void FollowBook(Session session)
     {
@@ -170,11 +150,6 @@ public sealed partial class TogetherScreen
         _onlyHouse = !_onlyHouse;
         if (_stands && _window == null) ShowGo();
     }
-
-    private string CodeShown => _code4 ?? _session?.Code?.Text ?? "";
-    private string? _code4;
-    /// <summary>For pictures: they show no real code.</summary>
-    internal void PretendCode(string code) => _code4 = code;
 
     private protected override void Close()
     {

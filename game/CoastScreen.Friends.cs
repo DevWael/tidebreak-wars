@@ -16,12 +16,13 @@ public sealed partial class CoastScreen
     private double _since;
     private Control? _code;
     /// <summary>What a friend has to type who does not find us: the page around the map knows it.</summary>
-    internal string Code { get; init; } = "";
+    internal Func<string> Code { get; init; } = () => "";
+    private Button? _codeKey;
     private void ShowCode() { if (_code != null) _code.Visible = _friends!.Here.Length < Alliance.Most; }
     private static ulong _readyWar; // the start of this war was seen
 
     /// <summary>The map of a war with friends.</summary>
-    internal static CoastScreen Of(Session session, string code) => new(session.War!.War) { Code = code, _friends = new CoastFriends(session, session.War) };
+    internal static CoastScreen Of(Session session, Func<string> code) => new(session.War!.War) { Code = code, _friends = new CoastFriends(session, session.War) };
 
     /// <summary>My plate was pressed: another country, or another colour.</summary>
     internal event Action<Control>? CountryWanted, ColourWanted;
@@ -43,16 +44,14 @@ public sealed partial class CoastScreen
         HBoxContainer row = _steel.Keys;
         row.AddChild(_plates = new FriendPlates(_friends!));
         // A friend who does not find the war in his list types this.
-        if (Code is { Length: > 0 } code)
+        if (_friends!.Session.Code != null || Code() != "")
         {
             PanelContainer plate = Menu.Field(row, 16, 4);
             plate.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             HBoxContainer inside = Menu.Row(plate, 12);
             Menu.Tag(inside, T("Code"), size: 18);
-            Menu.Words(inside, code, Kit.Text, Kit.Rest, Look.Strong).TextDirection = TextDirection.Ltr;
-            Button copy = null!;
-            copy = Menu.Key(inside, "", () => FarDoor.Copy(copy, code), 34, 34, icon: "copy");
-            (copy.Name, copy.TooltipText) = ("Copy", T("Copy")); // no text
+            _codeKey = Menu.Key(inside, "··· ···", () => FarDoor.Copy(_codeKey!, Code()), 0, 34, icon: "copy"); // no text
+            (_codeKey.Name, _codeKey.TooltipText, _codeKey.TextDirection) = ("Copy", T("Copy"), TextDirection.Ltr); // no text
             if (_friends!.IsHost)
             {
                 Button who = null!;
@@ -113,6 +112,7 @@ public sealed partial class CoastScreen
     {
         if (_friends == null || (_since += delta) < 0.05) return;
         _since = 0;
+        if (_codeKey is { Text: "··· ···" } && Code() is { Length: > 0 } code) _codeKey.Text = code; // no text
         SendPoint();
     }
 

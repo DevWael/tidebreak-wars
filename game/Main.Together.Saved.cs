@@ -37,13 +37,13 @@ public partial class Main
             if (TableCode.Read(saved.Head.Code) is { } code)
             {
                 Session far = FarDoor.Join(FarDoor.To(code));
-                for (ulong until = Time.GetTicksMsec() + LooksFar; Time.GetTicksMsec() < until && far.Stage == Together.Stage.Knocking;)
+                for (ulong until = Time.GetTicksMsec() + LooksFar; Time.GetTicksMsec() < until && far.Stage == Together.Stage.Knocking && far.AtDoor == null;)
                 {
                     far.Look();
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                     if (!IsInstanceValid(this) || !IsInsideTree()) { far.Dispose(); return; }
                 }
-                if (far.Stage is not (Together.Stage.Knocking or Together.Stage.Refused))
+                if (far.AtDoor != null || far.Stage is not (Together.Stage.Knocking or Together.Stage.Refused)) // he is asked, and the page says so
                 {
                     _loading = false;
                     var page = new TogetherScreen();

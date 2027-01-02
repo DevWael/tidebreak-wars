@@ -43,15 +43,10 @@ public sealed partial class TogetherScreen
         Conquest.Alliance? war = Wars.Newest;
         Button coast = _foot.Small(war == null ? T("CONQUEST") : Menu.Facts(T("CONQUEST"), T($"Round {war.War.Round}")), "flag", OpenWar);
         coast.Name = "OpenWar"; // no text
-        Button join = _foot.Small(T("JOIN"), "door", () => { if (Pad.InUse) OpenLetters(); else JoinTyped(); }); // no text
-        (join.Name, join.Disabled) = ("JoinTyped", typed.Trim() == "" && !Pad.InUse); // no text
-        _address = Letters(_foot.Keys, "AddressField", typed, 60, T("Code"), Kit.Text); // no text
-        _foot.Keys.MoveChild(_address, join.GetIndex());
-        _address.TextSubmitted += _ => JoinTyped();
-        _address.TextChanged += text => join.Disabled = text.Trim() == "" && !Pad.InUse || _session != null;
+        AddField(typed);
         Button open = _foot.Begin(T("OPEN A MATCH"), OpenMatch);
         open.Name = "OpenMatch"; // no text
-        _ways.AddRange([coast, join, open]);
+        _ways.AddRange([coast, open]);
         // The newest match that was left with friends. Somebody who comes back the next day looks for it here.
         _left = Saves.Shelf.List().FirstOrDefault(s => s is { Trouble: SaveTrouble.None, Ended: false, Head.IsForFriends: true });
         ShowHouses(Houses);
@@ -80,7 +75,7 @@ public sealed partial class TogetherScreen
     // Each is as high as a band of the set-up, and more than have room are scrolled.
     private void SizeHouses()
     {
-        HouseKey[] all = [.. _houses!.FindChildren("House*", "Button", true, false).OfType<HouseKey>()]; // no text
+        HouseKey[] all = [.. _houses!.FindChildren("*", "Button", true, false).OfType<HouseKey>()]; // no text
         float each = Math.Clamp(_houses.Size.Y / Math.Max(1, all.Length), 132, 176);
         foreach (HouseKey key in all) key.CustomMinimumSize = new Vector2(0, each);
         _shore!.Taken = all.Length * each;
@@ -117,10 +112,12 @@ public sealed partial class TogetherScreen
         if (_houses == null) return;
         string focused = Focused;
         foreach (Node old in _houses.GetChildren()) { _houses.RemoveChild(old); old.QueueFree(); }
-        _shore!.Looks = all.Count == 0;
-        SaveEntry? left = all.Any(o => o.Mine) ? null : _left; // the friend has opened it already: COME BACK stands there
-        if (all.Count == 0 && left == null) return;
+        if (_choices.Length > 0) all = [];
+        _shore!.Looks = all.Count == 0 && _choices.Length == 0;
+        SaveEntry? left = all.Any(o => o.Mine) || _choices.Length > 0 ? null : _left; // the friend has opened it already: COME BACK stands there
+        if (all.Count == 0 && left == null && _choices.Length == 0) return;
         (_, VBoxContainer list) = RecordScreen.Scroll(_houses, 0);
+        ShowChoices(list);
         if (left != null)
         {
             SaveHead head = left.Head!;
@@ -246,10 +243,12 @@ public sealed partial class TogetherScreen
         bool knocks = _session is { Stage: Phase.Knocking };
         foreach (Button way in _ways.Where(IsInstanceValid)) way.Disabled = knocks || _finds || way.Name == "JoinTyped" && _address?.Text.Trim() == "" && !Pad.InUse; // no text
         if (_message == null) return;
-        _message.Text = _awaits > SaysWhy && HostNow is { Length: > 0 } host ? T($"{host} is loading the match") : knocks || _finds ? _session is { Code: not null, FarStage: FarStage.Asks } ? T("Looking for the table") : T("Connecting") : _said;
+        _message.Text = _awaits > SaysWhy && HostNow is { Length: > 0 } host ? T($"{host} is loading the match") : _stoodAt is { } door ? door.OtherKey ? T($"{NameAt(door)} has another key than last time, and is asked") : T($"{NameAt(door)} is asked to let you in") : _choices.Length > 0 ? T("Two tables have this code") : knocks || _finds ? _session is { Code: not null, FarStage: FarStage.Asks } ? T("Looking for the table") : T("Connecting") : _said;
         _shore?.Now = knocks || _finds ? _message.Text : "";
         _message.AddThemeColorOverride("font_color", knocks || _finds || _awaits > 0 ? Kit.Quiet : Kit.Warning);
     }
+
+    private static string NameAt(FarTable table) => table.Host == "" ? T("Player") : table.Host;
 
     // The host opens his save: his friend has pressed, and would else read for half a minute that it connects.
     private const double SaysWhy = 1.5;
