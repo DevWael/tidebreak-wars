@@ -115,6 +115,7 @@ public partial class SelfTest
         using (var friend = Session.Host(new FarCarrier(new UdpCarrier(), other, settings: Another()) { Near = false }, Passport.New("Nour", "germany"), late, version: Main.Version))
         {
             var mate = new Mate(friend);
+            friend.Breathe();                                       // my world is built on the same thread as hers
             AddChild(mate);
             await Soon(() => friend.Stage == Phase.Table, 3);
             Check("her match begins without me", friend.Start(7) && await Soon(() => friend.Stage == Phase.Playing, 30));

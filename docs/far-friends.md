@@ -8,7 +8,7 @@ Friends play together over the internet with six digits: no account, no server o
 
 1. **OPEN A MATCH.** At the foot of the table stands a code like `772 234`. Say it on the telephone, or press it: then it is copied.
 2. Your friend presses **PLAY TOGETHER** and types it. The sixth digit goes to the table. **PASTE** finds the code inside a longer message too.
-3. At your table stands who knocks: **LET IN** or **NO**. Whom you have let in once comes in by himself from then on.
+3. At your table stands who knocks: **LET IN** or **NO**. Whom you have let in once comes in by himself from then on. At his table you knock once too.
 
 ![Somebody knocks](../design/shots/far-knock.jpg)
 
@@ -94,26 +94,30 @@ The door is open to the whole internet, so every letter is suspicious. And the c
 - the internet address of the host,
 - the lasting key of the host's game, by which it is the same one tomorrow.
 
-He does not learn: the coast, who else is there, their addresses, the addresses inside the house. The others do not hear of him either.
+- the internet addresses of those who look for this table with the code: they stand in the phone book for about half an hour, like the host.
 
-- **Who somebody is:** each game draws a pair of keys once (ECDSA on P-256) and keeps it. For each table there is a fresh pair besides (ECDH on P-256). With the lasting key each signs both fresh ones. So nobody can come in the name of a friend, and nobody can stand in the middle between two who know each other.
+He does not learn from the game: the coast, who sits there, their names, the addresses inside the house. Who sits at a table is silent for strangers, and the others do not hear of him either.
+
+- **Who somebody is:** each game draws a pair of keys once (ECDSA on P-256) and keeps it. For each table there is a fresh pair besides (ECDH on P-256). With the lasting key each signs both fresh ones. So nobody can come in the name of a friend, and nobody can stand in the middle between two who know each other. When the host has a known name and another key, the page says so and waits for a press, before the guest has said who he is.
 - **The first time counts,** as with SSH: whom the host lets in is remembered. When a known name comes with another key, the knock says so.
 - **Every letter is locked** with AES-GCM, with a key that only these two have. Who records everything and learns the code later cannot read it. No letter counts twice.
-- **No** holds for that key and for that internet address, so also for others in the same house, but never for somebody who is known.
-- **Somebody sent away** is forgotten: his key opens nothing any more, and the secret that leads friends to this host without a code is drawn anew.
-- **No answer is longer than its question,** and each address gets at most six in a second. So nobody can use a player against somebody else.
+- **No** holds for that key and for that internet address, so also for others in the same house, but never for somebody who is known. Who wants to can take another key and another address: then he knocks again, and after five times no the door is shut for all new ones.
+- **Strangers have twelve places** at a door and three from one address. Nobody who sits at the table goes for them, and a known friend gets a place also when all are taken.
+- **Somebody sent away** is forgotten by all at the table, so the next host does not let him in either. The secret that leads friends to this host without a code is drawn anew. Those at the table get the new one at once, others when they come the next time with a code.
+- **No answer is longer than its question,** and an address that has not answered itself gets at most six in a second. So nobody can use a player against somebody else.
 - **No memory for strangers.** Somebody is known only after the third letter, which shows that he reads what is sent to his address.
-- **The phone book is not believed.** Only answers to own questions are read, from whom was asked. What one of them says alone about my own address does not count. Each of them can name six addresses at most. An address that is named gets about 37 letters of 130 bytes in 25 seconds, then one every three seconds while it is still named; never one in the own house or below port 1024. All addresses together get at most 90 letters a second.
-- **A friend can send nobody far:** at most 40 new addresses a minute count, and those of a house only when this computer is in that house.
+- **The phone book is not believed.** Only answers to own questions are read, from whom was asked. What one of them says alone about my own address does not count. Each of them can name six addresses at most. For a router that counts its doors twelve more are called, for one address at a time. An address that is named gets about 37 letters of 130 bytes in 25 seconds, then one every three seconds while it is still named; never one in the own house or below port 1024. All addresses together get at most 90 letters a second.
+- **A stranger sends nobody anywhere:** what he tells about addresses is not heard. **A friend can send nobody far:** at most 40 new addresses a minute count, and those of a house only when this computer is in that house.
 - **The router** is the only one in the house that is asked for a door, and it is closed again when the table is left.
 
-**What somebody on the line could still do.** Two who meet for the first time have nothing but the code. Somebody who knows or tries it, and who can change the letters on their way, could pass himself off as the host to the guest and as the guest to the host. Each sees only a name that he could have copied. From the second time on that does not work any more. Against it helps what friends do anyway: to talk to each other while one knocks.
+**What is left to a liar at the first meeting.** Two who meet for the first time have nothing but the code. Whoever tries all codes can write himself into the phone book as a host too, with the same name. Then the guest sees two tables with that name, or only the false one when the right host is not reached. He could pass the guest's name on to the right host and sit between the two. The guest's game remembers a host only as somebody it has met, so he still has to knock there. From the second time on the key gives him away. Against the first time helps what friends do anyway: to talk to each other while one knocks.
 
 "In the house" means at the same cable or radio as this computer: neighbours at the same provider are not meant.
 
 **What stays open.**
 
 - **Who sits at the table is trusted.** Every computer knows the whole match, so a friend with a changed program can see through the fog. The host learns the number by which a guest gets his chair back.
+- **Who sits at the table can lie to the others about who somebody is** until that one has shown it himself.
 - **A friend from before** who was never sent away can find out on which evenings the host has a table.
 
 **What others can see.** Friends see each other's internet address: without it they could not call. The phone book sees that somebody at an address looks for a name, but not that it is this game's match, with whom, or what is said. Somebody on the way sees that two addresses send each other locked letters.
