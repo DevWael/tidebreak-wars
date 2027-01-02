@@ -7,7 +7,7 @@ Friends play together over the internet without an account, without a server of 
 ## What a player does
 
 1. He opens a match. At the table stands a code, with one key that copies it.
-2. He sends it to his friends in any way he likes.
+2. He tells it to his friends in a call, or sends it.
 3. They press PLAY TOGETHER, type or paste it, and sit at his table. Who is in the same house sees the match in the list as today, or types the same code.
 
 **Who may join** is one switch at the table, kept for the next time:
@@ -17,7 +17,7 @@ Friends play together over the internet without an account, without a server of 
 
 ## How they find each other
 
-- **The code** is drawn by chance for each table, easy to read aloud and to type (no 0 and O, no 1 and I, small letters and missing lines are fine), and too long to be guessed: at least 50 bits, and what is looked for is worked out from it with a slow hash. Nobody who reads the phone book can get from there to the code.
+- **The code is a small picture in words** that one can say in a call and keep in mind, such as SEVEN BLUE CAMELS PAINT BRIDGES: a number, a property, an animal or person, what they do, a thing. At least 40 bits, drawn by chance. What is looked for is worked out from it and the day with a slow hash, so nobody who reads the phone book can get from there to the code. Each language has its own list with the same numbers, and a code is taken in every language. One click copies it, and a pasted message may hold more than the code. A group can keep its code for the next evening.
 - **The phone book is the public network of the torrents** (the Mainline DHT, BEP 5; BEP 44 if what is stored shall be locked with the code). A small reader and writer of our own, no large library. It speaks through the same UDP socket as the match, so that the router opens the door that the friends need. At most what the rules of that network ask for: few questions, no role as a store for others, and it ends when the table is full, closed or the match begins and nobody is missing.
 - **Nothing of this runs before somebody opens a match that can be joined from outside, or types a code.** A match in the house alone asks nobody outside.
 - **The ways, tried at the same time:** the same house, IPv6, a door that the router opens by itself (UPnP, NAT-PMP, PCP; closed again at the end), and both calling each other at the same moment. The quickest that works is taken, and a better one later without a stop.
