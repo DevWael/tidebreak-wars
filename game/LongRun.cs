@@ -11,6 +11,7 @@ namespace TidebreakWars.Game;
 ///   --long=eight     one match of eight sides, --hours=3 of its time. Nobody loses his base, so it does not end before
 ///   --long=waves     survival until --waves=40 are over
 ///   --long=kinds     --matches=20 of ten kinds in one program, --minutes=6 of each, begun as by START and left as from the pause
+///   --trim           on Linux: what is free already goes back to the system after each match, and it says how much that was
 /// All at --pace=16 and drawn as always: a picture waits for the rules no longer than in the game. With a window the pictures have their memory too, and one in 60 is drawn.
 /// The last line is LONG PASS or LONG FAIL: FAIL says what has grown in the second half by more than --grows=10 percent.
 /// </summary>
@@ -184,6 +185,14 @@ internal sealed partial class LongRun(Main main, string kind) : Node
     private void Tell(string when)
     {
         for (int n = 0; n < 2; n++) { GC.Collect(2, GCCollectionMode.Aggressive, true, true); GC.WaitForPendingFinalizers(); }
+        if (OS.GetCmdlineUserArgs().Contains("--trim") && OS.GetName() == "Linux") // no text
+        {
+            long had = System.Environment.WorkingSet;
+            long from = Stopwatch.GetTimestamp();
+            GiveBack.Holes();
+            double took = Stopwatch.GetElapsedTime(from).TotalMilliseconds;
+            GD.Print($"LONG gave back {(had - System.Environment.WorkingSet) >> 20} MB that was free already, in {took:F0} ms"); // no text
+        }
         double Of(Performance.Monitor what) => Performance.GetMonitor(what);
         const double mb = 1 << 20;
         var one = new Left(when, GC.GetTotalMemory(true) / mb, Of(Performance.Monitor.MemoryStatic) / mb, Of(Performance.Monitor.RenderTextureMemUsed) / mb, Of(Performance.Monitor.RenderBufferMemUsed) / mb, System.Environment.WorkingSet / mb,
