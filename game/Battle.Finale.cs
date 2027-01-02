@@ -72,8 +72,8 @@ public partial class Battle
             if (e.Kind is EventKind.Destroyed or EventKind.Drowned && _before.Kind[e.Unit] == Mover.Fixed && Match.World.Types[Now.Type[e.Unit]] is { IsOfPlace: false } type && Now.Team[e.Unit] != winner && (last < 0 || type.Cost > Match.World.Types[Now.Type[last]].Cost)) last = e.Unit;
         Vector3 fell = last >= 0 ? _before.Place[last] : default;
         int[] near = last >= 0 ? NearOf(winner, fell, 150) : [];
-        // The flag goes up where it was decided, when somebody of the winner is there. Otherwise where most of his army is, or his base.
-        Vector3 place = last >= 0 && near.Length > 1 ? fell : Now.Harbour is { } harbour && Match.Harbour != null && harbour.Held[winner] >= Harbour.Goal && Array.IndexOf(Match.Harbour.Places, harbour.Cell) is >= 0 and var quay ? _harbours[quay].FlagPole
+        // In a mission it goes up where the last goal was. Else where it was decided, when somebody of the winner is there. Otherwise where most of his army is, or his base.
+        Vector3 place = winner == Side && PlaceOfLastDone(winner) is { } done ? done : last >= 0 && near.Length > 1 ? fell : Now.Harbour is { } harbour && Match.Harbour != null && harbour.Held[winner] >= Harbour.Goal && Array.IndexOf(Match.Harbour.Places, harbour.Cell) is >= 0 and var quay ? _harbours[quay].FlagPole
             : (Now.Wave != null || Now.Isle != null) && winner == Side && Base != null && (SquareOf(winner) ?? BaseOf(winner)) is { } held ? held // it is the base that was held
             : CrowdOf(winner, by: last >= 0 ? fell : null) ?? (last >= 0 ? fell : BesideRuin(GroundOf(Map.Home(Match.World.StartOf(Array.FindIndex(Match.Setup.Players, p => p.Side == winner)), Mover.Land)), 10, null));
         if (winner != Side && last >= 0) place = fell; // who has lost sees his own coast
@@ -97,6 +97,17 @@ public partial class Battle
         Dress(false);
         Selected.Clear();
         for (int i = 0; i < Now.Count; i++) _before.Place[i] = Now.Place[i];
+    }
+
+    /// <summary>Beside the goal of the mission that was done last, when somebody of the winner is there and the ground is dry.</summary>
+    private Vector3? PlaceOfLastDone(int winner)
+    {
+        if (Match.SpotOfLastDone() is not (>= 0 and var cell)) return null;
+        Vector3 goal = GroundOf(cell);
+        int[] near = NearOf(winner, goal, 60);
+        if (near.Length == 0) return null;
+        Vector3 place = BesideRuin(goal, 0, near.Aggregate(Vector3.Zero, (sum, i) => sum + Now.Place[i]) / near.Length);
+        return HeightAt(place.X, place.Z) < WaterLevel + 0.3f ? null : place;
     }
 
     /// <summary>The slots of a side around a place, without its buildings.</summary>

@@ -99,6 +99,17 @@ public sealed partial class Match
         return slot < 0 ? -1 : World.CellOf(slot);
     }
 
+    /// <summary>Where the goal was that was done last, as a cell, or -1. A building that had its mark is gone, but it stood where the file put it.</summary>
+    public int SpotOfLastDone()
+    {
+        if (Mission is not { } mission) return -1;
+        MissionPlan plan = MissionPlan!;
+        int last = -1;
+        for (int n = 0; n < plan.Events.Length; n++) if (mission.Happened[n] >= 0 && plan.Events[n].Do.Any(d => d.Done != null) && (last < 0 || mission.Happened[n] >= mission.Happened[last])) last = n;
+        if (last < 0 || plan.Goals.First(g => g.Id == plan.Events[last].Do.Last(d => d.Done != null).Done).At is not { } at) return -1;
+        return SpotOfGoal(at) is >= 0 and var spot ? spot : plan.Groups.FirstOrDefault(g => g.Tag == at) is { } group && World.Types[World.Types.Find(group.Type)].IsBuilding ? PlaceOf(group.At) : -1;
+    }
+
     /// <summary>Who has the mark of a goal: of several the first one who is still an enemy, or simply the first. -1: nobody, or it is a place.</summary>
     public int SlotOfGoal(string at) => MissionPlan!.Places.ContainsKey(at) || at is "parcels" or "chairs" ? -1 : Those(at).Where(i => World.Team[i] == 1).Concat(Those(at)).DefaultIfEmpty(-1).First();
 
