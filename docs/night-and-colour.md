@@ -107,3 +107,28 @@ In the evening units stand out 3 % less than before, because the sand is less ye
 - **High, Medium and Low: nothing more.** Looks, drawn points, clear layers, corners, triangles, drawings, bytes and memory are the same within 1 %. The table of High says 19 % more looks, and that is a mistake of the count: in the state before the units were missing in it (0.02 of the picture in place of 0.40). Every other shader has the same numbers.
 - **No new light, pass, picture or look for a point.** New are three colours for the shaders, and one look for each corner of a raindrop.
 - **Processor,** storm at night, three times each in turns: 5.27 ms before, 5.35 ms now; battle by day 2.15 and 2.17. The runs differ by more than that (4.79 to 5.88).
+
+## On a screen with HDR
+
+Two coasts with the copy of the engine that believes in a screen with four times white ([light.md](light.md)): in the evening, at night and in a storm at night **0.1 to 0.4 %** of the picture is above white, the brightest point 3.6 to 4.3 times. It is lamps, fire and the glitter of sun and moon. Middle tones are 3 to 6 of 255 away from the picture without HDR. Drops in the light of a lamp and glowing surf end at white.
+
+## Decisions
+
+- **Lamps, not a brighter night.** Each coast has the same amount of light, and it is a little less than before.
+- **The sea is never warm.** One evening with a red sea was enough: one did not see where the land ends.
+- **Red lanterns stand only in villages.** On a base they would look like the enemy.
+- **Villages are dark where there is a fight.** That was so before: people put out their lamps and go.
+
+## Not proven
+
+- **No graphics card and no HDR screen** has shown this. Costs are counted, and the pictures come from the software renderer.
+- **In motion** nobody has seen it: the change of hours was judged by its maker, from eight pictures.
+- **The last colours** of the Salt Coast at night and of Ember Island in the evening came after the judges.
+- **The simple renderer** (`gl_compatibility`) gets the same colours, but only the tests have drawn it.
+- **Coasts that the game draws** take the colours of the map that they are like. No picture of one was looked at.
+
+## For later
+
+- Three round bays look alike from near at night.
+- Blue tanks in the snow of the Fjords.
+- Nights for the five maps of the missions.
