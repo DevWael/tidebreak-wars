@@ -117,3 +117,5 @@ A recording of a match in which a **person** played can run differently, and wit
 - Survival on Medium, and the money without use in it, was not looked at again.
 - The crowd on the ground and the flag before a giant are checked by the test of the drawn game, not seen in a second finished match.
 - How much the gate helps a person is seen in one match and in the tests. It is not counted.
+- A whole run of the rules tests found three faults, and all three are repaired and run again by themselves. A second whole run was not made.
+- **Hands in a match together.** With the vent beside the base held from the start, the test players give a third fewer orders, and the delay that each of them shows jumps more. Over twelve matches the host had 236 ms, the others 256 and 260. The limit between them is 60. The test now looks at the mean of six matches and no longer at a single one.
