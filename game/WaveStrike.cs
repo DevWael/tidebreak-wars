@@ -56,8 +56,9 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         Opens = !over && at.Now - Seconds(strike.Start) > 0.8f;
         if (over && strike.Done == 0) return false; // called off
         if (Opens && strike.Source is { } dam && at.World.Alive[strike.From]) Pour(dam, BuildingModels.HeadingOf(strike.Turned), at.Delta);
-        if (since < -Swells) return true;
+        if (since < -Swells - 2) return true;
         Vector3 from = strike.Places[0], way = ((strike.Places[1] - from) with { Y = 0 }).Normalized(), side = new(-way.Z, 0, way.X);
+        if (since < -Swells) { Measure(strike, from, way, side, length, _measured + 2); return true; } // before one sees anything of it, a little in each picture
         if (_wave == null) Begin(strike, from, way, side, length);
         float run = Math.Clamp(since * power.Speed * Tide.TicksPerSecond / 1000f, 0, length);
         float high = Match.HeightOfWave(power, (int)(run * 1000)) / 1000f;
@@ -79,25 +80,29 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         return since < lasts + Lies;
     }
 
+    private int _measured; // so many strips are known
+    private int[]? _tops;  // how high it stands, for each 2 m of its way
+
     /// <summary>High ground stops it. That is worked out once for each strip of the wave, in the same way as the rules do it.</summary>
+    private void Measure(StrikeState strike, Vector3 from, Vector3 way, Vector3 side, float length, int until)
+    {
+        Power power = strike.Power;
+        _tops ??= [.. Enumerable.Range(0, (int)(length / 2) + 1).Select(n => Match.TopOfWave(Terrain.Tides, power, strike.Start + power.Warning + n * 2000 / power.Speed, n * 2000))];
+        for (; _measured < Math.Min(until, Columns); _measured++)
+        {
+            Vector3 strip = from + side * (((_measured + 0.5f) * 2 / Columns - 1) * power.Outer / 1000f);
+            int n = 0;
+            while (n < _tops.Length && strip + way * (n * 2) is var place && Terrain.Land.HeightAt(place.X, place.Z) * 1000 <= _tops[n] + 400) n++;
+            _stops[_measured] = n < _tops.Length ? n * 2 : length + 40;
+        }
+    }
+
     private void Begin(StrikeState strike, Vector3 from, Vector3 way, Vector3 side, float length)
     {
         Power power = strike.Power;
+        Measure(strike, from, way, side, length, Columns);
         var picture = Image.CreateEmpty(Columns, 1, false, Image.Format.Rf);
-        for (int c = 0; c < Columns; c++)
-        {
-            float across = ((c + 0.5f) * 2 / Columns - 1) * power.Outer / 1000f, stop = length + 40;
-            for (float run = 0; run <= length; run += 2)
-            {
-                Vector3 place = from + way * run + side * across;
-                int top = Match.TopOfWave(Terrain.Tides, power, strike.Start + power.Warning + (int)(run * 1000 / power.Speed), (int)(run * 1000));
-                if (Terrain.Land.HeightAt(place.X, place.Z) * 1000 <= top + 400) continue;
-                stop = run;
-                break;
-            }
-            _stops[c] = stop;
-            picture.SetPixel(c, 0, new Color(stop, 0, 0));
-        }
+        for (int c = 0; c < Columns; c++) picture.SetPixel(c, 0, new Color(_stops[c], 0, 0));
         _water = new ShaderMaterial { Shader = _look.Shader, RenderPriority = 1 };
         Terrain.Teach(_water);
         _water.Tell("stops", Handed.Texture(picture));
