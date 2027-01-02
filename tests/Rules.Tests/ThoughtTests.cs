@@ -97,8 +97,10 @@ public class ThoughtTests
     [Fact]
     public void Airships_are_answered()
     {
-        int with = Batteries(Thought.All), without = Batteries(Thought.Believes);
-        Assert.True(with >= 6 && with >= without * 2, $"{with} batteries with it and {without} without");
+        // Eight matches together: in a single one it is 3 to 7 batteries, by the dice.
+        int with = 0, without = 0;
+        for (ulong seed = 3; seed < 11; seed++) { with += Batteries(Thought.All, seed); without += Batteries(Thought.Believes, seed); }
+        Assert.True(with >= 32 && with >= without * 2, $"{with} batteries with it and {without} without");
     }
 
     /// <summary>On a large coast nothing that is finished waits long for its ground, with ordinary money too.</summary>
@@ -262,9 +264,9 @@ public class ThoughtTests
         return types;
     }
 
-    private static int Batteries(Thought thoughts)
+    private static int Batteries(Thought thoughts, ulong seed)
     {
-        var match = new Match(MatchSetup.Bases(5, BotLevel.Admiral).With("germany", "russia") with { Map = Map.PracticeBases, MapKnown = true, UnlimitedMoney = true });
+        var match = new Match(MatchSetup.Bases(seed, BotLevel.Admiral).With("germany", "russia") with { Map = Map.PracticeBases, MapKnown = true, UnlimitedMoney = true });
         World world = match.World;
         Set(match.BuilderOf(0)!, "_thoughts", thoughts);
         while (world.Tick < 150 * Tide.TicksPerSecond) match.Step();

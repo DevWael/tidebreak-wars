@@ -14,7 +14,7 @@
 <tr><td><b>Needs</b></td><td><a href="Gold-Smelter">Gold Smelter</a></td></tr>
 </table>
 
-This is the Soviet gold truck, though it looks more like a tank with a drum of teeth on the front. One comes free with every [Gold Smelter](Gold-Smelter). It finds the gold, brings 700 home at a time and goes back for more without any orders from you.
+This is the Soviet gold truck, though it looks more like a tank with a drum of teeth on the front. One comes free with every [Gold Smelter](Gold-Smelter). It finds the gold, brings 800 home at a time and goes back for more without any orders from you.
 
 Filling up takes about half a minute and unloading four seconds. Everything else is driving, at 7.2 m/s, so build the smelter as close to the gold as you can. A second Crawler for 750 pays for itself soon enough if the field is large. On the small fields next to your start the gold runs thin, and two trucks only empty it sooner.
 
@@ -37,6 +37,6 @@ Against tanks or aircraft it can only turn round and drive home, which it does b
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Machine gun | **23** | 14 | 6 | 6 | **23** | 1 |
 
-- Carries 700 gold
+- Carries 800 gold
 
 ![Gold Crawler from the side, the front and above](images/plan-gold-crawler.webp)

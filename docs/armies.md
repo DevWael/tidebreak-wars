@@ -336,7 +336,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Mule** | 790 | 11 s | 700 light | 11.2 m/s | 90 m | Foundry or Dry Dock | — |
+| **Mule** | 740 | 11 s | 700 light | 11.2 m/s | 90 m | Foundry or Dry Dock | — |
 | **Bulwark** | 1,250 | 18 s | 1,850 heavy | 5.6 m/s | 80 m | Foundry | Tech Works |
 | **Thunderhead** | 1,300 | 19 s | 700 light | 7 m/s | 75 m | Foundry | Tech Works |
 | **Static** | 800 | 13 s | 520 light | 8 m/s | 80 m | Foundry | Tech Works |

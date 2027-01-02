@@ -15,7 +15,7 @@
 
 The Soviet gold refinery costs 1,500, the same as NATO's, and stands up to more. It comes with a [Gold Crawler](Gold-Crawler).
 
-Crawlers are slow but carry 700 at a time where the [Gold Runner](Gold-Runner) takes 500, and over normal distances the two bring in about the same. They also have a small gun, enough to bother a lone squad. Anything stronger will catch them, so a smelter beside an exposed field wants a [Pillbox](Pillbox) or some [Conscripts](Conscripts) on the road the crawlers use.
+Crawlers are slow but carry 800 at a time where the [Gold Runner](Gold-Runner) takes 500, and over normal distances the two bring in about the same. They also have a small gun, enough to bother a lone squad. Anything stronger will catch them, so a smelter beside an exposed field wants a [Pillbox](Pillbox) or some [Conscripts](Conscripts) on the road the crawlers use.
 
 <br clear="right">
 

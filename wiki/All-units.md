@@ -47,7 +47,7 @@ Every unit and building you can buy, with its numbers. Where a unit has two weap
 | **[Crossing Rig](Crossing-Rig)** | [Egypt](Egypt) | 750 | 16 s | 800 | 8 m/s | 80 m | — |
 | **[Drone Truck](Drone-Truck)** | [Iran](Iran) | 850 | 14 s | 460 | 10.5 m/s | 85 m | 14 to 88 m |
 | **[Lightkeeper](Lightkeeper)** | [NATO](NATO) | 750 | 13 s | 600 | 9 m/s | 90 m | 50 m |
-| **[Mule](Mule)** | [Soviet Union](Soviet-Union) | 790 | 11 s | 700 | 11.2 m/s | 90 m | 46 m |
+| **[Mule](Mule)** | [Soviet Union](Soviet-Union) | 740 | 11 s | 700 | 11.2 m/s | 90 m | 46 m |
 | **[Bulwark](Bulwark)** | [Soviet Union](Soviet-Union) | 1,250 | 18 s | 1,850 | 5.6 m/s | 80 m | 52 m |
 | **[Thunderhead](Thunderhead)** | [Soviet Union](Soviet-Union) | 1,300 | 19 s | 700 | 7 m/s | 75 m | 38 to 115 m |
 | **[Static](Static)** | [Soviet Union](Soviet-Union) | 800 | 13 s | 520 | 8 m/s | 80 m | — |
