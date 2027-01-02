@@ -37,7 +37,7 @@ public partial class Terrain
         // Before it is gone the sun is red: the last light lies only on what stands high.
         Color colour = moon ? Palette.Moon : day.Colour.Lerp(Palette.Low, set).Lerp(Palette.Low * new Color(1.1f, 0.62f, 0.5f), gone);
         _hour = new HourLight(strength, colour, Mathf.Lerp(Mathf.Lerp(day.Sky, 0.92f, set), 0.66f, night), Mathf.Lerp(1, 0.96f, night), dark <= 0);
-        _air.AmbientLightSkyContribution = Mathf.Lerp(Mathf.Lerp(simple ? 1 : SkyPart, 0.30f, set), 0.06f, night);
+        _air.AmbientLightSkyContribution = Mathf.Lerp(Mathf.Lerp(simple ? 1 : SkyPart, 0.35f, set), 0.06f, night);
         // Without light from the sky the one colour has to turn too.
         Color shade = simple ? new Color("d2d8d2") : Palette.Shade;
         _air.AmbientLightColor = shade.Lerp(Palette.Dusk, set).Lerp(Palette.Dark, night);

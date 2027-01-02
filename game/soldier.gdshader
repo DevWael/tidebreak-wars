@@ -242,6 +242,6 @@ void fragment() {
 	if (night.x > 0.0) {
 		// In the dark a man keeps a little light of his own, and his marks more, so that nobody has to look for him.
 		vec3 lit = lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
-		EMISSION += painted * (lit + night.x * mix(vec3(0.13, 0.145, 0.17), vec3(0.42), mark)) * (1.0 - 0.7 * burnt) + lamp_of(team) * night.x * 0.50 * mark * (1.0 - burnt) * (1.0 - mist) * max(sight, 0.25);
+		EMISSION += painted * (lit + night.x * mix(vec3(0.13, 0.145, 0.17), vec3(0.42), mark) + night.y * mix(vec3(0.05, 0.07, 0.10), vec3(0.90), mark)) * (1.0 - 0.7 * burnt) + lamp_of(team) * night.x * 0.50 * mark * (1.0 - burnt) * (1.0 - mist) * max(sight, 0.25);
 	}
 }
