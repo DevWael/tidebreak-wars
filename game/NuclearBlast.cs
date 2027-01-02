@@ -22,6 +22,9 @@ public sealed partial class NuclearBlast : Node3D
     private float _born;
     private bool _wet;
     private readonly bool _pale;
+    /// <summary>The missile of the silo: its light is yellow-green and its cloud the colour of a bruise. The great bomb, as large as it is, is only fire and soot.</summary>
+    public bool Sick { get; set; }
+    private Color Tone(Color pale, Color sick, Color fire) => _pale ? pale : Sick ? sick : fire;
     private readonly MultiMeshInstance3D _body;
     private readonly Effects _effects;
     private readonly Terrain _terrain;
@@ -83,7 +86,7 @@ public sealed partial class NuclearBlast : Node3D
         // White at first, and so near the ground that everything throws a long hard shadow. The shadows cost a lot, so only for the first seconds.
         _light.Position = root + Vector3.Up * (19 + high * 0.5f);
         _light.LightEnergy = (Settings.Has(Habit.BrightFlashes) ? 95 : 25) * Mathf.Exp(-age / 1.0f) + 9 * Mathf.Exp(-age / 4);
-        _light.LightColor = new Color(_pale ? "e6f1ff" : "fff3e2").Lerp(new Color(_pale ? "86b4ff" : "ff9a52"), Mathf.SmoothStep(0.3f, 2.4f, age));
+        _light.LightColor = new Color(_pale ? "e6f1ff" : "fff3e2").Lerp(new Color(_pale ? "86b4ff" : Sick ? "e2f07a" : "ff9a52"), Mathf.SmoothStep(0.3f, 2.4f, age));
         _light.Visible = _light.LightEnergy > 0.05f;
         _light.ShadowEnabled = age < 3 && Video.Get(Setting.Shadows) >= 3;
 
@@ -128,7 +131,7 @@ public sealed partial class NuclearBlast : Node3D
             if (thin >= 1) break;
             float round = p.Angle + 0.5f * pulled;
             Vector3 at = root + new Vector3(Mathf.Cos(round) * reach, size * 0.5f + 9 * s * pulled * pulled * (1 - p.Far), Mathf.Sin(round) * reach);
-            Color dust = (_wet ? new Color(0.62f, 0.66f, 0.68f) : new Color(0.21f, 0.155f, 0.10f)).Lerp(_pale ? new Color(0.7f, 0.95f, 1.35f) : new Color(1.3f, 0.48f, 0.13f), heat * heat * (1 - p.Far * 0.8f));
+            Color dust = (_wet ? new Color(0.62f, 0.66f, 0.68f) : Sick ? new Color(0.205f, 0.185f, 0.095f) : new Color(0.21f, 0.155f, 0.10f)).Lerp(Tone(new Color(0.7f, 0.95f, 1.35f), new Color(1.05f, 0.95f, 0.24f), new Color(1.3f, 0.48f, 0.13f)), heat * heat * (1 - p.Far * 0.8f));
             Put(2, at + wind * 0.3f * (1 - pulled), size, dust with { A = 0.72f * (1 - thin) }, 0.18f + 0.6f * thin, p, age * 0.25f);
         }
         // The stem draws air and dust up into the cloud.
@@ -137,7 +140,7 @@ public sealed partial class NuclearBlast : Node3D
             Puff p = _puffs[n];
             float up = (p.Phase / Mathf.Tau + age * 0.075f) % 1, wide = (5.6f + 12 * Mathf.Pow(1 - up, 4) + 4 * up * up) * s * Mathf.Min(1, 0.4f + age * 0.5f), size = (4.4f + 3.2f * up) * s * p.Size * Grow(0.6f, 1.25f, age, 5);
             Vector3 at = root + new Vector3(Mathf.Cos(p.Angle + age * 0.25f) * wide * p.Far, up * high * 0.97f, Mathf.Sin(p.Angle + age * 0.25f) * wide * p.Far) + wind * up;
-            Color smoke = (_pale ? new Color(0.40f, 0.43f, 0.47f) : new Color(0.17f, 0.135f, 0.110f)).Lerp(_pale ? new Color(0.75f, 1.15f, 1.9f) : new Color(1.7f, 0.62f, 0.16f), Math.Max(heat * (0.4f + 0.6f * up), 0.35f * glows * up * p.Seed));
+            Color smoke = Tone(new Color(0.40f, 0.43f, 0.47f), new Color(0.165f, 0.160f, 0.095f), new Color(0.17f, 0.135f, 0.110f)).Lerp(Tone(new Color(0.75f, 1.15f, 1.9f), new Color(1.35f, 1.20f, 0.28f), new Color(1.7f, 0.62f, 0.16f)), Math.Max(heat * (0.4f + 0.6f * up), 0.35f * glows * up * p.Seed));
             Put(2, at, size, smoke with { A = 0.95f * (1 - gone) * opens }, 0.16f + 0.7f * gone, p, age * 0.2f);
         }
         // The cap is a ring that rolls: out over the top, down, and back in below.
@@ -149,11 +152,11 @@ public sealed partial class NuclearBlast : Node3D
             Vector3 at = root + new Vector3(Mathf.Cos(p.Angle) * reach, high + tube * 0.62f * Mathf.Sin(roll) + 5 * s * Mathf.Cos(Math.Min(1.5f, reach / (32 * s))), Mathf.Sin(p.Angle) * reach) + wind;
             // Below and inside it still glows when the top has cooled down.
             float inside = Mathf.Clamp(0.5f - 0.5f * Mathf.Sin(roll) + 0.35f * (1 - p.Far), 0, 1), hot = Mathf.Clamp(heat * (0.35f + 1.1f * inside), 0, 1);
-            if (!_pale && age < 7 && p.Seed < 1.15f * heat - 0.16f) { Put(1, at, size * 1.05f, Colors.White, Mathf.Clamp(age / 10, 0.02f, 0.9f), p, age * 0.3f); continue; }
+            if (!_pale && age < 7 && p.Seed < 1.15f * heat - 0.16f) { Put(1, at, size * 1.05f, Sick ? new Color(0.90f, 1.0f, 0.62f) : Colors.White, Mathf.Clamp(age / 10, 0.02f, 0.9f), p, age * 0.3f); continue; }
             // Long after that some hollows still shine from inside, dark red.
             float hollow = glows * Mathf.SmoothStep(0.22f, 0.85f, inside) * Mathf.SmoothStep(0.45f, 0.80f, p.Seed) * (0.8f + 0.2f * Mathf.Sin(age * 0.8f + p.Seed * 30));
             float top = Mathf.SmoothStep(-0.5f, 0.95f, Mathf.Sin(roll)) * (0.75f + 0.5f * p.Seed); // the light of the sky lies on its top
-            Color smoke = (_pale ? new Color(0.20f, 0.23f, 0.28f) : new Color(0.070f, 0.052f, 0.045f)).Lerp(_pale ? new Color(0.78f, 0.80f, 0.82f) : new Color(0.47f, 0.41f, 0.36f), top).Lerp(_pale ? new Color(0.9f, 1.5f, 2.6f) : new Color(2.3f, 0.70f, 0.13f), Math.Max(hot * hot * (0.6f + 0.4f * hot), 1.0f * hollow));
+            Color smoke = Tone(new Color(0.20f, 0.23f, 0.28f), new Color(0.066f, 0.062f, 0.038f), new Color(0.070f, 0.052f, 0.045f)).Lerp(Tone(new Color(0.78f, 0.80f, 0.82f), new Color(0.52f, 0.51f, 0.34f), new Color(0.47f, 0.41f, 0.36f)), top).Lerp(Tone(new Color(0.9f, 1.5f, 2.6f), new Color(1.9f, 1.55f, 0.26f), new Color(2.3f, 0.70f, 0.13f)), Math.Max(hot * hot * (0.6f + 0.4f * hot), 1.0f * hollow));
             Put(2, at, size, smoke with { A = 0.96f * (1 - gone) * opens }, 0.14f + 0.72f * gone, p, age * 0.2f);
         }
         _drawn.Sort((a, b) => b.Far.CompareTo(a.Far));

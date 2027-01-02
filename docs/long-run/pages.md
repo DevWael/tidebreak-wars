@@ -283,14 +283,14 @@ Said by judges who do not know the game, so some of it may be meant.
 - **isle-heart:** All four: alarm picture lies over the tide line. Arabic pictures: it touches the word for low water. Arabic says "under fire", English does not
 - **isle-kneels:** 1280, both languages: the top bar and diagram cover the walking island, the subject of the moment
 - **isle-wakes:** Both 1280 x 720 pictures: the tide panel covers the walking isle. Build pictures are cropped to thin strips there
-- **isle-walks:** English and Arabic 1280: the tide panel covers the giant
+- **isle-walks:** English and Arabic 1280: the tide panel covers the giant. **Since then:** The island is whole in the view after a press on one of its parts, and the one part to hit now is gold and beats: [giants-two.md](../giants-two.md)
 - **keys:** English 1920: the panel runs under the bottom bar; its lower edge and the last line "Powers" touch the bar
 - **language:** Arabic, 1920: Español (Latinoamérica) is written smaller than its neighbours
 - **late-army:** Arabic, both sizes: the group tab (1, tank, x21) still runs from left to right
 - **late-army-night:** Both 1280: the nuclear strike with 0:15 left is hidden behind a small +1. Both Arabic: group tab 1 stays at the left, away from the chosen unit
 - **late-base-night:** 1280 x 720, both: the 0:15 bomb countdown is gone, only "+1" is left. All four: alarm picture covers the tide line
 - **late-chosen:** Both Arabic pictures: the group tag "1 x21" still runs left to right and sits far from the panel start at the right
-- **late-giant:** Both sizes: the tide panel covers the top of the giant. The Arabic unit panel shows speed, the English one does not
+- **late-giant:** Both sizes: the tide panel covers the top of the giant. The Arabic unit panel shows speed, the English one does not. **Since then:** The view centres on the body of the giant, so nothing is over its head; the row of tiny facts is gone: [giants-two.md](../giants-two.md)
 - **loading:** Both Arabic pictures: "HOOK ISLAND" is in English. 1280 x 720: lonely words "wave", "missiles" and the Arabic word for missiles
 - **loading-rival:** English, 1920 and 1280: a line ends with one or two lonely words ("50% less", "wave")
 - **loading-rivals:** Both 1280: the panels cover the front tank, only the turret is left

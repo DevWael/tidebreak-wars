@@ -105,8 +105,8 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10: t
 | Crawling Bastion (Soviet Union) | 9 (7) | 8 (7) | 6 (2) | 6 (2) | 6 (4) | — |  |  | 6 | 8 (7) |
 | Gold Runner (NATO) | 9 (5) | 8 (8) | 5 (1) | 7 (4) | 7 (5) | — |  |  | 10 | 9 (8) |
 | Gold Crawler (Soviet Union) | 8 (6) | 7 (6) | 5 (2) | 6 (3) | 5 (4) | 3 (6) |  |  | 6 | 8 (8) |
-| Longlight (NATO) | 9 (8) | 8 (7) | 8 (6) | 7 (5) | 8 (6) | 7 (7) |  |  | 10 | 7 (7) |
-| Domna (Soviet Union) | 9 (8) | 9 (7) | 8 (8) | 6 (6) | 9 (6) | 4 (6) |  |  | 9 | 7 (8) |
+| Longlight (NATO) | 9 (8) | 8 (7) | 8 (6) | 8 (5) | 8 (6) | 8 (7) | 8 |  | 10 | 7 (7) |
+| Domna (Soviet Union) | 9 (8) | 9 (7) | 8 (8) | 9 (6) | 9 (6) | 9 (6) | 8 |  | 9 | 7 (8) |
 
 ## Soldiers (26)
 
@@ -213,28 +213,28 @@ Written by `tools/long_run.py` from the tables of the game. Marks are 0 to 10: t
 | Link (China) | 7 (6) | 6 (5) | 7 (3) | 7 (4) | 7 (5) | 7 (7) |  |  |  | 7 (8) |
 | Snare (North Korea) | 7 (4) | 5 (3) | 3 (4) | 2 (2) | 3 (3) | 7 (2) |  |  |  | 7 (5) |
 | Lenj boat (Iran) | 5 (5) | 5 (5) | 6 (2) | 7 (6) | 7 (4) | 6 (4) |  |  |  | 7 (7) |
-| Terrace Gun (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Island Hangar (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Island Yard (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Island Shield (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Island Leg (nobody) |  |  |  |  |  |  |  |  |  |  |
-| Heart of the Island (nobody) |  |  |  |  |  |  |  |  |  |  |
+| Terrace Gun (nobody) | 6 | 7 | 5 | 7 | 8 |  | 7 |  |  | — |
+| Island Hangar (nobody) | 7 | 8 | 6 | — | 9 | — | 8 |  |  | — |
+| Island Yard (nobody) | 7 | 8 | 6 | — | 8 | — | 7 |  |  | — |
+| Island Shield (nobody) | 7 | 7 | 6 | — | 8 | — | 7 |  |  | — |
+| Island Leg (nobody) | 8 | 9 | 7 | 9 | 9 | — | 8 |  |  | — |
+| Heart of the Island (nobody) | 8 | 9 | 9 | — | 9 | — | 8 |  |  | — |
 
 ## Big weapons (11)
 
 | Piece | Warning | Flight | Blow | What stays | Sound | Use |
 | --- | --- | --- | --- | --- | --- | --- |
-| Missile Silo, the strike |  |  |  |  |  |  |
-| Orbital Uplink, the strike |  |  |  |  |  |  |
-| Submarine Pen, the strike |  |  |  |  |  |  |
-| Thunder Gun, the strike |  |  |  |  |  |  |
-| Sunflower Array, the strike |  |  |  |  |  |  |
-| Monsoon Tower, the strike |  |  |  |  |  |  |
-| Bomber Base, the strike |  |  |  |  |  |  |
-| Dragon Battery, the strike |  |  |  |  |  |  |
-| High Dam Sluice, the strike |  |  |  |  |  |  |
-| Ash Mast, the strike |  |  |  |  |  |  |
-| Drone Hive, the strike |  |  |  |  |  |  |
+| Missile Silo, the strike | 8 (5) | 7 (7) | 8 (8) | 8 (4) |  | 7 |
+| Orbital Uplink, the strike | 8 (7) | 9 (9) | 9 (9) | 8 (8) |  | 8 |
+| Submarine Pen, the strike | 8 (5) | 6 (6) | 6 (6) | 7 (5) |  | 3 |
+| Thunder Gun, the strike | 8 (6) | 7 (7) | 8 (8) | 8 (8) |  | 8 |
+| Sunflower Array, the strike | 9 (8) | 9 (9) | 8 (8) | 7 (5) |  | 8 |
+| Monsoon Tower, the strike | 8 (7) | — | 8 (8) | 6 (4) |  | 9 |
+| Bomber Base, the strike | 8 (6) | 8 (8) | 9 (9) | 9 (5) |  | 9 |
+| Dragon Battery, the strike | 8 (6) | 8 (8) | 8 (7) | 8 (6) |  | 4 |
+| High Dam Sluice, the strike | 8 (7) | 8 (4) | 7 (4) | 7 (4) |  | 7 |
+| Ash Mast, the strike | 8 (7) | — | 9 (9) | 8 (8) |  | 7 |
+| Drone Hive, the strike | 8 (6) | 8 (8) | 6 (6) | 6 (4) |  | 6 |
 
 ## Special abilities (31)
 

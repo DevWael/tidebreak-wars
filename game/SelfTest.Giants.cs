@@ -95,6 +95,6 @@ public partial class SelfTest
         Check("an unfinished giant falls with its dock", battle.HalfGiants == 1);
         await Skip(80);
         Shoot("giants-half");
-        await Until(() => true, 10);
+        await CheckSaveAmongGiants();
     }
 }

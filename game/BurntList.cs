@@ -20,7 +20,7 @@ public sealed class BurntList
     {
         Works.Hits when power.Aim == Aim.Line => (power.Outer / 1000f * 1.25f, 0.8f),
         Works.Hits when power.Spread > 0 => null,
-        Works.Hits => (power.Outer / 1000f * 1.12f, 1),
+        Works.Hits => (power.Outer / 1000f * 1.12f, power.Shots > 1 ? 0.5f : 1), // the missiles of the submarine glow for a moment, then white ash comes down on them
         Works.Shells => (power.Outer / 1000f * 1.2f, 0.8f),
         Works.Beam => (power.Inner / 1000f * 2.3f, 0.5f),
         _ => null,

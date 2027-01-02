@@ -10,6 +10,9 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
     private sealed class Wing { public Vector3 Place, Way = Vector3.Forward; public float Bank; public bool Seen; }
     private readonly Dictionary<int, Wing> _wings = [];
     private MultiMesh? _drones;
+    private const float Stands = 80; // s: so long the wrecks stand where they went in
+    private readonly List<(Vector3 Foot, Vector3 Way, float Since)> _fallen = [];
+    private MultiMesh? _wrecks;
     private int _landed;
 
     /// <summary>A flying wing of 2 m with a thick body, a bent rear edge, a propeller behind it and two fins, nose along +z. Its colours are in its corners: pale edges, so that one sees its form from above.</summary>
@@ -59,6 +62,7 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
             _drones = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = Shape(), InstanceCount = strike.Power.Shots, VisibleInstanceCount = 0 };
             AddChild(new MultiMeshInstance3D { Multimesh = _drones, CustomAabb = Landscape.Field(Terrain.Land, new Vector3(-300, -50, -300), new Vector3(1400, 400, 1400)) });
         }
+        ShowFallen(at.Now);
         float age = at.Now - Seconds(strike.Start), warning = Seconds(strike.Power.Warning);
         Opens = !over && age < 9;
         foreach (Wing wing in _wings.Values) wing.Seen = false;
@@ -123,7 +127,13 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
                 Marks.Burn(StrikeMarks.Kind.Heat, place, 4.5f, at.Now, 14);
                 Terrain.Scenery?.Fell(place, 7, true, 0.2f);
                 if (_landed % 3 == 0) Plumes.Fire(place, 1.5f, 24);
-                // A torn wing stands where it hit.
+                // It stands on its nose where it hit, like an arrow, and a thread of smoke goes up from it.
+                if (_landed % 2 == 0)
+                {
+                    float turn = _landed * 2.4f;
+                    _fallen.Add((place, new Vector3(Mathf.Sin(turn) * 0.55f, -1, Mathf.Cos(turn) * 0.55f).Normalized(), at.Now));
+                    Plumes.Pillar(place + Vector3.Up * 2, 0.8f, 45, 0.8f, 1, 3);
+                }
                 Plumes.Chip(place + Vector3.Up, new Vector3(GD.Randf() * 6 - 3, 7, GD.Randf() * 6 - 3), new Vector3(3.2f, 0.22f, 2.2f), new Color(0.05f, 0.055f, 0.06f), 90, form: Plumes.Form.Plate);
             }
         }
@@ -131,6 +141,28 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
         float near = Nearness(strike.At, at.Focus, 260);
         Dazzle = over ? 0 : 0.34f * near * Mathf.SmoothStep(warning - 6, warning, age);
         if (strike.Landed.Length > 0) Shake = 0.8f * near * Mathf.Exp((Seconds(strike.Landed[^1].Tick) - at.Now) / 0.2f);
-        return !over;
+        return !over || _fallen.Count > 0 && at.Now - _fallen[^1].Since < Stands;
+    }
+
+    private void ShowFallen(float now)
+    {
+        if (_fallen.Count == 0) return;
+        if (_wrecks == null)
+        {
+            var burnt = new StandardMaterial3D { AlbedoColor = new Color("2b2d30"), Roughness = 0.8f, Metallic = 0.3f, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
+            ArrayMesh shape = Shape(), body = new();
+            Handed.Surface(body, shape.SurfaceGetArrays(0)); // without its flame
+            body.SurfaceSetMaterial(0, burnt);
+            _wrecks = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = body, InstanceCount = 40, VisibleInstanceCount = 0 };
+            AddChild(new MultiMeshInstance3D { Multimesh = _wrecks, CustomAabb = Landscape.Field(Terrain.Land, new Vector3(-20, -50, -20), new Vector3(700, 200, 700)) });
+        }
+        int count = Math.Min(40, _fallen.Count);
+        for (int n = 0; n < count; n++)
+        {
+            (Vector3 foot, Vector3 way, float since) = _fallen[n];
+            float sinks = 11 * Mathf.SmoothStep(Stands - 9, Stands, now - since);
+            _wrecks.SetInstanceTransform(n, new Transform3D(Basis.LookingAt(-way, Vector3.Right).Scaled(Vector3.One * 5.4f), foot - way * (2.6f - sinks)));
+        }
+        _wrecks.VisibleInstanceCount = count;
     }
 }

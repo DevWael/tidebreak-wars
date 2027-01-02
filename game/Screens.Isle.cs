@@ -40,7 +40,7 @@ public partial class Screens
             await Save(name);
             RenderingServer.RenderLoopEnabled = false;
         }
-        void Look(float away) { IsleView isle = _battle!.Now.Isle!; _battle.LookFrom(isle.Place + isle.Face * 60, away, 0); }
+        void Look(float away) { IsleView isle = _battle!.Now.Isle!; _battle.LookFrom(_battle.Raised(isle.Place, _battle.DeckOfIsle), away, 0); } // as after a press on a part of it
         async Task Shown() { _battle!.SkipTo(match.World.Tick + 2); _battle.Paused = false; await Frames(6); _battle.Paused = true; }
     }
 }

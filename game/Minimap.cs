@@ -406,6 +406,20 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             bool coming = strike.Done == 0, works = !coming && now.Tick < strike.Start + power.Warning + power.Lasts;
             float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 8);
             if (coming || works) AreaOf(power, [.. strike.Places.Select(p => new Vector2(p.X, p.Z))], Danger, coming ? 0.22f + 0.25f * beat : 0.2f);
+            // Which weapon it is, and a ring that closes until it hits: the same as on the ground.
+            if (coming)
+            {
+                float left = Mathf.Clamp((strike.Start + power.Warning - now.Tick) / (float)power.Warning, 0, 1);
+                foreach (Vector3 place in strike.Places.Take(power.Aim is Aim.Line or Aim.Way ? 1 : strike.Places.Length).Distinct())
+                {
+                    Vector3 middle = power.Aim is Aim.Line or Aim.Way ? strike.Places[0].Lerp(strike.Places[1], 0.5f) : place;
+                    Vector2 at = box.Position + new Vector2(middle.X, middle.Z) * scale;
+                    float reach = power.Aim is Aim.Line or Aim.Way ? 11 : Math.Max(11, power.Reach / 1000f * scale.X);
+                    DrawArc(at, reach + 2 + 22 * left, 0, Mathf.Tau, 40, new Color(1, 0.9f, 0.85f, 0.9f), 1.8f, true);
+                    DrawCircle(at, 11, new Color(0.25f, 0, 0, 0.75f), true, -1, true);
+                    DrawTextureRect(Icons.Get(TargetArea.NameOf(power), 18), new Rect2(at - Vector2.One * 9, Vector2.One * 18), false);
+                }
+            }
             if (works && power.Works is Works.Beam or Works.Storm or Works.Shells) DrawCircle(box.Position + new Vector2(strike.At.X, strike.At.Z) * scale, Math.Max(3, power.Outer / 1000f * scale.X), new Color(Colors.White, 0.8f));
             if (!coming && power.Fallout > 0) Round(new Vector2(strike.Places[0].X, strike.Places[0].Z), power.Fallout / 1000f, new Color("a8e83a"), 0.28f, 1.5f);
         }
