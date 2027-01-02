@@ -104,6 +104,8 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         _water.Tell("foam_map", _look.Foam);
         _water.Tell("waves", _look.Waves);
         _water.Tell("start", from);
+        _water.Tell("flood", 1.7f);
+        _water.Tell("wall", 8.5f);
         _water.Tell("ahead", new Vector2(way.X, way.Z));
         _water.Tell("half_wide", power.Outer / 1000f);
         AddChild(_drift = new WaveDrift(Terrain, strike.Start, length, power.Outer / 1000f));
@@ -113,7 +115,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
     /// <summary>Spray along the crest and at the foot, and fountains where it runs against a cliff.</summary>
     private void Break(Vector3 from, Vector3 way, Vector3 side, float half, float run, float high, in Moment at)
     {
-        for (_spray += at.Delta * 170; _spray > 1; _spray--)
+        for (_spray += at.Delta * 95; _spray > 1; _spray--)
         {
             int c = GD.RandRange(2, Columns - 3);
             float across = ((c + GD.Randf()) * 2 / Columns - 1) * half;

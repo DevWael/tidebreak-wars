@@ -36,6 +36,7 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
             else AddChild(ball = new NuclearBlast(Terrain, Effects, place, size, Seconds(hit.Tick), wet, pale: strike.Power.Shots > 1));
             _bursts.Add(new Burst(ball, place, size, Seconds(hit.Tick)));
             if (!wet) { Terrain.Trails.Stain(place, strike.Power.Inner / 1000f * 1.5f, false, 235); BurnFor(strike, place, Seconds(hit.Tick)); }
+            if (at.Now - Seconds(hit.Tick) < 1) Stays(place with { Y = Math.Max(place.Y, at.Level) }, size, pale: strike.Power.Shots > 1, black: strike.Power.Health > 0, wet, Seconds(hit.Tick));
             if (strike.Power.Health > 0 && at.Now - Seconds(hit.Tick) < 1) FireRuns(place with { Y = Math.Max(place.Y, at.Level) }, size, at.Level);
         }
         for (int n = _bursts.Count - 1; n >= 0; n--)
@@ -51,6 +52,34 @@ public abstract partial class BlastLook(Terrain terrain, Effects effects) : Stri
             Hush = Math.Max(Hush, gone < 0 ? 0 : gone < 7 ? 1 : Math.Max(0, 1 - (gone - 7) / 5));
         }
         return _bursts.Count > 0;
+    }
+
+    /// <summary>What stands over the place when the cloud is gone, for more than a minute. The great bomb leaves black smoke out of five fires, the nuclear missile one tall sick grey column,
+    /// and the missiles of the submarine leave no fire at all: white ash on the ground, and each hole lets off white steam.</summary>
+    private void Stays(Vector3 place, float size, bool pale, bool black, bool wet, float now)
+    {
+        if (pale)
+        {
+            var steam = new Color(0.80f, 0.86f, 0.92f);
+            Plumes.Pillar(place + Vector3.Up, 2.9f, 62, 0.62f, 7, 8, steam);
+            for (int n = 0; n < 3; n++) Plumes.Pillar(place + new Vector3(Mathf.Sin(n * 2.1f + place.X), 0, Mathf.Cos(n * 2.1f + place.X)) * 9 + Vector3.Up, 1.0f, 50, 0.5f, 9 + n, 4, steam);
+            if (!wet) Marks.Burn(StrikeMarks.Kind.Snow, place, 44 * size + 8, now, 130);
+            return;
+        }
+        if (!black)
+        {
+            Plumes.Pillar(place + Vector3.Up * 2, 7.5f, 85, 0.72f, 9, 11, new Color(0.20f, 0.20f, 0.155f));
+            for (int n = 0; n < 3 && !wet; n++) Plumes.Fire(place + new Vector3(Mathf.Sin(n * 2.1f), 0, Mathf.Cos(n * 2.1f)) * 17 * size, 2.6f, 55, 0.9f, 6 + n);
+            return;
+        }
+        Plumes.Pillar(place + Vector3.Up * 2, 8.5f, 95, 0.95f, 8, 12);
+        for (int n = 0; n < 5; n++)
+        {
+            Vector3 at = place + new Vector3(Mathf.Sin(n * 1.257f + 0.4f), 0, Mathf.Cos(n * 1.257f + 0.4f)) * 34 * size;
+            at.Y = Math.Max(Terrain.Land.HeightAt(at.X, at.Z), place.Y - 3) + 0.5f;
+            Plumes.Pillar(at, 3.2f, 80, 0.9f, 7 + 0.6f * n, 7);
+            if (!wet) Plumes.Fire(at, 3.4f, 60, 0, 6);
+        }
     }
 
     /// <summary>Only the greatest bomb of all: a wall of fire runs outwards over the ground in five rings, and where it stops it burns on for a while.</summary>

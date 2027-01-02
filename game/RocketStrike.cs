@@ -7,7 +7,9 @@ namespace TidebreakWars.Game;
 public sealed partial class RocketStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
     private const float First = 0.8f, Between = 0.13f, Falls = 3.0f, Speed = 105; // seconds, m in a second
-    private MultiMesh? _rockets;
+    private const float Stands = 75; // s: so long the burnt-out ones stand in the ground
+    private MultiMesh? _rockets, _stuck;
+    private readonly List<(Vector3 Foot, Vector3 Way, float Since)> _duds = [];
     private int _landed;
 
     public override bool Draw(StrikeState strike, bool over, in Moment at)
@@ -21,6 +23,7 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
             _rockets = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new CylinderMesh { TopRadius = 0.14f, BottomRadius = 0.62f, Height = 8.5f, RadialSegments = 7, Rings = 0, Material = paint }, InstanceCount = strike.Power.Shots * 2, VisibleInstanceCount = 0 };
             AddChild(new MultiMeshInstance3D { Multimesh = _rockets, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(Terrain.Land, new Vector3(-300, -50, -300), new Vector3(1400, 700, 1400)) });
         }
+        ShowStuck(at.Now);
         int shown = 0;
         float falling = 0;
         Vector3 middle = strike.Places[0];
@@ -67,6 +70,10 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
             Marks.Burn(StrikeMarks.Kind.Heat, place, 6.5f, at.Now, 20);
             Terrain.Scenery?.Fell(place, 10, true, 0.25f);
             if (_landed % 2 == 0) Plumes.Fire(place, 2.6f, 42);
+            // Red and gold fly out of it like out of a firework, and every third case stays where it went in.
+            for (int n = 0; n < 9; n++) Effects.Cinder(place + Vector3.Up * 2, new Vector3(GD.Randf() * 26 - 13, 14 + 15 * GD.Randf(), GD.Randf() * 26 - 13), 0.22f, 1.1f + 0.8f * GD.Randf());
+            Plumes.Puff(Plumes.Of.Smoke, place + Vector3.Up * 3, Vector3.Up * 7, 4.5f, 4, 7, new Color(0.42f, 0.10f, 0.06f, 0.75f), 1.2f, 0.25f);
+            if (_landed % 3 == 1 && strike.Source is { } from) _duds.Add((place, (((place - from) with { Y = 0 }).Normalized() * 0.5f + Vector3.Down + new Vector3(Mathf.Sin(_landed), 0, Mathf.Cos(_landed * 1.7f)) * 0.22f).Normalized(), at.Now));
         }
         if (strike.Landed.Length > 0)
         {
@@ -77,9 +84,29 @@ public sealed partial class RocketStrike(Terrain terrain, Effects effects) : Str
             Flash = 0.06f * near * Mathf.Exp(-since / 0.08f);
         }
         Dazzle = 0.42f * falling * Nearness(middle, at.Focus, 260); // its fire is brighter than the day
-        return !over;
+        return !over || _duds.Count > 0 && at.Now - _duds[^1].Since < Stands;
 
         void Put(Vector3 place, Vector3 way) => _rockets!.SetInstanceTransform(shown++, new Transform3D(new Basis(new Quaternion(Vector3.Up, way)), place));
+    }
+
+    /// <summary>Burnt-out cases stand in the ground like spears, and go into it at the end.</summary>
+    private void ShowStuck(float now)
+    {
+        if (_duds.Count == 0) return;
+        if (_stuck == null)
+        {
+            var paint = new StandardMaterial3D { AlbedoColor = new Color("7a3426"), Roughness = 0.8f, Metallic = 0.2f };
+            _stuck = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new CylinderMesh { TopRadius = 0.75f, BottomRadius = 0.55f, Height = 9, RadialSegments = 8, Rings = 0, Material = paint }, InstanceCount = 40, VisibleInstanceCount = 0 };
+            AddChild(new MultiMeshInstance3D { Multimesh = _stuck, CustomAabb = Landscape.Field(Terrain.Land, new Vector3(-20, -50, -20), new Vector3(700, 200, 700)) });
+        }
+        int count = Math.Min(_duds.Count, 40);
+        for (int n = 0; n < count; n++)
+        {
+            (Vector3 foot, Vector3 way, float since) = _duds[n];
+            float sinks = 8 * Mathf.SmoothStep(Stands - 9, Stands, now - since);
+            _stuck.SetInstanceTransform(n, new Transform3D(new Basis(new Quaternion(Vector3.Up, -way)), foot - way * (2.9f - sinks)));
+        }
+        _stuck.VisibleInstanceCount = count;
     }
 
     private Vector3 Ground(Hit hit, float level) => new(hit.X / 1000f, Math.Max(Terrain.Land.HeightAt(hit.X / 1000f, hit.Y / 1000f), level), hit.Y / 1000f);

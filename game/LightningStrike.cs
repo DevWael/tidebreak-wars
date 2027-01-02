@@ -72,7 +72,7 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             {
                 float turn = _soaked * 2.4f, reach = wide * 0.9f * Mathf.Sqrt((_soaked + 0.5f) / 26);
                 Vector3 wet = middle + new Vector3(Mathf.Sin(turn) * reach, 0, Mathf.Cos(turn) * reach);
-                if (Terrain.Land.HeightAt(wet.X, wet.Z) > at.Level) Marks.Burn(StrikeMarks.Kind.Mud, wet, 11 + 5 * GD.Randf(), at.Now, 100);
+                if (Terrain.Land.HeightAt(wet.X, wet.Z) > at.Level) Marks.Burn(StrikeMarks.Kind.Mud, wet, 15 + 6 * GD.Randf(), at.Now, 120);
             }
         float now = last < 0.6f ? Mathf.Exp(-last / 0.17f) : 0;
         _bolt.Show(last);

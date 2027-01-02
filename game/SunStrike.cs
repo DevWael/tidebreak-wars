@@ -64,9 +64,9 @@ public sealed partial class SunStrike(Terrain terrain, Effects effects) : Strike
                 Shock.Send(here, 0.06f);
                 _flames = here;
                 if (_cut is not { } from) _cut = last;
-                else if (here.DistanceTo(from) > 20) { if (!wet) Marks.Tear(from, here, 8, at.Now, 0.4f, 120); _cut = here; }
+                else if (here.DistanceTo(from) > 20) { if (!wet) Marks.Tear(from, here, 12, at.Now, 0.4f, 150); _cut = here; }
             }
-            if (!wet && here.DistanceTo(_lit) > BurntList.Between) { BurnFor(strike, here, at.Now); Plumes.Fire(here + new Vector3(3 - GD.Randf() * 6, 0, 3 - GD.Randf() * 6), 2.4f, 30, wait: 0.8f); _lit = here; }
+            if (!wet && here.DistanceTo(_lit) > BurntList.Between) { BurnFor(strike, here, at.Now); Plumes.Fire(here + new Vector3(3 - GD.Randf() * 6, 0, 3 - GD.Randf() * 6), 2.4f, 30, wait: 0.8f); Plumes.Pillar(here + Vector3.Up, 1.7f, 55, 0.6f, 1.5f, 5, new Color(0.60f, 0.45f, 0.22f)); _lit = here; } // threads of yellow smoke stand along its way
             float near = Nearness(here, at.Focus, 260);
             Shake = 0.35f * near * power;
             Flash = 0.10f * near * power + 0.4f * near * Mathf.Exp(-since / 0.15f);
