@@ -87,14 +87,19 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
         return match.HasGold && type >= 0 && mine.Any(i => _world.TypeOf(i).Role == Role.GoldRefinery) && mine.Count(i => _world.Type[i] == type) < 2 && !Me.Queue.Any(j => j.Type == type) && Order(type);
     }
 
-    /// <summary>One vehicle goes from vent to vent on his own half.</summary>
+    /// <summary>One vehicle goes from vent to vent on his own half, and looks at what is still dark there when it has nothing to take: so his trucks find the next gold.</summary>
     private bool Take(int[] mine)
     {
-        if (match.Owner.Where((o, v) => o == own && match.Extractors[v] < 0).Any() || mine.Count(i => _world.TypeOf(i).OnVent) >= 5) return false;
         if (_taker < 0 || !_world.Alive[_taker] || _world.Player[_taker] != own) _taker = mine.Where(i => Fights(_world.TypeOf(i)) && !_sent.Contains(_world.IdOf(i))).OrderBy(i => _world.TypeOf(i).Role == Role.Raider ? 0 : 1).FirstOrDefault(-1);
         if (_taker < 0 || _world.Order[_taker] != OrderKind.None || _world.Aim[_taker] >= 0) return false;
         int vent = Enumerable.Range(0, match.Owner.Length).Where(v => match.Owner[v] != own && match.Extractors[v] < 0 && Map.Vents[v].Cell is var cell && Far(cell, _home) < Far(cell, _goal)).OrderBy(v => Far(_home, Map.Vents[v].Cell)).FirstOrDefault(-1);
-        return vent >= 0 && Far(_world.CellOf(_taker), Map.Vents[vent].Cell) > 12_000L * 12_000 && Send(OrderKind.Move, Map.Vents[vent].Cell, [_taker]);
+        bool enough = match.Owner.Where((o, v) => o == own && match.Extractors[v] < 0).Any() || mine.Count(i => _world.TypeOf(i).OnVent) >= 5;
+        if (vent >= 0 && !enough) return Far(_world.CellOf(_taker), Map.Vents[vent].Cell) > 12_000L * 12_000 && Send(OrderKind.Move, Map.Vents[vent].Cell, [_taker]);
+        int dark = -1, here = _world.CellOf(_taker), step = Map.Wide / 24;
+        for (int y = step / 2; y < Map.High; y += step)
+            for (int x = step / 2; x < Map.Wide; x += step)
+                if (y * Map.Width + x is var cell && !View.Knows(cell) && Far(cell, _home) < Far(cell, _goal) && Map.Region(_world.Kind[_taker], cell) == Map.Region(_world.Kind[_taker], here) && (dark < 0 || Far(here, cell) < Far(here, dark))) dark = cell;
+        return dark >= 0 && Send(OrderKind.Move, dark, [_taker]);
     }
 
     private bool Structure(int[] mine)
