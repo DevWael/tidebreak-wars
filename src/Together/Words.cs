@@ -162,7 +162,7 @@ public sealed record Passport(string Name, ulong Key, string Country = Table.Any
 /// <summary>Turns everything that travels into bytes and back. Whatever is read is a stranger's: limits first.</summary>
 public static partial class Post
 {
-    public const int MostName = 20, MostOrders = 64, MostUnits = 4096, MostTurns = 4096, MostState = 1 << 28;
+    public const int MostName = Called.MostLetters + 1 /* its crest */, MostOrders = 64, MostUnits = 4096, MostTurns = 4096, MostState = 1 << 28;
     private const int MostCell = 1 << 24;
 
     public static Parcel Put(this Parcel to, Command order)
