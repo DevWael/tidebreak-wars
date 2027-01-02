@@ -115,7 +115,8 @@ public sealed partial class TogetherScreen
         if (_choices.Length > 0) all = [];
         _shore!.Looks = all.Count == 0 && _choices.Length == 0;
         SaveEntry? left = all.Any(o => o.Mine) || _choices.Length > 0 ? null : _left; // the friend has opened it already: COME BACK stands there
-        if (all.Count == 0 && left == null && _choices.Length == 0) return;
+        (string Name, TableCode Way)[] friends = _choices.Length > 0 || _pretended != null ? [] : [.. FarDoor.Guests.Tables.Where(f => all.All(o => o.Host != f.Name)).Take(3)];
+        if (all.Count == 0 && left == null && _choices.Length == 0 && friends.Length == 0) return;
         (_, VBoxContainer list) = RecordScreen.Scroll(_houses, 0);
         ShowChoices(list);
         if (left != null)
@@ -135,6 +136,14 @@ public sealed partial class TogetherScreen
             var key = new HouseKey(one.Map, host, AboutOf(one), StateOf(one), this) { Name = $"House{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine && !CanWatch(one) || !one.Runs && one.People >= one.Places || _session != null }; // no text
             key.SetMeta(Says, host);
             key.Pressed += () => { Main.Click(); JoinHouse(one); };
+            list.AddChild(key);
+        }
+        // Friends from before, at whose tables I have sat: wherever they are, and without a code.
+        foreach (var friend in friends)
+        {
+            var key = new HouseKey("", friend.Name == "" ? T("Player") : friend.Name, T("Friend from before"), T("JOIN"), this) { Name = $"Friend{friend.Name}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = _session != null }; // no text
+            key.SetMeta(Says, friend.Name);
+            key.Pressed += () => { Main.Click(); if (_session == null && !_finds) Join(() => FarDoor.Join(FarDoor.To(friend)), friend.Name); };
             list.AddChild(key);
         }
         SizeHouses();

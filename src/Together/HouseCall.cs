@@ -264,7 +264,7 @@ public sealed class HouseDoor(Session session, int port = HouseCall.Port) : IDis
             letter.End();
             if (Enough(now) || !_shown.Add(question)) return;       // the same one again is from somebody who has only listened
             if (_shown.Count > 5000) _shown.Clear();
-            if (session.HouseSign(question) is { } right && CryptographicOperations.FixedTimeEquals(right, shown)) HouseCall.Send(_socket!, from, new Parcel().Raw(HouseCall.Mark).Byte((byte)HouseCall.Kind.ThatIsMe).Long(question).Num(session.Port));
+            if (session.IsSign(question, shown)) HouseCall.Send(_socket!, from, new Parcel().Raw(HouseCall.Mark).Byte((byte)HouseCall.Kind.ThatIsMe).Long(question).Num(session.Port));
             return;
         }
         ulong sign = letter.Long();

@@ -118,6 +118,7 @@ public sealed partial class TogetherScreen
 
     public override void _Input(InputEvent input)
     {
+        base._Input(input);
         if (input is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Y } && _window == null && _letters == null) { if (CopyOrPaste(_stands)) GetViewport().SetInputAsHandled(); return; }
         if (input is not InputEventKey { Pressed: true, Echo: false } key || !(key.CtrlPressed || key.MetaPressed) || key.AltPressed || _window != null) return;
         Key pressed = key.Keycode is Key.C or Key.V ? key.Keycode : key.PhysicalKeycode; // on an Arabic keyboard they have other letters

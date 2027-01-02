@@ -25,7 +25,7 @@ public sealed partial class FarCarrier
             if (_friends.Values.Where(f => f.Best == null).MinBy(f => f.HeardAt) is not { } silent) return null;
             Forget(silent);
         }
-        if (_keys == null || _own.With(key, _keys.Pair) is not { } two) return null;
+        if (_own.With(key) is not { } two) return null;
         friend = new Friend(id, key.ToArray(), two.Out, two.In);
         if (_former.Remove(id, out Heard heard)) friend.Heard = heard;
         _friends.Add(id, friend);
@@ -104,7 +104,7 @@ public sealed partial class FarCarrier
     /// <summary>Somebody with the code may be at this address. He is called until he answers: quickly for 25 seconds, then every three seconds as long as somebody names him.</summary>
     public void KnockAt(IPEndPoint at) => KnockAt(at, null);
 
-    private void KnockAt(IPEndPoint at, IPEndPoint? teller)
+    private void KnockAt(IPEndPoint at, IPEndPoint? teller, bool circle = false)
     {
         at = UdpCarrier.Plain(at);
         long now = _clock();
@@ -117,22 +117,23 @@ public sealed partial class FarCarrier
             if (_calls.Where(c => now - c.Value.Since > CallsFor).ToArray() is not { Length: > 0 } old) return;
             _calls.Remove(old.MinBy(c => c.Value.NamedAt).Key);
         }
-        _calls[at] = new Call { Since = now, Next = now, NamedAt = now, Teller = teller };
+        _calls[at] = new Call { Since = now, Next = now, NamedAt = now, Teller = teller, Circle = circle };
     }
 
-    private void FoundInBook(IPEndPoint at, IPEndPoint teller)
+    private void FoundInBook(IPEndPoint at, IPEndPoint teller, byte[] name)
     {
         IsNamed = true;
         if (_role == 4) { _taken = true; return; }
         if (!_settings.Everywhere && at.AddressFamily == AddressFamily.InterNetworkV6 && _here.Any(h => h.AddressFamily == AddressFamily.InterNetworkV6 && h.GetAddressBytes().AsSpan(0, 8).SequenceEqual(at.Address.GetAddressBytes().AsSpan(0, 8)))) return; // into the own house nobody is sent by a stranger
         if (!_calls.ContainsKey(at) && _doors.GetValueOrDefault(at.Address)?.Contains(at.Port) != true) Note($"the phone book names {Mask(at)}");
         Found = true;
-        KnockAt(at, teller);
+        bool circle = _circle != null && _circle.Names.Any(n => n.Guest.AsSpan().SequenceEqual(name));
+        KnockAt(at, teller, circle);
         // Some routers open a new door for everybody, and count: the next ones are the numbers behind the last one.
         if (!_doors.TryGetValue(at.Address, out var doors)) { if (_doors.Count > 50) _doors.Clear(); _doors[at.Address] = doors = []; }
         if (!doors.Add(at.Port) || doors.Count is < 3 or > 12 || doors.Max - doors.Min > 64) return;
         foreach (IPEndPoint old in _guessed.Where(_calls.ContainsKey).Where(g => g.Address.Equals(at.Address) && g.Port <= doors.Max)) _calls.Remove(old);
-        for (int next = doors.Max + 1; next <= Math.Min(65535, doors.Max + 12); next++) { var guess = new IPEndPoint(at.Address, next); if (_guessed.Count < 200) _guessed.Add(guess); KnockAt(guess); }
+        for (int next = doors.Max + 1; next <= Math.Min(65535, doors.Max + 12); next++) { var guess = new IPEndPoint(at.Address, next); if (_guessed.Count < 200) _guessed.Add(guess); KnockAt(guess, null, circle); }
     }
 
     private readonly HashSet<IPEndPoint> _guessed = [];
@@ -169,13 +170,15 @@ public sealed partial class FarCarrier
             if (!MayTry(now)) break;
             call.Next = now + (slow ? CallsSlowly : PauseAfter(call.Tries++));
             call.SentAt = now;
-            SendKnock(at, false, call.Token, call.Cookie);
+            SendKnock(at, false, call.Token, call.Cookie, call.Circle);
         }
         foreach (Friend friend in _friends.Values.ToArray()) { TendFriend(friend, now); TendDoor(friend, now); }
         if (now - _told1 >= 200) { _told1 = now; Introduce(now); }
     }
 
     private int _role;
+    private FarKeys? _circle;
+    private AesGcm? _circleKnock;
     private long _askedHelp = -100_000, _helpsUntil = -1;
 
     private void TendBook(long now)
@@ -199,7 +202,12 @@ public sealed partial class FarCarrier
             bool six = _here.Any(a => a.AddressFamily == AddressFamily.InterNetworkV6);
             FarNames today = _keys!.Names[0];
             (_checkedAt, _taken) = (now, false);
-            _book.Begin(role switch { 3 => today.Guest, 4 => null, _ => today.Host }, role switch { 1 => [today.Guest], 2 => [today.Guest, today.Host], _ => [today.Host] },
+            // Those whom I know already look for me under a name of their own.
+            FarNames? friends = role is 1 or 2 && Leads ? (_circle = FarKeys.OfCircle(_guests.OwnCircle, Day)).Names[0] : null;
+            _circleKnock?.Dispose();
+            _circleKnock = friends == null ? null : new AesGcm(_circle!.Knock, FarLock.TagLength);
+            _book.Begin([.. role switch { 3 => [today.Guest], 4 => [], _ => new[] { today.Host } }, .. friends != null ? [friends.Host] : Array.Empty<byte[]>()],
+                [.. role switch { 1 => [today.Guest], 2 => [today.Guest, today.Host], _ => new[] { today.Host } }, .. friends != null ? [friends.Guest] : Array.Empty<byte[]>()],
                 [.. role == 4 ? [] : _keys.Names[1..].Select(n => role == 3 ? n.Host : n.Guest)], six, now);
         }
         else if (!wants && _book.Runs) _book.End();

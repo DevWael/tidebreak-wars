@@ -10,13 +10,13 @@ public sealed partial class Session
     private FarCarrier? Far => _carrier as FarCarrier;
 
     /// <summary>The code of this table, or null when it is one without.</summary>
-    public TableCode? Code => Far?.Code;
+    public TableCode? Code => Far?.Code is { IsCircle: false } code ? code : null;
     /// <summary>It is known that nobody else has this code, so it can be shown.</summary>
     public bool IsCodeReady { get { lock (_door) return Far?.IsCodeReady ?? false; } }
     public void NewCode() { lock (_door) Far?.NewCode(); }
     /// <summary>Everybody in the house sees this table and may come. Without it only who has the code.</summary>
     public bool Near { get { lock (_door) return Far?.Near ?? true; } set { lock (_door) Far?.Near = value; } }
-    internal byte[]? HouseSign(ulong question) { lock (_door) return Far?.HouseSign(question); }
+    internal bool IsSign(ulong question, ReadOnlySpan<byte> shown) { lock (_door) return Far?.IsSign(question, shown) == true; }
     /// <summary>Somebody of this match sits in another house.</summary>
     public bool HasFar { get { lock (_door) return Far?.HasFar ?? false; } }
     /// <summary>What happens on the way to the friends, and what the page may say about it.</summary>
@@ -57,11 +57,12 @@ public sealed partial class Session
         if (far.Called == "") far.Called = _me.Named ? _me.Name : "";
         far.Leads = _referee != null;
         far.Seeks = _referee != null
-            ? Setup == null ? Table?.Chairs.Any(c => c.Kind == ChairKind.Open) == true : !_over && Persons.Any(p => p.Player != Player && p.Presence is Presence.Led or Presence.Away)
+            ? Setup == null ? Table?.Chairs.Any(c => c.Kind == ChairKind.Open) == true : !_over && (Persons.Any(p => p.Player != Player && p.Presence is Presence.Led or Presence.Away) || _referee.MayComeLate)
             : Stage == Stage.Knocking || _lost >= 0 || _up?.Silence(_clock()) > _settings.Hiccup;
         far.MissesHost = _referee != null && Setup != null && !_over && Persons.Any(p => p.Player != Player && p.Presence is Presence.Led or Presence.Away);
         _referee?.Misses = far.Misses;
         _referee?.Expels = far.SendAway;
+        _referee?.IsFriend = far.IsFriend;
     }
 
     // The host is known as soon as there is a way to him.

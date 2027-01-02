@@ -413,7 +413,7 @@ public class FarFriendsTests
         Assert.Equal(KnockKind.OtherKey, Assert.Single(host.Knocks).Kind);
         host.Dispose(); guest.Dispose();
         // What is kept can be read again, and nothing else can.
-        var again = new FarGuests { Kept = [.. nour.Guests.Kept, "x", "", "0 in Name", $"{new string('Z', 32)} in Name"] };
+        var again = new FarGuests { Kept = [.. nour.Guests.Kept, "x", "", "0 in - Name", $"{new string('Z', 32)} in - Name"] };
         Assert.Equal(nour.Guests.Kept, again.Kept);
         Assert.True(again.MayCome(sami.Self.Print));
         Assert.Equal(sami.Self.Print, FarSelf.From(sami.Self.Kept)!.Print);
@@ -478,6 +478,81 @@ public class FarFriendsTests
         Go(18_000, host, guest);
         Assert.Single(host.Knocks);
         host.Dispose(); guest.Dispose();
+    }
+
+    [Fact]
+    public void Friends_find_each_other_again_without_a_code_until_one_is_sent_away()
+    {
+        Town.House home = _town.Build(RouterKind.Usual), far = _town.Build(RouterKind.Usual);
+        Player nour = new("Nour"), sami = new("Sami");
+        TableCode code = TableCode.Draw(), next = TableCode.Draw();
+        Session host = Host(home, code, nour), guest = Guest(far, code, sami);
+        Go(8000, host, guest);
+        host.Answer(Assert.Single(host.Knocks), true);
+        Go(2000, host, guest);
+        host.Dispose(); guest.Dispose();
+        var kept = new FarGuests { Kept = sami.Guests.Kept };       // as it is read from the file the next day
+        (string name, TableCode way) = Assert.Single(kept.Tables);
+        Assert.Equal(("Nour", ""), (name, way.Text));
+        host = Host(home, next, nour); guest = Guest(far, way, sami);
+        Assert.Null(guest.Code);
+        Go(8000, host, guest);
+        Assert.Equal(["Nour", "Sami"], Names(guest));
+        Assert.True(next.Is(guest.Code));                           // and now he can tell it to others
+        // The host sends him away: what he knows leads nowhere any more, and a stranger with the code is no friend.
+        host.SetChair(1, new Chair(ChairKind.Open, 1));
+        Go(5000, host, guest);
+        Assert.Equal(Refusal.SentAway, guest.Refusal);
+        guest.Dispose(); host.Dispose();
+        host = Host(home, next, nour); guest = Guest(far, way, sami);
+        Go(21_000, host, guest);
+        Assert.Equal(Stage.Refused, guest.Stage);                   // the old entry still stands in the book, but nobody answers
+        Assert.Empty(host.Knocks);
+        host.Dispose(); guest.Dispose();
+    }
+
+    [Fact]
+    public void A_friend_comes_into_a_match_that_runs_and_takes_the_army_that_he_chooses()
+    {
+        TableCode code = TableCode.Draw();
+        Town.House far = _town.Build(RouterKind.Usual);
+        Player sami = new("Sami");
+        Session host = Session.Host(Way(_town.Build(RouterKind.Usual), code, new Player("Nour")), Passport.New("Nour"), Villages.Table(1, 3, Map.PracticeEight), clock: () => _now, rules: 1);
+        using var one = new Participant("Nour", host, BotLevel.Easy);
+        List<Participant> all = [one];
+        void Play(int milliseconds) { for (long end = _now + milliseconds; _now < end; _now += 5) { _town.Look(); foreach (Participant each in all) each.Look(_now, 1_000_000); } }
+        Play(3000);
+        Assert.True(host.Start(5));
+        Play(25_000);
+        Participant Comes() { var who = new Participant("Sami", Guest(far, code, sami), BotLevel.Easy); all.Add(who); return who; }
+        Participant late = Comes();
+        Play(9000);
+        host.Answer(Assert.Single(host.Knocks), true);
+        Play(6000);
+        Assert.True(late.Session.Watches);
+        Assert.Equal([1, 2, 3], late.Session.FreeArmies);
+        late.Session.Ask(3);
+        Play(1500);
+        Assert.Equal((false, 3), (late.Session.Watches, late.Session.Player)); // he was let in, so nobody is asked once more
+        Assert.False(host.PersonOf(3)!.Presence == Presence.Led);
+        // He goes, a computer leads on, and he comes back: now only an army of the side that he has seen.
+        all.Remove(late);
+        late.Session.Dispose();
+        Play(4000);
+        Assert.Contains(3, host.FreeArmies);
+        late = Comes();
+        Play(15_000);
+        if (late.Session.Watches)
+        {
+            late.Session.Ask(2);
+            Play(1500);
+            Assert.True(late.Session.Watches);
+            late.Session.Ask(1);
+            Play(1500);
+        }
+        Assert.Contains(late.Session.Player, new[] { 1, 3 });
+        Assert.Equal(one.Match!.World.Tick / 400, late.Match!.World.Tick / 400);
+        foreach (Participant each in all) each.Session.Dispose();
     }
 
     [Fact]

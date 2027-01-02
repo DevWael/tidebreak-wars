@@ -9,6 +9,8 @@ internal sealed partial class Referee
     public Func<IPEndPoint, IEnumerable<IPEndPoint>, int>? Misses { get; set; }
     /// <summary>The host has sent somebody away: he does not come in by the door again.</summary>
     public Action<IPEndPoint>? Expels { get; set; }
+    /// <summary>The host has let him in at the door.</summary>
+    public Func<IPEndPoint, bool>? IsFriend { get; set; }
     private long _orderAt;
     private string _order = "";
 

@@ -223,7 +223,7 @@ public sealed partial class TogetherScreen : SidesScreen
         Refusal.Running => T("The match has begun without you"),
         Refusal.SentAway => T("The host has sent you away"),
         Refusal.Nobody => T("Nobody is at this table"),
-        Refusal.NoWay => T("No way between your networks. Try a phone as the network, or UPnP in the router"),
+        Refusal.NoWay => T("No answer. If the table is open, try a phone as the network, or UPnP in the router"),
         Refusal.NotLetIn => T("The host did not let you in"),
         _ => T("No answer"),
     };

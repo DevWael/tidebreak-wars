@@ -12,7 +12,7 @@ namespace TidebreakWars.Together;
 /// </summary>
 /// <remarks>A search goes from computer to computer, each time nearer to the name that is looked for. The eight nearest keep what stands under it. Afterwards
 /// one of them in turn is asked every two seconds: nothing else is needed to see a friend come.</remarks>
-internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoint, IPEndPoint> found, Action<string> note, FarSettings settings)
+internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoint, IPEndPoint, byte[]> found, Action<string> note, FarSettings settings)
 {
     private const int LaterAfter = 6000, Beside = 4, Nearest = 8, MostAsked = 90, MostKnown = 400, AnswersIn = 1500, SlowAfter = 500, AsksEvery = 2000, SaysEvery = 12 * 60_000, LooksAnew = 6 * 60_000;
 
@@ -68,7 +68,7 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
 
     /// <summary>Writes me down under one name and looks who stands under the others.</summary>
     /// <param name="later">Names that are hardly ever needed. They are looked up when nobody was found in a moment, and less often.</param>
-    public void Begin(byte[]? says, byte[][] reads, byte[][] later, bool six, long now)
+    public void Begin(byte[][] says, byte[][] reads, byte[][] later, bool six, long now)
     {
         if (Runs) return;
         _began = now;
@@ -77,7 +77,7 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
         {
             foreach (byte[] name in reads) _all.Add(new Search(name, false, way) { Began = now });
             foreach (byte[] name in later) _all.Add(new Search(name, false, way, true) { Began = now });
-            if (says != null) _all.Add(new Search(says, true, way) { Began = now });
+            foreach (byte[] name in says) _all.Add(new Search(name, true, way) { Began = now });
         }
         if (!_rootsAsked) { _rootsAsked = true; Task roots = AskRoots(); settings.Works?.Invoke(roots); }
         note("the phone book is asked");
@@ -246,7 +246,7 @@ internal sealed class PhoneBook(Action<IPEndPoint, byte[]> send, Action<IPEndPoi
             for (int n = 0; n + size <= near.Length && n < 16 * size; n += size) if (Point(near.AsSpan(n + 20, size - 20)) is { } at) Learn(other, at, near[n..(n + 20)]);
         }
         if (!one.Says && said.GetValueOrDefault("values") is List<object> values)
-            foreach (object value in values.Take(20)) if (value is byte[] there && Point(there) is { } at && settings.MayBeOutside(at)) found(at, from);
+            foreach (object value in values.Take(20)) if (value is byte[] there && Point(there) is { } at && settings.MayBeOutside(at)) found(at, from, one.Name);
     }
 
     private static IPEndPoint? Point(ReadOnlySpan<byte> bytes) => bytes.Length is 6 or 18 && (bytes[^2] << 8 | bytes[^1]) is > 0 and var port ? UdpCarrier.Plain(new IPEndPoint(new IPAddress(bytes[..^2]), port)) : null;

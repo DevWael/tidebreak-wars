@@ -55,6 +55,9 @@ public sealed partial class FarCarrier
         friend.GoesAt = _clock() + 3000;
     }
 
+    /// <summary>I have let him in myself, so nobody else has to agree that he plays with us.</summary>
+    public bool IsFriend(IPEndPoint name) => FriendAt(name) is { } friend && _guests.IsFriend(friend.Print);
+
     private void LetIn(Friend friend, bool byHost)
     {
         (friend.IsIn, friend.Mine) = (true, DoorWord.In);
@@ -152,8 +155,10 @@ public sealed partial class FarCarrier
         friend.HelloAt = now;
         // A guest says who he is only to the host he goes to. Before that he only asks whose table it is.
         bool tells = Leads || _chosen == friend.Id;
-        var parcel = new Parcel().Yes(tells).Byte((byte)(Leads && !friend.Leads ? friend.Mine : DoorWord.None));
+        DoorWord word = Leads && !friend.Leads ? friend.Mine : DoorWord.None;
+        var parcel = new Parcel().Yes(tells).Byte((byte)word);
         if (tells) parcel.Raw(_self.Public).Raw(friend.Signed ??= _self.Sign(_own.Public, friend.Key)).Text(Called);
+        if (word == DoorWord.In) parcel.Raw(_guests.IsFriend(friend.Print) ? _guests.OwnCircle : new byte[FarGuests.CircleLength]); // so he finds me the next time without a code
         Tell(friend, way, Inside.Hello, parcel.Written);
     }
 
@@ -191,6 +196,7 @@ public sealed partial class FarCarrier
         if (word != DoorWord.In || friend.IsIn) return;
         friend.IsIn = true;
         _guests.Keep(friend.Print, friend.Called, true);            // next time he may come to me as well
+        if (letter.Raw(FarGuests.CircleLength) is var secret && secret.ContainsAnyExcept((byte)0)) _guests.KeepCircle(friend.Print, secret);
         foreach (Way way in friend.Ways) way.Next = Math.Min(way.Next, now);
     }
 }

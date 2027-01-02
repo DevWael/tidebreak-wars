@@ -109,6 +109,35 @@ public partial class SelfTest
             beside.Clear();
         }
 
+        // A friend's match runs already, and I come late.
+        Table late = TogetherScreen.FirstTable();
+        late = late with { Frame = late.Frame with { Map = "Great Delta" }, Chairs = [new Chair(ChairKind.Open, 0), .. Enumerable.Range(1, 3).Select(n => new Chair(ChairKind.Computer, n % 2, new[] { "france", "egypt", "iran" }[n - 1]))] }; // no text
+        using (var friend = Session.Host(new FarCarrier(new UdpCarrier(), other, settings: Another()) { Near = false }, Passport.New("Nour", "germany"), late, version: Main.Version))
+        {
+            var mate = new Mate(friend);
+            AddChild(mate);
+            await Soon(() => friend.Stage == Phase.Table, 3);
+            Check("her match begins without me", friend.Start(7) && await Soon(() => friend.Stage == Phase.Playing, 30));
+            await Soon(() => false, 12);
+            await Hit("JoinTyped");
+            Page().Session!.KnockAt(friend.Port);
+            await Soon(() => friend.Knocks.Length == 1);
+            friend.Answer(friend.Knocks[0], true);
+            Check("whoever comes late sees the armies and nothing of the battle", await Soon(() => Find<ArmyChoice>(main).Count() == 1 && Find<Button>(main).Count(b => b.Name.ToString().StartsWith("Army") && !b.Disabled) == 3, 60) && Fits() && Inside());
+            await Frames(10);
+            Shoot("far-armies");
+            await Hit("Army2");
+            Check("one press, and the army is mine", await Soon(() => main.Friends is { Watches: false, Player: 2 } && main.Running is { LooksOn: false } && Find<ArmyChoice>(main).Count() == 0, 20) && friend.PersonOf(2) != null);
+            Shoot("far-mine");
+            // Somebody knocks at the match of the friend: that is not my door.
+            Check("only the host hears a knock", Seen("LetIn") == null);
+            main.ShowHome();
+            Check("and when I leave a computer has it again", await Soon(() => friend.FreeArmies.Contains(2)));
+            mate.QueueFree();
+            await Press("PLAY TOGETHER");
+            await Frames(6);
+        }
+
         // With a controller: the digits in a window.
         await PadTap(JoyButton.DpadRight, 4);
         await Frames(4);
@@ -218,7 +247,7 @@ public partial class SelfTest
         Language.Use(Language.Find(here)!);
         main.ShowTogether(Refusal.NoWay);
         await Frames(6);
-        Check("no way found says what helps", Says("No way between your networks. Try a phone as the network, or UPnP in the router") && Fits());
+        Check("no way found says what helps", Says("No answer. If the table is open, try a phone as the network, or UPnP in the router") && Fits());
         Shoot("far-noway");
         await Hit("OpenMatch");
         await Soon(() => Page().Session is { Stage: Phase.Table, IsHost: true } && Seen("Who") != null);

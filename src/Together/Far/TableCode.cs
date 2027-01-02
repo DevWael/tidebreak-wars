@@ -16,9 +16,9 @@ public sealed class TableCode
     private TableCode(string plain) => _plain = plain;
 
     /// <summary>As it is shown, said and copied.</summary>
-    public string Text => $"{_plain[..3]} {_plain[3..]}";
+    public string Text => IsCircle ? "" : $"{_plain[..3]} {_plain[3..]}";
     public override string ToString() => "a code"; // it never gets into a report by mistake
-    public bool Is(TableCode? other) => other?._plain == _plain;
+    public bool Is(TableCode? other) => other != null && other._plain == _plain && !IsCircle && !other.IsCircle;
 
     /// <summary>Of several that chance has drawn it is the one that is the easiest to say.</summary>
     public static TableCode Draw() => new(Enumerable.Range(0, 4).Select(_ => Group() + Group()).MinBy(Trouble)!);
@@ -86,7 +86,7 @@ public sealed class TableCode
     {
         if (_keys != null && _keysOf == day) return _keys;
         _keysOf = day;
-        return _keys = Make();
+        return _keys = _secret != null ? Task.FromResult(FarKeys.OfCircle(_secret, day)) : Make();
 
         async Task<FarKeys> Make()
         {
@@ -94,6 +94,12 @@ public sealed class TableCode
             return new FarKeys(roots[0], [.. roots[1..].Select(r => new FarNames(r))]);
         }
     }
+
+    /// <summary>Friends who know each other need no digits: the host has a secret that he has given to those whom he has let in. It is long and nobody can guess it.</summary>
+    internal static TableCode OfCircle(byte[] secret) => new("") { _secret = secret };
+    private byte[]? _secret;
+    /// <summary>The digits are not known yet: the host tells them when one has come in.</summary>
+    public bool IsCircle => _secret != null;
 
     private byte[] Slowly(string when) => Rfc2898DeriveBytes.Pbkdf2(Encoding.ASCII.GetBytes(_plain), Encoding.ASCII.GetBytes($"Tidebreak Wars, a table of friends, 2, {when}"), Turns, HashAlgorithmName.SHA512, 64); // no text
 
@@ -117,10 +123,10 @@ internal sealed class FarKeys(byte[] root, FarNames[] names)
     public readonly FarNames[] Names = names;
     /// <summary>Locks the first letter, before two know each other.</summary>
     public readonly byte[] Knock = From(root, "knock", 32);
-    /// <summary>Goes into the key of every two.</summary>
-    public readonly byte[] Pair = From(root, "pair", 32);
     /// <summary>Shows in the house that somebody has the code.</summary>
     public readonly byte[] House = From(root, "house", 32);
+
+    public static FarKeys OfCircle(byte[] secret, int day) => new(secret, [.. new[] { day, day - 1, day + 1 }.Select(d => new FarNames(From(secret, $"day {d}", 32)))]); // no text
 
     internal static byte[] From(byte[] root, string what, int length) => HKDF.Expand(HashAlgorithmName.SHA256, root, length, Encoding.ASCII.GetBytes(what));
 }

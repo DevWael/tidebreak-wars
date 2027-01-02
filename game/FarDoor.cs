@@ -53,6 +53,9 @@ internal static class FarDoor
     /// <summary>For the self-test: whom this game knows, and whom it has not let in.</summary>
     internal static FarGuests Guests { get => _guests; set { _guests = value; FarSettings.Usual = FarSettings.Usual with { Guests = value }; } }
 
+    /// <summary>Goes to the table of a friend from before, if he has one. No digits are needed.</summary>
+    public static FarCarrier To((string Name, TableCode Way) friend) => To(friend.Way);
+
     /// <summary>Somebody new was let in: he is known from now on.</summary>
     public static void Follow() { if (_guests.Changes != _saved) { _saved = _guests.Changes; Save(); } }
 
@@ -147,7 +150,7 @@ internal static class FarDoor
         (_keeps, _ownAt) = (file.GetValue("table", "keeps", false).AsBool(), file.GetValue("table", "ownat", 0.0).AsDouble());
         if (_keeps || Time.GetUnixTimeFromSystem() - _ownAt < 20 * 3600) _own = file.GetValue("table", "own", "").AsString();
         _self = file.GetValue("me", "self", "").AsString();
-        _guests = new FarGuests { Kept = file.GetValue("friends", "known", Array.Empty<string>()).AsStringArray() };
+        _guests = new FarGuests { Circle = file.GetValue("friends", "circle", "").AsString(), Kept = file.GetValue("friends", "known", Array.Empty<string>()).AsStringArray() };
         _good = file.GetValue("book", "good", Array.Empty<string>()).AsStringArray();
     }
 
@@ -163,6 +166,7 @@ internal static class FarDoor
         file.SetValue("table", "ownat", _ownAt);
         file.SetValue("me", "self", _self);
         file.SetValue("friends", "known", _guests.Kept);
+        file.SetValue("friends", "circle", _guests.Circle);
         file.SetValue("book", "good", _good);
         if (!file.SaveWhole(Path, true)) GD.PushWarning("The last table could not be kept.");
     }

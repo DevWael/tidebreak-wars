@@ -9,6 +9,10 @@ public sealed partial class FarCarrier
     /// <summary>A question in the house for this table: with another number each time it looks different, and it tells nobody the code.</summary>
     internal byte[]? HouseSign(ulong question) => _keys == null ? null : HMACSHA256.HashData(_keys.House, BitConverter.GetBytes(question));
 
+    /// <summary>Somebody in the house has shown that he has the code, or that he is a friend from before.</summary>
+    internal bool IsSign(ulong question, ReadOnlySpan<byte> shown) => HouseSign(question) is { } right && CryptographicOperations.FixedTimeEquals(right, shown)
+        || _circle != null && CryptographicOperations.FixedTimeEquals(HMACSHA256.HashData(_circle.House, BitConverter.GetBytes(question)), shown);
+
     private System.Net.Sockets.Socket? _house;
     private long _houseAt = -100_000;
     private readonly Queue<ulong> _questions = new();

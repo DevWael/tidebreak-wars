@@ -58,7 +58,7 @@ public sealed partial class FarCarrier : ICarrier
         public void Dispose() { Out.Dispose(); In.Dispose(); }
     }
 
-    private sealed class Call { public ulong Token = Number(), Cookie; public long Since, Next, SentAt, NamedAt; public int Tries; public IPEndPoint? Teller; }
+    private sealed class Call { public ulong Token = Number(), Cookie; public long Since, Next, SentAt, NamedAt; public int Tries; public IPEndPoint? Teller; public bool Circle; }
 
     private readonly ICarrier _inner;
     private readonly Func<long> _clock;
@@ -188,6 +188,7 @@ public sealed partial class FarCarrier : ICarrier
         _inner.Dispose();
         _own.Dispose();
         _knock?.Dispose();
+        _circleKnock?.Dispose();
     }
 
     /// <summary>Two friends meet in no network at all, beside the game. The first time all of this runs it takes thirty milliseconds, and nobody shall see them.</summary>
@@ -260,8 +261,9 @@ public sealed partial class FarCarrier : ICarrier
         return [.. all.Concat(_seenAs.OrderByDescending(s => s.Value).Select(s => s.Key).Take(4)).Concat(_book.Seen.Where(_settings.MayBeOutside).Take(3)).Distinct().Take(MostPlaces)];
     }
 
-    private void SendKnock(IPEndPoint to, bool answer, ulong token, ulong echo)
+    private void SendKnock(IPEndPoint to, bool answer, ulong token, ulong echo, bool circle)
     {
+        if ((circle ? _circleKnock : _knock) is not { } key) return;
         var letter = new byte[KnockLength];
         letter[0] = KnockMark;
         RandomNumberGenerator.Fill(letter.AsSpan(1, 12));
@@ -273,7 +275,7 @@ public sealed partial class FarCarrier : ICarrier
         BinaryPrimitives.WriteUInt64LittleEndian(rest[8..], echo);
         to.Address.MapToIPv6().TryWriteBytes(rest[16..], out _);     // so he learns how he looks from here
         BinaryPrimitives.WriteUInt16LittleEndian(rest[32..], (ushort)to.Port);
-        _knock!.Encrypt(letter.AsSpan(1, 12), plain, plain, letter.AsSpan(KnockLength - FarLock.TagLength), letter.AsSpan(0, 1));
+        key.Encrypt(letter.AsSpan(1, 12), plain, plain, letter.AsSpan(KnockLength - FarLock.TagLength), letter.AsSpan(0, 1));
         _inner.Send(to, letter);
     }
 
@@ -297,8 +299,8 @@ public sealed partial class FarCarrier : ICarrier
     private void HearKnock(ReadOnlySpan<byte> letter, IPEndPoint from, long now)
     {
         Span<byte> plain = stackalloc byte[KnockLength - 13 - FarLock.TagLength];
-        try { _knock!.Decrypt(letter.Slice(1, 12), letter.Slice(13, plain.Length), letter[^FarLock.TagLength..], plain, letter[..1]); }
-        catch (CryptographicException) { return; }                  // he does not have the code. He hears nothing
+        bool circle = false;
+        if (!Opens(_knock, letter, plain) && !(circle = Opens(_circleKnock, letter, plain))) return;                  // he does not have the code. He hears nothing
         if (plain[0] != Version) return;
         bool answer = (plain[1] & 1) != 0, leads = (plain[1] & 2) != 0;
         ReadOnlySpan<byte> key = plain.Slice(2, FarLock.PublicLength), rest = plain[(2 + FarLock.PublicLength)..];
@@ -317,11 +319,18 @@ public sealed partial class FarCarrier : ICarrier
         }
         // The answer is as long as the question, and nobody gets many: a wrong sender cannot use me against somebody else.
         int count = _answered.GetValueOrDefault(from.Address);
-        if (count < 6 && _answered.Count < 40) { _answered[from.Address] = count + 1; SendKnock(from, true, Cookie(from, key, now / 20_000), token); }
+        if (count < 6 && _answered.Count < 40) { _answered[from.Address] = count + 1; SendKnock(from, true, Cookie(from, key, now / 20_000), token, circle); }
         // A knock that somebody has recorded and sends again gets this answer, and leaves nothing behind. Only who has read an answer of mine at this address is somebody.
         if (echo == 0 || echo != Cookie(from, key, now / 20_000) && echo != Cookie(from, key, now / 20_000 - 1) || Know(key, now, true) is not { } known) return;
         (Found, known.Leads) = (true, leads);
         WayTo(known, from, 0, now);
+    }
+
+    private static bool Opens(AesGcm? key, ReadOnlySpan<byte> letter, Span<byte> plain)
+    {
+        if (key == null) return false;
+        try { key.Decrypt(letter.Slice(1, 12), letter.Slice(13, plain.Length), letter[^FarLock.TagLength..], plain, letter[..1]); return true; }
+        catch (CryptographicException) { return false; }
     }
 
     private readonly byte[] _secret = RandomNumberGenerator.GetBytes(32);

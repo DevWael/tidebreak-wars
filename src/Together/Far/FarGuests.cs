@@ -75,7 +75,7 @@ public sealed class FarGuests
 {
     private const int MostKnown = 200, MostNo = 5;
     private readonly Lock _door = new();
-    private readonly List<(string Print, string Name, bool LetIn)> _known = []; // the newest last
+    private readonly List<(string Print, string Name, bool LetIn, string Circle)> _known = []; // the newest last. Circle: what leads to his tables without a code
     private readonly HashSet<string> _evening = [], _no = [];
     private readonly HashSet<IPAddress> _noAt = [];
     private int _noes;
@@ -89,15 +89,43 @@ public sealed class FarGuests
     /// <summary>For the file of the player: no address, and no key with which somebody could come in his name.</summary>
     public string[] Kept
     {
-        get { lock (_door) return [.. _known.Select(k => $"{k.Print} {(k.LetIn ? "in" : "met")} {k.Name}")]; } // no text
+        get { lock (_door) return [.. _known.Select(k => $"{k.Print} {(k.LetIn ? "in" : "met")} {(k.Circle == "" ? "-" : k.Circle)} {k.Name}")]; } // no text
         init
         {
             foreach (string line in value.TakeLast(MostKnown))
-                if (line.Split(' ', 3) is [{ Length: 2 * FarSelf.PrintLength } print, "in" or "met", _] parts && print.All(char.IsAsciiHexDigitUpper)) _known.Add((print, parts[2], parts[1] == "in"));
+                if (line.Split(' ', 4) is [{ Length: 2 * FarSelf.PrintLength } print, "in" or "met", "-" or { Length: 2 * CircleLength }, _] parts && print.All(char.IsAsciiHexDigitUpper) && (parts[2] == "-" || parts[2].All(char.IsAsciiHexDigitUpper)))
+                    _known.Add((print, parts[3], parts[1] == "in", parts[2] == "-" ? "" : parts[2]));
+        }
+    }
+
+    internal const int CircleLength = 32;
+    private byte[] _circle = RandomNumberGenerator.GetBytes(CircleLength);
+    /// <summary>My own secret, for those whom I have let in: with it they find my tables without a code. Kept in the file of the player.</summary>
+    public string Circle
+    {
+        get { lock (_door) return Convert.ToHexString(_circle); }
+        init { if (value.Length == 2 * CircleLength && value.All(char.IsAsciiHexDigitUpper)) _circle = Convert.FromHexString(value); }
+    }
+    internal byte[] OwnCircle { get { lock (_door) return [.. _circle]; } }
+
+    /// <summary>Friends at whose tables I have sat, the last one first. Each leads there without digits.</summary>
+    public (string Name, TableCode Way)[] Tables { get { lock (_door) return [.. _known.Where(k => k.Circle != "").Reverse().Select(k => (k.Name, TableCode.OfCircle(Convert.FromHexString(k.Circle))))]; } }
+
+    internal void KeepCircle(string print, ReadOnlySpan<byte> secret)
+    {
+        lock (_door)
+        {
+            string circle = Convert.ToHexString(secret);
+            int at = _known.FindIndex(k => k.Print == print);
+            if (at < 0 || _known[at].Circle == circle) return;
+            _known[at] = _known[at] with { Circle = circle };
+            Changes++;
         }
     }
 
     internal bool MayCome(string print) { lock (_door) return !_no.Contains(print) && (_evening.Contains(print) || _known.Any(k => k.LetIn && k.Print == print)); }
+    /// <summary>The host himself has let him in, today or another day.</summary>
+    internal bool IsFriend(string print) { lock (_door) return _known.Any(k => k.LetIn && k.Print == print); }
     /// <summary>He has sat at a table with me, but perhaps I have never let him in myself.</summary>
     internal bool HasMet(string print) { lock (_door) return !_no.Contains(print) && (_evening.Contains(print) || _known.Any(k => k.Print == print)); }
     internal bool IsRefused(string print, IPAddress? at) { lock (_door) return _no.Contains(print) || at != null && _noAt.Contains(at); }
@@ -113,8 +141,9 @@ public sealed class FarGuests
             _evening.Add(print);
             int at = _known.FindIndex(k => k.Print == print);
             if (at >= 0 && _known[at] is var old && old.Name == name && (old.LetIn || !letIn)) return;
-            if (at >= 0) { letIn |= _known[at].LetIn; _known.RemoveAt(at); }
-            _known.Add((print, name, letIn));
+            string circle = "";
+            if (at >= 0) { letIn |= _known[at].LetIn; circle = _known[at].Circle; _known.RemoveAt(at); }
+            _known.Add((print, name, letIn, circle));
             if (_known.Count > MostKnown) _known.RemoveAt(0);
             Changes++;
         }
@@ -124,7 +153,8 @@ public sealed class FarGuests
     {
         lock (_door)
         {
-            if (print != "") { _no.Add(print); _evening.Remove(print); if (_known.RemoveAll(k => k.Print == print) > 0) Changes++; }
+            // Whoever was known has my secret too, so there is another one from now on.
+            if (print != "") { _no.Add(print); _evening.Remove(print); if (_known.RemoveAll(k => k.Print == print) > 0) { Changes++; _circle = RandomNumberGenerator.GetBytes(CircleLength); } }
             if (at != null) _noAt.Add(at);
             if (counts) _noes++;
         }

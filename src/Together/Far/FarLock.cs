@@ -24,12 +24,12 @@ internal sealed class FarLock : IDisposable
     public static ulong IdOf(ReadOnlySpan<byte> key) => BinaryPrimitives.ReadUInt64LittleEndian(SHA256.HashData(key));
 
     /// <summary>The two keys between me and somebody else: for my letters and for his. Null when his is none.</summary>
-    public (AesGcm Out, AesGcm In)? With(ReadOnlySpan<byte> theirs, byte[] pair)
+    public (AesGcm Out, AesGcm In)? With(ReadOnlySpan<byte> theirs)
     {
         try
         {
             using var other = ECDiffieHellman.Create(new ECParameters { Curve = ECCurve.NamedCurves.nistP256, Q = new ECPoint { X = theirs[..32].ToArray(), Y = theirs[32..].ToArray() } });
-            byte[] shared = _own.DeriveKeyFromHash(other.PublicKey, HashAlgorithmName.SHA256), root = HKDF.Extract(HashAlgorithmName.SHA256, shared, pair);
+            byte[] shared = _own.DeriveKeyFromHash(other.PublicKey, HashAlgorithmName.SHA256), root = HKDF.Extract(HashAlgorithmName.SHA256, shared, "Tidebreak Wars, two friends, 2"u8.ToArray());
             return (new AesGcm(HKDF.Expand(HashAlgorithmName.SHA256, root, 32, [.. Public, .. theirs]), TagLength), new AesGcm(HKDF.Expand(HashAlgorithmName.SHA256, root, 32, [.. theirs, .. Public]), TagLength));
         }
         catch (Exception problem) when (problem is CryptographicException or PlatformNotSupportedException or ArgumentException) { return null; }
