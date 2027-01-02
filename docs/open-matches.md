@@ -13,9 +13,9 @@ Anybody can join an open match without a code. There is no account and no server
 
 ![Who joins chooses an army](../design/shots/open-armies.jpg)
 
-**To open one:** at your table, press *Who may join* until it says **Everybody**, then START. You need nobody: computers take the free armies, and whoever comes later takes one from them. The match stays in the list as long as a computer leads an army.
+**To open one:** at the foot of your table is the key *Who may join*. Press it until it says **Everybody**, then START. You need nobody: computers take the free armies, and whoever comes later takes one from them. The match stays in the list as long as a computer leads an army.
 
-- **Others may watch** is a second key. It is off until you press it.
+- **Others may watch** is the eye beside it. It is crossed out until you press it. Whoever has watched for a minute gets no army.
 - **To send somebody away:** press the cross at his name, and press again. He does not come back into this match.
 
 **The first time** the page asks once, host and guest: *Strangers will see your internet address.* Without a yes, nobody is looked for.
@@ -27,21 +27,25 @@ Anybody can join an open match without a code. There is no account and no server
 - Pause and speed belong to the host.
 - There is no chat and no drawing, only the signs on the map, a few at a time.
 - Without an order for two minutes, a computer leads your army. One press takes it back.
+- You see nothing of the battle before you have chosen an army. Later you only get another one of the same side.
 - When you leave, a computer leads on. When the host leaves, the match goes on with another host and stays in the list.
 
 ## Try it with one friend, ten minutes
 
-No test here could reach the real phone book or a real stranger. This does. You need the same version, two houses, no VPN. Better still: the friend uses a phone as his network.
+No test here could reach the real phone book or a real stranger. This does. You need the same version, two houses, no VPN. Do it from house to house first. If that works, do it again with a phone as the network of your friend: that is the hardest case, and with some phones it cannot work.
 
 1. **You:** PLAY TOGETHER, OPEN A MATCH, press *Who may join* until it says Everybody, OK, START.
-2. **Friend, two minutes later:** PLAY TOGETHER, *Open matches*, Show, OK. Your match should stand there within 20 seconds. Write down how long it took, and how many strokes it has.
+2. **Friend, two minutes later:** PLAY TOGETHER, *Open matches*, Show, OK. Your match should stand there within 20 seconds. Write down how long it took, and how many strokes it has. Nothing after a minute? Stop here, and both send the file below.
 3. **Friend:** one press, then choose an army. He should play within half a minute. Your match must not stop meanwhile.
 4. **You:** press P. It pauses for both. **Friend:** press P. Nothing should happen except one line.
 5. **Friend:** touch nothing for two minutes. A computer takes his army. He takes it back with one press.
 6. **You:** send him away, two presses. Your match should be gone from his list, and stay away.
 7. Open a new match. When he is in, **you** leave. He should play on after a few seconds.
 
-**If it fails,** both send `together.txt`. Where it lies: [far-friends.md](far-friends.md#to-try-it-the-owner-and-a-friend-in-another-house).
+**If it fails,** both send the file `together.txt`. It has no address in full.
+
+- On a Mac: `~/Library/Application Support/Godot/app_userdata/Tidebreak Wars/`
+- On Windows: `%APPDATA%\Godot\app_userdata\Tidebreak Wars\`
 
 ## Was the door safe?
 
@@ -115,5 +119,5 @@ MEASURED
 - **The real phone book.** This machine lets no such letters out. How quickly it names a new match, and how many of the entries it gives are old, only the trial above shows.
 - **Real strangers.** The limits for orders, sales and damage to friends come from computers that play, not from people.
 - **Hosts behind a router that gives everybody another door** (some phones as a network, some companies) are found by nobody with the same kind of router. As with the code, a third person mends it, but in an open match nobody knows one.
-- **A host with a changed program** can give his guests a match that he has prepared, or see everything on the map. He cannot do more than spoil his own match.
+- **A changed program sees everything.** Every computer plays the whole match, so somebody who changes his game can see the whole map, as a guest too, and before he has chosen. It is the same among friends. Only a server that keeps the match for itself could stop it.
 - **Many thousands of matches.** A place of the phone book names about 50 addresses at a time. With four names that is enough for some hundred matches. After that each player sees another part of them.
