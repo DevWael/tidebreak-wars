@@ -225,6 +225,7 @@ public partial class Battle
                 // It goes on behind its target until it meets the ground.
                 if (end.Y < to.Y) end = to;
                 _effects.LanternRay(from, end, ours ? new Color(0.55f, 1.0f, 1.7f) : new Color(1.7f, 0.75f, 0.35f));
+                RayBurns(from, to, ours ? new Color(0.55f, 1.0f, 1.7f) : new Color(1.7f, 0.75f, 0.35f));
                 return true;
             case "ladle-slag": _effects.Pour(from, to); return true;
             case "eruption-rock": return true;

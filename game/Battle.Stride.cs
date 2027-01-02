@@ -31,8 +31,13 @@ public partial class Battle
             return;
         }
         _plumes.Scatter(foot, 3.4f * size, 11 * size, heavy ? 18 : 10, Clods, 0.75f * size);
-        // Dry earth is paler than the ground it comes from: so the dust is seen from the usual height.
-        _plumes.Roll(foot, 9 * size, new Color(0.57f, 0.47f, 0.34f, 0.55f), 0, heavy ? 20 : 16);
+        // Dry earth is paler than the ground it comes from: so the dust is seen from the usual height. It is gone before the next step but one, or a giant would fight in a fog of its own.
+        for (int n = 0; n < (heavy ? 15 : 12); n++)
+        {
+            float turn = n * Mathf.Tau / (heavy ? 15 : 12) + _plumes.Any(-0.2f, 0.2f);
+            var way = new Vector3(Mathf.Sin(turn), 0, Mathf.Cos(turn));
+            _plumes.Puff(Plumes.Of.Smoke, foot + way * 3 * size + Vector3.Up * 0.7f, (way * _plumes.Any(11, 17) + Vector3.Up * _plumes.Any(0.5f, 2.5f)) * size, 1.2f * size, 2.1f * size, _plumes.Any(1.1f, 1.9f), new Color(0.57f, 0.47f, 0.34f, 0.60f), 0, 0, brake: 1.5f);
+        }
         for (int n = 0; n < (heavy ? 7 : 5); n++) _plumes.Puff(Plumes.Of.Smoke, foot + _plumes.Around(3 * size), Vector3.Up * _plumes.Any(6, 13) * size + _plumes.Around(3), 2.0f * size, 2.6f * size, _plumes.Any(1.5f, 2.4f), new Color(0.50f, 0.43f, 0.33f, 0.75f), -3, 0, brake: 0.9f);
         if (!heavy) Earths(foot);
         // The blow goes up through the leg, and the joints let go of what lay on them.

@@ -57,15 +57,15 @@ public partial class Effects
         }
     }
 
-    /// <summary>The ray of the lantern: as thick as a man, and it burns through all that stands on its line.</summary>
+    /// <summary>The ray of the lantern: as thick as a tower, and it burns through all that stands on its line.</summary>
     public void LanternRay(Vector3 from, Vector3 to, Color colour)
     {
-        const float life = 0.55f;
+        const float life = 0.8f;
         Vector3 way = to - from;
-        Add(Kind.Tracer, from, way, 1.5f, -1, life, colour * 0.45f);
-        Add(Kind.Tracer, from, way, 0.75f, -1, life * 0.9f, colour * 1.3f);
-        Add(Kind.Tracer, from, way, 0.30f, -1, life * 0.8f, new Color(2.2f, 2.3f, 2.5f));
-        Add(Kind.Light, from, Vector3.Zero, 13, 0, 0.45f, colour);
+        Add(Kind.Tracer, from, way, 4.2f, -1, life, colour * 0.30f);
+        Add(Kind.Tracer, from, way, 1.9f, -1, life * 0.9f, colour * 1.1f);
+        Add(Kind.Tracer, from, way, 0.80f, -1, life * 0.8f, new Color(2.2f, 2.3f, 2.5f));
+        Add(Kind.Light, from, Vector3.Zero, 24, 0, 0.6f, colour);
         Add(Kind.Light, to, Vector3.Zero, 15, 0, 0.5f, colour);
         for (int n = 0; n < 12; n++)
         {
