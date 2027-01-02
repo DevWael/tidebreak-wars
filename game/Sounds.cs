@@ -220,7 +220,18 @@ public partial class Sounds : Node3D
     /// The sound of the computer has died and does not come back before the next start: on Linux the engine gives up when the sound server ends. Nothing plays to its end then,
     /// so what begins all the same would stay in the memory for good.
     /// </summary>
-    public static bool IsGone => AudioServer.GetTimeSinceLastMix() > 5;
+    public static bool IsGone
+    {
+        get
+        {
+            // The question waits for the sound thread, so it is asked once a second and not with each sound.
+            long now = System.Environment.TickCount64;
+            if (now - _asked > 1000) (_asked, _gone) = (now, AudioServer.GetTimeSinceLastMix() > 5);
+            return _gone;
+        }
+    }
+    private static long _asked;
+    private static bool _gone;
 
     /// <summary>A sound without a place, such as a button or a siren.</summary>
     /// <param name="rest">For so many seconds after itself it is not played again.</param>
