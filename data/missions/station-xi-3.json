@@ -25,7 +25,7 @@
     {"type": "lamp", "at": "lamp-a"}, {"type": "lamp", "at": "lamp-m"}, {"type": "lamp", "at": "lamp-b"}, {"type": "lamp", "at": "lamp-x", "player": 2}, {"type": "lamp", "at": "lamp-y"}, {"type": "lamp", "at": "lamp-z"}
   ],
   "units": [
-    {"type": "longlight", "player": 1, "at": "sleeps", "tag": "eleven", "name": "Station Eleven", "calm": true, "least": 45, "order": "Lamps"},
+    {"type": "longlight", "player": 1, "at": "sleeps", "tag": "eleven", "name": "Station Eleven", "calm": true, "least": 75, "order": "Lamps"},
     {"type": "sun-chariot", "player": 0, "count": [4, 4, 4, 4], "at": "camp"},
     {"type": "bulwark", "player": 0, "count": [4, 3, 3, 3], "at": "camp"},
     {"type": "mule", "player": 0, "count": 2, "at": "camp"},

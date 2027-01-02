@@ -19,7 +19,7 @@
     "road": [990, 1480, 30], "far-east": [1390, 900, 25], "far-south": [1250, 1420, 25]
   },
   "units": [
-    {"type": "longlight", "player": 1, "at": "sleeps", "tag": "eleven", "name": "Station Eleven", "calm": true, "least": 45, "order": "Lamps"},
+    {"type": "longlight", "player": 1, "at": "sleeps", "tag": "eleven", "name": "Station Eleven", "calm": true, "least": 75, "order": "Lamps"},
     {"type": "sun-chariot", "player": 0, "count": [6, 6, 6, 6], "at": "camp"},
     {"type": "mule", "player": 0, "count": [5, 4, 4, 5], "at": "camp"},
     {"type": "bulwark", "player": 5, "count": [4, 3, 3, 4], "at": "camp"},
