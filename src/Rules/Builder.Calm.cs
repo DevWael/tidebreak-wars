@@ -5,7 +5,7 @@ namespace TidebreakWars.Rules;
 internal enum Calm
 {
     None = 0,
-    /// <summary>Its army grows step by step.</summary>
+    /// <summary>Its army stays small.</summary>
     Army = 1,
     /// <summary>It holds fewer vents.</summary>
     Vents = 2,
@@ -27,12 +27,12 @@ internal enum Calm
 // survival and the walking island were weighed with the Medium of before and keep it.
 public sealed partial class Builder
 {
-    internal static int CalmUntil = 14 * Minute;      // from then on it is the Medium of always
-    internal static int CalmVents = 2, CalmTrucks = 2;
-    internal static int CalmArmy = 6, CalmGrows = 1;  // strength of its army at minute 3, and what comes on top in each minute
-    internal static int CalmSteel = 75;             // in percent: what the Soviet side has of that. Its tanks stand a third longer for the same money, and somebody slow who came straight on won 1 of 31 against them
-    internal static int CalmCatches = 3;
-    internal static int CalmAttack = 11 * Minute;
+    internal static int CalmUntil = 12 * Minute;    // from then on it catches up
+    internal static int CalmVents = 3, CalmTrucks = 2;
+    internal static int CalmArmy = 13;              // strength of its army until then. With 8 somebody slow won 34 of 64, with 11 28, with 13 22, and with 24 more at minute 11 none
+    internal static int CalmCatches = 4;            // and what comes on top in each minute after it
+    internal static int CalmSteel = 75;             // in percent: what the Soviet side has of that. Its tanks stand a third longer for the same money, and somebody slow with a NATO country won 1 of 31 against them, where a Soviet one won 13 of 33
+    internal static int CalmAttack = 10 * Minute;
 
     private readonly Calm _calm;
 
@@ -49,8 +49,7 @@ public sealed partial class Builder
         get
         {
             if ((_calm & Calm.Army) == 0) return int.MaxValue;
-            int slow = Math.Clamp(_world.Tick - 3 * Minute, 0, CalmUntil - 3 * Minute), after = Math.Max(0, _world.Tick - CalmUntil);
-            return (CalmArmy + slow * CalmGrows / Minute) * (_match.Setup.Players[_player].Union == Union.Soviet ? CalmSteel : 100) / 100 + after * CalmCatches / Minute;
+            return CalmArmy * (_match.Setup.Players[_player].Union == Union.Soviet ? CalmSteel : 100) / 100 + Math.Max(0, _world.Tick - CalmUntil) * CalmCatches / Minute;
         }
     }
 
