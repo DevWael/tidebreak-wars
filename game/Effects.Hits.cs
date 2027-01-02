@@ -256,7 +256,12 @@ public partial class Effects
         }
         if (on is Struck.Steel or Struck.Air or Struck.Stone) Glares(Glare.Burn, place - way * 0.6f, 1.15f * might, WhiteHot, 0.1f, 1.4f);
         else Add(Kind.Light, place, Vector3.Zero, 2.4f * might, 0, 1.0f, dress.Shot * 0.6f, 0.1f); // soil does not glow orange
-        if (on is Struck.Steel or Struck.Air) Add(Kind.Smoke, place, Vector3.Up * 2.4f, 0.7f * might, 1.7f * might, 1.4f, Haze with { A = 0.5f }, 0.12f);
+        if (on is Struck.Steel or Struck.Air) 
+        {
+            // Paint and rubber burn where it struck, and the smoke tells for two seconds who was hit.
+            Add(Kind.Smoke, place, Vector3.Up * 2.4f, 0.7f * might, 1.9f * might, 1.5f, Haze with { A = 0.55f }, 0.1f);
+            Add(Kind.Smoke, place - way * 0.4f, Vector3.Up * 3.2f, 0.55f * might, 2.2f * might, 2.0f, Soot with { A = 0.5f }, 0.28f, brake: 1.2f);
+        }
         else for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, place, Vector3.Up * Any(3, 7) + Around(1.6f), 0.5f * might, 1.5f * might, Any(0.6f, 1.1f), on == Struck.Stone ? Plaster with { A = 0.5f } : DustOf(place) with { A = 0.5f }, brake: 3);
     }
 }

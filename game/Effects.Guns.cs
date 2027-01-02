@@ -172,7 +172,7 @@ public partial class Effects
         if (low && dress.Brass && _far < 170) Case(end - way * 1.8f, side, 0.13f, wait + 0.05f);
     }
 
-    /// <summary>A charge of light: a glowing slug, rings where it leaves, and no smoke at all.</summary>
+    /// <summary>A charge of light: a glowing slug, steam where it leaves, and no smoke.</summary>
     private void Lance(in Dress dress, Vector3 barrel, Vector3 there, Vector3 way, float might, float wait, float flies)
     {
         Add(Kind.Tracer, barrel, there, 0.72f * might, 0, flies + 0.05f, dress.Shot with { A = Spindle }, wait, fly: flies, more: 5 + 4 * might);
@@ -181,6 +181,10 @@ public partial class Effects
         Add(Kind.Flash, barrel, way * 3.6f * might, 1.0f * might, 0, 0.12f, dress.Shot, wait);
         Add(Kind.Light, barrel + way, Vector3.Zero, 3.6f * might, 0, 0.18f, dress.Shot * 0.4f, wait);
         for (int n = 0; n < Some(4); n++) Add(Kind.Spark, barrel, way * Any(6, 14) + Around(4), 0.07f, 0, Any(0.15f, 0.3f), dress.Shot, wait);
+        // The coils are hot after it: steam leaves the brake to both sides, and the way of the shot hangs in the air until the wind has it.
+        Vector3 side = new Vector3(way.Z, 0, -way.X).Normalized();
+        foreach (int to in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Smoke, barrel - way * 0.3f * might + side * to * 0.35f * might, side * to * 4.2f * might + Vector3.Up * 1.4f, 0.24f * might, 1.5f * might, Any(0.8f, 1.2f), Steam with { A = 0.42f }, wait + 0.05f, brake: 3.4f);
+        Add(Kind.Ribbon, barrel, there, 0.06f * might, 0.42f * might, 0.65f, new Color(0.80f, 0.90f, 1.0f, 0.26f), wait + flies, brake: _random.NextSingle());
     }
 
     /// <summary>A rocket leaves: fire and smoke go backwards, and the ground behind it smokes.</summary>
