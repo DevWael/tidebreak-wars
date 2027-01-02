@@ -65,6 +65,19 @@ internal static class FarDoor
     /// <summary>Everybody in the house sees my table, or only who has the code comes in. Kept for the next time.</summary>
     public static bool Near { get { Load(); return _near; } set { Load(); _near = value; Save(); } }
 
+    private static bool _everybody, _mayWatch, _agreed;
+    /// <summary>Anybody may come into my match: docs/open-matches.md. Kept for the next time.</summary>
+    public static bool Everybody { get { Load(); return _everybody; } set { Load(); _everybody = value; Save(); } }
+    /// <summary>Strangers may look on without an army.</summary>
+    public static bool MayWatch { get { Load(); return _mayWatch; } set { Load(); _mayWatch = value; Save(); } }
+    /// <summary>The player knows that strangers see his internet address.</summary>
+    public static bool Agreed { get { Load(); return _agreed; } set { Load(); _agreed = value; Save(); } }
+    /// <summary>The open match that I was in last: I can come back to it.</summary>
+    public static ulong LastOpen { get { Load(); return _lastOpen; } set { Load(); _lastOpen = value; Save(); } }
+    private static ulong _lastOpen;
+    /// <summary>There is a phone book. A test has none, unless it says so.</summary>
+    public static bool CanLook => FarSettings.Usual.Roots.Length + FarSettings.Usual.Good.Length > 0;
+
     /// <summary>The code of the last table, for whoever comes back to it. Empty the next day.</summary>
     public static string Last { get { Load(); return _last; } }
     public static void Keep(TableCode? code) { if (code == null || code.Text == Last) return; _last = code.Text; Save(); }
@@ -146,6 +159,8 @@ internal static class FarDoor
         var file = new ConfigFile();
         if (!file.LoadWhole(Path)) return;
         _near = file.GetValue("table", "near", true).AsBool();
+        (_everybody, _mayWatch, _agreed) = (file.GetValue("open", "everybody", false).AsBool(), file.GetValue("open", "watch", false).AsBool(), file.GetValue("open", "agreed", false).AsBool());
+        _ = ulong.TryParse(file.GetValue("open", "last", "").AsString(), out _lastOpen);
         if (Time.GetUnixTimeFromSystem() - file.GetValue("table", "at", 0.0).AsDouble() < 20 * 3600) _last = file.GetValue("table", "code", "").AsString();
         (_keeps, _ownAt) = (file.GetValue("table", "keeps", false).AsBool(), file.GetValue("table", "ownat", 0.0).AsDouble());
         if (_keeps || Time.GetUnixTimeFromSystem() - _ownAt < 20 * 3600) _own = file.GetValue("table", "own", "").AsString();
@@ -159,6 +174,10 @@ internal static class FarDoor
         if (_forgets) return;
         var file = new ConfigFile();
         file.SetValue("table", "near", _near);
+        file.SetValue("open", "everybody", _everybody);
+        file.SetValue("open", "watch", _mayWatch);
+        file.SetValue("open", "agreed", _agreed);
+        file.SetValue("open", "last", $"{_lastOpen}"); // no text
         file.SetValue("table", "code", _last);
         file.SetValue("table", "at", Time.GetUnixTimeFromSystem());
         file.SetValue("table", "own", _own);

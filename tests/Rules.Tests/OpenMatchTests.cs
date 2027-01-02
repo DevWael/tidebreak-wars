@@ -77,4 +77,222 @@ public class OpenMatchTests
         Play(5000);
         Assert.Equal(host.Match!.World.Tick / 100, guest.Match!.World.Tick / 100);
     }
+
+    // ---- Somebody in the match who wants to spoil it ----
+
+    /// <summary>A match that runs, and a guest in it who leads the army 3.</summary>
+    private (Participant Host, Participant Guest) Begun(bool watch = false, RouterKind house = RouterKind.Usual)
+    {
+        Participant host = Host(RouterKind.Usual, watch: watch);
+        Play(3000);
+        Assert.True(host.Session.Start(5));
+        Play(6000);
+        return (host, Comes("Sami", 3, house));
+    }
+
+    private Participant Comes(string name, int army, RouterKind house = RouterKind.Usual) => Comes(name, army, _town.Build(house));
+    private Participant Comes(string name, int army, Town.House house)
+    {
+        OpenSearch search = Search(house);
+        for (int n = 0; n < 30 && search.Found.Count == 0; n++) Play(1000, search);
+        Participant guest = Join(search, Assert.Single(search.Found), name);
+        Until(() => guest.Session.Stage == Stage.Playing);
+        if (army < 0) return guest;
+        guest.Session.Ask(army);
+        Play(1500);
+        Assert.Equal(army, guest.Session.Player);
+        return guest;
+    }
+
+    private static int Ticks(Participant one) => one.Match!.World.Tick;
+    private static bool Led(Participant host, int player) => host.Session.PersonOf(player) is null or { Presence: Presence.Led };
+
+    [Fact]
+    public void Pause_and_speed_belong_to_the_host()
+    {
+        (Participant host, Participant guest) = Begun();
+        guest.Session.Say(new Parcel(Word.SetPace).Num(400).Yes(true));
+        Play(1000);
+        Assert.Equal((100, -1), (host.Session.Percent, host.Session.PausedBy));
+        host.Session.SetPace(200, false);
+        Play(1000);
+        Assert.Equal(200, guest.Session.Percent);
+    }
+
+    [Fact]
+    public void Wrong_fingerprints_stop_nobody()
+    {
+        (Participant host, Participant guest) = Begun();
+        int before = Ticks(host);
+        long began = _now;
+        for (int n = 0; n < 30; n++) { guest.Session.Say(new Parcel(Word.Print).Num(Ticks(host) / 100 * 100).Long((ulong)n)); Play(1000); }
+        Assert.InRange(Ticks(host) - before, (_now - began) / 50 - 20, (_now - began) / 50 + 20);
+        Assert.Equal((Stage.Refused, true), (guest.Session.Stage, Led(host, 3)));
+    }
+
+    [Fact]
+    public void Nobody_waits_for_a_stranger_who_is_gone_or_slow()
+    {
+        (Participant host, Participant guest) = Begun();
+        int before = Ticks(host);
+        guest.MostTicks = 0;                                        // his program answers, and his match stands still
+        Play(12_000);
+        Assert.InRange(Ticks(host) - before, 230, 250);
+        Assert.True(Led(host, 3));
+        Assert.Equal(OpenNews.Slow, guest.Session.Held);
+        guest.MostTicks = 400;
+        Play(9000);
+        Assert.False(Led(host, 3));                                 // it was only for a while
+        Assert.Equal(OpenNews.None, guest.Session.Held);
+        before = Ticks(host);
+        _all.Remove(guest);                                         // no word any more
+        Play(12_000);
+        Assert.InRange(Ticks(host) - before, 230, 250);
+        Assert.True(Led(host, 3));
+        Assert.Contains(3, host.Session.FreeArmies);
+    }
+
+    [Fact]
+    public void An_army_that_stands_still_goes_to_a_computer_until_its_person_is_here()
+    {
+        (Participant host, Participant guest) = Begun();
+        guest.Silent = host.Silent = true;                          // they give no orders
+        host.Session.Give(new Command(0, OrderKind.SetAtOnce, 1, -1, []));
+        guest.Session.Give(new Command(0, OrderKind.SetAtOnce, 1, -1, []));
+        Play(100_000);
+        host.Session.Give(new Command(0, OrderKind.SetAtOnce, 2, -1, []));
+        Assert.False(Led(host, 3));
+        Assert.InRange(guest.Session.UntilIStand, 15_000, 25_000);
+        Play(25_000);
+        Assert.Equal((true, false, OpenNews.Stood), (Led(host, 3), Led(host, 0), guest.Session.Held));
+        Assert.Equal(1, host.Session.FreePlaces - 2);               // somebody else could have it
+        guest.Session.IsHere();
+        Play(3000);
+        Assert.Equal((false, OpenNews.None), (Led(host, 3), guest.Session.Held));
+    }
+
+    [Fact]
+    public void Nobody_sells_the_base_or_gives_up_for_the_others()
+    {
+        (Participant host, Participant guest) = Begun();
+        guest.Silent = true;
+        int Buildings() => Enumerable.Range(0, host.Match!.World.Count).Count(i => host.Match.World.Alive[i] && host.Match.World.Player[i] == 3 && host.Match.World.TypeOf(i).IsBuilding);
+        int[] all = [.. Enumerable.Range(0, guest.Match!.World.Count).Where(i => guest.Match.World.Player[i] == 3 && guest.Match.World.TypeOf(i).IsBuilding).Select(guest.Match.World.IdOf)];
+        int before = Buildings();
+        Assert.Equal(3, guest.Session.MaySell);
+        for (int n = 0; n < 5; n++) { guest.Session.Give(new Command(3, OrderKind.Sell, -1, -1, all)); Play(500); }
+        Play(3000);
+        Assert.InRange(before - Buildings(), 1, 3);
+        Assert.Equal(0, guest.Session.MaySell);
+        guest.Session.Give(new Command(3, OrderKind.GiveUp, -1, -1, []));
+        Play(2000);
+        Assert.Equal((false, -1), (host.Match!.Players[3].GaveUp, host.Match.Winner));
+        Assert.Equal(0, guest.Session.Unheard);                     // his computer does not wait for an order that came to nothing
+    }
+
+    [Fact]
+    public void Orders_by_the_thousand_end_the_visit_and_he_does_not_come_back()
+    {
+        (Participant host, Participant guest) = Begun();
+        int before = Ticks(host);
+        for (int n = 0; n < 2000 && guest.Session.Stage == Stage.Playing; n++) { guest.Session.Give(new Command(3, OrderKind.SetAtOnce, n % 5, -1, [])); if (n % 10 == 0) Play(20); }
+        Play(2000);
+        Assert.Equal((Stage.Refused, Refusal.SentAway), (guest.Session.Stage, guest.Session.Refusal));
+        Assert.True(Led(host, 3) && Ticks(host) > before + 50);
+    }
+
+    [Fact]
+    public void Who_is_sent_away_does_not_come_back_with_another_name_and_key()
+    {
+        Town.House home = _town.Build(RouterKind.Usual);
+        Participant host = Host(RouterKind.Usual);
+        Play(3000);
+        host.Session.Start(5);
+        Play(6000);
+        Participant guest = Comes("Sami", 3, home);
+        host.Session.SendAway(3);
+        Play(3000);
+        Assert.Equal((Stage.Refused, Refusal.SentAway), (guest.Session.Stage, guest.Session.Refusal));
+        Assert.Contains(3, host.Session.FreeArmies);
+        OpenSearch again = Search(home), other = Search(RouterKind.Usual);
+        Play(15_000, again, other);
+        Assert.Empty(again.Found);                                  // his address hears nothing of this match any more
+        Assert.Single(other.Found);
+        Participant back = Join(again, other.Found[0], "Somebody else");
+        Play(12_000);
+        Assert.Equal(Stage.Refused, back.Session.Stage);
+    }
+
+    [Fact]
+    public void Who_has_seen_one_side_finds_only_that_side_again()
+    {
+        Town.House home = _town.Build(RouterKind.Usual);
+        Participant host = Host(RouterKind.Usual);                  // the armies 0 and 2 stand on one side, 1 and 3 on the other
+        Play(3000);
+        host.Session.Start(5);
+        Play(6000);
+        Participant guest = Comes("Sami", 3, home);
+        _all.Remove(guest);
+        guest.Dispose();
+        Play(3000);
+        Participant again = Comes("Mei", -1, home);                 // another name and another key
+        again.Session.Ask(2);
+        Play(1500);
+        Assert.True(again.Session.Watches);
+        again.Session.Ask(1);
+        Play(1500);
+        Assert.Equal(1, again.Session.Player);
+    }
+
+    [Fact]
+    public void Who_does_not_choose_makes_room()
+    {
+        (Participant host, _) = Begun();
+        Participant late = Comes("Mei", -1);
+        Play(50_000);
+        Assert.Equal(Stage.Playing, late.Session.Stage);
+        Play(15_000);
+        Assert.Equal((Stage.Refused, Refusal.TooLate), (late.Session.Stage, late.Session.Refusal));
+    }
+
+    [Fact]
+    public void The_match_goes_on_when_the_host_leaves_and_a_false_host_is_not_believed()
+    {
+        (Participant host, Participant guest) = Begun();
+        Participant other = Comes("Mei", 1);
+        // He says to the others that he leads the match, and that they have to forget the host.
+        guest.Shout(FarCarrier.SaysHeLeads());
+        Play(3000);
+        Assert.Equal(0, other.Session.HostNumber);
+        Assert.False(Led(host, 1) || Led(host, 3));
+        _all.Remove(host);
+        host.Dispose();
+        Play(10_000);
+        Participant first = guest.Session.IsHost ? guest : other, second = first == guest ? other : guest;
+        Assert.True(first.Session.IsHost && !second.Session.IsHost);
+        Assert.Equal(first.Session.Player, second.Session.HostNumber);
+        Assert.True(first.Session.Open);
+        int before = Ticks(first);
+        Play(5000);
+        Assert.InRange(Ticks(first) - before, 90, 110);
+        // And it still stands in the list.
+        OpenSearch search = Search(RouterKind.Usual);
+        Play(15_000, search);
+        Assert.Equal(first.Name, Assert.Single(search.Found).Card.Host);
+    }
+
+    [Fact]
+    public void Who_destroys_the_base_of_his_own_side_has_to_go()
+    {
+        (Participant host, _) = Begun();
+        Participant other = Comes("Mei", 2);                        // the side of the host
+        other.Silent = true;
+        // His guns are turned on the houses of the host: each time one falls that is a deed of his.
+        World world = host.Match!.World;
+        int[] houses = [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == 0)];
+        Assert.NotEmpty(houses);
+        for (int n = 0; n < 4; n++) { host.Blame(houses[0], 2); Play(11_000); }
+        Assert.Equal((Stage.Refused, Refusal.SentAway), (other.Session.Stage, other.Session.Refusal));
+        Assert.True(Led(host, 2));
+    }
 }

@@ -50,6 +50,7 @@ public sealed partial class TogetherScreen : SidesScreen
 
     public override void _ExitTree()
     {
+        EndOpen();
         _search?.Dispose();
         _door?.Dispose();
         if (!_handed) _session?.Dispose();
@@ -109,6 +110,7 @@ public sealed partial class TogetherScreen : SidesScreen
         if (_session != null || _finds) return;
         // Without this the host would say the same, a moment later.
         if (match.Rules != Pack.Rules) { _said = Say(Refusal.OtherVersion, match.Version); ShowFoot(); return; }
+        EndOpen();
         (_finds, _said) = (true, "");
         ShowFoot();
         Session session;
@@ -141,6 +143,7 @@ public sealed partial class TogetherScreen : SidesScreen
     {
         if (_session != null || _finds) return;
         (_said, _sat) = ("", true);
+        EndOpen();
         try { TakeSession(Session.Host(FarDoor.Table(UdpCarrier.AtUsualPort()), Identity.Passport, FirstTable(), clock: Main.HandClock, version: Main.Version)); _session!.Count(Evenings.Now, Evenings.All.FirstOrDefault()); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); ShowFoot(); return; }
         Callable.From(Rebuild).CallDeferred();
@@ -178,6 +181,9 @@ public sealed partial class TogetherScreen : SidesScreen
         Refusal.Nobody => T("Nobody is at this table"),
         Refusal.NoWay => T("No answer. If the table is open, try a phone as the network, or UPnP in the router"),
         Refusal.NotLetIn => T("The host did not let you in"),
+        Refusal.Stood => T("You gave no orders for a long time"),
+        Refusal.TooSlow => T("Your connection is too slow for this match"),
+        Refusal.TooLate => T("The time to choose is over"),
         _ => T("No answer"),
     };
 
@@ -202,7 +208,7 @@ public sealed partial class TogetherScreen : SidesScreen
                     return;
                 case Phase.Table:
                     if (FollowRace(session)) return;
-                    if (session.IsHost) { (_door ??= new HouseDoor(session)).Look(); LookBeside(session); FollowBook(session); FollowCode(); }
+                    if (session.IsHost) { (_door ??= new HouseDoor(session)).Look(); LookBeside(session); FollowOpen(session); FollowBook(session); FollowCode(); }
                     if (!ReferenceEquals(session.Table, _shown)) TableChanged();
                     if (!_sat && !session.IsHost) FarDoor.Keep(session.Code);
                     _sat = true;
@@ -214,6 +220,7 @@ public sealed partial class TogetherScreen : SidesScreen
             _changed |= (_search ??= new HouseSearch(Identity.Passport)).Look();
             // Not under a finger: a new list between down and up would swallow the click.
             if (_changed && !Input.IsMouseButtonPressed(MouseButton.Left)) { _changed = false; ShowHouses(_search.Found); }
+            LookForOpen();
         }
         _warMap?.FollowFriends(delta);
         FollowEvening();

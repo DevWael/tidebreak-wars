@@ -53,11 +53,15 @@ public partial class Main
     {
         if (_offered == session || !battle.LooksOn || !session.Watches || _screen != null) return;
         _offered = session;
-        if (session.Code == null || !session.FreeArmies.Any() || battle.Now.Winner >= 0) return;
+        if (session.Code == null && !session.Open || !session.FreeArmies.Any() && !session.Open || battle.Now.Winner >= 0) return;
         var page = new ArmyChoice(battle, session);
         page.Closed += () => { if (_screen == page) Close(); };
-        Show(page, Close);
+        page.Left += () => { if (_screen == page) LeaveOpen(); };
+        Show(page, () => { if (session.Open && !session.MayWatch) LeaveOpen(); else Close(); });
     }
+
+    // He wanted no army, and nobody may only look on here.
+    private void LeaveOpen() { ShowHome(); ShowTogether(); }
 
     /// <summary>In every picture: somebody may have got the army that he has asked for.</summary>
     private void FollowWatching(Session session)

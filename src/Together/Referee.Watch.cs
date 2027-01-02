@@ -97,7 +97,7 @@ internal sealed partial class Referee
             case Word.Did: member.Says(from.Num(0), _next); break;
             case Word.Ask:
                 int player = from.Num(0, World.MostPlayers - 1);
-                if (Open && player < Setup!.Players.Length && (!_sideOf.TryGetValue(member.Print, out int mine) || mine == Setup.Players[player].Side)) { TakeArmy(member, player, now); break; }
+                if (Open && player < Setup!.Players.Length) { TakeArmy(member, player, now); break; }
                 // Whoever has given an army back gets one of the same side only.
                 if (_sideOf.TryGetValue(member.Print, out int side) && player < Setup!.Players.Length && Setup.Players[player].Side != side) break;
                 // Whom the host has let in at the door chooses, and nobody is asked once more.

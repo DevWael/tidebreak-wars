@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 public partial class Battle
 {
     /// <summary>Only against other persons, and only who leads an army himself.</summary>
-    internal bool CanGiveUp => Together != null && !Watching && !_demo && Match.CanGiveUp(Player);
+    internal bool CanGiveUp => Together is { } together && (!together.Open || together.IsHost) && !Watching && !_demo && Match.CanGiveUp(Player);
 
     /// <summary>Another person of his team still plays. A computer leads the army on for them.</summary>
     internal bool TeamGoesOn => Enumerable.Range(0, Match.Players.Length).Any(p => p != Player && Match.World.SideOf(p) == Side && Match.Setup.Players[p].Computer == null && !Match.Players[p].GaveUp);

@@ -169,7 +169,7 @@ public sealed partial class TogetherScreen
     {
         if (GoRace()) return;
         if (_other is { } other) { LeaveTable(""); Callable.From(() => JoinHouse(other)).CallDeferred(); return; }
-        if (IsHost) { TableKept.Keep(_session!.Table!); _session.Start((ulong)Time.GetUnixTimeFromSystem()); }
+        if (IsHost) { TableKept.Keep(_session!.Table!); FillOpenChairs(); _session.Start((ulong)Time.GetUnixTimeFromSystem()); }
         else Wish(_session!.Mine with { Ready = !_session.Mine.Ready });
     }
 
@@ -226,7 +226,7 @@ public sealed partial class TogetherScreen
     private Invitation? _other; // I am alone at my table, and somebody else at another one
 
     /// <summary>I am the first here, and a chair waits for a friend. Computers may sit there already, as at the last table: START rests all the same, or one press too early would begin without him. Whoever wants no friend closes the chair.</summary>
-    private static bool AwaitsSomebody(Session session, Table table) => table is { War: null, Race: null, Running: null } && table.Chairs.Count(c => c.Kind == ChairKind.Person) == 1 && table.Chairs.Any(c => c.Kind == ChairKind.Open) && session.Evening is not { IsEmpty: false };
+    private static bool AwaitsSomebody(Session session, Table table) => !session.Open && table is { War: null, Race: null, Running: null } && table.Chairs.Count(c => c.Kind == ChairKind.Person) == 1 && table.Chairs.Any(c => c.Kind == ChairKind.Open) && session.Evening is not { IsEmpty: false };
 
     /// <summary>Who is alone at the own table goes to the other one. When both are alone, only one of them is asked to go.</summary>
     private void LookBeside(Session session)
@@ -270,12 +270,12 @@ public sealed partial class TogetherScreen
         Chair? other = all.FirstOrDefault(c => c.Land == LandState.Other), draws = all.FirstOrDefault(c => c.Land == LandState.Waits);
         string[] rest = [.. all.Where(c => c is { Kind: ChairKind.Person, Ready: false }).Select(c => c.Name)];
         bool waits = IsHost && AwaitsSomebody(_session!, _shown);
-        string enemy = waits ? _onlyHouse ? T("No internet: only friends near you") : T("Nobody else is here") : _shown.Missing == "enemy" && _shown.Race != null || all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
+        string enemy = IsHost && _session!.Open && MissingNow != "enemy" ? "" : waits ? _onlyHouse ? T("No internet: only friends near you") : T("Nobody else is here") : _shown.Missing == "enemy" && _shown.Race != null || all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
         // They still read how the last match went. Nobody begins without them.
         string[] away = [.. _shown.Chairs.Where(c => c is { Kind: ChairKind.Person, Away: true } && c != Mine).Select(c => c.Name)];
         string why = away.Length > 0 ? T($"At the result: {Menu.Facts(away)}") : enemy != "" ? enemy : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : (IsHost || Mine.Ready) && _shown.Missing == "ready" ? $"{T("Not ready")}: {Menu.Facts(rest)}" : IsHost || !Mine.Ready || _shown.Missing != null ? "" : T($"{_shown.Chairs[0].Name} can start now");
         if (_other is { } match) { DressGo(T("JOIN"), true, false, T($"{match.Host} has a match open too")); return; }
-        DressGo(IsHost ? _shown.Running != null ? T("NEXT MATCH") : _shown.Race == null && _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("WAIT FOR ME") : T("READY", "person"), IsHost || !Mine.Ready, IsHost && (waits || _shown.Missing != null), why);
+        DressGo(IsHost ? _shown.Running != null ? T("NEXT MATCH") : _shown.Race == null && _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("WAIT FOR ME") : T("READY", "person"), IsHost || !Mine.Ready, IsHost && (waits || MissingNow != null), why);
     }
 
     /// <summary>The large key always says what it does, and small below it why it rests or what is missing.</summary>

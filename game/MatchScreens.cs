@@ -41,7 +41,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         VBoxContainer left = Menu.Column(both, 12);
         if (battle.Race == null) Entry(left, T("Save"), "", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
         if (battle.Together == null && battle.Race == null) Entry(left, T("Load"), "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
-        if (battle.Together is { Watches: false } && battle.Race == null) _pause = Entry(left, Rests, Game.Keys.Short(Act.Freeze), battle.Freeze, Menu.Kind.Plain, "pause"); // the match goes on behind this window, unless somebody stops it for all
+        if (battle.Together is { Watches: false } && !battle.IsGuestOfAll && battle.Race == null) _pause = Entry(left, Rests, Game.Keys.Short(Act.Freeze), battle.Freeze, Menu.Kind.Plain, "pause"); // the match goes on behind this window, unless somebody stops it for all
         Entry(left, T("Settings"), "", () => Options?.Invoke(), Menu.Kind.Plain, "gear");
         Entry(left, T("How to play"), "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
         if (battle.Now.Wave is { Won: true }) Entry(left, T("Stop as the winner"), P(battle.Now.Wave.Survived, $"{battle.Now.Wave.Survived} waves", $"{battle.Now.Wave.Survived} waves"), () => Finish?.Invoke(), Menu.Kind.Plain, "best");

@@ -285,6 +285,7 @@ public partial class Battle
         {
             if (buildings.All(i => Match.World.Types[Now.Type[i]].IsForNow)) { Say(T("This cannot be sold")); _sounds.Play("deny"); return; }
             if (buildings.All(CannotBeSold)) { Say(T("Fort guns cannot be sold")); _sounds.Play("deny"); return; }
+            if (Together is { } open && buildings.Count(i => !CannotBeSold(i)) > open.MaySell) { Say(T($"Sell {TidebreakWars.Together.Session.SellsAtMost} at most in two minutes")); _sounds.Play("deny"); return; } // no text
             if (!SellAsks(buildings)) return;
             _orders.Add(new Command(Player, OrderKind.Sell, -1, -1, buildings));
             _sounds.Voices.Announce("sold");

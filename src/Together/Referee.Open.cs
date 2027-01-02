@@ -52,7 +52,10 @@ internal sealed partial class Referee
         foreach (Member member in Everybody) TellOpen(member);
     }
 
-    private void TellOpen(Member member) => member.Pipe?.Send(new Parcel(Word.Open).Yes(Open).Yes(MayWatch).Byte((byte)member.Held));
+    private void TellOpen(Member member) => member.Pipe?.Send(new Parcel(Word.Open).Yes(Open).Yes(MayWatch).Byte((byte)member.Held).Num(BoundTo(member)));
+
+    /// <summary>The side that he has seen in this match, or -1. He gets an army of no other.</summary>
+    private int BoundTo(Member member) => !Open || Setup == null ? -1 : _sideOf.TryGetValue(member.Print, out int own) ? own : member.Stranger && At(member, HouseOf) is { } house && _sideOfHouse.TryGetValue(house, out int seen) ? seen : -1;
 
     /// <summary>All of them have come by the open door, as the new host knows it.</summary>
     public void GoesOnOpen(bool mayWatch) { (Open, MayWatch) = (true, mayWatch); foreach (Member member in Everybody) member.Stranger = member.Pipe is null or Link; }
@@ -151,6 +154,8 @@ internal sealed partial class Referee
         if (forGood && there != null) Expels?.Invoke(there);
     }
 
+    public bool IsStrange(int player) => Setup != null && _members.Any(m => m.Player == player && m is { Stranger: true, Pipe: not null });
+
     /// <summary>The host sends somebody away in the middle of the match.</summary>
     public void SendAway(int player)
     {
@@ -212,8 +217,8 @@ internal sealed partial class Referee
     {
         if (!Playing || _gathers >= 0 || !member.Loaded || !IsFree(player)) return;
         int side = Setup!.Players[player].Side;
+        if (BoundTo(member) is >= 0 and var seen && seen != side) return;
         IPAddress? house = member.Stranger ? At(member, HouseOf) : null;
-        if (house != null && _sideOfHouse.TryGetValue(house, out int seen) && seen != side) return;
         if (house != null && _sideOfHouse.Count < 1000) _sideOfHouse[house] = side;
         if (_members.Find(m => m.Player == player) is { Pipe: not null } before) SendOut(before, Refusal.Stood, false, now); // he only stood there
         Hand(member, player, now);

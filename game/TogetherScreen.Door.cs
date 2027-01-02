@@ -82,7 +82,7 @@ public sealed partial class TogetherScreen
         HouseKey[] all = [.. _houses!.FindChildren("*", "Button", true, false).OfType<HouseKey>()]; // no text
         float each = Math.Clamp(_houses.Size.Y / Math.Max(1, all.Length), 132, 176);
         foreach (HouseKey key in all) key.CustomMinimumSize = new Vector2(0, each);
-        _shore!.Taken = all.Length * each;
+        _shore!.Taken = all.Length * each + (_houses.FindChildren("OpenHead", "Control", true, false).OfType<Control>().Any(h => h.Visible) ? Strip : 0); // no text
     }
 
     internal static LineEdit Letters(Control into, string name, string text, int most, string empty, int size)
@@ -120,7 +120,8 @@ public sealed partial class TogetherScreen
         _shore!.Looks = all.Count == 0 && _choices.Length == 0;
         SaveEntry? left = all.Any(o => o.Mine) || _choices.Length > 0 ? null : _left; // the friend has opened it already: COME BACK stands there
         (string Name, TableCode Way)[] friends = _choices.Length > 0 || _pretended != null ? [] : [.. FarDoor.Guests.Tables.Where(f => all.All(o => o.Host != f.Name)).Take(3)];
-        if (all.Count == 0 && left == null && _choices.Length == 0 && friends.Length == 0) return;
+        bool open = _choices.Length == 0 && (_pretendedOpen != null || _pretended == null && FarDoor.CanLook);
+        if (all.Count == 0 && left == null && _choices.Length == 0 && friends.Length == 0 && !open) return;
         (_, VBoxContainer list) = RecordScreen.Scroll(_houses, 0);
         ShowChoices(list);
         if (left != null)
@@ -150,8 +151,9 @@ public sealed partial class TogetherScreen
             key.Pressed += () => { Main.Click(); if (_session == null && !_finds) Join(() => FarDoor.Join(FarDoor.To(friend)), friend.Name); };
             list.AddChild(key);
         }
+        if (open) AddOpen(list);
         SizeHouses();
-        Reach(_window ?? this);
+        if (_letters == null) Reach(_window ?? this);
         FocusOn(focused);
     }
 
@@ -164,7 +166,7 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>A match that somebody in the house has opened, or one that was left, as a band like that of a player: who is in it, its coast, and what a press does.</summary>
-    private sealed partial class HouseKey(string map, string called, string about, string state, TogetherScreen page) : SetupScreen.Tile
+    private sealed partial class HouseKey(string map, string called, string about, string state, TogetherScreen page, WayKind? way = null) : SetupScreen.Tile
     {
         private readonly Texture2D? _picture = map.StartsWith(HouseCall.Coast) ? Handed.Picture("coast") : Rules.MapFile.All.FirstOrDefault(m => m.Title == map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
         private float _at;
@@ -201,6 +203,7 @@ public sealed partial class TogetherScreen
             int letters = Menu.Letters(word, Kit.Title, side - 30, Look.Title, true);
             Look.Plain(this, new Vector2(inner - 34, foot / 2 + letters * 0.36f), word, letters, Disabled ? Kit.Quiet : Kit.Rest, HorizontalAlignment.Right, Look.Title);
             if (!Disabled) Look.Icon(this, "right", new Vector2(inner - 14, foot / 2), 24, Kit.Chosen);
+            if (way is { } quick) DrawWay(this, new Vector2(inner - 62, foot / 2 + 44), quick, dim);
             Slab.Line(this, new Vector2(Edge(foot), foot - 1), new Vector2(Size.X, foot - 1));
             if (HasFocus()) DrawPolyline([new(Edge(2) + 8, 2), new(Size.X - 2, 2), new(Size.X - 2, foot - 2), new(Edge(foot - 2) + 8, foot - 2), new(Edge(2) + 8, 2)], Kit.Changed, 4, true);
             Look.Straight(this);

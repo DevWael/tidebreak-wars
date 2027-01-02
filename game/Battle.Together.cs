@@ -91,6 +91,7 @@ public partial class Battle
         turn.Into(Match);
         Match.Step();
         _wentDown.Note(Match);
+        Together?.Witness(Match);
         Chronicle.Print(Match);
         if (Session.WantsPrint(Match.World.Tick)) _print = Match.Fingerprint();
     }

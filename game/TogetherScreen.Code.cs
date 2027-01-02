@@ -32,18 +32,17 @@ public sealed partial class TogetherScreen
         Sign("KeepCode", "pin", T("Keep this code for the next evenings"), FarDoor.Keeps, () => { FarDoor.KeepOwn(_session!.Code, !FarDoor.Keeps); ShowTable(); }); // no text
         // Who may come in. One press changes it, and it stays for the next table.
         bool near = _session!.Near, shut = _session.OnlyKnown;
-        _who = SlabFoot.ShrinksToSign(_foot.Small(shut ? T("Only known friends") : near ? T("Everybody near me") : T("Only with the code"), !shut && near ? "home" : "lock", () => // no text
-        {
-            if (_session.OnlyKnown) _session.OpenAgain(); else FarDoor.Near = _session.Near = !_session.Near;
-            ShowTable();
-        }));
+        bool open = _session.Open;
+        if (open) shut = false;
+        _who = SlabFoot.ShrinksToSign(_foot.Small(open ? T("Everybody") : shut ? T("Only known friends") : near ? T("Everybody near me") : T("Only with the code"), open ? "globe" : !shut && near ? "home" : "lock", NextWho)); // no text
         (_who.Name, _who.TooltipText) = ("Who", T("Who may join")); // no text
         _wasShut = shut;
+        if (open) Sign("MayWatch", "eye", T("Others may watch"), FarDoor.MayWatch, () => { FarDoor.MayWatch = !FarDoor.MayWatch; _session.SetOpen(true, FarDoor.MayWatch); ShowTable(); }); // no text
 
         void Sign(string name, string icon, string says, bool lit, Action press)
         {
             Button key = _foot.Small("", icon, press, lit);
-            (key.Name, key.TooltipText, key.Disabled) = (name, says, _codeStood == "");
+            (key.Name, key.TooltipText, key.Disabled) = (name, says, _codeStood == "" && name != "MayWatch");
         }
     }
 
@@ -51,7 +50,7 @@ public sealed partial class TogetherScreen
     private void FollowCode()
     {
         if (!_stands || _window != null || _copy == null || _code4 != null || Input.IsMouseButtonPressed(MouseButton.Left)) return;
-        if (_codeStood == CodeShown && _wasShut == _session!.OnlyKnown) return;
+        if (_codeStood == CodeShown && _wasShut == (_session!.OnlyKnown && !_session.Open)) return;
         if (IsHost && _session!.IsCodeReady) FarDoor.KeepOwn(_session.Code, FarDoor.Keeps);
         ShowTable();
     }

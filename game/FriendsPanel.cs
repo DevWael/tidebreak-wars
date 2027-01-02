@@ -36,14 +36,15 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
         if (Battle.Together is not { } session) return;
         _news.RemoveAll(n => n.Until < Clock);
         // With several teams the panel above has the names already, as long as each plays for himself.
-        bool rows = !side && now.Wave?.Shared == null && now.Isle == null && (!Sides.Many || Sides.HasAllies || session.Persons.Any(p => p.Presence != Presence.Here || Sides.PlayersOf(Sides.SideOf(p.Player)).Length > 1));
+        bool rows = !side && now.Wave?.Shared == null && now.Isle == null && (session.Open || !Sides.Many || Sides.HasAllies || session.Persons.Any(p => p.Presence != Presence.Here || Sides.PlayersOf(Sides.SideOf(p.Player)).Length > 1));
         if (rows) List(session);
         if (session.Reunion == null) _offeredSince = -1; else if (_offeredSince < 0) _offeredSince = Clock;
         Person? awaited = session.Awaited.FirstOrDefault(p => p.Player != session.Player) ?? session.Awaited.FirstOrDefault();
         if (awaited == null) _waitsSince = -1; else if (_waitsSince < 0) _waitsSince = Clock;
         if (awaited != null && (Clock - _waitsSince > (awaited.Presence == Presence.Slow ? 1.5 : 0.4) || session.LooksForHost)) Card(awaited.Player, "wait", Gold, T("WAITING"), 1, true);
         else if (session.Reunion is { } there && (!rows || Clock - _offeredSince < OfferStays)) Card(there.Player, "check", Good, T("IS BACK"), 1, false, "door");
-        else if (session.PausedBy >= 0) Card(session.PausedBy, "pause", Gold, T("PAUSED"), 1, false, "play");
+        else if (session.PausedBy >= 0) Card(session.PausedBy, "pause", Gold, T("PAUSED"), 1, false, Battle.IsGuestOfAll ? "" : "play");
+        else if (OpenCard(session)) { }
         else if (_news.Count > 0)
         {
             (News news, double until) = _news[^1];
@@ -87,7 +88,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             var cap = new Rect2(box.End.X - 58, box.GetCenter().Y - 21, 42, 42);
             KeyBox(this, cap, Hovers(cap));
             Icon(this, key, cap.GetCenter(), 20, Gold);
-            if (key == "door") Back(cap); else Button(cap, _ => Battle.Freeze(), new Tip(T("Go on"), "", Act.Freeze));
+            if (key == "door") Back(cap); else if (key == "person") TakeBack(cap); else Button(cap, _ => Battle.Freeze(), new Tip(T("Go on"), "", Act.Freeze));
         }
         Straight(this);
         if (key == "") Area(box);
@@ -104,6 +105,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
     {
         var box = new Rect2(16, Hud.LeftBottom + 12, 0, session.Persons.Count * 27 + 12);
         float wide = session.Persons.Max(p => Wide(p.Name, Kit.Small, Strong)) + 74;
+        if (session.Open && session.IsHost) wide += OutWide;
         box.Size = box.Size with { X = Math.Clamp(wide, 130, 300) };
         Box(this, box);
         Turn(this, box);
@@ -117,6 +119,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             if (Sides.NationOf(person.Player) is { } nation) Look.Unmirrored(this, nation.Flag, flag, new Color(1, 1, 1, strength));
             DrawRect(flag, Sides.ColourOf(person.Player), false, 2);
             Plain(this, new Vector2(flag.End.X + 10, y + 6), person.Name, Kit.Small, new Color(person.Player == session.Player ? Ink : Sides.Ink(Sides.ColourOf(person.Player)), strength), font: Strong);
+            if (OutKey(session, person.Player, new Rect2(box.End.X - 28, y - 12, 24, 24), box)) { y += 27; continue; }
             string sign = session.HoldsUp(person) ? "wait" : person.Presence == Presence.Led ? "gear" : "";
             bool returns = sign == "gear" && session.Reunion?.Player == person.Player;
             if (sign != "") Icon(this, returns ? "door" : sign, new Vector2(box.End.X - 15, y), 15, Gold);
@@ -173,6 +176,8 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
         const float row = 46, keyWide = 48;
         bool gives = all.Any(p => Battle.CanGiveTo(p));
         float names = all.Max(p => Math.Max(Wide(Sides.PlayerName(p), Kit.Small, Strong), Wide("00,000", Kit.Small, Title))), keys = gives ? 2 * (keyWide + 4) + 6 : 0;
+        float outs = Battle.Together is { Open: true, IsHost: true } ? OutWide : 0; // the host can send a stranger away
+        keys += outs;
         var box = new Rect2(16, Hud.LeftBottom + 12, Math.Clamp(names, 60, 200) + 88 + keys, all.Length * row + 10);
         Box(this, box);
         Turn(this, box);
@@ -197,6 +202,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             var at = new Vector2(box.End.X - keys - 18, y);
             if (sign != "") Icon(this, sign, at, 18, down || bare ? new Color(Danger, 0.65f + 0.35f * Mathf.Sin((float)Clock * 5)) : Gold);
             if (down) DrawLine(at + new Vector2(-9, 9), at + new Vector2(9, -9), Danger, 2.4f, true);
+            if (outs > 0) OutKey(Battle.Together!, p, new Rect2(box.End.X - 32, y - 13, 26, 26), box);
             if (Battle.CanGiveTo(p))
             {
                 Give(p, "money", "vent", new Rect2(box.End.X - keys, y - 19, keyWide, 38), Battle.Base is { Unlimited: false, Money: > 0 }, () => Battle.GiveMoney(p), T("Give 500 money"));

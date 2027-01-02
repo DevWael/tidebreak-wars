@@ -474,6 +474,7 @@ public partial class Battle : Node3D
     {
         if (_done) return;
         if (AtEnd) { Replay!.JumpTo(0); return; } // play it again
+        if (OnlyTheHost()) return;
         if (Together != null) { Together.SetPace(Together.Percent, Together.PausedBy < 0); return; }
         Frozen = !Frozen;
         _waits = false;
@@ -495,6 +496,7 @@ public partial class Battle : Node3D
 
     public void ChangeSpeed(int step)
     {
+        if (OnlyTheHost()) return;
         if (Together != null) { Together.SetPace((int)(Speeds[Math.Clamp(SpeedStep + step, 0, Speeds.Length - 1)] * 100), Together.PausedBy >= 0); return; }
         int before = SpeedStep;
         SpeedStep = Math.Clamp(SpeedStep + step, 0, Speeds.Length - 1);

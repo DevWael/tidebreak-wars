@@ -11,7 +11,7 @@ internal sealed class Participant : IDisposable
     static Participant() => Match.Diverted = (match, order) =>
     {
         if (_thinks is not { } one || match != one.Match) return false;
-        if (order.Player == one.Session.Player && one.Session.PersonOf(order.Player)?.Presence != Presence.Led) { one.Session.Give(order); one.Given++; }
+        if (order.Player == one.Session.Player && one.Session.PersonOf(order.Player)?.Presence != Presence.Led && !one.Silent) { one.Session.Give(order); one.Given++; }
         return true;
     };
 
@@ -27,6 +27,13 @@ internal sealed class Participant : IDisposable
     private long _last = -1;
     private byte[]? _kept;
     private int _keptAt;
+    /// <summary>For the host alone: as if this one had destroyed that.</summary>
+    public void Blame(int unit, int by) => _blames.Add((unit, by));
+    private readonly List<(int Unit, int By)> _blames = [];
+    /// <summary>He only looks: no order comes from him.</summary>
+    public bool Silent;
+    /// <summary>Somebody with a changed program says this to all others.</summary>
+    public void Shout(byte[] inside) => Session.Shout(inside);
     public int Loads, Repairs;
     public int Given, Heard;    // his orders, and those of them that came back in a turn
     public bool WasLed, FromState;
@@ -126,6 +133,9 @@ internal sealed class Participant : IDisposable
         match.World.KeepEvents = true;
         match.Step();
         Sunken.Note(match);
+        foreach ((int unit, int by) in _blames) match.World.Events.Add(new Event(EventKind.Destroyed, unit, by, 0, 0));
+        _blames.Clear();
+        Session.Witness(match);
         match.World.Events.Clear();
         Chronicle.Print(match);
         if (TellsLate) _untold = (tick, Session.WantsPrint(tick + 1) ? match.Fingerprint() : 0);

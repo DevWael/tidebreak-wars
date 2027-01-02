@@ -12,7 +12,11 @@ internal sealed partial class ArmyChoice(Battle battle, Session session) : Contr
 {
     /// <summary>Somebody only wants to watch, or has chosen.</summary>
     public event Action? Closed;
+    /// <summary>He goes, because here nobody only looks on.</summary>
+    public event Action? Left;
     private int[] _free = [];
+    private int _asked = -1;
+    private double _askedFor;
 
     public override void _Ready()
     {
@@ -36,7 +40,7 @@ internal sealed partial class ArmyChoice(Battle battle, Session session) : Contr
             Nation? nation = Nation.Find(battle.Match.Setup.Players[p].Country);
             string strong = worth[p] > middle * 1.3 ? T("Large army") : worth[p] < middle * 0.7 ? T("Small army") : T("Middle army");
             string who = session.PersonOf(p) is { Presence: not Presence.Led } person ? person.Name : strong;
-            Button key = Menu.Key(list, "", () => { Main.Click(); session.Ask(army); Closed?.Invoke(); }, 460, Kit.Tall);
+            Button key = Menu.Key(list, "", () => { Main.Click(); Ask(army); }, 460, Kit.Tall);
             (key.Name, key.Disabled) = ($"Army{p}", !_free.Contains(p)); // no text
             var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
             row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 10);
@@ -49,12 +53,24 @@ internal sealed partial class ArmyChoice(Battle battle, Session session) : Contr
             string side = T($"Team {battle.Match.Setup.Players[p].Side + 1}");
             Menu.Words(row, battle.Match.Players[p].Out ? T("Out") : worth.Length > 2 ? Menu.Facts(side, who) : who, Kit.Small, Kit.Quiet, Look.Strong);
         }
-        Menu.Key(all, T("Only watch"), () => { Main.Click(); Closed?.Invoke(); }, 0, Kit.High, icon: "eye").Name = "OnlyWatch"; // no text
+        if (session.Open && !session.MayWatch) Menu.Key(all, T("Back"), () => { Main.Click(); Left?.Invoke(); }, 0, Kit.High, icon: "back").Name = "GoAway"; // no text
+        else Menu.Key(all, T("Only watch"), () => { Main.Click(); Closed?.Invoke(); }, 0, Kit.High, icon: "eye").Name = "OnlyWatch"; // no text
+    }
+
+    // Among strangers somebody else may be quicker. Then the page stays, and another army is chosen.
+    private void Ask(int army)
+    {
+        session.Ask(army);
+        if (!session.Open) { Closed?.Invoke(); return; }
+        (_asked, _askedFor) = (army, 2.5);
+        foreach (Button key in FindChildren("Army*", "Button", true, false).OfType<Button>()) key.Disabled = true; // no text
     }
 
     // Who leaves or comes meanwhile: the list is always the true one.
     public override void _Process(double delta)
     {
+        if (_asked >= 0 && (_askedFor -= delta) > 0) return;
+        if (_asked >= 0) (_asked, _free) = (-1, []);
         if (_free.SequenceEqual(session.FreeArmies) || Input.IsMouseButtonPressed(MouseButton.Left)) return;
         _free = [.. session.FreeArmies];
         foreach (Button key in FindChildren("Army*", "Button", true, false).OfType<Button>()) key.Disabled = !_free.Contains(key.Name.ToString()[4..].ToInt()); // no text

@@ -650,6 +650,7 @@ public sealed partial class Session : IDisposable
         (Setup, Player, Persons, _first, _done, _didTold, _wantsState, _repairs, _arrival, HostNumber, _lost, _heir, Percent, PausedBy, Delay, _over, _holds, _resume) = (null, -1, [], 0, 0, -1, false, false, null, -1, -1, -1, 100, -1, 0, false, false, -1);
         _gone.Clear();
         _saidBye.Clear();
+        ForgetOpen();
         _lastAt.Clear();
         _reunion = null;
         (_counted, Watches, Asking, _army, _tourney, _runs) = (false, false, null, -1, null, null);

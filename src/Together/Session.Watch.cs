@@ -25,7 +25,7 @@ public sealed partial class Session
     public void Answer(bool yes) { lock (_door) if (!Watches && Asking != null) _up?.Send(new Parcel(Word.Answer).Num(Asking.Player).Yes(yes)); }
 
     /// <summary>The armies that somebody who watches could have: those that a computer leads for good.</summary>
-    public IEnumerable<int> FreeArmies => Setup is not { Mission: null } setup || Table?.Running != null ? [] : Enumerable.Range(0, setup.Players.Length - (setup.AgainstOne ? 1 : 0)).Where(p => PersonOf(p) == null && setup.Players[p].Computer != null || PersonOf(p) is { Presence: Presence.Led });
+    public IEnumerable<int> FreeArmies => Setup is not { Mission: null } setup || Table?.Running != null ? [] : Enumerable.Range(0, setup.Players.Length - (setup.AgainstOne ? 1 : 0)).Where(p => PersonOf(p) == null && setup.Players[p].Computer != null || PersonOf(p) is { Presence: Presence.Led }).Where(p => BoundTo < 0 || setup.Players[p].Side == BoundTo);
 
     private void HearWatch(ref Unpacking from)
     {

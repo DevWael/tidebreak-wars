@@ -36,6 +36,9 @@ public sealed partial class FarCarrier
     /// <summary>For tests: letters that went to those who look.</summary>
     internal long OpenLetters { get; private set; }
 
+    /// <summary>For tests: a ping of somebody who says that he leads.</summary>
+    internal static byte[] SaysHeLeads() => new Parcel().Byte((byte)Inside.Ping).Long(1).Yes(true).Yes(true).Num(0).Num(0).Num(0).Text("").Bytes(new byte[20]).ToArray();
+
     private bool Plays(Friend friend) => !Leads || Seated?.Invoke(friend.Name) != false;
     private bool MayDecide(Friend friend) => Follows is { } first ? friend.Name.Equals(first) : friend.Leads;
     private FarSelf SelfFor(Friend friend) => friend.Open && !Code.IsOpen ? _openSelf ??= FarSelf.New() : _self;

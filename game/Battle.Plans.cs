@@ -39,7 +39,7 @@ public partial class Battle
     private Node3D? _chalk;
 
     /// <summary>Somebody is there to see a plan, and the match goes on.</summary>
-    public bool CanDraw => !Watching && !_led && !_demo && Now.Winner < 0 && Match.CanPlan(Player);
+    public bool CanDraw => Together is not { Open: true } && !Watching && !_led && !_demo && Now.Winner < 0 && Match.CanPlan(Player);
 
     /// <summary>The mouse is a piece of chalk now.</summary>
     public bool Draws => CanDraw && !Paused && (_byButton || Keys.Holds(Act.Draw));

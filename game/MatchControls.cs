@@ -27,12 +27,12 @@ public sealed partial class MatchControls(Hud hud) : HudPart(hud)
         Step(ref x, faster: Language.Rtl);
         x -= 6;
         FreezeBox = new Rect2(x, box.Position.Y + 4, Side, Side);
-        Key(ref x, Battle.Frozen ? "play" : "pause", Act.Freeze, true);
+        Key(ref x, Battle.Frozen ? "play" : "pause", Act.Freeze, !Battle.IsGuestOfAll);
 
         void Step(ref float x, bool faster)
         {
-            if (faster) Key(ref x, "plus", Act.Faster, Battle.SpeedStep < Battle.Speeds.Length - 1); // no text
-            else Key(ref x, "minus", Act.Slower, Battle.SpeedStep > 0); // no text
+            if (faster) Key(ref x, "plus", Act.Faster, Battle.SpeedStep < Battle.Speeds.Length - 1 && !Battle.IsGuestOfAll); // no text
+            else Key(ref x, "minus", Act.Slower, Battle.SpeedStep > 0 && !Battle.IsGuestOfAll); // no text
         }
 
         void Key(ref float x, string icon, Act act, bool works)

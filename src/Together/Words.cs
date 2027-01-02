@@ -91,6 +91,9 @@ public sealed partial record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? W
     /// <summary>Why the match cannot begin, or null.</summary>
     public string? Missing => Chairs.Any(c => c is { Kind: ChairKind.Person, Away: true }) ? "away" : Race != null ? MissingInRace : Running != null ? MissingInTourney : War != null ? Chairs.Any(c => c.Plays) ? null : "enemy" : (Waves != null || Story != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
 
+    /// <summary>In an open match a chair that nobody has taken gets a computer, and whoever comes later takes its army.</summary>
+    public Table Filled(BotLevel level) => this with { Chairs = [.. Chairs.Select(c => c.Kind == ChairKind.Open ? c with { Kind = ChairKind.Computer, Level = level } : c)] };
+
     /// <summary>The match as the rules want it. Chance decides now what was left to it.</summary>
     /// <param name="players">The number in the match of each chair, or -1.</param>
     public MatchSetup Deal(ulong seed, out int[] players)

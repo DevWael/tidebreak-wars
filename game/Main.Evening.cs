@@ -9,7 +9,7 @@ public partial class Main
     /// <summary>The match is over for everybody.</summary>
     private void CountTonight(Battle battle)
     {
-        if (battle.Together is not { } session) return;
+        if (battle.Together is not { Open: false } session) return; // strangers have no evening together
         if (session.FinishMatch(battle.Match, Evenings.Now)) Evenings.Keep(session.Evening!);
         // The greatest moment is known when the whole tape has been played, beside the table. Who played what stands at the table no more.
         if (_story is not { } story) return;
