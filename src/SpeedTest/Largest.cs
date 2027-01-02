@@ -19,6 +19,9 @@ internal static class Largest
             Console.WriteLine($"  {what,-17} {(at.Length == 0 ? "never" : $"middle {at[at.Length / 2],3:F0}, from {at[0]:F0} to {at[^1]:F0} min")}, none in {matches - at.Length}; by minute 30 in {at.Count(m => m <= 30)}");
         }
         Console.WriteLine($"  matches with neither {played.Count(p => p.Giant == 0 && p.Blow == 0)}, longer than 30 min with neither by then {played.Count(p => p.Ends >= 30 && !(p.Giant is > 0 and <= 30) && !(p.Blow is > 0 and <= 30))} of {played.Count(p => p.Ends >= 30)}; giants {played.Sum(p => p.Giants)}, strikes {played.Sum(p => p.Strikes)}; won within 2 min of a own strike {played.Count(p => p.ByStrike)}, with an own giant among the last buildings {played.Count(p => p.ByGiant)}");
+        // What was of another side within 170 m when the weapon was called, and is gone one second after its last hit: what the strike was worth, and what a base lost meanwhile to others.
+        foreach (var kind in _broken.GroupBy(b => b.Weapon).OrderByDescending(g => g.Average(b => (double)b.Worth)))
+            Console.WriteLine($"  {kind.Key,-17} {kind.Count(),3} strikes, broke {kind.Average(b => (double)b.Worth),6:F0} of {kind.Average(b => (double)b.Aimed),6:F0} on average, {kind.Count(b => b.Worth < 1000)} nearly nothing");
         if (story) foreach (Played p in played) Console.WriteLine($"  seed {p.Seed}: {p.Ends:F0} min, dock {p.Dock:F0}, giant {p.Giant:F0}, silo {p.Silo:F0}, order {p.Order:F0}, blow {p.Blow:F0}, {p.Giants} giants, {p.Strikes} strikes");
         return 0;
 
@@ -32,6 +35,7 @@ internal static class Largest
             world.KeepEvents = true;
             double dock = 0, giant = 0, silo = 0, order = 0, blow = 0;
             int giants = 0, strikes = 0, last = -1, lastSide = -1;
+            var aimed = new Dictionary<int, (string Weapon, int Ends, List<(int Id, long Cost)> Ids)>();
             while (match.Winner < 0 && world.Tick < 60 * Minute)
             {
                 match.Step();
@@ -40,10 +44,20 @@ internal static class Largest
                 world.Events.Clear();
                 foreach (Strike s in match.Strikes)
                 {
-                    if (s.Number > last) { last = s.Number; strikes++; if (order == 0) order = now; }
+                    if (s.Number > last)
+                    {
+                        last = s.Number; strikes++; if (order == 0) order = now;
+                        (long x, long y) = s.Places[0];
+                        aimed[s.Number] = (s.Power.Id, s.Ends + 20, [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Team[i] != setup.Players[s.Player].Side && (world.X[i] - x) * (world.X[i] - x) + (world.Y[i] - y) * (world.Y[i] - y) < 170_000L * 170_000).Select(i => (world.IdOf(i), (long)world.TypeOf(i).Cost))]);
+                    }
                     if (s.Done == 0) continue;
                     if (blow == 0) blow = now;
                     _lastBlow[(seed, setup.Players[s.Player].Side)] = world.Tick;
+                }
+                foreach ((int number, (string weapon, int ends, List<(int Id, long Cost)> ids)) in aimed.Where(a => world.Tick >= a.Value.Ends).ToList())
+                {
+                    aimed.Remove(number);
+                    _broken.Add((weapon, ids.Where(t => world.SlotOf(t.Id) < 0).Sum(t => t.Cost), ids.Sum(t => t.Cost)));
                 }
                 if (world.Tick % 20 != 0 || (dock > 0 && silo > 0)) continue;
                 for (int i = 0; i < world.Count; i++)
@@ -60,5 +74,6 @@ internal static class Largest
         }
     }
 
+    private static readonly System.Collections.Concurrent.ConcurrentBag<(string Weapon, long Worth, long Aimed)> _broken = [];
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(ulong, int), int> _lastBlow = [];
 }
