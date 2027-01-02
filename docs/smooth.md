@@ -147,7 +147,7 @@ A match of 30 minutes ends with the same number before and after all of this.
 | 4. Somebody looks twice over all blocks, once with the best and once with the worst that the tide can do | 25 to 27 ms | three times |
 | 5. C# cleans up its memory: the pictures stop too | 2 ms, at most 15 | once a second |
 
-The first two are longer than a tick of 50 ms, or as long. The others fit into one. Since 0.35 a save takes 15 to 30 ms, the first one too ([lighter-two.md](lighter-two.md)), so only the bridge is left.
+The first two are longer than a tick of 50 ms, or as long. The others fit into one. Since 0.36 a save takes 15 to 30 ms, the first one too ([lighter-two.md](lighter-two.md)), so only the bridge is left.
 
 **What grows** in 40 minutes: from minute 20 to 40 the memory of C# goes from 787 to 835 MB. Nearly half of that are the lists of the measuring tool itself, the rest the tracks in the ground and the pieces of models that break, which have an end. Nodes, objects and the memory of the engine stay as they are from minute 10 on.
 

@@ -71,7 +71,7 @@ internal static class Armies
         // only=ukraine: only matches with this country, in the same order as without.
         ulong[] seeds = [.. Enumerable.Range(0, int.MaxValue).Select(n => from + (ulong)n).Where(s => Said("only") is not { } one || Draw(s, sizes).Contains(one)).Take(matches)];
         // vents=FILE writes each extractor that fell: what hit it most, and what stood within 120 m of it on both sides.
-        List<string>? falls = Said("vents") != null ? ["seed,second,player,country,how,age,by,share,own,ally,enemy,turrets"] : null;
+        List<string>? falls = Said("vents") != null ? ["seed,second,player,country,how,age,by,share,own,ally,enemy,turrets,x,y"] : null;
         var hits = new System.Runtime.CompilerServices.ConditionalWeakTable<World, Dictionary<(int Victim, int Type), long>>();
         bool Without(Match match, byte player) => match.Setup.Players[player].Side % 2 == (int)(match.Setup.Seed / 2 % 2);
         if (half == "mines") Builder.WithoutMines = Without; else if (half == "walls") Builder.WithoutWalls = Without; else if (half == "houses") Builder.Homeless = Without; else if (half == "spies") Builder.WithoutSpies = (match, player) => Without(match, (byte)player);
@@ -205,7 +205,7 @@ internal static class Armies
                     else if (world.Player[i] == owner) own += world.TypeOf(i).Cost;
                     else ally += world.TypeOf(i).Cost;
                 }
-                string row = $"{seed},{world.Tick / Tide.TicksPerSecond},{owner},{names[owner]},{e.Kind},{(world.Tick - world.Born[e.Unit]) / Tide.TicksPerSecond},{(by.Length == 0 ? "-" : types[by[0].Key.Type].Id)},{(by.Length == 0 ? 0 : 100 * by[0].Value / Math.Max(1, by.Sum(h => h.Value)))},{own},{ally},{enemy},{turrets}";
+                string row = $"{seed},{world.Tick / Tide.TicksPerSecond},{owner},{names[owner]},{e.Kind},{(world.Tick - world.Born[e.Unit]) / Tide.TicksPerSecond},{(by.Length == 0 ? "-" : types[by[0].Key.Type].Id)},{(by.Length == 0 ? 0 : 100 * by[0].Value / Math.Max(1, by.Sum(h => h.Value)))},{own},{ally},{enemy},{turrets},{e.X / 1000},{e.Y / 1000}";
                 lock (falls!) falls.Add(row);
             }
             void Look()

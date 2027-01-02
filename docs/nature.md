@@ -10,7 +10,7 @@ Everything here is for the eye. The map file still says where a plant stands and
 
 - **Each coast has its own plants.** Tropical woods with coconut palms, bamboo and mangroves on stilts in the south; date palms and acacias on the Nile and the Salt Coast, with olives and papyrus on the Nile; oaks, poplars, planes and gorse on the Channel; umbrella pines and heath on Storm Coast; spruces, birches and heath in the north; golden larches and birches on Amber Estuary; small birch woods on the lava of Ember Island; marram grass on the dunes of the Wadden Sea. Dead trunks stand in the White Sea.
 - **No wood looks stamped.** A kind has two to four shapes, young and old, straight and leaning. Each plant is a little wider, higher and warmer or cooler than the next. Neighbours are often alike, so a wood has quarters, as real ones have.
-- **Ground between them.** From near there are grass, ferns, flowers in a few meadows and rows of young crops on fields. It grows where the ground says so, never on roads, tracks or under buildings (the 24 nearest), nor under the highest water on sand.
+- **Ground between them.** From near there are grass, ferns and flowers in a few meadows. It grows where the ground says so, never on roads, tracks or under buildings (the 24 nearest), nor under the highest water on sand.
 - **The line of high water.** Driftwood and weed lie in heaps where the highest sea ends. Rocks have the colour of their coast, are dark and wet below that line, and carry a belt of weed.
 ![Driftwood, weed and flowers on Great Delta, rocks on Storm Coast](../design/shots/nature-small.jpg)
 
@@ -29,7 +29,7 @@ Everything here is for the eye. The map file still says where a plant stands and
 | `game/PlantShapes.cs` | Reads the shapes |
 | `game/Scenery.Plants.cs`, `Scenery.Trees.cs` | Draws them; what falls, burns and loses leaves |
 | `game/plant.gdshader`, `wind.gdshaderinc` | How they look, turn into simpler shapes and move |
-| `game/Undergrowth.cs`, `undergrowth.gdshader` | Grass, ferns, flowers, crops |
+| `game/Undergrowth.cs`, `undergrowth.gdshader` | Grass, ferns, flowers |
 | `game/Battle.Nature.cs` | Which helicopters blow and who presses the grass |
 | `game/SelfTest.Nature.cs` | The part `nature` of the self-test |
 | `tools/blender/nature/` | Makes all shapes and pictures |

@@ -1,6 +1,6 @@
 # No stop while a match saves itself, and a lighter battle
 
-January 1, 2027, for version 0.35. What a save does step by step, what of it is needed at one moment, and what a battle asks of the processor. The pages before this one: [lighter.md](lighter.md), [smooth.md](smooth.md), [speed.md](speed.md).
+January 1, 2027, for version 0.36. What a save does step by step, what of it is needed at one moment, and what a battle asks of the processor. The pages before this one: [lighter.md](lighter.md), [smooth.md](smooth.md), [speed.md](speed.md).
 
 ## What one save did in 0.34
 
@@ -26,7 +26,7 @@ A tick has 50 ms and needs 10 to 20 of them in such a war, so the units stood st
 
 ## What came of it
 
-Measured in the cloud with four processors and the settings of `tools/play.sh`. Version 0.34 and the joined 0.35 with this work ran side by side, started in the same moment, six times. Each number is the middle of the six runs, in brackets the lowest and the highest.
+Measured in the cloud with four processors and the settings of `tools/play.sh`. Version 0.34 and the joined game, as 0.35 was nearly finished, with this work ran side by side, started in the same moment, six times. Each number is the middle of the six runs, in brackets the lowest and the highest.
 
 ### A save
 
