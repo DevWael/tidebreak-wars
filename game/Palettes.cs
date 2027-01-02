@@ -40,7 +40,7 @@ public sealed record Palette(Color Sun, Color Shade, Color Low, Color Dusk, Colo
         // The Atlantic: pewter and moss. Copper under a violet cloud, and a night of petrol.
         ["storm-coast"] = Of("ffe0b4", "7c9cc4", "ffc07c", "7a80b8", "a2bcdc", "4c6a8c", "c0e4f0", "3a6678", "285a68"),
         // Salt and dunes: pale gold by day, rose in the evening, lilac sand under the moon.
-        ["salt-coast"] = Of("ffdc98", "88a0dc", "ffbe7e", "867cc4", "aeaaf0", "5e5c9c", "d8d0ff", "524e84", "4a5a80"),
+        ["salt-coast"] = Of("ffdc98", "88a0dc", "ffbe7e", "867cc4", "b4b2e4", "626492", "dcd6fa", "4e5080", "486480"),
         // Rice and a walled city: jade, and red lanterns.
         ["great-delta"] = Of("ffe090", "7cacb8", "ffba6a", "74909c", "b0c8cc", "56747c", "d0f0e4", "38685f", "2a6458", lamp: "ff8040"),
         // Ice and rock: rose on the snow in the evening, and at night the green of the northern lights.
@@ -50,7 +50,7 @@ public sealed record Palette(Color Sun, Color Shade, Color Low, Color Dusk, Colo
         // Reeds and mud in the autumn: honey, and a harvest moon.
         ["estuary"] = Of("ffd484", "8a9cc4", "ffba58", "84849c", "f4dcac", "5c6c90", "ffdca0", "566070", "346480", lamp: "ffb040"),
         // A volcano: ash by day, embers in the evening, and at night a red moon on an ink-blue sea.
-        ["ember"] = Of("ffdeb8", "8898b8", "ffa878", "806c90", "c8c0c8", "686878", "ff8c64", "4c4a5c", "345070"),
+        ["ember"] = Of("ffdeb8", "8898b8", "ffb47c", "7c7498", "c8c0c8", "686878", "ff8c64", "4c4a5c", "345070"),
         // Drowned walls in warm water: saffron and teal, and shallows that stay green in the dark.
         ["sunken"] = Of("ffd88c", "78acd4", "ffc067", "6490a8", "acc8ec", "4e6c9c", "d0f0ff", "306478", "1c7c74"),
     };
