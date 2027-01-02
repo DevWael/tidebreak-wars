@@ -20,7 +20,7 @@ def user(home):
 
 
 def start(home, what, more=(), before=()):
-    return subprocess.Popen([*before, godot, '--headless', '--path', f'{here}/game', '--audio-driver', 'Dummy', '--', f'--earned={what}', *more], env={**os.environ, 'XDG_DATA_HOME': home, 'HOME': home}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    return subprocess.Popen([*before, readable() if before else godot, '--headless', '--path', f'{here}/game', '--audio-driver', 'Dummy', '--', f'--earned={what}', *more], env={**os.environ, 'XDG_DATA_HOME': home, 'HOME': home}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
 
 def told(game, word='EARNED '):
@@ -158,6 +158,15 @@ def full(first):
         subprocess.run(['umount', '-l', home])
 
 
+def readable():
+    """The engine lies where only its owner may look (the home of root). The other person gets one of his own."""
+    to = f'{work}/engine'
+    if not os.path.exists(to):
+        shutil.copytree(os.path.dirname(godot), to)
+        subprocess.run(['chmod', '-R', 'a+rX', to])
+    return f'{to}/{os.path.basename(godot)}'
+
+
 def noright(first):
     """Another person of this computer, who may only read."""
     os.chmod(work, 0o755)
@@ -194,7 +203,7 @@ def played(first):
                 subprocess.run(['chmod', '-R', 'a+rX', home])
             call = [godot, '--headless', '--path', f'{here}/game', '--audio-driver', 'Dummy', '--fixed-fps', '30', '--', f'--monkey={seed}', '--from=match', '--actions=900']
             if not small:
-                call = ['setpriv', '--reuid=65534', '--regid=65534', '--clear-groups', *call]
+                call = ['setpriv', '--reuid=65534', '--regid=65534', '--clear-groups', readable(), *call[1:]]
             game = subprocess.run(call, env={**os.environ, 'XDG_DATA_HOME': home, 'HOME': home}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', timeout=400)
             wrong = [l[:200] for l in game.stdout.splitlines() if ('xception' in l or l.startswith('ERROR') or ' FAIL' in l) and not re.search('Clipboard|still in use|ObjectDB|leaked', l)]
             end = ' END pages' in game.stdout
