@@ -37,7 +37,7 @@ public partial class BuildingModels
         ["siege-mortar"] = new(1.7f, -0.3f, 2, 1.25f, 0.42f, 0.85f, 1.38f, 0.8f, 1.1f, 0.35f, 2.2f, Lobs: true),
         ["fire-gate"] = new(4.2f, 0, 2, 0, -0.06f, -0.20f, 0.20f, 2.8f, 10, 1.2f),
         ["winter-tower"] = new(9.2f, 0, 2, 0, 0.35f, -0.28f, 0.40f, 1.4f, 2.6f, 0.5f),
-        ["firework-battery"] = new(1.1f, 1.4f, 1, 0, -0.08f, -0.06f, 0.10f, 1.8f, 4, 0.5f, 0.3f),
+        ["firework-battery"] = new(1.1f, -1.2f, 1, 0, 0, 0.16f, 0.42f, 1.8f, 4, 0.5f, 0.3f, Over: 0.34f),
         ["pharos"] = new(16.7f, 0, 2, 0, 0.55f, -0.38f, 0.50f, 1.0f, 1.2f, 0.4f),
         ["tunnel-gun"] = new(5.7f, 3.1f, 2, 0, -0.08f, -0.14f, 0.28f, 1.6f, 3.2f, 0.5f, 1.2f, Over: 0.14f),
     };
@@ -125,6 +125,19 @@ public partial class BuildingModels
         it.Heat = Math.Max(0, it.Heat - _delta * (0.05f + 0.09f * it.Heat));
         it.Sees = null; // it is told anew for each picture
         return (way, most, push);
+    }
+
+    /// <summary>A coil, a mill and a loft have no barrel. Their light tells it: low at rest, it flickers when somebody is there but too far away, and burns when he can be hit.</summary>
+    private bool Wakes(int slot, UnitType type, Manner? manner, bool asleep, float since, out float awake)
+    {
+        ref Gunner it = ref _gunners[slot];
+        awake = 0;
+        if (manner != null || type.Guns.Length == 0 || type.OnWater || !Dressing.Shows) return false;
+        bool near = since < 2 || it.Sees is { Reaches: true }, far = it.Sees is { Reaches: false };
+        it.Mans = Mathf.MoveToward(it.Mans, near && !asleep ? 1 : far && !asleep ? 0.3f : 0, _delta * (near ? 1.6f : 0.5f));
+        it.Sees = null;
+        awake = far ? Math.Clamp(it.Mans + 0.25f * Mathf.Sin((float)_clock * 9 + slot) * Mathf.Sin((float)_clock * 3.7f), 0, 0.9f) : it.Mans;
+        return true;
     }
 
     /// <summary>How far back the barrel is, 0 to 1: it jumps back and comes forward slowly. And which of two it is.</summary>

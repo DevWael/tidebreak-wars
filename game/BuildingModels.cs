@@ -209,6 +209,8 @@ public partial class BuildingModels : Node3D
         if (manner != null) (rest, most, push) = Mind(slot, manner, heading, since < 1 ? rest : LooksFor(slot, type, model, asleep || unpowered), asleep || unpowered);
         Basis? leans = Heave(slot, model, rest, most, push, asleep, works, unpowered, out float spins); // BuildingModels.Weight.cs
         float load = _bulk[slot].Load;
+        bool wakes = Wakes(slot, type, manner, asleep || unpowered, since, out float awake);
+        if (wakes) load = awake;
         spins = BuildingLife.Told(spins, load);
         bool dim = IsDim(slot, asleep);
         float sag = Sag(slot, unpowered);
@@ -242,7 +244,7 @@ public partial class BuildingModels : Node3D
         if (model.Moves == 4) _door[slot] = Mathf.MoveToward(_door[slot], (aim != null || works || since < 3) && !asleep ? 1 : 0, _delta * (since < 0.4f ? 8 : 1.6f)); // who fires is up
         float kick = model.Moves == 4 ? Mathf.SmoothStep(0, 1, _door[slot]) : sag > 0 ? -sag : model.Recoil > 9 ? since < 2.6f ? 1 : 0.97f * Mathf.SmoothStep(3.9f, 2.6f, since) : manner != null ? kicked : since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
         if (manner != null && model.Moves == 0 && model.Recoil < 9) kick = Math.Max(0, kick) is var k && sag > 0.002f ? -sag : k;
-        var pose = new Color(part, kick, spins, (light is > 0 and < 7 || !model.Surge ? light : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
+        var pose = new Color(part, kick, spins, (wakes && light is 0 or 7 ? awake > 0.98f ? 5 : 3 : light is > 0 and < 7 || !model.Surge ? light : works ? 5 : ready ? 4 : 3) + Math.Clamp(burnt, 0, 0.99f));
         _moves[slot] = pose;
         Color colour = Paint.Of(team, player), marked = colour with { A = colour.A + marks };
         if (risen < 1)

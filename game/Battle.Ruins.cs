@@ -113,10 +113,10 @@ public partial class Battle
     {
         if (seen.Way is not { Open.Count: > 0 } way || seen.Tag is not Remains it) return;
         Transform3D moved = stands * it.Scene.Stands.AffineInverse(); // it may float
-        BurnAt(way.Open, moved, harm, Math.Clamp(type.Reach / 9000f, 0.6f, 2.0f), delta, way.Left is { } left ? new Pyre(left, stands, Most: 1.2f) : null, way.Holes);
+        BurnAt(way.Open, moved, harm, Math.Clamp(type.Reach / 9000f, 0.6f, 2.0f), delta, way.Left is { } left ? new Pyre(left, stands, Most: 1.2f) : null, way.Holes, gun: type.Tab == Tab.Defences && type.Guns.Length > 0); // a gun is small: its own smoke must not hide how it stands
     }
 
-    private void BurnAt(List<Vector3> open, Transform3D moved, int harm, float size, float delta, Pyre? seat = null, IReadOnlyList<Vector3>? holes = null)
+    private void BurnAt(List<Vector3> open, Transform3D moved, int harm, float size, float delta, Pyre? seat = null, IReadOnlyList<Vector3>? holes = null, bool gun = false)
     {
         if (harm == 1)
         {
@@ -125,7 +125,7 @@ public partial class Battle
             return;
         }
         for (int n = 0; n < Math.Min(open.Count, harm == 2 ? 2 : 5); n++)
-            _effects.Burn(moved * open[n], harm == 2 ? n == 0 ? 0.50f : 0.36f : n == 0 ? 1.15f : 0.8f, delta, size * (1.25f + 0.25f * harm), seat: seat, hole: holes != null ? moved * holes[n] : null); // the fire stands low inside, and its smoke leaves through the hole above, so one still sees the building
+            _effects.Burn(moved * open[n], harm == 2 ? n == 0 ? 0.50f : 0.36f : (n == 0 ? 1.15f : 0.8f) * (gun ? 0.62f : 1), delta, size * (gun ? 1.15f : 1.25f + 0.25f * harm), seat: seat, hole: holes != null ? moved * holes[n] : null); // the fire stands low inside, and its smoke leaves through the hole above, so one still sees the building
     }
 
     // ---- The fall ----

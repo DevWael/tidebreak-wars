@@ -143,8 +143,9 @@ void fragment() {
 	// Soot where it was hit, and bare places that glow for a while in the worst of it.
 	float burnt = soot * smoothstep(0.62 - 0.40 * hurt, 0.80 - 0.40 * hurt, grain + 0.30 * (fine - 0.5) + 0.12);
 	skin = mix(skin, skin * 1.25 + 0.02, 0.6 * fallen * (1.0 - metal));
-	skin = mix(skin, vec3(0.022, 0.019, 0.017), burnt * 0.88 * (1.0 - 0.6 * fallen));
-	float embers = smoothstep(0.66, 0.85, hurt) * burnt * smoothstep(0.55, 0.68, fine + 0.25 * grain) * 1.4;
+	skin = mix(skin, vec3(0.022, 0.019, 0.017), burnt * 0.88 * (1.0 - 0.35 * fallen));
+	float cracks = texture(paper_map, at.xz * 0.83 + at.y * vec2(0.71, 0.57)).r;
+	float embers = smoothstep(0.66, 0.85, hurt) * burnt * smoothstep(0.55, 0.70, cracks) * (1.0 - 0.7 * fallen);
 	// Snow and dust lie on what looks up.
 	float flat_ = smoothstep(0.55, 0.85, way.y), snow = max(weather.y, min(1.0, snow_cover * 1.5)), dust = max(weather.z, dust_cover);
 	if (snow + dust > 0.0 && sort != IS_SNOWY) {
