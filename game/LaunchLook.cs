@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// What one sees of a strike at the building that fires it: the base around it shows that it has fired, and with what.
-/// The missiles, the rockets, the bomber and the gun have a launch of their own. Only for the eye: docs/giants-two.md.
+/// Only who has the building in sight sees it: it must not betray where it stands. The missiles, the rockets, the bomber and the gun have a launch of their own. Only for the eye: docs/giants-two.md.
 /// </summary>
 public sealed partial class LaunchLook : Node3D
 {
@@ -29,7 +29,7 @@ public sealed partial class LaunchLook : Node3D
     {
         Power power = strike.Power;
         float age = at.Now - strike.Start / (float)Tide.TicksPerSecond, until = (power.Warning + power.Lasts) / (float)Tide.TicksPerSecond;
-        if (over || age < 0 || age > until || strike.Source is not { } home || !at.World.Alive[strike.From] || !at.World.Knows(home)) { _beam.Hide(); _core.Hide(); return; }
+        if (over || age < 0 || age > until || strike.Source is not { } home || !at.World.Alive[strike.From] || !at.World.Sees(home)) { _beam.Hide(); _core.Hide(); return; }
         float warning = power.Warning / (float)Tide.TicksPerSecond, left = warning - age;
         home.Y = Math.Max(home.Y, at.Level);
         if (!_begun) Begin(power.Works, home, until - age, age < 1, plumes);

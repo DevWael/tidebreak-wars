@@ -13,6 +13,10 @@ A press on the heart of the walking island, and on a giant; before on the left, 
 
 ![The heart of the island and a giant, before and now](long-run/giants-two-3.jpg)
 
+The base that fires: uplink, Sunflower, Monsoon Tower, High Dam, Ash Mast, Drone Hive:
+
+![Six bases that fire, before and now](long-run/giants-two-4.jpg)
+
 ## What a player notices
 
 - **Domna throws.** It was a small spark. Now a mass of slag as large as a tank leaves the ladle, pulls a glowing rope behind it, drips, throws a crown where it lands and leaves a pool that stays hot. In the sea it ends in steam. At night it lights the ground below its way.
@@ -22,6 +26,7 @@ A press on the heart of the walking island, and on a giant; before on the left, 
 - **A fallen giant burns.** A black column stands over the furnace for a minute and a half, thin white smoke over the lighthouse.
 - **Each weapon has its own sign.** It lies white in the red area on the ground and on the small map, and a white ring closes on it: when it is shut, the blow falls. For weapons that go along a line a light runs along it. Nothing has to be read.
 - **Each weapon leaves something else.** See the next table.
+- **One sees who fires.** Six of the eleven buildings gave no sign that they had fired. Now a blue beam stands over the uplink and a golden one over the Sunflower, a dark cloud with lightning over the Monsoon Tower, black smoke over the Ash Mast, spray over the dam, and the drones leave their hive in a ring of dust. Only who has the building in sight sees it, so it does not betray where a weapon stands.
 - **Smoke stays.** Lasting smoke and fire were painted over by the next explosions. They have a place of their own now.
 - **A giant is whole in the view.** Who presses on a giant or on a part of the walking island has it in the middle, and no longer behind the clock of the sea.
 - **The walking island tells where to shoot.** In its panel the one part that counts now is large, gold and beats; the others step back.
@@ -176,7 +181,9 @@ Without any names the judge told most weapons apart. Two pairs were near to each
 | Longlight walks | 2.10 → 2.10 ms | 5 → 3 of 375 |
 
 - Nearly all long pictures are as long as what .NET translated in them. The game does that beside its menu (`Rehearsal.cs`), this tool does not. The very first picture after the jump to minute 11 counts here too.
-- One was real work, before as now: 15 ms, 4.6 seconds before the flood of the High Dam. Its way is worked out a little in each picture now.
+- The flood of the High Dam did 17 ms of work in one picture. That is spread over several now.
+- One long picture is left, before as now: 13 to 26 ms, 4.7 seconds before that flood. It is no strike: it is `DrawHouses`, where a house of the village that was hit is most likely cut into its pieces. It belongs to the houses and is not repaired here.
+- The six launches came after this table. With eight computers their matches have no long picture at the order or after it that is not translation or tidying of memory.
 - How a graphics card takes it was not measured. There is none here.
 - A tick of the rules costs what it did: nothing in `src/Rules` is changed.
 
@@ -201,8 +208,9 @@ Without any names the judge told most weapons apart. Two pairs were near to each
 - After the repairs that the judge asked for only the maker has looked.
 - The Sunflower and the Thunder Gun are still alike from far away, apart from sign and colour.
 - The computers of China and France hardly ever fire their own weapon, see above.
-- From near (six weapons) and from the side that fires (all eleven) only the maker has looked, and there are no marks for that.
+- From near (six weapons) and from the side that fires (all eleven, by day) only the maker has looked, and there are no marks for that. The side that fires was not looked at by night.
+- The Thunder Gun has no launch of its own while it aims; its shots have their beam.
 
 ## Where it is
 
-`game/Battle.Slag.cs`, `SlagView.cs`, `molten.gdshader`, `Battle.Ray.cs`, `Battle.Stride.cs`, `Battle.Wakers.cs`, `TargetArea.cs`, `Spot.cs`, `spot.gdshaderinc`, `BlastLook.cs`, `NuclearBlast.cs`, the eleven `*Strike.cs`, `IslePanel.cs`, `strike_mark.gdshader`, `src/SpeedTest/Largest.cs`, `tools/great.txt`.
+`game/Battle.Slag.cs`, `SlagView.cs`, `molten.gdshader`, `Battle.Ray.cs`, `Battle.Stride.cs`, `Battle.Wakers.cs`, `TargetArea.cs`, `Spot.cs`, `spot.gdshaderinc`, `BlastLook.cs`, `LaunchLook.cs`, `NuclearBlast.cs`, the eleven `*Strike.cs`, `IslePanel.cs`, `strike_mark.gdshader`, `src/SpeedTest/Largest.cs`, `tools/great.txt`.
