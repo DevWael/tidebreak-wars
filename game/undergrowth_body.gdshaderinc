@@ -7,7 +7,7 @@
 #include "res://one_hand.gdshaderinc"
 #ifdef EARS
 #define FOOT mix(0.34, 0.95, apart_)
-#define TIP mix(1.95, 1.56, apart_)
+#define TIP mix(1.75, 1.56, apart_)
 #else
 #define FOOT 0.52
 #define TIP 1.16
@@ -39,7 +39,7 @@ uniform float straw;        // 1: on a dry coast grass is straw, and green would
 uniform float turf;         // 1: the short grass, which grows thick
 uniform float sown;         // 1: stalks of corn, which stand only on fields
 #ifdef EARS
-uniform sampler2D ears : filter_linear_mipmap_anisotropic, repeat_enable; // ripe corn and rice: a painted handful on a card, see tools/blender/nature/ears.py
+uniform sampler2D ears : filter_linear_mipmap_anisotropic, repeat_enable; // a painted handful of corn or of blades on a card, see tools/blender/nature/ears.py
 uniform float closed;       // 1: those that are seen from higher up too, where a field is one golden mass
 #endif
 uniform vec4 things[24];   // x, z, how wide, and 1 for a building, on which nothing grows, or 0.5 for what presses it down
@@ -77,18 +77,19 @@ void vertex() {
 	float field = crop > 0 ? smoothstep(-0.4, 0.8, (told.b * 255.0 - 128.0) / 8.0) : 0.0, high_ = 1.0;
 	vec3 corn = vec3(0.0);
 	vec2 row_way = vec2(0.0);
-	float slim = 1.0;
+	float slim = 1.0, half_ = 0.0; // the ears are on the left half of the picture, and the blades on the right
 	if (sown > 0.5) {
 		// Ripe corn, young corn, rice, rape: how high it stands and its colour.
-		vec4 as = crop == 2 ? vec4(0.335, 0.245, 0.100, 1.0) : crop == 11 ? vec4(0.40, 0.35, 0.065, 1.05) : crop == 9 ? vec4(0.32, 0.26, 0.085, 0.85) : crop == 8 ? vec4(0.160, 0.265, 0.070, 0.75) : crop == 5 ? vec4(0.125, 0.205, 0.062, 0.42) : crop == 14 ? vec4(0.092, 0.190, 0.036, 0.34) : crop == 15 ? vec4(0.150, 0.205, 0.075, 1.55) : crop == 3 ? vec4(0.26, 0.215, 0.125, 0.16) : crop == 6 ? vec4(0.105, 0.185, 0.066, 0.36) : vines ? vec4(0.088, 0.150, 0.046, 1.25) : vec4(0.0);
+		vec4 as = crop == 2 ? vec4(0.335, 0.245, 0.100, 1.0) : crop == 11 ? vec4(0.40, 0.35, 0.065, 1.05) : crop == 9 ? vec4(0.285, 0.225, 0.072, 0.85) : crop == 8 ? vec4(0.160, 0.265, 0.070, 0.75) : crop == 5 ? vec4(0.125, 0.205, 0.062, 0.42) : crop == 14 ? vec4(0.092, 0.190, 0.036, 0.34) : crop == 15 ? vec4(0.150, 0.205, 0.075, 1.55) : crop == 3 ? vec4(0.26, 0.215, 0.125, 0.16) : crop == 6 ? vec4(0.105, 0.185, 0.066, 0.36) : vines ? vec4(0.088, 0.150, 0.046, 1.25) : vec4(0.0);
 		corn = as.rgb;
 		high_ = as.a;
 		grows = as.a > 0.0 ? 1.4 * field : 0.0;
-		bool ripe = crop == 2 || crop == 9;
+		bool ripe = crop == 2 || crop == 9, bladed = crop == 8 || crop == 11 || crop == 15; // rice, rape and cane have blades
 #ifdef EARS
-		if (!ripe) grows = 0.0;
+		if (!ripe && !bladed) grows = 0.0;
+		half_ = bladed ? 0.5 : 0.0;
 #else
-		if (ripe) grows = 0.0;
+		if (ripe || bladed) grows = 0.0;
 #endif
 		// What is sown in rows stands in the rows that ground_fields.gdshaderinc paints.
 		float apart = crop == 5 ? 0.9 : crop == 6 ? 1.05 : crop == 14 ? 1.0 : vines ? 2.4 : 0.0;
@@ -145,6 +146,7 @@ void vertex() {
 	// A card looks at the camera and leans back from it, and its ears nod the way the wind goes.
 	vec2 right = normalize(INV_VIEW_MATRIX[0].xz), away = vec2(right.y, -right.x);
 	if (dot(wind_way(), right) < 0.0) UV.x = 1.0 - UV.x;
+	UV.x = half_ + 0.5 * mix(0.004, 0.996, UV.x);
 	vec2 wide_ = normalize(right + away * 0.9 * (fract(luck * 53.0) - 0.5));
 	vec3 rel = length(turn[1]) * size * vec3(wide_.x * VERTEX.x + away.x * 0.30 * VERTEX.y, VERTEX.y * high_, wide_.y * VERTEX.x + away.y * 0.30 * VERTEX.y);
 #else
@@ -200,7 +202,7 @@ void fragment() {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	colour *= vec3(0.50, 0.54, 0.46); // the sun is stronger there, and the grass would be paler than its ground
 #endif
-	colour = mix(colour, dot(colour, vec3(0.30, 0.59, 0.11)) * vec3(1.08, 0.90, 0.56), straw);
+	colour = mix(colour, dot(colour, vec3(0.30, 0.59, 0.11)) * vec3(1.08, 0.90, 0.56), straw * (1.0 - sown));
 	colour = mix(colour, vec3(dot(colour, vec3(0.30, 0.59, 0.11))) * vec3(1.02, 1.05, 0.72), 0.34 * (1.0 - sown)) * mix(0.86, 1.0, sown); // no leaf is greener than the meadow it stands in
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	// What lies between the corners of one that is thinner than a point may be a huge number, and the glow makes a disc of it: see gull.gdshader.

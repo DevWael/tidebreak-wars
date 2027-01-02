@@ -11,7 +11,7 @@ public partial class Undergrowth : Node3D
     private const float Square = 124; // m
     private const float Near = 95, Gone = 150; // zoom: all of it, and nothing any more
     private const float TurfSquare = 52, TurfNear = 34, TurfGone = 52; // the short grass, in m and zoom
-    private const float EarsSquare = 46, EarsNear = 26, EarsGone = 44; // ripe corn, which stands thicker from near
+    private const float EarsSquare = 46, EarsNear = 26, EarsGone = 44; // corn, which stands thicker from near
     private int _turf = -1, _ears = -1;
     private const int Most = 24, Numbers = 20; // things that press it down, and numbers of one plant: see Planting
     // How thick each of the sixteen materials of the ground carries it: sand, grass, rock, wet sand, mud, ripples, soil, meadow, snow, ice, forest, paving, desert, gravel, salt, jungle.
@@ -71,8 +71,8 @@ public partial class Undergrowth : Node3D
         void Corn()
         {
             Plant(Stalks(), Sizes[5], 0, 0, new float[8], new Vector4[2]).SetShaderParameter("sown", 1f);
-            if (!terrain.Land.Worked.Fields.Any(f => f.Crop is Game.Crop.Wheat or Game.Crop.RiceGold)) return;
-            // Ripe corn and rice are painted cards: no triangle is as thin as an ear. While the camera is low more of them stand between the others.
+            if (!terrain.Land.Worked.Fields.Any(f => f.Crop is Game.Crop.Wheat or Game.Crop.RiceGold or Game.Crop.Rice or Game.Crop.Rape or Game.Crop.Cane)) return;
+            // Corn, rice, rape and cane are painted cards: no triangle is as thin as an ear. While the camera is low more of them stand between the others.
             foreach ((int size, float wide, float side) in (ReadOnlySpan<(int, float, float)>)[(8, 1.35f, Square), (7, 1.25f, EarsSquare)])
             {
                 ShaderMaterial paint = Plant(Card(wide, size == 8 ? 2 : 4), Sizes[size], 0, 0, new float[8], new Vector4[2], "undergrowth_ears");

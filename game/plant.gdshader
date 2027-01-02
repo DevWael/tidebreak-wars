@@ -84,7 +84,7 @@ void vertex() {
 	tone *= mix(1.0, mix(0.86 + 0.28 * luck, 0.98 + 0.04 * luck, far_off), leaf);
 	tone *= mix(vec3(1.0), mix(vec3(0.60, 0.66, 0.74), vec3(0.88, 0.90, 1.0), smoothstep(0.55, 1.0, sky)), far_off * leaf);
 	tone *= mix(vec3(0.26, 0.33, 0.38), vec3(1.0), sky); // the shade between the leaves is cool
-	tone *= mix(vec3(1.0), mix(vec3(1.06), vec3(1.24, 1.27, 1.22), gust), leaf * sky * stands);
+	tone *= mix(vec3(1.0), mix(vec3(0.93), vec3(1.15, 1.20, 1.04), gust), leaf * sky * stands);
 	tone *= mix(1.0, 0.52, wet);
 	thing.z = leaf * (0.25 + 0.75 * sky) * (0.30 + 0.70 * COLOR.b) * (0.7 + 0.5 * luck) * (1.0 - burnt); // thin at its tip, and deep inside of the crown nothing comes through
 	thing.w = smoothstep(0.15, 0.72, sky) * mix(0.35, 1.0, smoothstep(0.35, 0.75, luck)) * (1.0 - 0.6 * burnt); // in cushions, on what the sky sees

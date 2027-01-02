@@ -1,14 +1,25 @@
 #!/usr/bin/env python3
-"""Paints a handful of ripe corn, stems with nodding ears and beards, for game/assets/nature/ears.webp:  python3 tools/blender/nature/ears.py
-Bright and dark only: undergrowth.gdshader gives the colour, so wheat and rice share it. It needs Pillow."""
+"""Paints a handful of ripe corn, stems with nodding ears and beards, and beside it one of green blades, for game/assets/nature/ears.webp:  python3 tools/blender/nature/ears.py
+Bright and dark only: undergrowth.gdshader gives the colour, so wheat and ripe rice share the ears, and young rice, rape and cane the blades. It needs Pillow."""
 import math, pathlib, random
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 OUT = pathlib.Path(__file__).resolve().parents[3] / 'game/assets/nature/ears.webp'
 WIDE, HIGH, FINE = 512, 512, 4 # a card is as wide as it is high, and both its sides meet
 dice = random.Random(5)
-tone, holes = Image.new('L', (WIDE * FINE, HIGH * FINE), 150), Image.new('L', (WIDE * FINE, HIGH * FINE), 0)
-paint, cut = ImageDraw.Draw(tone), ImageDraw.Draw(holes)
+tone = holes = paint = cut = None
+
+
+def begin():
+    global tone, holes, paint, cut
+    tone, holes = Image.new('L', (WIDE * FINE, HIGH * FINE), 150), Image.new('L', (WIDE * FINE, HIGH * FINE), 0)
+    paint, cut = ImageDraw.Draw(tone), ImageDraw.Draw(holes)
+
+
+def done():
+    """What is beside a stem is nearly as bright as it, so that no edge is dark from far away."""
+    small = tone.resize((WIDE, HIGH), Image.LANCZOS)
+    return Image.merge('RGBA', (small, small, small, holes.resize((WIDE, HIGH), Image.LANCZOS)))
 
 
 def line(points, wide, bright):
@@ -30,6 +41,7 @@ def grain(x, y, way, long_, wide, bright):
         cut.polygon(there, fill=255)
 
 
+begin()
 stems = 21
 for n in sorted(range(stems), key=lambda _: dice.random()):
     foot, high, light = (n + dice.random()) * WIDE / stems, HIGH * dice.uniform(0.54, 0.76), dice.uniform(0.84, 1.0)
@@ -52,7 +64,22 @@ for n in sorted(range(stems), key=lambda _: dice.random()):
             px, py = x - math.sin(way) * side * 4.3 * full, y + math.cos(way) * side * 4.3 * full
             if k > 2: line([(px, py), (px + math.cos(way + side * 0.17) * 50, py + math.sin(way + side * 0.17) * 50 - 3)], 1.25, 225 * light)
             grain(px, py, out, 15.5, 8.6 * full, (232 if side > 0 else 196) * light)
-small = tone.resize((WIDE, HIGH), Image.LANCZOS)
-thin = holes.resize((WIDE, HIGH), Image.LANCZOS)
-# What is beside a stem is nearly as bright as it, so that no edge is dark from far away.
-Image.merge('RGBA', (small, small, small, thin)).save(OUT, lossless=True, exact=True)
+both = Image.new('RGBA', (WIDE * 2, HIGH))
+both.paste(done(), (0, 0))
+
+# Blades that rise from one foot and bend over, with a pale rib; the last ones are in front and bright.
+begin()
+blades = 54
+for n in range(blades):
+    foot, high, light = dice.random() * WIDE, HIGH * dice.uniform(0.55, 0.93), 0.62 + 0.38 * n / blades
+    lean, wide = dice.gauss(18, 46), dice.uniform(8, 14)
+    bend = dice.uniform(1.6, 3.2)
+    spine = [(foot + lean * (k / 14) ** bend, high * (k / 14 - 0.16 * (k / 14) ** 5 * abs(lean) / 46)) for k in range(15)]
+    for side, bright in ((1, 236), (-1, 196)):
+        edge = [(x + side * wide / 2 * min(1, 0.55 + k / 9) * (1 - (k / 14) ** 2.4), y) for k, (x, y) in enumerate(spine)]
+        for shift in (-WIDE, 0, WIDE):
+            there = [((x + shift) * FINE, (HIGH - y) * FINE) for x, y in spine + edge[::-1]]
+            paint.polygon(there, fill=int(bright * light))
+            cut.polygon(there, fill=255)
+both.paste(done(), (WIDE, 0))
+both.save(OUT, lossless=True, exact=True)
