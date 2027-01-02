@@ -400,7 +400,7 @@ public sealed partial class World
             Generation[i]++;
             foreach (TeamView view in Views) view.Forget(i);
             foreach (var list in _lists) list.Clear(i);
-            _blindUntil[i] = _shieldFrom[i] = _folds[i] = _within[i] = _housed[i] = 0;
+            _blindUntil[i] = _shieldFrom[i] = _folds[i] = _within[i] = _housed[i] = _housedAt[i] = 0;
             (_drag[i], _brittle[i], _stunned[i]) = (0, 0, false);
             (_store[i], _empty[i], _heat[i], _heatOn[i], _bondDamage[i], _bondRange[i], _fed[i]) = (0, false, 0, 0, 0, 0, false);
             (_haste[i], _rapid[i], _slack[i]) = (0, 0, 0);
