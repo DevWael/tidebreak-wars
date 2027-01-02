@@ -61,8 +61,8 @@
     {"id": "open", "when": [{"after": "storm"}, {"tide": "Ebb"}], "do": [
       {"done": "ready"}, {"goal": "fort"},
       {"ask": true, "player": 1, "at": "fort"}, {"ask": true, "player": 2, "at": "fort"}]},
-    {"id": "again", "when": [{"after": "open", "seconds": 120}, {"tide": "Flood"}, {"not": "taken"}], "wait": 5, "do": [{"skip": 170}]},
-    {"id": "again2", "when": [{"after": "again", "seconds": 400}, {"tide": "Flood"}, {"not": "taken"}], "wait": 5, "do": [{"skip": 170}]},
+    {"id": "sooner", "when": [{"after": "open", "seconds": 120}, {"tide": "Flood"}, {"not": "taken"}], "wait": 5, "do": [{"skip": 170}]},
+    {"id": "sooner2", "when": [{"after": "sooner", "seconds": 400}, {"tide": "Flood"}, {"not": "taken"}], "wait": 5, "do": [{"skip": 170}]},
     {"id": "together", "when": [{"after": "open", "seconds": 240}, {"near": "fort", "who": "own", "least": 1}], "every": 270, "times": 50, "until": "taken", "do": [
       {"ask": true, "player": 1, "at": "gate"}, {"ask": true, "player": 2, "at": "breach"}]},
     {"id": "answer", "when": [{"after": "storm", "seconds": 30}], "every": [120, 105, 95, 85], "times": 60, "until": "taken", "do": [
