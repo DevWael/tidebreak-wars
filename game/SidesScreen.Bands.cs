@@ -317,13 +317,14 @@ public abstract partial class SidesScreen
                 int crest = Together.Called.CrestOf(Called);
                 string called = Together.Called.NameOf(Called).Caps();
                 float free = room - Arrow * (large ? Kit.Great : Kit.Title); // kept on every band, so that all names have one size
+                int usual = large ? Kit.Great : LettersIn(free); // that of all names, whatever stands before this one
                 if (crest >= 0)
                 {
                     float plate = large ? 50 : 34;
                     Crest.Draw(this, crest, new Rect2(At(left + plate / 2) - plate / 2, y - plate / 2, plate, plate), Colour is { } own ? Sides.CoatOf(own) : Kit.Corner.Darkened(0.35f));
                     (left, free) = (left + plate + 10, free - plate - 10);
                 }
-                int size = Menu.Letters(called, large ? Kit.Great : LettersIn(free), free, Look.Title, true);
+                int size = Menu.Letters(called, usual, free, Look.Title, true);
                 Look.Plain(this, new Vector2(At(left), y + size * 0.36f), called, size, Mine || hot ? Colors.White : Kit.Rest, side, Look.Title);
                 Opens(left + Look.Wide(called, size, Look.Title), y, size);
                 left = named;
