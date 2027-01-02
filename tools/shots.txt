@@ -254,6 +254,7 @@ design/shots/close-ups-*.jpg | stays | before and after the ten worst from near
 design/shots/drills-*.jpg | stays | plans out of a measurement, before and now
 design/shots/evening3*.jpg | stays | what was found in evenings that were played: faults and their repair
 design/shots/third-evening-*.jpg | stays | the third evening: what was found in 0.33 and how it looks after its repair
+design/shots/fifth-evening-*.jpg | stays | the diary of an evening that was played, with what was repaired
 design/shots/first-hour-*.jpg | stays | what a stranger saw in the first hour, then and after the repair
 design/shots/second-stranger-*.jpg | stays | what a stranger saw on that day
 design/shots/third-stranger-*.jpg | stays | what a stranger saw on that day
@@ -288,6 +289,9 @@ docs/lighter/* | stays | version 0.33 and the lighter one beside each other
 docs/lighter-two/* | stays | the same moment without the lighter work and with it
 docs/open-mistakes/* | stays | before and now, of the thread that repaired them
 docs/long-run/* | stays | before and now, of the thread that changed it, and the sheets of its judge
+docs/wind-and-leaves/first.jpg | stays | before and now, of the thread that made the wind
+docs/wind-and-leaves/gust.jpg | land | own | by hand: python3 tools/wind_strip.py {to} storm-coast X,Z,ZOOM 6, over a field of ripe corn; strip.jpg is the picture
+docs/wind-and-leaves/amber.jpg | land | own | by hand: tools/look.sh on Amber Estuary, the village and a washing place beside each other
 docs/ui-review/* | stays | before and after the first review of the screens: the page links the folder
 
 [The wiki]
