@@ -174,6 +174,8 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
         own = (byte)(seed / 50 % 2);
         byte his = own;
         MatchSetup setup = UsualMatch.Counted(MatchSetup.Teams(seed, map, "1v1", level));
+        string[] words = Environment.GetCommandLineArgs(); // nobombs, nogiants, nopowers, noyards: without these, to find out what beats him
+        setup = setup with { Weapons = words.Contains("nobombs") ? MassWeapons.None : setup.Weapons, Giants = setup.Giants && !words.Contains("nogiants"), Boons = setup.Boons && !words.Contains("nopowers"), Forbidden = words.Contains("noyards") ? ["naval-yard", "dry-dock"] : words.Contains("noplanes") ? ["airfield", "mast"] : setup.Forbidden };
         return new Match(setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = names[n], Computer = n == his ? null : level })] });
     }
 
