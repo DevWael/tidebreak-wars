@@ -23,7 +23,7 @@ public abstract partial class SidesScreen
     private static string WordOf(WeatherChoice weather) => weather switch { WeatherChoice.None => T("None", "weather"), WeatherChoice.Sometimes => T("Sometimes", "weather"), _ => T("Often", "weather") };
     private static string WordOf(MassWeapons weapons, bool several) => weapons switch { MassWeapons.All => several ? T("All", "weapons") : T("Allowed"), MassWeapons.National => T("No nuclear missiles"), _ => T("None", "weapons") };
     /// <summary>In one word, for the row: the list says all of it.</summary>
-    private static string ShortOf(SeaSpeed sea) => sea switch { SeaSpeed.LowWater => T("Low", "sea"), SeaSpeed.HighWater => T("High", "sea"), _ => T(MatchChoice.NameOf(sea)) };
+    private static string ShortOf(SeaSpeed sea) => sea switch { SeaSpeed.LowWater => T("Low water"), SeaSpeed.HighWater => T("High water"), _ => T(MatchChoice.NameOf(sea)) };
 
     /// <summary>Another kind of match has other rules, and another coast too.</summary>
     private void FillRules()
@@ -62,7 +62,7 @@ public abstract partial class SidesScreen
 
         void Flip(string id, string name, bool now, bool usual, Action<bool> choose, string locked = "")
         {
-            RuleKey key = Add($"{id}Switch", name, now ? T("On", "powers") : T("Off", "powers"), now != usual, locked); // no text
+            RuleKey key = Add($"{id}Switch", name, now ? T("On") : T("Off"), now != usual, locked); // no text
             key.Pressed += () => { Main.Click(); Changed(() => choose(!now)); };
         }
 

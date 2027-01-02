@@ -211,8 +211,11 @@ public abstract partial class SidesScreen
         {
             (FocusMode, MouseDefaultCursorShape, TextureFilter) = (FocusModeEnum.None, CursorShape.PointingHand, TextureFilterEnum.LinearWithMipmaps);
             foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "disabled"]) AddThemeStyleboxOverride(state, new StyleBoxEmpty()); // no text
-            bool rtl = Game.Language.Rtl;
-            AddChild(new FaceView(_who.Nation, 2) { Instead = _who.Picture, Size = new Vector2(_high, _high - 4), Position = new Vector2(rtl ? CustomMinimumSize.X - _high : 0, 0) });
+            var face = new FaceView(_who.Nation, 2) { Instead = _who.Picture };
+            AddChild(face);
+            void Put() => (face.Size, face.Position) = (new Vector2(_high, _high - 4), new Vector2(Game.Language.Rtl ? Size.X - _high : 0, 0));
+            Resized += Put; // from right to left it stands where the size of the plate says
+            Put();
         }
 
         public override void _Draw()

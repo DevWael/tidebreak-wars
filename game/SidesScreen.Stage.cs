@@ -159,11 +159,11 @@ public abstract partial class SidesScreen
 
     // ---- What has to be said ----
 
-    /// <summary>What the player should know about his last press, and who starts too near to him: both at the foot of the coast, where nobody stands.</summary>
+    /// <summary>What the player should know about his last press, and who starts too near to him: both beside the name of the coast, over the far sea where nobody stands.</summary>
     private void PlaceNotices()
     {
         if (_told == null) return; // the page is being built
-        float most = StageSize.X - 80, foot = CoastRoom.End.Y;
+        float most = StageSize.X - _name.Size.X - 64, top = _tight ? 14 : 22;
         (int Start, string Name)[] door = AtTheDoor();
         _door.Say(door.Length == 0 || _marks is not { Visible: true } ? ""
             : door.Length == 1 ? T($"{door[0].Name} starts very near to you")
@@ -172,8 +172,8 @@ public abstract partial class SidesScreen
         foreach (Notice one in (Notice[])[_door, _told])
         {
             if (!one.Visible) continue;
-            foot -= one.Size.Y + 8;
-            one.Position = new Vector2((StageSize.X - one.Size.X) / 2, foot);
+            one.Position = new Vector2(Game.Language.Rtl ? StageSize.X - one.Size.X - 20 : 20, top);
+            top += one.Size.Y + 6;
         }
     }
 

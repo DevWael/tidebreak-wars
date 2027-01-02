@@ -39,17 +39,18 @@ public abstract partial class SidesScreen
     }
 
     /// <summary>A name above the rows of a side with the sign of that side, and at its end room for one key.</summary>
+    /// <param name="own">Nothing for what is no side: a mission, a tournament.</param>
     /// <param name="all">What holds for everybody below it, so that no row says it again.</param>
-    private protected HBoxContainer Heading(bool own, string name, string all = "")
+    private protected HBoxContainer Heading(bool? own, string name, string all = "")
     {
         var head = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         head.AddThemeConstantOverride("separation", 10); // no text
         _side.AddChild(head);
-        head.AddChild(new SideMark(own) { CustomMinimumSize = new Vector2(20, 20), SizeFlagsVertical = SizeFlags.ShrinkCenter });
-        Label words = Menu.Tag(head, name, own ? Kit.Ally : Kit.Enemy, Kit.Text), also = words;
+        if (own is { } friend) head.AddChild(new SideMark(friend) { CustomMinimumSize = new Vector2(20, 20), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        Label words = Menu.Tag(head, name, own switch { true => Kit.Ally, false => Kit.Enemy, _ => Kit.Rest }, Kit.Text), also = words;
         if (all != "") also = Menu.Words(head, all, Kit.Text, Kit.Quiet, Look.Strong);
         also.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        bool level = !own && _levels != null;
+        bool level = own == false && _levels != null;
         if (level) { _levels!(head); _levels = null; } // the level of all of them stands at the first side that fights against the player
         _parts.Add((head, level ? Kit.Low + 2 : _tight ? 34 : 42));
         return head;

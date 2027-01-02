@@ -60,7 +60,7 @@ public sealed partial class SetupScreen : SidesScreen
 
     // ---- What the page asks ----
 
-    private protected override string PageName => MatchChoice.Survival ? T("SURVIVAL") : T("SKIRMISH");
+    private protected override string PageName => MatchChoice.Survival ? T("Survival") : T("Skirmish");
     private protected override MatchSetup Frame => MatchChoice.Setup(1);
     private protected override string MapNow => MatchChoice.Map;
     private protected override SeaSpeed SeaNow => MatchChoice.Sea;

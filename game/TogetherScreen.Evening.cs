@@ -160,7 +160,7 @@ public sealed partial class TogetherScreen
     /// <summary>Its plan, and above the coast what is played in each match of it.</summary>
     private void AddPlan()
     {
-        Heading(false, T("Tournament"));
+        Heading(null, T("Tournament"));
         TourneyPlan plan = Under(new TourneyPlan(_shown!.Tourney!, Who) { Name = "Plan", SizeFlagsVertical = SizeFlags.ExpandFill }); // no text
         if (_shown.Running == null) return;
         MatchSetup frame = _shown.Frame;

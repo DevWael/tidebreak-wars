@@ -206,7 +206,7 @@ public sealed partial class SlabFoot : Control
     /// <summary>Where the foot has too little room this key is its sign alone. The page says its name under the mouse.</summary>
     public static Button ShrinksToSign(Button key) { key.SetMeta(Word, key.Text); return key; }
 
-    private float Room => _flat ? Size.X - FlatWide - 24 - 32 - (_why!.Text == "" ? 24 : Math.Min(440, Look.Wide(_why.Text, Kit.Text, Look.Strong) + 64)) : _rises ? Size.X - Wide - 24 - 2 * Slab.Cut - 48 : Size.X - 64;
+    private float Room => _flat ? Size.X - 88 - Main.GetChildren().OfType<Button>().Sum(b => b.GetCombinedMinimumSize().X + 20) - (_why!.Text == "" ? 0 : Math.Min(440, Look.Wide(_why.Text, Kit.Text, Look.Strong) + 64)) : _rises ? Size.X - Wide - 24 - 2 * Slab.Cut - 48 : Size.X - 64;
 
     private sealed partial class Groove : Control
     {
@@ -219,7 +219,12 @@ public sealed partial class SlabFoot : Control
     {
         if (_flat)
         {
-            Button flat = Menu.Key(Main, name, press, FlatWide, Flat - 24, Menu.Kind.Main, Kit.Page);
+            Button flat = Menu.Key(Main, name, press, FlatWide, Flat - 24, Menu.Kind.Main, about == "" ? Kit.Page : Kit.Title);
+            if (about != "")
+            {
+                foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed"]) if (flat.GetThemeStylebox(state) is var plate) (plate.ContentMarginTop, plate.ContentMarginBottom) = (0, 22); // no text
+                Slab.Under(flat, about, 12, 12, 3, new Color(Kit.Ground, 0.9f), Look.Strong).HorizontalAlignment = HorizontalAlignment.Center;
+            }
             MakeRoom();
             Arrange();
             return flat;

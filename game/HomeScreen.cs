@@ -7,7 +7,7 @@ using TidebreakWars.Saves;
 
 namespace TidebreakWars.Game;
 
-/// <summary>The first screen: at the left the ways into a match as words on a dark ground, at the foot the small keys and the golden one, above at the right what is not play. The picture behind it stays free.</summary>
+/// <summary>The first screen: at the left the ways into a match as words on a dark ground, at the foot the small keys, and the golden one only when there is a match to go on with, above at the right what is not play. The picture behind it stays free.</summary>
 public sealed partial class HomeScreen : Control
 {
     public event Action? First, Changed, Kept, Missions, Conquest, Play, Rivals, Together, Again, Help, Options, Credits, Quit, Calendar, Armoury, Survive;
@@ -27,11 +27,11 @@ public sealed partial class HomeScreen : Control
         Resized += () => { if (tight != Menu.Tight) Callable.From(() => { if (IsInstanceValid(this) && !IsQueuedForDeletion()) Changed?.Invoke(); }).CallDeferred(); }; // everything has to move closer together, or may stand further apart again
         var shade = new HomeShade();
         AddChild(shade);
-        _foot = SlabFoot.On(this);
+        _foot = SlabFoot.On(this, flat: !isNew); // who is new has one large key, everybody else the list
 
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[(Game.Language.Rtl ? "right" : "left", HomeWay.Edge - HomeWay.Side), (Game.Language.Rtl ? "left" : "right", 12), ("top", tight ? 20 : 40), ("bottom", (int)SlabFoot.Low + (tight ? 8 : 24))]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[(Game.Language.Rtl ? "right" : "left", HomeWay.Edge - HomeWay.Side), (Game.Language.Rtl ? "left" : "right", 12), ("top", tight ? 20 : 40), ("bottom", (int)(isNew ? SlabFoot.Low : SlabFoot.Flat) + (tight ? 8 : 24))]) edges.AddThemeConstantOverride("margin_" + side, wide);
         AddChild(edges);
         VBoxContainer all = Menu.Column(edges, tight ? 8 : 16);
 
@@ -94,7 +94,8 @@ public sealed partial class HomeScreen : Control
         _foot.Small(T("Your matches"), "film", () => Kept?.Invoke()); // where MORE was: a second press opens at once and leads back
         _foot.Small(T("ARMOURY"), "tank", () => Armoury?.Invoke());
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
-        Quick(Nation.Find(MatchChoice.Country)!.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : T($"{MatchChoice.NameOf(MatchChoice.Level)}", "level"));
+        string[] last = [Nation.Find(MatchChoice.Country)!.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : T($"{MatchChoice.NameOf(MatchChoice.Level)}", "level")];
+        Quick(last);
 
         // ---- The ways into a match ----
         VBoxContainer left = Menu.Column(all, tight ? 0 : 4);
@@ -108,15 +109,14 @@ public sealed partial class HomeScreen : Control
             GoesOnAt = head.Map;
             string country = head.Mission != "" ? T(head.Mission) : RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
             _foot.Begin(T("CONTINUE"), () => Continue?.Invoke(newest.File), Menu.Facts(head.War != 0 ? T("Conquest") : country, Shown(head.Map), Game.Saves.TimeOf(head)));
-            Way(T("PLAY"), T("Kinds of match"), () => Play?.Invoke());
         }
         else if (war is { Over: false } or { News.Count: > 0 })
         {
             // Between two battles the war waits here, and not behind a word in the middle of the row.
             _foot.Begin(T("CONTINUE"), () => Conquest?.Invoke(), war.Over ? Menu.Facts(T("Conquest"), T("The coast is yours")) : Menu.Facts(T("Conquest"), war.IsLast ? T("The last battle") : T($"Round {war.Round}"), T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions")));
-            Way(T("PLAY"), T("Kinds of match"), () => Play?.Invoke());
         }
-        else _foot.Begin(T("PLAY"), () => Play?.Invoke(), Newcomer.HasShortSetup ? T("Kinds of match") : ""); // it is no longer the mission. Whoever has opened the whole page knows it
+        // The usual match comes first, and is lit until the mouse goes to another: what stands below it is what was chosen last.
+        Way(T("Skirmish"), Menu.Facts(last), () => Play?.Invoke());
 
         Records.Book.Retry();
         MissionPlan next = Campaign.Next;
@@ -147,7 +147,8 @@ public sealed partial class HomeScreen : Control
         HomeWay[] ways = [.. left.GetChildren().OfType<HomeWay>()];
         float reach = ways.Max(w => w.Reach), bar = Math.Max(reach, ways.Max(w => w.Second)) + HomeWay.Fade;
         // Seven of them with large letters still end above the foot.
-        float room = Size.Y - (tight ? 28 : 64) - SlabFoot.Low - top.GetCombinedMinimumSize().Y - (tight ? 8 : 16);
+        ways[0].First(ways[1..]);
+        float room = Size.Y - (tight ? 28 : 64) - SlabFoot.Flat - top.GetCombinedMinimumSize().Y - (tight ? 8 : 16);
         foreach (HomeWay way in ways) way.Widen(bar, (room - (tight ? 0 : 4) * (ways.Length - 1)) / ways.Length);
         shade.Reach = reach + 48;
 
@@ -158,11 +159,10 @@ public sealed partial class HomeScreen : Control
     /// <param name="facts">With what it begins, the most important one last: a small screen or large letters have no room for all of them.</param>
     private void Quick(params string[] facts)
     {
-        Menu.Gap(_foot.Keys);
-        if (facts.Length == 0) { _foot.Small(T("QUICK MATCH"), "play", () => Again?.Invoke()); return; }
-        const float side = 16, sign = 40, from = side + sign + 12;
-        Button key = Menu.Key(_foot.Keys, T("QUICK MATCH"), () => Again?.Invoke(), 0, SlabFoot.Low - 24, size: Kit.Title);
-        Label second = Slab.Under(key, Menu.Facts(facts), from, side, 10);
+        if (facts.Length == 0) { Menu.Gap(_foot.Keys); _foot.Small(T("QUICK MATCH"), "play", () => Again?.Invoke()); return; }
+        const float side = 16, sign = 32, from = side + sign + 12;
+        Button key = Menu.Key(_foot.Main, T("QUICK MATCH"), () => Again?.Invoke(), 0, SlabFoot.Flat - 24, size: Kit.Title);
+        Label second = Slab.Under(key, Menu.Facts(facts), from, side, 2);
         float most = Size.X >= 1700 ? 420 : 330, needs;
         for (int first = 0; ; second.Text = Menu.Facts(facts[++first..]))
         {
@@ -176,7 +176,7 @@ public sealed partial class HomeScreen : Control
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed"]) // no text
         {
             StyleBox plate = key.GetThemeStylebox(state);
-            (plate.ContentMarginBottom, plate.ContentMarginLeft, plate.ContentMarginRight) = (30, Game.Language.Rtl ? side : from, Game.Language.Rtl ? from : side);
+            (plate.ContentMarginBottom, plate.ContentMarginLeft, plate.ContentMarginRight) = (26, Game.Language.Rtl ? side : from, Game.Language.Rtl ? from : side);
         }
         var play = new TextureRect { Texture = Icons.Get("play", 64), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore }; // no text
         key.AddChild(play);
@@ -225,12 +225,33 @@ public sealed partial class HomeWay(string called, string about, Action press, A
         AddThemeFontSizeOverride("font_size", _size); // no text
         if (about != "") (_about = Slab.Under(this, about, Side, Side, rtl ? 5 : 7, Kit.Rest, Look.Strong, Kit.Text)).Visible = false;
         MouseEntered += () => { Main.Point(); Light(true); };
-        MouseExited += () => Light(false);
+        MouseExited += () => Light(_rests);
         Pressed += Main.Click;
         Pressed += press;
     }
 
-    private bool _lit;
+    private bool _lit, _rests;
+    private HomeWay[] _others = [];
+
+    /// <summary>It is lit as long as no other one is.</summary>
+    internal void First(HomeWay[] others)
+    {
+        (_others, _rests) = (others, true);
+        AddThemeStyleboxOverride("normal", GetThemeStylebox("hover")); // no text
+        AddThemeColorOverride("font_color", Colors.White); // no text
+        foreach (HomeWay one in others) { one.MouseEntered += Yield; one.MouseExited += Yield; one.FocusEntered += Yield; one.FocusExited += Yield; }
+        Light(true);
+        void Yield()
+        {
+            bool rests = !_others.Any(o => IsInstanceValid(o) && (o.IsHovered() || o.HasFocus()));
+            if (rests == _rests) return;
+            _rests = rests;
+            StyleBox empty = new StyleBoxEmpty { ContentMarginLeft = Side, ContentMarginRight = Side };
+            AddThemeStyleboxOverride("normal", rests ? GetThemeStylebox("hover") : empty); // no text
+            Light(rests);
+        }
+    }
+
     private Gradient _ground = null!;
 
     /// <summary>All of them are equally wide.</summary>

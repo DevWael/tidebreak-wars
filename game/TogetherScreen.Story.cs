@@ -37,7 +37,7 @@ public sealed partial class TogetherScreen
     /// <summary>In place of enemies the picture of the mission and what is said before it, and above its map how hard it is.</summary>
     private void AddTale(StorySide story)
     {
-        Heading(false, T("Mission"), P(story.Plan.MinutesAt(story.Level), $"About {story.Plan.MinutesAt(story.Level)} minute", $"About {story.Plan.MinutesAt(story.Level)} minutes"));
+        Heading(null, T("Mission"), P(story.Plan.MinutesAt(story.Level), $"About {story.Plan.MinutesAt(story.Level)} minute", $"About {story.Plan.MinutesAt(story.Level)} minutes"));
         AddBand(new Band { Name = "Tale", Disabled = true, Picture = Handed.Picture(MissionScreen.PictureOf(story.Plan)) }); // no text
         VBoxContainer said = Column(_tight ? 6 : 12);
         foreach (MissionLine line in story.Plan.Briefing) said.AddChild(new Spoken(line, Room - 2 * Edge));

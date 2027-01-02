@@ -91,7 +91,7 @@ public sealed partial class TogetherScreen
     private void AddBattle()
     {
         MissionPlan plan = SharpNow!;
-        Heading(false, T("Sharp battle"));
+        Heading(null, T("Sharp battle"));
         AddBand(new Band { Name = "Battle", Disabled = true, Picture = Handed.Picture(MissionScreen.PictureOf(plan)) }); // no text
         VBoxContainer stars = Column();
         for (int n = 0; n < 3; n++) stars.AddChild(new AimPlate(plan, n) { CustomMinimumSize = new Vector2(0, _tight ? 72 : 78) });

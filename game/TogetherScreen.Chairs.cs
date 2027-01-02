@@ -21,7 +21,7 @@ public sealed partial class TogetherScreen
         {
             // Everybody for himself: here all of them, there what is played.
             KindField(CanChoose);
-            Cups(Heading(true, T("Who plays")));
+            Cups(Heading(null, T("Who plays")));
             foreach (int n in shown) AddChair(n, chairs[n]);
             if (plan) AddPlan(); else AddBattle();
         }
