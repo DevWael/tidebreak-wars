@@ -11,11 +11,12 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes 
 {
     private static readonly Color Danger = new("ff2a12");
 
-    private sealed class Seen(StrikeState first, StrikeLook look, TargetArea target)
+    private sealed class Seen(StrikeState first, StrikeLook look, TargetArea target, LaunchLook? launch)
     {
         public StrikeState Last = first;
         public readonly StrikeLook Look = look;
         public readonly TargetArea Target = target;
+        public readonly LaunchLook? Launch = launch;
     }
 
     private readonly List<Seen> _all = [];
@@ -54,9 +55,10 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes 
         foreach (StrikeState strike in now.Strikes)
         {
             if (_all.Find(s => s.Last.Number == strike.Number) is { } known) { known.Last = strike; continue; }
-            var seen = new Seen(strike, Marked(StrikeLook.For(strike.Power, terrain, effects)), new TargetArea(terrain, Danger));
+            var seen = new Seen(strike, Marked(StrikeLook.For(strike.Power, terrain, effects)), new TargetArea(terrain, Danger), LaunchLook.Is(strike.Power) ? new LaunchLook(strike.Power) : null);
             AddChild(seen.Look);
             AddChild(seen.Target);
+            if (seen.Launch != null) AddChild(seen.Launch);
             _all.Add(seen);
         }
         var moment = new Moment(now, tick / Tide.TicksPerSecond, level, camera, focus, delta);
@@ -65,6 +67,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes 
             Seen seen = _all[n];
             StrikeState strike = seen.Last;
             bool over = now.Strikes.All(s => s.Number != strike.Number), left = seen.Look.Draw(strike, over, moment);
+            seen.Launch?.Draw(strike, over, moment, plumes, effects);
             if (Plain || over || tick >= strike.Start + strike.Power.Warning + strike.Power.Lasts) seen.Target.Hide(); else Warn(seen, tick, level, camera.GlobalRotation.Y);
             Flash = Math.Max(Flash, seen.Look.Flash);
             Shake = Math.Max(Shake, seen.Look.Shake);
@@ -79,6 +82,7 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects, Plumes 
             if (!over || left) continue;
             seen.Look.QueueFree();
             seen.Target.QueueFree();
+            seen.Launch?.QueueFree();
             _all.RemoveAt(n);
         }
         terrain.Dazzle(dazzle * (Settings.Has(Habit.BrightFlashes) ? 1 : 0.2f));
