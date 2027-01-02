@@ -22,3 +22,47 @@ Marks of the maker, 1 to 10, before anything was changed.
 | Sunken Harbour | 7 | 7 | 6 | 5 | 6 | 4 | Grey sand, and the shallows cannot be told from the deep |
 
 **What they all had:** one evening and one night. The colours of the hours were the same numbers for every map, so eight nights were one navy blue. The lights of ships lay on a harbour as a pale disc. And in a match with changing hours the day began about a third darker than any other day.
+
+## Now
+
+![The same moment, now](night-and-colour/now.jpg)
+
+| Coast | Evening | Night | What belongs only here |
+| --- | --- | --- | --- |
+| Storm Coast | Copper under a violet cloud | Petrol and moss | A pewter moon on a dark green headland |
+| Salt Coast | Apricot, violet shade | Lilac sand | Lilac |
+| Great Delta | Persimmon | Jade | Jade water, and red lanterns in the villages |
+| Northern Fjords | Rose on brown rock | Cold blue | The green of northern lights on the waves |
+| Coral Isles | Peach | Deep blue | **The surf glows,** and so does the wake of a ship |
+| Amber Estuary | Honey | Amber land under a harvest moon | Amber, also at night |
+| Ember Island | Embers | Black ash, ink-blue sea | A red moon on the water |
+| Sunken Harbour | Saffron and teal | Grey ruins | Shallows that stay green in the dark |
+
+- **Each coast has ten colours** in `game/Palettes.cs`: sun, shade, low sun, dusk, moon, dark, the light on the water, the sky in it, the water, the surf, and what people light. A coast that the game has drawn takes those of the map that it is like. The five maps that are only played in missions keep one night for all, in the old colours.
+- **No map is darker than another.** The colours of each pair are brought to the same light, so nobody sees less because of the map.
+- **Lamps carry the night.** The moon is a sixth weaker and lamps are a third stronger, so what is lit stands out from what is not.
+- **The sea is a mirror.** A lamp over water was a pale disc, like a sandbank. Now it is drawn out towards the eye and broken by every wave, gold and dark side by side. The moon no longer lies there like torn paper, least of all in a storm.
+- **Rain, snow and sand shine where a lamp is,** and hardly in the dark between.
+- **What flies lights the ground below it,** not only where it is fired and where it lands.
+- **Lighthouse beams from near** are no grey wall any more.
+- **Storms at night** keep the shape of the land.
+
+## From day to night
+
+![Eight steps on the Salt Coast](night-and-colour/hours.jpg)
+
+- It begins with the light of every other noon. Before, a match with changing hours was duller than a match by day.
+- **Lamps go on one after the other:** each house when its windows light up, each torch, tank and building at a moment of its own, and in the morning they go out in the same way.
+- The last light is red, and lies on the tips of the waves. Then the same lamp is the moon, as before: there is never more than one that throws shade.
+
+## How it works
+
+| File | What it has |
+| --- | --- |
+| `game/Palettes.cs` | The colours |
+| `game/Terrain.Night.cs`, `Terrain.Daylight.cs` | Puts them on sun, moon, shade and sky |
+| `hour_road`, `hour_sea`, `hour_surf` in `night.gdshaderinc` | The same for the water |
+| `NightView.Turn` | Whose lamp is on already |
+| `game/HoursRow.cs`, `tools/hours.py` | The pictures of this page, pairs of two states, and the measures below |
+
+Nothing of it is in the rules. Saves, replays and matches together are as before.
