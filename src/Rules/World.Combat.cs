@@ -208,7 +208,13 @@ public sealed partial class World
     {
         if (!Alive[victim] || TruceReach > 0 && InTruce(victim)) return;
         if (BehindGates(victim) != victim) return; // what falls on both hits the building by itself, and a shot at him alone has turned to the building: Strike
-        if (IsCopy(victim)) { Fade(victim); return; } // one hit, and everybody sees that nobody was there
+        if (IsCopy(victim))
+        {
+            // It stands the first scratches like the one it looks like, so that it is worth a shot. Then everybody sees that nobody was there.
+            Health[victim] -= Math.Max(100, harm);
+            if (Health[victim] < _copyLeast[victim]) Fade(victim);
+            return;
+        }
         int i = SlotOf(from); // it may have fallen while its shot was in the air
         if (IsGiant(victim) && (harm = Batter(victim, i, Math.Max(100, harm))) <= 0) { if (i >= 0 && Team[i] != Team[victim]) _attacker[victim] = i; return; }
         if (OfIsle(victim) && (harm = OnIsle(victim, Math.Max(100, harm))) <= 0) return;

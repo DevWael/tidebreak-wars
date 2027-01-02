@@ -162,7 +162,7 @@ public partial class Effects
         if (low == Nowhere && kind is (Kind.Light or Kind.Star or Kind.Flash)) low = Bottom(place) - 0.05f; // where it ends softly
         float seed = kind == Kind.Ribbon ? brake : _random.NextSingle();
         (covers ? _haze : _glow).Put(new Transform3D(way, new Vector3(size, grow, life), new Vector3((float)(_clock + wait), (int)kind, fly), place), colour, new Color(seed, low, brake, more), _clock, wait + life);
-        if (_dark && _shining.Count < 700 && (kind is Kind.Fire or Kind.Beam or Kind.Bolt or Kind.Star or Kind.Blast or Kind.Flame || kind == Kind.Light && size >= 1.4f && way == Vector3.Zero)) _shining.Add(new Shining(kind, place, way, size, colour, _clock + wait, life));
+        if (_dark && _shining.Count < 700 && (kind is Kind.Fire or Kind.Beam or Kind.Bolt or Kind.Star or Kind.Blast or Kind.Flame || kind == Kind.Tracer && size > 0.13f || kind == Kind.Light && size >= 1.4f && way == Vector3.Zero)) _shining.Add(new Shining(kind, place, way, size, colour, _clock + wait, life));
     }
 
     /// <summary>The light of a first moment. It is gone after a tenth of a second, so it never hides who was hit.</summary>
@@ -217,6 +217,10 @@ public partial class Effects
                 case Kind.Light:
                     // Small ones are lamps and sparks, which light nothing but themselves.
                     night.Glow(puff.Place, Math.Min(70, 5 + puff.Size * 3.4f), puff.Colour * (1.5f * (1 - part * part)));
+                    break;
+                case Kind.Tracer:
+                    // What flies lights the ground below it, all along its way.
+                    night.Glow(puff.Place + puff.Way * part, 5 + 9 * Math.Min(puff.Size, 1.2f), puff.Colour with { A = 1 } * (0.30f + 0.35f * Math.Min(puff.Size, 1)));
                     break;
                 case Kind.Star:
                     night.Glow(puff.Place, Math.Min(70, 6 + puff.Size * 4), puff.Colour * (0.6f * (1 - part)));

@@ -253,7 +253,7 @@ public partial class Battle
             _ => null,
         };
         if (answer != null) _sounds.Voices.Answer(SubgroupType, answer);
-        if (order.Kind == OrderKind.Ability && !order.Queue) _sounds.PlayAt(SubgroupType.Ability.Holds ? "lock" : "boost", Now.Place[order.Units[0]]);
+        if (order.Kind == OrderKind.Ability && !order.Queue && Now.Locked[ready[0]]) _sounds.PlayAt("lock", Now.Place[ready[0]]); // it lets go. What begins is heard from the unit itself: Battle.Abilities.cs
     }
 
     private void Mark(Vector3 place, Color colour) { _mark = place; _markColour = colour; _markTime = _time; }

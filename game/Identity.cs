@@ -29,7 +29,7 @@ internal static class Identity
     /// <summary>The colour that I have chosen for my matches.</summary>
     public static Color Colour { get { MatchChoice.Load(); return Sides.CoatOf(MatchChoice.Colour); } }
 
-    public static Passport Passport { get { Load(); return new Passport(Called, _key, MatchChoice.Country); } }
+    public static Passport Passport { get { Load(); return new Passport(Called, _key, MatchChoice.Country) { Named = !IsNew }; } }
 
     public static void SetName(string name)
     {

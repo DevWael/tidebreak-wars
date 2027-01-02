@@ -89,15 +89,16 @@ public partial class Effects
     /// <param name="ours">Whoever hides in it has to see his own units, so it is thinner for him.</param>
     public void Sandstorm(Vector3 place, float reach, float thick, bool ours, float delta)
     {
-        float wanted = delta * reach * (ours ? 2.4f : 3.2f) * thick;
+        float wanted = delta * reach * (ours ? 3.0f : 3.6f) * thick;
         for (; wanted > 0; wanted--)
         {
             if (wanted < 1 && _random.NextSingle() > wanted) break;
             float round = Any(0, Mathf.Tau), far = reach * Mathf.Sqrt(_random.NextSingle()) * 0.96f;
             // More at the edge, so that one sees how far it goes.
-            if (_random.NextSingle() < 0.45f) far = reach * Any(0.88f, 1);
+            bool rim = _random.NextSingle() < 0.6f;
+            if (rim) far = reach * Any(0.86f, 1.02f);
             Vector3 out1 = new(Mathf.Sin(round), 0, Mathf.Cos(round)), along = new(out1.Z, 0, -out1.X);
-            Add(Kind.Smoke, place + out1 * far + Vector3.Up * Any(0.5f, 5), along * Any(9, 15) + Vector3.Up * Any(0, 1.2f), Any(2.4f, 4), 1.2f, Any(1.3f, 2.2f), Sand with { A = ours ? 0.34f : 0.55f });
+            Add(Kind.Smoke, place + out1 * far + Vector3.Up * Any(0.5f, 5), along * Any(9, 15) + Vector3.Up * Any(0, 1.2f), rim ? Any(3.4f, 5.4f) : Any(2.4f, 4), rim ? 2 : 1.2f, Any(1.3f, 2.2f), (_dark ? Sand * 2.2f : Sand) with { A = rim ? 0.95f : ours ? 0.42f : 0.7f });
         }
     }
 

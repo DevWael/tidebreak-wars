@@ -116,7 +116,7 @@ public class HouseCallTests
         IPEndPoint from = null!;
         int length = -1;
         Assert.True(Until(() => (length = HouseCall.Receive(liar, letter, out from)) > 0, () => { }));
-        void Answer(ulong question, int port, string map) => HouseCall.Send(liar, from, new Parcel().Raw("TBWH"u8).Byte(1).Long(question).Long(9).Num(port).Text("Liar").Text(map).Num(1).Num(2).Long(7).Text("1").Yes(false).Yes(false));
+        void Answer(ulong question, int port, string map) => HouseCall.Send(liar, from, new Parcel().Raw("TBWH"u8).Byte(1).Long(question).Long(9).Num(port).Text("Liar").Text(map).Num(1).Num(2).Long(7).Text("1").Yes(false).Yes(false).Yes(false));
         ulong asked = BitConverter.ToUInt64(letter, 5);
         Answer(asked + 1, 100, "Storm Coast");
         Answer(asked, 0, "Storm Coast");

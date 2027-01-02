@@ -18,7 +18,7 @@ It plays like the great base-building games of the 2000s: build a base, earn mon
 - **More than 150 units and buildings:** tanks, soldiers, hovercraft, ships, submarines, aircraft, spies, airships, and walking giants.
 - **Coasts from the Nile Delta to the northern fjords,** for up to eight players. Volcanoes wake up, storms pass, and night falls.
 - **Four levels of computer opponents,** from Easy to Admiral. The harder ones plan better, and also earn more and break less easily; the menu says how much.
-- **Alone or together:** single matches, teams, five campaigns, survival against waves, a daily challenge, a war for the whole coast, and a walking island. Friends in the same house can join over the network.
+- **Alone or together:** single matches, teams, five campaigns, survival against waves, a daily challenge, a war for the whole coast, and a walking island. Friends join in the same house or, with a code of six digits, over the internet.
 - **13 languages,** Arabic from right to left included.
 
 <table>

@@ -114,7 +114,7 @@ public sealed partial class TogetherScreen
         ClearFoot();
         _foot.Small(T("Back"), "back", Leave);
         AddRules(IsHost && !RaceGoes);
-        if (IsHost) AddAddress();
+        AddCode();
     }
 
     // ---- The coasts that the game draws ----
@@ -143,32 +143,13 @@ public sealed partial class TogetherScreen
     private protected override bool OffersAnother => _shown!.Running == null && _session!.Evening is { IsEmpty: false };
     private protected override void ShowMap() { TakeMap(() => { }); Refresh(); }
 
-    private string OwnAddress()
+    private bool _onlyHouse;    // the phone book is silent, so nobody far away finds this table
+    private void FollowBook(Session session)
     {
-        string address = _address4 ?? HouseCall.Own()?.ToString() ?? "";
-        return address != "" && _session!.Port != UdpCarrier.UsualPort && _address4 == null ? $"{address}:{_session.Port}" : address; // no text
+        if (session.OnlyHouse == _onlyHouse) return;
+        _onlyHouse = !_onlyHouse;
+        if (_stands && _window == null) ShowGo();
     }
-
-    /// <summary>What a friend has to type when he is not in the same house, or is not found by himself.</summary>
-    private void AddAddress()
-    {
-        string address = OwnAddress();
-        if (address == "") return;
-        // It shows the address, and a press copies it.
-        Button copy = null!;
-        copy = _foot.Small($"{T("Address")}: {address}", "copy", () => // no text
-        {
-            DisplayServer.ClipboardSet(address);
-            string said = copy.Text;
-            (copy.CustomMinimumSize, copy.Text, copy.Disabled) = (copy.Size, T("Copied").Caps(), true);
-            GetTree().CreateTimer(1.5).Timeout += () => { if (IsInstanceValid(copy)) (copy.CustomMinimumSize, copy.Text, copy.Disabled) = (new Vector2(0, copy.CustomMinimumSize.Y), said, false); };
-        });
-        copy.Name = "Copy"; // no text
-    }
-
-    private string? _address4;
-    /// <summary>For pictures: they show no real address.</summary>
-    internal void PretendAddress(string address) => _address4 = address;
 
     private protected override void Close()
     {
@@ -250,7 +231,7 @@ public sealed partial class TogetherScreen
     /// <summary>Who is alone at the own table goes to the other one. When both are alone, only one of them is asked to go.</summary>
     private void LookBeside(Session session)
     {
-        bool alone = Meets && session.Table is { } table && AwaitsSomebody(session, table);
+        bool alone = Meets && session.Near && session.Table is { } table && AwaitsSomebody(session, table);
         Invitation? other = null;
         if (alone)
         {
@@ -289,7 +270,7 @@ public sealed partial class TogetherScreen
         Chair? other = all.FirstOrDefault(c => c.Land == LandState.Other), draws = all.FirstOrDefault(c => c.Land == LandState.Waits);
         string[] rest = [.. all.Where(c => c is { Kind: ChairKind.Person, Ready: false }).Select(c => c.Name)];
         bool waits = IsHost && AwaitsSomebody(_session!, _shown);
-        string enemy = waits ? T("Nobody else is here") : _shown.Missing == "enemy" && _shown.Race != null || all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
+        string enemy = waits ? _onlyHouse ? T("No internet: only friends near you") : T("Nobody else is here") : _shown.Missing == "enemy" && _shown.Race != null || all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
         // They still read how the last match went. Nobody begins without them.
         string[] away = [.. _shown.Chairs.Where(c => c is { Kind: ChairKind.Person, Away: true } && c != Mine).Select(c => c.Name)];
         string why = away.Length > 0 ? T($"At the result: {Menu.Facts(away)}") : enemy != "" ? enemy : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : (IsHost || Mine.Ready) && _shown.Missing == "ready" ? $"{T("Not ready")}: {Menu.Facts(rest)}" : IsHost || !Mine.Ready || _shown.Missing != null ? "" : T($"{_shown.Chairs[0].Name} can start now");

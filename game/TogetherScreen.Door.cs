@@ -16,6 +16,7 @@ public sealed partial class TogetherScreen
 
     private void BuildDoor(string typed)
     {
+        if (typed == "") typed = FarDoor.Last;
         var page = new Control { Theme = Menu.Theme, MouseFilter = MouseFilterEnum.Ignore, TextureFilter = TextureFilterEnum.LinearWithMipmaps };
         AddChild(page);
         page.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -43,15 +44,10 @@ public sealed partial class TogetherScreen
         Conquest.Alliance? war = Wars.Newest;
         Button coast = _foot.Small(war == null ? T("CONQUEST") : Menu.Facts(T("CONQUEST"), T($"Round {war.War.Round}")), "flag", OpenWar);
         coast.Name = "OpenWar"; // no text
-        Button join = _foot.Small(T("JOIN"), "door", JoinTyped); // no text
-        (join.Name, join.Disabled) = ("JoinTyped", typed.Trim() == ""); // no text
-        _address = Letters(_foot.Keys, "AddressField", typed, 60, T("Address"), Kit.Text); // no text
-        _foot.Keys.MoveChild(_address, join.GetIndex());
-        _address.TextSubmitted += _ => JoinTyped();
-        _address.TextChanged += text => join.Disabled = text.Trim() == "" || _session != null;
+        AddField(typed);
         Button open = _foot.Begin(T("OPEN A MATCH"), OpenMatch);
         open.Name = "OpenMatch"; // no text
-        _ways.AddRange([coast, join, open]);
+        _ways.AddRange([coast, open]);
         // The newest match that was left with friends. Somebody who comes back the next day looks for it here.
         _left = Saves.Shelf.List().FirstOrDefault(s => s is { Trouble: SaveTrouble.None, Ended: false, Head.IsForFriends: true });
         ShowHouses(Houses);
@@ -83,7 +79,7 @@ public sealed partial class TogetherScreen
     // Each is as high as a band of the set-up, and more than have room are scrolled.
     private void SizeHouses()
     {
-        HouseKey[] all = [.. _houses!.FindChildren("House*", "Button", true, false).OfType<HouseKey>()]; // no text
+        HouseKey[] all = [.. _houses!.FindChildren("*", "Button", true, false).OfType<HouseKey>()]; // no text
         float each = Math.Clamp(_houses.Size.Y / Math.Max(1, all.Length), 132, 176);
         foreach (HouseKey key in all) key.CustomMinimumSize = new Vector2(0, each);
         _shore!.Taken = all.Length * each;
@@ -120,10 +116,13 @@ public sealed partial class TogetherScreen
         if (_houses == null) return;
         string focused = Focused;
         foreach (Node old in _houses.GetChildren()) { _houses.RemoveChild(old); old.QueueFree(); }
-        _shore!.Looks = all.Count == 0;
-        SaveEntry? left = all.Any(o => o.Mine) ? null : _left; // the friend has opened it already: COME BACK stands there
-        if (all.Count == 0 && left == null) return;
+        if (_choices.Length > 0) all = [];
+        _shore!.Looks = all.Count == 0 && _choices.Length == 0;
+        SaveEntry? left = all.Any(o => o.Mine) || _choices.Length > 0 ? null : _left; // the friend has opened it already: COME BACK stands there
+        (string Name, TableCode Way)[] friends = _choices.Length > 0 || _pretended != null ? [] : [.. FarDoor.Guests.Tables.Where(f => all.All(o => o.Host != f.Name)).Take(3)];
+        if (all.Count == 0 && left == null && _choices.Length == 0 && friends.Length == 0) return;
         (_, VBoxContainer list) = RecordScreen.Scroll(_houses, 0);
+        ShowChoices(list);
         if (left != null)
         {
             SaveHead head = left.Head!;
@@ -141,6 +140,14 @@ public sealed partial class TogetherScreen
             var key = new HouseKey(one.Map, host, AboutOf(one), StateOf(one), this) { Name = $"House{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine && !CanWatch(one) || !one.Runs && one.People >= one.Places || _session != null }; // no text
             key.SetMeta(Says, host);
             key.Pressed += () => { Main.Click(); JoinHouse(one); };
+            list.AddChild(key);
+        }
+        // Friends from before, at whose tables I have sat: wherever they are, and without a code.
+        foreach (var friend in friends)
+        {
+            var key = new HouseKey("", Full(friend.Name), T("Friend from before"), T("JOIN"), this) { Name = $"Friend{list.GetChildCount()}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = _session != null }; // no text
+            key.SetMeta(Says, Full(friend.Name));
+            key.Pressed += () => { Main.Click(); if (_session == null && !_finds) Join(() => FarDoor.Join(FarDoor.To(friend)), friend.Name); };
             list.AddChild(key);
         }
         SizeHouses();
@@ -205,6 +212,8 @@ public sealed partial class TogetherScreen
     {
         public float Room, Slant, Foot;
         public bool Looks { get; set { field = value; QueueRedraw(); } }
+        /// <summary>What happens now with the table that somebody goes to. Empty: it is looked for matches near by.</summary>
+        public string Now { get; set { field = value; QueueRedraw(); } } = "";
         private readonly Texture2D _sea = Handed.Picture("victory"); // no text
         /// <summary>So much of its height is covered by the matches. The picture begins below them.</summary>
         public float Taken { get; set { field = value; QueueRedraw(); } }
@@ -232,7 +241,7 @@ public sealed partial class TogetherScreen
                 Color deep = new(Kit.Ground, 0.86f), clear = new(Kit.Ground, 0);
                 DrawPolygon([new(Room, foot - 190), new(Size.X, foot - 190), new(Size.X, foot - 70), new(Room, foot - 70)], [clear, clear, deep, deep]);
                 DrawRect(new Rect2(Room, foot - 70, Size.X - Room, 200), deep);
-                string says = T("Looking for matches").Caps();
+                string says = (Now != "" ? Now : T("Looking for matches")).Caps();
                 Look.Plain(this, new Vector2(middle, foot - 54), says, Menu.Letters(says, Kit.Great, Size.X - Room - 80, Look.Title, true), Kit.Rest, HorizontalAlignment.Center, Look.Title);
                 // One after the other: it goes on.
                 int now = (int)(Time.GetTicksMsec() / 400 % 4);
@@ -245,21 +254,29 @@ public sealed partial class TogetherScreen
     private void ShowFoot()
     {
         bool knocks = _session is { Stage: Phase.Knocking };
-        foreach (Button way in _ways.Where(IsInstanceValid)) way.Disabled = knocks || _finds || way.Name == "JoinTyped" && _address?.Text.Trim() == ""; // no text
+        foreach (Button way in _ways.Where(IsInstanceValid)) way.Disabled = knocks || _finds || way.Name == "JoinTyped" && _address?.Text.Trim() == "" && !Pad.InUse; // no text
         if (_message == null) return;
-        _message.Text = _awaits > SaysWhy && HostNow is { Length: > 0 } host ? T($"{host} is loading the match") : knocks || _finds ? T("Connecting") : _said;
+        _message.Text = _awaits > SaysWhy && HostNow is { Length: > 0 } host ? T($"{host} is loading the match") : _stoodAt is { } door ? door.OtherKey ? T($"{NameAt(door)} has another key than last time, and is asked") : T($"{NameAt(door)} is asked to let you in") : _choices.Length > 0 ? T("Two tables have this code") : knocks || _finds ? _session is { Code: not null, FarStage: FarStage.Asks } ? T("Looking for the table") : T("Connecting") : _said;
+        _shore?.Now = knocks || _finds ? _message.Text : "";
         _message.AddThemeColorOverride("font_color", knocks || _finds || _awaits > 0 ? Kit.Quiet : Kit.Warning);
     }
+
+    /// <summary>Whoever has not chosen a name has the one that everybody has at first, and his crest.</summary>
+    internal static string Full(string called) => Called.NameOf(called) == "" ? Called.Of(T("Player"), Called.CrestOf(called)) : called;
+    private static string NameAt(FarTable table) => Full(table.Host);
 
     // The host opens his save: his friend has pressed, and would else read for half a minute that it connects.
     private const double SaysWhy = 1.5;
     private double _awaits;
+    private bool _asks, _padded;
     private string HostNow => _hostName != "" ? _hostName : _session?.PersonOf(_session.HostNumber)?.Name ?? "";
 
     private void FollowHost(double delta)
     {
         double before = _awaits;
         _awaits = _session is { AwaitsHost: true } ? before + delta : 0;
-        if (before <= SaysWhy != _awaits <= SaysWhy && IsInstanceValid(_message)) ShowFoot();
+        (bool asked, bool pad) = (_asks, _padded);
+        (_asks, _padded) = (_session is { Stage: Phase.Knocking, FarStage: FarStage.Asks }, Pad.InUse);
+        if ((before <= SaysWhy != _awaits <= SaysWhy || asked != _asks || pad != _padded) && IsInstanceValid(_message)) ShowFoot();
     }
 }

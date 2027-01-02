@@ -165,7 +165,7 @@ internal sealed partial class Referee
         if (old.Kind == ChairKind.Person)
         {
             Member member = _members.First(m => m.Chair == n);
-            if (chair.Kind != ChairKind.Person) { if (n == 0) return; _sentAway.Add(member.Print); SendAway(member, Refusal.SentAway); Table.Chairs[n] = chair with { Name = "", Ready = false }; TellTable(); return; }
+            if (chair.Kind != ChairKind.Person) { if (n == 0) return; _sentAway.Add(member.Print); SendAway(member, Refusal.SentAway); if (member.Pipe is Link link) Expels?.Invoke(link.There); Table.Chairs[n] = chair with { Name = "", Ready = false }; TellTable(); return; }
             chair = old with { Team = chair.Team, Extra = Math.Clamp(chair.Extra, 0, PlayerSetup.MostExtra), Ready = n == 0 || old.Ready }; // country, colour and place are his own wish: the page may still show those of a mission
         }
         else if (chair.Kind == ChairKind.Person) return;
@@ -301,6 +301,7 @@ internal sealed partial class Referee
         if (Setup == null) { foreach (Member member in _members.Where(m => m.Pipe!.Silence(now) > _settings.Gone).ToArray()) Stand(member); TellTrips(now); LookRace(now); TellPeersAtTable(); }
         else if (!Playing) WaitForLoading(now);
         else Play(now);
+        LookAtOrder(now);
         TellNews(now);
         if (_back.Count > 0 && Over) Again(); // as soon as nobody is in the middle of the list
         _last = now;
@@ -319,6 +320,7 @@ internal sealed partial class Referee
         if (Called.NameOf(name).Length == 0) name = Called.Of("?", Called.CrestOf(name));
         if (_sentAway.Contains(print)) { Refuse(Refusal.SentAway); return; }
         Member? known = _members.Find(m => m.Print == print);
+        if (known is { Pipe: Link old } && Misses != null && pipe is Link his && !old.There.Equals(his.There) && old.Silence(now) < 1000 && !known.Left) { _note($"{known.Name} is here already"); Refuse(Refusal.Running); return; } // nobody takes the chair of somebody who sits on it
         if (Setup != null)
         {
             // Only who was in the match from the start comes back into it.
@@ -711,7 +713,7 @@ internal sealed partial class Referee
     private void TellPeers(Func<Member, int> number)
     {
         _peersChanged = false;
-        var at = _members.Where(m => m.Pipe is Link).ToArray();
+        Member[] at = InOrder(number); // the first one goes on when the host is gone
         var parcel = new Parcel(Word.Peers).Num(at.Length);
         foreach (Member member in at) parcel.Byte((byte)number(member)).Put(((Link)member.Pipe!).There);
         ToAll(parcel);

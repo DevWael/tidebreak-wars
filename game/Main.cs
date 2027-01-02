@@ -46,6 +46,8 @@ public partial class Main : Node
         AddChild(_layer = new CanvasLayer { Layer = 2 });
         PadHand.Serve(this);
         string[] arguments = OS.GetCmdlineUserArgs();
+        FarDoor.Begin(arguments);
+        AddChild(new FarBell(this));
         // The speed test has begun the game again for its next part. After that it is a game like every other.
         bool part = !_begun && arguments.Length == 0 && SpeedTest.GoesOn();
         if (!part && !_begun && arguments.Length == 0) SpeedTest.TidyParts();
@@ -72,6 +74,7 @@ public partial class Main : Node
         else if (pictures != null) AddChild(new Pictures(this, pictures));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--diary=")) is { } diary) AddChild(new Diary(this, diary[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--stage=")) is { } stage) AddChild(new Stage(this, stage[8..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--abilities=")) is { } shown) AddChild(new AbilityStage(this, shown[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--range=")) is { } range) AddChild(new Range(this, range[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--inspect=")) is { } inspect) AddChild(new Inspect(this, inspect[10..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--curtain=")) is { } curtain) AddChild(new Curtain(this, curtain[10..]));
@@ -84,6 +87,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--sea-look=")) is { } seaLook) AddChild(new SeaLook(this, seaLook[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--great=")) is { } great) AddChild(new GreatRow(this, great[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--hits=")) is { } hits) AddChild(new HitsRow(this, hits[7..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--hours-row=")) is { } hours) AddChild(new HoursRow(this, hours[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
@@ -164,6 +168,7 @@ public partial class Main : Node
         LeaveTogether();
         LeaveRace();
         DropPeak();
+        TidebreakWars.Together.FarCarrier.LastWords(); // a door that the router has opened is closed again
         GetTree().AutoAcceptQuit = true; // the speed test has nothing to save
     }
 

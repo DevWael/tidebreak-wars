@@ -51,7 +51,7 @@ Each vent costs more to use as well: 1,450 for an [Extractor Bunker](Extractor-B
 
 <table>
 <tr>
-<td align="center" width="20%"><a href="Mule"><img src="images/card-mule.webp" width="150" alt="Mule"></a><br><a href="Mule">Mule</a><br><sub>790</sub></td>
+<td align="center" width="20%"><a href="Mule"><img src="images/card-mule.webp" width="150" alt="Mule"></a><br><a href="Mule">Mule</a><br><sub>765</sub></td>
 <td align="center" width="20%"><a href="Bulwark"><img src="images/card-bulwark.webp" width="150" alt="Bulwark"></a><br><a href="Bulwark">Bulwark</a><br><sub>1,250</sub></td>
 <td align="center" width="20%"><a href="Thunderhead"><img src="images/card-thunderhead.webp" width="150" alt="Thunderhead"></a><br><a href="Thunderhead">Thunderhead</a><br><sub>1,300</sub></td>
 <td align="center" width="20%"><a href="Static"><img src="images/card-static.webp" width="150" alt="Static"></a><br><a href="Static">Static</a><br><sub>800</sub></td>

@@ -38,7 +38,7 @@ A number below 5% is only there for the balance and is not shown, neither here n
 | Ukraine | Light vehicles are 11% faster |
 | Russia | Tanks do 7% more damage |
 | China | Factories make units 10% faster (its 3% lower prices are not shown) |
-| Egypt | Tanks wade at full speed, sea legs cost 50% less (its 1% on buildings is not shown) |
+| Egypt | Tanks wade at full speed, sea legs cost 50% less (its 4% on buildings is not shown) |
 | North Korea | Ships and hovercraft are 7% faster |
 | Iran | Drone Truck sends 4 drones at once (its 2% on hovercraft is not shown) |
 

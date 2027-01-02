@@ -36,6 +36,7 @@ These last a few seconds and then need time to recover.
 | **Sonar Ping** | [Lamplighter](Lamplighter), [Coxswain](Coxswain) | Finds hidden submarines and boats within 60 m for 8 seconds | every 43 s | yes |
 | **Star Shell** | [Groundswell](Groundswell) | Lights up the nearest enemy building for 12 seconds | every 40 s | yes |
 | **Surge Boost** | [Skiff Lancer](Skiff-Lancer), [Steppe Raider](Steppe-Raider), [Gun Truck](Gun-Truck), [Sea Tigers](Sea-Tigers), [Mule](Mule), [Splinter](Splinter) | 60% faster for 4 seconds | every 24 s | yes |
+| **Wall of Fire** | [Furnace](Furnace) | Burns for 12 seconds. Your own units can cross it | every 42 s | yes |
 
 ## Switched on and off
 

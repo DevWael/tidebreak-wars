@@ -30,6 +30,7 @@ public sealed partial class Builder
         if (gun.Embers > 0) gain = gain * (100 + gun.Burns * Math.Min(gun.Embers, 2 * Second) / Math.Max(1, gun.Reload) / 2) / 100;
         if (unit.Ambush > 0) gain = gain * (100 + unit.Ambush / 4) / 100;
         if (unit.Ability is { Effect: Effect.Magazine } spare) gain = gain * (100 + spare.Lasts * (100 - spare.Reload) / Math.Max(1, spare.Rest)) / 100;
+        if (unit.Ability is { Effect: Effect.FireWall } wall && enemy.Mover is not (Mover.Air or Mover.Ship)) gain = gain * (130 + 20 * Math.Min(beside, 4)) / 100; // its wall hits all who stand in a row
         return gain;
     }
 

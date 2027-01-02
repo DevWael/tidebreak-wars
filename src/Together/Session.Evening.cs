@@ -123,7 +123,7 @@ public sealed partial class Session
         if (_tableHeir >= 0) _goneFromTable.Add(_tableHeir);
         (_up, _knock, _farewell, _tableSince) = (null, 0, -1, now);
         _links.Clear();
-        int next = Persons.Select(p => p.Player).Where(c => c > 0 && !_goneFromTable.Contains(c) && (c == Chair || _peers.ContainsKey(c))).DefaultIfEmpty(Chair).Min();
+        int next = Persons.Select(p => p.Player).Where(c => c > 0 && !_goneFromTable.Contains(c) && (c == Chair || _peers.ContainsKey(c))).OrderBy(c => _rank.GetValueOrDefault(c, 99)).ThenBy(c => c).FirstOrDefault(Chair);
         if (next != Chair) { _tableHeir = next; return; }
         Note("the table goes on here");
         _tableHeir = -1;

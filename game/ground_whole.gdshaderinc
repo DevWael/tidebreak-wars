@@ -267,13 +267,13 @@ void fragment() {
 		float flat_look = 1.0 - clamp(dot(lean, -way), 0.0, 1.0), path = max(dot(lean, normalize(glitter.xyz - way)), 0.0);
 		vec3 light = mix(sky_in(way, lean) * vec3(0.78, 0.98, 1.20), vec3(dot(sky_in(way, lean), vec3(0.33))) * vec3(0.80, 0.98, 1.13) * 1.15, smoothstep(0.0, 0.4, weather_falls.z)) * (0.20 + 1.60 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * night.x) + vec3(1.0, 0.93, 0.78) * 0.16 * pow(path, 70.0) * glitter.w * sun * (1.0 - night.x);
 		light *= 1.0 + 0.38 * ripple * abs(ripple) + 0.10 * ripple; // short bright crests, long calm valleys
-		if (night.x > 0.0) light += 0.75 * lamps(place.xz + way.xz / max(length(way.xz), 0.1) * 6.0) + mix(MOON, EVENING, night.y) * night.z * 0.07 * pow(max(dot(lean, normalize(night_moon.xyz - way)), 0.0), 60.0);
+		if (night.x > 0.0) light += 0.75 * lamps(place.xz + way.xz / max(length(way.xz), 0.1) * 6.0) + hour_road.rgb * night.z * 0.07 * pow(max(dot(lean, normalize(night_moon.xyz - way)), 0.0), 60.0);
 		EMISSION += light * film * mix(0.35, 1.0, fog.y) * (1.0 - mist) * (1.0 - covered);
 	}
 	if (night.x > 0.0) {
 		// Lamps and fires light the ground, and the lines about the sea keep their light in the dark.
 		vec3 lit = lamps(place.xz);
-		EMISSION += (colour * lit + lit * (0.05 * shine + 0.35 * puddle + 0.16 * mist + 0.07 * damp)) * mix(0.12, 1.0, fog.y) * (1.0 - covered);
+		EMISSION += (colour * lit + lit * (0.05 * shine + 0.22 * puddle + 0.40 * mist + 0.07 * damp)) * mix(0.12, 1.0, fog.y) * (1.0 - covered);
 		EMISSION += colour * night.x * (0.30 * floods * preview + 0.45 * (1.0 - smoothstep(1.0, 2.4, reaches)) * inside * warning) * (1.0 - covered);
 	}
 	NORMAL_MAP = vec3(mix(detail.rg, vec2(0.5), max(0.5 * damp, film)), 1.0);

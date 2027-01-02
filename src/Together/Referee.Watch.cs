@@ -19,6 +19,11 @@ internal sealed partial class Referee
     private long _askedAt = -1_000_000;                     // nobody is asked twice in a minute, whoever asks
     private int[] _dealt = [];                              // the number in the match of each chair
 
+    private readonly Dictionary<ulong, int> _sideOf = [];   // on which side somebody has played in this match: he has seen what it sees
+
+    /// <summary>A friend can still come into the match that runs: there is an army that a computer leads.</summary>
+    public bool MayComeLate => Playing && Setup!.War == 0 && !Over && !Closed && _members.Count(m => !m.Left) + _watchers.Count < World.MostPlayers && Enumerable.Range(0, Setup.Players.Length).Any(IsFree);
+
     /// <summary>A stranger knocks while a match runs.</summary>
     private void LetWatch(Pipe pipe, string name, string country, ulong print, int has, long now)
     {
@@ -91,6 +96,10 @@ internal sealed partial class Referee
             case Word.Did: member.Says(from.Num(0), _next); break;
             case Word.Ask:
                 int player = from.Num(0, World.MostPlayers - 1);
+                // Whoever has given an army back gets one of the same side only.
+                if (_sideOf.TryGetValue(member.Print, out int side) && player < Setup!.Players.Length && Setup.Players[player].Side != side) break;
+                // Whom the host has let in at the door chooses, and nobody is asked once more.
+                if (Playing && _gathers < 0 && _asks?.Player != player && member.Loaded && IsFree(player) && member.Pipe is Link link && IsFriend?.Invoke(link.There) == true) { Hand(member, player, now); break; }
                 if (_asks == null && Playing && now - _askedAt > AskRests && member.Loaded && IsFree(player))
                 {
                     (_asks, _askedAt) = ((member, player, now, []), now);
@@ -128,6 +137,8 @@ internal sealed partial class Referee
 
     private void Hand(Member member, int player, long now)
     {
+        foreach (Member before in _members.Where(m => m.Player == player)) _sideOf[before.Print] = Setup!.Players[player].Side;
+        _sideOf[member.Print] = Setup!.Players[player].Side;
         _members.RemoveAll(m => m.Player == player); // he has left, and may come back as somebody who watches
         _watchers.Remove(member);
         (member.Player, member.Chair, member.Presence, member.CatchesUp, member.AwaySince, member.StuckSince) = (player, Array.IndexOf(_dealt, player), Presence.Here, true, now, -1);
@@ -145,6 +156,7 @@ internal sealed partial class Referee
     {
         foreach (Member member in _watchers.Where(w => w.Chair >= 0).ToArray()) { _watchers.Remove(member); _members.Add(member); }
         _asks = null;
+        _sideOf.Clear();
     }
 
     /// <summary>And those who came in the middle find a chair.</summary>

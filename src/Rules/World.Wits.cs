@@ -47,6 +47,8 @@ public enum Wit
     Insists = 1048576,
     /// <summary>Whoever is ahead of the tanks of his group lets them pass, also when the tanks are the slowest.</summary>
     Passes = 2097152,
+    /// <summary>At one key only as many use an ability as there is work for, and crews know more moments for it: docs/abilities.md.</summary>
+    Turns = 4194304,
     All = ~0,
 }
 

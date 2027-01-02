@@ -544,6 +544,8 @@ public sealed partial class Builder
             if (unit.Role == Role.Raider && count < 4) score = score * 3 / 2;
             // No admiral is without the ship that only his country has: the first one comes before more of the usual ones.
             if (unit.Role == Role.Vessel && count == 0 && unit.Army is not ("nato" or "soviet")) score = score * 9 / 5;
+            // One or two who throw a wall of fire change a battle for everybody beside them. No duel shows it.
+            if (unit.Ability.Effect == Effect.FireWall && Me.Supply > 14 && count < Math.Clamp(Me.Supply / 30, 1, 2)) score *= 2;
             // Who can never get to the enemy only helps to guard the base.
             if (!CrossesOver(unit.Mover)) score /= 4;
             // Ships rule the harbour and the shore, but only land units finish a base on high ground.
@@ -620,7 +622,7 @@ public sealed partial class Builder
         return harm * to.Cost / to.Health * 10 / from.Cost * Math.Clamp(gun.Range * 100L / far, 40, 180) / 100;
     }
 
-    /// <summary>Easy forgets about abilities, Medium leaves them to the crews, and better players let units hold their ground too.</summary>
+    /// <summary>Easy forgets about abilities. Medium leaves them to the crews, all but the one that nails a tank to its place: that is for better players.</summary>
     private void PermitAbilities()
     {
         for (int on = 0; on < 2; on++)
@@ -628,7 +630,7 @@ public sealed partial class Builder
             int[] units = [.. _mine.Where(i => _world.TypeOf(i).Ability.Use != AbilityUse.None && _world.Auto[i] == (on == 0) && Wanted(_world.TypeOf(i).Ability) == (on == 1))];
             if (units.Length > 0) Give(OrderKind.SetAuto, on, units);
         }
-        bool Wanted(Ability ability) => ability.Auto ? _level > BotLevel.Easy : _level >= BotLevel.Hard;
+        bool Wanted(Ability ability) => ability.Auto || ability.Range == 100 ? _level > BotLevel.Easy : _level >= BotLevel.Hard;
     }
 
     /// <summary>Engineers go along behind an attack and take what it has shot half to pieces.</summary>

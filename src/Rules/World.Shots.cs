@@ -160,7 +160,7 @@ public sealed partial class World
             int reach = gun.Blast > 0 ? gun.Blast : Contact;
             for (int i = 0; i < Count; i++)
             {
-                if (!Alive[i] || IdOf(i) == shot.Shooter) continue;
+                if (!Alive[i] || IdOf(i) == shot.Shooter || gun.Spares && Team[i] == shot.Team) continue;
                 int harm = Types.Harm(gun, Body(i));
                 if (harm == 0) continue;
                 int far = FarFrom(i, shot.ToX, shot.ToY, reach);

@@ -161,7 +161,7 @@ public class WarriorTests
     // ---- Copies ----
 
     [Fact]
-    public void Copies_draw_fire_hurt_nobody_and_are_gone_after_one_hit()
+    public void Copies_draw_fire_hurt_nobody_and_are_gone_at_once_under_a_big_weapon()
     {
         int magician = Put("illusionist", 0, 0), tank = Put("halberd", 0, 4), foe = Quiet(Put("bulwark", 1, 26));
         Order(OrderKind.Ability, magician, -1);
@@ -179,13 +179,28 @@ public class WarriorTests
         Assert.Contains(_world.Events, e => e.Kind == EventKind.Shot && copies.Contains(e.Unit));
         Assert.Equal(before, Lost(foe));
         int lost = _world.LostInBattle[0];
-        _world.Harm(copies[0], 1, 1);
+        _world.Harm(copies[0], 1, 1); // a big weapon ends it at once
         Run(1);
         Assert.False(_world.Alive[copies[0]]);
         Assert.Contains(_world.Events, e => e.Kind == EventKind.CopyGone && e.Unit == copies[0]);
         Assert.Equal(lost, _world.LostInBattle[0]);
         Run(26 * Second);
         Assert.All(copies, i => Assert.False(_world.Alive[i] && _world.IsCopy(i)));
+    }
+
+    [Fact]
+    public void A_bullet_does_not_end_a_copy_but_half_of_its_health_does()
+    {
+        int magician = Put("illusionist", 0, 0), tank = Put("halberd", 0, 4);
+        Order(OrderKind.Ability, magician, -1);
+        Run(2);
+        int copy = Enumerable.Range(0, _world.Count).First(i => _world.IsCopy(i)), full = _world.Health[copy], id = _world.IdOf(copy), least = full;
+        int foe = Put("bulwark", 1, 24);
+        Order(OrderKind.Attack, foe, -1, copy);
+        for (int n = 0; n < 24 * Second && _world.SlotOf(id) >= 0 && _world.Alive[copy]; n++) { least = _world.Health[copy]; Run(1); }
+        Assert.InRange(least, full / 2, full - 1);      // it was hit, and stood
+        Assert.False(_world.Alive[copy]);
+        Assert.True(_world.Tick < 22 * Second);         // and not because its time was up
     }
 
     [Fact]

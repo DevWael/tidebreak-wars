@@ -25,7 +25,7 @@ public sealed partial class World
         }
         if (command.Kind == OrderKind.SetAuto) { foreach (int i in units) Auto[i] = command.Cell > 0; return; }
         if (command.Kind == OrderKind.SetCare) { foreach (int i in units) Cares[i] = command.Cell > 0; return; }
-        if (command.Kind == OrderKind.Ability && !command.Queue) { foreach (int i in units) UseAbility(i); return; }
+        if (command.Kind == OrderKind.Ability && !command.Queue) { UseInTurn(units); return; } // World.Turns.cs
         if (!command.Queue) foreach (int i in units) if (Order[i] == OrderKind.LayMines) _work[i] = 0; // what it did for a mine is not a start of the next work
         if (command.Kind == OrderKind.Leave && !command.Queue) { foreach (int i in units) if (TypeOf(i).Seats > 0) LetOut(i); else ComeOut(i); return; }
         if (command.Kind is OrderKind.Patrol or OrderKind.Escort) { ObeyStanding(command, units); return; }
@@ -189,6 +189,7 @@ public sealed partial class World
             if (ability.Effect == Effect.Magazine) _reload[i] = 0;
             if (ability.Effect == Effect.Storm) RaiseStorm(i, ability);
             if (ability.Effect == Effect.Flare) RaiseFlare(i, ability);
+            if (ability.Effect == Effect.FireWall) RaiseWall(i);
             Note(EventKind.Used, i, -1);
         }
     }
