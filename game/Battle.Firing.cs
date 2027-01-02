@@ -124,11 +124,17 @@ public partial class Battle
         bool powered = flying.Wing is Wing.Dart or Wing.Brute or Wing.Pair or Wing.Bee;
         Vector3 at = MissileModels.Between(gun, flying.Muzzle, end, powered ? share * (0.45f + 0.55f * share) : share, flying.Seed, flying.Steep) + carry * share * (1 - share) * (1 - share);
         if (powered) at += Swings(flying, share, hand);
+        if (flying.Wing is Wing.Stick or Wing.Silent or Wing.Crystal or Wing.Hand)
+        {
+            // Its aircraft flies on above it, just as fast, and would hide it all the way: so it falls behind and a little to one side.
+            at.Y = Mathf.Lerp(flying.Muzzle.Y, end.Y, 0.55f * share + 0.45f * share * share);
+            at += (new Vector3(flying.Along.Z, 0, -flying.Along.X) * (flying.Seed < 0.5f ? 38 : -38) - carry * 0.5f) * share * (1 - share) * (1 - share);
+        }
         if (flying.Wing == Wing.Glider)
         {
             // The jet is as fast as its bomb and would hide it all the way. So it drops like a stone, then its wings open and carry it flat to where it must be.
             at.Y = Mathf.Lerp(flying.Muzzle.Y, end.Y, 1 - (1 - share) * (1 - share));
-            at += new Vector3(flying.Along.Z, 0, -flying.Along.X) * (flying.Seed < 0.5f ? 14 : -14) * share * (1 - share) * (1 - share);
+            at += new Vector3(flying.Along.Z, 0, -flying.Along.X) * (flying.Seed < 0.5f ? 52 : -52) * share * (1 - share) * (1 - share);
         }
         return at;
     }

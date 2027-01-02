@@ -96,9 +96,12 @@ public partial class Effects
         {
             // A needle of light, and a small cross where it leaves.
             Add(Kind.Tracer, from, there, 0.11f + 0.19f * Height, 0, flies + 0.04f, dress.Shot with { A = Spindle }, wait, fly: flies, more: 3.4f + 1.6f * Height);
-            Add(Kind.Beam, from, there, 0.03f + 0.05f * Height, 0, 0.20f, dress.Shot * 0.55f, wait + flies * 0.5f);
-            Glares(Glare.Cross, from + way * 0.1f, 0.75f * (1 + Height), dress.Hot, wait, 0.08f);
-            Add(Kind.Light, from, Vector3.Zero, 1.7f, 0, 0.14f, dress.Shot * 0.3f, wait);
+            Add(Kind.Beam, from, there, 0.05f + 0.06f * Height, 0, 0.26f, dress.Shot * 0.6f, wait + flies * 0.5f);
+            Glares(Glare.Cross, from + way * 0.1f, 1.3f * (1 + Height), dress.Hot, wait, 0.11f);
+            Add(Kind.Flash, from, way * 1.9f, 0.42f, 0, 0.11f, dress.Shot, wait);
+            Add(Kind.Light, from, Vector3.Zero, 2.2f, 0, 0.16f, dress.Shot * 0.3f, wait);
+            foreach (int to in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Smoke, from, side * to * 2.6f + Vector3.Up * 0.8f, 0.13f, 0.75f, Any(0.7f, 1.0f), Steam with { A = 0.5f }, wait + 0.03f, brake: 3.4f);
+            Add(Kind.Ribbon, from, there, 0.035f, 0.22f, 0.55f, new Color(0.80f, 0.90f, 1.0f, 0.24f), wait + flies, brake: _random.NextSingle());
             for (int n = 0; n < Some(2); n++) Add(Kind.Spark, from, way * Any(3, 7) + Around(2), 0.025f, 0, Any(0.1f, 0.2f), dress.Shot, wait);
             return true;
         }
@@ -219,12 +222,12 @@ public partial class Effects
     /// <param name="much">How much of it: 1 where it is dry and he runs.</param>
     public void StepOnLand(Vector3 place, Vector3 ahead, float to, float much)
     {
-        if (_far > 105 || _random.NextSingle() > (to == 0 ? 0.8f : 1.6f) * much * Calm) return;
+        if (_far > 105 || _random.NextSingle() > (to == 0 ? 1.1f : 1.6f) * much * Calm) return;
         Color under = DustOf(place), dust = (under.G > under.R * 1.02f && under.B < under.R ? new Color(0.80f, 0.68f, 0.50f) : under.Lerp(Dust, 0.2f)) with { A = 0.80f }; // between blades of grass there is earth
         Vector3 on = place + Vector3.Up * 0.10f;
         if (to == 0)
         {
-            Add(Kind.Smoke, on, -ahead * Any(0.5f, 1.3f) + Vector3.Up * Any(0.3f, 0.8f), 0.28f, 1.15f, Any(0.7f, 1.1f), dust, 0, place.Y, 2.6f, 0.15f);
+            Add(Kind.Smoke, on, -ahead * Any(0.5f, 1.3f) + Vector3.Up * Any(0.3f, 0.8f), 0.34f, 1.5f, Any(0.8f, 1.3f), dust, 0, place.Y, 2.6f, 0.15f);
             return;
         }
         for (int n = 0; n < 3; n++)

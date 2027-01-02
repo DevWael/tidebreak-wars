@@ -107,7 +107,7 @@ public partial class Effects
             {
                 bool great = Naval || might > 1.12f || gun.Range >= 70_000 && gun.Damage >= 120;
                 Add(Kind.Tracer, barrel, there, IsFlak(gun) ? 0.22f : (0.24f + 0.20f * might) * (Naval ? 1.35f : 1), 0, flies + 0.04f, dress.Shot with { A = Slug }, wait, fly: flies, more: great ? 15 : 9);
-                if (IsFlak(gun)) { Rattle(dress, barrel, way, side, 1.3f, wait, false); continue; }
+                if (IsFlak(gun)) { Rattle(dress, barrel, way, side, 2.1f, wait, false); continue; }
                 // The line of hot air behind the shell of a great gun shows where it went.
                 if (great) Add(Kind.Ribbon, barrel, there, (Naval ? 0.24f : 0.14f) * might, 0.7f, Naval ? 1.1f : 0.75f, new Color(0.86f, 0.88f, 0.9f, Naval ? 0.5f : 0.34f), wait + flies * 0.6f, brake: _random.NextSingle(), more: 0);
                 Muzzle(dress, barrel, way, side, might, wait, low);
@@ -166,9 +166,10 @@ public partial class Effects
 
     private void Rattle(in Dress dress, Vector3 end, Vector3 way, Vector3 side, float might, float wait, bool low)
     {
-        for (int n = 0; n < 2; n++) Add(Kind.Flash, end, way * Any(2.3f, 3.2f) * (0.6f + might), 0.85f * (0.6f + 0.6f * might), 0, Naval ? 0.12f : 0.06f, dress.Hot, wait + n * 0.09f);
+        // A small gun fires fast, so its fire has to stand for a moment, or most pictures of it would be dark.
+        for (int n = 0; n < 2; n++) Add(Kind.Flash, end, way * Any(2.9f, 3.9f) * (0.6f + might), 1.1f * (0.6f + 0.6f * might), 0, Naval ? 0.12f : 0.085f, dress.Hot, wait + n * 0.09f);
         Add(Kind.Light, end + way * 0.6f, Vector3.Zero, 3 * (0.5f + might), 0, 0.17f, dress.Hot * 0.33f, wait);
-        if (_random.NextSingle() < 0.6f * Calm) Add(Kind.Smoke, end + way, way * 5 + Vector3.Up, 0.35f, 1.1f, Any(0.5f, 0.9f), dress.Smoke with { A = 0.34f }, wait + 0.05f, brake: 3);
+        if (_random.NextSingle() < 1.1f * Calm) Add(Kind.Smoke, end + way, way * 5 + Vector3.Up, 0.45f, 1.8f * Math.Max(0.8f, might), Any(0.7f, 1.2f), dress.Smoke with { A = 0.5f }, wait + 0.05f, brake: 3);
         if (low && dress.Brass && _far < 170) Case(end - way * 1.8f, side, 0.13f, wait + 0.05f);
     }
 

@@ -21,7 +21,7 @@ uniform vec4 sign_ = vec4(0.30, 0.42, 0.0, 0.0); // how much larger is seen from
 uniform float leaves = 99.0; // what lies ahead of this in his hands is the rocket itself, in m: what he holds was made around z = 3
 uniform float dark_below; // from the usual height the coat of the Soviet Union is one broad dark block below the belt, and legs of NATO stay pale
 uniform float own_head; // 1: from the usual height his head keeps its own colour, because it tells what he is: a white helmet, a yellow one, a tall black hat. A judge found the others easier to know in the colour of the side
-uniform float sides; // what would look the same on both sides from the usual height: 1, the tube in his hands gets a broad band of his side; 2, his shoulders and his back get its colour though their own is strong, as that of fired clay
+uniform float sides; // what would look the same on both sides from the usual height: 1, the tube in his hands gets a broad band of his side; 2, his shoulders and his back get its colour though their own is strong, as that of fired clay; -1, what he holds is dark there, or a white gun is lost before a white man
 uniform float warm; // how much of that is left under the coat of a country
 
 varying flat vec3 team;
@@ -130,10 +130,18 @@ void vertex() {
 	vec2 tilt = vec2(dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[0].xyz), dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[2].xyz)) / dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz);
 	// His legs lean most. Above the belt he bends back to where he looks, or he would tip over like a board.
 	at.xz -= tilt * vec2(0.80, 0.30) * max(at.y - 0.90, 0.0);
-	if (first > 22.5 && first < 23.5) at.xz -= tilt * 1.2 * max(1.40 - body.y, 0.0);
+	if (first > 22.5 && first < 23.5) {
+		// A cape hangs from his shoulders in folds, and the wind runs down through it: each man has his own gusts.
+		float hangs = max(1.40 - body.y, 0.0), gust = 0.55 + 0.45 * sin(TIME * 0.83 + who * 2.3), runs = TIME * 3.4 + who * 1.9 - hangs * 5.5;
+		float folds = body.x * 19.0 + 1.3 * sin(runs * 0.5);
+		vec3 back = normalize(facing * sign(-facing.z + 0.001) * vec3(1.0, 0.0, 1.0) + vec3(0.0, 0.0, -0.4));
+		at.xz -= tilt * 1.2 * hangs;
+		at += back * hangs * (0.10 * gust * (1.0 + sin(runs)) + 0.050 * sin(folds)) + vec3(0.06 * hangs * gust * sin(runs * 0.7 + 1.0), 0.05 * hangs * gust, 0.0);
+		normal = normalize(normal - vec3(0.85 * cos(folds), 0.0, 0.0) * min(hangs * 1.6, 1.0) + vec3(0.0, 0.45 * gust * cos(runs), 0.0) * hangs * sign(normal.z));
+	}
 	if (hem > 0.0) {
 		// The edge swings a little, each man in his own time.
-		float swings = 0.11 * sin(INSTANCE_CUSTOM.y * 0.9 + who + body.x * 5.0 - hem * 4.0);
+		float swings = 0.11 * sin(INSTANCE_CUSTOM.y * 0.9 + who + body.x * 5.0 - hem * 4.0) + 0.13 * (0.5 + 0.5 * sin(TIME * 0.71 + who * 1.7)) * sin(TIME * 2.6 + who * 2.1 + body.x * 4.0 - hem * 5.0); // his steps, and the wind
 		// Where a leg pushes it out it falls in again below the knee, but not over the knees of one who sits.
 		float pushed = at.z - VERTEX.z, back = clamp(pushed * 1.7, -0.48, 0.52) * (1.0 - smoothstep(0.26, 0.40, pushed));
 		vec3 falls = normalize(vec3(normal.x * 0.05 - 1.1 * tilt.x, -1.0, swings - back - 1.3 * tilt.y));
@@ -147,7 +155,7 @@ void vertex() {
 	else if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : has < 5.5 ? abs(man - 2.0) > 0.5 : has < 6.5 ? man < 1.5 || man > 3.5 : man > 3.5)) at = vec3(0.0, -4.0, 0.0);
 	if (empty > 0.5 && body.z > leaves) at = vec3(0.0, -4.0, 0.0);
 	NORMAL = normalize(normal);
-	VERTEX = at * (1.0 + 0.15 * high + 0.14 * far) + NORMAL * (0.022 * high + 0.045 * far); // from the normal height he is a little taller and stouter, or he would be a thin line
+	VERTEX = at * (1.0 + 0.36 * high + 0.20 * far) + NORMAL * (0.026 * high + 0.050 * far); // from the normal height he is taller and stouter, or he would be a thin line. UnitModels.Soldiers.cs, DrawSquad, moves them apart by as much
 	if (IN_SHADOW_PASS) VERTEX -= NORMAL * 0.030; // what throws his shade is slimmer than he is, or it would lie in dots on his face
 	TANGENT = normalize(along);
 	BINORMAL = normalize(cross(NORMAL, TANGENT)) * hand;
@@ -205,6 +213,7 @@ void fragment() {
 		painted = mix(painted, side_mark(team, enemy, body, 0.34, far) * (0.55 + 0.9 * bright), band);
 		mark = 0.7 * band;
 	}
+	if (sides < -0.5 && stuff < -0.5 && body.z > 2.0) painted *= mix(1.0, 0.16, high);
 	// And his colours are stronger there: each is only a few points on the screen.
 	painted = max(mix(vec3(dot(painted, vec3(0.3, 0.6, 0.1))), painted, 1.0 + 0.35 * far), 0.0) * (1.0 + 0.45 * far) + 0.012 * far;
 	if (stuff > -0.5) painted += vec3(0.032, 0.033, 0.037) * (1.0 - far); // black cloth and boots are grey in the light: without it legs in the shade were a hole

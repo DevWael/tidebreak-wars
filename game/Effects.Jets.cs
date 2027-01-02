@@ -11,7 +11,7 @@ public partial class Effects
 {
     private static readonly Color Lilac = new(1.25f, 0.55f, 2.1f), Gleam = new(1.9f, 1.25f, 0.32f);
     /// <summary>So far a missile falls before its engine lights, in m of its way.</summary>
-    public const float Free = 2.2f;
+    public const float Free = 1.1f;
 
     public static Wing WingOf(UnitType type, Weapon gun) => type.Model switch
     {
@@ -28,7 +28,7 @@ public partial class Effects
     public static Vector3 BodyOf(Wing wing) => wing switch
     {
         Wing.Dart => new(3.4f, 3.4f, 4.6f), Wing.Brute => new(6.2f, 6.2f, 4.6f), Wing.Pair => new(2.6f, 2.6f, 3.2f), Wing.Bee => new(2.4f, 2.4f, 2.2f),
-        Wing.Stick => new(5, 5, 2.6f), Wing.Glider => new(6, 6, 3.6f), Wing.Spear => new(4.6f, 4.6f, 6.4f), Wing.Silent => new(6.5f, 6.5f, 2.8f), Wing.Crystal => new(7.5f, 7.5f, 3.2f), _ => new(4.4f, 4.4f, 1.9f),
+        Wing.Stick => new(6.5f, 6.5f, 3.6f), Wing.Glider => new(8, 8, 5), Wing.Spear => new(4.6f, 4.6f, 6.4f), Wing.Silent => new(8, 8, 3.8f), Wing.Crystal => new(9.5f, 9.5f, 4.2f), _ => new(5.6f, 5.6f, 2.6f),
     };
 
     /// <summary>The paint of the body, and how much it is its own and not that of the side.</summary>
@@ -41,7 +41,8 @@ public partial class Effects
         {
             case Wing.Dart or Wing.Brute or Wing.Pair or Wing.Bee:
                 // The bolts that hold it are blown off.
-                Add(Kind.Light, from, Vector3.Zero, 0.9f, 0, 0.07f, dress.Hot * 0.8f);
+                Add(Kind.Light, from, Vector3.Zero, 2.2f, 0, 0.12f, dress.Hot * 0.5f);
+                Add(Kind.Flash, from, way * 4.2f, 0.9f, 0, 0.11f, dress.Hot);
                 for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, from, Vector3.Down * Any(1, 3) + Around(1), 0.35f, 1.3f, Any(0.5f, 0.8f), new Color(0.86f, 0.88f, 0.90f, 0.45f), brake: 3);
                 return true;
             case Wing.Stick or Wing.Glider or Wing.Spear or Wing.Silent or Wing.Crystal or Wing.Hand:
@@ -79,7 +80,7 @@ public partial class Effects
     private Vector3 Soars(Wing wing, in Dress dress, Vector3 last, Vector3 here, Vector3 way, float gone, float seed, float blink, bool between)
     {
         bool falls = wing is Wing.Stick or Wing.Glider or Wing.Spear or Wing.Silent or Wing.Crystal or Wing.Hand;
-        if (!falls && gone < Free) return here; // it has not lit yet
+        if (!falls && gone < Free) return last; // it has not lit yet. Its smoke begins at the wing all the same
         Color smoke = TrailOf(wing);
         void Flame(float size, Color hot)
         {
@@ -114,9 +115,9 @@ public partial class Effects
         (float thick, float grows, float lasts) = wing switch
         {
             Wing.Dart => (0.34f, 0.55f, 2.0f), Wing.Brute => (0.62f, 1.30f, 2.3f), Wing.Pair => (0.20f, 0.42f, 1.7f), Wing.Bee => (0.24f + 0.16f * Mathf.Sin(gone * 0.9f), 0.60f, 1.4f), Wing.Spear => (0.42f, 0.55f, 1.6f),
-            Wing.Glider or Wing.Stick => (0.13f, 0.35f, 0.9f), Wing.Crystal => (0.34f, 0.9f, 1.5f), _ => (0.12f, 0.4f, 0.7f),
+            Wing.Glider or Wing.Stick => (0.26f, 0.60f, 1.2f), Wing.Crystal => (0.55f, 1.3f, 1.6f), _ => (0.22f, 0.6f, 1.0f),
         };
-        if (wing is Wing.Glider or Wing.Stick) smoke.A = 0.42f;
+        if (wing is Wing.Glider or Wing.Stick) smoke.A = 0.66f;
         smoke.A *= 0.6f + 0.4f * Calm;
         Add(Kind.Ribbon, last, here - last, thick, grows, lasts * (0.5f + 0.5f * Calm), smoke, brake: seed, more: gone);
         // For a moment the smoke glows where the flame has been.

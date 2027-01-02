@@ -192,7 +192,7 @@ public partial class UnitModels
         if (!stands) stood = new Stood { Type = type.Index, Place = place, Heading = heading, Middle = middle };
         bool seen = _edges.See(place, model.Long + 6);
         // From high above men are drawn larger (soldier.gdshader), so they stand farther apart, or they would run into each other.
-        float wider = type.Figures > 1 ? 0.15f * Mathf.SmoothStep(110, 190, (place - _eye).Length()) : 0;
+        float wider = type.Figures > 1 ? 0.42f * Mathf.SmoothStep(110, 190, (place - _eye).Length()) : 0;
         Leaves(unit, moves);
         float sign = seen ? SignAt(m, place) : 0;
         bool near = seen && (place - _eye).LengthSquared() < (SeesSmall + 8) * (SeesSmall + 8);
@@ -258,6 +258,9 @@ public partial class UnitModels
         else if (type.Figures < 2) step = deed != Deed.None ? far : Trails(far);
         else if (moves || far > 0.45f || man.Speed > 0.3f && far > 0.08f) step = Math.Min(far, Math.Max(far * (1 - Mathf.Exp(-(2.6f + 1.8f * own) * _delta)), Math.Min(far, 0.9f * scale * _delta)));
         if (moves && !model.Rides && man.Speed < 0.3f && Gathers(unit, n, type.Figures)) step = 0;
+        // Who sits or lies in wait gets up first, and quickly: nobody is on his feet from one picture to the next.
+        bool rises = !model.Rides && aim == null && (moves || far > 0.45f) && (man.Does == "sit" || all.Waits && man.Does == "lie" || man.Does == "get_up" && man.Part < 0.9f) && all.Knows("get_up") && (man.At - _eye).LengthSquared() < SeesSmall * SeesSmall;
+        if (rises) step = 0;
         bool down = man.Does is "knocked" && man.Part < 1 && !moves;
         if (down) step = 0;
         if (model.Rides) far = 0; // he has gone already, and looks where he goes
@@ -299,6 +302,7 @@ public partial class UnitModels
         if (OnRope(unit, n) != null) wants = all.Has("rope", "drop");
         else if (man.Does == "rope" || man.Does == "fly" && deed != Deed.Flies && !moves && all.Knows("drop")) (wants, once, lands) = ("drop", true, true); // his knees take it
         else if (man.Does == "drop" && man.Part < 1) (wants, once) = ("drop", true);
+        else if (rises && deed is not (Deed.Swims or Deed.Flies)) wants = "get_up";
         else if (deed == Deed.Swims) wants = "swim";
         else if (deed == Deed.Flies) wants = all.Has("fly", "run");
         else if (deed == Deed.Cheers) wants = "cheer";
@@ -331,13 +335,13 @@ public partial class UnitModels
             if (wants == "drop") man.Part = lands ? TouchesDown : 0;
             if (PlaysOnce(wants) || halts) man.Part = 0;
             // Down into cover and up from the ground takes longer than from one step to the next.
-            man.Slow = once ? 0.07f : man.Does is "sit" or "knocked" or "duck" || wants is "duck" or "watch" or "lie" or "gaze" or "wave" or "easy" or "smoke" or "peer" or "check" or "stamp" ? 0.34f : Mixes;
+            man.Slow = once ? 0.07f : rises ? 0.16f : man.Does is "sit" or "knocked" or "duck" || wants is "duck" or "watch" or "lie" or "gaze" or "wave" or "easy" or "smoke" or "peer" or "check" or "stamp" ? 0.34f : Mixes;
             man.Does = wants;
         }
         man.Changed = Math.Min(1, man.Changed + _delta / Math.Max(once ? 0.07f : 0.05f, once ? 0 : man.Slow));
         SoldierMoves.Move move = all[man.Does];
         if (move.Stride > 0) man.Part += goes ? step / scale / move.Stride * (backwards ? -1 : 1) : _delta * 0.85f; // his feet hold the ground
-        else man.Part += _delta / move.Seconds * (once || halts || PlaysOnce(man.Does) ? 1 : 0.88f + 0.24f * own);
+        else man.Part += _delta / move.Seconds * (rises ? 2.2f : once || halts || PlaysOnce(man.Does) ? 1 : 0.88f + 0.24f * own);
         if (move.Loops && man.Part is >= 1 or < 0)
         {
             man.Part = Mathf.PosMod(man.Part, 1);
