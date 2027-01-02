@@ -402,7 +402,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     }
 
     /// <summary>Whether the open page of the controls has a picture below its lines. Without one the panel ends below the last of them.</summary>
-    private static bool HasPicture => _part != FixedPart && _part != PadPart + 1 && (_part < FirstKeys || _part > FixedPart || LinesOf(_part - FirstKeys) <= 6);
+    private static bool HasPicture => _part != PadPart + 1 && (_part < FirstKeys || _part >= FixedPart || LinesOf(_part - FirstKeys) <= 6);
 
     /// <summary>How many lines a group of keys has in each of the two columns.</summary>
     private static int LinesOf(int part) => ((part + 1 < Keys.Parts.Length ? (int)Keys.Parts[part + 1].First : Enum.GetValues<Act>().Length) - (int)Keys.Parts[part].First + 1) / 2;
