@@ -63,7 +63,7 @@
     {"id": "who", "when": [{"after": "turns", "seconds": 9}], "do": [{"say": "egypt", "text": "A wrong light! Now I know how that feels.", "mood": "the irony does not escape him"}]},
 
     {"id": "reads", "when": [{"after": "put-out"}, {"near": "near-x", "who": "own", "least": 2}], "do": [
-      {"done": "wrong"}, {"frail": "eleven"}, {"join": "crew"}, {"send": {"type": "grenadiers", "player": 0, "count": [3, 3, 2, 2], "at": "lamp-x"}},
+      {"done": "wrong"}, {"join": "crew"}, {"send": {"type": "grenadiers", "player": 0, "count": [3, 3, 2, 2], "at": "lamp-x"}},
       {"say": "north-korea", "text": "Leave my lamp alone. It is correct. Yours is wrong.", "mood": "steps out of the dark, snow on her cap"}]},
     {"id": "counted", "when": [{"after": "reads", "seconds": 7}], "do": [{"look": "ambush", "seconds": 12}, {"say": "north-korea", "text": "Behind your lamp waits the Returns Office. I have counted them. Twice.", "mood": "sees in the dark, it is her hobby"}]},
     {"id": "south", "when": [{"after": "reads", "seconds": 14}], "do": [{"goal": "third"}, {"say": "egypt", "text": "Ryu! You saved a light!", "mood": "wants to hug her, she is quicker"}]},
@@ -72,7 +72,7 @@
       {"send": {"type": "halberd", "player": 3, "count": 1, "at": "ambush", "order": "Hunt"}},
       {"send": {"type": "mule", "player": 4, "count": [0, 1, 1, 1], "at": "south-east", "order": "Hunt"}},
       {"send": {"type": "riflemen", "player": 3, "count": [1, 1, 2, 2], "at": "south-east", "order": "Hunt"}}]},
-    {"id": "at-y", "when": [{"after": "south"}, {"near": "near-y", "who": "eleven", "least": 1}], "do": [{"done": "third"}, {"goal": "last"},
+    {"id": "at-y", "when": [{"after": "south"}, {"near": "near-y", "who": "eleven", "least": 1}], "do": [{"done": "third"}, {"goal": "last"}, {"frail": "eleven"},
       {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "by-z"}}]},
     {"id": "at-z", "when": [{"after": "at-y"}, {"near": "near-z", "who": "eleven", "least": 1}], "do": [{"done": "last"}, {"calm": 0}, {"calm": [70, 60, 30, 1]}, {"goal": "sea"}, {"say": "north-korea", "text": "Hold here. The sea comes, and then nobody walks behind you.", "mood": "knows the minute"}]},
     {"id": "rush", "when": [{"after": "at-z", "seconds": 15}], "every": [50, 44, 40, 38], "times": 8, "until": "safe", "do": [
