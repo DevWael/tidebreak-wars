@@ -193,6 +193,7 @@ void fragment() {
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	float pale = smoothstep(mix(0.16, 0.045, fine), mix(0.34, 0.075, fine), min(min(colour.r, colour.g), colour.b)); // paint and concrete, not rubber, glass or steel
 	if (known && made != 1 && made != 10 && made != 8 && made != 11) pale = 0.0; // nobody paints brick, stone, glass and steel
+	if (lives == 1 && body.y < 11.3 && body.y > 0.9 && abs(facing.y) < 0.4) pale *= smoothstep(0.30, 0.45, min(min(colour.r, colour.g), colour.b)); // the steel and the warning on its legs are not painted over: tower()
 	float trim = step(0.5, paint);
 	if (house == 1) {
 		// The red paint of the Soviet Union takes the colour of the side: in full on roofs and domes, which are seen from above.

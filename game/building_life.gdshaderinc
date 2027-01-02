@@ -129,21 +129,22 @@ float band(float along) { float f = fract(along); return smoothstep(0.0, 0.25, f
 
 // The legs of the Brine Extractor: plates with bolts, rust that runs down from their seams, a warning in yellow and black where trucks pass, and salt at the foot.
 void tower(vec3 at, vec3 up, inout vec4 colour, inout vec4 detail) {
-	float pale = smoothstep(0.30, 0.42, min(min(colour.r, colour.g), colour.b)), low = smoothstep(0.35, 0.10, abs(up.y));
-	if (pale * low < 0.01 || at.y > 11.5) return;
-	float along = at.x * 0.74 + at.z * 0.67 + 1.7 * abs(up.x), seam = (fract(at.y / 1.7 + 0.35) - 0.5) * 1.7, flange = smoothstep(0.24, 0.21, abs(seam)), line = smoothstep(0.045, 0.015, abs(seam));
-	float bolt = smoothstep(0.075, 0.045, length(vec2((fract(along / 0.34) - 0.5) * 0.34, abs(seam) - 0.13)));
-	float lane = floor(along * 7.0), luck = fract(sin(lane * 12.99 + floor(at.y / 1.7 + 0.35) * 78.2) * 43758.5), below = fract(0.5 - seam / 1.7 - 0.13);
-	float runs = smoothstep(0.35, 0.95, luck) * smoothstep(luck, 0.0, below) * smoothstep(0.5, 0.2, abs(fract(along * 7.0) - 0.5));
-	float warns = smoothstep(1.35, 1.45, at.y) * smoothstep(2.75, 2.65, at.y), stripe = step(0.5, fract((at.y + along) * 0.85));
-	vec3 paint_ = mix(colour.rgb, colour.rgb * vec3(0.52, 0.56, 0.60), 0.75 * flange);
-	paint_ = mix(paint_, stripe > 0.5 ? vec3(0.62, 0.33, 0.02) : vec3(0.020), warns * (1.0 - 0.8 * flange));
-	paint_ = mix(paint_, vec3(0.20, 0.072, 0.022), 0.80 * runs);
-	paint_ *= 1.0 - 0.80 * line - 0.35 * smoothstep(3.0, 0.6, at.y) * (0.5 + 0.5 * luck);
-	paint_ = mix(paint_, vec3(0.085), 0.85 * bolt);
-	colour.rgb = mix(colour.rgb, paint_, pale * low);
-	detail.a = mix(detail.a, 0.85, pale * low * max(bolt, 0.5 * flange));
-	detail.b = mix(detail.b, 0.42, pale * low * bolt);
+	float pale = smoothstep(0.10, 0.20, min(min(colour.r, colour.g), colour.b)) * smoothstep(0.40, 0.18, abs(up.y));
+	if (pale < 0.01 || at.y > 11.3 || at.y < 0.9) return;
+	// The legs are square: across is the way along the face that is seen.
+	float across = abs(up.x) > abs(up.z) ? at.z : at.x, seam = (fract(at.y / 2.4 + 0.1) - 0.5) * 2.4, flange = smoothstep(0.30, 0.27, abs(seam)), line = smoothstep(0.07, 0.03, abs(seam));
+	float bolt = smoothstep(0.10, 0.06, length(vec2((fract(across / 0.36) - 0.5) * 0.36, abs(seam) - 0.17)));
+	float luck = fract(sin(floor(across * 5.0) * 12.99 + floor(at.y / 2.4 + 0.1) * 78.2) * 43758.5), below = fract(0.5 - seam / 2.4 - 0.12);
+	float runs = smoothstep(0.40, 0.9, luck) * smoothstep(0.75 * luck, 0.0, below) * (1.0 - flange);
+	float warns = smoothstep(1.5, 1.6, at.y) * smoothstep(3.7, 3.6, at.y), stripe = step(0.5, fract((at.y + across) * 0.62));
+	vec3 paint_ = colour.rgb * (0.80 + 0.20 * smoothstep(1.0, 9.0, at.y));
+	paint_ = mix(paint_, stripe > 0.5 ? vec3(0.66, 0.36, 0.02) : vec3(0.022), 0.92 * warns);
+	paint_ = mix(paint_, vec3(0.145, 0.155, 0.17), 0.85 * flange);
+	paint_ = mix(paint_, vec3(0.23, 0.085, 0.028), 0.62 * runs);
+	paint_ = mix(paint_, vec3(0.035), max(0.8 * line, 0.75 * bolt));
+	colour.rgb = mix(colour.rgb, paint_, pale);
+	detail.a = mix(detail.a, 0.8, pale * flange);
+	detail.b = mix(detail.b, 0.45, pale * flange);
 }
 
 // Changes what the picture of the model says at this point. Gives back 1 where something flows, on which no snow lies.
