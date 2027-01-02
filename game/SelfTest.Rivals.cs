@@ -87,7 +87,7 @@ public partial class SelfTest
         Check("after a match of a rival the way leads back to the rivals", FindButton(main, "Rivals") != null && FindButton(main, "Change set-up") == null);
         await Press("Play again");
         await Frames(3);
-        Check("she speaks on the loading screen, and the score stands there", Find<CommanderPoster>(main).Single(p => p.Name == "Poster") is { Says: not "", Rivalry: { } known } poster && RivalScore.Of(known) == "1 : 2" && poster.Says == RivalTalk.Before(known, known.Remembers(0)) && Fits() && Inside());
+        Check("she speaks on the loading screen, and the score stands there", Find<LoadingFace>(main).Single(p => p.Name == "Poster") is { Says: not "", Rivalry: { } known } poster && RivalScore.Of(known) == "1 : 2" && poster.Says == RivalTalk.Before(known, known.Remembers(0)) && Fits() && Inside());
         Shoot("rivals-loading");
         await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
         MatchSetup second = Running()!.Match.Setup;
@@ -142,7 +142,7 @@ public partial class SelfTest
         Settings.SetRivalsRemember(false);
         main.LoadMatch(battle.Match.Setup);
         await Frames(3);
-        Check("switched off nobody speaks of it", Find<CommanderPoster>(main).Single(p => p.Name == "Poster") is { Says: "" });
+        Check("switched off nobody speaks of it", Find<LoadingFace>(main).Single(p => p.Name == "Poster") is { Says: "" });
         await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
         Check("and nobody remembers, also when the same match begins again", Running()!.Match.Setup.Players.All(p => p.Memory == null));
         Settings.SetRivalsRemember(true);
