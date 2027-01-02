@@ -39,8 +39,8 @@ public partial class Battle
     private void LookAt(int[] units)
     {
         if (units.Length == 0) return;
-        Vector3 middle = Middle(units), at = Now.Place[units.MinBy(i => new Vector2(Now.Place[i].X - middle.X, Now.Place[i].Z - middle.Z).LengthSquared())];
-        LookAt(new Vector2(at.X, at.Z));
+        Vector3 middle = Middle(units);
+        LookAt(MiddleOf(units.MinBy(i => new Vector2(Now.Place[i].X - middle.X, Now.Place[i].Z - middle.Z).LengthSquared())));
     }
 
     /// <summary>Goes to the last event and says what it was, and to older ones when it is called again soon.</summary>

@@ -131,17 +131,13 @@ public partial class Battle
             (Vector3 from, Vector3 to, double when, float flies) = _slag[n];
             float part = (float)(_clock - when) / flies;
             if (part < 0) { if (part < -9) _slag.RemoveAt(n); continue; }
-            if (part < 1) { _effects.Glowing(from.Lerp(to, part) + Vector3.Up * 88 * part * (1 - part), 1.5f, delta); continue; }
+            if (part < 1) { Rock(from.Lerp(to, part) + Vector3.Up * 88 * part * (1 - part), (to - from) / flies + Vector3.Up * 88 * (1 - 2 * part) / flies, 1.9f, to.X * 0.31f % 1, part * flies, delta); continue; }
             _slag.RemoveAt(n);
             if (part > 1.6f) continue; // a jump in a replay
             bool wet = BedAt(to.X, to.Z) < WaterLevel - 0.3f;
             _effects.Explode(to, 1.5f);
             Quake(to, 0.25f);
-            if (wet) { _plumes.Column(to, 3); continue; }
-            Scars.Burn(to, 4.5f, 90);
-            Strikes.Marks.Burn(StrikeMarks.Kind.Heat, to, 5.5f, Now.Tick / (float)Tide.TicksPerSecond, 40);
-            KeepBurning(to + Vector3.Up * 0.8f, 1.5f, 22);
-            LightField(to);
+            Splashes(to, 0.6f, wet);
         }
         if (_sweep is not var (unit, since)) return;
         float age = (float)(_clock - since), strong = Mathf.SmoothStep(0, 0.35f, age) * Mathf.SmoothStep(Turns + 0.5f, Turns - 0.3f, age);

@@ -83,21 +83,9 @@ public partial class Effects
         Vector3 way = (to - from) with { Y = 0 };
         float far = way.Length();
         way = way.Normalized() * far * 0.8f + Vector3.Up * (10 + far * 0.12f);
-        Add(Kind.Light, from, Vector3.Zero, 12, 0, 0.5f, Slag * 0.7f);
-        for (int n = 0; n < 34; n++) Add(Kind.Spark, from + Around(1.5f), way * Any(0.35f, 0.75f) + Around(5), Any(0.18f, 0.42f), 0, Any(0.7f, 1.3f), Slag, Any(0, 0.12f));
+        Add(Kind.Light, from, Vector3.Zero, 20, 0, 0.5f, Slag * 0.7f);
+        for (int n = 0; n < 20; n++) Add(Kind.Spark, from + Around(1.5f), way * Any(0.35f, 0.75f) + Around(5), Any(0.18f, 0.42f), 0, Any(0.7f, 1.3f), Slag, Any(0, 0.12f));
         for (int n = 0; n < 6; n++) Add(Kind.Fire, from + Around(1.5f), way * 0.3f + Around(3), Any(1.2f, 2), 1.6f, Any(0.35f, 0.7f), Colors.White);
-    }
-
-    /// <summary>A drop of slag, or a rock out of the chimneys, on its way. Call it every frame.</summary>
-    public void Glowing(Vector3 place, float size, float delta)
-    {
-        Add(Kind.Light, place, Vector3.Zero, 3.4f * size, 0, 0.09f, Slag * 0.7f);
-        for (float rate = delta * 70; rate > 0; rate--)
-        {
-            if (rate < 1 && _random.NextSingle() > rate) return;
-            Add(Kind.Fire, place + Around(0.6f * size), Around(1), Any(0.8f, 1.4f) * size, 0.4f, Any(0.3f, 0.55f), Colors.White);
-            Add(Kind.Smoke, place + Around(0.6f), Around(1), 0.8f * size, 1.5f, Any(0.9f, 1.6f), Soot with { A = 0.5f });
-        }
     }
 
     /// <summary>The hammer strikes the ground.</summary>
@@ -109,7 +97,7 @@ public partial class Effects
         for (int n = 0; n < 10; n++) Add(Kind.Smoke, place + Vector3.Up * 3, new Vector3(Mathf.Sin(n * 0.63f), 0.3f, Mathf.Cos(n * 0.63f)) * Any(9, 14), 1.3f, 2.6f, Any(0.8f, 1.5f), Billow);
     }
 
-    /// <summary>The chimneys throw up what the furnace has. Rocks follow: see Glowing.</summary>
+    /// <summary>The chimneys throw up what the furnace has. Rocks follow: see Battle.Slag.cs.</summary>
     public void Erupt(Vector3 place)
     {
         Add(Kind.Light, place, Vector3.Zero, 24, 0, 1.2f, Slag);

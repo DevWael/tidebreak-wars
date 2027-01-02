@@ -15,7 +15,7 @@ public sealed partial class Plumes : Node3D
 
     public static readonly Color Soot = new(0.038f, 0.032f, 0.027f, 0.9f), Dust = new(0.44f, 0.37f, 0.29f, 0.62f), Foam = new(0.80f, 0.88f, 0.90f, 0.9f);
 
-    private const float Drop = -3; // the pieces need 3 s to go into the ground: see chip.gdshader
+    internal const float Drop = -3; // the pieces need 3 s to go into the ground: see chip.gdshader
     private readonly MultiMesh _puffs, _chips;
     private readonly ShaderMaterial _paint, _stuff;
     private readonly Random _dice = new(11);
