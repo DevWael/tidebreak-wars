@@ -63,7 +63,20 @@ He called the clover of the Nile and the young corn of the Salt Coast loose gree
 
 ## What it costs
 
-COSTS
+Counted with `tools/costs.py`, Storm Coast, the best pictures, both states of the same day. In brackets the change.
+
+| | Looks for each point | Drawn | Thousand corners | Thousand triangles | Drawings |
+| --- | --- | --- | --- | --- | --- |
+| Calm base | 18.52 (0%) | 1.45 (0%) | 624 (-11%) | 358 (-9%) | 442 (0%) |
+| Battle of 300 | 27 (0%) | 3.23 (0%) | 1,744 (0%) | 877 (0%) | 359 (-1%) |
+| Storm at night | 30 (0%) | 3.41 (+1%) | 1,773 (0%) | 885 (0%) | 342 (-1%) |
+| Village | 18.52 (0%) | 1.46 (-1%) | 861 (-9%) | 506 (-6%) | 668 (+2%) |
+| In the middle of a field of corn, from 60 m | 18.35 (-13%) | 1.34 (-11%) | 2,343 (-2%) | 1,196 (-6%) | 301 (-7%) |
+| The same from 20 m | 15.13 (-12%) | 1.44 (-13%) | 3,030 (+5%) | 1,748 (-1%) | 174 (0%) |
+
+**One thing is new:** the cards have holes, so points are worked out and thrown away: THROWN. Before there were none. From the height of play, and where no field is, there are none now either. `--budget` passes.
+
+**Units stand out from 205 m as before.** `tools/land_contrast.py` in fields of Storm Coast, Great Delta, Amber Estuary and Sunken Harbour: the colour of a unit is 33.4 steps from its ground, before 33.5. The ground itself is a little more restless, 12.0 against 11.7.
 
 ## Limits, and what is not proven
 
@@ -73,4 +86,5 @@ COSTS
 - **Thin cards show their straight lower edge** at the border of a field when one looks along it from 15 m.
 - The crowns of planes look a little large and pale from 60 m; the judge saw it too.
 - The simple renderer for old computers was looked at on Storm Coast only. Not looked at from near: the coasts Bay of the Mount, Ember Island, Strait of Malacca and Wadden Sea.
+- Where the small railway of Storm Coast crosses a field of wheat, the corn hides half of the rails.
 - Tracks in corn, boughs on the ground and brown crowns begin anew in a loaded match, as craters do.
