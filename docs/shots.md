@@ -50,7 +50,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [countries.jpg](../design/shots/countries.jpg) | [developers](developers.md) | Dark tanks of Egypt against French ones in camouflage | old | `stage.sh` |
 | [launch.jpg](../design/shots/launch.jpg) | [developers](developers.md) | A missile leaves its silo | old | `xvfb-run` |
 | [nuclear.jpg](../design/shots/nuclear.jpg) | [developers](developers.md) | The fireball and the shock wave over the enemy's base | old | `xvfb-run` |
-| [weapons.jpg](../design/shots/weapons.jpg) | [developers](developers.md) | The ten national weapons at work | today | `cp` |
+| [weapons.jpg](../design/shots/weapons.jpg) | [developers](developers.md) | The ten national weapons at work | old | `cp` |
 | [base.jpg](../design/shots/base.jpg) | [developers](developers.md) | A base with the build menu, and a Foundry making a Mule | old | `screens.sh` |
 | [record-page.jpg](../design/shots/record-page.jpg) | [developers](developers.md) | Your record: totals, a table by country, and the last matches | old | `screens.sh` |
 | [medals-page.jpg](../design/shots/medals-page.jpg) | [developers](developers.md) | The medals: four ranks of six, some won and some with a bar for what is still missing | old | `screens.sh` |
@@ -60,8 +60,8 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
 | [ARMOURY-hall.jpg](../design/shots/ARMOURY-hall.jpg) | [armoury](armoury.md) |  | old | `armoury.sh` |
-| [ARMOURY-near.jpg](../design/shots/ARMOURY-near.jpg) | [armoury](armoury.md) |  | today | `armoury.sh` |
-| [ARMOURY-range.jpg](../design/shots/ARMOURY-range.jpg) | [armoury](armoury.md) |  | today | `armoury.sh` |
+| [ARMOURY-near.jpg](../design/shots/ARMOURY-near.jpg) | [armoury](armoury.md) |  | old | `armoury.sh` |
+| [ARMOURY-range.jpg](../design/shots/ARMOURY-range.jpg) | [armoury](armoury.md) |  | old | `armoury.sh` |
 
 ### The camera
 
@@ -72,7 +72,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [camera-rain.jpg](../design/shots/camera-rain.jpg) | [camera](camera.md) | a giant in the rain | old | `stage.sh` |
 | [camera-night.jpg](../design/shots/camera-night.jpg) | [camera](camera.md) | a base at night | old | `stage.sh` |
 | [camera-snow.jpg](../design/shots/camera-snow.jpg) | [camera](camera.md) | snow | old | `stage.sh` |
-| [camera-row.jpg](../design/shots/camera-row.jpg) | [camera](camera.md) | the row of signs | today | `echo` |
+| [camera-row.jpg](../design/shots/camera-row.jpg) | [camera](camera.md) | the row of signs | old | `echo` |
 
 ### Powers, plans and allies
 
@@ -81,7 +81,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [POINT-15-choose.jpg](../design/shots/POINT-15-choose.jpg) | [powers](powers.md) | A choice is open | old | `stage.sh` |
 | [POINT-15-fight.jpg](../design/shots/POINT-15-fight.jpg) | [powers](powers.md) | Repair drop, smoke and a power cut | old | `stage.sh` |
 | [POINT-15-held.jpg](../design/shots/POINT-15-held.jpg) | [powers](powers.md) | The sea is held | old | `stage.sh` |
-| [POINT-33-asks.jpg](../design/shots/POINT-33-asks.jpg) | [teams](teams.md) | An ally who asks for help | today | `screens.sh` |
+| [POINT-33-asks.jpg](../design/shots/POINT-33-asks.jpg) | [teams](teams.md) | An ally who asks for help | old | `screens.sh` |
 | [POINT-33-coming.jpg](../design/shots/POINT-33-coming.jpg) | [teams](teams.md) | Two allies on their way | old | `screens.sh` |
 | [POINT-33-there.jpg](../design/shots/POINT-33-there.jpg) | [teams](teams.md) | An ally who is there | old | `screens.sh` |
 | [plan-arrow.jpg](../design/shots/plan-arrow.jpg) | [war-plan](war-plan.md) | An arrow over a flat waits for the sea | old | `plan-loading` |
@@ -114,7 +114,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [own-name-table.jpg](../design/shots/own-name-table.jpg) | [own-name](own-name.md) | The table | old | `screens.sh` |
 | [own-name-victory.jpg](../design/shots/own-name-victory.jpg) | [own-name](own-name.md) | The page of the victory | old | `screens.sh` |
 | [sharp-new.jpg](../design/shots/sharp-new.jpg) | [sharp-battles](sharp-battles.md) | The page, for somebody who has won nothing yet | old | `screens.sh` |
-| [sharp-battle.jpg](../design/shots/sharp-battle.jpg) | [sharp-battles](sharp-battles.md) | At the beginning | today | `screens.sh` |
+| [sharp-battle.jpg](../design/shots/sharp-battle.jpg) | [sharp-battles](sharp-battles.md) | At the beginning | old | `screens.sh` |
 | [sharp-won.jpg](../design/shots/sharp-won.jpg) | [sharp-battles](sharp-battles.md) | The end | old | `screens.sh` |
 | [survival-together-table.jpg](../design/shots/survival-together-table.jpg) | [survival](survival.md) | The table before the match | old | `screens.sh` |
 | [own-coast-page.jpg](../design/shots/own-coast-page.jpg) | [own-coast](own-coast.md) | The page: a coast on it, with everything that stands there | old | `screens.sh` |
@@ -145,8 +145,8 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
-| [power-bar-states.jpg](../design/shots/power-bar-states.jpg) | [power-bar](power-bar.md) | Its six states, by day: enough, the mouse on a factory, the mouse on a plant, nearly at the end, too little, cut by a spy | today | `screens.sh` |
-| [power-bar-arabic.jpg](../design/shots/power-bar-arabic.jpg) | [power-bar](power-bar.md) | In Arabic, at night, 1280 x 720 with the largest letters | today | `screens.sh` |
+| [power-bar-states.jpg](../design/shots/power-bar-states.jpg) | [power-bar](power-bar.md) | Its six states, by day: enough, the mouse on a factory, the mouse on a plant, nearly at the end, too little, cut by a spy | old | `screens.sh` |
+| [power-bar-arabic.jpg](../design/shots/power-bar-arabic.jpg) | [power-bar](power-bar.md) | In Arabic, at night, 1280 x 720 with the largest letters | old | `screens.sh` |
 | [power-bar-drafts.jpg](../design/shots/power-bar-drafts.jpg) | [power-bar](power-bar.md) | The three designs | stays | the three designs that were compared |
 
 ### Things break
@@ -165,7 +165,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [destruction-wave.jpg](../design/shots/destruction-wave.jpg) | [destruction](destruction.md) | The wall of water | old | `xvfb-run` |
 | [destruction-bridge.jpg](../design/shots/destruction-bridge.jpg) | [destruction](destruction.md) | A bridge | old | `xvfb-run` |
 | [destruction-houses.jpg](../design/shots/destruction-houses.jpg) | [destruction](destruction.md) | Houses inside an old fort | old | `xvfb-run` |
-| [destruction-splash.jpg](../design/shots/destruction-splash.jpg) | [destruction](destruction.md) | A giant falls into the sea | today | `stage.sh` |
+| [destruction-splash.jpg](../design/shots/destruction-splash.jpg) | [destruction](destruction.md) | A giant falls into the sea | old | `stage.sh` |
 
 ### Wild land, ground and sea
 
@@ -235,7 +235,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
-| [fleet-night.jpg](../design/shots/fleet-night.jpg) | [fleet](fleet.md) | at night | today | `stage.sh` |
+| [fleet-night.jpg](../design/shots/fleet-night.jpg) | [fleet](fleet.md) | at night | old | `stage.sh` |
 | [main-tanks-nile.jpg](../design/shots/main-tanks-nile.jpg) | [main-tanks](main-tanks.md) | An attack of Egypt on the Nile Delta: two Bulwarks at the bridge, Thunderheads and Sun Chariots behind them | stays | the moment of an attack in a match that was measured on that day |
 | [main-tanks-storm.jpg](../design/shots/main-tanks-storm.jpg) | [main-tanks](main-tanks.md) | An attack of Egypt on Storm Coast: five Bulwarks on the road, Thunderheads behind them | stays | the moment of an attack in a match that was measured on that day |
 | [sea-power-hand.jpg](../design/shots/sea-power-hand.jpg) | [sea-power](sea-power.md) | The second match by hand, 15:09: the fleet meets that of the enemy in the strait at high water | stays | the diary of a match that was played by hand |
@@ -253,7 +253,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [strongholds-strips.jpg](../design/shots/strongholds-strips.jpg) | [strongholds](strongholds.md) | Every gun from its rest to its end | stays | before and now, of the work on guns and walls |
 | [strongholds-walls.jpg](../design/shots/strongholds-walls.jpg) | [strongholds](strongholds.md) | Walls of both sides before and now | stays | before and now, of the work on guns and walls |
 | [sea-power-arrival.jpg](../design/shots/sea-power-arrival.jpg) | [sea-power](sea-power.md) | The small ship on the clock: this fleet will be there in the middle of the high water | old | by hand: choose warships and point at water far away, then cut the clock out |
-| [sea-power-hits.jpg](../design/shots/sea-power-hits.jpg) | [sea-power](sea-power.md) | A building that ships hit: fire out of the wall, pieces that fly, black smoke | today | `stage.sh` |
+| [sea-power-hits.jpg](../design/shots/sea-power-hits.jpg) | [sea-power](sea-power.md) | A building that ships hit: fire out of the wall, pieces that fly, black smoke | old | `stage.sh` |
 
 ### Shots, stories and other pages
 
@@ -1093,16 +1093,16 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [near-sappers.webp](../wiki/images/near-sappers.webp) | [Sappers](../wiki/Sappers.md) | Sappers up close | old | `python3` |
 | [near-sea-tigers.webp](../wiki/images/near-sea-tigers.webp) | [Sea-Tigers](../wiki/Sea-Tigers.md) | Sea Tigers up close | today | `python3` |
 | [near-seawall.webp](../wiki/images/near-seawall.webp) | [Seawall](../wiki/Seawall.md) | Seawall up close | today | `python3` |
-| [near-sentinel-turret.webp](../wiki/images/near-sentinel-turret.webp) | [Sentinel-Turret](../wiki/Sentinel-Turret.md) | Sentinel Turret up close | old | `python3` |
+| [near-sentinel-turret.webp](../wiki/images/near-sentinel-turret.webp) | [Sentinel-Turret](../wiki/Sentinel-Turret.md) | Sentinel Turret up close | today | `python3` |
 | [near-shield-bearer.webp](../wiki/images/near-shield-bearer.webp) | [Shield-Bearer](../wiki/Shield-Bearer.md) | Shield Bearer up close | old | `python3` |
 | [near-shield-dome.webp](../wiki/images/near-shield-dome.webp) | [Shield-Dome](../wiki/Shield-Dome.md) | Shield Dome up close | today | `python3` |
 | [near-shrike.webp](../wiki/images/near-shrike.webp) | [Shrike](../wiki/Shrike.md) | Shrike up close | old | `python3` |
-| [near-siege-mortar.webp](../wiki/images/near-siege-mortar.webp) | [Siege-Mortar](../wiki/Siege-Mortar.md) | Siege Mortar up close | old | `python3` |
+| [near-siege-mortar.webp](../wiki/images/near-siege-mortar.webp) | [Siege-Mortar](../wiki/Siege-Mortar.md) | Siege Mortar up close | today | `python3` |
 | [near-simurgh.webp](../wiki/images/near-simurgh.webp) | [Simurgh](../wiki/Simurgh.md) | Simurgh up close | old | `python3` |
 | [near-skiff-lancer.webp](../wiki/images/near-skiff-lancer.webp) | [Skiff-Lancer](../wiki/Skiff-Lancer.md) | Skiff Lancer up close | old | `python3` |
 | [near-sky-carrier.webp](../wiki/images/near-sky-carrier.webp) | [Sky-Carrier](../wiki/Sky-Carrier.md) | Sky Carrier up close | old | `python3` |
 | [near-sky-trooper.webp](../wiki/images/near-sky-trooper.webp) | [Sky-Trooper](../wiki/Sky-Trooper.md) | Sky Trooper up close | old | `python3` |
-| [near-skyguard.webp](../wiki/images/near-skyguard.webp) | [Skyguard-Battery](../wiki/Skyguard-Battery.md) | Skyguard Battery up close | old | `python3` |
+| [near-skyguard.webp](../wiki/images/near-skyguard.webp) | [Skyguard-Battery](../wiki/Skyguard-Battery.md) | Skyguard Battery up close | today | `python3` |
 | [near-solar-ibis.webp](../wiki/images/near-solar-ibis.webp) | [Solar-Ibis](../wiki/Solar-Ibis.md) | Solar Ibis up close | old | `python3` |
 | [near-sparrow.webp](../wiki/images/near-sparrow.webp) | [Sparrow-Drone](../wiki/Sparrow-Drone.md) | Sparrow Drone up close | old | `python3` |
 | [near-splinter.webp](../wiki/images/near-splinter.webp) | [Splinter](../wiki/Splinter.md) | Splinter up close | today | `python3` |
@@ -1242,7 +1242,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [battle-skiff-lancer.webp](../wiki/images/battle-skiff-lancer.webp) | [Skiff-Lancer](../wiki/Skiff-Lancer.md) | Skiff Lancer in battle | old | `python3` |
 | [battle-sky-carrier.webp](../wiki/images/battle-sky-carrier.webp) | [Sky-Carrier](../wiki/Sky-Carrier.md) | Sky Carrier in battle | old | `python3` |
 | [battle-sky-trooper.webp](../wiki/images/battle-sky-trooper.webp) | [Sky-Trooper](../wiki/Sky-Trooper.md) | Sky Trooper in battle | old | `python3` |
-| [battle-skyguard.webp](../wiki/images/battle-skyguard.webp) | [Skyguard-Battery](../wiki/Skyguard-Battery.md) | Skyguard Battery in battle | old | `python3` |
+| [battle-skyguard.webp](../wiki/images/battle-skyguard.webp) | [Skyguard-Battery](../wiki/Skyguard-Battery.md) | Skyguard Battery in battle | today | `python3` |
 | [battle-solar-ibis.webp](../wiki/images/battle-solar-ibis.webp) | [Solar-Ibis](../wiki/Solar-Ibis.md) | Solar Ibis in battle | old | `python3` |
 | [battle-sparrow.webp](../wiki/images/battle-sparrow.webp) | [Sparrow-Drone](../wiki/Sparrow-Drone.md) | Sparrow Drone in battle | old | `python3` |
 | [battle-splinter.webp](../wiki/images/battle-splinter.webp) | [Splinter](../wiki/Splinter.md) | Splinter in battle | old | `python3` |
