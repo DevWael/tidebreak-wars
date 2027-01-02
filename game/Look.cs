@@ -372,7 +372,7 @@ public static class Look
         Rect2 stands = PortraitFrames.Of(type.Model) is { } known ? new Rect2(known.Position * size, known.Size * size) : new Rect2(Vector2.Zero, size);
         float wide = Math.Min(Math.Max(stands.Size.X * air, stands.Size.Y * air * shape), Math.Min(size.X, size.Y * shape)) / closer;
         var part = new Vector2(wide, wide / shape);
-        return new Rect2((stands.GetCenter() - part / 2).Clamp(Vector2.Zero, size - part), part);
+        return new Rect2((stands.GetCenter() - part / 2).Clamp(Vector2.Zero, (size - part).Max(Vector2.Zero)), part);
     }
 
     /// <summary>How many: the same small tag at the upper left of every picture.</summary>

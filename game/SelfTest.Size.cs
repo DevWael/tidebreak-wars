@@ -35,6 +35,12 @@ public partial class SelfTest
         Check("the view ends at the border", battle.Focus.X is > 2000 and <= 2038 && battle.Focus.Z is > 2000 and <= 2038, battle.Focus.ToString());
         Shoot("size-corner");
 
+        string strange = "";
+        foreach (UnitType type in Enumerable.Range(0, world.Types.Count).Select(t => world.Types[t]))
+            for (int wide = 40; wide < 900; wide += 7)
+                try { _ = Look.PartOf(type, new Vector2(512, 384), new Vector2(wide / 1.3f, 97)); } catch (ArgumentException) { strange = $"{type.Id} {wide}"; }
+        Check("a tile of every width shows its unit", strange == "", strange);
+
         Viewport view = main.GetViewport();
         Graphics.Pretended = (0, 2, 2);
         Graphics.Set(Quality.Low, 0.8f);
