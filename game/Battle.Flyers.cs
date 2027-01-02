@@ -25,6 +25,8 @@ public partial class Battle
         }
         if (type.Aura != null && type.Aura.Look == ConditionLook.Light) DrawSunlight(i, type, place, level, delta);
         if (_zoom < 190 && Random.Shared.NextSingle() < delta * 6 && _units.ArcOf(i, type, Random.Shared.Next(8)) is var (from, to)) _effects.Arc(from, to);
+        // The smallest of all: from the usual height a light in its breast says where it is, and a short thread behind it where it goes.
+        if (type.Id == "fledgling" && _zoom > 100) _effects.Firefly(place, ahead, Mathf.SmoothStep(100, 190, _zoom), delta);
         if (type.Dodges > 0 && Now.Moving[i]) _effects.FastTrail(place - ahead * type.Reach / 1000f, ahead, delta);
         if (type.Chain && _links[i] > Now.Figures[i] && _before.Alive[i]) _effects.Explode(place - ahead * 8 + Vector3.Down, 0.45f);
         _links[i] = Now.Figures[i];

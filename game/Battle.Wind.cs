@@ -42,7 +42,7 @@ public partial class Battle
         bool wet = ground < level - 0.1f;
         Mount mount = UnitModels.MountOf(type);
         Vector3 going = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading)) * speed;
-        float many = (2.5f + 9 * skirt + 13 * quick + 20 * jerks) * Mathf.Lerp(0.35f, 1, near);
+        float many = (5 + 9 * skirt + 13 * quick + 20 * jerks) * Mathf.Lerp(0.35f, 1, near);
         for (int n = Due(i, many, delta); n > 0; n--)
         {
             // A place on the edge of the skirt. On its way more of it comes out behind, in a stop before the bow.
@@ -57,7 +57,7 @@ public partial class Battle
             else (at, way) = (new Vector3(side * mount.Half, 0, Mathf.Lerp(mount.Rear, mount.Front * 0.9f, along)), new Vector3(side, 0, (along - 0.5f) * 0.5f));
             at = _units.PlaceOn(i, at);
             at.Y = Math.Max(HeightAt(at.X, at.Z), level);
-            float much = Math.Clamp(0.16f + 0.30f * skirt + 0.45f * quick + 0.6f * jerks, 0, 1);
+            float much = Math.Clamp(0.30f + 0.24f * skirt + 0.45f * quick + 0.6f * jerks, 0, 1);
             _effects.Cushion(at, (_units.TurnOf(i) * way).Normalized(), going, much, Mathf.Lerp(1.7f, 1, near), wet);
         }
     }

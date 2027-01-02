@@ -29,11 +29,15 @@ public partial class BuildingLamps : Node3D
     {
         using Godot.FileAccess? file = Godot.FileAccess.Open("res://assets/buildings/places.lamps", Godot.FileAccess.ModeFlags.Read);
         if (file == null) return [];
-        return file.GetAsText().Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(l => l.Split(',')).GroupBy(l => l[0]).ToDictionary(g => g.Key, g => g.Select(l =>
+        // The Fort Gun has no lamp in its model: its crew hang two lanterns on the carriage, or nobody finds it at night.
+        Lamp Lantern(float side) => new(new Vector3(side * 1.55f, 2.9f, -1.3f), new Vector3(side * 0.1f, 0, 0), new Color(1, 0.60f, 0.24f), 0.5f, true);
+        Dictionary<string, Lamp[]> read = file.GetAsText().Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(l => l.Split(',')).GroupBy(l => l[0]).ToDictionary(g => g.Key, g => g.Select(l =>
         {
             float N(int n) => float.Parse(l[n], CultureInfo.InvariantCulture);
             return new Lamp(new Vector3(N(1), N(2), N(3)), new Vector3(N(4), 0, N(5)), new Color(N(6), N(7), N(8)), N(9), N(6) > 2.4f * N(7));
         }).ToArray());
+        read.TryAdd("fort-gun", [Lantern(1), Lantern(-1)]); // no text
+        return read;
     }
 
     /// <summary>The colour of all its lamps together, and how much of them there is, 0 to 1.</summary>

@@ -64,4 +64,13 @@ public partial class Effects
         }
         Add(Kind.Ring, place + Vector3.Up * 0.3f, Vector3.Zero, 0.5f, 8, 0.6f, green with { A = 0.2f }, more: 0.35f, brake: 2);
     }
+
+    /// <summary>A small bird of metal seen from high above: two bright tips of its wings, and light that it leaves behind.</summary>
+    public void Firefly(Vector3 place, Vector3 ahead, float high, float delta)
+    {
+        if (delta <= 0 || !InView(place)) return;
+        Vector3 side = new(ahead.Z, 0, -ahead.X);
+        foreach (int to in (ReadOnlySpan<int>)[-1, 1]) Add(Kind.Light, place + side * to * 2.4f - ahead * 0.5f, Vector3.Zero, 0.75f * high, 0, delta * 1.4f, Turquoise * 0.9f);
+        if (_random.NextSingle() < delta * 9) Add(Kind.Light, place - ahead * 1.6f, Around(0.3f), 0.5f * high, 0, 0.55f, Turquoise * 0.5f);
+    }
 }

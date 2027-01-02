@@ -222,7 +222,7 @@ public sealed partial class Alive : Node3D
         {
             // From one side to the other, and back ahead every now and then. So slowly that nobody may think that it has found somebody: what aims is there in half a second.
             float from = it.Look;
-            it.Look = _luck.Next(4) == 0 ? 0.001f : Any(0.40f, 0.95f) * (it.Look > 0.01f ? -1 : it.Look < -0.01f ? 1 : _luck.Next(2) * 2 - 1);
+            it.Look = _luck.Next(4) == 0 ? 0.001f : Any(0.42f, 0.69f) * (it.Look > 0.01f ? -1 : it.Look < -0.01f ? 1 : _luck.Next(2) * 2 - 1);
             it.NextLook = _clock + Math.Abs(it.Look - from) / 0.34 + Any(0.6f, 2.2f);
         }
         if (away < NearLife && now.Health > 0) Breathes(ref it, unit, kind, now, way);
