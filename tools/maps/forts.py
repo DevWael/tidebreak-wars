@@ -61,6 +61,10 @@ STYLES = {
 STYLES["coral"] = {**{k: v.replace("north-", "coral-") if isinstance(v, str) else v for k, v in STYLES["north"].items()}, "homes": ["coral-barracks"], "civil": ["coral-barracks"], "trees": [("palm", 0.75, 1.1), ("jungle", 0.4, 0.6)]}
 STYLES["ash"] = {**{k: v.replace("north-", "ash-") if isinstance(v, str) else v for k, v in STYLES["north"].items()}, "homes": ["ash-barracks"], "civil": ["ash-barracks"], "trees": [("pine", 0.4, 0.7)]}
 STYLES["yard"] = {**{k: v.replace("north-", "yard-") if isinstance(v, str) else v for k, v in STYLES["north"].items()}, "homes": ["yard-barracks"], "civil": ["yard-barracks"], "trees": [("larch", 0.45, 0.75)]}
+# Boxes of a harbour, stacked: see tools/models/port.py.
+STYLES["box"] = {**STYLES["yard"], "wall": "box-wall", "tower": "box-tower", "gate": "box-gate", "breach": "box-breach", "great": "box-citadel", "homes": ["box-barracks"], "civil": ["box-barracks"], "into": 5.0, "wide": 20}
+FOOT |= {"box-wall": [(WALL, -4, 4, -3, 3)], "box-tower": [(WALL, -6, 6, -6, 6)], "box-gate": [(SHUT, -11, -5, -6, 6), (SHUT, 5, 11, -6, 6)], "box-breach": [(SHUT, -8, -CLEAR, -3, 3), (SHUT, CLEAR, 8, -3, 3)],
+         "box-citadel": [(HOUSE, -12, 12, -9, 9), (SHUT, -5, 5, -5, 5)], "box-barracks": [(HOUSE, -6, 6, -3, 3)]}
 
 # How a piece looks from high above, for the pictures of big.py: wide, deep, high in metres, colour. Walls are darker than the ground of their maps, landmarks have the colour of their roofs.
 BLOCKS = {
@@ -293,6 +297,9 @@ def plan_walls(fort, style):
             if kind in ("gate", "breach"):
                 holes.append((kind, x, z, turn))
     return rows, holes, corners, closed
+
+BLOCKS |= {"box-wall": (8.2, 6, 7.4, "7a4636"), "box-tower": (12, 12, 10, "3f6a70"), "box-gate": (22, 12, 12, "a8782e"), "box-breach": (16, 6, 1.8, "6b5a4a"), "box-citadel": (24, 18, 26, "c9c6ba"), "box-barracks": (12, 6, 6.6, "55704a"),
+           "port-low-a": (12, 6, 6.5, "8a4634"), "port-low-b": (12, 6, 6.5, "39666c"), "port-mid-a": (12, 6, 9.75, "a5762c"), "port-mid-b": (12, 6, 9.75, "4c5f74"), "port-high-a": (12, 6, 13, "7d3a2c"), "port-high-b": (12, 6, 13, "b9b3a0"), "port-shed": (24, 14, 9, "6c7578"), "port-tank": (18, 18, 9, "b9b5a6")}
 
 
 def raise_fort(w, height, fort):

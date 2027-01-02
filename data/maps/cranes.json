@@ -1,0 +1,63 @@
+{
+  "title": "Crane Harbour",
+  "about": "A canal parts two shores. Take a crane, and it lifts your tanks over the water.",
+  "practice": false,
+  "mirror": false,
+  "wet": true,
+  "starts": [
+    {"land": [319000, 341000], "sea": [301000, 111000], "harbour": [323000, 227000], "front": [349000, 371000], "landReach": 42, "seaReach": 24},
+    {"land": [1277000, 347000], "sea": [1297000, 113000], "harbour": [1275000, 233000], "front": [1247000, 377000], "landReach": 42, "seaReach": 24},
+    {"land": [1291000, 1099000], "sea": [1307000, 1333000], "harbour": [1287000, 1213000], "front": [1261000, 1069000], "landReach": 42, "seaReach": 24},
+    {"land": [311000, 1105000], "sea": [291000, 1337000], "harbour": [309000, 1219000], "front": [345000, 1099000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["North-West Home Vent", "North-East Home Vent", "South-East Home Vent", "South-West Home Vent"], "places": [[[341000, 297000], [1233000, 325000], [1327000, 1137000], [343000, 1065000]]]},
+    {"names": ["North-West Sea Vent", "North-East Sea Vent", "South-East Sea Vent", "South-West Sea Vent"], "places": [[[185000, 81000], [1395000, 41000], [1425000, 1309000], [191000, 1269000]], [[457000, 121000], [1445000, 83000], [1173000, 1269000], [143000, 1307000]]]},
+    {"names": ["North-West Yard Vent", "North-East Yard Vent", "South-East Yard Vent", "South-West Yard Vent"], "places": [[[457000, 367000], [1397000, 287000], [1279000, 949000], [197000, 1181000]]]},
+    {"names": ["North-West Dock Vent", "North-East Dock Vent", "South-East Dock Vent", "South-West Dock Vent"], "places": [[[553000, 467000], [1041000, 479000], [1041000, 991000], [565000, 1003000]]]},
+    {"names": ["West Yard Vent"], "places": [[[333000, 721000]]]},
+    {"names": ["East Yard Vent"], "places": [[[1267000, 727000]]]},
+    {"names": ["North Dock Vent"], "places": [[[795000, 357000]]]},
+    {"names": ["South Dock Vent"], "places": [[[807000, 1107000]]]},
+    {"names": ["Box Fort Vent"], "places": [[[769000, 745000]]]},
+    {"names": ["North End Vent"], "places": [[[793000, 591000]]]},
+    {"names": ["South End Vent"], "places": [[[811000, 843000]]]},
+    {"names": ["Customs Vent"], "places": [[[149000, 725000]]]},
+    {"names": ["Pilot Vent"], "places": [[[1447000, 723000]]]},
+    {"names": ["Old Dock Vent"], "places": [[[149000, 603000]]]},
+    {"names": ["Ship Dock Vent"], "places": [[[1455000, 843000]]]},
+    {"names": ["Gate Vent"], "places": [[[149000, 849000]]]},
+    {"names": ["Tar Vent"], "places": [[[1453000, 599000]]]},
+    {"names": ["North Sea Vent"], "places": [[[799000, 89000]]]},
+    {"names": ["South Sea Vent"], "places": [[[799000, 1349000]]]},
+    {"names": ["West Canal Vent"], "places": [[[643000, 737000]]]},
+    {"names": ["East Canal Vent"], "places": [[[957000, 709000]]]}
+  ],
+  "salvage": [
+    [[[535000, 431000], [1035000, 405000], [1055000, 1029000], [561000, 1059000]]],
+    [[[571000, 293000], [1009000, 339000], [1017000, 1063000], [567000, 1145000]]],
+    [[[621000, 325000], [975000, 367000], [1049000, 943000], [617000, 1101000]]],
+    [[[799000, 299000]], [[869000, 349000]]],
+    [[[789000, 1129000]], [[859000, 1179000]]],
+    [[[739000, 419000]], [[809000, 469000]]],
+    [[[859000, 1009000]], [[929000, 1059000]]]
+  ],
+  "forts": [
+    {"name": "Box Fort", "place": [801000, 721000], "reach": 45, "great": true, "gates": [[797000, 659000], [861000, 711000], [737000, 721000], [839000, 775000]]},
+    {"name": "Customs House", "place": [151000, 727000], "reach": 22, "great": false, "gates": [[179000, 727000], [139000, 693000]]},
+    {"name": "Pilot House", "place": [1451000, 721000], "reach": 22, "great": false, "gates": [[1423000, 721000], [1439000, 753000]]}
+  ],
+  "bridges": [
+    {"name": "North-West Crane", "from": [590383, 629415], "to": [669945, 621052], "wide": 12000, "deck": 5000, "crane": true, "stand": [571000, 647000]},
+    {"name": "North-East Crane", "from": [987875, 603725], "to": [908313, 612087], "wide": 12000, "deck": 5000, "crane": true, "stand": [1011000, 617000]},
+    {"name": "South-East Crane", "from": [1010244, 816552], "to": [930682, 824915], "wide": 12000, "deck": 5000, "crane": true, "stand": [1029000, 799000]},
+    {"name": "South-West Crane", "from": [612961, 844231], "to": [692523, 835869], "wide": 12000, "deck": 5000, "crane": true, "stand": [591000, 831000]}
+  ],
+  "lands": [
+    ["The cranes", "Soldiers take them. They lift the tanks of their side over the canal."],
+    ["The docks", "Mud at low water, and everybody crosses. Ships come at high water."],
+    ["Boxes", "Nobody sees through them. Soldiers climb the low stacks."],
+    ["The canal", "It never falls dry. Ships pass below the cranes."],
+    ["Workers' town", "Soldiers go into the houses."]
+  ]
+}

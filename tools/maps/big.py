@@ -593,7 +593,7 @@ def for_the_game(plan):
         out["forts"] = [{"name": f["name"], "place": spot(f["middle"]), "reach": int(round(f["reach"] / 2)), "great": bool(f["great"]), "gates": [spot(g) for g in f["gates"] + [b for b in f.get("breaches", []) if not f.get("weak") or math.dist(b[:2], f["weak"]["place"][:2]) > 3]],
                          **({"weak": [{"place": spot(f["weak"]["place"]), "phase": f["weak"]["opens"]}]} if f.get("weak") else {})} for f in plan["forts"]]
     if plan.get("bridges"):
-        out["bridges"] = [{"name": b["name"], "from": exact(b["from"]), "to": exact(b["to"]), "wide": int(round(b["wide"] * 1000)), "deck": int(round(b["deck"] * 1000))} for b in plan["bridges"]]
+        out["bridges"] = [{"name": b["name"], "from": exact(b["from"]), "to": exact(b["to"]), "wide": int(round(b["wide"] * 1000)), "deck": int(round(b["deck"] * 1000)), **{k: True for k in ("high", "solid", "crane") if b.get(k)}, **({"stand": spot(b["stand"])} if "stand" in b else {})} for b in plan["bridges"]]
     out["lands"] = [list(row) for row in plan["lands"]]
     return out
 
