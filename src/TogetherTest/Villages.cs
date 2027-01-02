@@ -50,8 +50,9 @@ internal static class Villages
         return failed;
     }
 
-    public static string Play(int people, int computers, int until, int seed, string map, Weather weather, int speed, string story, bool atOnce = true, StorySide? mission = null)
+    public static string Play(int people, int computers, int until, int seed, string map, Weather weather, int speed, string story, bool atOnce = true, StorySide? mission = null, string? far = null)
     {
+        far ??= Homes; // a test says it here: the tests run beside each other, and what one sets for all would reach the others
         long now = 0;
         long Clock() => now;
         var settings = new Settings(AtOnce: atOnce);
@@ -61,8 +62,8 @@ internal static class Villages
         var gone = new HashSet<Participant>();
         ICarrier House() { var one = new BadCarrier(village.House(), weather, seed * 31 + carriers.Count, Clock); carriers.Add(one); return one; }
         // The same friends far from each other: each house behind a router of its own, a phone book, and a code. The weather lies over every computer.
-        Town? town = Homes == "" ? null : new Town(Clock, seed);
-        (RouterKind Kind, int[] Who)[] homes = [.. Homes.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(h => h.Split(':')).Select(h => (Enum.Parse<RouterKind>(h[0], true), h[1].Split(',').Select(int.Parse).ToArray()))];
+        Town? town = far == "" ? null : new Town(Clock, seed);
+        (RouterKind Kind, int[] Who)[] homes = [.. far.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(h => h.Split(':')).Select(h => (Enum.Parse<RouterKind>(h[0], true), h[1].Split(',').Select(int.Parse).ToArray()))];
         string[] roots = town == null ? [] : BookNode.In(town, seed: seed % 1000).Roots;
         Town.House[] built = [.. homes.Select(h => town!.Build(h.Kind))];
         TableCode code = TableCode.Draw();

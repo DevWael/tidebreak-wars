@@ -100,9 +100,7 @@ public class FarFriendsTests
     [InlineData("usual:0,1;usual:2;provider:3", "600:cut=2;1000:mend=2;1100:reunite=2")]
     public void Near_and_far_in_one_match(string homes, string story)
     {
-        Villages.Homes = homes;
-        try { Assert.StartsWith("ok", Villages.Play(4, 0, 2600, 4, Map.PracticeEight, new Weather(50, 20, 20, 0), 2, story)); }
-        finally { Villages.Homes = ""; }
+        Assert.StartsWith("ok", Villages.Play(4, 0, 2600, 4, Map.PracticeEight, new Weather(50, 20, 20, 0), 2, story, far: homes));
     }
 
     // --- Two groups, and strangers ---
