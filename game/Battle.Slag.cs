@@ -37,7 +37,7 @@ public partial class Battle
             if (BedAt(at.X, at.Z) < WaterLevel - 0.2f) { _effects.Hiss(at, Vector3.Up * 6, 1 + size); return; }
             Strikes.Marks.Burn(StrikeMarks.Kind.Heat, at, 1.2f + 2.2f * size, Now.Tick / (float)Tide.TicksPerSecond, 14);
             _effects.Glow(at + Vector3.Up * 0.6f, 2.5f + 3 * size, new Color(1.3f, 0.5f, 0.12f), 0.35f);
-            if (size > 0.45f) KeepBurning(at + Vector3.Up * 0.5f, 0.6f, 7);
+            if (size > 0.45f) _plumes.Fire(at, 0.9f, 7, 0); // without smoke: the pool in the middle has one column for all of them
         });
     }
 

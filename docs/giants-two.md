@@ -51,3 +51,27 @@ Measured with the usual match and a changing pair of countries: `dotnet run -c R
 With eight players everybody has a giant: 50 to 52 of them in eight matches, and 146 to 193 strikes, one every two minutes.
 
 **Decision: no number is changed.** Every match that lasted half an hour had a giant or a strike before that. Who sees neither has lost or won before minute 20, and there the largest things would come too late at any price.
+
+## What does a strike break?
+
+20 matches on Hard (8 of them 4v4 on Storm Coast), then WORTHSECOND. Counted is what belonged to other sides within 170 m when the weapon was called and is gone one second after its last hit, in money. What others broke there meanwhile counts too, so it is a little too high, for all alike.
+
+WORTHTABLE
+
+## Can one answer it?
+
+Every warning takes 11 to 30 seconds, and the white ring shows how many of them are left. What to do in that time differs:
+
+| Weapon | The answer |
+| --- | --- |
+| Missile Silo, Submarine Pen | Heavy anti-air and shields near the target shoot it down: each battery stops 9 of 100, each shield 35, never more than 70 |
+| Dragon Battery | The same, half as well against each rocket |
+| Bomber Base | It is an airplane: every gun that reaches the sky hurts it on its way |
+| Drone Hive | The same, one drone after the other |
+| Thunder Gun | It stops when the gun itself is broken |
+| Orbital Uplink | Leave the line. Nothing stops it |
+| Sunflower Array, Ash Mast, Monsoon Tower | Leave the area while it is still only red |
+| High Dam Sluice | Drive uphill, or behind higher ground |
+| All | Break the building before it is loaded. Everybody sees the ground around it, through the clouds |
+
+Nobody has played against it by hand for this page. The fairness is that of the rules, which are not changed.
