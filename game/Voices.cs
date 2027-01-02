@@ -122,7 +122,7 @@ public partial class Voices : Node
         if (_lines[speaker].Length == 0) return;
         _crewStarted = _clock;
         (string file, _crew.Stream) = Pick(speaker);
-        _crew.Play();
+        if (!Sounds.IsGone) _crew.Play();
         Write(file, _crew.Stream, false);
         CrewLines++;
     }
@@ -161,7 +161,7 @@ public partial class Voices : Node
         if (Rehearses) { _until = _clock + sound.GetLength(); return; }
         _crew.Stop();
         _control.Stream = sound;
-        _control.Play();
+        if (!Sounds.IsGone) _control.Play();
         Write(file, sound, true);
     }
 

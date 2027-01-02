@@ -69,9 +69,9 @@ public partial class Main
         string? wrong = await SaveMatch(battle, kind);
         // A full disk stays full. Who did not ask for the save hears it once, and again only when it had worked in between.
         bool news = kind != SaveKind.Auto || wrong != _wrong;
+        if (_battle != battle || !IsInstanceValid(battle)) return; // nobody would hear it: the next match says it again
         _wrong = wrong;
-        if (!news) return;
-        if (_battle == battle && IsInstanceValid(battle) && (wrong ?? well) is { } text) battle.Tell(Shown(text), wrong != null);
+        if (news && (wrong ?? well) is { } text) battle.Tell(Shown(text), wrong != null);
     }
 
     /// <summary>A small file, like the settings or the missions he has won, could not be written. He hears it once.</summary>
