@@ -63,7 +63,7 @@
       {"done": "letter"}, {"say": "nine", "text": "Post! Nobody has written to me since 1961.", "mood": "for one moment nearly happy"}]},
     {"id": "stamp", "when": [{"after": "arrives", "seconds": 8}], "do": [{"say": "nine", "text": "One moment. This letter has no stamp.", "mood": "the happiness is gone"}]},
     {"id": "refused", "when": [{"after": "stamp", "seconds": 8}], "do": [
-      {"goal": "hold"}, {"calm": 0}, {"say": "nine", "text": "Letters without a stamp are refused. Please leave the counter.", "mood": "polite, final"}]},
+      {"goal": "hold"}, {"calm": 0}, {"say": "nine", "text": "Letters without a stamp are refused. Please leave the counter.", "mood": "polite, final"}, {"skip": 70}]},
     {"id": "stamps", "when": [{"after": "refused", "seconds": 9}], "do": [{"say": "egypt", "text": "A stamp? I have stamps. Do not ask me why.", "mood": "suddenly shy"}]},
     {"id": "cracks", "when": [{"after": "refused", "seconds": 18}, {"tide": "Rising"}], "wait": 12, "do": [{"say": "usa", "text": "There goes our road. Well, now nobody can follow us.", "mood": "looks for the good side of it"}]},
     {"id": "swim", "when": [{"after": "cracks", "seconds": 9}], "do": [{"say": "nine", "text": "My staff can swim.", "mood": "helpful"}]},

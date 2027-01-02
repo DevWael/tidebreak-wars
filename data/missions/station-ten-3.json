@@ -63,7 +63,7 @@
       {"send": {"type": "skiff-lancer", "player": 3, "count": [0, 1, 1, 1], "at": "sea-west", "order": "Hunt"}}]},
 
     {"id": "moves", "when": [{"near": "lever", "who": "own", "least": 1}], "do": [{"done": "find"}, {"say": "germany", "text": "It moves! Exactly as described!", "mood": "his finest hour"}]},
-    {"id": "come", "when": [{"after": "moves", "seconds": 5}], "do": [{"goal": "hold-come"}, {"say": "russia", "text": "Stay there, Commander. He needs water. He comes by ship.", "mood": "makes no comment on it, one hears that"}]},
+    {"id": "come", "when": [{"after": "moves", "seconds": 5}], "do": [{"goal": "hold-come"}, {"say": "russia", "text": "Stay there, Commander. He needs water. He comes by ship.", "mood": "makes no comment on it, one hears that"}, {"skip": 50}]},
     {"id": "rest", "when": [{"after": "come", "seconds": 40}], "do": [{"say": "ten", "text": "I do exactly what you say! Is that not nice?", "mood": "sings it nearly"}]},
 
     {"id": "high", "when": [{"after": "come"}, {"tide": "Flood"}], "do": [
