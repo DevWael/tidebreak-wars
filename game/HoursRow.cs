@@ -116,5 +116,10 @@ public sealed partial class HoursRow(Main main, string folder) : Node
         GD.Print("HOURS done"); // no text
     }
 
-    private void Save(string name) => GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name}.png");
+    private void Save(string name)
+    {
+        Image image = GetViewport().GetTexture().GetImage();
+        if (Hdr.HasLight(image)) { image.Convert(Image.Format.Rgbh); System.IO.File.WriteAllBytes($"{folder}/{name}.half", image.GetData()); } // the light itself, for tools/light.py
+        Hdr.Plain(image).SavePng($"{folder}/{name}.png");
+    }
 }
