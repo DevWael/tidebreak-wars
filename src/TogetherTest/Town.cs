@@ -45,6 +45,9 @@ public sealed class Town(Func<long> clock, int seed = 1, int delay = 25, int wob
         _under.Enqueue(() => { if (Internet.At.TryGetValue(one.To.Address, out var there)) there(one); }, (clock() + Delay + _dice.Next(wobble + 1), _number++));
     }
 
+    /// <summary>A letter with any sender: nobody on the internet looks whether it is true.</summary>
+    internal void Throw(IPEndPoint from, IPEndPoint to, byte[] letter) => Far(new Packet(from, to, letter));
+
     private IPAddress Address() => new([(byte)(20 + _nextAddress % 60), 7, (byte)(_nextAddress / 250), (byte)(1 + _nextAddress++ % 250)]);
 
     /// <summary>A house with a router of this kind. Long addresses need no router, but nobody comes in who was not called.</summary>

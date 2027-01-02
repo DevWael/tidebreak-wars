@@ -7,7 +7,7 @@ namespace TidebreakWars.Together;
 // the card comes in without a knock. All who come this way are strangers: they have a key of their own, and less is told to them. docs/open-matches.md
 public sealed partial class FarCarrier
 {
-    private const int UnseatedFor = 20_000, MostUnseated = 3, MostVisits = 5, VisitsIn = 20 * 60_000, MostAsks = 24;
+    private const int UnseatedFor = 6000, MostUnseated = 3, MostVisits = 5, VisitsIn = 20 * 60_000, MostAsks = 24;
 
     private OpenLetter? _letter;
     private PhoneBook? _openBook;
@@ -18,7 +18,7 @@ public sealed partial class FarCarrier
     private FarSelf? _openSelf;
     private HashSet<IPAddress> _openNo = [];                        // who was sent away, by his address: a key is drawn anew in a moment
     private readonly Dictionary<IPAddress, List<long>> _visits = [];
-    private readonly Dictionary<IPEndPoint, long> _called = [];
+    private readonly Dictionary<IPEndPoint, (long At, int Count)> _called = []; // and how often since he has asked last
     private readonly Dictionary<IPAddress, (long Since, int Count)> _cards = [], _asks = [];
     // The match comes first: so many letters a second go to all who look, however many they are.
     private Measure _cardsLeft = new(25, 50), _callsLeft = new(12, 24), _knocksLeft = new(10, 20);
@@ -97,8 +97,8 @@ public sealed partial class FarCarrier
     private void CallWhoLooks(IPEndPoint at)
     {
         long now = _clock();
-        if (_letter == null || _openNo.Contains(OpenLetter.HouseOf(at.Address)) || _called.TryGetValue(at, out long last) && now - last < 45_000 || !_callsLeft.Take(now)) return;
-        _called[at] = now;
+        if (_letter == null || _openNo.Contains(OpenLetter.HouseOf(at.Address)) || _called.TryGetValue(at, out var last) && (now - last.At < 45_000 || last.Count >= 2) || !_callsLeft.Take(now)) return;
+        _called[at] = (now, last.Count + 1);                        // whoever never asks is not somebody who looks
         OpenLetters++;
         _inner.Send(at, _letter.Call());
     }
@@ -108,6 +108,7 @@ public sealed partial class FarCarrier
         if (_card == null || _letter == null || letter.Length != OpenLetter.Length) return;
         IPAddress house = OpenLetter.HouseOf(from.Address);
         if (_openNo.Contains(house) || Often(_cards, house, now, 6) || !_cardsLeft.Take(now) || _letter.Open(letter) is not { } plain || plain[0] != (byte)OpenLetter.Kind.Question) return;
+        if (_called.TryGetValue(from, out var called)) _called[from] = called with { Count = 0 };
         OpenLetters++;
         _inner.Send(from, _letter.Answer(OpenLetter.TokenOf(plain), _card));
     }

@@ -120,8 +120,9 @@ public sealed partial class Session
         CountHarm(now);
         if (now - _shownAt < 1000) return;
         _shownAt = now;
-        int free = Open && CanBeOpen ? _referee.FreePlaces : 0;
-        if (free == 0) { far.Show(null, Rules); return; }
+        // A full match still answers: whoever presses late is told at once that it is full, and whoever looks sees it as soon as somebody leaves.
+        if (!Open || !CanBeOpen || !_referee.MayOpen) { far.Show(null, Rules); return; }
+        int free = _referee.FreePlaces;
         bool runs = Setup != null;
         Chair[] chairs = Table?.Chairs ?? [];
         int people = runs ? Persons.Count(p => p.Presence != Presence.Led) : chairs.Count(c => c.Kind == ChairKind.Person), all = runs ? Setup!.Players.Length : chairs.Count(c => c.Plays);

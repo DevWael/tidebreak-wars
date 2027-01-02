@@ -25,7 +25,7 @@ internal sealed class OpenLetter : IDisposable
     /// <summary>So many names there are for the matches of a day: one place of the phone book holds only some of them.</summary>
     public const int Names = 4;
     public const int SecretLength = 32;
-    private const int Plain = 216;
+    internal const int Plain = 216;
     public const int Length = 1 + 12 + Plain + FarLock.TagLength, CallLength = 1 + 12 + 1 + FarLock.TagLength;
     private const int MostMap = 60;
     public enum Kind : byte { Call, Question, Card }
@@ -45,7 +45,7 @@ internal sealed class OpenLetter : IDisposable
     /// <summary>The hosts of a day stand under one of these, and whoever looks for a match under the other one.</summary>
     public FarNames NamesOf(int day, int which) => new(FarKeys.From(_root, $"day {day}, {which}", 32)); // no text
 
-    private byte[] Seal(ReadOnlySpan<byte> plain)
+    internal byte[] Seal(ReadOnlySpan<byte> plain)
     {
         var letter = new byte[1 + 12 + plain.Length + FarLock.TagLength];
         letter[0] = Mark;

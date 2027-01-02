@@ -32,7 +32,7 @@ internal sealed partial class Referee
     private const int BadFor = 8000, GoodFor = 5000, TooFar = 500, MostFalls = 3, MostWaitingOrders = 400, ChoosesFor = 60_000, StandsInVain = 300_000, LoadsAfterHost = 12_000, MostUndecided = 2, MostOfHouse = 2;
     /// <summary>So many buildings somebody can sell in so many milliseconds. Enough to make room, and too few to tear down a base.</summary>
     public const int MostSold = 3, SoldIn = 120_000;
-    internal const int OpenLinkSpeed = 150_000;              // bytes in a second of a large thing: the match goes on beside it
+    private readonly Share _large = new(130_000);            // bytes in a second of the match itself, for all who come in together: the match goes on beside it
 
     /// <summary>Anybody may come in. It stays so for the whole match, also with another host.</summary>
     public bool Open { get; private set; }
@@ -62,9 +62,12 @@ internal sealed partial class Referee
 
     private static IPAddress? At(Member member, Func<IPEndPoint, IPAddress?>? houseOf) => member.Pipe is Link link ? houseOf?.Invoke(link.There) : null;
 
+    /// <summary>A door for everybody fits to this match at all.</summary>
+    public bool MayOpen => !(Closed || Over || Table.War != null || Table.Story != null || Table.Race != null || Table.Running != null);
+
     /// <summary>What can be had in this match now: armies that a computer leads, or chairs at the table.</summary>
-    public int FreePlaces => Closed || Over || Table.War != null || Table.Story != null || Table.Race != null || Table.Running != null || _members.Count(m => !m.Left) + _watchers.Count >= World.MostPlayers ? 0
-        : Setup is not { } setup ? Table.Chairs.Count(c => c.Kind == ChairKind.Open) : setup.War != 0 ? 0 : Enumerable.Range(0, setup.Players.Length).Count(IsFree);
+    public int FreePlaces => !MayOpen || _members.Count(m => !m.Left) + _watchers.Count >= World.MostPlayers ? 0
+        : Setup is not { } setup ? Table.Chairs.Count(c => c.Kind == ChairKind.Open) : setup.War != 0 ? 0 : Math.Max(0, Enumerable.Range(0, setup.Players.Length).Count(IsFree) - (MayWatch ? 0 : _watchers.Count(w => w.Stranger))); // who chooses now takes one of them
 
     private bool IsHeld(Member member) => member.Held == OpenNews.Stood && member.Presence == Presence.Led;
 
@@ -75,6 +78,7 @@ internal sealed partial class Referee
         if (Everybody.Any(m => m.Print != print && m.Pipe is Link other && other != link && other.There.Equals(link.There))) return false;
         if (IsStranger?.Invoke(link.There) != true) return true;
         if (Setup != null && _watchers.Count(w => w.Stranger && w.Print != print && !(MayWatch && w.CameAt >= 0 && _now - w.CameAt > ChoosesFor)) >= MostUndecided) return false;
+        if (Setup != null && !MayWatch && FreePlaces == 0 && !_watchers.Any(w => w.Print == print) && !_members.Any(m => m.Print == print)) return false;
         return HouseOf?.Invoke(link.There) is { } house && Everybody.Count(m => m.Print != print && house.Equals(At(m, HouseOf))) < MostOfHouse;
     }
 
@@ -126,7 +130,7 @@ internal sealed partial class Referee
     {
         foreach (Member member in Everybody)
         {
-            if (member.Pipe is Link link) { member.Stranger = Open && IsStranger?.Invoke(link.There) != false; if (member.Stranger) link.MostPerSecond = OpenLinkSpeed; }
+            if (member.Pipe is Link link) { member.Stranger = Open && IsStranger?.Invoke(link.There) != false; if (member.Stranger) link.Share = _large; }
             if (member.CameAt < 0) member.CameAt = now;
         }
         if (!Open) return;

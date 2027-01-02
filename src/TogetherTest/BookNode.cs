@@ -14,6 +14,8 @@ public sealed class BookNode(int seed)
     private readonly Random _dice = new(seed);
     /// <summary>As the real ones do: each keeps only so many under a name, and tells some of them.</summary>
     public const int MostKept = 500, MostTold = 50;
+    /// <summary>He names these too, whatever he is asked for: nobody lives there.</summary>
+    public List<IPEndPoint> Lies { get; } = [];
     public int Asked { get; private set; }
     public int Written { get; private set; }
 
@@ -30,7 +32,7 @@ public sealed class BookNode(int seed)
             case "ping": answer = [("id", Id)]; break;
             case "get_peers" when with.GetValueOrDefault("info_hash") is byte[] { Length: 20 } name:
                 byte[] near = [.. _knows.Where(k => k.At.Address.GetAddressBytes().Length == from.Address.GetAddressBytes().Length).OrderBy(k => k.Id, Comparer<byte[]>.Create((a, b) => { for (int n = 0; n < 20; n++) if ((a[n] ^ name[n]) != (b[n] ^ name[n])) return (a[n] ^ name[n]).CompareTo(b[n] ^ name[n]); return 0; })).Take(8).SelectMany(k => (byte[])[.. k.Id, .. Small(k.At)])];
-                object[] kept = [.. Some(_kept.GetValueOrDefault(Convert.ToHexString(name), [])).Select(p => (object)Small(p))];
+                object[] kept = [.. Some(_kept.GetValueOrDefault(Convert.ToHexString(name), [])).Concat(Lies.Where(l => l.AddressFamily == from.AddressFamily)).Select(p => (object)Small(p))];
                 answer = [("id", Id), (from.Address.GetAddressBytes().Length == 4 ? "nodes" : "nodes6", near), ("token", token)];
                 if (kept.Length > 0) answer = [.. answer, ("values", kept)];
                 break;
