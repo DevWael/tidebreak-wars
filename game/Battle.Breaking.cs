@@ -54,6 +54,11 @@ public partial class Battle
     {
         if (type.Mover == Mover.Foot || type.Chain || (type.IsBuilding ? !_buildings.Has(type) : !UnitModels.Has(type.Model) || type.Figures > 1)) return null;
         (CutModel.Manner manner, int triangles) = MannerOf(type);
+        return _breakage.Known(type.Model, read) ?? ReadSkin(type, manner, triangles, read);
+    }
+
+    private Breakage.Look ReadSkin(UnitType type, CutModel.Manner manner, int triangles, bool read)
+    {
         return _breakage.Prepare(type.Model, () => type.IsBuilding ? _buildings.SkinOf(type) : _units.SkinOf(type), manner, triangles, read);
     }
 

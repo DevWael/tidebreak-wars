@@ -3,7 +3,7 @@ using Mono.Cecil.Cil;
 using Mono.Cecil.Rocks;
 
 /// <summary>
-/// Repairs the library of the engine that is shipped with the game, in two ways, and marks what runs only once (Once.cs).
+/// Repairs the library of the engine that is shipped with the game, in two ways, and marks what runs only once (Once.cs) and what is small (Close.cs).
 /// First: when C# gives back a list, a table, a name or a path, the library hands the engine the
 /// address of a field inside a C# object and does not hold it in its place. The clean-up of C# may move the object at that moment: the engine then gives back
 /// what belongs to somebody else, and the program dies, there or later. Here the value goes into a local variable first, which never moves.
@@ -38,14 +38,14 @@ internal static class Library
             foreach (Instruction line in (Instruction[])[il.Create(OpCodes.Ldobj, type), il.Create(OpCodes.Stloc, still), il.Create(OpCodes.Ldloca, still)]) il.InsertBefore(call, line);
             done.Add(type.Name);
         }
-        int once = Once.Mark(module); // before anything is put in: the places of the lines are known only for what was read
+        int once = Once.Mark(module), close = Close.Mark(module); // before anything is put in: the places of the lines are known only for what was read
         (int places, int calls) = HoldOwners(module);
         if (places < 1000) return Stop($"only {places} places were found where the library takes the inside out of something");
         if (done.Count != Known.Length) return Stop($"only {string.Join(", ", done)} were found");
         module.Types.Add(new TypeDefinition("", Mark, TypeAttributes.NotPublic | TypeAttributes.Abstract | TypeAttributes.Sealed, module.TypeSystem.Object));
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(to))!);
         module.Write(to);
-        Console.WriteLine($"the library of the engine gives back from a place that does not move: {string.Join(", ", done)}; {places} owners are held in {calls} calls; {once} methods that run once are translated quickly");
+        Console.WriteLine($"the library of the engine gives back from a place that does not move: {string.Join(", ", done)}; {places} owners are held in {calls} calls; {once} methods that run once are translated quickly, and {close} small ones are built into their callers");
         return 0;
     }
 

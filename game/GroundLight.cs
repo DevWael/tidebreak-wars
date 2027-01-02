@@ -207,6 +207,7 @@ public sealed partial class GroundLight : Node
         {
             (int square, byte[] target, byte[] next, bool ends) = done.Result;
             _work = null;
+            if (_kept?.Shown[square] != _shown[square]) _spare = _shown[square]; // the next step is written into it, if the next match on this map does not want it
             (_shown[square], _wanted[square]) = (next, target);
             if (ends) _changing.Remove(square); else _changing.Add(square);
             using Image picture = Image.CreateFromData(Side, Side, false, Image.Format.Rgba8, next);
@@ -219,22 +220,24 @@ public sealed partial class GroundLight : Node
             int square = _stale.First();
             _stale.Remove(square);
             List<Laid> houses = [.. _houses[square]], built = [.. _built.Values.Select(b => b.Laid).Where(l => Under(l).Contains(square))];
-            byte[] shown = _shown[square];
-            _work = Beside.Run(() => Nearer(square, shown, Compose(square, houses, built)));
+            byte[] shown = _shown[square], next = Spare();
+            _work = Beside.Run(() => Nearer(next, square, shown, Compose(square, houses, built)));
         }
         else if (_changing.Count > 0)
         {
             int square = _changing.MinBy(s => (s * 7 + _now) % 1009);
-            byte[] shown = _shown[square], target = _wanted[square]!;
-            _work = Beside.Run(() => Nearer(square, shown, target));
+            byte[] shown = _shown[square], target = _wanted[square]!, next = Spare();
+            _work = Beside.Run(() => Nearer(next, square, shown, target));
             _pause = Between / _changing.Count;
         }
     }
 
+    private byte[]? _spare;
+    private byte[] Spare() => Interlocked.Exchange(ref _spare, null) ?? new byte[Side * Side * 4];
+
     // One step from what is shown to what should be.
-    private static (int, byte[], byte[], bool) Nearer(int square, byte[] shown, byte[] target)
+    private static (int, byte[], byte[], bool) Nearer(byte[] next, int square, byte[] shown, byte[] target)
     {
-        var next = new byte[shown.Length];
         bool ends = true;
         for (int n = 0; n < next.Length; n++)
         {

@@ -46,12 +46,24 @@ public sealed class Throng(MultiMesh draw, Node3D? node = null)
         int at = Count++ * _numbers;
         if (at + _numbers > _list.Length) Array.Resize(ref _list, _list.Length * 2);
         Span<float> to = _list.AsSpan(at, _numbers);
-        (Vector3 x, Vector3 y, Vector3 z, Vector3 o) = (where.Basis.X, where.Basis.Y, where.Basis.Z, where.Origin);
-        (to[0], to[1], to[2], to[3]) = (x.X, y.X, z.X, o.X);
-        (to[4], to[5], to[6], to[7]) = (x.Y, y.Y, z.Y, o.Y);
-        (to[8], to[9], to[10], to[11]) = (x.Z, y.Z, z.Z, o.Z);
-        (to[12], to[13], to[14], to[15]) = (colour.R, colour.G, colour.B, colour.A);
-        if (_numbers > 16) (to[16], to[17], to[18], to[19]) = (more.R, more.G, more.B, more.A);
+        System.Runtime.InteropServices.MemoryMarshal.AsRef<Row>(System.Runtime.InteropServices.MemoryMarshal.AsBytes(to)).Be(where, colour);
+        if (_numbers > 16) System.Runtime.InteropServices.MemoryMarshal.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(to[16..]), more);
+    }
+
+    /// <summary>One of them as the graphics card wants it: where it stands, row by row, and four numbers.</summary>
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    public struct Row
+    {
+        private float _xx, _yx, _zx, _ox, _xy, _yy, _zy, _oy, _xz, _yz, _zz, _oz;
+        private Color _four;
+
+        public void Be(in Transform3D where, Color four)
+        {
+            (_xx, _yx, _zx, _ox) = (where.Basis.X.X, where.Basis.Y.X, where.Basis.Z.X, where.Origin.X);
+            (_xy, _yy, _zy, _oy) = (where.Basis.X.Y, where.Basis.Y.Y, where.Basis.Z.Y, where.Origin.Y);
+            (_xz, _yz, _zz, _oz) = (where.Basis.X.Z, where.Basis.Y.Z, where.Basis.Z.Z, where.Origin.Z);
+            _four = four;
+        }
     }
 
     /// <summary>All are told: the graphics card gets them.</summary>
@@ -112,13 +124,25 @@ public sealed class Edges
         _count = Of(camera, _sides);
     }
 
+    // Seven kinds of things ask for the same camera in the same picture, and the engine makes a list of six objects for each answer.
+    private static readonly Plane[] _last = new Plane[6];
+    private static (ulong Picture, ulong Camera, Transform3D Stands, float Wide) _lastOf;
+    private static int _lastCount;
+
     /// <summary>The sides of what a camera sees. The list of the engine is given back at once: what waits to be cleared away makes a clean-up longer.</summary>
     public static int Of(Camera3D camera, Span<Plane> into)
     {
-        Godot.Collections.Array<Plane> sides = camera.GetFrustum();
-        int count = 0;
-        foreach (Plane side in sides) if (count < into.Length) into[count++] = side;
-        ((Godot.Collections.Array)sides).Dispose();
+        var now = (Engine.GetProcessFrames(), camera.GetInstanceId(), camera.GlobalTransform, camera.Fov);
+        if (_lastOf != now)
+        {
+            _lastCount = 0;
+            Godot.Collections.Array<Plane> sides = camera.GetFrustum();
+            foreach (Plane side in sides) if (_lastCount < _last.Length) _last[_lastCount++] = side;
+            ((Godot.Collections.Array)sides).Dispose();
+            _lastOf = now;
+        }
+        int count = Math.Min(_lastCount, into.Length);
+        _last.AsSpan(0, count).CopyTo(into);
         return count;
     }
 

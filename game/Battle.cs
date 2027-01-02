@@ -110,6 +110,8 @@ public partial class Battle : Node3D
         SetUpRest();
         if (Fog != null) _units.Sight = place => Fog.IsOn ? Fog.SightAt(place) : 1;
         _units.Walled = (x, z) => Map.HouseAt(CellOf(new Vector3(x, 0, z))) >= 0;
+        _nearWalls = new byte[Map.Cells];
+        _units.NearWalls = (x, z) => IsNearWalls(CellOf(new Vector3(x, 0, z)));
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         if (Match.HasBases && !Baseless) { Base = new BaseView(Match); Base.Read(); }
@@ -221,6 +223,20 @@ public partial class Battle : Node3D
         Vector3 at = (home - look).Rotated(Vector3.Up, -ChosenTurn);
         float x = Mathf.Clamp(at.X, (130 - half.X) * metre, (half.X - SteelConsole.Wide - 130) * metre), z = Mathf.Clamp(at.Z, (190 - half.Y) * deep, (half.Y - 240) * deep);
         return look + new Vector3(at.X - x, 0, at.Z - z).Rotated(Vector3.Up, ChosenTurn);
+    }
+
+    private readonly byte[] _nearWalls; // of each cell of the map: 0 nobody has asked, 1 no house within 7 m, 2 one is there. A house never comes, and a ruin keeps its place
+    private bool IsNearWalls(int cell)
+    {
+        if ((uint)cell >= (uint)_nearWalls.Length) return true;
+        if (_nearWalls[cell] != 0) return _nearWalls[cell] == 2;
+        const int reach = 7000 / Map.CellSize + 1;
+        int x = cell % Map.Width, y = cell / Map.Width;
+        bool near = false;
+        for (int v = Math.Max(0, y - reach); v <= Math.Min(Map.Height - 1, y + reach) && !near; v++)
+            for (int u = Math.Max(0, x - reach); u <= Math.Min(Map.Width - 1, x + reach) && !near; u++) near = Map.HouseAt(v * Map.Width + u) >= 0;
+        _nearWalls[cell] = (byte)(near ? 2 : 1);
+        return near;
     }
 
     public Vector3 VentPlace(int vent) => Snapshot.OnGround(Match.World.Map, Match.World.Map.Vents[vent].Cell);

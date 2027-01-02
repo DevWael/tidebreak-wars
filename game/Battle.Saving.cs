@@ -7,7 +7,7 @@ using TidebreakWars.Saves;
 namespace TidebreakWars.Game;
 
 /// <summary>A battle between two ticks, ready to be written: the match, what the screen remembers, and the facts for the list of saves.</summary>
-public sealed record SavedMoment(SaveHead Head, byte[] Match, byte[] Screen);
+public sealed record SavedMoment(SaveHead Head, Packed Match, byte[] Screen);
 
 // Saving and loading. The match is saved by the task that runs the rules, just before a tick, so nobody can step or give an
 // order meanwhile. What belongs to the screen is taken at the same moment by the main thread.
@@ -92,10 +92,10 @@ public partial class Battle
                     long from = Stopwatch.GetTimestamp();
                     MatchState.Held match = State.Hold();
                     Stalls.Saved(Stopwatch.GetTimestamp() - from); // the world stands for as long
-                    // The match goes on, and the bytes are taken away beside it.
+                    // The match goes on, and the bytes are put together and packed beside it.
                     Beside.Run(() =>
                     {
-                        try { using (match) wanted.SetResult(new SavedMoment(head, match.ToArray(), screen)); }
+                        try { using (match) wanted.SetResult(new SavedMoment(head, match.Pack(), screen)); }
                         catch (Exception problem) { wanted.TrySetException(problem); }
                     });
                 }
@@ -223,7 +223,7 @@ public partial class Battle
         [(typeof(Battle), "_closed")] = Again, [(typeof(Battle), "_nextClosed")] = Again, // the cracks of Ember Island under buildings: looked up every second
         [(typeof(Battle), "_horns")] = "belongs to it", [(typeof(Battle), "Fell")] = Short,
         [(typeof(Battle), "_toolEnded")] = "one second after a sale", [(typeof(Battle), "_toLate")] = "a mouse button that is down", [(typeof(Battle), "_toldStopped")] = "a missile that was shot down is told once more after loading, for less than a minute",
-        [(typeof(Battle), "_next")] = "which of the last ones is looked at next",
+        [(typeof(Battle), "_lies")] = Again, [(typeof(Battle), "_landAt")] = Again, [(typeof(Battle), "_nearWalls")] = Again, [(typeof(Battle), "_next")] = "which of the last ones is looked at next",
         [(typeof(Battle), "_seaOf")] = Again, [(typeof(Battle), "_seaNow")] = Again, [(typeof(Battle), "_beds")] = Made, [(typeof(Battle), "_asks")] = "whose turn it is to push the grass aside",
         [(typeof(Battle), "SpySigns")] = Again, [(typeof(Battle), "WhatIf")] = "such a match is not saved", [(typeof(Battle), "State")] = "it is the match, which is saved beside this", [(typeof(Battle), "Match")] = "saved beside this", [(typeof(Battle), "Id")] = "in the head of the save", [(typeof(Battle), "WentBack")] = "in the head of the save",
         [(typeof(Battle), "Replay")] = "a replay is never saved", [(typeof(Battle), "_projector")] = "a replay is never saved", [(typeof(Battle), "_broken")] = "a replay is never saved", [(typeof(Battle), "_replayTaken")] = "whoever goes on with the match has a longer replay",

@@ -425,6 +425,7 @@ public partial class Main : Node
             for (ulong since = Time.GetTicksMsec(); together.Waiting == 0 && (!start.IsCompleted || Time.GetTicksMsec() - since < 500);) if (!await Frame()) return;
             if (together.Waiting > 0) { battle.DropOverture(); start = Task.FromResult(false); }
         }
+        LoadClock.Of("who lives on the land", () => battle.Life?.WakeAll()); // no text
         if (together == null || chronicle != null || saved != null || !HasCurtains) LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
         _ = Beside.Run(Saves.WarmUp); // when the menu had no time for it
         LoadClock.Of("the sizes for the last scene", () => FilmSet.Measure(Landscape.Of(battle.Match.World.Map))); // no text; or it holds up the moment of victory

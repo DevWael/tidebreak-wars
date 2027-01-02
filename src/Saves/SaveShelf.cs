@@ -95,7 +95,10 @@ public sealed class SaveShelf(string folder, string game, string build)
     /// <param name="head">The version, the build and the time are filled in here.</param>
     /// <param name="spare">A file that stays as it is: the save that is being loaded just now.</param>
     /// <returns>A sentence about what went wrong, or null.</returns>
-    public string? Save(SaveHead head, ReadOnlySpan<byte> picture, byte[] match, byte[] screen, string? spare = null)
+    public string? Save(SaveHead head, ReadOnlySpan<byte> picture, byte[] match, byte[] screen, string? spare = null) => Save(head, picture, Packed.Of(match), screen, spare);
+
+    /// <summary>The same for a match that is packed already.</summary>
+    public string? Save(SaveHead head, ReadOnlySpan<byte> picture, Packed match, byte[] screen, string? spare = null)
     {
         try
         {

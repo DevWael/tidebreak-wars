@@ -13,6 +13,23 @@ internal abstract class Form
 {
     protected static object Make(Type form, params Type[] types) => Activator.CreateInstance(form.MakeGenericType(types), nonPublic: true)!;
 
+    /// <summary>Makes everything that lies in it ready to be written, also what the thing that is there now does not have: it would be made and translated in the middle of the first save.</summary>
+    public void Prepare(HashSet<Form> known)
+    {
+        if (!known.Add(this)) return;
+        Translate(this);
+        foreach (Form inside in Inside()) inside.Prepare(known);
+    }
+
+    /// <summary>The forms of what lies in it.</summary>
+    protected virtual IEnumerable<Form> Inside() => [];
+
+    internal static void Translate(object form)
+    {
+        foreach (MethodInfo method in form.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Public).Where(m => m.Name is "Write" or "WriteSize" && !m.IsAbstract)) // no text
+            RuntimeHelpers.PrepareMethod(method.MethodHandle, method.DeclaringType!.IsGenericType ? [.. method.DeclaringType.GetGenericArguments().Select(a => a.TypeHandle)] : null);
+    }
+
     /// <summary>Types with fields of their own, which are looked through. The library has others, and what is in them is its own affair.</summary>
     public static bool IsOurs(Type type) => type.Assembly != typeof(object).Assembly && type.Assembly.GetName().Name is { } name && !name.StartsWith("System") && !name.StartsWith("Godot");
 }
@@ -84,6 +101,7 @@ internal abstract class FieldForm<TOwner>(FieldInfo field)
     public abstract void Read(Reading from, ref TOwner owner);
     public abstract string? Differs(Twins twins, ref TOwner one, ref TOwner other);
     public abstract void Visit(Origin origin, ref TOwner owner);
+    public abstract Form Form { get; }
 
     /// <summary>All fields of a type that are saved.</summary>
     public static FieldForm<TOwner>[] All()
@@ -103,6 +121,7 @@ internal sealed class FieldForm<TOwner, TField>(FieldInfo field) : FieldForm<TOw
 {
     private readonly At<TOwner, TField> _at = Fields.At<TOwner, TField>(field);
     private readonly Form<TField> _form = Form<TField>.The;
+    public override Form Form { get { Saves.Form.Translate(this); return _form; } }
 
     public override void Write(Pen pen, ref TOwner owner) => _form.Write(pen, ref _at(ref owner));
     public override void Read(Reading from, ref TOwner owner) => _form.Read(from, ref _at(ref owner));
@@ -114,6 +133,7 @@ internal sealed class FieldForm<TOwner, TField>(FieldInfo field) : FieldForm<TOw
 internal sealed class StructForm<T> : Form<T> where T : struct
 {
     private readonly FieldForm<T>[] _fields = FieldForm<T>.All();
+    protected override IEnumerable<Form> Inside() => _fields.Select(f => f.Form);
 
     public override void Write(Pen pen, ref T value) { foreach (var field in _fields) field.Write(pen, ref value); }
     public override void Read(Reading from, ref T value) { foreach (var field in _fields) field.Read(from, ref value); }
@@ -126,38 +146,41 @@ internal sealed class StructForm<T> : Form<T> where T : struct
     }
 }
 
+internal enum LinkKind : byte { None, Before, Origin, Table, New, NewNamed, Value, Fixed }
+
 /// <summary>
 /// A place that points to an object. The file says which one: none, one that came before, one that every match has from
 /// its beginning, one of the tables of the game, or a new one. So two places that share an object still share it afterwards.
 /// </summary>
 internal sealed class LinkForm<T> : Form<T> where T : class?
 {
-    private enum Link : byte { None, Before, Origin, Table, New, NewNamed, Value, Fixed }
-
     private static readonly bool _isValue = Fields.IsValueRecord(typeof(T));
     private Body? _usual;
     private Body Usual => _usual ??= Body.Of(typeof(T));
+    protected override IEnumerable<Form> Inside() => typeof(T).IsInterface || typeof(T).IsAbstract ? [] : [Usual];
 
     public override void Write(Pen pen, ref T value)
     {
         object? thing = value;
-        if (thing == null) { pen.Byte((byte)Link.None); return; }
-        if (pen.Origin?.Tables.TryGetValue(thing, out int number) == true) { pen.Byte((byte)Link.Table); pen.Int(number); return; }
-        if (_isValue && pen.Origin?.Fixed.TryGetValue(thing, out number) == true) { pen.Byte((byte)Link.Fixed); pen.Int(number); return; }
-        if (_isValue) { pen.Byte((byte)Link.Value); Usual.Write(pen, thing); return; }
-        if (pen.Met.TryGetValue(thing, out number)) { pen.Byte((byte)Link.Before); pen.Int(number); return; }
-        pen.Met.Add(thing, pen.Met.Count);
+        if (thing == null) { pen.Byte((byte)LinkKind.None); return; }
+        if (pen.Origin?.Tables.TryGetValue(thing, out int number) == true) { pen.Byte((byte)LinkKind.Table); pen.Int(number); return; }
+        if (_isValue && pen.Origin?.Fixed.TryGetValue(thing, out number) == true) { pen.Byte((byte)LinkKind.Fixed); pen.Int(number); return; }
+        if (_isValue) { pen.Byte((byte)LinkKind.Value); Usual.Write(pen, thing); return; }
+        if (pen.Met.TryGetValue(thing, out number)) { pen.Byte((byte)LinkKind.Before); pen.Taking?.Before(pen); pen.Int(number); return; }
+        pen.Met.Add(thing, pen.Count++);
+        int mark = pen.Taking?.New(pen, thing) ?? 0;
         Type type = thing.GetType();
         Body body = type == typeof(T) ? Usual : Body.Of(type);
-        if (pen.Origin?.Numbers.TryGetValue(thing, out number) == true) { pen.Byte((byte)Link.Origin); pen.Int(number); }
+        if (pen.Origin?.Numbers.TryGetValue(thing, out number) == true) { pen.Byte((byte)LinkKind.Origin); pen.Int(number); }
         else
         {
             if (body.OnlyFromOrigin) throw new NotSupportedException($"A {type.Name} that comes in the middle of a match cannot be saved, because LeftOut.cs leaves out a part of it");
-            if (type == typeof(T)) pen.Byte((byte)Link.New);
-            else { pen.Byte((byte)Link.NewNamed); pen.Text(NameOf(type)); }
+            if (type == typeof(T)) pen.Byte((byte)LinkKind.New);
+            else { pen.Byte((byte)LinkKind.NewNamed); pen.Text(NameOf(type)); }
         }
         body.WriteSize(pen, thing);
         body.Write(pen, thing);
+        pen.Taking?.EndOf(mark, pen);
     }
 
     // Only a few kinds of objects can stand behind another type: a list or an array behind an interface, or one of our own classes.
@@ -186,20 +209,20 @@ internal sealed class LinkForm<T> : Form<T> where T : class?
 
     private void Follow(Reading from, ref T value)
     {
-        switch ((Link)from.Byte())
+        switch ((LinkKind)from.Byte())
         {
-            case Link.None: value = null!; return;
-            case Link.Table: value = Fitting(from.Origin?.TableAt(from.Int())); return;
-            case Link.Fixed: value = Fitting(from.Origin?.FixedAt(from.Int())); return;
-            case Link.Before: value = Fitting(from.Int() is var before && (uint)before < (uint)from.Met.Count ? from.Met[before] : null); return;
-            case Link.Value:
+            case LinkKind.None: value = null!; return;
+            case LinkKind.Table: value = Fitting(from.Origin?.TableAt(from.Int())); return;
+            case LinkKind.Fixed: value = Fitting(from.Origin?.FixedAt(from.Int())); return;
+            case LinkKind.Before: value = Fitting(from.Int() is var before && (uint)before < (uint)from.Met.Count ? from.Met[before] : null); return;
+            case LinkKind.Value:
                 if (!_isValue) throw new BrokenSaveException($"A {typeof(T).Name} is no record");
                 object copy = Usual.New(from);
                 Usual.Read(from, copy);
                 // The one that is there already may be shared with others.
                 if (value == null || Usual.Differs(new Twins(), value, copy) != null) value = (T)copy;
                 return;
-            case Link.Origin:
+            case LinkKind.Origin:
                 T old = Fitting(from.Origin?.Claim(from.Int()));
                 from.Met.Add(old!);
                 Body body = Body.Of(old!.GetType());
@@ -207,8 +230,8 @@ internal sealed class LinkForm<T> : Form<T> where T : class?
                 body.Read(from, old);
                 value = old;
                 return;
-            case Link.New: Fresh(from, Usual, ref value); return;
-            case Link.NewNamed: Fresh(from, Body.Of(TypeOf(from.Text())), ref value); return;
+            case LinkKind.New: Fresh(from, Usual, ref value); return;
+            case LinkKind.NewNamed: Fresh(from, Body.Of(TypeOf(from.Text())), ref value); return;
             default: throw new BrokenSaveException("A link leads nowhere");
         }
     }

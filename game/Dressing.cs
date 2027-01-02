@@ -74,7 +74,8 @@ public sealed partial class Dressing : Node3D
 
     private Throng Add(Mesh mesh, Material paint, bool shadow) => Throng.Under(this, mesh, paint, Field, shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
 
-    private IEnumerable<Throng> All => [_blurs, _lamps, .. _gems.Values];
+    private Throng[]? _all;
+    private Throng[] All => _all ??= [_blurs, _lamps, .. _gems.Values];
 
     public void Begin(Vector3 eye, float points, double clock)
     {

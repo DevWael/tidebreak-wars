@@ -31,7 +31,7 @@ public static class Saves
     /// <summary>Packs and writes a save. The answer is a sentence about what went wrong, or null.</summary>
     /// <param name="over">Whether its match has a winner by now. Then a save by itself is of no use any more.</param>
     /// <param name="spare">A file that may not make room for it.</param>
-    public static Task<string?> Write(SaveHead head, byte[] picture, byte[] match, byte[] screen, Func<bool> over, string? spare = null)
+    public static Task<string?> Write(SaveHead head, byte[] picture, Packed match, byte[] screen, Func<bool> over, string? spare = null)
     {
         SaveShelf shelf = Shelf;
         return Enqueue(() => head.Kind == SaveKind.Auto && over() ? null : shelf.Save(head, picture, match, screen, spare));
@@ -94,6 +94,7 @@ public static class Saves
         MatchState state = MatchState.Begin(new Match(MatchSetup.Bases(1, BotLevel.Medium, BotLevel.Medium) with { Map = Map.PracticeBases }));
         if (Beside.Ends) return;
         state.Save();
+        Things.Prepare<BattleMemory>();
         Things.Read<BattleMemory>(Things.Write(new BattleMemory()));
     }
 

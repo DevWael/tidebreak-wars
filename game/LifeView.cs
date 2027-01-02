@@ -79,6 +79,9 @@ public sealed partial class LifeView : Node3D
     /// <summary>For tests and pictures: waits until everybody is there.</summary>
     public void Settle() { _planning.Wait(); while (!_failed && !Wake()) { } }
 
+    /// <summary>At the end of the loading: who lives here begins now and not in the first pictures of the match, if it is known who that is.</summary>
+    public void WakeAll() { LifeModels.MakeAll(); while (_planning.IsCompleted && !_failed && !Wake()) { } }
+
     private int _woken; // how much of the land is awake: one part with each picture, because all together would hold one up
 
     private bool Wake()
