@@ -9,8 +9,8 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
 {
     public const int Every = 8 * Second;
     private const int Second = Tide.TicksPerSecond, Minute = 60 * Second;
-    private const int Later = 8;                        // so many units he waits for before he sends more
-    private readonly int First = match.Setup.Players[foe].Computer == BotLevel.Easy ? 14 : 18; // and before he goes: he knows whom he has chosen
+    private readonly int Later = match.Setup.Players[foe].Computer == BotLevel.Easy ? 8 : Wait.Later; // so many units he waits for before he sends more
+    private readonly int First = match.Setup.Players[foe].Computer == BotLevel.Easy ? 14 : Wait.First; // and before he goes: he knows whom he has chosen
     private const long HisBase = 130_000, Close = 110_000; // mm
     private static readonly Role[] Plan = [Role.Power, Role.Extractor, Role.GoldRefinery, Role.Barracks, Role.Factory, Role.Extractor, Role.Turret, Role.Tech, Role.Power, Role.Extractor, Role.Turret, Role.Factory, Role.Power, Role.Extractor, Role.Turret, Role.AntiAir, Role.Turret, Role.Power];
     private static readonly Role[] Army = [Role.Tank, Role.Rifles, Role.Tank, Role.Rockets, Role.Tank, Role.Rifles];
@@ -19,6 +19,7 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
     private readonly int _home = match.World.Map.Home(match.World.StartOf(own), Mover.Land), _goal = match.World.Map.Home(match.World.StartOf(foe), Mover.Land), _front = match.World.Map.Front(match.World.StartOf(own));
     private readonly HashSet<int> _sent = [];
     private int _next = (int)(seed % 8) * Second + Every, _tried, _card, _taker = -1, _defended = -Minute;
+    internal static (int First, int Later) Wait = (26, 14);
     public int Orders { get; private set; }
     /// <summary>When he first went, in ticks, or -1.</summary>
     public int Went { get; private set; } = -1;
@@ -188,6 +189,7 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
         // calm=Army,Vents: what Medium holds back against him, or None. docs/fair-countries.md.
         if (Said("calm", "") is { Length: > 0 } calm) Builder.CalmOf = (_, _) => Enum.Parse<Calm>(calm);
         if (Said("plan", "") is { Length: > 0 } plan && plan.Split(',').Select(int.Parse).ToArray() is var n6) (Builder.CalmUntil, Builder.CalmArmy, Builder.CalmGrows, Builder.CalmVents, Builder.CalmAttack, Builder.CalmCatches) = (n6[0] * Minute, n6[1], n6[2], n6[3], n6[4] * Minute, n6[5]);
+        if (Said("wait", "") is { Length: > 0 } wait && wait.Split(',') is var two) Wait = (int.Parse(two[0]), int.Parse(two[1]));
         object gate = new();
         foreach (BotLevel level in levels)
         {
