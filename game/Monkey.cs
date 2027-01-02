@@ -209,7 +209,7 @@ internal sealed partial class Monkey(Main main, int seed) : Node
         while (Time.GetTicksMsec() < end)
         {
             await Frames(10);
-            BaseButton? asks = Buttons(GetTree().Root).FirstOrDefault(b => b.IsVisibleInTree() && (string)b.Name == "Unsaved"); // the question whether to go without a save lies over all else
+            BaseButton? asks = Buttons(GetTree().Root).FirstOrDefault(b => b.IsVisibleInTree() && (string)b.Name == "Unsaved"); // no text; the question whether to go without a save lies over all else
             if (main.Loads && asks == null) continue;
             if (main.ScreenName == "HomeScreen" && main.Running == null) { Say("is at home"); return; } // no text
             BaseButton? leave = asks ?? Buttons(GetTree().Root).FirstOrDefault(b => b.IsVisibleInTree() && !b.Disabled && (b.Name.ToString().StartsWith("Leave") || (b as Button)?.Text is { } text && (text.Contains("LEAVE", StringComparison.OrdinalIgnoreCase) || text.Equals("Menu", StringComparison.OrdinalIgnoreCase) || text.Equals("Main menu", StringComparison.OrdinalIgnoreCase) || text.Equals("Skip", StringComparison.OrdinalIgnoreCase))));
