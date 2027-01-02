@@ -42,7 +42,7 @@ public partial class Terrain
         Color shade = simple ? new Color("d2d8d2") : Palette.Shade;
         _air.AmbientLightColor = shade.Lerp(Palette.Dusk, set).Lerp(Palette.Dark, night);
         _air.BackgroundEnergyMultiplier = Mathf.Lerp(Mathf.Lerp(1, 0.75f, set), 0.30f, night);
-        _farNow = (Palette.Low * 0.62f + Palette.Dusk * 0.38f).Lerp(Palette.Sky, night);
+        _farNow = (Palette.Low * 0.22f + Palette.Dusk * 0.78f) /* more of the low sun in it, and the sea were brown */.Lerp(Palette.Sky, night);
         if (PhotoHour is { } chosen) PhotoSun(chosen);
         Darken(0, Colors.White, 1, 0);
         // What the water has of it.
@@ -50,7 +50,7 @@ public partial class Terrain
         Tell("hour_road", Palette.Road.Lerp(Palette.Low, red).SrgbToLinear());
         Color sea = Palette.Sea.SrgbToLinear();
         float[] tint = Land.Air.Water ?? [1, 1, 1]; // the sea of a map is dark or pale by itself. In the dark all are as bright, or a black one would hide who swims on it
-        Tell("hour_sea", sea * (0.84f / (0.2f * sea.R + 0.5f * sea.G + 0.3f * sea.B) / (0.2f * tint[0] + 0.5f * tint[1] + 0.3f * tint[2])));
+        Tell("hour_sea", sea * (1.0f / (0.2f * sea.R + 0.5f * sea.G + 0.3f * sea.B) / (0.2f * tint[0] + 0.5f * tint[1] + 0.3f * tint[2])));
         Tell("hour_surf", Palette.Surf.SrgbToLinear() * night);
 
         static void Tell(string name, Color value) => RenderingServer.GlobalShaderParameterSet(Telling.Name(name), new Vector4(value.R, value.G, value.B, 0));

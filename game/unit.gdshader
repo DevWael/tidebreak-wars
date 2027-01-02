@@ -464,7 +464,7 @@ void fragment() {
 	if (night.x > 0.0) {
 		// In the dark a unit keeps a little light of its own, and its marks more, so that nobody has to look for it.
 		vec3 lit = lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
-		EMISSION += painted * (lit + night.x * mix(vec3(0.13, 0.145, 0.17), vec3(0.42), trim) + night.y * mix(vec3(0.05, 0.07, 0.10), vec3(0.90), trim) /* the low sun paints hull and ground alike: the colour of the side stays what it is */) * (1.0 - 0.7 * burnt);
+		EMISSION += painted * (lit + night.x * mix(vec3(0.13, 0.145, 0.17), vec3(0.42), trim) + night.y * mix(vec3(0.03, 0.05, 0.08), vec3(0.40), trim) /* the low sun paints hull and ground alike: the colour of the side stays what it is */) * (1.0 - 0.7 * burnt);
 		// Its marks are lamps: they shine in the colour of the side, on top more than on the sides, and the roofs have a breath of it. So one counts hulls, not a dark knot.
 		EMISSION += 2.0 * rim * night.x * (0.50 * trim * mix(0.30, 1.0, smoothstep(0.1, 0.9, facing.y)) + 0.07 * smoothstep(0.2, 0.9, facing.y)) * (1.0 - burnt) * (1.0 - mist) * max(sight, 0.25);
 	}

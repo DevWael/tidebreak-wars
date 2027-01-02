@@ -307,7 +307,7 @@ void fragment() {
 		// On some coasts the surf and the wake of a ship glow by themselves.
 		EMISSION += hour_surf.rgb * (0.55 * foam * foam + 0.35 * churned * grain) * mix(0.25, 1.0, fog.y) * (1.0 - iced) * (1.0 - covered) * (1.0 - mist);
 		// The last light lies on the crests, all over the sea.
-		EMISSION += hour_road.rgb * night.y * 0.30 * lit_up * (0.35 + 0.65 * smoothstep(0.0, 0.10, facing)) * (1.0 - foam) * (1.0 - iced) * (1.0 - mist) * sun * mix(0.25, 1.0, fog.y) * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
+		EMISSION += hour_road.rgb * night.y * 0.55 * smoothstep(0.50, 0.95, lit_up) * smoothstep(0.02, 0.12, facing) /* only the tips: more of it made the green sea olive */ * (1.0 - foam) * (1.0 - iced) * (1.0 - mist) * sun * mix(0.25, 1.0, fog.y) * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
 		// The moon, or the evening sun, lies on the waves as a road of light.
 		// Narrow across the view and long along it, and broken where a wave leans away.
 		vec3 half_moon = normalize(night_moon.xyz - way), right = vec3(-away.y, 0.0, away.x);
@@ -315,8 +315,8 @@ void fragment() {
 		float side = dot(half_moon.xz, right.xz) - 0.50 * dot(lean, right.xz), far_off = dot(half_moon.xz, away) - 0.40 * dot(lean, away);
 		// In the middle it is nearly whole, to the sides only the waves that lean the right way still catch it.
 		float catches = abs(dot(lean, away) + 0.05 * (bubbles - 0.5)) * (0.55 + 0.6 * bubbles), long_ = exp(-far_off * far_off * mix(14.0, 6.0, wide)), core = exp(-side * side * mix(260.0, 90.0, wide)), wing = exp(-side * side * mix(42.0, 14.0, wide));
-		float sheen = 0.7 * core * long_, glints = long_ * (0.75 * core * smoothstep(0.03, 0.14, catches) + wing * smoothstep(0.10 + 0.13 * (1.0 - wing), 0.17 + 0.13 * (1.0 - wing), catches));
-		EMISSION += hour_road.rgb * night.z * (mix(0.05, 0.15, wide) * sheen + mix(0.46, 0.95, wide) * (1.0 - 0.70 * weather.w) /* in a storm every wave would catch it, and the sea were full of white rags */ * glints * (1.0 + over_white)) * smoothstep(0.4, 2.2, depth) * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
+		float sheen = 0.7 * core * long_, sharp = 0.05 * wide /* few and bright: broad and weak gold on green water is brown */, glints = long_ * (0.75 * core * smoothstep(0.03 + sharp, 0.14 + sharp, catches) + wing * smoothstep(0.10 + sharp + 0.13 * (1.0 - wing), 0.17 + sharp + 0.13 * (1.0 - wing), catches));
+		EMISSION += hour_road.rgb * night.z * (mix(0.05, 0.07, wide) * sheen + mix(0.46, 1.5, wide * wide) * (1.0 - 0.70 * weather.w) /* in a storm every wave would catch it, and the sea were full of white rags */ * glints * (1.0 + over_white)) * smoothstep(0.4, 2.2, depth) * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
 		EMISSION += colour * night.x * 0.35 * stripe * (1.0 - covered);
 	}
 	if (held > 0.0) {
