@@ -96,7 +96,9 @@ public sealed class TableCode
     }
 
     /// <summary>Friends who know each other need no digits: the host has a secret that he has given to those whom he has let in. It is long and nobody can guess it.</summary>
-    internal static TableCode OfCircle(byte[] secret) => new("") { _secret = secret };
+    internal static TableCode OfCircle(byte[] secret, string host) => new("") { _secret = secret, HostPrint = host };
+    /// <summary>Only this one is the host there. All whom he has let in know the same secret, and none of them can stand in for him.</summary>
+    internal string HostPrint { get; private init; } = "";
     private byte[]? _secret;
     /// <summary>The digits are not known yet: the host tells them when one has come in.</summary>
     public bool IsCircle => _secret != null;

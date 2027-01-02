@@ -10,24 +10,33 @@ public sealed partial class FarCarrier
     private const int Troubled = 900;                               // milliseconds without a word on the way that is taken
     private const int ForgetsAfter = 10 * 60_000;
 
-    /// <param name="shown">He has answered here himself. Of whom only somebody tells nobody has to go for him.</param>
-    private Friend? Know(ReadOnlySpan<byte> key, long now, bool shown)
+    private const int MostStrangers = 12, MostFromOne = 3;
+
+    /// <param name="shown">He has answered from this address himself. Of whom only somebody tells nobody has to go for him.</param>
+    private Friend? Know(ReadOnlySpan<byte> key, long now, IPAddress? shown)
     {
         ulong id = FarLock.IdOf(key);
         if (_friends.TryGetValue(id, out Friend? friend)) return friend;
-        // A new key costs a piece of a millisecond, and a friend could draw them by the thousand.
-        if (_drawn.Second != now / 1000) _drawn = (now / 1000, 0);
-        if (++_drawn.Keys > 8) return null;
-        if (_friends.Count >= MostFriends)
+        // A new key costs a piece of a millisecond, and one computer could draw them by the thousand.
+        if (_drawn.Second != now / 1000) { _drawn = (now / 1000, 0); _drawnBy.Clear(); }
+        IPAddress by = shown ?? IPAddress.None;
+        if (_drawn.Keys >= 16 || _drawnBy.GetValueOrDefault(by) >= (shown == null ? 6 : 2)) return null;
+        _drawn.Keys++;
+        _drawnBy[by] = _drawnBy.GetValueOrDefault(by) + 1;
+        // Who belongs to the table never goes for a stranger, and strangers have few places. One address has only some of them.
+        Friend[] strangers = [.. _friends.Values.Where(f => !f.IsIn)];
+        if (shown != null && !_settings.LetsAllIn && strangers.Count(f => f.Ways.Any(w => shown.Equals(w.At?.Address))) >= MostFromOne) return null;
+        if (strangers.Length >= MostStrangers || _friends.Count >= MostFriends + MostStrangers)
         {
-            if (!shown) return null;
-            // Nobody who has shown that he is there has to go for somebody who has not.
-            if (_friends.Values.Where(f => f.Best == null).MinBy(f => f.HeardAt) is not { } silent) return null;
-            Forget(silent);
+            // Whoever is shown to the host stays. Of the others the one goes who has been here the longest: a friend needs his place only for a moment, to show who he is.
+            ulong[] seen = [.. Knocks.Select(k => k.Id), _chosen];
+            if (shown == null || strangers.Where(f => !seen.Contains(f.Id)).MinBy(f => f.Best == null ? 0 : f.Since) is not { } old) return null;
+            Forget(old);
         }
         if (_own.With(key) is not { } two) return null;
         friend = new Friend(id, key.ToArray(), two.Out, two.In);
         if (_former.Remove(id, out Heard heard)) friend.Heard = heard;
+        friend.Since = now;
         _friends.Add(id, friend);
         friend.LostAt = now;
         Note($"{Short(id)} comes");
@@ -35,6 +44,7 @@ public sealed partial class FarCarrier
     }
 
     private (long Second, int Keys) _drawn;
+    private readonly Dictionary<IPAddress, int> _drawnBy = [];
 
     private void Forget(Friend friend)
     {
@@ -49,6 +59,7 @@ public sealed partial class FarCarrier
         foreach (Way one in friend.Ways) if (one.By == by && (at == null ? one.At == null : at.Equals(one.At))) return one;
         if (friend.Ways.Count >= MostWays) friend.Ways.Remove(friend.Ways.Where(w => w != friend.Best).OrderBy(w => w.AnsweredAt).ThenByDescending(w => w.Tries).First());
         var way = new Way(at, by) { Next = now };
+        if (!friend.IsIn && friend.Ways.Count(w => w.AnsweredAt < 0) > 4) return way; // a stranger has not so many: this one is not kept
         friend.Ways.Add(way);
         return way;
     }
@@ -78,7 +89,7 @@ public sealed partial class FarCarrier
     {
         trip = Math.Clamp(trip, 0, 5000);
         way.Trip = way.AnsweredAt < 0 ? trip : way.Trip + (trip - way.Trip) / 4;
-        (way.AnsweredAt, way.HeardAt) = (now, now);
+        (way.AnsweredAt, way.HeardAt, way.Tries) = (now, now, 0);
         Choose(friend, now);
     }
 
@@ -104,20 +115,21 @@ public sealed partial class FarCarrier
     /// <summary>Somebody with the code may be at this address. He is called until he answers: quickly for 25 seconds, then every three seconds as long as somebody names him.</summary>
     public void KnockAt(IPEndPoint at) => KnockAt(at, null);
 
-    private void KnockAt(IPEndPoint at, IPEndPoint? teller, bool circle = false)
+    private bool KnockAt(IPEndPoint at, IPEndPoint? teller, bool circle = false)
     {
         at = UdpCarrier.Plain(at);
         long now = _clock();
-        if (_calls.TryGetValue(at, out Call? known)) { known.NamedAt = now; return; }
-        if (_friends.Values.Any(f => f.Ways.Any(w => at.Equals(w.At) && w.AnsweredAt >= 0 && now - w.AnsweredAt < 20_000))) return;
+        if (_calls.TryGetValue(at, out Call? known)) { known.NamedAt = now; return true; }
+        if (_friends.Values.Any(f => f.Ways.Any(w => at.Equals(w.At) && w.AnsweredAt >= 0 && now - w.AnsweredAt < 20_000))) return false;
         // A liar in the phone book gets six, and not the place of those whom others name.
-        if (teller != null && _calls.Values.Count(c => teller.Equals(c.Teller)) >= 6) return;
+        if (teller != null && _calls.Values.Count(c => teller.Equals(c.Teller)) >= 6) return false;
         if (_calls.Count >= MostCalls)
         {
-            if (_calls.Where(c => now - c.Value.Since > CallsFor).ToArray() is not { Length: > 0 } old) return;
+            if (_calls.Where(c => now - c.Value.Since > CallsFor).ToArray() is not { Length: > 0 } old) return false;
             _calls.Remove(old.MinBy(c => c.Value.NamedAt).Key);
         }
         _calls[at] = new Call { Since = now, Next = now, NamedAt = now, Teller = teller, Circle = circle };
+        return true;
     }
 
     private void FoundInBook(IPEndPoint at, IPEndPoint teller, byte[] name)
@@ -128,14 +140,16 @@ public sealed partial class FarCarrier
         if (!_calls.ContainsKey(at) && _doors.GetValueOrDefault(at.Address)?.Contains(at.Port) != true) Note($"the phone book names {Mask(at)}");
         Found = true;
         bool circle = _circle != null && _circle.Names.Any(n => n.Guest.AsSpan().SequenceEqual(name));
-        KnockAt(at, teller, circle);
+        if (!KnockAt(at, teller, circle)) return;
         // Some routers open a new door for everybody, and count: the next ones are the numbers behind the last one.
         if (!_doors.TryGetValue(at.Address, out var doors)) { if (_doors.Count > 50) _doors.Clear(); _doors[at.Address] = doors = []; }
-        if (!doors.Add(at.Port) || doors.Count is < 3 or > 12 || doors.Max - doors.Min > 64) return;
+        if (!doors.Add(at.Port) || doors.Count is < 3 or > 12 || doors.Max - doors.Min > 64 || _guessed.Any(_calls.ContainsKey) && !_guessFor.Equals(at.Address)) return;
+        _guessFor = at.Address;                                     // one router at a time
         foreach (IPEndPoint old in _guessed.Where(_calls.ContainsKey).Where(g => g.Address.Equals(at.Address) && g.Port <= doors.Max)) _calls.Remove(old);
         for (int next = doors.Max + 1; next <= Math.Min(65535, doors.Max + 12); next++) { var guess = new IPEndPoint(at.Address, next); if (_guessed.Count < 200) _guessed.Add(guess); KnockAt(guess, null, circle); }
     }
 
+    private IPAddress _guessFor = IPAddress.None;
     private readonly HashSet<IPEndPoint> _guessed = [];
     private readonly Dictionary<IPAddress, SortedSet<int>> _doors = [];
 
@@ -179,6 +193,7 @@ public sealed partial class FarCarrier
     private int _role;
     private FarKeys? _circle;
     private AesGcm? _circleKnock;
+    private const int HelpsOn = 180_000;                            // so long letters are passed on for somebody at the door: the host may be slow with his answer
     private long _askedHelp = -100_000, _helpsUntil = -1;
 
     private void TendBook(long now)
@@ -239,6 +254,7 @@ public sealed partial class FarCarrier
         foreach (Way way in friend.Ways)
         {
             bool known = way.AnsweredAt >= 0;
+            if (!known && !friend.IsIn && way.Tries > 24) continue;
             if (hurry && known && way.Next - now > 250) way.Next = now;
             if (now < way.Next || way.At == null && !(_friends.TryGetValue(way.By, out Friend? by) && by.Best is { Direct: true })) continue;
             if (!known && !MayTry(now)) break;
@@ -254,11 +270,12 @@ public sealed partial class FarCarrier
     /// <summary>Two friends who do not reach each other hear of each other, both at the same moment.</summary>
     private void Introduce(long now)
     {
-        Friend[] here = [.. _friends.Values.Where(f => f.GoesAt < 0 && f.Best is { Direct: true })];
+        Friend[] here = [.. _friends.Values.Where(f => f.GoesAt < 0 && (Leads ? f.IsIn && !f.OnlyHost && f.Best != null : f.Best is { Direct: true }))];
+        bool helps = !Leads && now < _helpsUntil + HelpsOn;
         foreach (Friend one in here)
             foreach (Friend other in here)
             {
-                if (one.Id >= other.Id || !(one.IsIn && other.IsIn || one.IsIn && one.Leads || other.IsIn && other.Leads) || (one.IsIn && other.IsIn ? one.NearIn.Contains(other.Id) && other.NearIn.Contains(one.Id) : one.Near.Contains(other.Id) && other.Near.Contains(one.Id))) continue;
+                if (one.Id >= other.Id || !(one.IsIn && other.IsIn || helps && (one.IsIn && one.Leads || other.IsIn && other.Leads)) || (one.IsIn && other.IsIn ? one.NearIn.Contains(other.Id) && other.NearIn.Contains(one.Id) : one.Near.Contains(other.Id) && other.Near.Contains(one.Id))) continue;
                 var told = _told.GetValueOrDefault((one.Id, other.Id));
                 if (now < told.Next) continue;
                 if (_told.Count > 500) _told.Clear();
@@ -270,9 +287,10 @@ public sealed partial class FarCarrier
 
     private void TellOf(Friend to, Friend about)
     {
-        IEnumerable<IPEndPoint> all = (to.IsIn ? about.Places : []).Prepend(about.Best!.At!);
+        IEnumerable<IPEndPoint> all = to.IsIn ? about.Places : [];
+        if (about.Best!.At is { } at) all = all.Prepend(at);
         // Somebody in my house whom nobody outside has seen yet: most routers keep the number of the door.
-        if (HouseCall.IsOfHouse(about.Best!.At!.Address)) all = all.Concat(_seenAs.Keys.Concat(_book.Seen).Where(s => s.AddressFamily == AddressFamily.InterNetwork).Select(s => s.Address).Distinct().Take(1).Select(a => new IPEndPoint(a, about.Best.At.Port)));
+        if (about.Best.At is { } home && HouseCall.IsOfHouse(home.Address)) all = all.Concat(_seenAs.Keys.Concat(_book.Seen).Where(s => s.AddressFamily == AddressFamily.InterNetwork).Select(s => s.Address).Distinct().Take(1).Select(a => new IPEndPoint(a, home.Port)));
         IPEndPoint[] places = [.. all.Distinct().Take(MostPlaces + 1)];
         var parcel = new Parcel().Raw(about.Key).Yes(about.Leads).Yes(about.IsIn).Raw(about.Print == "" ? new byte[FarSelf.PrintLength] : Convert.FromHexString(about.Print)).Text(to.IsIn ? about.Called : "").Num(places.Length);
         foreach (IPEndPoint place in places) parcel.Put(place);

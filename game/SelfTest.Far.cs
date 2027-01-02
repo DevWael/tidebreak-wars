@@ -118,7 +118,8 @@ public partial class SelfTest
             AddChild(mate);
             await Soon(() => friend.Stage == Phase.Table, 3);
             Check("her match begins without me", friend.Start(7) && await Soon(() => friend.Stage == Phase.Playing, 30));
-            await Soon(() => false, 12);
+            await Soon(() => false, 2);
+            friend.SetPace(100, true);                              // she has no state to give away, so I get the match from its first turn on
             await Hit("JoinTyped");
             Page().Session!.KnockAt(friend.Port);
             await Soon(() => friend.Knocks.Length == 1);
@@ -127,7 +128,7 @@ public partial class SelfTest
             await Frames(10);
             Shoot("far-armies");
             await Hit("Army2");
-            Check("one press, and the army is mine", await Soon(() => main.Friends is { Watches: false, Player: 2 } && main.Running is { LooksOn: false } && Find<ArmyChoice>(main).Count() == 0, 20) && friend.PersonOf(2) != null);
+            Check("one press, and the army is mine", await Soon(() => main.Friends is { Watches: false, Player: 2 } && main.Running is { LooksOn: false } && Find<ArmyChoice>(main).Count() == 0, 20) && friend.PersonOf(2) != null, $"{string.Join(" | ", friend.Log.TakeLast(12))} || {Godot.FileAccess.GetFileAsString("user://together.txt").Replace("\n", " | ")}"); // no text
             Shoot("far-mine");
             // Somebody knocks at the match of the friend: that is not my door.
             Check("only the host hears a knock", Seen("LetIn") == null);

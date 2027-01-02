@@ -76,7 +76,7 @@ public sealed class FarGuests
     private const int MostKnown = 200, MostNo = 5;
     private readonly Lock _door = new();
     private readonly List<(string Print, string Name, bool LetIn, string Circle)> _known = []; // the newest last. Circle: what leads to his tables without a code
-    private readonly HashSet<string> _evening = [], _no = [];
+    private readonly HashSet<string> _no = [];
     private readonly HashSet<IPAddress> _noAt = [];
     private int _noes;
 
@@ -109,7 +109,7 @@ public sealed class FarGuests
     internal byte[] OwnCircle { get { lock (_door) return [.. _circle]; } }
 
     /// <summary>Friends at whose tables I have sat, the last one first. Each leads there without digits.</summary>
-    public (string Name, TableCode Way)[] Tables { get { lock (_door) return [.. _known.Where(k => k.Circle != "").Reverse().Select(k => (k.Name, TableCode.OfCircle(Convert.FromHexString(k.Circle))))]; } }
+    public (string Name, TableCode Way)[] Tables { get { lock (_door) return [.. _known.Where(k => k.Circle != "").Reverse().Select(k => (k.Name, TableCode.OfCircle(Convert.FromHexString(k.Circle), k.Print)))]; } }
 
     internal void KeepCircle(string print, ReadOnlySpan<byte> secret)
     {
@@ -123,28 +123,27 @@ public sealed class FarGuests
         }
     }
 
-    internal bool MayCome(string print) { lock (_door) return !_no.Contains(print) && (_evening.Contains(print) || _known.Any(k => k.LetIn && k.Print == print)); }
+    internal bool MayCome(string print) { lock (_door) return !_no.Contains(print) && _known.Any(k => k.LetIn && k.Print == print); }
     /// <summary>The host himself has let him in, today or another day.</summary>
     internal bool IsFriend(string print) { lock (_door) return _known.Any(k => k.LetIn && k.Print == print); }
     /// <summary>He has sat at a table with me, but perhaps I have never let him in myself.</summary>
-    internal bool HasMet(string print) { lock (_door) return !_no.Contains(print) && (_evening.Contains(print) || _known.Any(k => k.Print == print)); }
-    internal bool IsRefused(string print, IPAddress? at) { lock (_door) return _no.Contains(print) || at != null && _noAt.Contains(at); }
+    internal bool HasMet(string print) { lock (_door) return !_no.Contains(print) && _known.Any(k => k.Print == print); }
+    internal bool IsRefused(string print, IPAddress? at) { lock (_door) return _no.Contains(print) || at != null && _noAt.Contains(HouseOf(at)); }
     internal bool IsAnother(string name, string print) { lock (_door) return name != "" && _known.Any(k => k.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) && _known.All(k => k.Print != print); }
 
-    /// <summary>For this evening he comes in without a question.</summary>
-    internal void ForTonight(string print) { lock (_door) _evening.Add(print); }
+    // Whoever has one long address has many: half of it is the same.
+    private static IPAddress HouseOf(IPAddress at) => at.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork ? at : new IPAddress([.. at.GetAddressBytes().AsSpan(0, 8), 0, 0, 0, 0, 0, 0, 0, 0]);
 
     internal void Keep(string print, string name, bool letIn)
     {
         lock (_door)
         {
-            _evening.Add(print);
             int at = _known.FindIndex(k => k.Print == print);
             if (at >= 0 && _known[at] is var old && old.Name == name && (old.LetIn || !letIn)) return;
             string circle = "";
             if (at >= 0) { letIn |= _known[at].LetIn; circle = _known[at].Circle; _known.RemoveAt(at); }
             _known.Add((print, name, letIn, circle));
-            if (_known.Count > MostKnown) _known.RemoveAt(0);
+            if (_known.Count > MostKnown) _known.RemoveAt(Math.Max(0, _known.FindIndex(k => !k.LetIn))); // who was let in stays the longest
             Changes++;
         }
     }
@@ -154,8 +153,8 @@ public sealed class FarGuests
         lock (_door)
         {
             // Whoever was known has my secret too, so there is another one from now on.
-            if (print != "") { _no.Add(print); _evening.Remove(print); if (_known.RemoveAll(k => k.Print == print) > 0) { Changes++; _circle = RandomNumberGenerator.GetBytes(CircleLength); } }
-            if (at != null) _noAt.Add(at);
+            if (print != "") { _no.Add(print); if (_known.RemoveAll(k => k.Print == print) > 0) { Changes++; _circle = RandomNumberGenerator.GetBytes(CircleLength); } }
+            if (at != null) _noAt.Add(HouseOf(at));
             if (counts) _noes++;
         }
     }

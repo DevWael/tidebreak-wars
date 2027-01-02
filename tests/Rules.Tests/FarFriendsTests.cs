@@ -338,6 +338,8 @@ public class FarFriendsTests
         TableCode last = TableCode.Draw();
         host = Host(far, last, sami); guest = Guest(home, last, nour);
         Go(8000, host, guest);
+        host.Answer(Assert.Single(host.Knocks), true);              // he has only sat at Nour's table, and nobody was let in here
+        Go(2000, host, guest);
         Assert.Equal(["Sami", "Nour"], Names(host));
         host.Dispose(); guest.Dispose();
     }
@@ -466,6 +468,67 @@ public class FarFriendsTests
         Assert.True(two.Code!.Is(guest.Code));
         Assert.Equal(["Lena", "Sami"], Names(guest));
         foreach (Session session in new[] { one, two, guest }) session.Dispose();
+    }
+
+    [Fact]
+    public void A_false_host_is_not_taken_for_a_friend()
+    {
+        TableCode code = TableCode.Draw();
+        Player nour = new("Nour"), liar = new("Nour"), sami = new("Sami");
+        sami.Guests.Keep(nour.Self.Print, "Nour", true);
+        Session host = Host(_town.Build(RouterKind.Open), code, liar), guest = Guest(_town.Build(RouterKind.Usual), code, sami);
+        Go(15_000, host, guest);
+        Assert.Empty(host.Knocks);                                  // he has not heard who the guest is
+        Assert.Equal(("Nour", true), (Assert.Single(guest.Choices).Host, guest.Choices[0].OtherKey));
+        Session right = Host(_town.Build(RouterKind.Usual), code, nour);
+        Go(9000, host, guest, right);
+        Assert.Equal("Nour", guest.AtDoor?.Host ?? guest.Table?.Chairs[0].Name); // the right one has his key
+        Assert.Single(right.Knocks);
+        foreach (Session one in new[] { host, guest, right }) one.Dispose();
+    }
+
+    [Fact]
+    public void Strangers_who_fill_the_door_put_nobody_out()
+    {
+        TableCode code = TableCode.Draw();
+        Player nour = new("Nour"), sami = new("Sami"), lena = new("Lena");
+        nour.Guests.Keep(sami.Self.Print, "Sami", true);
+        nour.Guests.Keep(lena.Self.Print, "Lena", true);
+        Town.House home = _town.Build(RouterKind.Open);
+        Session host = Host(home, code, nour), guest = Guest(_town.Build(RouterKind.Open), code, sami);
+        Go(6000, host, guest);
+        Assert.Equal(2, Names(host).Length);
+        List<Session> all = [host, guest];
+        for (int n = 0; n < 24; n++) { all.Add(Guest(_town.Build(RouterKind.Open), code, new Player($"Guest {n}"))); Go(300, [.. all]); }
+        Go(6000, [.. all]);
+        Assert.Equal(3, host.Knocks.Length);
+        Assert.Equal(["Nour", "Sami"], Names(guest));
+        host.Answer(host.Knocks[0], false);
+        Session friend = Guest(_town.Build(RouterKind.Open), code, lena);
+        all.Add(friend);
+        Go(15_000, [.. all]);
+        Assert.Contains("Lena", Names(host));                       // a known friend comes in all the same
+        // And when the host has gone nobody of them is taken for the next one.
+        host.Dispose();
+        all.Remove(host);
+        Go(30_000, [.. all]);
+        Assert.DoesNotContain(new[] { guest, friend }.Where(s => s.Stage == Stage.Table).SelectMany(Names), name => name.StartsWith("Guest"));
+        Assert.All(new[] { guest, friend }, s => Assert.Null(s.AtDoor));
+        foreach (Session one in all) one.Dispose();
+    }
+
+    [Fact]
+    public void A_no_is_for_all_who_wait_behind_him_at_the_same_address()
+    {
+        TableCode code = TableCode.Draw();
+        Town.House far = _town.Build(RouterKind.Usual);
+        Session host = Host(_town.Build(RouterKind.Open), code, new Player("Nour"));
+        Session[] all = [host, .. Enumerable.Range(0, 3).Select(n => Guest(far, code, new Player($"Guest {n}")))];
+        Go(9000, all);
+        host.Answer(Assert.Single(host.Knocks), false);
+        Go(3000, all);
+        Assert.Empty(host.Knocks);
+        foreach (Session one in all) one.Dispose();
     }
 
     [Theory]

@@ -51,9 +51,7 @@ public sealed partial class FarCarrier
         if (!Near || !Leads || !HouseCall.IsBeside(from.Address) || letter.Length != 4 + 1 + 8 + 16) return;
         var question = new Unpacking(letter);
         if (!question.Raw(4).SequenceEqual(HouseCall.Mark) || question.One<HouseCall.Kind>() != HouseCall.Kind.AskCode) return;
-        int count = _answered.GetValueOrDefault(from.Address);
-        if (count >= 6 || _answered.Count >= 40) return;
-        _answered[from.Address] = count + 1;
+        if (!MayAnswer(from.Address)) return;
         _inner.Send(from, new Parcel().Raw(HouseCall.Mark).Byte((byte)HouseCall.Kind.Code).Long(question.Long()).Text(Code.Text).Written);
     }
 }
