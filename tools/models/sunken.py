@@ -142,8 +142,7 @@ def outside(v, f):
 def surface(form, low, high, size):
     v, f, _ = mesh(form, low, high, size, max(0.96, size * 8))
     a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
-    middle = (a + b + c)[:200] / 3
-    if (np.cross(b - a, c - a)[:200] * slope(form, middle, size)).sum() < 0:
+    if np.einsum("ij,ij->i", a - v.mean(0), np.cross(b - a, c - a)).sum() < 0:        # inside out: what it holds would be less than nothing
         f = f[:, ::-1]
     f = outside(v, f)
     data = bpy.data.meshes.new("dense")

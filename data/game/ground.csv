@@ -26,3 +26,4 @@ quicksand,Quicksand,65,50,60,100,100,0,0,100,0,Quicksand: do not stop here!
 hedge,Hedges,70,0,45,0,0,3,30,100,0,Hedges: cover for soldiers. No wheels
 wall,Town wall,60,0,0,0,0,7,60,100,0,Wall: soldiers inside take a quarter of the damage
 ruin,Old stones,0,0,0,0,0,5,0,100,0,
+drift,Soft sand,60,0,0,0,100,0,0,100,0,Soft sand: only soldiers

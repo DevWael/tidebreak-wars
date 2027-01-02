@@ -53,8 +53,9 @@ public sealed record WeakSide(int[] Place, string Phase);
 /// <param name="Salvage">Groups of fields, like those of the vents.</param>
 /// <param name="Wet">More sea or more land than usual, on purpose.</param>
 /// <param name="Facing">The sides are like left and right hand, with the sea along one edge for both. Otherwise the map is about the same turned half around.</param>
+/// <param name="Dunes">Gates in ridges of soft sand that are buried in turns: see DunePlan.cs.</param>
 /// <param name="Lands">The environments, for the map card: a name and one line each.</param>
-public sealed record MapPlan(string Title, string About, bool Practice, bool Mirror, StartPlace[] Starts, VentPlan[] Vents, int[][][][] Salvage, string[][]? Lands = null, bool Wet = false, bool Facing = false, BridgePlan[]? Bridges = null, FortPlace[]? Forts = null)
+public sealed record MapPlan(string Title, string About, bool Practice, bool Mirror, StartPlace[] Starts, VentPlan[] Vents, int[][][][] Salvage, string[][]? Lands = null, bool Wet = false, bool Facing = false, BridgePlan[]? Bridges = null, FortPlace[]? Forts = null, DuneGate[]? Dunes = null)
 {
     public string Id { get; init; } = "";
 }

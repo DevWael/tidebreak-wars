@@ -28,7 +28,7 @@ public sealed partial class Builder
     {
         if (_world.Kind[i] != Mover.Air || Far(cell, Base) < AtDoor) return false;
         // In a wall of sand they see and hit next to nothing.
-        if (_match.Wild.Known(_world.Tick) is { Kind: WildKind.Sand } wall && ArrivesAt(i, cell) is var arrives && arrives >= wall.From && wall.InSand(Map.CentreX(cell), Map.CentreY(cell), arrives) is > 0 and < Upheaval.SandDeep) return true;
+        if (_match.Wild.Known(_world.Tick) is { HasWall: true } wall && ArrivesAt(i, cell) is var arrives && arrives >= wall.From && wall.InSand(Map.CentreX(cell), Map.CentreY(cell), arrives) is > 0 and < Upheaval.SandDeep) return true;
         if (!Watches) return false;
         int there = ArrivesAt(i, cell);
         return TollAt(there).Aircraft < TooRough || !away && TollAt(there + OverTarget).Aircraft < TooRough;

@@ -7,6 +7,7 @@ public sealed partial class Match
     private const int LavaAhead = 6 * Tide.TicksPerSecond; // so long before it arrives everybody who stands there with nothing to do steps aside
     private const int LavaBurns = 12;               // percent of the whole health in a second
     private const int SlideHarms = 70;              // the same for a mountain that comes down
+    private const int SandHarms = 8;                // and for sand that somebody is buried in
     private const int WaveAfter = 4 * Tide.TicksPerSecond, WaveSpeed = 1100; // mm a tick
     private const int WhirlEvery = 4, WhirlReach = 32_000, WhirlCore = 12_000, WhirlHarm = 30, HullHarm = 60, HullWave = 28_000, FireEvery = 10; // ticks, mm, and percent of the whole health in a second
     private const int LeavesBefore = 40 * Tide.TicksPerSecond; // units go out of the danger so long before it begins
@@ -22,18 +23,22 @@ public sealed partial class Match
     /// <summary>Whether the land of this match does something.</summary>
     public bool HasWild => Wild.All.Length > 0;
 
-    private void WakeLand() { if (Setup.Wild && HasBases) SetWild(new WildClock(Map, Setup.Seed, [.. Setup.Players.Select(p => p.Side)], [.. Enumerable.Range(0, Players.Length).Select(World.StartOf)])); }
+    private void WakeLand() { if (Map.Plan.Dunes != null && HasBases) { SetWild(WildClock.OfDunes(Map, Setup.Seed)); return; } if (Setup.Wild && HasBases) SetWild(new WildClock(Map, Setup.Seed, [.. Setup.Players.Select(p => p.Side)], [.. Enumerable.Range(0, Players.Length).Select(World.StartOf)])); }
 
     private void SetWild(WildClock wild)
     {
         (Wild, World.Wild, _poured, _rocks, _gifts) = (wild, wild, new int[wild.All.Length], new int[wild.All.Length], [.. wild.All.Select(_ => -1)]);
+        foreach (Dune dune in wild.Dunes) Map.KeepFree(dune);
+        foreach (int gate in wild.Buried) Map.Shift(wild.Dunes[gate], null);
         if (Gold.Length == 0) return;
         // The gold of the new ground is there from the start, asleep: nobody sees it, wants it or counts on it.
         int before = Gold.Length;
         foreach (Upheaval one in wild.All)
         {
-            int[] gift = WildPlan.Of(Map.Plan.Id)!.Places[one.Place].Gift;
-            var field = new GoldField(one.Kind == WildKind.Sand ? GoldSize.Small : GoldSize.Large, Map.CellAt(gift[0] * 1000, gift[1] * 1000), gift[0] * 1000, gift[1] * 1000, World.Sides) { Left = 0, Asleep = true };
+            int[] gift = (WildPlan.OfLand(Map.Plan) ?? WildPlan.Of(Map.Plan.Id)!).Places[one.Place].Gift;
+            // A gate that opens again has what was left in it.
+            if (one.Kind == WildKind.Dunes && Gold.Skip(before).FirstOrDefault(f => f.X == gift[0] * 1000 && f.Y == gift[1] * 1000) is { } old) { _gifts[Array.IndexOf(wild.All, one)] = Array.IndexOf(Gold, old); continue; }
+            var field = new GoldField(one.HasWall ? GoldSize.Small : GoldSize.Large, Map.CellAt(gift[0] * 1000, gift[1] * 1000), gift[0] * 1000, gift[1] * 1000, World.Sides) { Left = 0, Asleep = true };
             Array.Clear(field.Seen);
             _gifts[Array.IndexOf(wild.All, one)] = Gold.Length;
             Gold = [.. Gold, field];
@@ -55,6 +60,7 @@ public sealed partial class Match
             if (tick == one.Told) Tell(EventKind.LandStirs, n, one.Place, one.X, one.Y);
             if (tick % Tide.TicksPerSecond == 0 && tick >= one.From - LeavesBefore) Reveal(n, one);
             if (tick % CareEvery == 0 && tick >= one.From - LeavesBefore && tick < one.DangerUntil) LeaveDanger(one);
+            if (one.Kind == WildKind.Dunes) Walk(n, one);
             if (tick == one.Until) { Settle(n); continue; }
             if (tick < one.From) continue;
             if (tick == one.From) Tell(EventKind.LandWakes, n, one.Place, one.X, one.Y);
@@ -66,9 +72,26 @@ public sealed partial class Match
                 case WildKind.Whirl: if (tick % WhirlEvery == 0 && tick < one.DangerUntil) Whirl(one); break;
                 case WildKind.Ship: if (tick % WhirlEvery == 0 && tick < one.DangerUntil) Ram(n, one); break;
                 case WildKind.Fire: if (tick % FireEvery == 0) Blaze(n, one); break;
+                case WildKind.Dunes: if (tick % LavaEvery == 0 && tick < one.DangerUntil) Flow(n, SandHarms); break; // and World.Sky.cs
                 case WildKind.Sand: break; // World.Sky.cs
             }
         }
+    }
+
+    /// <summary>A dune has come to its gate and has left the other one. What gold it covers sleeps until the gate opens again.</summary>
+    private void Walk(int number, Upheaval one)
+    {
+        if (World.Tick != one.DangerUntil) return;
+        (Dune comes, Dune goes) = (Wild.Dunes[one.Place], Wild.Dunes[one.Place ^ 1]);
+        Map.Shift(comes, goes);
+        foreach (TeamView view in World.Views.Take(1)) view.Land.Renew(Map, comes.Cells.Concat(goes.Cells)); // all look over the same land
+        World.LookForWays([.. comes.Cells]);
+        foreach (GoldField field in Gold) if (Map.Between(field.Cell, Map.CellAt(one.X, one.Y)) < 30_000L * 30_000) field.Asleep = true;
+        if (_gifts[number] < 0) return;
+        GoldField old = Gold[_gifts[number]];
+        if (!old.Fresh) old.Left = old.Full;
+        (old.Asleep, old.Fresh) = (false, true);
+        Array.Fill(old.Seen, old.Left);
     }
 
     /// <summary>It is no secret: smoke and fire are seen from everywhere, so everybody sees the place and the whole stream.</summary>
@@ -227,7 +250,7 @@ public sealed partial class Match
         Upheaval one = Wild.All[number];
         if (one.Cells.Length > 0 && one.Kind is WildKind.Volcano or WildKind.Slide) Map.Harden(one.Cells, one.Tops);
         if (one.Kind == WildKind.Fire) Map.Scorch(one.Cells);
-        if (_gifts[number] is >= 0 and var gift)
+        if (one.Kind != WildKind.Dunes && _gifts[number] is >= 0 and var gift)
         {
             GoldField field = Gold[gift];
             (field.Left, field.Asleep, field.Fresh) = (field.Full, false, true);

@@ -594,6 +594,8 @@ def for_the_game(plan):
                          **({"weak": [{"place": spot(f["weak"]["place"]), "phase": f["weak"]["opens"]}]} if f.get("weak") else {})} for f in plan["forts"]]
     if plan.get("bridges"):
         out["bridges"] = [{"name": b["name"], "from": exact(b["from"]), "to": exact(b["to"]), "wide": int(round(b["wide"] * 1000)), "deck": int(round(b["deck"] * 1000))} for b in plan["bridges"]]
+    if plan.get("dunes"):
+        out["dunes"] = plan["dunes"]
     out["lands"] = [list(row) for row in plan["lands"]]
     return out
 

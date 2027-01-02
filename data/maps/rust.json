@@ -1,0 +1,66 @@
+{
+  "title": "Rust Coast",
+  "about": "A desert full of ships. In a storm the dunes walk, and another way is open.",
+  "practice": false,
+  "mirror": false,
+  "wet": true,
+  "starts": [
+    {"land": [399000, 243000], "sea": [175000, 187000], "harbour": [291000, 213000], "front": [431000, 273000], "landReach": 42, "seaReach": 24},
+    {"land": [1297000, 407000], "sea": [1539000, 415000], "harbour": [1415000, 411000], "front": [1241000, 443000], "landReach": 42, "seaReach": 24},
+    {"land": [1193000, 1109000], "sea": [1427000, 1153000], "harbour": [1305000, 1125000], "front": [1163000, 1079000], "landReach": 42, "seaReach": 24},
+    {"land": [307000, 935000], "sea": [61000, 913000], "harbour": [187000, 913000], "front": [393000, 891000], "landReach": 42, "seaReach": 24}
+  ],
+  "vents": [
+    {"names": ["North-West Home Vent", "North-East Home Vent", "South-East Home Vent", "South-West Home Vent"], "places": [[[361000, 279000], [1245000, 409000], [1219000, 1067000], [345000, 899000]]]},
+    {"names": ["North-West Sea Vent", "North-East Sea Vent", "South-East Sea Vent", "South-West Sea Vent"], "places": [[[243000, 287000], [1505000, 529000], [1329000, 1225000], [139000, 817000]], [[291000, 81000], [1555000, 569000], [1437000, 1309000], [31000, 1061000]]]},
+    {"names": ["North-West Well Vent", "North-East Well Vent", "South-East Well Vent", "South-West Well Vent"], "places": [[[513000, 161000], [1167000, 453000], [1113000, 1225000], [245000, 1059000]]]},
+    {"names": ["North-West Shore Vent", "North-East Shore Vent", "South-East Shore Vent", "South-West Shore Vent"], "places": [[[443000, 451000], [1209000, 597000], [1143000, 905000], [391000, 731000]]]},
+    {"names": ["Compass Vent"], "places": [[[319000, 577000]]]},
+    {"names": ["Anchor Vent"], "places": [[[1297000, 773000]]]},
+    {"names": ["West Porthole Vent"], "places": [[[709000, 695000]]]},
+    {"names": ["East Porthole Vent"], "places": [[[919000, 693000]]]},
+    {"names": ["West Lamp Vent"], "places": [[[657000, 523000]]]},
+    {"names": ["Mast Vent"], "places": [[[693000, 287000]]]},
+    {"names": ["Signal Vent"], "places": [[[1013000, 341000]]]},
+    {"names": ["Rudder Vent"], "places": [[[699000, 1007000]]]},
+    {"names": ["Boiler Vent"], "places": [[[907000, 1091000]]]},
+    {"names": ["North Deep Vent"], "places": [[[165000, 17000]]]},
+    {"names": ["South Deep Vent"], "places": [[[1425000, 1343000]]]},
+    {"names": ["East Deep Vent"], "places": [[[1583000, 233000]]]},
+    {"names": ["West Deep Vent"], "places": [[[17000, 1113000]]]}
+  ],
+  "salvage": [
+    [[[369000, 445000], [1265000, 609000], [1217000, 899000], [347000, 737000]]],
+    [[[399000, 493000], [1173000, 615000], [1169000, 859000], [453000, 739000]]],
+    [[[451000, 527000], [1289000, 689000], [1277000, 853000], [407000, 689000]]],
+    [[[737000, 617000]], [[787000, 665000]]],
+    [[[903000, 775000]], [[939000, 787000]]],
+    [[[347000, 505000]], [[417000, 517000]]],
+    [[[1249000, 847000]], [[1331000, 897000]]]
+  ],
+  "forts": [
+    {"name": "The Broken Liner", "place": [819000, 697000], "reach": 42, "great": true, "gates": [[793000, 697000], [845000, 697000]]},
+    {"name": "Sandbound Freighter", "place": [745000, 175000], "reach": 22, "great": false, "gates": []},
+    {"name": "Red Freighter", "place": [917000, 441000], "reach": 22, "great": false, "gates": []},
+    {"name": "Silent Freighter", "place": [693000, 939000], "reach": 22, "great": false, "gates": []},
+    {"name": "Lost Freighter", "place": [841000, 1195000], "reach": 22, "great": false, "gates": []},
+    {"name": "West Hulk", "place": [385000, 601000], "reach": 22, "great": false, "gates": []},
+    {"name": "East Hulk", "place": [1229000, 749000], "reach": 22, "great": false, "gates": []}
+  ],
+  "bridges": [
+    {"name": "Hull Plate Bridge", "from": [619730, 623090], "to": [620921, 674610], "wide": 18000, "deck": 3720},
+    {"name": "Keel Bridge", "from": [1009415, 706443], "to": [1002255, 756696], "wide": 18000, "deck": 3720}
+  ],
+  "dunes": [
+    {"place": [867898, 165859], "way": [966, 259], "half": 25000, "high": 11500},
+    {"place": [794446, 429441], "way": [999, 52], "half": 25000, "high": 11000},
+    {"place": [822358, 951551], "way": [998, 70], "half": 25000, "high": 11000},
+    {"place": [709439, 1198019], "way": [961, 276], "half": 25000, "high": 11500}
+  ],
+  "lands": [
+    ["Soft sand", "Only soldiers get over it. In a storm one gate closes and another one opens."],
+    ["Old ships", "Soldiers on deck take a quarter of the damage."],
+    ["Flat bays", "Everybody drives there at low water. The sea covers all of it in seconds."],
+    ["Dunes", "Slow. They hide units."]
+  ]
+}

@@ -56,6 +56,8 @@ public sealed partial class WildView : Node3D
     private readonly Seen[] _all;
     private readonly WildPuffs _puffs, _ash;
     private float _last = -1;
+    private readonly WildClock _clock;
+    private readonly List<DuneModel> _dunes = [];
 
     /// <summary>How much the ground trembles where the player looks, how loud the mountain is there, and how much of the light its ash takes, all from 0 to 1.</summary>
     public float Shake { get; private set; }
@@ -66,7 +68,9 @@ public sealed partial class WildView : Node3D
     {
         (_terrain, _effects, _map) = (terrain, effects, map);
         terrain.Land.Restore();
-        WildPlace[] places = WildPlan.Of(map.Plan.Id)?.Places ?? [];
+        WildPlace[] places = (WildPlan.OfLand(map.Plan) ?? WildPlan.Of(map.Plan.Id))?.Places ?? [];
+        _clock = clock;
+        foreach (Dune dune in clock.Dunes) { var model = new DuneModel(dune, map, terrain.Land); AddChild(model); _dunes.Add(model); }
         _all = [.. clock.All.Select(one => new Seen(one, places[one.Place]))];
         AddChild(_ash = new WildPuffs(950, terrain.Land, true));
         AddChild(_puffs = new WildPuffs(700, terrain.Land, false));
@@ -90,12 +94,13 @@ public sealed partial class WildView : Node3D
     {
         if (_gone) return;
         float now = tick / Tide.TicksPerSecond;
-        if (now < _last - 1) { _terrain.Land.Restore(); foreach (Seen seen in _all) { seen.Lava?.QueueFree(); (seen.Lava, seen.Felled, seen.Burnt) = (null, 0, 0); if (seen.Slide is { } slide) slide.Fell = false; if (seen.Ship is { } ship) (ship.Struck, ship.Called, ship.Foamed, ship.Ahead) = (false, -100, 0, default); if (seen.Fire is { } wood) wood.Burnt = -1; } } // a replay went back
+        if (now < _last - 1) { _terrain.Land.Restore(); foreach (Seen seen in _all) { seen.Lava?.QueueFree(); (seen.Lava, seen.Felled, seen.Burnt) = (null, 0, 0); if (seen.Slide is { } slide) slide.Fell = false; if (seen.Ship is { } ship) (ship.Struck, ship.Called, ship.Foamed, ship.Ahead) = (false, -100, 0, default); if (seen.Fire is { } wood) wood.Burnt = -1; } foreach (DuneModel dune in _dunes) dune.Forget(); } // a replay went back
         _last = now;
         (Shake, Loud, Gloom, Howl) = (0, 0, 0, 0);
         _puffs.Begin(camera.GlobalPosition);
         _ash.Begin(camera.GlobalPosition);
         Vector4 ash = default;
+        for (int n = 0; n < _dunes.Count; n++) if (_dunes[n].Show(_clock.Lies(n, (int)tick) / 1000f, now, _clock.Known((int)tick) is { } storm && tick > storm.From)) Grounded?.Invoke();
         foreach (Seen seen in _all)
         {
             if (now < seen.Told) continue;

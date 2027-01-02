@@ -1,7 +1,7 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>What the land of a map does once or twice in a match.</summary>
-public enum WildKind : byte { Volcano, Slide, Whirl, Sand, Ship, Fire }
+public enum WildKind : byte { Volcano, Slide, Whirl, Sand, Ship, Fire, Dunes }
 
 /// <summary>A point of a stream of lava or of falling rock, or of the way of a whirlwind.</summary>
 /// <param name="X">In m, like all numbers here but Second.</param>
@@ -25,7 +25,7 @@ public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
     /// <summary>How long everybody knows it before it begins, in seconds.</summary>
     public const int Told = 75;
     /// <summary>How long it is dangerous after it has begun, and when all is over, in seconds.</summary>
-    public (int Danger, int Lasts) Pace => Kind switch { WildKind.Volcano => (212, 230), WildKind.Slide => (22, 45), WildKind.Whirl => (96, 100), WildKind.Ship => (90, 100), WildKind.Fire => (86, 92), _ => (0, 118) };
+    public (int Danger, int Lasts) Pace => Kind switch { WildKind.Volcano => (212, 230), WildKind.Slide => (22, 45), WildKind.Whirl => (96, 100), WildKind.Ship => (90, 100), WildKind.Fire => (86, 92), WildKind.Dunes => (DunePlan.Danger, DunePlan.Lasts), _ => (0, 118) };
     /// <summary>How long a volcano throws rocks, in seconds.</summary>
     public const int Rocks = 130;
     /// <summary>How far beside a stream or a way it is dangerous, in m.</summary>
@@ -36,6 +36,9 @@ public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
     public const int FireRuns = 66, FireStays = 17;
 
     public static WildPlan? Of(string map) => map switch { "ember" => _ember, "fjords" => _fjords, "coral" => _coral, "salt-coast" => _salt, _ => Found(map) };
+
+    /// <summary>What belongs to the land of a map itself: it happens in every match with bases, and no switch turns it off. Null: nothing.</summary>
+    public static WildPlan? OfLand(MapPlan map) => map.Dunes == null ? null : DunePlan.Of(map);
 
     /// <summary>Whether there is something for a map of this title. The menu asks, so nothing is drawn or looked for: every coast with a number finds something, one that a player has drawn often does, and a test looks at the others.</summary>
     public static bool IsThere(string title) => NewCoast.Coast.Knows(title) || title is "Storm Coast" or "Great Delta" or "Amber Estuary" || MapFile.All.FirstOrDefault(m => m.Title == title) is { } plan && Of(plan.Id) != null;

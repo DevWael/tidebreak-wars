@@ -15,6 +15,7 @@ public sealed partial class Minimap
 
     private void PaintFields(Snapshot now, Vector2 corner, Vector2 scale)
     {
+        if (Battle.Match.Wild.Dunes.Length > 0) { PaintDunes(now, corner, scale); return; }
         Upheaval[] all = Battle.Match.Wild.All;
         if (_fields.Length != all.Length) _fields = [.. all.Select(_ => new Field())];
         for (int n = 0; n < all.Length; n++)
@@ -26,6 +27,24 @@ public sealed partial class Minimap
             int since = now.Tick - one.From, many = cold ? int.MaxValue : since / (2 * Tide.TicksPerSecond);
             if (many != field.Shown) { Fill(field, one, since, cold); field.Shown = many; }
             DrawTextureRect(field.Texture, new Rect2(corner + field.Where.Position * scale, field.Where.Size * scale), false);
+        }
+    }
+
+    /// <summary>Soft sand in the gates: which of them is buried now.</summary>
+    private void PaintDunes(Snapshot now, Vector2 corner, Vector2 scale)
+    {
+        WildClock wild = Battle.Match.Wild;
+        if (_fields.Length == 0) _fields = [.. wild.Dunes.Select(Field)];
+        for (int n = 0; n < _fields.Length; n++)
+            if (wild.Lies(n, now.Tick) is > 0 and var lies) DrawTextureRect(_fields[n].Texture, new Rect2(corner + _fields[n].Where.Position * scale, _fields[n].Where.Size * scale), false, new Color(1, 1, 1, lies / 1000f));
+
+        Field Field(Dune dune)
+        {
+            int left = dune.Cells.Min(c => c % Map.Width), right = dune.Cells.Max(c => c % Map.Width), top = dune.Cells.Min(c => c / Map.Width), low = dune.Cells.Max(c => c / Map.Width);
+            Image picture = Image.CreateEmpty(right - left + 1, low - top + 1, false, Image.Format.Rgba8);
+            for (int k = 0; k < dune.Cells.Length; k++)
+                if (dune.IsDeep[k]) picture.SetPixel(dune.Cells[k] % Map.Width - left, dune.Cells[k] / Map.Width - top, k > 0 && dune.Cells[k] == dune.Cells[k - 1] + 1 && dune.Tops[k] < dune.Tops[k - 1] ? new Color("a8693c") : new Color("f0cd98"));
+            return new Field { Picture = picture, Texture = Handed.Texture(picture), Where = new Rect2(left * 2, top * 2, (right - left + 1) * 2, (low - top + 1) * 2) };
         }
     }
 
@@ -48,8 +67,8 @@ public sealed partial class Minimap
     /// <summary>Until the rocks have stopped: everything inside this line is in danger.</summary>
     private void PaintWild(Snapshot now, Vector2 corner, Vector2 scale)
     {
-        if (Battle.Upheaval is { Kind: WildKind.Sand } wall) PaintSand(now, wall, corner, scale);
-        if (Battle.Upheaval is not { } one || now.Tick >= one.DangerUntil || one.Line.Length == 0) return;
+        if (Battle.Upheaval is { HasWall: true } wall) PaintSand(now, wall, corner, scale);
+        if (Battle.Upheaval is not { } one || now.Tick >= one.DangerUntil || one.Line.Length == 0 && one.Kind != WildKind.Dunes) return;
         float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 5);
         Color line = WildSign.Nature with { A = 0.75f + 0.25f * beat };
         foreach (Vector2[] border in BorderOf(one))

@@ -70,6 +70,13 @@ public sealed partial class World
             if (Alive[i] && IsMoving(i) && Kind[i] != Mover.Air && _path[i].Exists(stop => Map.BridgeAt(stop.Cell) == bridge)) Request(i);
     }
 
+    /// <summary>Everybody whose way leads over some cells looks for a new one: the ground there has changed.</summary>
+    internal void LookForWays(HashSet<int> cells)
+    {
+        for (int i = 0; i < Count; i++)
+            if (Alive[i] && IsMoving(i) && Kind[i] != Mover.Air && _path[i].Exists(stop => cells.Contains(stop.Cell))) Request(i);
+    }
+
     private void RepairBridge(int i, int bridge)
     {
         _lastSeen[i] = Tick;

@@ -80,6 +80,9 @@ public sealed class Upheaval
         return (x, y, (int)(x + lx * whole / length), (int)(y + ly * whole / length));
     }
 
+    /// <summary>A wall of sand goes over the land with it.</summary>
+    public bool HasWall => Kind is WildKind.Sand or WildKind.Dunes;
+
     /// <summary>How deep a place is in the wall of sand, in mm behind its front. Below 0: it is not there yet.</summary>
     public int InSand(int x, int y, int tick)
     {
@@ -131,6 +134,13 @@ public sealed class WildClock
     internal WildClock(Map map, int place, int from)
     {
         var dice = new Random64(77);
+        if (map.Plan.Dunes != null)
+        {
+            Dunes = [.. map.Plan.Dunes.Select((gate, n) => new Dune(map, gate, n))];
+            Buried = [.. Enumerable.Range(0, Dunes.Length / 2).Select(n => n * 2 + (n == place / 2 ? 1 - place % 2 : 0))];
+            All = [Make(map, DunePlan.Of(map.Plan), place, from, ref dice, Dunes[place])];
+            return;
+        }
         All = WildPlan.Of(map.Plan.Id) is { } plan ? [Make(map, plan, place % plan.Places.Length, from, ref dice)] : [];
     }
 
@@ -208,11 +218,45 @@ public sealed class WildClock
         return (Numbers.Sqrt(dx * dx + dy * dy), (int)along);
     }
 
-    private static Upheaval Make(Map map, WildPlan plan, int number, int from, ref Random64 dice)
+    /// <summary>The dunes of the gates of this map, each as it lies there. Empty on other maps.</summary>
+    public readonly Dune[] Dunes = [];
+    /// <summary>The gates that are buried when the match begins.</summary>
+    public readonly int[] Buried = [];
+
+    /// <summary>A map whose dunes walk: one storm after the other, through the whole match.</summary>
+    internal static WildClock OfDunes(Map map, ulong seed) => new(map, seed);
+
+    private WildClock(Map map, ulong seed)
+    {
+        var dice = new Random64(seed * 0x9E3779B97F4A7C15UL + 5801);
+        for (int n = 0; n < 8; n++) dice.Next(2);
+        WildPlan plan = DunePlan.Of(map.Plan);
+        Dunes = [.. map.Plan.Dunes!.Select((gate, n) => new Dune(map, gate, n))];
+        (Buried, (int Gate, int From)[] storms) = DunePlan.Draw(Dunes.Length, ref dice);
+        var all = new List<Upheaval>();
+        foreach ((int gate, int from) in storms) all.Add(Make(map, plan, gate, from * Tide.TicksPerSecond, ref dice, Dunes[gate]));
+        All = [.. all];
+    }
+
+    /// <summary>How much of a dune lies in a gate at a tick, from 0 to 1000. For the eye and the small map: the rules ask the ground.</summary>
+    public int Lies(int gate, int tick)
+    {
+        bool lies = Buried.Contains(gate);
+        foreach (Upheaval one in All)
+        {
+            if (tick < one.From) break;
+            int since = (tick - one.From) * 1000 / Tide.TicksPerSecond;
+            if (one.Place == gate) { if (since < DunePlan.Closed * 1000) return Math.Clamp((since - DunePlan.Closes * 1000) / (DunePlan.Closed - DunePlan.Closes), 0, 1000); lies = true; }
+            if (one.Place == (gate ^ 1)) { if (since < DunePlan.Opens * 1000) return 1000 - Math.Clamp((since - DunePlan.Closes * 1000) / (DunePlan.Opens - DunePlan.Closes), 0, 1000); lies = false; }
+        }
+        return lies ? 1000 : 0;
+    }
+
+    private static Upheaval Make(Map map, WildPlan plan, int number, int from, ref Random64 dice, Dune? dune = null)
     {
         WildPlace place = plan.Places[number];
         const int second = Tide.TicksPerSecond;
-        KeyValuePair<int, (int When, int Top)>[] order = plan.Kind is WildKind.Volcano or WildKind.Slide ? Ground(map, plan, place, ref dice) : plan.Kind == WildKind.Ship ? Berth(map, place) : plan.Kind == WildKind.Fire ? Wood(map, plan, place, ref dice) : [];
+        KeyValuePair<int, (int When, int Top)>[] order = plan.Kind is WildKind.Volcano or WildKind.Slide ? Ground(map, plan, place, ref dice) : plan.Kind == WildKind.Ship ? Berth(map, place) : plan.Kind == WildKind.Fire ? Wood(map, plan, place, ref dice) : dune != null ? Buries(dune) : [];
         // Beside a stream it is dangerous from its shore on, beside the way of a whirlwind everywhere.
         int[] line = LineOf(plan, place);
         if (plan.Kind == WildKind.Ship) line = [.. BehindOf(map, place.Streams[0]), .. line];
@@ -220,15 +264,25 @@ public sealed class WildClock
         {
             Kind = plan.Kind, Place = number, Told = from - WildPlan.Told * second, From = from, DangerUntil = from + plan.Pace.Danger * second, Until = from + plan.Pace.Lasts * second,
             X = place.Peak[0] * 1000, Y = place.Peak[1] * 1000, Reach = place.Reach * 1000, Line = line, Beside = plan.Beside * 1000,
-            Way = plan.Kind is WildKind.Whirl or WildKind.Sand or WildKind.Ship ? [.. place.Streams[0].Select(b => (b.X * 1000, b.Z * 1000, b.Second * second))] : [],
+            Way = plan.Kind is WildKind.Whirl or WildKind.Sand or WildKind.Dunes or WildKind.Ship ? [.. place.Streams[0].Select(b => (b.X * 1000, b.Z * 1000, b.Second * second))] : [],
             Cells = [.. order.Select(o => o.Key)], When = [.. order.Select(o => o.Value.When)], Tops = [.. order.Select(o => o.Value.Top)],
             Rocks = plan.Kind == WildKind.Volcano ? RocksOf(map, plan, place, line, from, ref dice) : [],
         };
     }
 
     /// <summary>Beside this line it is dangerous: beside every stream from the shore on, one after the other, and beside the whole way of a whirlwind.</summary>
-    private static int[] LineOf(WildPlan plan, WildPlace place) => plan.Kind == WildKind.Sand ? [] :
+    private static int[] LineOf(WildPlan plan, WildPlace place) => plan.Kind is WildKind.Sand or WildKind.Dunes ? [] :
         [.. place.Streams.SelectMany((stream, n) => stream.Skip(n == 0 && plan.Kind is not (WildKind.Whirl or WildKind.Ship or WildKind.Fire) ? Math.Max(0, place.Shore - 1) : 0)).SelectMany(b => (int[])[b.X * 1000, b.Z * 1000])];
+
+    /// <summary>When the sand comes to each cell of a gate: with the wind, and last behind the crest.</summary>
+    private static KeyValuePair<int, (int When, int Top)>[] Buries(Dune dune)
+    {
+        const int second = Tide.TicksPerSecond;
+        int most = Math.Max(1, dune.Cells.Select((_, n) => dune.Tops[n] - dune.Flat[n]).Max());
+        return [.. dune.Cells.Select((cell, n) => (cell, n)).Where(c => dune.IsDeep[c.n])
+            .Select(c => new KeyValuePair<int, (int When, int Top)>(c.cell, (DunePlan.Closes * second + (int)((long)(most - dune.Tops[c.n] + dune.Flat[c.n]) * (DunePlan.Closed - DunePlan.Closes) * second / most), dune.Tops[c.n])))
+            .OrderBy(c => c.Value.When).ThenBy(c => c.Key)];
+    }
 
     /// <summary>The trees that burn, and when the fire gets to each. It runs on from where it begins, and here and there a spark flies ahead.</summary>
     private static KeyValuePair<int, (int When, int Top)>[] Wood(Map map, WildPlan plan, WildPlace place, ref Random64 dice)

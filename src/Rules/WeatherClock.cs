@@ -47,7 +47,7 @@ public sealed class WeatherClock
     {
         "ember" => [WeatherKind.Rain, WeatherKind.Fog],
         "fjords" or "white-sea" or "estuary" => [WeatherKind.Snow, WeatherKind.Fog, WeatherKind.Rain],
-        "salt-coast" or "nile-delta" or "sunken" => [WeatherKind.Sand, WeatherKind.Fog],
+        "salt-coast" or "nile-delta" or "sunken" or "rust" => [WeatherKind.Sand, WeatherKind.Fog],
         "coral" => [WeatherKind.Rain, WeatherKind.Fog],
         "great-delta" => [WeatherKind.Rain, WeatherKind.Fog, WeatherKind.Sand],
         _ => [WeatherKind.Fog, WeatherKind.Rain],

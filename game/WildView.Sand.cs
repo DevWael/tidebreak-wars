@@ -12,7 +12,7 @@ public sealed partial class WildView
     {
         foreach (Seen seen in _all)
         {
-            if (seen.One.Kind != WildKind.Sand || tick < seen.One.From - 20 * Tide.TicksPerSecond || tick > seen.One.Until) continue;
+            if (!seen.One.HasWall || tick < seen.One.From - 20 * Tide.TicksPerSecond || tick > seen.One.Until) continue;
             (int X, int Y, int Tick)[] way = seen.One.Way;
             var goes = new Vector2(Math.Sign(way[^1].X - way[0].X), Math.Sign(way[^1].Y - way[0].Y));
             float front = new Vector2(way[0].X, way[0].Y).Dot(goes) / 1000 + (tick - seen.One.From) * Upheaval.SandSpeed / 1000f;

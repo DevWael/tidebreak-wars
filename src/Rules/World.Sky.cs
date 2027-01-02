@@ -15,7 +15,7 @@ public sealed partial class World
     /// <summary>What a wall of sand leaves of sight, and of what aircraft do, in percent.</summary>
     public const int SandSight = 45, SandAircraft = 35;
     /// <summary>Whether somebody is in a wall of sand now.</summary>
-    public bool IsInSand(int i) => Wild.All.Length > 0 && Wild.Known(Tick) is { Kind: WildKind.Sand } one && Tick >= one.From && one.InSand(X[i], Y[i], Tick) is > 0 and < Upheaval.SandDeep;
+    public bool IsInSand(int i) => Wild.All.Length > 0 && Wild.Known(Tick) is { HasWall: true } one && Tick >= one.From && one.InSand(X[i], Y[i], Tick) is > 0 and < Upheaval.SandDeep;
 
     private void FeelWeather()
     {

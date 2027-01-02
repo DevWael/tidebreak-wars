@@ -43,7 +43,7 @@ public sealed class Sightlines
     /// <summary>Goes up when smoke comes or goes: every view that reaches there must be looked at again.</summary>
     internal int Version { get; private set; }
     private readonly (int X, int Y, int Far)[] _puffs = new (int, int, int)[64]; // where that was, the last ones
-    private readonly int _top;
+    private int _top;
     private int _smokes;
 
     static Sightlines()
@@ -167,6 +167,34 @@ public sealed class Sightlines
             if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= (cells + far) * (cells + far)) return false;
         }
         return true;
+    }
+
+    /// <summary>The ground of some cells of the map has another height now: a dune has come or gone. Everybody near it looks again.</summary>
+    internal void Renew(Map map, IEnumerable<int> cells)
+    {
+        const int fine = CellSize / Map.CellSize;
+        int[] changed = [.. cells.Select(c => c / map.Width / fine * Wide + c % map.Width / fine).Distinct()];
+        if (changed.Length == 0) return;
+        foreach (int place in changed)
+        {
+            (int x, int y) = (place % Wide, place / Wide);
+            long sum = 0, trees = 0;
+            for (int n = 0; n < fine * fine; n++)
+            {
+                int cell = (y * fine + n / fine) * map.Width + x * fine + n % fine;
+                (sum, trees) = (sum + map.Floor[cell], trees + GroundKind.All[map.Kind[cell]].Tall);
+            }
+            int at = At(x, y);
+            (Low[at], _bare[at]) = (HalfMetres((int)(sum / (fine * fine))), HalfMetres((int)((sum + trees) / (fine * fine))));
+            Ground[at] = _smoke[at] > 0 ? Wall : _bare[at];
+            _top = Math.Max(_top, _bare[at]);
+        }
+        foreach (IGrouping<(int, int), int> patch in changed.GroupBy(p => (p % Wide / 16, p / Wide / 16)))
+        {
+            int left = patch.Min(p => p % Wide), right = patch.Max(p => p % Wide), up = patch.Min(p => p / Wide), down = patch.Max(p => p / Wide);
+            _puffs[Version++ % _puffs.Length] = ((left + right) / 2, (up + down) / 2, (right - left + down - up) / 2 + 1);
+            if (_highestIsKnown) FindHighest(left, up, right, down);
+        }
     }
 
     /// <summary>Smoke and fog banks: nobody sees into or through them. Take them away again with the same numbers.</summary>
