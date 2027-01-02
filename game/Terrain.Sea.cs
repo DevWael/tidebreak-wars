@@ -95,7 +95,7 @@ public partial class Terrain
         }
         // In a storm they are large and quick and cross the land, so it is never one flat grey. At night only the moon throws weak ones.
         float dark = Video.Has(Setting.Water) ? (Hour.IsDay ? (_oldLight ? 0.34f : 0.46f) : 0.20f) * (1 + 0.15f * _overcast) : 0;
-        LayClouds(CloudShade = new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
+        LayClouds(CloudShade = new Vector4((float)(-_drift * _wind.X % Clouds), (float)(-_drift * _wind.Y % Clouds), dark, 1f / Clouds));
     }
 
     /// <summary>Gives a shader the pictures of the open sea and of foam, and the way that the waves run: see tools/make_sea.py.</summary>

@@ -50,7 +50,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [countries.jpg](../design/shots/countries.jpg) | [developers](developers.md) | Dark tanks of Egypt against French ones in camouflage | old | `stage.sh` |
 | [launch.jpg](../design/shots/launch.jpg) | [developers](developers.md) | A missile leaves its silo | old | `xvfb-run` |
 | [nuclear.jpg](../design/shots/nuclear.jpg) | [developers](developers.md) | The fireball and the shock wave over the enemy's base | old | `xvfb-run` |
-| [weapons.jpg](../design/shots/weapons.jpg) | [developers](developers.md) | The ten national weapons at work | old | `cp` |
+| [weapons.jpg](../design/shots/weapons.jpg) | [developers](developers.md) | The ten national weapons at work | today | `cp` |
 | [base.jpg](../design/shots/base.jpg) | [developers](developers.md) | A base with the build menu, and a Foundry making a Mule | old | `screens.sh` |
 | [record-page.jpg](../design/shots/record-page.jpg) | [developers](developers.md) | Your record: totals, a table by country, and the last matches | old | `screens.sh` |
 | [medals-page.jpg](../design/shots/medals-page.jpg) | [developers](developers.md) | The medals: four ranks of six, some won and some with a bar for what is still missing | old | `screens.sh` |
@@ -60,8 +60,8 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
 | [ARMOURY-hall.jpg](../design/shots/ARMOURY-hall.jpg) | [armoury](armoury.md) |  | old | `armoury.sh` |
-| [ARMOURY-near.jpg](../design/shots/ARMOURY-near.jpg) | [armoury](armoury.md) |  | old | `armoury.sh` |
-| [ARMOURY-range.jpg](../design/shots/ARMOURY-range.jpg) | [armoury](armoury.md) |  | old | `armoury.sh` |
+| [ARMOURY-near.jpg](../design/shots/ARMOURY-near.jpg) | [armoury](armoury.md) |  | today | `armoury.sh` |
+| [ARMOURY-range.jpg](../design/shots/ARMOURY-range.jpg) | [armoury](armoury.md) |  | today | `armoury.sh` |
 
 ### The camera
 
@@ -108,8 +108,13 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [whole-war-last.jpg](../design/shots/whole-war-last.jpg) | [whole-war](whole-war.md) | The last battle | old | `screens.sh` |
 | [whole-war-won.jpg](../design/shots/whole-war-won.jpg) | [whole-war](whole-war.md) | The coast is yours | old | `screens.sh` |
 | [tidy-last-page.jpg](../design/shots/tidy-last-page.jpg) | [whole-war](whole-war.md) | The last page | old | `screens.sh` |
+| [own-name-pennants.jpg](../design/shots/own-name-pennants.jpg) | [own-name](own-name.md) | Two who lead the same country | old | by hand: PARTS=names-battle tools/screens.sh {to} 1600x900 --quality=High, a cut of 800 x 760 out of names-base-0 and names-base-1 beside each other |
+| [own-name-home.jpg](../design/shots/own-name-home.jpg) | [own-name](own-name.md) | The first screen | old | `screens.sh` |
+| [own-name-window.jpg](../design/shots/own-name-window.jpg) | [own-name](own-name.md) | One window for name and crest | old | `screens.sh` |
+| [own-name-table.jpg](../design/shots/own-name-table.jpg) | [own-name](own-name.md) | The table | old | `screens.sh` |
+| [own-name-victory.jpg](../design/shots/own-name-victory.jpg) | [own-name](own-name.md) | The page of the victory | old | `screens.sh` |
 | [sharp-new.jpg](../design/shots/sharp-new.jpg) | [sharp-battles](sharp-battles.md) | The page, for somebody who has won nothing yet | old | `screens.sh` |
-| [sharp-battle.jpg](../design/shots/sharp-battle.jpg) | [sharp-battles](sharp-battles.md) | At the beginning | old | `screens.sh` |
+| [sharp-battle.jpg](../design/shots/sharp-battle.jpg) | [sharp-battles](sharp-battles.md) | At the beginning | today | `screens.sh` |
 | [sharp-won.jpg](../design/shots/sharp-won.jpg) | [sharp-battles](sharp-battles.md) | The end | old | `screens.sh` |
 | [survival-together-table.jpg](../design/shots/survival-together-table.jpg) | [survival](survival.md) | The table before the match | old | `screens.sh` |
 | [own-coast-page.jpg](../design/shots/own-coast-page.jpg) | [own-coast](own-coast.md) | The page: a coast on it, with everything that stands there | old | `screens.sh` |
@@ -140,8 +145,8 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
-| [power-bar-states.jpg](../design/shots/power-bar-states.jpg) | [power-bar](power-bar.md) | Its six states, by day: enough, the mouse on a factory, the mouse on a plant, nearly at the end, too little, cut by a spy | old | `screens.sh` |
-| [power-bar-arabic.jpg](../design/shots/power-bar-arabic.jpg) | [power-bar](power-bar.md) | In Arabic, at night, 1280 x 720 with the largest letters | old | `screens.sh` |
+| [power-bar-states.jpg](../design/shots/power-bar-states.jpg) | [power-bar](power-bar.md) | Its six states, by day: enough, the mouse on a factory, the mouse on a plant, nearly at the end, too little, cut by a spy | today | `screens.sh` |
+| [power-bar-arabic.jpg](../design/shots/power-bar-arabic.jpg) | [power-bar](power-bar.md) | In Arabic, at night, 1280 x 720 with the largest letters | today | `screens.sh` |
 | [power-bar-drafts.jpg](../design/shots/power-bar-drafts.jpg) | [power-bar](power-bar.md) | The three designs | stays | the three designs that were compared |
 
 ### Things break
@@ -160,7 +165,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [destruction-wave.jpg](../design/shots/destruction-wave.jpg) | [destruction](destruction.md) | The wall of water | old | `xvfb-run` |
 | [destruction-bridge.jpg](../design/shots/destruction-bridge.jpg) | [destruction](destruction.md) | A bridge | old | `xvfb-run` |
 | [destruction-houses.jpg](../design/shots/destruction-houses.jpg) | [destruction](destruction.md) | Houses inside an old fort | old | `xvfb-run` |
-| [destruction-splash.jpg](../design/shots/destruction-splash.jpg) | [destruction](destruction.md) | A giant falls into the sea | old | `stage.sh` |
+| [destruction-splash.jpg](../design/shots/destruction-splash.jpg) | [destruction](destruction.md) | A giant falls into the sea | today | `stage.sh` |
 
 ### Wild land, ground and sea
 
@@ -180,7 +185,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [wild-great-delta.jpg](../design/shots/wild-great-delta.jpg) | [wild](wild.md) | A whirlwind on the river | old | `xvfb-run` |
 | [wild-new-coast.jpg](../design/shots/wild-new-coast.jpg) | [wild](wild.md) | A whirlwind before a new coast | old | `xvfb-run` |
 | [nature-usual.jpg](../design/shots/nature-usual.jpg) | [nature](nature.md) | The usual height, Great Delta | old | `look.sh` |
-| [nature-small.jpg](../design/shots/nature-small.jpg) | [nature](nature.md) | Driftwood, weed and flowers on Great Delta, rocks on Storm Coast | today | `look.sh` |
+| [nature-small.jpg](../design/shots/nature-small.jpg) | [nature](nature.md) | Driftwood, weed and flowers on Great Delta, rocks on Storm Coast | old | `look.sh` |
 | [nature-weather.jpg](../design/shots/nature-weather.jpg) | [nature](nature.md) | Snow on the White Sea, and the heath of the fjords at the end of winter | old | `look.sh` |
 | [under-sea-attack.jpg](../design/shots/under-sea-attack.jpg) | [under-sea](under-sea.md) | The first attack of a submarine on the range of the armoury | old | `armoury.sh` |
 | [under-sea-floor.jpg](../design/shots/under-sea-floor.jpg) | [under-sea](under-sea.md) | A reef with light from above, and a ship of this battle at its first and at its second Ebb | old | `under.sh` |
@@ -193,21 +198,21 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
-| [bay-of-the-mount.jpg](../design/shots/bay-of-the-mount.jpg) | [maps](maps.md) | Bay of the Mount at Ebb and at Flood | today | `sea.sh` |
-| [big-maps-coral.jpg](../design/shots/big-maps-coral.jpg) | [maps](maps.md) | Coral Isles: three places at Ebb on the left, three at Flood on the right | today | `sea.sh` |
+| [bay-of-the-mount.jpg](../design/shots/bay-of-the-mount.jpg) | [maps](maps.md) | Bay of the Mount at Ebb and at Flood | old | `sea.sh` |
+| [big-maps-coral.jpg](../design/shots/big-maps-coral.jpg) | [maps](maps.md) | Coral Isles: three places at Ebb on the left, three at Flood on the right | old | `sea.sh` |
 | [big-maps-ember.jpg](../design/shots/big-maps-ember.jpg) | [maps](maps.md) | Ember Island: the crater at Ebb and at Flood, a lava ridge over the black beach, Sulphur Battery, and a headland at Ebb and at Flood | old | `sea.sh` |
 | [big-maps-estuary.jpg](../design/shots/big-maps-estuary.jpg) | [maps](maps.md) | Amber Estuary: the shipyard and the mouth at Ebb and at Flood, woods, marsh and the gate of ice | old | `sea.sh` |
 | [big-maps-fjords.jpg](../design/shots/big-maps-fjords.jpg) | [maps](maps.md) | Northern Fjords at Ebb and at Flood, and four of its places | old | `sea.sh` |
 | [big-maps-great-delta.jpg](../design/shots/big-maps-great-delta.jpg) | [maps](maps.md) | Great Delta at Ebb and at Flood, and four of its places | old | `sea.sh` |
 | [big-maps-salt-coast.jpg](../design/shots/big-maps-salt-coast.jpg) | [maps](maps.md) | Salt Coast at Ebb and at Flood, and four of its places | old | `sea.sh` |
 | [big-maps-storm-coast.jpg](../design/shots/big-maps-storm-coast.jpg) | [maps](maps.md) | Storm Coast at Ebb and at Flood, Tempest Fort and three other places | old | `sea.sh` |
-| [big-maps-ember-night.jpg](../design/shots/big-maps-ember-night.jpg) | [maps](maps.md) | At night: Crater Fortress, and Pearl Fortress on Coral Isles | today | `sea.sh` |
+| [big-maps-ember-night.jpg](../design/shots/big-maps-ember-night.jpg) | [maps](maps.md) | At night: Crater Fortress, and Pearl Fortress on Coral Isles | old | `sea.sh` |
 | [big-maps-estuary-night.jpg](../design/shots/big-maps-estuary-night.jpg) | [maps](maps.md) | Amber Estuary at night: the shipyard, and the gate of ice under the moon | old | `sea.sh` |
 | [nile-delta.jpg](../design/shots/nile-delta.jpg) | [maps](maps.md) | Nile Delta at Ebb and at Flood | old | `sea.sh` |
 | [malacca.jpg](../design/shots/malacca.jpg) | [maps](maps.md) | Strait of Malacca | old | `sea.sh` |
 | [white-sea.jpg](../design/shots/white-sea.jpg) | [maps](maps.md) | White Sea at Ebb, when the ice cracks, when it breaks, and at Flood | old | `sea.sh` |
 | [fair-starts-fjords.jpg](../design/shots/fair-starts-fjords.jpg) | [maps](maps.md) | The land around start 2 of Northern Fjords, at low and at high water | old | `sea.sh` |
-| [POINT-32-storm-near.jpg](../design/shots/POINT-32-storm-near.jpg) | [maps](maps.md) | The bay, Gull Island and the fords, at Ebb and at Flood | today | `sea.sh` |
+| [POINT-32-storm-near.jpg](../design/shots/POINT-32-storm-near.jpg) | [maps](maps.md) | The bay, Gull Island and the fords, at Ebb and at Flood | old | `sea.sh` |
 | [new-coast-isles.jpg](../design/shots/new-coast-isles.jpg) | [new-coast](new-coast.md) | A chain of islands at Ebb | old | `sea.sh` |
 | [new-coast-plans.jpg](../design/shots/new-coast-plans.jpg) | [new-coast](new-coast.md) | Six coasts, each at Ebb and at Flood | stays | the coasts as the tool for new land paints them, and that paints them the same today |
 | [own-coast-first.jpg](../design/shots/own-coast-first.jpg) | [own-coast](own-coast.md) | Ten rough strokes, and the coast that the game made of them at low water and at high water | stays | strokes on paper and the plan of the coast: painted the same today |
@@ -230,7 +235,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 
 | Picture | Page | What it shows | Which one | How, or why it stays |
 | --- | --- | --- | --- | --- |
-| [fleet-night.jpg](../design/shots/fleet-night.jpg) | [fleet](fleet.md) | at night | old | `stage.sh` |
+| [fleet-night.jpg](../design/shots/fleet-night.jpg) | [fleet](fleet.md) | at night | today | `stage.sh` |
 | [main-tanks-nile.jpg](../design/shots/main-tanks-nile.jpg) | [main-tanks](main-tanks.md) | An attack of Egypt on the Nile Delta: two Bulwarks at the bridge, Thunderheads and Sun Chariots behind them | stays | the moment of an attack in a match that was measured on that day |
 | [main-tanks-storm.jpg](../design/shots/main-tanks-storm.jpg) | [main-tanks](main-tanks.md) | An attack of Egypt on Storm Coast: five Bulwarks on the road, Thunderheads behind them | stays | the moment of an attack in a match that was measured on that day |
 | [sea-power-hand.jpg](../design/shots/sea-power-hand.jpg) | [sea-power](sea-power.md) | The second match by hand, 15:09: the fleet meets that of the enemy in the strait at high water | stays | the diary of a match that was played by hand |
@@ -248,7 +253,7 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [strongholds-strips.jpg](../design/shots/strongholds-strips.jpg) | [strongholds](strongholds.md) | Every gun from its rest to its end | stays | before and now, of the work on guns and walls |
 | [strongholds-walls.jpg](../design/shots/strongholds-walls.jpg) | [strongholds](strongholds.md) | Walls of both sides before and now | stays | before and now, of the work on guns and walls |
 | [sea-power-arrival.jpg](../design/shots/sea-power-arrival.jpg) | [sea-power](sea-power.md) | The small ship on the clock: this fleet will be there in the middle of the high water | old | by hand: choose warships and point at water far away, then cut the clock out |
-| [sea-power-hits.jpg](../design/shots/sea-power-hits.jpg) | [sea-power](sea-power.md) | A building that ships hit: fire out of the wall, pieces that fly, black smoke | old | `stage.sh` |
+| [sea-power-hits.jpg](../design/shots/sea-power-hits.jpg) | [sea-power](sea-power.md) | A building that ships hit: fire out of the wall, pieces that fly, black smoke | today | `stage.sh` |
 
 ### Shots, stories and other pages
 
@@ -953,176 +958,176 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [plan-winter-tower.webp](../wiki/images/plan-winter-tower.webp) | [Winter-Tower](../wiki/Winter-Tower.md) | Winter Tower from the side, the front and above | old | `python3` |
 | [plan-workshop-walker.webp](../wiki/images/plan-workshop-walker.webp) | [Workshop-Walker](../wiki/Workshop-Walker.md) | Workshop Walker from the side, the front and above | today | `python3` |
 | [plan-zeppelin.webp](../wiki/images/plan-zeppelin.webp) | [Iron-Zeppelin](../wiki/Iron-Zeppelin.md) | Iron Zeppelin from the side, the front and above | old | `python3` |
-| [near-airfield.webp](../wiki/images/near-airfield.webp) | [Airfield](../wiki/Airfield.md) | Airfield up close | today | `python3` |
+| [near-airfield.webp](../wiki/images/near-airfield.webp) | [Airfield](../wiki/Airfield.md) | Airfield up close | old | `python3` |
 | [near-arrow.webp](../wiki/images/near-arrow.webp) | [Arrow](../wiki/Arrow.md) | Arrow up close | old | `python3` |
-| [near-ash-storm.webp](../wiki/images/near-ash-storm.webp) | [Ash-Mast](../wiki/Ash-Mast.md) | Ash Mast up close | today | `python3` |
-| [near-barracks.webp](../wiki/images/near-barracks.webp) | [Barracks](../wiki/Barracks.md) | Barracks up close | today | `python3` |
-| [near-base-carrier.webp](../wiki/images/near-base-carrier.webp) | [Base-Carrier](../wiki/Base-Carrier.md) | Base Carrier up close | today | `python3` |
-| [near-bastion.webp](../wiki/images/near-bastion.webp) | [Command-Bastion](../wiki/Command-Bastion.md) | Command Bastion up close | today | `python3` |
-| [near-beeline.webp](../wiki/images/near-beeline.webp) | [Beeline](../wiki/Beeline.md) | Beeline up close | old | `python3` |
-| [near-black-ice.webp](../wiki/images/near-black-ice.webp) | [Black-Ice](../wiki/Black-Ice.md) | Black Ice up close | old | `python3` |
-| [near-blade-dancer.webp](../wiki/images/near-blade-dancer.webp) | [Blade-Dancer](../wiki/Blade-Dancer.md) | Blade Dancer up close | today | `python3` |
-| [near-blizzard.webp](../wiki/images/near-blizzard.webp) | [Blizzard](../wiki/Blizzard.md) | Blizzard up close | today | `python3` |
-| [near-boar.webp](../wiki/images/near-boar.webp) | [Boar](../wiki/Boar.md) | Boar up close | today | `python3` |
-| [near-brine-extractor.webp](../wiki/images/near-brine-extractor.webp) | [Brine-Extractor](../wiki/Brine-Extractor.md) | Brine Extractor up close | today | `python3` |
-| [near-bristler.webp](../wiki/images/near-bristler.webp) | [Bristler](../wiki/Bristler.md) | Bristler up close | old | `python3` |
-| [near-bulwark.webp](../wiki/images/near-bulwark.webp) | [Bulwark](../wiki/Bulwark.md) | Bulwark up close | old | `python3` |
-| [near-bunker-extractor.webp](../wiki/images/near-bunker-extractor.webp) | [Extractor-Bunker](../wiki/Extractor-Bunker.md) | Extractor Bunker up close | today | `python3` |
-| [near-carrier-hunter.webp](../wiki/images/near-carrier-hunter.webp) | [Carrier-Hunter](../wiki/Carrier-Hunter.md) | Carrier Hunter up close | old | `python3` |
-| [near-casting-pit.webp](../wiki/images/near-casting-pit.webp) | [Casting-Pit](../wiki/Casting-Pit.md) | Casting Pit up close | today | `python3` |
-| [near-chameleon.webp](../wiki/images/near-chameleon.webp) | [Chameleon](../wiki/Chameleon.md) | Chameleon up close | today | `python3` |
-| [near-clay-guard.webp](../wiki/images/near-clay-guard.webp) | [Clay-Guard](../wiki/Clay-Guard.md) | Clay Guard up close | today | `python3` |
-| [near-cloudbreaker.webp](../wiki/images/near-cloudbreaker.webp) | [Cloudbreaker](../wiki/Cloudbreaker.md) | Cloudbreaker up close | today | `python3` |
-| [near-codebreaker.webp](../wiki/images/near-codebreaker.webp) | [Codebreaker](../wiki/Codebreaker.md) | Codebreaker up close | today | `python3` |
-| [near-coil-crawler.webp](../wiki/images/near-coil-crawler.webp) | [Coil-Crawler](../wiki/Coil-Crawler.md) | Coil Crawler up close | old | `python3` |
-| [near-colossus.webp](../wiki/images/near-colossus.webp) | [Colossus](../wiki/Colossus.md) | Colossus up close | old | `python3` |
-| [near-comet.webp](../wiki/images/near-comet.webp) | [Comet](../wiki/Comet.md) | Comet up close | today | `python3` |
-| [near-conscripts.webp](../wiki/images/near-conscripts.webp) | [Conscripts](../wiki/Conscripts.md) | Conscripts up close | today | `python3` |
-| [near-coxswain.webp](../wiki/images/near-coxswain.webp) | [Coxswain](../wiki/Coxswain.md) | Coxswain up close | old | `python3` |
-| [near-crawling-bastion.webp](../wiki/images/near-crawling-bastion.webp) | [Crawling-Bastion](../wiki/Crawling-Bastion.md) | Crawling Bastion up close | old | `python3` |
-| [near-crossing-rig.webp](../wiki/images/near-crossing-rig.webp) | [Crossing-Rig](../wiki/Crossing-Rig.md) | Crossing Rig up close | old | `python3` |
-| [near-crystal-spire.webp](../wiki/images/near-crystal-spire.webp) | [Crystal-Spire](../wiki/Crystal-Spire.md) | Crystal Spire up close | today | `python3` |
-| [near-cuirassier.webp](../wiki/images/near-cuirassier.webp) | [Cuirassier](../wiki/Cuirassier.md) | Cuirassier up close | old | `python3` |
-| [near-deep-cradle.webp](../wiki/images/near-deep-cradle.webp) | [Deep-Cradle](../wiki/Deep-Cradle.md) | Deep Cradle up close | today | `python3` |
-| [near-domna.webp](../wiki/images/near-domna.webp) | [Domna](../wiki/Domna.md) | Domna up close | old | `python3` |
-| [near-dovecote.webp](../wiki/images/near-dovecote.webp) | [Dovecote](../wiki/Dovecote.md) | Dovecote up close | old | `python3` |
-| [near-dragon-kite.webp](../wiki/images/near-dragon-kite.webp) | [Dragon-Kite](../wiki/Dragon-Kite.md) | Dragon Kite up close | today | `python3` |
-| [near-dragon-rain.webp](../wiki/images/near-dragon-rain.webp) | [Dragon-Battery](../wiki/Dragon-Battery.md) | Dragon Battery up close | old | `python3` |
-| [near-drawbridge.webp](../wiki/images/near-drawbridge.webp) | [Drawbridge](../wiki/Drawbridge.md) | Drawbridge up close | old | `python3` |
-| [near-drill-hall.webp](../wiki/images/near-drill-hall.webp) | [Drill-Hall](../wiki/Drill-Hall.md) | Drill Hall up close | today | `python3` |
-| [near-drone-truck.webp](../wiki/images/near-drone-truck.webp) | [Drone-Truck](../wiki/Drone-Truck.md) | Drone Truck up close | old | `python3` |
-| [near-dry-dock.webp](../wiki/images/near-dry-dock.webp) | [Dry-Dock](../wiki/Dry-Dock.md) | Dry Dock up close | old | `python3` |
-| [near-engineers.webp](../wiki/images/near-engineers.webp) | [Engineers](../wiki/Engineers.md) | Engineers up close | today | `python3` |
-| [near-exo-ranger.webp](../wiki/images/near-exo-ranger.webp) | [Exo-Ranger](../wiki/Exo-Ranger.md) | Exo Ranger up close | today | `python3` |
+| [near-ash-storm.webp](../wiki/images/near-ash-storm.webp) | [Ash-Mast](../wiki/Ash-Mast.md) | Ash Mast up close | old | `python3` |
+| [near-barracks.webp](../wiki/images/near-barracks.webp) | [Barracks](../wiki/Barracks.md) | Barracks up close | old | `python3` |
+| [near-base-carrier.webp](../wiki/images/near-base-carrier.webp) | [Base-Carrier](../wiki/Base-Carrier.md) | Base Carrier up close | old | `python3` |
+| [near-bastion.webp](../wiki/images/near-bastion.webp) | [Command-Bastion](../wiki/Command-Bastion.md) | Command Bastion up close | old | `python3` |
+| [near-beeline.webp](../wiki/images/near-beeline.webp) | [Beeline](../wiki/Beeline.md) | Beeline up close | today | `python3` |
+| [near-black-ice.webp](../wiki/images/near-black-ice.webp) | [Black-Ice](../wiki/Black-Ice.md) | Black Ice up close | today | `python3` |
+| [near-blade-dancer.webp](../wiki/images/near-blade-dancer.webp) | [Blade-Dancer](../wiki/Blade-Dancer.md) | Blade Dancer up close | old | `python3` |
+| [near-blizzard.webp](../wiki/images/near-blizzard.webp) | [Blizzard](../wiki/Blizzard.md) | Blizzard up close | old | `python3` |
+| [near-boar.webp](../wiki/images/near-boar.webp) | [Boar](../wiki/Boar.md) | Boar up close | old | `python3` |
+| [near-brine-extractor.webp](../wiki/images/near-brine-extractor.webp) | [Brine-Extractor](../wiki/Brine-Extractor.md) | Brine Extractor up close | old | `python3` |
+| [near-bristler.webp](../wiki/images/near-bristler.webp) | [Bristler](../wiki/Bristler.md) | Bristler up close | today | `python3` |
+| [near-bulwark.webp](../wiki/images/near-bulwark.webp) | [Bulwark](../wiki/Bulwark.md) | Bulwark up close | today | `python3` |
+| [near-bunker-extractor.webp](../wiki/images/near-bunker-extractor.webp) | [Extractor-Bunker](../wiki/Extractor-Bunker.md) | Extractor Bunker up close | old | `python3` |
+| [near-carrier-hunter.webp](../wiki/images/near-carrier-hunter.webp) | [Carrier-Hunter](../wiki/Carrier-Hunter.md) | Carrier Hunter up close | today | `python3` |
+| [near-casting-pit.webp](../wiki/images/near-casting-pit.webp) | [Casting-Pit](../wiki/Casting-Pit.md) | Casting Pit up close | old | `python3` |
+| [near-chameleon.webp](../wiki/images/near-chameleon.webp) | [Chameleon](../wiki/Chameleon.md) | Chameleon up close | old | `python3` |
+| [near-clay-guard.webp](../wiki/images/near-clay-guard.webp) | [Clay-Guard](../wiki/Clay-Guard.md) | Clay Guard up close | old | `python3` |
+| [near-cloudbreaker.webp](../wiki/images/near-cloudbreaker.webp) | [Cloudbreaker](../wiki/Cloudbreaker.md) | Cloudbreaker up close | old | `python3` |
+| [near-codebreaker.webp](../wiki/images/near-codebreaker.webp) | [Codebreaker](../wiki/Codebreaker.md) | Codebreaker up close | old | `python3` |
+| [near-coil-crawler.webp](../wiki/images/near-coil-crawler.webp) | [Coil-Crawler](../wiki/Coil-Crawler.md) | Coil Crawler up close | today | `python3` |
+| [near-colossus.webp](../wiki/images/near-colossus.webp) | [Colossus](../wiki/Colossus.md) | Colossus up close | today | `python3` |
+| [near-comet.webp](../wiki/images/near-comet.webp) | [Comet](../wiki/Comet.md) | Comet up close | old | `python3` |
+| [near-conscripts.webp](../wiki/images/near-conscripts.webp) | [Conscripts](../wiki/Conscripts.md) | Conscripts up close | old | `python3` |
+| [near-coxswain.webp](../wiki/images/near-coxswain.webp) | [Coxswain](../wiki/Coxswain.md) | Coxswain up close | today | `python3` |
+| [near-crawling-bastion.webp](../wiki/images/near-crawling-bastion.webp) | [Crawling-Bastion](../wiki/Crawling-Bastion.md) | Crawling Bastion up close | today | `python3` |
+| [near-crossing-rig.webp](../wiki/images/near-crossing-rig.webp) | [Crossing-Rig](../wiki/Crossing-Rig.md) | Crossing Rig up close | today | `python3` |
+| [near-crystal-spire.webp](../wiki/images/near-crystal-spire.webp) | [Crystal-Spire](../wiki/Crystal-Spire.md) | Crystal Spire up close | old | `python3` |
+| [near-cuirassier.webp](../wiki/images/near-cuirassier.webp) | [Cuirassier](../wiki/Cuirassier.md) | Cuirassier up close | today | `python3` |
+| [near-deep-cradle.webp](../wiki/images/near-deep-cradle.webp) | [Deep-Cradle](../wiki/Deep-Cradle.md) | Deep Cradle up close | old | `python3` |
+| [near-domna.webp](../wiki/images/near-domna.webp) | [Domna](../wiki/Domna.md) | Domna up close | today | `python3` |
+| [near-dovecote.webp](../wiki/images/near-dovecote.webp) | [Dovecote](../wiki/Dovecote.md) | Dovecote up close | today | `python3` |
+| [near-dragon-kite.webp](../wiki/images/near-dragon-kite.webp) | [Dragon-Kite](../wiki/Dragon-Kite.md) | Dragon Kite up close | old | `python3` |
+| [near-dragon-rain.webp](../wiki/images/near-dragon-rain.webp) | [Dragon-Battery](../wiki/Dragon-Battery.md) | Dragon Battery up close | today | `python3` |
+| [near-drawbridge.webp](../wiki/images/near-drawbridge.webp) | [Drawbridge](../wiki/Drawbridge.md) | Drawbridge up close | today | `python3` |
+| [near-drill-hall.webp](../wiki/images/near-drill-hall.webp) | [Drill-Hall](../wiki/Drill-Hall.md) | Drill Hall up close | old | `python3` |
+| [near-drone-truck.webp](../wiki/images/near-drone-truck.webp) | [Drone-Truck](../wiki/Drone-Truck.md) | Drone Truck up close | today | `python3` |
+| [near-dry-dock.webp](../wiki/images/near-dry-dock.webp) | [Dry-Dock](../wiki/Dry-Dock.md) | Dry Dock up close | today | `python3` |
+| [near-engineers.webp](../wiki/images/near-engineers.webp) | [Engineers](../wiki/Engineers.md) | Engineers up close | old | `python3` |
+| [near-exo-ranger.webp](../wiki/images/near-exo-ranger.webp) | [Exo-Ranger](../wiki/Exo-Ranger.md) | Exo Ranger up close | old | `python3` |
 | [near-falcon-loft.webp](../wiki/images/near-falcon-loft.webp) | [Falcon-Loft](../wiki/Falcon-Loft.md) | Falcon Loft up close | old | `python3` |
-| [near-falconer.webp](../wiki/images/near-falconer.webp) | [Falconer](../wiki/Falconer.md) | Falconer up close | today | `python3` |
-| [near-field-hospital.webp](../wiki/images/near-field-hospital.webp) | [Field-Hospital](../wiki/Field-Hospital.md) | Field Hospital up close | today | `python3` |
-| [near-field-turret.webp](../wiki/images/near-field-turret.webp) | [Field-Turret](../wiki/Field-Turret.md) | Field Turret up close | today | `python3` |
-| [near-fire-gate.webp](../wiki/images/near-fire-gate.webp) | [Fire-Gate](../wiki/Fire-Gate.md) | Fire Gate up close | today | `python3` |
+| [near-falconer.webp](../wiki/images/near-falconer.webp) | [Falconer](../wiki/Falconer.md) | Falconer up close | old | `python3` |
+| [near-field-hospital.webp](../wiki/images/near-field-hospital.webp) | [Field-Hospital](../wiki/Field-Hospital.md) | Field Hospital up close | old | `python3` |
+| [near-field-turret.webp](../wiki/images/near-field-turret.webp) | [Field-Turret](../wiki/Field-Turret.md) | Field Turret up close | old | `python3` |
+| [near-fire-gate.webp](../wiki/images/near-fire-gate.webp) | [Fire-Gate](../wiki/Fire-Gate.md) | Fire Gate up close | old | `python3` |
 | [near-firework-battery.webp](../wiki/images/near-firework-battery.webp) | [Firework-Battery](../wiki/Firework-Battery.md) | Firework Battery up close | old | `python3` |
-| [near-flak-tower.webp](../wiki/images/near-flak-tower.webp) | [Flak-Tower](../wiki/Flak-Tower.md) | Flak Tower up close | today | `python3` |
-| [near-fort-gun.webp](../wiki/images/near-fort-gun.webp) | [Fort-Gun](../wiki/Fort-Gun.md) | Fort Gun up close | today | `python3` |
-| [near-foundry.webp](../wiki/images/near-foundry.webp) | [Foundry](../wiki/Foundry.md) | Foundry up close | today | `python3` |
-| [near-frost-walker.webp](../wiki/images/near-frost-walker.webp) | [Frost-Walker](../wiki/Frost-Walker.md) | Frost Walker up close | today | `python3` |
-| [near-furnace.webp](../wiki/images/near-furnace.webp) | [Furnace](../wiki/Furnace.md) | Furnace up close | old | `python3` |
-| [near-fusion-plant.webp](../wiki/images/near-fusion-plant.webp) | [Fusion-Plant](../wiki/Fusion-Plant.md) | Fusion Plant up close | today | `python3` |
-| [near-ghost.webp](../wiki/images/near-ghost.webp) | [Ghost-Bomber](../wiki/Ghost-Bomber.md) | Ghost Bomber up close | today | `python3` |
-| [near-gold-crawler.webp](../wiki/images/near-gold-crawler.webp) | [Gold-Crawler](../wiki/Gold-Crawler.md) | Gold Crawler up close | old | `python3` |
-| [near-gold-refinery.webp](../wiki/images/near-gold-refinery.webp) | [Gold-Refinery](../wiki/Gold-Refinery.md) | Gold Refinery up close | today | `python3` |
-| [near-gold-runner.webp](../wiki/images/near-gold-runner.webp) | [Gold-Runner](../wiki/Gold-Runner.md) | Gold Runner up close | today | `python3` |
-| [near-gold-smelter.webp](../wiki/images/near-gold-smelter.webp) | [Gold-Smelter](../wiki/Gold-Smelter.md) | Gold Smelter up close | today | `python3` |
-| [near-grenadiers.webp](../wiki/images/near-grenadiers.webp) | [Grenadiers](../wiki/Grenadiers.md) | Grenadiers up close | today | `python3` |
-| [near-groundswell.webp](../wiki/images/near-groundswell.webp) | [Groundswell](../wiki/Groundswell.md) | Groundswell up close | old | `python3` |
-| [near-gull.webp](../wiki/images/near-gull.webp) | [Gull-Drone](../wiki/Gull-Drone.md) | Gull Drone up close | today | `python3` |
-| [near-gun-truck.webp](../wiki/images/near-gun-truck.webp) | [Gun-Truck](../wiki/Gun-Truck.md) | Gun Truck up close | old | `python3` |
-| [near-hacker.webp](../wiki/images/near-hacker.webp) | [Hacker](../wiki/Hacker.md) | Hacker up close | today | `python3` |
-| [near-halberd.webp](../wiki/images/near-halberd.webp) | [Halberd](../wiki/Halberd.md) | Halberd up close | today | `python3` |
-| [near-hammerhead.webp](../wiki/images/near-hammerhead.webp) | [Hammerhead](../wiki/Hammerhead.md) | Hammerhead up close | today | `python3` |
-| [near-harbour-command.webp](../wiki/images/near-harbour-command.webp) | [Harbour-Command](../wiki/Harbour-Command.md) | Harbour Command up close | today | `python3` |
-| [near-harpoon-pier.webp](../wiki/images/near-harpoon-pier.webp) | [Harpoon-Pier](../wiki/Harpoon-Pier.md) | Harpoon Pier up close | today | `python3` |
-| [near-haversack.webp](../wiki/images/near-haversack.webp) | [Haversack](../wiki/Haversack.md) | Haversack up close | today | `python3` |
-| [near-hearthlight.webp](../wiki/images/near-hearthlight.webp) | [Hearthlight](../wiki/Hearthlight.md) | Hearthlight up close | old | `python3` |
-| [near-heat-plant.webp](../wiki/images/near-heat-plant.webp) | [Heat-Plant](../wiki/Heat-Plant.md) | Heat Plant up close | today | `python3` |
-| [near-high-dam.webp](../wiki/images/near-high-dam.webp) | [High-Dam-Sluice](../wiki/High-Dam-Sluice.md) | High Dam Sluice up close | today | `python3` |
-| [near-hornets.webp](../wiki/images/near-hornets.webp) | [Hornets](../wiki/Hornets.md) | Hornets up close | today | `python3` |
-| [near-humpback.webp](../wiki/images/near-humpback.webp) | [Humpback](../wiki/Humpback.md) | Humpback up close | today | `python3` |
-| [near-hush.webp](../wiki/images/near-hush.webp) | [Hush](../wiki/Hush.md) | Hush up close | today | `python3` |
-| [near-icebreaker.webp](../wiki/images/near-icebreaker.webp) | [Icebreaker](../wiki/Icebreaker.md) | Icebreaker up close | old | `python3` |
-| [near-illusionist.webp](../wiki/images/near-illusionist.webp) | [Illusionist](../wiki/Illusionist.md) | Illusionist up close | today | `python3` |
-| [near-indus.webp](../wiki/images/near-indus.webp) | [Indus](../wiki/Indus.md) | Indus up close | old | `python3` |
-| [near-iron-watch.webp](../wiki/images/near-iron-watch.webp) | [Iron-Watch](../wiki/Iron-Watch.md) | Iron Watch up close | today | `python3` |
-| [near-kestrel.webp](../wiki/images/near-kestrel.webp) | [Kestrel](../wiki/Kestrel.md) | Kestrel up close | today | `python3` |
-| [near-lammergeier.webp](../wiki/images/near-lammergeier.webp) | [Lammergeier](../wiki/Lammergeier.md) | Lammergeier up close | today | `python3` |
-| [near-lamplighter.webp](../wiki/images/near-lamplighter.webp) | [Lamplighter](../wiki/Lamplighter.md) | Lamplighter up close | old | `python3` |
-| [near-lenj.webp](../wiki/images/near-lenj.webp) | [Lenj](../wiki/Lenj.md) | Lenj up close | old | `python3` |
-| [near-lens-tower.webp](../wiki/images/near-lens-tower.webp) | [Lens-Tower](../wiki/Lens-Tower.md) | Lens Tower up close | today | `python3` |
-| [near-lighthouse.webp](../wiki/images/near-lighthouse.webp) | [Lighthouse](../wiki/Lighthouse.md) | Lighthouse up close | today | `python3` |
-| [near-lightkeeper.webp](../wiki/images/near-lightkeeper.webp) | [Lightkeeper](../wiki/Lightkeeper.md) | Lightkeeper up close | today | `python3` |
-| [near-longhorn.webp](../wiki/images/near-longhorn.webp) | [Longhorn](../wiki/Longhorn.md) | Longhorn up close | today | `python3` |
-| [near-longlight.webp](../wiki/images/near-longlight.webp) | [Longlight](../wiki/Longlight.md) | Longlight up close | old | `python3` |
+| [near-flak-tower.webp](../wiki/images/near-flak-tower.webp) | [Flak-Tower](../wiki/Flak-Tower.md) | Flak Tower up close | old | `python3` |
+| [near-fort-gun.webp](../wiki/images/near-fort-gun.webp) | [Fort-Gun](../wiki/Fort-Gun.md) | Fort Gun up close | old | `python3` |
+| [near-foundry.webp](../wiki/images/near-foundry.webp) | [Foundry](../wiki/Foundry.md) | Foundry up close | old | `python3` |
+| [near-frost-walker.webp](../wiki/images/near-frost-walker.webp) | [Frost-Walker](../wiki/Frost-Walker.md) | Frost Walker up close | old | `python3` |
+| [near-furnace.webp](../wiki/images/near-furnace.webp) | [Furnace](../wiki/Furnace.md) | Furnace up close | today | `python3` |
+| [near-fusion-plant.webp](../wiki/images/near-fusion-plant.webp) | [Fusion-Plant](../wiki/Fusion-Plant.md) | Fusion Plant up close | old | `python3` |
+| [near-ghost.webp](../wiki/images/near-ghost.webp) | [Ghost-Bomber](../wiki/Ghost-Bomber.md) | Ghost Bomber up close | old | `python3` |
+| [near-gold-crawler.webp](../wiki/images/near-gold-crawler.webp) | [Gold-Crawler](../wiki/Gold-Crawler.md) | Gold Crawler up close | today | `python3` |
+| [near-gold-refinery.webp](../wiki/images/near-gold-refinery.webp) | [Gold-Refinery](../wiki/Gold-Refinery.md) | Gold Refinery up close | old | `python3` |
+| [near-gold-runner.webp](../wiki/images/near-gold-runner.webp) | [Gold-Runner](../wiki/Gold-Runner.md) | Gold Runner up close | old | `python3` |
+| [near-gold-smelter.webp](../wiki/images/near-gold-smelter.webp) | [Gold-Smelter](../wiki/Gold-Smelter.md) | Gold Smelter up close | old | `python3` |
+| [near-grenadiers.webp](../wiki/images/near-grenadiers.webp) | [Grenadiers](../wiki/Grenadiers.md) | Grenadiers up close | old | `python3` |
+| [near-groundswell.webp](../wiki/images/near-groundswell.webp) | [Groundswell](../wiki/Groundswell.md) | Groundswell up close | today | `python3` |
+| [near-gull.webp](../wiki/images/near-gull.webp) | [Gull-Drone](../wiki/Gull-Drone.md) | Gull Drone up close | old | `python3` |
+| [near-gun-truck.webp](../wiki/images/near-gun-truck.webp) | [Gun-Truck](../wiki/Gun-Truck.md) | Gun Truck up close | today | `python3` |
+| [near-hacker.webp](../wiki/images/near-hacker.webp) | [Hacker](../wiki/Hacker.md) | Hacker up close | old | `python3` |
+| [near-halberd.webp](../wiki/images/near-halberd.webp) | [Halberd](../wiki/Halberd.md) | Halberd up close | old | `python3` |
+| [near-hammerhead.webp](../wiki/images/near-hammerhead.webp) | [Hammerhead](../wiki/Hammerhead.md) | Hammerhead up close | old | `python3` |
+| [near-harbour-command.webp](../wiki/images/near-harbour-command.webp) | [Harbour-Command](../wiki/Harbour-Command.md) | Harbour Command up close | old | `python3` |
+| [near-harpoon-pier.webp](../wiki/images/near-harpoon-pier.webp) | [Harpoon-Pier](../wiki/Harpoon-Pier.md) | Harpoon Pier up close | old | `python3` |
+| [near-haversack.webp](../wiki/images/near-haversack.webp) | [Haversack](../wiki/Haversack.md) | Haversack up close | old | `python3` |
+| [near-hearthlight.webp](../wiki/images/near-hearthlight.webp) | [Hearthlight](../wiki/Hearthlight.md) | Hearthlight up close | today | `python3` |
+| [near-heat-plant.webp](../wiki/images/near-heat-plant.webp) | [Heat-Plant](../wiki/Heat-Plant.md) | Heat Plant up close | old | `python3` |
+| [near-high-dam.webp](../wiki/images/near-high-dam.webp) | [High-Dam-Sluice](../wiki/High-Dam-Sluice.md) | High Dam Sluice up close | old | `python3` |
+| [near-hornets.webp](../wiki/images/near-hornets.webp) | [Hornets](../wiki/Hornets.md) | Hornets up close | old | `python3` |
+| [near-humpback.webp](../wiki/images/near-humpback.webp) | [Humpback](../wiki/Humpback.md) | Humpback up close | old | `python3` |
+| [near-hush.webp](../wiki/images/near-hush.webp) | [Hush](../wiki/Hush.md) | Hush up close | old | `python3` |
+| [near-icebreaker.webp](../wiki/images/near-icebreaker.webp) | [Icebreaker](../wiki/Icebreaker.md) | Icebreaker up close | today | `python3` |
+| [near-illusionist.webp](../wiki/images/near-illusionist.webp) | [Illusionist](../wiki/Illusionist.md) | Illusionist up close | old | `python3` |
+| [near-indus.webp](../wiki/images/near-indus.webp) | [Indus](../wiki/Indus.md) | Indus up close | today | `python3` |
+| [near-iron-watch.webp](../wiki/images/near-iron-watch.webp) | [Iron-Watch](../wiki/Iron-Watch.md) | Iron Watch up close | old | `python3` |
+| [near-kestrel.webp](../wiki/images/near-kestrel.webp) | [Kestrel](../wiki/Kestrel.md) | Kestrel up close | old | `python3` |
+| [near-lammergeier.webp](../wiki/images/near-lammergeier.webp) | [Lammergeier](../wiki/Lammergeier.md) | Lammergeier up close | old | `python3` |
+| [near-lamplighter.webp](../wiki/images/near-lamplighter.webp) | [Lamplighter](../wiki/Lamplighter.md) | Lamplighter up close | today | `python3` |
+| [near-lenj.webp](../wiki/images/near-lenj.webp) | [Lenj](../wiki/Lenj.md) | Lenj up close | today | `python3` |
+| [near-lens-tower.webp](../wiki/images/near-lens-tower.webp) | [Lens-Tower](../wiki/Lens-Tower.md) | Lens Tower up close | old | `python3` |
+| [near-lighthouse.webp](../wiki/images/near-lighthouse.webp) | [Lighthouse](../wiki/Lighthouse.md) | Lighthouse up close | old | `python3` |
+| [near-lightkeeper.webp](../wiki/images/near-lightkeeper.webp) | [Lightkeeper](../wiki/Lightkeeper.md) | Lightkeeper up close | old | `python3` |
+| [near-longhorn.webp](../wiki/images/near-longhorn.webp) | [Longhorn](../wiki/Longhorn.md) | Longhorn up close | old | `python3` |
+| [near-longlight.webp](../wiki/images/near-longlight.webp) | [Longlight](../wiki/Longlight.md) | Longlight up close | today | `python3` |
 | [near-longshot.webp](../wiki/images/near-longshot.webp) | [Longshot](../wiki/Longshot.md) | Longshot up close | old | `python3` |
-| [near-magnet-crane.webp](../wiki/images/near-magnet-crane.webp) | [Magnet-Crane](../wiki/Magnet-Crane.md) | Magnet Crane up close | old | `python3` |
-| [near-markhor.webp](../wiki/images/near-markhor.webp) | [Markhor](../wiki/Markhor.md) | Markhor up close | old | `python3` |
-| [near-mast.webp](../wiki/images/near-mast.webp) | [Airship-Mast](../wiki/Airship-Mast.md) | Airship Mast up close | today | `python3` |
-| [near-mesmer.webp](../wiki/images/near-mesmer.webp) | [Mesmer](../wiki/Mesmer.md) | Mesmer up close | today | `python3` |
-| [near-mirror-tank.webp](../wiki/images/near-mirror-tank.webp) | [Mirror-Tank](../wiki/Mirror-Tank.md) | Mirror Tank up close | old | `python3` |
-| [near-missile-silo.webp](../wiki/images/near-missile-silo.webp) | [Missile-Silo](../wiki/Missile-Silo.md) | Missile Silo up close | today | `python3` |
-| [near-missile-team.webp](../wiki/images/near-missile-team.webp) | [Missile-Team](../wiki/Missile-Team.md) | Missile Team up close | today | `python3` |
-| [near-mole.webp](../wiki/images/near-mole.webp) | [Mole](../wiki/Mole.md) | Mole up close | today | `python3` |
-| [near-monsoon.webp](../wiki/images/near-monsoon.webp) | [Monsoon-Tower](../wiki/Monsoon-Tower.md) | Monsoon Tower up close | today | `python3` |
-| [near-moray.webp](../wiki/images/near-moray.webp) | [Moray](../wiki/Moray.md) | Moray up close | old | `python3` |
-| [near-mule.webp](../wiki/images/near-mule.webp) | [Mule](../wiki/Mule.md) | Mule up close | old | `python3` |
-| [near-naval-yard.webp](../wiki/images/near-naval-yard.webp) | [Naval-Yard](../wiki/Naval-Yard.md) | Naval Yard up close | today | `python3` |
-| [near-night-crane.webp](../wiki/images/near-night-crane.webp) | [Night-Crane](../wiki/Night-Crane.md) | Night Crane up close | today | `python3` |
-| [near-night-net.webp](../wiki/images/near-night-net.webp) | [Night-Net](../wiki/Night-Net.md) | Night Net up close | old | `python3` |
-| [near-night-owl.webp](../wiki/images/near-night-owl.webp) | [Night-Owl](../wiki/Night-Owl.md) | Night Owl up close | today | `python3` |
-| [near-nightjar.webp](../wiki/images/near-nightjar.webp) | [Nightjar](../wiki/Nightjar.md) | Nightjar up close | today | `python3` |
-| [near-ninelink.webp](../wiki/images/near-ninelink.webp) | [Ninelink](../wiki/Ninelink.md) | Ninelink up close | old | `python3` |
-| [near-noonday.webp](../wiki/images/near-noonday.webp) | [Noonday](../wiki/Noonday.md) | Noonday up close | old | `python3` |
-| [near-oil-refinery.webp](../wiki/images/near-oil-refinery.webp) | [Oil-Refinery](../wiki/Oil-Refinery.md) | Oil Refinery up close | today | `python3` |
-| [near-oil-rig.webp](../wiki/images/near-oil-rig.webp) | [Oil-Rig](../wiki/Oil-Rig.md) | Oil Rig up close | today | `python3` |
-| [near-oil-works.webp](../wiki/images/near-oil-works.webp) | [Oil-Works](../wiki/Oil-Works.md) | Oil Works up close | today | `python3` |
-| [near-orbital-hammer.webp](../wiki/images/near-orbital-hammer.webp) | [Orbital-Uplink](../wiki/Orbital-Uplink.md) | Orbital Uplink up close | today | `python3` |
-| [near-oxcart.webp](../wiki/images/near-oxcart.webp) | [Oxcart](../wiki/Oxcart.md) | Oxcart up close | old | `python3` |
-| [near-panther.webp](../wiki/images/near-panther.webp) | [Panther](../wiki/Panther.md) | Panther up close | old | `python3` |
+| [near-magnet-crane.webp](../wiki/images/near-magnet-crane.webp) | [Magnet-Crane](../wiki/Magnet-Crane.md) | Magnet Crane up close | today | `python3` |
+| [near-markhor.webp](../wiki/images/near-markhor.webp) | [Markhor](../wiki/Markhor.md) | Markhor up close | today | `python3` |
+| [near-mast.webp](../wiki/images/near-mast.webp) | [Airship-Mast](../wiki/Airship-Mast.md) | Airship Mast up close | old | `python3` |
+| [near-mesmer.webp](../wiki/images/near-mesmer.webp) | [Mesmer](../wiki/Mesmer.md) | Mesmer up close | old | `python3` |
+| [near-mirror-tank.webp](../wiki/images/near-mirror-tank.webp) | [Mirror-Tank](../wiki/Mirror-Tank.md) | Mirror Tank up close | today | `python3` |
+| [near-missile-silo.webp](../wiki/images/near-missile-silo.webp) | [Missile-Silo](../wiki/Missile-Silo.md) | Missile Silo up close | old | `python3` |
+| [near-missile-team.webp](../wiki/images/near-missile-team.webp) | [Missile-Team](../wiki/Missile-Team.md) | Missile Team up close | old | `python3` |
+| [near-mole.webp](../wiki/images/near-mole.webp) | [Mole](../wiki/Mole.md) | Mole up close | old | `python3` |
+| [near-monsoon.webp](../wiki/images/near-monsoon.webp) | [Monsoon-Tower](../wiki/Monsoon-Tower.md) | Monsoon Tower up close | old | `python3` |
+| [near-moray.webp](../wiki/images/near-moray.webp) | [Moray](../wiki/Moray.md) | Moray up close | today | `python3` |
+| [near-mule.webp](../wiki/images/near-mule.webp) | [Mule](../wiki/Mule.md) | Mule up close | today | `python3` |
+| [near-naval-yard.webp](../wiki/images/near-naval-yard.webp) | [Naval-Yard](../wiki/Naval-Yard.md) | Naval Yard up close | old | `python3` |
+| [near-night-crane.webp](../wiki/images/near-night-crane.webp) | [Night-Crane](../wiki/Night-Crane.md) | Night Crane up close | old | `python3` |
+| [near-night-net.webp](../wiki/images/near-night-net.webp) | [Night-Net](../wiki/Night-Net.md) | Night Net up close | today | `python3` |
+| [near-night-owl.webp](../wiki/images/near-night-owl.webp) | [Night-Owl](../wiki/Night-Owl.md) | Night Owl up close | old | `python3` |
+| [near-nightjar.webp](../wiki/images/near-nightjar.webp) | [Nightjar](../wiki/Nightjar.md) | Nightjar up close | old | `python3` |
+| [near-ninelink.webp](../wiki/images/near-ninelink.webp) | [Ninelink](../wiki/Ninelink.md) | Ninelink up close | today | `python3` |
+| [near-noonday.webp](../wiki/images/near-noonday.webp) | [Noonday](../wiki/Noonday.md) | Noonday up close | today | `python3` |
+| [near-oil-refinery.webp](../wiki/images/near-oil-refinery.webp) | [Oil-Refinery](../wiki/Oil-Refinery.md) | Oil Refinery up close | old | `python3` |
+| [near-oil-rig.webp](../wiki/images/near-oil-rig.webp) | [Oil-Rig](../wiki/Oil-Rig.md) | Oil Rig up close | old | `python3` |
+| [near-oil-works.webp](../wiki/images/near-oil-works.webp) | [Oil-Works](../wiki/Oil-Works.md) | Oil Works up close | old | `python3` |
+| [near-orbital-hammer.webp](../wiki/images/near-orbital-hammer.webp) | [Orbital-Uplink](../wiki/Orbital-Uplink.md) | Orbital Uplink up close | old | `python3` |
+| [near-oxcart.webp](../wiki/images/near-oxcart.webp) | [Oxcart](../wiki/Oxcart.md) | Oxcart up close | today | `python3` |
+| [near-panther.webp](../wiki/images/near-panther.webp) | [Panther](../wiki/Panther.md) | Panther up close | today | `python3` |
 | [near-pharos.webp](../wiki/images/near-pharos.webp) | [Pharos](../wiki/Pharos.md) | Pharos up close | old | `python3` |
-| [near-pike.webp](../wiki/images/near-pike.webp) | [Pike](../wiki/Pike.md) | Pike up close | old | `python3` |
-| [near-pillbox.webp](../wiki/images/near-pillbox.webp) | [Pillbox](../wiki/Pillbox.md) | Pillbox up close | today | `python3` |
-| [near-pulse-array.webp](../wiki/images/near-pulse-array.webp) | [Pulse-Array](../wiki/Pulse-Array.md) | Pulse Array up close | today | `python3` |
-| [near-radar-uplink.webp](../wiki/images/near-radar-uplink.webp) | [Radar-Uplink](../wiki/Radar-Uplink.md) | Radar Uplink up close | today | `python3` |
-| [near-radio-mast.webp](../wiki/images/near-radio-mast.webp) | [Radio-Mast](../wiki/Radio-Mast.md) | Radio Mast up close | today | `python3` |
-| [near-refractor.webp](../wiki/images/near-refractor.webp) | [Refractor](../wiki/Refractor.md) | Refractor up close | today | `python3` |
-| [near-ricochet.webp](../wiki/images/near-ricochet.webp) | [Ricochet](../wiki/Ricochet.md) | Ricochet up close | old | `python3` |
-| [near-riflemen.webp](../wiki/images/near-riflemen.webp) | [Riflemen](../wiki/Riflemen.md) | Riflemen up close | today | `python3` |
-| [near-rusalka.webp](../wiki/images/near-rusalka.webp) | [Rusalka](../wiki/Rusalka.md) | Rusalka up close | today | `python3` |
-| [near-saltkeep.webp](../wiki/images/near-saltkeep.webp) | [Saltkeep](../wiki/Saltkeep.md) | Saltkeep up close | old | `python3` |
-| [near-sand-conjurer.webp](../wiki/images/near-sand-conjurer.webp) | [Sand-Conjurer](../wiki/Sand-Conjurer.md) | Sand Conjurer up close | today | `python3` |
-| [near-sappers.webp](../wiki/images/near-sappers.webp) | [Sappers](../wiki/Sappers.md) | Sappers up close | today | `python3` |
-| [near-sea-tigers.webp](../wiki/images/near-sea-tigers.webp) | [Sea-Tigers](../wiki/Sea-Tigers.md) | Sea Tigers up close | old | `python3` |
-| [near-seawall.webp](../wiki/images/near-seawall.webp) | [Seawall](../wiki/Seawall.md) | Seawall up close | old | `python3` |
-| [near-sentinel-turret.webp](../wiki/images/near-sentinel-turret.webp) | [Sentinel-Turret](../wiki/Sentinel-Turret.md) | Sentinel Turret up close | today | `python3` |
-| [near-shield-bearer.webp](../wiki/images/near-shield-bearer.webp) | [Shield-Bearer](../wiki/Shield-Bearer.md) | Shield Bearer up close | today | `python3` |
-| [near-shield-dome.webp](../wiki/images/near-shield-dome.webp) | [Shield-Dome](../wiki/Shield-Dome.md) | Shield Dome up close | today | `python3` |
-| [near-shrike.webp](../wiki/images/near-shrike.webp) | [Shrike](../wiki/Shrike.md) | Shrike up close | today | `python3` |
-| [near-siege-mortar.webp](../wiki/images/near-siege-mortar.webp) | [Siege-Mortar](../wiki/Siege-Mortar.md) | Siege Mortar up close | today | `python3` |
-| [near-simurgh.webp](../wiki/images/near-simurgh.webp) | [Simurgh](../wiki/Simurgh.md) | Simurgh up close | today | `python3` |
-| [near-skiff-lancer.webp](../wiki/images/near-skiff-lancer.webp) | [Skiff-Lancer](../wiki/Skiff-Lancer.md) | Skiff Lancer up close | today | `python3` |
-| [near-sky-carrier.webp](../wiki/images/near-sky-carrier.webp) | [Sky-Carrier](../wiki/Sky-Carrier.md) | Sky Carrier up close | today | `python3` |
-| [near-sky-trooper.webp](../wiki/images/near-sky-trooper.webp) | [Sky-Trooper](../wiki/Sky-Trooper.md) | Sky Trooper up close | today | `python3` |
-| [near-skyguard.webp](../wiki/images/near-skyguard.webp) | [Skyguard-Battery](../wiki/Skyguard-Battery.md) | Skyguard Battery up close | today | `python3` |
-| [near-solar-ibis.webp](../wiki/images/near-solar-ibis.webp) | [Solar-Ibis](../wiki/Solar-Ibis.md) | Solar Ibis up close | today | `python3` |
-| [near-sparrow.webp](../wiki/images/near-sparrow.webp) | [Sparrow-Drone](../wiki/Sparrow-Drone.md) | Sparrow Drone up close | today | `python3` |
-| [near-splinter.webp](../wiki/images/near-splinter.webp) | [Splinter](../wiki/Splinter.md) | Splinter up close | old | `python3` |
-| [near-static.webp](../wiki/images/near-static.webp) | [Static](../wiki/Static.md) | Static up close | old | `python3` |
-| [near-steppe-raider.webp](../wiki/images/near-steppe-raider.webp) | [Steppe-Raider](../wiki/Steppe-Raider.md) | Steppe Raider up close | old | `python3` |
-| [near-stoker.webp](../wiki/images/near-stoker.webp) | [Stoker](../wiki/Stoker.md) | Stoker up close | today | `python3` |
-| [near-stork.webp](../wiki/images/near-stork.webp) | [Stork](../wiki/Stork.md) | Stork up close | today | `python3` |
-| [near-storm-coil.webp](../wiki/images/near-storm-coil.webp) | [Storm-Coil](../wiki/Storm-Coil.md) | Storm Coil up close | today | `python3` |
-| [near-storm-glider.webp](../wiki/images/near-storm-glider.webp) | [Storm-Glider](../wiki/Storm-Glider.md) | Storm Glider up close | today | `python3` |
-| [near-strider.webp](../wiki/images/near-strider.webp) | [Strider](../wiki/Strider.md) | Strider up close | today | `python3` |
-| [near-strike-submarine.webp](../wiki/images/near-strike-submarine.webp) | [Submarine-Pen](../wiki/Submarine-Pen.md) | Submarine Pen up close | today | `python3` |
-| [near-summit-guard.webp](../wiki/images/near-summit-guard.webp) | [Summit-Guard](../wiki/Summit-Guard.md) | Summit Guard up close | today | `python3` |
-| [near-sun-chariot.webp](../wiki/images/near-sun-chariot.webp) | [Sun-Chariot](../wiki/Sun-Chariot.md) | Sun Chariot up close | old | `python3` |
-| [near-sunflower.webp](../wiki/images/near-sunflower.webp) | [Sunflower-Array](../wiki/Sunflower-Array.md) | Sunflower Array up close | today | `python3` |
-| [near-swallow.webp](../wiki/images/near-swallow.webp) | [Swallow](../wiki/Swallow.md) | Swallow up close | today | `python3` |
-| [near-tech-works.webp](../wiki/images/near-tech-works.webp) | [Tech-Works](../wiki/Tech-Works.md) | Tech Works up close | today | `python3` |
-| [near-thousand-wings.webp](../wiki/images/near-thousand-wings.webp) | [Drone-Hive](../wiki/Drone-Hive.md) | Drone Hive up close | today | `python3` |
-| [near-thunder-drummer.webp](../wiki/images/near-thunder-drummer.webp) | [Thunder-Drummer](../wiki/Thunder-Drummer.md) | Thunder Drummer up close | today | `python3` |
-| [near-thunder-gun.webp](../wiki/images/near-thunder-gun.webp) | [Thunder-Gun](../wiki/Thunder-Gun.md) | Thunder Gun up close | today | `python3` |
-| [near-thunderhead.webp](../wiki/images/near-thunderhead.webp) | [Thunderhead](../wiki/Thunderhead.md) | Thunderhead up close | old | `python3` |
-| [near-tsar-bomb.webp](../wiki/images/near-tsar-bomb.webp) | [Bomber-Base](../wiki/Bomber-Base.md) | Bomber Base up close | today | `python3` |
+| [near-pike.webp](../wiki/images/near-pike.webp) | [Pike](../wiki/Pike.md) | Pike up close | today | `python3` |
+| [near-pillbox.webp](../wiki/images/near-pillbox.webp) | [Pillbox](../wiki/Pillbox.md) | Pillbox up close | old | `python3` |
+| [near-pulse-array.webp](../wiki/images/near-pulse-array.webp) | [Pulse-Array](../wiki/Pulse-Array.md) | Pulse Array up close | old | `python3` |
+| [near-radar-uplink.webp](../wiki/images/near-radar-uplink.webp) | [Radar-Uplink](../wiki/Radar-Uplink.md) | Radar Uplink up close | old | `python3` |
+| [near-radio-mast.webp](../wiki/images/near-radio-mast.webp) | [Radio-Mast](../wiki/Radio-Mast.md) | Radio Mast up close | old | `python3` |
+| [near-refractor.webp](../wiki/images/near-refractor.webp) | [Refractor](../wiki/Refractor.md) | Refractor up close | old | `python3` |
+| [near-ricochet.webp](../wiki/images/near-ricochet.webp) | [Ricochet](../wiki/Ricochet.md) | Ricochet up close | today | `python3` |
+| [near-riflemen.webp](../wiki/images/near-riflemen.webp) | [Riflemen](../wiki/Riflemen.md) | Riflemen up close | old | `python3` |
+| [near-rusalka.webp](../wiki/images/near-rusalka.webp) | [Rusalka](../wiki/Rusalka.md) | Rusalka up close | old | `python3` |
+| [near-saltkeep.webp](../wiki/images/near-saltkeep.webp) | [Saltkeep](../wiki/Saltkeep.md) | Saltkeep up close | today | `python3` |
+| [near-sand-conjurer.webp](../wiki/images/near-sand-conjurer.webp) | [Sand-Conjurer](../wiki/Sand-Conjurer.md) | Sand Conjurer up close | old | `python3` |
+| [near-sappers.webp](../wiki/images/near-sappers.webp) | [Sappers](../wiki/Sappers.md) | Sappers up close | old | `python3` |
+| [near-sea-tigers.webp](../wiki/images/near-sea-tigers.webp) | [Sea-Tigers](../wiki/Sea-Tigers.md) | Sea Tigers up close | today | `python3` |
+| [near-seawall.webp](../wiki/images/near-seawall.webp) | [Seawall](../wiki/Seawall.md) | Seawall up close | today | `python3` |
+| [near-sentinel-turret.webp](../wiki/images/near-sentinel-turret.webp) | [Sentinel-Turret](../wiki/Sentinel-Turret.md) | Sentinel Turret up close | old | `python3` |
+| [near-shield-bearer.webp](../wiki/images/near-shield-bearer.webp) | [Shield-Bearer](../wiki/Shield-Bearer.md) | Shield Bearer up close | old | `python3` |
+| [near-shield-dome.webp](../wiki/images/near-shield-dome.webp) | [Shield-Dome](../wiki/Shield-Dome.md) | Shield Dome up close | old | `python3` |
+| [near-shrike.webp](../wiki/images/near-shrike.webp) | [Shrike](../wiki/Shrike.md) | Shrike up close | old | `python3` |
+| [near-siege-mortar.webp](../wiki/images/near-siege-mortar.webp) | [Siege-Mortar](../wiki/Siege-Mortar.md) | Siege Mortar up close | old | `python3` |
+| [near-simurgh.webp](../wiki/images/near-simurgh.webp) | [Simurgh](../wiki/Simurgh.md) | Simurgh up close | old | `python3` |
+| [near-skiff-lancer.webp](../wiki/images/near-skiff-lancer.webp) | [Skiff-Lancer](../wiki/Skiff-Lancer.md) | Skiff Lancer up close | old | `python3` |
+| [near-sky-carrier.webp](../wiki/images/near-sky-carrier.webp) | [Sky-Carrier](../wiki/Sky-Carrier.md) | Sky Carrier up close | old | `python3` |
+| [near-sky-trooper.webp](../wiki/images/near-sky-trooper.webp) | [Sky-Trooper](../wiki/Sky-Trooper.md) | Sky Trooper up close | old | `python3` |
+| [near-skyguard.webp](../wiki/images/near-skyguard.webp) | [Skyguard-Battery](../wiki/Skyguard-Battery.md) | Skyguard Battery up close | old | `python3` |
+| [near-solar-ibis.webp](../wiki/images/near-solar-ibis.webp) | [Solar-Ibis](../wiki/Solar-Ibis.md) | Solar Ibis up close | old | `python3` |
+| [near-sparrow.webp](../wiki/images/near-sparrow.webp) | [Sparrow-Drone](../wiki/Sparrow-Drone.md) | Sparrow Drone up close | old | `python3` |
+| [near-splinter.webp](../wiki/images/near-splinter.webp) | [Splinter](../wiki/Splinter.md) | Splinter up close | today | `python3` |
+| [near-static.webp](../wiki/images/near-static.webp) | [Static](../wiki/Static.md) | Static up close | today | `python3` |
+| [near-steppe-raider.webp](../wiki/images/near-steppe-raider.webp) | [Steppe-Raider](../wiki/Steppe-Raider.md) | Steppe Raider up close | today | `python3` |
+| [near-stoker.webp](../wiki/images/near-stoker.webp) | [Stoker](../wiki/Stoker.md) | Stoker up close | old | `python3` |
+| [near-stork.webp](../wiki/images/near-stork.webp) | [Stork](../wiki/Stork.md) | Stork up close | old | `python3` |
+| [near-storm-coil.webp](../wiki/images/near-storm-coil.webp) | [Storm-Coil](../wiki/Storm-Coil.md) | Storm Coil up close | old | `python3` |
+| [near-storm-glider.webp](../wiki/images/near-storm-glider.webp) | [Storm-Glider](../wiki/Storm-Glider.md) | Storm Glider up close | old | `python3` |
+| [near-strider.webp](../wiki/images/near-strider.webp) | [Strider](../wiki/Strider.md) | Strider up close | old | `python3` |
+| [near-strike-submarine.webp](../wiki/images/near-strike-submarine.webp) | [Submarine-Pen](../wiki/Submarine-Pen.md) | Submarine Pen up close | old | `python3` |
+| [near-summit-guard.webp](../wiki/images/near-summit-guard.webp) | [Summit-Guard](../wiki/Summit-Guard.md) | Summit Guard up close | old | `python3` |
+| [near-sun-chariot.webp](../wiki/images/near-sun-chariot.webp) | [Sun-Chariot](../wiki/Sun-Chariot.md) | Sun Chariot up close | today | `python3` |
+| [near-sunflower.webp](../wiki/images/near-sunflower.webp) | [Sunflower-Array](../wiki/Sunflower-Array.md) | Sunflower Array up close | old | `python3` |
+| [near-swallow.webp](../wiki/images/near-swallow.webp) | [Swallow](../wiki/Swallow.md) | Swallow up close | old | `python3` |
+| [near-tech-works.webp](../wiki/images/near-tech-works.webp) | [Tech-Works](../wiki/Tech-Works.md) | Tech Works up close | old | `python3` |
+| [near-thousand-wings.webp](../wiki/images/near-thousand-wings.webp) | [Drone-Hive](../wiki/Drone-Hive.md) | Drone Hive up close | old | `python3` |
+| [near-thunder-drummer.webp](../wiki/images/near-thunder-drummer.webp) | [Thunder-Drummer](../wiki/Thunder-Drummer.md) | Thunder Drummer up close | old | `python3` |
+| [near-thunder-gun.webp](../wiki/images/near-thunder-gun.webp) | [Thunder-Gun](../wiki/Thunder-Gun.md) | Thunder Gun up close | old | `python3` |
+| [near-thunderhead.webp](../wiki/images/near-thunderhead.webp) | [Thunderhead](../wiki/Thunderhead.md) | Thunderhead up close | today | `python3` |
+| [near-tsar-bomb.webp](../wiki/images/near-tsar-bomb.webp) | [Bomber-Base](../wiki/Bomber-Base.md) | Bomber Base up close | old | `python3` |
 | [near-tunnel-gun.webp](../wiki/images/near-tunnel-gun.webp) | [Tunnel-Gun](../wiki/Tunnel-Gun.md) | Tunnel Gun up close | old | `python3` |
-| [near-turtle.webp](../wiki/images/near-turtle.webp) | [Turtle](../wiki/Turtle.md) | Turtle up close | old | `python3` |
-| [near-understudy.webp](../wiki/images/near-understudy.webp) | [Understudy](../wiki/Understudy.md) | Understudy up close | today | `python3` |
+| [near-turtle.webp](../wiki/images/near-turtle.webp) | [Turtle](../wiki/Turtle.md) | Turtle up close | today | `python3` |
+| [near-understudy.webp](../wiki/images/near-understudy.webp) | [Understudy](../wiki/Understudy.md) | Understudy up close | old | `python3` |
 | [near-vanishing-gun.webp](../wiki/images/near-vanishing-gun.webp) | [Vanishing-Gun](../wiki/Vanishing-Gun.md) | Vanishing Gun up close | old | `python3` |
-| [near-volt-trooper.webp](../wiki/images/near-volt-trooper.webp) | [Volt-Trooper](../wiki/Volt-Trooper.md) | Volt Trooper up close | today | `python3` |
-| [near-wagon-fort.webp](../wiki/images/near-wagon-fort.webp) | [Wagon-Fort](../wiki/Wagon-Fort.md) | Wagon Fort up close | old | `python3` |
-| [near-war-hangar.webp](../wiki/images/near-war-hangar.webp) | [War-Hangar](../wiki/War-Hangar.md) | War Hangar up close | today | `python3` |
-| [near-wind-rider.webp](../wiki/images/near-wind-rider.webp) | [Wind-Rider](../wiki/Wind-Rider.md) | Wind Rider up close | today | `python3` |
-| [near-windmill-coil.webp](../wiki/images/near-windmill-coil.webp) | [Windmill-Coil](../wiki/Windmill-Coil.md) | Windmill Coil up close | today | `python3` |
-| [near-winter-tower.webp](../wiki/images/near-winter-tower.webp) | [Winter-Tower](../wiki/Winter-Tower.md) | Winter Tower up close | today | `python3` |
-| [near-workshop-walker.webp](../wiki/images/near-workshop-walker.webp) | [Workshop-Walker](../wiki/Workshop-Walker.md) | Workshop Walker up close | old | `python3` |
-| [near-zeppelin.webp](../wiki/images/near-zeppelin.webp) | [Iron-Zeppelin](../wiki/Iron-Zeppelin.md) | Iron Zeppelin up close | today | `python3` |
+| [near-volt-trooper.webp](../wiki/images/near-volt-trooper.webp) | [Volt-Trooper](../wiki/Volt-Trooper.md) | Volt Trooper up close | old | `python3` |
+| [near-wagon-fort.webp](../wiki/images/near-wagon-fort.webp) | [Wagon-Fort](../wiki/Wagon-Fort.md) | Wagon Fort up close | today | `python3` |
+| [near-war-hangar.webp](../wiki/images/near-war-hangar.webp) | [War-Hangar](../wiki/War-Hangar.md) | War Hangar up close | old | `python3` |
+| [near-wind-rider.webp](../wiki/images/near-wind-rider.webp) | [Wind-Rider](../wiki/Wind-Rider.md) | Wind Rider up close | old | `python3` |
+| [near-windmill-coil.webp](../wiki/images/near-windmill-coil.webp) | [Windmill-Coil](../wiki/Windmill-Coil.md) | Windmill Coil up close | old | `python3` |
+| [near-winter-tower.webp](../wiki/images/near-winter-tower.webp) | [Winter-Tower](../wiki/Winter-Tower.md) | Winter Tower up close | old | `python3` |
+| [near-workshop-walker.webp](../wiki/images/near-workshop-walker.webp) | [Workshop-Walker](../wiki/Workshop-Walker.md) | Workshop Walker up close | today | `python3` |
+| [near-zeppelin.webp](../wiki/images/near-zeppelin.webp) | [Iron-Zeppelin](../wiki/Iron-Zeppelin.md) | Iron Zeppelin up close | old | `python3` |
 | [battle-arrow.webp](../wiki/images/battle-arrow.webp) | [Arrow](../wiki/Arrow.md) | Arrow in battle | old | `python3` |
 | [battle-base-carrier.webp](../wiki/images/battle-base-carrier.webp) | [Base-Carrier](../wiki/Base-Carrier.md) | Base Carrier in battle | old | `python3` |
 | [battle-bastion.webp](../wiki/images/battle-bastion.webp) | [Command-Bastion](../wiki/Command-Bastion.md) | Command Bastion in battle | old | `python3` |
@@ -1225,16 +1230,16 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [battle-shield-bearer.webp](../wiki/images/battle-shield-bearer.webp) | [Shield-Bearer](../wiki/Shield-Bearer.md) | Shield Bearer in battle | old | `python3` |
 | [battle-shrike.webp](../wiki/images/battle-shrike.webp) | [Shrike](../wiki/Shrike.md) | Shrike in battle | old | `python3` |
 | [battle-siege-mortar.webp](../wiki/images/battle-siege-mortar.webp) | [Siege-Mortar](../wiki/Siege-Mortar.md) | Siege Mortar in battle | old | `python3` |
-| [battle-simurgh.webp](../wiki/images/battle-simurgh.webp) | [Simurgh](../wiki/Simurgh.md) | Simurgh in battle | today | `python3` |
+| [battle-simurgh.webp](../wiki/images/battle-simurgh.webp) | [Simurgh](../wiki/Simurgh.md) | Simurgh in battle | old | `python3` |
 | [battle-skiff-lancer.webp](../wiki/images/battle-skiff-lancer.webp) | [Skiff-Lancer](../wiki/Skiff-Lancer.md) | Skiff Lancer in battle | old | `python3` |
 | [battle-sky-carrier.webp](../wiki/images/battle-sky-carrier.webp) | [Sky-Carrier](../wiki/Sky-Carrier.md) | Sky Carrier in battle | old | `python3` |
 | [battle-sky-trooper.webp](../wiki/images/battle-sky-trooper.webp) | [Sky-Trooper](../wiki/Sky-Trooper.md) | Sky Trooper in battle | old | `python3` |
-| [battle-skyguard.webp](../wiki/images/battle-skyguard.webp) | [Skyguard-Battery](../wiki/Skyguard-Battery.md) | Skyguard Battery in battle | today | `python3` |
+| [battle-skyguard.webp](../wiki/images/battle-skyguard.webp) | [Skyguard-Battery](../wiki/Skyguard-Battery.md) | Skyguard Battery in battle | old | `python3` |
 | [battle-solar-ibis.webp](../wiki/images/battle-solar-ibis.webp) | [Solar-Ibis](../wiki/Solar-Ibis.md) | Solar Ibis in battle | old | `python3` |
 | [battle-sparrow.webp](../wiki/images/battle-sparrow.webp) | [Sparrow-Drone](../wiki/Sparrow-Drone.md) | Sparrow Drone in battle | old | `python3` |
 | [battle-splinter.webp](../wiki/images/battle-splinter.webp) | [Splinter](../wiki/Splinter.md) | Splinter in battle | old | `python3` |
 | [battle-static.webp](../wiki/images/battle-static.webp) | [Static](../wiki/Static.md) | Static in battle | old | `python3` |
-| [battle-steppe-raider.webp](../wiki/images/battle-steppe-raider.webp) | [Steppe-Raider](../wiki/Steppe-Raider.md) | Steppe Raider in battle | today | `python3` |
+| [battle-steppe-raider.webp](../wiki/images/battle-steppe-raider.webp) | [Steppe-Raider](../wiki/Steppe-Raider.md) | Steppe Raider in battle | old | `python3` |
 | [battle-stoker.webp](../wiki/images/battle-stoker.webp) | [Stoker](../wiki/Stoker.md) | Stoker in battle | old | `python3` |
 | [battle-stork.webp](../wiki/images/battle-stork.webp) | [Stork](../wiki/Stork.md) | Stork in battle | old | `python3` |
 | [battle-storm-coil.webp](../wiki/images/battle-storm-coil.webp) | [Storm-Coil](../wiki/Storm-Coil.md) | Storm Coil in battle | old | `python3` |
@@ -1245,17 +1250,17 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [battle-swallow.webp](../wiki/images/battle-swallow.webp) | [Swallow](../wiki/Swallow.md) | Swallow in battle | old | `python3` |
 | [battle-thunder-drummer.webp](../wiki/images/battle-thunder-drummer.webp) | [Thunder-Drummer](../wiki/Thunder-Drummer.md) | Thunder Drummer in battle | old | `python3` |
 | [battle-thunderhead.webp](../wiki/images/battle-thunderhead.webp) | [Thunderhead](../wiki/Thunderhead.md) | Thunderhead in battle | old | `python3` |
-| [battle-tunnel-gun.webp](../wiki/images/battle-tunnel-gun.webp) | [Tunnel-Gun](../wiki/Tunnel-Gun.md) | Tunnel Gun in battle | today | `python3` |
-| [battle-turtle.webp](../wiki/images/battle-turtle.webp) | [Turtle](../wiki/Turtle.md) | Turtle in battle | today | `python3` |
-| [battle-understudy.webp](../wiki/images/battle-understudy.webp) | [Understudy](../wiki/Understudy.md) | Understudy in battle | today | `python3` |
-| [battle-vanishing-gun.webp](../wiki/images/battle-vanishing-gun.webp) | [Vanishing-Gun](../wiki/Vanishing-Gun.md) | Vanishing Gun in battle | today | `python3` |
-| [battle-volt-trooper.webp](../wiki/images/battle-volt-trooper.webp) | [Volt-Trooper](../wiki/Volt-Trooper.md) | Volt Trooper in battle | today | `python3` |
-| [battle-wagon-fort.webp](../wiki/images/battle-wagon-fort.webp) | [Wagon-Fort](../wiki/Wagon-Fort.md) | Wagon Fort in battle | today | `python3` |
-| [battle-wind-rider.webp](../wiki/images/battle-wind-rider.webp) | [Wind-Rider](../wiki/Wind-Rider.md) | Wind Rider in battle | today | `python3` |
-| [battle-windmill-coil.webp](../wiki/images/battle-windmill-coil.webp) | [Windmill-Coil](../wiki/Windmill-Coil.md) | Windmill Coil in battle | today | `python3` |
-| [battle-winter-tower.webp](../wiki/images/battle-winter-tower.webp) | [Winter-Tower](../wiki/Winter-Tower.md) | Winter Tower in battle | today | `python3` |
-| [battle-workshop-walker.webp](../wiki/images/battle-workshop-walker.webp) | [Workshop-Walker](../wiki/Workshop-Walker.md) | Workshop Walker in battle | today | `python3` |
-| [battle-zeppelin.webp](../wiki/images/battle-zeppelin.webp) | [Iron-Zeppelin](../wiki/Iron-Zeppelin.md) | Iron Zeppelin in battle | today | `python3` |
+| [battle-tunnel-gun.webp](../wiki/images/battle-tunnel-gun.webp) | [Tunnel-Gun](../wiki/Tunnel-Gun.md) | Tunnel Gun in battle | old | `python3` |
+| [battle-turtle.webp](../wiki/images/battle-turtle.webp) | [Turtle](../wiki/Turtle.md) | Turtle in battle | old | `python3` |
+| [battle-understudy.webp](../wiki/images/battle-understudy.webp) | [Understudy](../wiki/Understudy.md) | Understudy in battle | old | `python3` |
+| [battle-vanishing-gun.webp](../wiki/images/battle-vanishing-gun.webp) | [Vanishing-Gun](../wiki/Vanishing-Gun.md) | Vanishing Gun in battle | old | `python3` |
+| [battle-volt-trooper.webp](../wiki/images/battle-volt-trooper.webp) | [Volt-Trooper](../wiki/Volt-Trooper.md) | Volt Trooper in battle | old | `python3` |
+| [battle-wagon-fort.webp](../wiki/images/battle-wagon-fort.webp) | [Wagon-Fort](../wiki/Wagon-Fort.md) | Wagon Fort in battle | old | `python3` |
+| [battle-wind-rider.webp](../wiki/images/battle-wind-rider.webp) | [Wind-Rider](../wiki/Wind-Rider.md) | Wind Rider in battle | old | `python3` |
+| [battle-windmill-coil.webp](../wiki/images/battle-windmill-coil.webp) | [Windmill-Coil](../wiki/Windmill-Coil.md) | Windmill Coil in battle | old | `python3` |
+| [battle-winter-tower.webp](../wiki/images/battle-winter-tower.webp) | [Winter-Tower](../wiki/Winter-Tower.md) | Winter Tower in battle | old | `python3` |
+| [battle-workshop-walker.webp](../wiki/images/battle-workshop-walker.webp) | [Workshop-Walker](../wiki/Workshop-Walker.md) | Workshop Walker in battle | old | `python3` |
+| [battle-zeppelin.webp](../wiki/images/battle-zeppelin.webp) | [Iron-Zeppelin](../wiki/Iron-Zeppelin.md) | Iron Zeppelin in battle | old | `python3` |
 | [coast-coral-high.webp](../wiki/images/coast-coral-high.webp) | [Coral-Isles](../wiki/Coral-Isles.md) | Coral Isles at high water | today | `python3` |
 | [coast-coral-low.webp](../wiki/images/coast-coral-low.webp) | [Coasts](../wiki/Coasts.md) and 1 more | Coral Isles at low water | today | `python3` |
 | [coast-ember-high.webp](../wiki/images/coast-ember-high.webp) | [Ember-Island](../wiki/Ember-Island.md) | Ember Island at high water | today | `python3` |
@@ -1286,3 +1291,11 @@ The table is `tools/shots.txt`: a line for each file, with the looks it shows an
 | [giant-domna.webp](../wiki/images/giant-domna.webp) | [Giants](../wiki/Giants.md) | Domna wakes up | old | `python3` |
 | [giant-longlight.webp](../wiki/images/giant-longlight.webp) | [Giants](../wiki/Giants.md) | Longlight gets up out of its dock | old | `python3` |
 | [scene-powers.webp](../wiki/images/scene-powers.webp) | [Powers](../wiki/Powers.md) | Smoke in front of the turrets, and a repair drop behind it | old | `python3` |
+| [fifth-evening-first.jpg](../design/shots/fifth-evening-first.jpg) | [fifth-evening](fifth-evening.md) | Minute 7:27, minute 8:34, the end | today | no row |
+| [fifth-evening-ford.jpg](../design/shots/fifth-evening-ford.jpg) | [fifth-evening](fifth-evening.md) | Match 9, match 10 three times, match 11 twice | today | no row |
+| [fifth-evening-lost.jpg](../design/shots/fifth-evening-lost.jpg) | [fifth-evening](fifth-evening.md) | Matches 2, 3, 4, 5, 6 and 8 | today | no row |
+| [fifth-evening-missions.jpg](../design/shots/fifth-evening-missions.jpg) | [fifth-evening](fifth-evening.md) | The Parcel, The Wrong Light, This Seat Is Taken | today | no row |
+| [fifth-evening-repairs.jpg](../design/shots/fifth-evening-repairs.jpg) | [fifth-evening](fifth-evening.md) | The sign for a missing truck, the gate, the vent of one's own | today | no row |
+| [amber.jpg](wind-and-leaves/amber.jpg) | [wind-and-leaves](wind-and-leaves.md) | Amber Estuary: the village, and people at a washing place | today | no row |
+| [first.jpg](wind-and-leaves/first.jpg) | [wind-and-leaves](wind-and-leaves.md) | Wheat on Storm Coast, rice on Coral Isles, young corn on the Salt Coast and a wood of Storm Coast: before on the left, now on the right | today | no row |
+| [gust.jpg](wind-and-leaves/gust.jpg) | [wind-and-leaves](wind-and-leaves.md) | A gust goes over a field of Storm Coast, half a second from picture to picture | today | no row |

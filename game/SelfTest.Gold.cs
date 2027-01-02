@@ -52,6 +52,31 @@ public partial class SelfTest
         for (int n = 0; n < 10 && battle.Now.Load[slot] < 0.4f; n++) { battle.SkipTo(world.Tick + 20); await Frames(3); }
         Check("it drives to the gold by itself and loads", battle.Now.Hauls[slot] == TruckJob.Digging && battle.Now.Load[slot] > 0.2f, $"{battle.Now.Hauls[slot]} {battle.Now.Load[slot]:F2}");
         Shoot("gold-truck");
+
+        // Under fire it drives into the refinery, and the gate shuts.
+        battle.Paused = true;
+        await Frames(3);
+        int robber = world.Add(world.Types.Find("bulwark"), 1, world.CellOf(slot) + 24 * world.Map.Width);
+        world.Give(new Command(1, OrderKind.Attack, world.CellOf(slot), world.IdOf(slot), [world.IdOf(robber)]));
+        battle.Paused = false;
+        await Until(() => battle.Now.IsInside(slot), 400);
+        if (battle.Now.Housed[slot] >= 0) battle.LookFrom(Flat(battle.PlaceOf(battle.Now.Housed[slot])), 110, 0);
+        await Frames(6);
+        UnitBars gates = main.Hud!.Part<UnitBars>();
+        Check("under fire the truck drives into the refinery, and a sign says that it waits there", battle.Now.IsInside(slot) && gates.Shut.Count == 1 && gates.Shut[0].Refinery == battle.Now.Housed[slot] && world.Alive[slot], $"{battle.Now.Housed[slot]} {gates.Shut.Count} {match.TruckOf(slot)}");
+        Shoot("gold-gate");
+        battle.Paused = true;
+        await Frames(3);
+        world.Stances[robber] = Stance.HoldFire;
+        world.Give(new Command(1, OrderKind.Move, world.Map.Home(world.StartOf(1), Mover.Land), -1, [world.IdOf(robber)]));
+        battle.Paused = false;
+        await Until(() => battle.Now.Housed[slot] < 0, 900);
+        await Frames(3);
+        Check("when nobody is there any more it comes out", battle.Now.Housed[slot] < 0 && gates.Shut.Count == 0);
+        await Until(() => match.TruckOf(slot)?.Job == TruckJob.Digging, 900);
+        battle.LookFrom(Flat(battle.PlaceOf(slot)), 170, 0);
+        await Frames(4);
+
         int before = own.Money;
         await Until(() => match.TruckOf(slot) is { Job: TruckJob.Unloading }, 1500);
         await Until(() => match.Players[0].EarnedFrom(Source.Gold) > 0, 600);
@@ -77,6 +102,25 @@ public partial class SelfTest
         battle.Do(Act.NextHauler);
         await Frames(4);
         Check("the key for trucks finds it", battle.Selected.SetEquals([slot]));
+
+        // Without its truck a refinery earns nothing. A sign says so, and a press on it is enough.
+        UnitBars bars = main.Hud!.Part<UnitBars>();
+        Check("a refinery with its truck has no sign", bars.Idle.Count == 0);
+        battle.Paused = true;
+        await Frames(3);
+        world.Add(world.Types.Find("war-hangar"), 0, Near(world.Types.Find("war-hangar"), home, 30_000));
+        world.Health[slot] = 1;
+        int raider = world.Add(world.Types.Find("mule"), 1, world.CellOf(slot) + 20);
+        battle.Paused = false;
+        battle.LookFrom(Flat(battle.PlaceOf(house)), 170, 0);
+        await Until(() => bars.Idle.Count > 0 && own.Lack[runner] == Lack.None, 200);
+        world.Stances[raider] = Stance.HoldFire;
+        Check("when it is lost the truck stands over the refinery as a sign", bars.Idle.Count == 1 && bars.Idle[0].Refinery == house, $"{bars.Idle.Count}");
+        Shoot("gold-no-truck");
+        if (bars.Idle.Count > 0) await Click(bars.Idle[0].Box.GetCenter(), MouseButton.Left);
+        await Until(() => own.Jobs.Any(j => j.Type == runner), 200);
+        await Frames(3);
+        Check("a press on it orders another one, and the sign goes", own.Jobs.Count(j => j.Type == runner) == 1 && bars.Idle.Count == 0, $"{own.Jobs.Count} {bars.Idle.Count}");
 
         // Oil: less for the second one, and a fire when it falls.
         battle.Paused = true;

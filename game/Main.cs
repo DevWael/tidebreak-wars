@@ -371,11 +371,13 @@ public partial class Main : Node
         Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? whatIf?.Player ?? 0);
         byte me = Battle.Player;
         if (persons != null) Sides.Persons = persons; // the page that waits has their names too
+        if (replay != null) Persons.Take(replay.Head.Persons);
         var screen = new LoadingScreen(setup, saved == null && replay == null && together == null, saved == null && replay == null && whatIf == null && chronicle == null, together);
         LoadClock.Of("the loading screen", () => Show(screen));
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
         Battle.Player = me;
         if (persons != null) Sides.Persons = persons;
+        if (replay != null) Persons.Take(replay.Head.Persons);
         if (!await Step(0.35f)) return;
         // The last battle is gone now, but its pictures and lists lie in the memory until somebody tidies up: on another map that was one GB more.
         if (_matches > 0) LoadClock.Of("what the last match left", TidyUp);
@@ -500,7 +502,7 @@ public partial class Main : Node
         _battle?.GiveBackLand();
         _battle?.QueueFree();
         _battle = null;
-        if (!_jumping) (Battle.Player, Sides.Persons) = (0, new Dictionary<int, string>());
+        if (!_jumping) (Battle.Player, Sides.Persons, Persons.Kept) = (0, new Dictionary<int, string>(), null);
         if (!_staysTogether && !_jumping) LeaveTogether();
         Hud = null; // it would hold the whole match in the memory until the next one stands
     }

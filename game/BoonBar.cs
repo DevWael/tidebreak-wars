@@ -10,7 +10,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class BoonBar(Hud hud) : HudPart(hud)
 {
-    private const float Side = 90, High = 82, Gap = 6, Low = 32;
+    private const float Side = 90, High = 82, Gap = 6;
     /// <summary>The key with the star.</summary>
     public const float KeyWide = 84;
     /// <summary>Whether there are powers in this match: the pages of the build menu leave room for the key then.</summary>
@@ -34,28 +34,27 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         BoonKind[] order = own.InOrder;
         (BoonKind Kind, BoonLack Lack, int Wait) Of(BoonKind kind) => own.Own.First(o => o.Kind == kind);
         BoonKind[] shown = open ? order : [];
-        float HighOf(BoonKind kind) => own.Offers.Contains(kind) || Of(kind).Lack == BoonLack.None ? High + Gap : Low + 2;
         // At the end of the line with the name of the page: it is no page itself, and it never moves.
         var key = new Rect2(Language.Rtl ? beside.Position.X + 8 : beside.End.X - 8 - KeyWide, beside.End.Y + 53, KeyWide, 32);
         PaintStar(own, key, open, buys);
         if (shown.Length == 0) return;
-        var box = new Rect2(beside.Position.X - Side - 14, key.Position.Y, Side + 8, shown.Sum(HighOf) + 8);
+        var box = new Rect2(beside.Position.X - Side - 14, key.Position.Y, Side + 8, shown.Length * (High + Gap) + 8);
         Box(this, box);
         Area(box);
         float y = box.Position.Y + 5;
         foreach (BoonKind kind in shown)
         {
-            var place = new Rect2(box.Position.X + 4, y, Side, HighOf(kind) - (HighOf(kind) > High ? Gap : 2));
+            var place = new Rect2(box.Position.X + 4, y, Side, High);
             if (own.Offers.Contains(kind)) PaintOffer(own, kind, place);
             else
             {
                 (_, BoonLack lack, int rest) = Of(kind);
-                if (lack == BoonLack.None) PaintOwn(own, kind, lack, place); else PaintSmall(kind, lack, rest, place);
+                PaintOwn(own, kind, lack, rest, place);
                 _pictures[kind] = place;
             }
             // While the key is held a number chooses.
-            if (held && Array.IndexOf(order, kind) is < 9 and var n) Look.Cap(this, place.Position + new Vector2(place.Size.Y > Low ? Side - 28 : 2, 3), $"{n + 1}");
-            y += HighOf(kind);
+            if (held && Array.IndexOf(order, kind) is < 9 and var n) Look.Cap(this, place.Position + new Vector2(Side - 28, 3), $"{n + 1}");
+            y += High + Gap;
         }
     }
 
@@ -90,13 +89,20 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         Button(box, _ => Battle.OpenPowers(), new Tip(T("Points"), about, Act.Powers));
     }
 
-    private void PaintOwn(BoonsView own, BoonKind kind, BoonLack lack, Rect2 box)
+    /// <summary>One of his own. While it waits it keeps its place, darker, with the time in its corner instead of the price.</summary>
+    private void PaintOwn(BoonsView own, BoonKind kind, BoonLack lack, int rest, Rect2 box)
     {
-        bool aims = Battle.BoonAim == kind;
-        PaintPicture(kind, box, 1, Letters(own));
+        bool aims = Battle.BoonAim == kind, ready = lack == BoonLack.None;
+        PaintPicture(kind, box, ready ? 1 : 0.4f, Letters(own));
         if (Hovers(box)) DrawRect(box, Pointed);
-        PaintTag(kind, box);
-        DrawRect(box, aims ? Sea : new Color(Line, 0.75f), false, aims ? 3 : 1.2f);
+        if (rest > 0)
+        {
+            string time = Minutes(rest + Tide.TicksPerSecond - 1);
+            DrawRect(new Rect2(box.Position, Wide(time, Kit.Small, Strong) + 12, 24), Kit.Steel);
+            Plain(this, box.Position + new Vector2(6, 18), time, Kit.Small, Quiet, font: Strong);
+        }
+        else PaintTag(kind, box);
+        DrawRect(box, aims ? Sea : new Color(Line, ready ? 0.75f : 0.3f), false, aims ? 3 : 1.2f);
         Press(kind, lack, box);
     }
 
@@ -107,18 +113,6 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         var tag = new Rect2(box.Position, Wide(price, Kit.Small, Strong) + 28, 24);
         DrawRect(tag, Kit.Steel);
         PaintPrice(tag.Position + new Vector2(12, 12), price);
-    }
-
-    private void PaintSmall(BoonKind kind, BoonLack lack, int rest, Rect2 box)
-    {
-        if (Hovers(box)) DrawRect(box, Pointed);
-        bool ready = lack == BoonLack.None, aims = Battle.BoonAim == kind;
-        float light = ready ? 1 : 0.55f;
-        Unmirrored(this, BoonArt.Of(kind), new Rect2(box.Position + new Vector2(2, 3), 36, Low - 6), new Color(light, light, light));
-        if (rest > 0) Plain(this, new Vector2(box.End.X - 3, box.GetCenter().Y + 7), Minutes(rest + Tide.TicksPerSecond - 1), Kit.Small, Quiet, HorizontalAlignment.Right, Strong);
-        else PaintPrice(new Vector2(box.Position.X + 48, box.GetCenter().Y), $"{Boon.Of(kind).Price}");
-        if (aims) DrawRect(box, Sea, false, 3);
-        Press(kind, lack, box);
     }
 
     private void PaintPrice(Vector2 at, string price)

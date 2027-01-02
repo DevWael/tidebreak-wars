@@ -9,7 +9,7 @@ namespace TidebreakWars.Saves;
 /// <summary>How the match went for the player. Left: he left it before it was decided.</summary>
 public enum ReplayResult : byte { Left, Won, Lost }
 
-/// <summary>What the page of replays shows of a match. It holds nothing about the person or the computer.</summary>
+/// <summary>What the page of replays shows of a match. It holds nothing about the person or the computer but the names that the players typed.</summary>
 public sealed record ReplayHead
 {
     /// <summary>The number of the match: see <see cref="SaveHead.Match"/>.</summary>
@@ -28,6 +28,8 @@ public sealed record ReplayHead
     public ReplayResult Result { get; init; }
     public int Me { get; init; }
     public SavedPlace[] Players { get; init; } = [];
+    /// <summary>What the persons of the match are called, by their places. Null in a replay from before there were names.</summary>
+    public Dictionary<int, string>? Persons { get; init; }
 
     public static ReplayHead Of(Match match, int me, ReplayResult result)
     {
@@ -37,7 +39,8 @@ public sealed record ReplayHead
 
     internal bool MakesSense =>
         (object?)Mission is not null && (object?)Match is not null && Match.Length is > 0 and <= 64 && Played.Year is > 2000 and < 9999 && Number is >= 0 and <= SaveHead.MostNumber && (object?)Game is not null && (object?)Build is not null && (object?)Map is not null && (object?)Mode is not null
-        && Ticks >= 0 && Enum.IsDefined(Result) && (object?)Players is not null && Players.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && Players.All(p => (object?)p is not null);
+        && Ticks >= 0 && Enum.IsDefined(Result) && (object?)Players is not null && Players.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && Players.All(p => (object?)p is not null)
+        && (Persons is not { } persons || persons.Count <= Players.Length && persons.All(p => p.Key >= 0 && p.Key < Players.Length && (object?)p.Value is not null && p.Value.Length <= 200));
 }
 
 /// <summary>
