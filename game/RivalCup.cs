@@ -13,6 +13,7 @@ public sealed partial class RivalCup(BotLevel level, string own, string? fresh =
 {
     public const float Wide = 560, High = 56;
     private double _time;
+    private IReadOnlyList<Rivalry> _all = []; // it goes through all matches that were ever played: once for a page, not for each picture
     /// <summary>The tenth has just been beaten: the cup stands large in the middle, five flags on each side.</summary>
     private bool _feast;
     internal bool Feast => _feast; // for the self-test
@@ -32,7 +33,7 @@ public sealed partial class RivalCup(BotLevel level, string own, string? fresh =
 
     public override void _Ready()
     {
-        IReadOnlyList<Rivalry> all = Against(own);
+        IReadOnlyList<Rivalry> all = _all = Against(own);
         // Only the first win against the last one, not every later match with the cup in hand.
         _feast = fresh != null && all.All(r => IsBeaten(r, level)) && all.First(r => r.Country == fresh).Met.Count(m => m.Won && m.Match.Sides == "1v1" && Enum.TryParse(m.Match.Level, out BotLevel at) && at >= level) == 1; // no text
         (MouseFilter, TextureFilter, CustomMinimumSize) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, _feast ? new Vector2(1000, 128) : new Vector2(Wide, High));
@@ -43,7 +44,7 @@ public sealed partial class RivalCup(BotLevel level, string own, string? fresh =
     public override void _Draw()
     {
         Look.Turn(this);
-        IReadOnlyList<Rivalry> all = Against(own);
+        IReadOnlyList<Rivalry> all = _all;
         int beaten = all.Count(r => IsBeaten(r, level));
         // "7 of 10" in words, as Arabic writes it, is wider than "7/10": cup and flags give it room.
         string sum = Language.Rtl ? Texts.Of(beaten, all.Count) : $"{beaten}/{all.Count}"; // no text

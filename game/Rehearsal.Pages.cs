@@ -50,9 +50,11 @@ public static partial class Rehearsal
             left.Remove(page);
             foreach (Type root in PagesOf[page]) round.Whole(root);
             round.Go(() => _first is { } other && other != page && left.Contains(other)); // somebody points at another page: what is left of this one comes with the next
+            round.Hand();
             if (tells) GD.Print($"rehearsal: the page {page} after {Stopwatch.GetElapsedTime(began).TotalSeconds:F2} s, {round.Count} pieces"); // no text
         }
         round.Go(() => false);
+        round.Hand();
         PagesDone = (round.Count, Stopwatch.GetElapsedTime(began).TotalSeconds);
     }
 
@@ -64,6 +66,10 @@ public static partial class Rehearsal
         private readonly HashSet<Type> _whole = [];
         private readonly Stack<MethodBase> _next = [];
         public int Count { get; private set; }
+        private readonly List<Type> _classes = [];
+
+        /// <summary>The engine gets to know what was translated: Ahead.Classes.cs.</summary>
+        public void Hand() { foreach (Type type in _classes) Ahead.Classes.Enqueue(type); _classes.Clear(); }
 
         /// <summary>All of a type, and of those it comes from: the engine calls _Ready and _Draw, and no code says so.</summary>
         public void Whole(Type root)
@@ -71,6 +77,7 @@ public static partial class Rehearsal
             for (Type? type = root; type != null && Ours.Contains(type.Assembly) && _whole.Add(type); type = type.BaseType)
             {
                 if (type.ContainsGenericParameters || type.IsInterface) return;
+                if (typeof(GodotObject).IsAssignableFrom(type) && !type.IsGenericType) _classes.Add(type);
                 foreach (MethodBase method in type.GetMethods(All).Cast<MethodBase>().Concat(type.GetConstructors(All))) Add(method);
                 // What the engine asks of a class when the first of its kind is made: the build has written it beside the class.
                 if (typeof(GodotObject).IsAssignableFrom(type)) foreach (Type named in type.GetNestedTypes(All)) if (named.Name is "MethodName" or "PropertyName" or "SignalName" or "GodotInternal") Whole(named); // no text

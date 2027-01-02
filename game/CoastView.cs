@@ -83,8 +83,10 @@ public sealed partial class CoastView : Node3D
         FindPlaces();
         FindSeaways();
         (string[] units, string[] buildings) = ModelsOf(war);
-        AddChild(_units = new UnitModels(only: units, wide: true));
-        AddChild(_buildings = new BuildingModels(only: buildings, wide: true));
+        (UnitModels? armies, BuildingModels? towns) = _made is { } made && made.War == war ? (made.Units, made.Buildings) : (null, null);
+        if (armies != null || towns != null) _made = null; // they go with this map
+        AddChild(_units = armies ?? new UnitModels(only: units, wide: true));
+        AddChild(_buildings = towns ?? new BuildingModels(only: buildings, wide: true));
         AddChild(_flags);
         AddChild(Camera);
         AddStorms(clouds);
@@ -94,6 +96,23 @@ public sealed partial class CoastView : Node3D
 
     private static (string[] Units, string[] Buildings) ModelsOf(War war) => ([.. war.Powers.Select(p => Tank(p).Model), .. war.Powers.Select(p => Ship(p).Model)],
         [.. war.Powers.SelectMany(p => Enum.GetValues<Aid>().Select(aid => HouseOf(aid, p)?.Model).OfType<string>()), "mast-apron"]); // no text
+
+    private static (War War, UnitModels? Units, BuildingModels? Buildings)? _made;
+
+    /// <summary>What takes longest of this map besides the land, each by itself: the engine reads a shader when it is asked for it for the first time, and then the armies and the towns are put together. Nothing of it is seen before the map opens.</summary>
+    internal static IEnumerable<Action> StepsAhead(War war)
+    {
+        foreach (string shader in (string[])["coast_land", "coast_sea", "unit", "building", "soldier", "beneath", "glass", "rotor", "night_dot", "legs", "wall", "scenery", "plant", "flag", "coast_cloud", "coast_fall", "coast_arrow"]) // no text
+            yield return () => Ahead.Load<Shader>($"res://{shader}.gdshader").GetRid();
+        yield return () => Beside.Run(() => Fog.Paper);
+        foreach (string shader in (string[])["unit", "soldier"]) yield return () => UnitModels.SolidOf(Ahead.Load<Shader>($"res://{shader}.gdshader")).GetRid(); // no text
+        foreach (string plant in CoastLand.Get().Things.Keys.Where(Flora.IsPlant)) yield return () => Beside.Run(() => PlantShapes.Of(plant));
+        yield return () => { LetGo(); _made = (war, new UnitModels(only: ModelsOf(war).Units, wide: true), null); };
+        yield return () => { if (_made is { } m && m.War == war) _made = m with { Buildings = new BuildingModels(only: ModelsOf(war).Buildings, wide: true) }; };
+    }
+
+    /// <summary>A match begins: nobody opens the map now.</summary>
+    internal static void LetGo() { if (_made is { } old) { old.Units?.QueueFree(); old.Buildings?.QueueFree(); } _made = null; }
 
     private static readonly string[] Shared = ["res://assets/terrain/clouds.webp", "res://assets/terrain/foam.webp", "res://assets/terrain/floes.webp", "res://assets/terrain/waves.webp"];
 

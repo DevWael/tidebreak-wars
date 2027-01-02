@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Conquest;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
@@ -13,10 +14,12 @@ public static partial class Ahead
     /// <summary>The map of the conquest is the largest page: a land, some twenty models and their paint. Each of them is a step of its own.</summary>
     private static IEnumerable<(string, Action)> CoastSteps()
     {
-        string[] files = CoastView.FilesAhead(Conquests.Current ?? CoastScreen.Offer());
+        War war = Conquests.Current ?? CoastScreen.Offer();
+        string[] files = CoastView.FilesAhead(war);
         foreach (string[] few in files.Chunk(3)) yield return ("conquest", () => Ask(few)); // no text
         foreach (string file in files.Where(f => f.EndsWith(".glb"))) yield return ("conquest", () => _comes.Add(() => { if (!Has([file])) return false; UnitModels.LoadLevels(file); return true; })); // no text
         foreach (string file in files.Where(f => !f.EndsWith(".glb"))) yield return ("conquest", () => _comes.Add(() => { if (!Has([file])) return false; Load<Resource>(file); return true; })); // no text
+        foreach (Action step in CoastView.StepsAhead(war)) yield return ("conquest", () => _comes.Add(() => { if (!files.All(_kept.ContainsKey)) return false; step(); return true; })); // no text
         yield return ("conquest", () => _comes.Add(() => CoastReady = files.All(_kept.ContainsKey))); // no text
     }
 
@@ -30,10 +33,12 @@ public static partial class Ahead
     {
         (_wishes, CoastReady) = (null, false);
         _comes.Clear();
+        CoastView.LetGo();
     }
 
     private static void PagesMore()
     {
+        if (IntroduceOne()) return; // both would be too much for one picture
         if (Soft.AtOnce) return;
         _wishes ??= [.. Wishes()];
         // In their order, and no more of them than one picture has room for.

@@ -51,7 +51,7 @@ public sealed partial class PageTimes(Main main, string wanted) : Node
         try
         {
             for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalSeconds < Option("after", "3").ToFloat();) await Picture(); // no text
-            GD.Print($"PAGES READY {Ahead.Ready} REHEARSED {Rehearsal.Done.Methods}, pages {Rehearsal.PagesDone.Methods} in {Rehearsal.PagesDone.Seconds:F1} s, at {Time.GetTicksMsec() / 1000.0:F1} s, {Now()}"); // no text
+            GD.Print($"PAGES READY {Ahead.Ready} REHEARSED {Rehearsal.Done.Methods}, {Ahead.Introduced} classes, pages {Rehearsal.PagesDone.Methods} in {Rehearsal.PagesDone.Seconds:F1} s, at {Time.GetTicksMsec() / 1000.0:F1} s, {Now()}"); // no text
             Page[] pages = wanted == "" ? All : [.. wanted.Split(',').Select(w => All.First(p => p.Name == w))];
             for (int turn = 1; turn <= 2; turn++)
                 foreach (Page page in pages)

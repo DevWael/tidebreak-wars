@@ -345,9 +345,11 @@ public sealed partial class Fog : Node
     private static ImageTexture? _grain;
 
     /// <summary>Large soft lumps in red, fine fibres in green.</summary>
-    private static ImageTexture Grain()
+    private static ImageTexture Grain() { lock (_grains) return _grain ??= MakeGrain(); }
+    private static readonly System.Threading.Lock _grains = new(); // the menu makes it beside the drawing
+
+    private static ImageTexture MakeGrain()
     {
-        if (_grain != null) return _grain;
         const int size = 256;
         using var soft = new FastNoiseLite { NoiseType = FastNoiseLite.NoiseTypeEnum.Simplex, Frequency = 0.012f, FractalOctaves = 4, Seed = 11 };
         using var fine = new FastNoiseLite { NoiseType = FastNoiseLite.NoiseTypeEnum.Value, Frequency = 0.22f, FractalOctaves = 2, Seed = 12 };
@@ -356,6 +358,6 @@ public sealed partial class Fog : Node
         for (int at = 0; at < size * size; at++) (both[at * 2], both[at * 2 + 1]) = (lumps[at], fibres[at]);
         Image picture = Image.CreateFromData(size, size, false, Image.Format.Rg8, both);
         picture.GenerateMipmaps();
-        return _grain = Handed.Texture(picture);
+        return Handed.Texture(picture);
     }
 }
