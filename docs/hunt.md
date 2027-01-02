@@ -142,7 +142,7 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 
 **A picture that is let go beside the drawing.** `FreeGCHandle: Handle is not initialized` came once, in `languages2` on the last page of a war together. The picture of the victory was unpacked beside the drawing, handed over there and let go there at once. A picture from another thread goes into a queue of the engine first (surely in the test's drawing with OpenGL), and the main thread lets go of it later: both at the same moment. `Handed.Leave` lets go of it on the main thread. It was the only place of this kind. The cause is read from the stack and the code; it did not happen again on purpose.
 
-**The library of the engine is shipped with two repairs.** The first: GodotSharp 4.8 passes the address of a field inside a C# object when it gives back a list, a table, a name or a path, and does not hold the object in its place. The clean-up may move it at that moment. The engine then gives back what belongs to somebody else, and the program dies there or later: once in the sound thread, on a name that was damaged. It can happen everywhere, very rarely. `src/Holder/Library.cs` changes these five methods in the `GodotSharp.dll` of an export, so that the value lies in a local variable first. `tools/publish_check.sh` looks for it. 
+**The library of the engine is shipped with three repairs.** The first: GodotSharp 4.8 passes the address of a field inside a C# object when it gives back a list, a table, a name or a path, and does not hold the object in its place. The clean-up may move it at that moment. The engine then gives back what belongs to somebody else, and the program dies there or later: once in the sound thread, on a name that was damaged. It can happen everywhere, very rarely. `src/Holder/Library.cs` changes these five methods in the `GodotSharp.dll` of an export, so that the value lies in a local variable first. `tools/publish_check.sh` looks for it. 
 
 The five methods are `Dispose` of `godot_array`, `godot_dictionary`, `godot_node_path`, `godot_string_name` and `godot_variant` in `Godot.NativeInterop`. For a list, and in the same way for the others:
 
@@ -165,6 +165,13 @@ It works for one library only, 4.8.0+6b1d9928. With any other the publish stops 
 | --- | --- |
 | Library as it comes | 4 of 6 |
 | With the repair, and two to three times as many of them | 0 of 9 |
+
+**The third repair of the library: names that lie still.** When the engine learns about a class, `GetPropertyInfoListForType` writes down for each field *where* the name of its class lies, inside a C# object, and the engine reads it a moment later. When the clean-up moves the object in between, the engine reads what lies there now and counts it up as if it were a name: the program dies at once, or later and somewhere else. It is the only such place in the library. `StillNames` in `Library.cs` copies each name to memory outside of C# first. It was found in the core of a program that had died in `cleanup` ([steady.md](steady.md)).
+
+| `cleanup`, the library tells of 150 classes while everything moves | Names read from a wrong place |
+| --- | --- |
+| With two repairs | 93 and 123 of 265 |
+| With three | 0 of 265, twice |
 
 **How often a player would have met it.** Too rarely to be counted in an hour. On the engine as it comes, with the clean-up as it comes, nothing died in 50 minutes of the armoury (30 runs) and in two times 50 minutes of drawn battles at 16 times the speed (137 minutes of matches and more in each, about 1,740 clean-ups). So it is probably less than once in an hour of either, and more cannot be said. `--only=cleanup --whole=30` plays such matches.
 
