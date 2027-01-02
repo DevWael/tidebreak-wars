@@ -101,7 +101,7 @@ void fragment() {
 	float corn = smoothstep(0.050, 0.072, p.high) * smoothstep(0.03, 0.08, max(colour.r, colour.g) - colour.b), meadow = smoothstep(0.012, 0.050, min(colour.r, colour.g) - colour.b) * smoothstep(0.94, 1.06, colour.g / max(colour.r, 0.001));
 	float soft = max(corn, 0.62 * meadow) * (1.0 - p.paved) * step(level, height) * (1.0 - max(weather.y, 0.8 * snow_cover));
 	// Where something drove the corn lies flat: paler, for it shows its stalks, and the wind finds nothing there.
-	float laid = corn * smoothstep(0.10, 0.34, track);
+	float laid = corn * smoothstep(0.28, 0.50, track);
 	if (soft > 0.02) {
 		vec2 way = wind_way();
 		float gust = gust_at(place.xz, way, weather.w) * (1.0 - laid);

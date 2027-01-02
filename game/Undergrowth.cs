@@ -149,14 +149,14 @@ public partial class Undergrowth : Node3D
         }
         for (int n = 0; n < 6; n++)
         {
-            float turn = dice.NextSingle() * Mathf.Tau, high = 0.82f + 0.24f * dice.NextSingle(), luck = dice.NextSingle(), nods = 0.05f + 0.10f * dice.NextSingle();
+            float turn = -1.217f + 0.9f * (dice.NextSingle() - 0.5f), high = 0.82f + 0.24f * dice.NextSingle(), luck = dice.NextSingle(), nods = 0.05f + 0.10f * dice.NextSingle();
             Vector3 foot = new((dice.NextSingle() - 0.5f) * 0.46f, 0, (dice.NextSingle() - 0.5f) * 0.46f), side = new(Mathf.Cos(turn), 0, Mathf.Sin(turn)), over = new(-side.Z, 0, side.X);
-            // An ear is six times as long as wide, hangs over with its stem, is dark at its foot, and ends in a beard of thin hairs.
-            Vector3 neck = foot + over * 0.05f + Vector3.Up * high * 0.82f, belly = neck + over * nods * 0.55f + Vector3.Up * 0.085f, tip = neck + over * nods * 1.7f + Vector3.Up * 0.165f;
+            // An ear is six times as long as wide, nods the way the wind has gone all summer, is dark at its foot, and ends in a beard of thin hairs.
+            Vector3 neck = foot + over * 0.05f + Vector3.Up * high * 0.82f, belly = neck + over * nods * 0.55f + Vector3.Up * 0.085f, tip = neck + over * nods * 1.25f + Vector3.Up * 0.19f;
             Three(foot - side * 0.010f, 0, foot + side * 0.010f, 0, neck, 0.50f, Vector3.Up, luck);
             Three(neck, 0.40f, belly + side * 0.016f, 0.92f, tip, 0.98f, side * 0.6f + Vector3.Up, luck);
             Three(neck, 0.32f, tip, 0.90f, belly - side * 0.016f, 0.74f, Vector3.Up - side * 0.6f, luck);
-            Three(belly, 0.95f, tip + over * nods * 1.1f + side * 0.035f + Vector3.Up * 0.10f, 1, tip + over * nods * 1.3f - side * 0.02f + Vector3.Up * 0.06f, 1, Vector3.Up, luck);
+            Three(belly, 0.95f, tip + over * nods * 0.8f + side * 0.028f + Vector3.Up * 0.10f, 1, tip + over * nods * 0.9f - side * 0.014f + Vector3.Up * 0.06f, 1, Vector3.Up, luck);
             if (n % 3 == 0) Three(foot + Vector3.Up * high * 0.28f, 0.16f, foot + Vector3.Up * high * 0.33f, 0.20f, foot - over * 0.22f + side * 0.05f + Vector3.Up * high * 0.50f, 0.42f, Vector3.Up, luck);
         }
         var data = new Godot.Collections.Array();

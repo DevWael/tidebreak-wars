@@ -77,7 +77,7 @@ vec3 fields(vec3 colour, vec3 grain, inout vec2 lean, inout float rough, inout f
 		leaf = mix(leaf, vec3(0.160, 0.195, 0.090), 0.35);
 		own = mix(mix(vec3(0.150, 0.118, 0.076), leaf, clamp(0.66 + 0.30 * row + 0.16 * spot, 0.0, 1.0)), vec3(0.20, 0.155, 0.10), gap) * (0.90 + 0.2 * small);
 		if (given.coast == 5 || given.coast == 7 || given.coast == 10) { // beside the villages of the deltas water runs between two beds, and its banks are of mud
-			float away = abs(abs(fract(v / 8.4 + luck * 3.5) - 0.5) - 0.5) * 8.4 + 0.3 * (small - 0.5), some_ = smoothstep(0.46, 0.60, textureLod(paper_map, ground.yx / 53.0 + 0.3, 0.0).r + 0.25 * (luck - 0.5)), dug_ = smoothstep(0.42 + size, 0.22, away) * some_ * mix(0.9, 0.42, far_off);
+			float away = abs(abs(fract(v / 8.4 + luck * 3.5) - 0.5) - 0.5) * 8.4 + 0.3 * (small - 0.5), some_ = smoothstep(0.40, 0.54, textureLod(paper_map, ground.yx / 53.0 + 0.3, 0.0).r + 0.25 * (luck - 0.5)), dug_ = smoothstep(0.42 + size, 0.22, away) * some_ * mix(0.9, 0.42, far_off);
 			own = mix(mix(own, vec3(0.185, 0.140, 0.090), 0.7 * some_ * smoothstep(0.80 + size, 0.50, away)), vec3(0.105, 0.130, 0.095), dug_);
 			shine = 0.8 * dug_;
 		}

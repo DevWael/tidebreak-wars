@@ -190,7 +190,7 @@ public sealed class Trails
         if (kind == Mover.Tank || rolls && !floats)
         {
             bool wades = place.Y < level - 0.05f;
-            if (!wades && _land.Worked.SoftAt(place.X, place.Z) >= LandPlan.Laid) broad = Math.Max(broad, apart * 0.78f); // between the belts the hull presses corn down too
+            if (!wades && _land.Worked.SoftAt(place.X, place.Z) >= LandPlan.Laid) broad = Math.Max(broad, apart * 0.62f); // between the belts the hull presses corn down too
             foreach (float edge in (ReadOnlySpan<float>)[-apart, apart]) Line(from + side * edge, to + side * edge, wades ? 0.9f : broad, wades ? 1 : 0, wades ? 150 : 255);
         }
         else if (under)

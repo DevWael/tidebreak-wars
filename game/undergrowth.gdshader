@@ -116,8 +116,8 @@ void vertex() {
 	if (size > 0.0) {
 		vec2 inside = step(vec2(0.0), root) * step(root, map_size);
 		// Where something drove it lies flat, this way and that, and it stays so.
-		laid = smoothstep(0.10, 0.34, trail_at(clamp(root, vec2(0.0), map_size - 0.01)).r) * inside.x * inside.y;
-		float lies = 6.28318 * (textureLod(paper_map, root / 29.0, 0.0).r * 2.0 + 0.25 * luck);
+		laid = smoothstep(0.24, 0.42, trail_at(clamp(root, vec2(0.0), map_size - 0.01)).r) * inside.x * inside.y;
+		float lies = 6.28318 * (textureLod(paper_map, root / 29.0, 0.0).r * 2.0 + 0.07 * luck);
 		press = vec2(cos(lies), sin(lies)) * laid * 0.75;
 		size *= 1.0 - 0.30 * laid;
 		for (int n = 0; n < 24; n++) {
@@ -128,7 +128,7 @@ void vertex() {
 		}
 	}
 	mat3 turn = mat3(MODEL_MATRIX);
-	vec3 rel = turn * (VERTEX * vec3(1.0, high_, 1.0)) * size;
+	vec3 rel = (eared > 0.5 ? length(turn[1]) * VERTEX * vec3(1.0, high_, 1.0) : turn * (VERTEX * vec3(1.0, high_, 1.0))) * size; // all ears nod one way
 	if (slim < 1.0) { vec2 over = vec2(-row_way.y, row_way.x); rel.xz -= over * dot(rel.xz, over) * (1.0 - slim); }
 	float up = max(rel.y, 0.0), gust = 0.0;
 	if (size > 0.0) {
@@ -158,7 +158,7 @@ void vertex() {
 	// The foot has the colour of the ground, so it grows out of it.
 	tone = mix(vec3(1.0), mix(vec3(1.0), land * 3.5, blend) * mix(vec3(1.10, 0.90, 0.80), green, smoothstep(0.0, 0.42, COLOR.b)), COLOR.a) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.93 + 0.50 * gust * COLOR.r + 0.12 * laid);
 	tone *= mix(vec3(1.0), vec3(0.52, 0.58, 0.60), min(dune, 1.0)); // grey and green on the sand
-	if (sown > 0.5) tone = corn * mix(mix(0.52, 0.30, eared), mix(1.16, 1.42, eared), COLOR.b) * (0.80 + 0.40 * COLOR.g) * (0.90 + 0.84 * gust * COLOR.b + 0.22 * laid) * (0.90 + 0.2 * luck);
+	if (sown > 0.5) tone = corn * mix(mix(0.52, 0.30, eared), mix(1.16, 1.24, eared), COLOR.b) * (0.80 + 0.40 * COLOR.g) * (0.90 + 0.84 * gust * COLOR.b + 0.22 * laid) * (0.90 + 0.2 * luck);
 	tone *= 1.0 - 0.28 * weather.x;
 	float white = max(snow_cover, weather.y) * smoothstep(0.3, 1.0, COLOR.r);
 	tone = mix(tone, vec3(2.6, 2.8, 3.0), white * 0.6);
