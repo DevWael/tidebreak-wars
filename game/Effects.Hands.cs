@@ -60,13 +60,16 @@ public partial class Effects
                 if (r == 0 || Height < 0.5f || Barrels == null) Spit(end, ahead, hot, size, when);
                 // Not every shot leaves a line, or it would look like a hose.
                 // The gun on a machine is no rifle: each of its rounds is seen.
-                if (m == 0 && r == 0 || (r + m) % 3 == 2 || burst == 1 && m == 2 || Barrels == null) Add(Kind.Tracer, end, there + (m + r == 0 ? Vector3.Zero : Around(0.8f)), (0.030f + 0.095f * Height) * ((r + m) % 3 == 0 ? 1.4f : 1) * (Barrels == null ? 1.4f : 1), 0, flies + 0.03f, dress.Shot, when, fly: flies, more: Barrels == null ? 4.5f : 5.5f + 7 * Height);
+                if (m == 0 && r == 0 || (r + m) % 3 == 2 || burst == 1 || Barrels == null) Add(Kind.Tracer, end, there + (m + r == 0 ? Vector3.Zero : Around(0.8f)), (0.030f + 0.095f * Height) * ((r + m) % 3 == 0 ? 1.4f : 1) * (Barrels == null ? 1.4f : 1), 0, flies + 0.03f, dress.Shot, when, fly: flies, more: Barrels == null ? 4.5f : 5.5f + 7 * Height);
             }
             if (_far > 110) continue;
             Shell(end - ahead * 0.75f, side, burst == 1 ? 0.06f : 0.045f, wait + 0.05f);
-            if (_random.NextSingle() < 0.6f) Add(Kind.Smoke, end + ahead * 0.15f, ahead * 1.6f + Vector3.Up * 0.3f, 0.07f, 0.45f, Any(0.4f, 0.8f), dress.Smoke with { A = 0.32f }, wait + burst * 0.09f, brake: 3);
+            // A puff that stays longer than the flash, so that one still sees who has fired. The large round of the East makes more of it, and its way hangs in the air for a moment.
+            bool large = burst == 1;
+            Add(Kind.Smoke, end + ahead * 0.25f, ahead * (large ? 2.6f : 1.8f) + Vector3.Up * 0.35f, large ? 0.16f : 0.11f, large ? 0.85f : 0.6f, Any(0.8f, 1.3f), dress.Smoke with { A = large ? 0.5f : 0.4f }, wait + (large ? 0.02f : burst * 0.07f), brake: 3);
+            if (large || m == 0) Add(Kind.Ribbon, end, there, 0.03f, 0.16f, 0.45f, new Color(0.88f, 0.90f, 0.93f, large ? 0.30f : 0.20f), wait + flies * 0.5f, brake: _random.NextSingle());
         }
-        Add(Kind.Light, from + way * 0.3f, Vector3.Zero, 1.4f, 0, 0.12f, hot * 0.20f);
+        Add(Kind.Light, from + way * 0.3f, Vector3.Zero, 1.9f, 0, 0.14f, hot * 0.28f);
     }
 
     /// <summary>A small case of brass that jumps out to the right.</summary>
