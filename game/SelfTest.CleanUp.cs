@@ -32,6 +32,7 @@ public partial class SelfTest
         if (OS.GetCmdlineUserArgs().FirstOrDefault(o => o.StartsWith("--whole=")) is { } whole) { await PlayWhole(int.Parse(whole[8..])); return; }
         int seconds = int.Parse(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--seconds="))?[10..] ?? "60"), shown = 0, matches = 0;
         bool ends = false;
+        CheckStillNames();
         Task[] sweepers = [.. Enumerable.Range(0, 2).Select(_ => Task.Run(() => { while (!Volatile.Read(ref ends)) Sweep(); }))];
         RenderingServer.RenderLoopEnabled = false;
         ulong stop = Time.GetTicksMsec() + (ulong)seconds * 1000;

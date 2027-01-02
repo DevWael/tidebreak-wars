@@ -3,13 +3,16 @@ using Mono.Cecil.Cil;
 using Mono.Cecil.Rocks;
 
 /// <summary>
-/// Repairs the library of the engine that is shipped with the game, in two ways, and marks what runs only once (Once.cs) and what is small (Close.cs).
+/// Repairs the library of the engine that is shipped with the game, in three ways, and marks what runs only once (Once.cs) and what is small (Close.cs).
 /// First: when C# gives back a list, a table, a name or a path, the library hands the engine the
 /// address of a field inside a C# object and does not hold it in its place. The clean-up of C# may move the object at that moment: the engine then gives back
 /// what belongs to somebody else, and the program dies, there or later. Here the value goes into a local variable first, which never moves.
 /// Second: the library takes the inside out of a list, a table, a name, a path or a value and hands it to the engine, and nobody holds the owner meanwhile. The
 /// clean-up may take the owner, and what it held goes with it. So each owner is put into a variable of its own when its inside is taken out, and is held until
-/// after the next calls that get such an inside. See docs/hunt.md.
+/// after the next calls that get such an inside.
+/// Third: when the library tells the engine about the fields of a class, it writes down where the name of the class of each field lies inside a C# object, and the engine reads
+/// it a little later. When the clean-up has moved the object in between, the engine reads, and counts up, whatever lies there now. The name goes to a place outside of C# first.
+/// See docs/hunt.md and docs/steady.md.
 ///   dotnet TidebreakWars.Holder.dll --library GodotSharp.dll WHERE_THE_REPAIRED_ONE_GOES
 /// </summary>
 internal static class Library
@@ -42,11 +45,60 @@ internal static class Library
         (int places, int calls) = HoldOwners(module);
         if (places < 1000) return Stop($"only {places} places were found where the library takes the inside out of something");
         if (done.Count != Known.Length) return Stop($"only {string.Join(", ", done)} were found");
-        module.Types.Add(new TypeDefinition("", Mark, TypeAttributes.NotPublic | TypeAttributes.Abstract | TypeAttributes.Sealed, module.TypeSystem.Object));
+        var mark = new TypeDefinition("", Mark, TypeAttributes.NotPublic | TypeAttributes.Abstract | TypeAttributes.Sealed, module.TypeSystem.Object);
+        module.Types.Add(mark);
+        if (StillNames(module, mark) is { } other) return Stop(other);
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(to))!);
         module.Write(to);
         Console.WriteLine($"the library of the engine gives back from a place that does not move: {string.Join(", ", done)}; {places} owners are held in {calls} calls; {once} methods that run once are translated quickly, and {close} small ones are built into their callers");
         return 0;
+    }
+
+    private const int Places = 1 << 16; // in turns: far more than all fields of any class, so none is written over while the engine still reads it
+
+    /// <summary>The third repair. What it says when the library is not as it was.</summary>
+    private static string? StillNames(ModuleDefinition module, TypeDefinition into)
+    {
+        MethodDefinition tells = module.GetType("Godot.Bridge.ScriptManagerBridge").Methods.Single(m => m.Name == "GetPropertyInfoListForType");
+        Instruction[] found = [.. module.GetTypes().SelectMany(t => t.Methods).Where(m => m.HasBody).SelectMany(m => m.Body.Instructions)
+            .Where(i => i.Operand is MethodReference { Name: "GetUnsafeAddress" } && i.Previous?.Operand is MethodReference { Name: "get_DangerousSelfRef" })];
+        if (found.Length != 1 || !tells.Body.Instructions.Contains(found[0])) return $"{found.Length} places were found where it writes down an address inside a C# object, and not the one that is known";
+        TypeDefinition name = module.GetType("Godot.NativeInterop.godot_string_name");
+        TypeReference address = new PointerType(name), number = module.TypeSystem.Int32, nothing = module.TypeSystem.Void;
+        MethodReference? room = module.GetMemberReferences().OfType<MethodReference>().FirstOrDefault(m => m is { Name: "Alloc", DeclaringType.Name: "NativeMemory", Parameters.Count: 2 });
+        AssemblyNameReference? threads = module.AssemblyReferences.FirstOrDefault(a => a.Name == "System.Threading");
+        if (room == null || threads == null) return "it has no memory of its own to put the names into";
+        var next = new MethodReference("Increment", number, new TypeReference("System.Threading", "Interlocked", module, threads)) { Parameters = { new ParameterDefinition(new ByReferenceType(number)) } };
+        var ring = new FieldDefinition("Ring", FieldAttributes.Private | FieldAttributes.Static | FieldAttributes.InitOnly, address);
+        var at = new FieldDefinition("At", FieldAttributes.Private | FieldAttributes.Static, number);
+        into.Fields.Add(ring);
+        into.Fields.Add(at);
+
+        var first = new MethodDefinition(".cctor", MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName, nothing);
+        ILProcessor il = first.Body.GetILProcessor();
+        il.Emit(OpCodes.Ldc_I4, Places); il.Emit(OpCodes.Conv_U);
+        il.Emit(OpCodes.Sizeof, name); il.Emit(OpCodes.Conv_U);
+        il.Emit(OpCodes.Call, room);
+        il.Emit(OpCodes.Stsfld, ring);
+        il.Emit(OpCodes.Ret);
+        into.Methods.Add(first);
+
+        var still = new MethodDefinition("Still", MethodAttributes.Assembly | MethodAttributes.Static | MethodAttributes.HideBySig, address) { Parameters = { new ParameterDefinition("name", ParameterAttributes.None, new ByReferenceType(name)) } };
+        var place = new VariableDefinition(address);
+        still.Body.Variables.Add(place);
+        still.Body.InitLocals = true;
+        il = still.Body.GetILProcessor();
+        il.Emit(OpCodes.Ldsfld, ring);
+        il.Emit(OpCodes.Ldsflda, at); il.Emit(OpCodes.Call, next); il.Emit(OpCodes.Ldc_I4, Places - 1); il.Emit(OpCodes.And); il.Emit(OpCodes.Conv_I);
+        il.Emit(OpCodes.Sizeof, name); il.Emit(OpCodes.Mul); il.Emit(OpCodes.Add); il.Emit(OpCodes.Stloc, place);
+        il.Emit(OpCodes.Ldloc, place); il.Emit(OpCodes.Ldarg_0); il.Emit(OpCodes.Ldobj, name); il.Emit(OpCodes.Stobj, name);
+        il.Emit(OpCodes.Ldloc, place);
+        il.Emit(OpCodes.Ret);
+        into.Methods.Add(still);
+
+        // The place inside the object is asked for and read in one go: what lies on the stack there is a reference that the clean-up knows and corrects.
+        (found[0].OpCode, found[0].Operand) = (OpCodes.Call, still);
+        return null;
     }
 
     /// <summary>What has an inside that is given to the engine, and the field with it. Of a value the field with the object that gives it back.</summary>
