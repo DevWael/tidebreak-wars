@@ -184,7 +184,11 @@ public partial class Battle
         _costs += System.Diagnostics.Stopwatch.GetElapsedTime(wounded).TotalMilliseconds;
         if (WorksForShow == i) Now.Works[i] = true;
         _buildings.Load(i, LoadOf(i, type, Now.Works[i])); // Battle.BaseLife.cs
-        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i] || Now.Robbed[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: HasStrike(i), unpowered: Now.Unpowered[i], marks: _buildings.Marks.CodeOf(i, Now.Id[i]));
+        BuildingModels.Sight? sight = aim is { } way && target < 0 ? new(way, 0, 0.5f, true) : SightOf(i, type, place); // Battle.Gunnery.cs
+        _buildings.Look(i, sight);
+        bool charges = sight is { Reaches: true } && !_buildings.Aims(type); // a mill or a coil has nothing to turn: it runs faster for who is near enough
+        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i] || Now.Robbed[i], Now.Works[i] || charges || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: HasStrike(i), unpowered: Now.Unpowered[i], marks: _buildings.Marks.CodeOf(i, Now.Id[i]));
+        if (type.Guns.Length > 0) Cools(i, type, delta);
         if (Flags.FliesOn(type) && !_buildings.IsRising(i))
         {
             if (Now.Health[i] > 0.25f) { _flagged.Add(i); _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1, HoistOf(i)); }
