@@ -10,7 +10,7 @@ All of it ran on one machine with 4 processors and no graphics card, against our
 | What | How long, how many | What broke | What it is now |
 | --- | --- | --- | --- |
 | **Bad networks**, the rules alone | 31 cases, twice; an hour-long match; 24,000 ticks with spies | After a program had stood still for 30 s two matches went on | One match. 31 of 31, and both long ones |
-| The same with the whole game | 34 cases | Nothing in the game. Four times the tool was wrong: it asked for a second match, which the whole game does not play here, gave too little time, and its hands gave up the match | All pass, three of them only when they were tried again with the tool put right |
+| The same with the whole game | 34 cases | Nothing in the game. Four times the tool was wrong: it asked for a second match, which the whole game does not play here, gave too little time, and its hands gave up the match | All pass, two of them only when they were tried again with the tool put right |
 | **Damaged files** | 97 cases: cut, empty, zeros, other letters, a folder in their place, killed while writing, two games at once | A letter in the line of the check sum itself was changed: then the damaged file was believed, and three won missions were gone | The second copy counts |
 | A whole match on a full disk, and with no right to write | 1 each, 900 deeds | It said every three minutes that it cannot save | It says so once, and again when it had worked in between |
 | **Hands that do nonsense**, on 15 kinds of pages and matches, also names, gates and walls, the isle, the harbour and wild weather | 34 runs of 2,000 deeds, and 3 of 800 with a real window and other sizes of it. Four were ended by a full memory of this machine and begun again; one with a window ran out of time after 700 | A picture in a narrow tile ended the drawing of its page. A long name of faces was cut through the middle of a face | Repaired. |
@@ -22,7 +22,7 @@ All of it ran on one machine with 4 processors and no graphics card, against our
 
 ## The fault that could end the game
 
-The program died in a stress test, and once in a long match. What was left of it told where: the engine learns about a class, and the library of C# tells it *where* the name of each field's class lies, inside an object of C#. The engine reads it a moment later. When the clean-up of C# moves the object in between, the engine reads whatever lies there now and counts it up. Then the game ends at once, or later and somewhere else.
+The program died in a stress test, and once in a long match, there most likely of the same. What was left of it after the stress test told where: the engine learns about a class, and the library of C# tells it *where* the name of each field's class lies, inside an object of C#. The engine reads it a moment later. When the clean-up of C# moves the object in between, the engine reads whatever lies there now and counts it up. Then the game ends at once, or later and somewhere else.
 
 It is the only such place in the library. Our copy of the library puts the name where nothing moves (`src/Holder/Library.cs`, [hunt.md](hunt.md)). The part `cleanup` moves everything about while the engine reads:
 
