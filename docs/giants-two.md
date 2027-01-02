@@ -189,9 +189,9 @@ Without any names the judge told most weapons apart. Two pairs were near to each
 
 ## Tested
 
-- The parts breaking, giants, powers, saves, replays, isle, isle2, weather, night, scenes, film, together, land and wild pass. `tools/check.py` has 0 problems. `tools/shaders.sh`: no shader comes late, on Low and on High. The full test was not run.
+- The parts breaking, giants, powers, saves, replays, isle, isle2, weather, night, scenes, film, together, land and wild pass. `tools/check.py` has 0 problems. `tools/shaders.sh`: no shader comes late, on Low and on High. All of that after the shared branch was merged in, except the shaders, which were looked at before. The full test was not run.
 - New in the part `giants`: a save in the middle of a fight of two giants with a missile on its way. The loaded match and the one that goes on have the same fingerprint 500 ticks later, and the loaded one is drawn all the way.
-- The rules tests of giants (35), big weapons (52) and the walking island (23) pass.
+- The 206 rules tests of giants, big weapons, powers and the walking island pass.
 
 ## Decisions
 
@@ -208,7 +208,8 @@ Without any names the judge told most weapons apart. Two pairs were near to each
 - After the repairs that the judge asked for only the maker has looked.
 - The Sunflower and the Thunder Gun are still alike from far away, apart from sign and colour.
 - The computers of China and France hardly ever fire their own weapon, see above.
-- From near (six weapons) and from the side that fires (all eleven, by day) only the maker has looked, and there are no marks for that. The side that fires was not looked at by night.
+- From near (six weapons) and from the side that fires (all eleven by day, the six new launches by night too) only the maker has looked, and there are no marks for that.
+- By night the dust of the Drone Hive and the spray of the High Dam are faint: they have no light of their own.
 - The Thunder Gun has no launch of its own while it aims; its shots have their beam.
 
 ## Where it is
