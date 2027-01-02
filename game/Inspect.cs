@@ -78,7 +78,7 @@ public partial class Inspect(Main main, string folder) : Node
     /// <summary>An open place in the light, far from trees, houses and what glows, as even as possible, and as green, white or yellow as the ground is asked for.</summary>
     private Vector2 Open(string ground)
     {
-        foreach (int around in new[] { 30, 22, 14 }) for (int reach = 6; reach > 1; reach--) if (Open(ground, reach, around) is { } place) { GD.Print($"inspect: free for {reach * 8} m, even for {around} m"); return place; }
+        foreach (int around in new[] { 30, 22, 14, 10, 7 }) for (int reach = 6; reach > 0; reach--) if (Open(ground, reach, around) is { } place) { GD.Print($"inspect: free for {reach * 8} m, even for {around} m"); return place; }
         throw new InvalidOperationException("no open place");
     }
 
