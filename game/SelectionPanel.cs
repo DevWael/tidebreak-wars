@@ -73,7 +73,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (same.Length == 0) return;
         bool alone = same.Length == Battle.Selected.Count;
         bool works = HasTitle(type);
-        PaintPicture(card, type, alone && works, alone && same.Length == 1 && !works ? same[0] : -1);
+        PaintPicture(card, type, alone && works, same);
         float side = works && HasWork(type) ? WorkWide : 0;
         var middle = new Rect2(card.Position.X + Pad + PictureWide + Between, card.Position.Y + Pad, card.Size.X - PictureWide - Pad * 2 - Between - (side > 0 ? side + Between : 0), High - Pad * 2);
         var right = new Rect2(card.End.X - Pad - side, middle.Position.Y, side, middle.Size.Y);
@@ -84,8 +84,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     }
 
     /// <param name="named">The name stands beside the picture already.</param>
-    /// <param name="unit">The only one: a mission can call him something else.</param>
-    private void PaintPicture(Rect2 card, UnitType type, bool named, int unit)
+    /// <param name="same">Those of this type: a mission can call them something else.</param>
+    private void PaintPicture(Rect2 card, UnitType type, bool named, int[] same)
     {
         var frame = new Rect2(card.Position.X + Pad, card.Position.Y + Pad, PictureWide, High - Pad * 2);
         Photo(this, type, frame, Colors.White);
@@ -93,7 +93,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         {
             var strip = new Rect2(frame.Position.X, frame.End.Y - 30, frame.Size.X, 30);
             DrawRect(strip, new Color(Dark, 0.84f));
-            string name = unit >= 0 ? Big(type, unit) : Big(type);
+            string name = Big(type, same);
             float left = strip.Size.X - 17, wide = Wide(name, Kit.Text, Title);
             Plain(this, strip.Position + new Vector2(9, 22), name, wide > left ? Math.Max(Language.IsEnglish ? Kit.Small : 10, (int)(Kit.Text * left / wide)) : Kit.Text, Ink, font: Title);
         }
@@ -104,7 +104,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Button(frame, press =>
         {
             if (press.ButtonIndex == MouseButton.Right) Battle.Do(more ? Act.NextType : Act.SameType); else Battle.LookAtSelected();
-        }, new Tip(type.Name, "", more ? Act.NextType : Act.SameType, type.IsBuilding ? null : Profile(type)));
+        }, new Tip(NameOf(type, same), "", more ? Act.NextType : Act.SameType, type.IsBuilding ? null : Profile(type)));
         PictureBox = Seen(frame);
     }
 
@@ -112,7 +112,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintTitle(Rect2 box, UnitType type, int[] same)
     {
         if (!HasTitle(type) || same.Length != Battle.Selected.Count) return; // the tiles say it
-        string title = Big(type, same[0]) + (same.Length > 1 ? $"  ×{same.Length}" : "");
+        string title = Big(type, same) + (same.Length > 1 ? $"  ×{same.Length}" : "");
         float room = box.Size.X - (HasFlag(type) ? 46 : 12);
         Plain(this, box.Position + new Vector2(0, 21), title, Menu.Letters(title, Kit.Title, room, Title, true), Ink, font: Title);
     }
@@ -250,7 +250,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
                 if (away && !press.ShiftPressed) Battle.Deselect(unit >= 0 ? unit : units.Where(Battle.Selected.Contains).DefaultIfEmpty(units[0]).MinBy(u => Battle.Now.Health[u]));
                 else if (unit >= 0 && !Battle.HoldsCtrl(press)) Battle.SelectOnly(unit);
                 else Battle.SelectOnly(i => Battle.Now.Type[i] == type.Index != away);
-            }, new Tip(type.Name, Game.Pad.InUse ? "" : T("Click: only these. Right-click: one less.")));
+            }, new Tip(NameOf(type, units), Game.Pad.InUse ? "" : T("Click: only these. Right-click: one less.")));
         }
     }
 
@@ -348,8 +348,10 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
     /// <summary>The name of a type in capitals.</summary>
     private static string Big(UnitType type) => T(type.Name).Caps();
-    /// <summary>The same for one of them: a mission can call him something else.</summary>
-    private string Big(UnitType type, int unit) => T(Battle.Now.Called.GetValueOrDefault(unit, type.Name)).Caps();
+    /// <summary>The same for some of them: a mission can call them something else.</summary>
+    private string Big(UnitType type, int[] units) => T(NameOf(type, units)).Caps();
+    /// <summary>What a mission calls all of them, or the name of their type.</summary>
+    private string NameOf(UnitType type, int[] units) => Battle.Now.Called.GetValueOrDefault(units[0]) is { } name && units.All(i => Battle.Now.Called.GetValueOrDefault(i) == name) ? name : type.Name;
 
     /// <summary>What a type is good for, for the tooltip of its picture.</summary>
     /// <summary>The picture of what is selected, for the self-test.</summary>
@@ -514,7 +516,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     {
         int first = same[0];
         PaintHealth(new Rect2(box.Position + new Vector2(0, 30), box.Size.X, 18), same.Average(i => now.Health[i]), type.Health);
-        TitleRoom = box.Size.X - (HasFlag(type) ? 46 : 12) - Wide(Big(type, first) + (same.Length > 1 ? $"  ×{same.Length}" : ""), Kit.Small, Title);
+        TitleRoom = box.Size.X - (HasFlag(type) ? 46 : 12) - Wide(Big(type, same) + (same.Length > 1 ? $"  ×{same.Length}" : ""), Kit.Small, Title);
         (string state, Color colour) = now.Unfolded[first] < 1 ? (now.FoldsUp[first] ? T("Folds up.") : T("Unfolds."), Sea) : own.Hacked[first] > 0 ? (T($"Hacked: {own.Hacked[first] / Tide.TicksPerSecond + 1} s. Shoot the hacker."), Bad) : own.Offline[first] ? (T("Stopped by the sea."), Sea) : now.Suffers(first, ConditionLook.Sparks) ? (T("Switched off for a moment."), Bad) : own.NoPower[first] ? (type.Dome > 0 ? T("No power: the dome is off.") : T("No power: it does not fire."), Bad)
             : own.Repairing[first] ? (T("Being repaired."), Good) : own.LowPower && type.Makes.Length > 0 ? (T("Too little power: half speed."), Bad) : own.Legs[first] ? (T("On sea legs: weaker."), Soft)
             : Special(now, type, first) ?? (type.Power > 0 ? T($"Makes {type.Power} power.") : type.Role == Role.OilRefinery ? OilText(now, type, first) : type.Income > 0 ? T($"Earns {Battle.Match.IncomeOf(Battle.Player, type.Index)} a minute.") : type.Damage > 0 ? T($"{type.Damage} damage every {type.Reload / (float)Tide.TicksPerSecond:0.#} s, up to {Battle.Match.World.RangeOf(Battle.Player, type.Index) / 1000} m.") + (type.IsOfPlace ? " " + T("Comes back when destroyed.") : "") : "", Soft);
