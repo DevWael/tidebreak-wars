@@ -182,6 +182,7 @@ public partial class Graphics : Node
     /// </summary>
     private void FitScreen()
     {
+        _screen = Screen();
         float window = LinesOf(GetWindow().Size), shown = OS.GetName() == "macOS" ? DisplayServer.ScreenGetScale() / DisplayServer.ScreenGetMaxScale() : 1;
         Video.Room = Math.Min(window * shown, Video.Lines[^1]);
         Scale = Mathf.Clamp(_fixed is { } part ? Math.Min(part * shown, Video.Room / window) : Video.DrawnLines / window, 0.1f, 1);
@@ -190,9 +191,18 @@ public partial class Graphics : Node
         if (!Mathf.IsEqualApprox(view.Scaling3DScale, Scale)) view.Scaling3DScale = Scale;
     }
 
+    // A window that goes over to another screen can keep its size in points: then nobody says that anything has changed, and the picture would stay as sharp, or as
+    // coarse, as the screen before wanted it. So the game looks for itself, twice a second.
+    private (int, float, float) _screen;
+    private double _looked;
+    private (int, float, float) Screen() => (GetWindow().CurrentScreen, DisplayServer.ScreenGetScale(), DisplayServer.ScreenGetMaxScale());
+
+    public override void _Notification(int what) { if (what == NotificationWMDpiChange && IsInsideTree()) FitScreen(); }
+
     public override void _Process(double delta)
     {
         Easing.Follow((float)delta);
+        if ((_looked += delta) > 0.5) { _looked = 0; if (Screen() != _screen) FitScreen(); }
         if (!Adapts || !Video.Has(Setting.KeepSmooth)) return;
         if (!Holds && !Fights && _due is { } due) { _due = null; if (!Video.Picked) GoDown(due); return; }
         if (Holds || GetViewport().GetCamera3D() == null) { Rest(LoadingTime); _slow = 0; if (!Holds) Video.GiveBack(); return; } // choosing settings, or a menu without a battle

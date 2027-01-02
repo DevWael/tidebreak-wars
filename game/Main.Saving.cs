@@ -62,9 +62,15 @@ public partial class Main
         SaveAndTell(battle, SaveKind.Auto, null);
     }
 
+    private string? _wrong; // what the player has heard last about a save
+
     private async void SaveAndTell(Battle battle, SaveKind kind, string? well)
     {
         string? wrong = await SaveMatch(battle, kind);
+        // A full disk stays full. Who did not ask for the save hears it once, and again only when it had worked in between.
+        bool news = kind != SaveKind.Auto || wrong != _wrong;
+        _wrong = wrong;
+        if (!news) return;
         if (_battle == battle && IsInstanceValid(battle) && (wrong ?? well) is { } text) battle.Tell(Shown(text), wrong != null);
     }
 
