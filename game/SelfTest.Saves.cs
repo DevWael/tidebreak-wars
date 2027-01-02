@@ -30,7 +30,7 @@ public partial class SelfTest
         // What he has earned is kept twice. The disk changes a number, and a letter of the sum itself too.
         bool twice = With(4).SaveWhole(path, true) && Number() == 4;
         string earned = File.ReadAllText(whole);
-        foreach (string damaged in new[] { earned.Replace("number=4", "number=1"), earned.Replace("number=4", "number=1").Replace("; sum", "; sxm") })
+        foreach (string damaged in new[] { earned.Replace("number=4", "number=1"), earned.Replace("number=4", "number=1").Replace("; sum", "; sxm"), earned.Replace("number=4", "number=1").Replace("; sum", ": sum") })
         {
             File.WriteAllText(whole, damaged);
             twice &= damaged != earned && Number() == 4;
