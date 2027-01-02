@@ -25,6 +25,7 @@ public partial class UnitModels
         public bool There;
         public float Row, Wet, Dirty, Slow; // Row: of the last picture. Wet and dirty from 0 to 1. Slow: how long he needs into what he does now, in s
         public Vector3 Was; // of who rides: where his place in the squad was
+        public float Glance; // how far his head is turned while he rests
         public Vector2 Follows; // the way of his squad, a moment late
         public float Steers, Tilts, Nods; // and how fast he turns, in radians in a second, how far he lies in the curve, and how far his nose is down. The last two in a leap too
         public Vector2 Tips, Sways; // how far he leans to his left (X) and ahead (Y), and how fast that changes: UnitModels.Strides.cs
@@ -230,6 +231,12 @@ public partial class UnitModels
             if (Poses.Count > 0) _posed = Posed(unit, n, all, man);
             ref readonly Man shown = ref (Poses.Count > 0 ? ref _posed : ref man);
             float twist = TwistOf(shown, unit, aim, moves);
+            if (near && !model.Rides)
+            {
+                bool rests = man.Does is "idle" or "easy" or "look" or "fiddle" or "sit" or "stamp" or "lie";
+                man.Glance = Mathf.Lerp(man.Glance, rests ? Glance(unit, n, man.Does == "lie" ? 0.55f : 0.75f) : 0, 1 - Mathf.Exp(-4 * _delta));
+                if (twist == 0 && Poses.Count == 0 && Math.Abs(man.Glance) > 0.01f) twist = (1.6f + 0.4f * Math.Abs(man.Glance)) * Math.Sign(man.Glance);
+            }
             var body = new Basis(Vector3.Up, shown.Faces);
             if (model.Rides) body *= new Basis(Vector3.Back, -man.Tilts) * new Basis(Vector3.Right, man.Nods);
             else if (deed == Deed.Flies || man.Nods != 0) body *= Leaps(ref man, n, deed == Deed.Flies ? rise : null);
@@ -238,6 +245,13 @@ public partial class UnitModels
             if (sign > 0.01f) Mark(m, sign, at, shown.Faces, colour, Own(unit, n, 3), HeadOf(man.Does));
             Put(m, new Transform3D(body * Build(man, unit, n, model.Scale, model.Rides), at), colour, custom);
         }
+    }
+
+    /// <summary>Who rests turns his head now to one side and now to the other, each in his own time. In radians; it begins and ends in the middle.</summary>
+    private float Glance(int unit, int n, float wide)
+    {
+        float t = (float)(_clock % 3600), own = Own(unit, n, 11) * 20;
+        return wide * Math.Clamp(1.7f * Mathf.Sin(t * 0.83f + own) * Mathf.Sin(t * 0.31f + own * 1.7f), -1, 1);
     }
 
     private static float RowOf(in Man man, SoldierMoves all) => all[man.Does ?? "idle"].At(man.Part);

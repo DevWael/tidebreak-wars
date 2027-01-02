@@ -4,8 +4,9 @@ render_mode blend_mix, depth_draw_always, cull_back, specular_disabled, shadows_
 #include "res://weather.gdshaderinc"
 
 // The body of a submarine under the surface, drawn over the sea once more: dark, with the light of the sky on its back, and the deeper the fainter. What stands out of
-// the water is drawn by unit.gdshader. It looks into no picture of its own. See Sailing.Below.cs.
+// the water is drawn by unit.gdshader. See Sailing.Below.cs.
 // COLOR: its side. INSTANCE_CUSTOM: how high the sea stands, in m; a number of its own; where its bow ends, in m.
+uniform sampler2D sea_foam : filter_linear_mipmap, repeat_enable;
 varying vec3 body;
 varying float under;
 varying float up;
@@ -38,6 +39,7 @@ void fragment() {
 	if (under < 0.0) discard; // that part stands in the air
 	float back = smoothstep(0.25, 0.95, up), crown = smoothstep(0.9, 0.15, abs(body.x)) * back;
 	vec3 hull = mix(vec3(0.001, 0.006, 0.011), vec3(0.003, 0.020, 0.028), back);
+	hull += (1.0 - far) * mix(vec3(0.006, 0.020, 0.024), vec3(0.020, 0.050, 0.056), back);
 	// Its back in the colour of its side as the water lets it through: a line from near, from high up the whole back, with a pale edge.
 	vec3 through = side * mix(vec3(0.16), vec3(0.40, 0.46, 0.54), far) + mix(vec3(0.0, 0.01, 0.015), vec3(0.0, 0.03, 0.045), far);
 	hull = mix(hull, through, mix(0.5 * crown, smoothstep(1.9, 1.2, abs(body.x)) * smoothstep(0.1, 0.7, up), far));
@@ -49,8 +51,18 @@ void fragment() {
 	// Close to the surface light runs over it.
 	float runs = sin(body.z * 2.3 + TIME * 1.1) * sin(body.x * 3.1 - TIME * 0.8 + body.z * 0.7);
 	hull *= 1.0 + 0.35 * back * exp(-under * 1.2) * runs;
+	// From near one sees what it is made of: seams between its plates, a row of holes where the water runs in and out, and light of the waves that runs over all of it.
+	float near = 1.0 - far, seam = 1.0 - smoothstep(0.03, 0.08, min(abs(fract(body.z / 2.3 + 0.5) - 0.5) * 2.3, abs(fract(body.y / 0.95 + 0.25) - 0.5) * 0.95));
+	float holes = smoothstep(0.16, 0.10, length(vec2(fract(body.z / 0.62) * 0.62 - 0.31, (body.y + 0.15) * 1.6))) * (1.0 - back);
+	float net = pow(abs(sin(body.z * 1.7 + 1.4 * sin(body.x * 1.9 + body.y * 2.1 + TIME * 0.9) + TIME * 0.5) * sin(body.y * 2.3 - body.x * 1.3 + 1.2 * sin(body.z * 1.1 - TIME * 0.7))), 6.0);
+	hull = mix(hull, hull * 0.25, near * max(0.8 * seam, holes) * exp(-under * 0.5));
+	hull += near * vec3(0.05, 0.13, 0.14) * net * exp(-under * 0.7) * (0.35 + 0.65 * back) * (1.0 - 0.9 * night.x);
+	// Where it comes out of the sea the water breaks over it.
+	float foams = texture(sea_foam, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz / 2.4 + vec2(0.04 * sin(TIME * 0.7 + spine), 0.03 * TIME)).r;
+	float froth = smoothstep(0.55 + 0.25 * sin(TIME * 1.1 + body.z * 0.5), 0.0, under) * smoothstep(0.30, 0.62, foams);
+	hull = mix(hull, vec3(0.60, 0.69, 0.71) * (1.0 - 0.8 * night.x), 0.9 * froth);
 	ALBEDO = hull * (1.0 - mist);
-	ALPHA = 0.93 * exp(-0.20 * max(under - 0.2, 0.0)) * smoothstep(-0.02, 0.10, under) * smoothstep(0.35, 0.8, sight) * (1.0 - 0.6 * mist);
+	ALPHA = 0.93 * exp(-mix(0.38, 0.20, far) * max(under - 0.2, 0.0)) * smoothstep(-0.02, 0.10, under) * smoothstep(0.35, 0.8, sight) * (1.0 - 0.6 * mist);
 	ROUGHNESS = 0.9;
 	EMISSION = mist_colour.rgb * mist;
 	if (night.x > 0.0) EMISSION += hull * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) + (side * mix(0.10 * crown, 0.17 * smoothstep(1.9, 1.2, abs(body.x)), far) + vec3(0.03, 0.09, 0.11) * max(rim * mix(0.22, 1.0, far), mix(0.1, 1.6, far) * arrow)) * night.x;

@@ -9,7 +9,7 @@ shader_type spatial;
 // Soldiers. Every point follows two bones, whose turns and places stand in a picture: one row for each moment of each movement
 // (tools/soldiers/moves.py). UV2.x: the first bone + 32 x the second. UV2.y: what the face is made of (0 as painted, 1 the side,
 // 2 the coat of the country, 3 skin) + 8 x which man of a squad has it + 0.9 x how much the second bone counts.
-// INSTANCE_CUSTOM: x how far the body turns to its target, + 4 x who he is (0 to 15), + 64 when his tube is empty; y the row of what he does; z the row of what he
+// INSTANCE_CUSTOM: x how far the body turns to its target (beyond 1.28 it does not turn: then it is 1.6 + 0.4 x how far only his head turns while he rests), + 4 x who he is (0 to 15), + 64 when his tube is empty; y the row of what he does; z the row of what he
 // did before; w how far he has changed from that to this, + 2 when he is burnt, + 4 x which man of the squad he is.
 // How much deeper than broad he is, in 1/10,000: 0 to 7 how high the water stood at him + 8 x what he is dirty of (1 mud, 2 sand, 3 snow) + 32 x how much
 // of it, 0 to 7. UnitModels.Rest.cs, Build.
@@ -49,7 +49,8 @@ float turns_with(float bone) {
 	return bone < 1.5 ? 0.5 : 1.0;
 }
 
-void follow(float bone, float row, float twist, vec2 cell, vec3 p, vec3 n, vec3 t, out vec3 at, out vec3 normal, out vec3 along) {
+// glances: how far his head alone is turned, in radians.
+void follow(float bone, float row, float twist, float glances, vec2 cell, vec3 p, vec3 n, vec3 t, out vec3 at, out vec3 normal, out vec3 along) {
 	vec4 q = normalize(textureLod(moves, vec2((bone * 2.0 + 0.5) * cell.x, (row + 0.5) * cell.y), 0.0));
 	vec3 moved = textureLod(moves, vec2((bone * 2.0 + 1.5) * cell.x, (row + 0.5) * cell.y), 0.0).xyz;
 	at = rotated(p, q) + moved;
@@ -60,6 +61,14 @@ void follow(float bone, float row, float twist, vec2 cell, vec3 p, vec3 n, vec3 
 	at.xz = around * at.xz;
 	normal.xz = around * normal.xz;
 	along.xz = around * along.xz;
+	if (bone > 2.5 && bone < 3.5 && glances != 0.0) {
+		vec3 neck = rotated(vec3(0.0, 1.5, 0.0), q) + moved;
+		s = sin(glances); c = cos(glances);
+		around = mat2(vec2(c, -s), vec2(s, c));
+		at.xz = around * (at.xz - neck.xz) + neck.xz;
+		normal.xz = around * normal.xz;
+		along.xz = around * along.xz;
+	}
 }
 
 void vertex() {
@@ -76,6 +85,8 @@ void vertex() {
 	country = country_of(COLOR.a);
 	who = floor(INSTANCE_CUSTOM.x / 4.0 + 0.5);
 	float twist = INSTANCE_CUSTOM.x - 4.0 * who;
+	float glances = abs(twist) > 1.28 ? (abs(twist) - 1.6) * 2.5 * sign(twist) : 0.0;
+	if (abs(twist) > 1.28) twist = 0.0;
 	float empty = step(15.5, who); // what he fired has left his tube, until he has loaded again
 	who -= 16.0 * empty;
 	who += 16.0 * floor(clamp(length(MODEL_MATRIX[2].xyz) / length(MODEL_MATRIX[0].xyz) - 1.0, 0.0, 0.0255) * 1e4 + 0.5);
@@ -109,17 +120,17 @@ void vertex() {
 		VERTEX.xz *= 1.0 - 0.19 * smoothstep(0.90, 0.35, VERTEX.y); // cut slimmer than it was made, or he runs in a bell
 		VERTEX.y += hem;
 	}
-	follow(first, INSTANCE_CUSTOM.y, twist, cell, VERTEX, NORMAL, TANGENT, at, normal, along);
+	follow(first, INSTANCE_CUSTOM.y, twist, glances, cell, VERTEX, NORMAL, TANGENT, at, normal, along);
 	if (weight > 0.01) {
-		follow(second, INSTANCE_CUSTOM.y, twist, cell, VERTEX, NORMAL, TANGENT, at2, normal2, along2);
+		follow(second, INSTANCE_CUSTOM.y, twist, glances, cell, VERTEX, NORMAL, TANGENT, at2, normal2, along2);
 		at = mix(at, at2, weight);
 		normal = mix(normal, normal2, weight);
 	}
 	if (changed < 0.99) {
 		vec3 was, normal_was;
-		follow(first, INSTANCE_CUSTOM.z, twist, cell, VERTEX, NORMAL, TANGENT, was, normal_was, along2);
+		follow(first, INSTANCE_CUSTOM.z, twist, glances, cell, VERTEX, NORMAL, TANGENT, was, normal_was, along2);
 		if (weight > 0.01) {
-			follow(second, INSTANCE_CUSTOM.z, twist, cell, VERTEX, NORMAL, TANGENT, at2, normal2, along2);
+			follow(second, INSTANCE_CUSTOM.z, twist, glances, cell, VERTEX, NORMAL, TANGENT, at2, normal2, along2);
 			was = mix(was, at2, weight);
 			normal_was = mix(normal_was, normal2, weight);
 		}

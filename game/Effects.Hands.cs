@@ -166,11 +166,14 @@ public partial class Effects
     /// <summary>A thrown charge on its way: a spark, and a thread of smoke behind it.</summary>
     private Vector3 Fuse(Vector3 last, Vector3 here, Vector3 way, float gone, float seed, float blink)
     {
-        Add(Kind.Light, here, Vector3.Zero, 0.42f + 1.1f * Height, 0, blink, Ember * 1.1f);
-        Add(Kind.Light, here, Vector3.Zero, 0.16f + 0.30f * Height, 0, blink, new Color(2.3f, 1.9f, 1.2f));
-        if (_random.NextSingle() < 0.5f) Add(Kind.Spark, here, Around(2.4f) - way * 2, 0.025f, 0, 0.18f, Ember);
+        // It burns as it flies, so that one sees from whom to whom.
+        Add(Kind.Light, here, Vector3.Zero, 1.1f + 1.3f * Height, 0, blink, Ember * 1.1f);
+        Add(Kind.Light, here, Vector3.Zero, 0.34f + 0.36f * Height, 0, blink, new Color(2.3f, 1.9f, 1.2f));
+        Add(Kind.Flash, here, -way * 1.7f * (1 + Height), 0.42f * (1 + Height), 0, blink, Ember * 1.5f);
+        if (_random.NextSingle() < 0.7f) Add(Kind.Fire, here - way * 0.3f, -way * 1.5f + Around(0.5f), 0.20f, 0.55f, Any(0.22f, 0.38f), Colors.White, brake: 2);
+        if (_random.NextSingle() < 0.5f) Add(Kind.Spark, here, Around(2.4f) - way * 2, 0.035f, 0, 0.22f, Ember);
         if (last.DistanceTo(here) < 0.9f * (1 + Height)) return last;
-        Add(Kind.Ribbon, last, here - last, 0.05f + 0.13f * Height, 0.45f, 0.8f, new Color(0.80f, 0.77f, 0.72f, 0.55f), brake: seed, more: gone);
+        Add(Kind.Ribbon, last, here - last, 0.10f + 0.16f * Height, 0.60f, 1.0f, new Color(0.62f, 0.58f, 0.53f, 0.70f), brake: seed, more: gone);
         return here;
     }
 

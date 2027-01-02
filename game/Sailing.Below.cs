@@ -17,7 +17,7 @@ public sealed partial class Sailing
     {
         if (!_bodies.TryGetValue(type.Model, out Throng? all))
         {
-            _below ??= new ShaderMaterial { Shader = Ahead.Load<Shader>("res://hull_below.gdshader"), RenderPriority = 1 };
+            if (_below == null) (_below = new ShaderMaterial { Shader = Ahead.Load<Shader>("res://hull_below.gdshader"), RenderPriority = 1 }).Tell("sea_foam", GD.Load<Texture2D>("res://assets/terrain/sea_foam.webp"));
             all = _bodies[type.Model] = Throng.Under(this, UnitModels.LoadLevels($"res://assets/units/{type.Model}.glb")[3], _below, _everywhere, GeometryInstance3D.ShadowCastingSetting.Off);
             all.Begin();
         }

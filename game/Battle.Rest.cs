@@ -48,6 +48,11 @@ public partial class Battle
                     float far = Mathf.SmoothStep(90, 200, _zoom);
                     if (type.Id == "stoker") _effects.Blink(end, new Color(2.4f, 1.15f, 0.25f), 0.32f + 0.45f * far, 0.10f); else _effects.Mist(end, 1 + 0.9f * far);
                 }
+        // Those who work with light and sand: from high above the sparks are larger. Effects.Conjure.cs
+        float seen = 1 + 1.6f * Mathf.SmoothStep(90, 200, _zoom);
+        if (type.Id == "illusionist") { if (Now_(0.05f)) _effects.Motes(Now.Place[i], (float)(_clock % 3600) + i, seen); if (Now_(1.1f)) _effects.Mirage(Now.Place[i] + new Vector3(Random.Shared.NextSingle() * 4 - 2, 1.5f, Random.Shared.NextSingle() * 4 - 2), Random.Shared.Next(3)); }
+        else if (type.Id == "sand-conjurer" && Now_(0.045f)) _effects.Dervish(Now.Place[i], (float)(_clock % 3600) + i, seen);
+        else if (type.Id == "mesmer" && Now_(2.4f)) _effects.Lull(Now.Place[i]);
         if (_zoom > 110) return;
         float scale = UnitModels.ScaleOf(type);
         foreach (Transform3D chest in _units.PosesOf(i, type, Now.Figures[i], null))
@@ -64,14 +69,15 @@ public partial class Battle
                     break;
                 case "stoker": if (Now_(0.28f)) _effects.Chimney(On(0, 1.98f, -0.285f), 0.8f, 1); break;
                 case "mole": if (Now_(0.34f)) _effects.Chimney(On(Random.Shared.Next(2) * 0.304f - 0.152f, 1.88f, -0.322f), 0.55f, 0.9f); break;
-                case "hacker": if (Now_(0.7f)) _effects.Blink(On(-0.13f, 1.95f, -0.15f), new Color(0.3f, 0.9f, 1.8f), 0.24f, 0.16f); break;
-                case "codebreaker": if (Now_(0.5f)) _effects.Blink(On(Random.Shared.Next(3) * 0.095f - 0.095f, 1.535f, -0.29f), new Color(1.8f, 0.9f, 0.25f), 0.3f, 0.2f); break;
+                case "sky-trooper": if (Now_(0.06f)) foreach (float side in (ReadOnlySpan<float>)[-0.17f, 0.17f]) _effects.Pilot(On(side, 0.92f, -0.34f)); break;
+                case "hacker": if (Now_(0.09f)) _effects.Screen(On(0, 1.25f, 0.42f), new Color(0.35f, 1.2f, 1.9f)); if (Now_(0.7f)) _effects.Blink(On(-0.13f, 1.95f, -0.15f), new Color(0.3f, 0.9f, 1.8f), 0.24f, 0.16f); break;
+                case "codebreaker": if (Now_(0.09f)) _effects.Screen(On(0, 1.25f, 0.42f), new Color(1.9f, 1.05f, 0.35f)); if (Now_(0.5f)) _effects.Blink(On(Random.Shared.Next(3) * 0.095f - 0.095f, 1.535f, -0.29f), new Color(1.8f, 0.9f, 0.25f), 0.3f, 0.2f); break;
             }
         }
     }
     /// <summary>What one man does now, for the pictures of tools/strips.sh.</summary>
     internal string DoesNow(int i, int man) => _units.DoesNow(i, man) ?? "-";
-    private static readonly HashSet<string> HasOwnLife = ["volt-trooper", "frost-walker", "stoker", "mole", "hacker", "codebreaker"];
+    private static readonly HashSet<string> HasOwnLife = ["volt-trooper", "frost-walker", "stoker", "mole", "hacker", "codebreaker", "illusionist", "sand-conjurer", "mesmer", "sky-trooper"];
 
     /// <summary>The most important thing around one squad: an enemy, something in the air, or a tank of its own that comes by.</summary>
     private void Notice(int i)
