@@ -299,7 +299,16 @@ public partial class Battle
 
     // A stone is made by the code, and a palm in a yard is a plant: neither has a file to cut, and a shot at such a house ended in an error.
     private static bool HasModel(string name) => name != "stone" && !Flora.IsPlant(name); // no text
-    private IEnumerable<Landscape.Thing> ThingsOf(int house)
+    private readonly Dictionary<int, Landscape.Thing[]> _partsOf = [];
+
+    /// <summary>The models of a house. They stay the same for the whole match, and every damaged house asks for them in every picture: so the land is searched once.</summary>
+    private Landscape.Thing[] ThingsOf(int house)
+    {
+        if (!_partsOf.TryGetValue(house, out Landscape.Thing[]? parts)) _partsOf[house] = parts = [.. Search(house)];
+        return parts;
+    }
+
+    private IEnumerable<Landscape.Thing> Search(int house)
     {
         LandPlan plan = _terrain.Land.Worked; // it is drawn in the shape that it has here
         Landscape.Thing[] all = [.. _terrain.Land.Things.Where(t => t.Size >= 0.45f && HasModel(t.Name) && Map.HouseAt(Map.CellAt((int)(t.X * 1000), (int)(t.Z * 1000))) == house).OrderByDescending(t => t.Size).Take(MostOfHouse).Select(plan.Dress)];
@@ -312,13 +321,13 @@ public partial class Battle
     private Breakage.Look LookOf(Landscape.Thing thing, bool read = false) => _breakage.Prepare("scenery/" + thing.Name, () => (LandShapes.Levels(thing.Name), Scenery.Paint(thing.Name)), new CutModel.Manner(2.2f, 22, 0.4f), 1300, read);
 
     /// <summary>Somebody shoots at a house: its models are cut, before it falls.</summary>
-    internal void PrepareHouse(int house) { foreach (Landscape.Thing thing in ThingsOf(house).ToArray()) LookOf(thing); }
+    internal void PrepareHouse(int house) { foreach (Landscape.Thing thing in ThingsOf(house)) LookOf(thing); }
 
     /// <summary>A house of the land comes down. What is left of it under the pieces: see Scenery.Fall.</summary>
     private void BreakHouse(int house, Vector3 middle)
     {
         HealHouse(house);
-        foreach (Landscape.Thing thing in ThingsOf(house).ToArray())
+        foreach (Landscape.Thing thing in ThingsOf(house))
         {
             Transform3D where = StandsOf(thing);
             Breakage.Look look = LookOf(thing);

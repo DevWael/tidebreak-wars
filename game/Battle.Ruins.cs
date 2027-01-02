@@ -206,7 +206,7 @@ public partial class Battle
         int harm = house.Ruin ? 0 : HarmOf(house.Left);
         if (harm == 0) { if (_houseHoles.Count > 0) HealHouse(number); return; }
         int part = -1;
-        foreach (Landscape.Thing thing in ThingsOf(number).ToArray())
+        foreach (Landscape.Thing thing in ThingsOf(number))
         {
             part++;
             bool has = _houseHoles.TryGetValue((number, part), out Hole? old);
