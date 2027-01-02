@@ -31,6 +31,7 @@ public sealed partial class Builder
     internal static int CalmVents = 2, CalmTrucks = 2;
     internal static int CalmArmy = 6, CalmGrows = 1;  // strength of its army at minute 3, and what comes on top in each minute
     internal static int CalmSteel = 75;             // in percent: what the Soviet side has of that. Its tanks stand a third longer for the same money, and somebody slow who came straight on won 1 of 31 against them
+    internal static int CalmCatches = 3;
     internal static int CalmAttack = 11 * Minute;
 
     private readonly Calm _calm;
@@ -42,6 +43,17 @@ public sealed partial class Builder
 
     private bool Holds(Calm part) => (_calm & part) != 0 && _world.Tick < CalmUntil;
 
-    /// <summary>The strength of its army at most.</summary>
-    private int CalmStrength => Holds(Calm.Army) ? (CalmArmy + Math.Max(0, _world.Tick - 3 * Minute) * CalmGrows / Minute) * (_match.Setup.Players[_player].Union == Union.Soviet ? CalmSteel : 100) / 100 : int.MaxValue;
+    /// <summary>The strength of its army at most. After its slow minutes it does not jump: it grows by more in each minute until nothing holds it any more.</summary>
+    private int CalmStrength
+    {
+        get
+        {
+            if ((_calm & Calm.Army) == 0) return int.MaxValue;
+            int slow = Math.Clamp(_world.Tick - 3 * Minute, 0, CalmUntil - 3 * Minute), after = Math.Max(0, _world.Tick - CalmUntil);
+            return (CalmArmy + slow * CalmGrows / Minute) * (_match.Setup.Players[_player].Union == Union.Soviet ? CalmSteel : 100) / 100 + after * CalmCatches / Minute;
+        }
+    }
+
+    /// <summary>How many extractors it wants at most: one more every two minutes, once its slow minutes are over.</summary>
+    private int CalmExtractors(int always) => (_calm & Calm.Vents) == 0 ? always : Math.Min(always, CalmVents + Math.Max(0, _world.Tick - CalmUntil + Minute) / (2 * Minute));
 }

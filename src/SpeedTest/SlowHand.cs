@@ -185,7 +185,7 @@ internal sealed class SlowHand(Match match, byte own, byte foe, ulong seed)
         int minutes = int.Parse(Said("minutes", "45"));
         // calm=Army,Vents: what Medium holds back against him, or None. docs/fair-countries.md.
         if (Said("calm", "") is { Length: > 0 } calm) Builder.CalmOf = (_, _) => Enum.Parse<Calm>(calm);
-        if (Said("plan", "") is { Length: > 0 } plan && plan.Split(',').Select(int.Parse).ToArray() is var n6) (Builder.CalmUntil, Builder.CalmArmy, Builder.CalmGrows, Builder.CalmVents, Builder.CalmAttack) = (n6[0] * Minute, n6[1], n6[2], n6[3], n6[4] * Minute);
+        if (Said("plan", "") is { Length: > 0 } plan && plan.Split(',').Select(int.Parse).ToArray() is var n6) (Builder.CalmUntil, Builder.CalmArmy, Builder.CalmGrows, Builder.CalmVents, Builder.CalmAttack, Builder.CalmCatches) = (n6[0] * Minute, n6[1], n6[2], n6[3], n6[4] * Minute, n6[5]);
         object gate = new();
         foreach (BotLevel level in levels)
         {

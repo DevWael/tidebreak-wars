@@ -462,7 +462,7 @@ public sealed partial class Builder
     }
 
     /// <summary>How many extractors it wants on a large map: as many as it can hold.</summary>
-    private int MostExtractors => _level switch { BotLevel.Easy => 3, BotLevel.Medium => Holds(Calm.Vents) ? CalmVents : 7, BotLevel.Hard => 9, _ => 11 } + MoreExtractors;
+    private int MostExtractors => _level switch { BotLevel.Easy => 3, BotLevel.Medium => CalmExtractors(7), BotLevel.Hard => 9, _ => 11 } + MoreExtractors;
 
     /// <summary>An extractor pays for itself in two minutes, so a free vent comes before everything else.</summary>
     private bool WantsExtractor()
