@@ -36,6 +36,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- economy 1v1 [matches] [level] [minutes=30] [from=1] [threads=3] [without=TYPE,TYPE] [only=vents] [rich] [story]     what each player earns and from where, and what becomes of second bases
 //   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [rich] [noplaces] [nopowers] [nogiants] [nowild] [sea=Normal] [seafrom=0] [weather=None] [old] [trace] [table=FILE] [course=FILE] [vents=FILE] [half=mines|walls|houses|spies] [nospies] [nolift] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
 //                       union against union: who wins, and of each type how often it is built and what it destroys for what is lost of it. table= writes a row for each player and type
+//   dotnet run -c Release --project src/SpeedTest -- fair [matches=50] [Medium,Hard] [maps="Storm Coast,Salt Coast"] [out=fair.tsv] [from=1] [minutes=45] [threads=4] [only=egypt] [bonuses=FILE] [units=FILE] [guns=FILE]     the usual match on every coast of the menu,
+//                       a row for each match in a file that can go on later. tools/fair.py makes the tables from it: docs/fair-countries.md
 //   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- houses [matches] [level] [from=1] [teams=1v1] [minutes=40] [threads=3] [map="Great Delta"]     half of the computers use houses and the others do not: who wins, and what happens in the houses
 //   dotnet run -c Release --project src/SpeedTest -- circle [map="Salt Coast"]     what fits into the circle around the base building of each start place
@@ -150,6 +152,11 @@ if (mode == "fronts" && args.Length > 1 && args[1] == "arrive") return Fronts.Ar
 if (mode == "fronts" && args.Contains("helps")) return Fronts.Helps(args);
 if (mode == "fronts") return Fronts.Show(Number(1, 12000), args[1..]);
 if (mode == "armies") return Armies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 12), Level(3), args);
+if (mode == "fair")
+{
+    string Said(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
+    return FairCount.Show(Number(1, 50), [.. (args.Length > 2 && !args[2].Contains((char)61) ? args[2] : "Medium,Hard").Split(',').Select(l => Enum.Parse<BotLevel>(l, true))], Said("maps", string.Join(',', UsualSeats.Pairs.Keys)).Split(','), Said("out", "fair.tsv"), args);
+}
 if (mode == "gold") return GoldCheck.Show(named, Number(1, 6), args.Contains("story"));
 if (mode == "walls") { WallCheck.Show(named); return 0; }
 if (mode == "circle") return Room.Circle(named);
