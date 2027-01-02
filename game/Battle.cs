@@ -306,6 +306,9 @@ public partial class Battle : Node3D
         Fog.Settle();
     }
 
+    /// <summary>Development only: something between two ticks, so that nobody else reads or writes the match meanwhile.</summary>
+    internal void BetweenTicks(Action what) { _step.Wait(); what(); }
+
     /// <summary>Development only: one tick with everything that is told, but without a picture and without sound. See NarratorCheck.</summary>
     internal void Rehearse()
     {
