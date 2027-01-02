@@ -231,6 +231,13 @@ public partial class SelfTest
         Directory.Move(folder, aside);
         File.WriteAllText(folder, "in the way");
         said.Clear();
+        Saves.Every = 0.1;
+        await Done(() => said.Count > 0);
+        await Frames(60);
+        await Written();
+        Saves.Every = Saves.UsualEvery;
+        Check("a match that cannot save itself says so once, not every time", said.Count == 1 && said[0].StartsWith("The match could not be saved"), string.Join("; ", said));
+        said.Clear();
         await Tap(Key.F5);
         await Done(() => said.Count > 0);
         Check("a save that fails is told, and the match goes on", said.Any(s => s.StartsWith("The match could not be saved")) && !battle.Paused, string.Join("; ", said));
