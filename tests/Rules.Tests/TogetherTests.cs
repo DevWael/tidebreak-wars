@@ -127,6 +127,36 @@ public class TogetherTests
         Assert.Equal(ChairKind.Computer, guest.Table.Chairs[3].Kind);
     }
 
+    /// <summary>It falls asleep for half a minute while it takes in its letters.</summary>
+    private sealed class Sleeper(ICarrier inner, Action sleeps) : ICarrier
+    {
+        public bool Tired;
+        public int Port => inner.Port;
+        public void Send(IPEndPoint to, ReadOnlySpan<byte> letter) => inner.Send(to, letter);
+        public int Receive(Span<byte> into, out IPEndPoint from) { if (Tired) { Tired = false; sleeps(); } return inner.Receive(into, out from); }
+        public void Dispose() => inner.Dispose();
+    }
+
+    [Fact]
+    public void Who_falls_asleep_while_he_reads_his_letters_still_has_his_friends()
+    {
+        long now = 0, slept = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        using Session host = Session.Host(house, Passport.New("Host"), Villages.Table(2, 0, "Storm Coast"), clock: () => now, rules: 1);
+        var bed = new Sleeper(village.House(), () => slept += 30_000);
+        using Session guest = Session.Join(bed, new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("Guest"), clock: () => now + slept, rules: 1);
+        for (int n = 0; n < 200; n++) { now += 5; host.Look(); guest.Look(); }
+        Assert.Equal(Stage.Table, guest.Stage);
+        for (int n = 0; n < 200; n++) { now += 5; host.Look(); } // letters wait for him
+        bed.Tired = true;
+        guest.Look();
+        Assert.Equal(30_000, slept);
+        now += 5;
+        guest.Look(); // and nothing new has come since
+        Assert.Equal((Stage.Table, Refusal.None), (guest.Stage, guest.Refusal));
+    }
+
     [Theory]
     [InlineData(false), InlineData(true)]
     public void After_survival_all_sit_at_the_table_again(bool hostLeaves)

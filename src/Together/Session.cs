@@ -273,7 +273,7 @@ public sealed partial class Session : IDisposable
     public void Breathe() => _breath ??= new Timer(_ =>
     {
         if (!_door.TryEnter()) return; // the game is at it itself
-        try { if (Stage != Stage.Ended) { long now = _clock(); Carry(now); Flush(now); } }
+        try { if (Stage != Stage.Ended) { long now = Carry(); Flush(now); } }
         catch (Exception problem) { Note($"beside the drawing: {problem}"); } // else it would take the whole game with it
         finally { _door.Exit(); }
     }, null, 10, 10);
@@ -285,19 +285,25 @@ public sealed partial class Session : IDisposable
 
     private void Flush(long now) { foreach (Link link in _links.Values) link.Flush(now); }
 
-    private void Carry(long now)
+    /// <summary>Takes in what has come, and tells when it is now.</summary>
+    /// <remarks>
+    /// The time is asked again for each letter. A computer can fall asleep between the look at the clock and the letters: with the old time everything that it
+    /// then read was heard before the sleep, and in the next look its friends had been silent all night. So he played on alone, though they were there.
+    /// </remarks>
+    private long Carry()
     {
         for (int n = 0; n < 4000 && _carrier.Receive(_letter, out IPEndPoint from) is >= 0 and var length; n++)
-            try { Hear(_letter.AsSpan(0, length), from, now); }
+            try { Hear(_letter.AsSpan(0, length), from, _clock()); }
             catch (BadParcelException problem) { Note($"a bad letter: {problem.Message}"); }
+        long now = _clock();
         _referee?.Look(now);
+        return now;
     }
 
     private void LookInside()
     {
         if (Stage == Stage.Ended) return;
-        long now = _clock();
-        Carry(now);
+        long now = Carry();
         for (int n = 0; n < 2000 && _up?.Read() is { } message; n++)
             try { Hear(message, now); }
             catch (BadParcelException problem) { Note($"the host says something wrong: {problem.Message}"); }
