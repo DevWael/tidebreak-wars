@@ -8,6 +8,8 @@ internal sealed class BothAreRight : Situation
     public override string Id => "both";
     public override Twist[] Twists => [Twist.None, Twist.NoTanks, Twist.LongGuns, Twist.Night, Twist.FewBest];
 
+    public override bool CanBeLong => true;
+
     public override bool Lay(OrderDraft d)
     {
         var found = d.Some(d.Coast.Dry.Where(m => m.Fort < 0 && m.Room >= 16).SelectMany(m =>
@@ -28,12 +30,12 @@ internal sealed class BothAreRight : Situation
         int first = d.Roll(2);
         void Side(string who, string tag, int player, string at, int strong)
         {
-            foreach ((string type, int count) in Army(who, 4_500 * strong / 100, Mixed)) d.Units.Add(new(type, player, at, All(count), tag, MissionTask.Attack, "field"));
-            for (int n = 0; n < 11; n++)
+            foreach ((string type, int count) in Army(who, 5_500 * strong / 100, Mixed)) d.Units.Add(new(type, player, at, All(count), tag, MissionTask.Attack, "field"));
+            for (int n = 0; n < (d.Long ? 24 : 11); n++)
             {
                 // Each has a good quarter of an hour in turn.
-                int now = (n / 3 + first + player) % 2 == 0 ? 150 : 80;
-                d.On($"{tag}{n}", [After("start", 20 + 24 * n), Not("over")], [.. Army(who, 1_350 * now / 100, n % 3 == 0 ? Foot : n % 3 == 1 ? Mixed : Swift).Select(a => new MissionDeed(Send: new(a.Type, player, at, All(a.Count), tag, MissionTask.Attack, "field")))]);
+                int now = (n / (d.Long ? 4 : 3) + first + player) % 2 == 0 ? 130 : 85;
+                d.On($"{tag}{n}", [After("start", 20 + 24 * n), Not("over")], [.. Army(who, 1_600 * now / 100, n % 3 == 0 ? Foot : n % 3 == 1 ? Mixed : Swift).Select(a => new MissionDeed(Send: new(a.Type, player, at, All(a.Count), tag, MissionTask.Attack, "field")))]);
             }
         }
         d.Aim(new("wait", d.Words("goal"), "camp", Until: TidePhase.Flood));
@@ -44,20 +46,20 @@ internal sealed class BothAreRight : Situation
         d.On("offer-b", [After("start", 14)], d.Say(d.Third, "offer"));
         Side(d.Foe, "team-a", 2, "a", first == 0 ? 120 : 85);
         Side(d.Third, "team-b", 3, "b", first == 0 ? 85 : 120);
-        int apart = d.Code.Hard < 4 ? 3 : 2;
+        const int apart = 2;
         foreach ((string strong, string weak, string goal, string who) in new[] { ("team-a", "team-b", "hit-a", d.Third), ("team-b", "team-a", "hit-b", d.Foe) })
         {
             string other = goal == "hit-a" ? "hit-b" : "hit-a";
-            d.Often($"now-{goal}", [After("start", 20), new(Ahead: strong, Of: weak, Least: apart), Not("over")], 16, 30, "over", Goal(goal));
+            d.Often($"now-{goal}", [After("start", 20), new(Ahead: strong, Of: weak, Least: apart), Not("over")], 9, 99, "over", Goal(goal));
             // Whoever is helped says thank you, twice, and each time with a tank.
-            for (int n = 1; n <= 2; n++) d.On($"thanks-{goal}{n}", [After($"now-{goal}", 8), After("start", 50 + 90 * n)], d.Say(who, $"thanks{n}"), new MissionDeed(Send: new(Kind(who, n == 1 ? "tank" : "own"), 0, "camp", All(2))));
+            for (int n = 1; n <= 2; n++) d.On($"thanks-{goal}{n}", [After($"now-{goal}", 8), After("start", (d.Long ? 90 : 50) + (d.Long ? 180 : 90) * n)], d.Say(who, $"thanks{n}"), new MissionDeed(Send: new(Kind(who, n == 1 ? "tank" : "own"), 0, "camp", All(2))));
         }
-        d.On("turn", [After("start", 165)], d.Say(d.Pal, "turn"));
-        d.On("toast-a", [After("start", 235)], d.Say(d.Foe, "toast"));
-        d.On("toast-b", [After("start", 242)], d.Say(d.Third, "toast"));
+        d.On("turn", [After("start", d.Long ? 330 : 165)], d.Say(d.Pal, "turn"));
+        d.On("toast-a", [After("start", d.Long ? 520 : 235)], d.Say(d.Foe, "toast"));
+        d.On("toast-b", [After("start", d.Long ? 527 : 242)], d.Say(d.Third, "toast"));
         d.Help("camp", 1_600);
-        d.Later("lost-a", [After("start", 40), Left("team-a", most: 0), Not("over")], 9, new MissionDeed(End: "lost", Text: d.Words("lost")));
-        d.Later("lost-b", [After("start", 40), Left("team-b", most: 0), Not("over")], 9, new MissionDeed(End: "lost", Text: d.Words("lost")));
+        d.Later("lost-a", [After("start", 40), Left("team-a", most: 0), Not("over")], 14, new MissionDeed(End: "lost", Text: d.Words("lost")));
+        d.Later("lost-b", [After("start", 40), Left("team-b", most: 0), Not("over")], 14, new MissionDeed(End: "lost", Text: d.Words("lost")));
         d.On("over", [After("start", 120), Sea(TidePhase.Flood)], new MissionDeed(Peace: true), d.Say(d.Foe, "end"));
         d.On("last1", [After("over", 5)], d.Say(d.Third, "end"));
         d.On("last2", [After("over", 10)], d.Say(d.Pal, "end-last"));

@@ -610,8 +610,8 @@ takes-guns | | calm | Next point: all long guns. You still have your hands.
 takes-guns | | calm | The long guns are on my list too. Sign here. And here. And here.
 takes-tanks | | calm | The tanks, please. All of them. You get a receipt, a very nice one.
 takes-tanks | | calm | Then the tanks. I am sorry. That is only how one says it.
-takes-own | | calm | And these. They look like your favourites. It says so, here at the bottom.
-takes-own | | calm | The last point: the ones that you like best. I do not make the rules.
+takes-best | | calm | And these. They look like your favourites. It says so, here at the bottom.
+takes-best | | calm | The last point: the ones that you like best. I do not make the rules.
 sigh | | worried | I can count it on my fingers again. I did not want that.
 sigh | | worried | Is there anything left that is not on that paper? Do not say it aloud.
 crowd | | worried | And THEY come now. All of them. We have some soldiers and a receipt.

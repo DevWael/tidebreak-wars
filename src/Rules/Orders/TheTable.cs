@@ -23,7 +23,7 @@ internal sealed class TheTable : Situation
         d.Own("home", 8_500);
         foreach ((string type, int count) in Army(d.Foe, 4_500, Mixed)) d.Units.Add(new(type, 2, "theirs", All(count), "guests", MissionTask.Move, "sand", Calm: true));
         d.Aim(new("go", d.Words("goal"), "sand"));
-        d.Aim(new("wait", d.Words("goal-wait"), "sand", Seconds: All(34)));
+        d.Aim(new("wait", d.Words("goal-wait"), "sand", Seconds: All(42)));
         d.Aim(new("guard", d.Words("goal-guard"), "sand", Until: TidePhase.Rising));
         d.Aim(new("bring", d.Words("goal-bring"), "home", Escort: "table"));
         d.Aim(new("hold", d.Words("goal-hold"), "home"));
@@ -34,22 +34,23 @@ internal sealed class TheTable : Situation
         d.On("there", [After("start", 6), Near("sand", 2)], Done("go"), Goal("wait"), d.Say(d.Pal, "sit"));
         d.On("talk1", [After("there", 8)], d.Say(d.Foe, "talk1"));
         d.On("talk2", [After("there", 16)], d.Say(d.Pal, "talk2"));
-        d.On("talk3", [After("there", 24)], d.Say(d.Foe, "talk3"));
-        d.On("turn", [After("there", 34)], [Done("wait"), Goal("guard"), d.Say(d.Pal, "turn"), new(Calm: All(66)), .. Others("side", 2_600, "sand", Swift), .. Others("theirs", 1_800, "sand", Foot)]);
+        d.On("talk3", [After("there", 28)], d.Say(d.Foe, "talk3"));
+        d.On("turn", [After("there", 42)], [Done("wait"), Goal("guard"), d.Say(d.Pal, "turn"), new(Calm: All(66)), .. Others("side", 2_600, "sand", Swift), .. Others("theirs", 1_800, "sand", Foot)]);
         d.On("join", [After("turn", 7)], new MissionDeed(Join: "guests", Player: 0), d.Say(d.Foe, "join"));
-        d.On("second", [After("turn", 24)], Others("side", 2_900, "sand", Mixed));
+        d.On("second", [After("turn", 22)], Others("side", 2_900, "sand", Mixed));
         d.On("hurry", [After("turn", 40), Sea(TidePhase.Ebb)], new MissionDeed(Calm: All(0)), new(Skip: All(150)));
         d.On("crowd", [After("turn", 30)], Others("theirs", 6_000, "sand", Heavy, bold: true));
         d.On("water", [After("turn", 42)], [Done("guard"), Goal("bring"), new(Order: "table", Task: MissionTask.Move, To: "home"), d.Say(d.Pal, "water")]);
         d.On("wheel", [After("water", 8)], d.Say(d.Foe, "wheel"));
         d.Later("dry", [After("water", 10), new(Near: "home", Who: "table", Least: 1)], 3, [Done("bring"), Goal("hold"), d.Say(d.Foe, "dry"), .. Others("side", 2_800, "home", Mixed)]);
         d.On("dry2", [After("dry", 26)], Others("side", 3_300, "home", Foot));
+        d.On("dry3", [After("dry", 54)], Others("side", 3_600, "home", Mixed));
         d.On("pen", [After("dry", 20)], d.Say(d.Pal, "pen"));
         d.Help("home", 1_500);
         d.Lost("lost", "lost", After("start", 20), Left("table", most: 0));
         d.Lost("beach", "lost", After("dry", 10), None("home"), Near("home", 2, "theirs"));
         d.Lost("slow", "lost-slow", After("start", 330), Not("there"));
-        d.End([After("dry", 64)], d.Say(d.Foe, "end-foe"), d.Say(d.Pal, "end"), d.Say(d.Foe, "end-last"));
+        d.End([After("dry", 96)], d.Say(d.Foe, "end-foe"), d.Say(d.Pal, "end"), d.Say(d.Foe, "end-last"));
         d.Minutes = 6;
         return true;
     }

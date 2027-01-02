@@ -146,7 +146,7 @@ internal sealed class OrderDraft
     public static ByLevel All(int n) => new(n, n, n, n);
 
     /// <summary>How strong the enemies are, in percent.</summary>
-    public int Strength => 52 + Code.Hard * 9 + Code.Mood switch { 1 => 8, 3 => 24, _ => 0 };
+    public int Strength => 55 + Code.Hard * 7 + Code.Mood switch { 1 => 8, 3 => 24, _ => 0 };
 
     /// <summary>Enemies for so much money in the middle of all levels.</summary>
     public MissionDeed[] Foes(string at, int money, string to, string tag = "", MissionTask task = MissionTask.Attack, bool bold = false, int player = 2, bool swims = false, bool exact = false, (string, int)[]? parts = null)

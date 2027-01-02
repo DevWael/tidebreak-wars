@@ -36,11 +36,11 @@ internal sealed class ItSwims : Situation
         // It stops for its own reasons, in the middle of the sea floor.
         d.On("turn", [After("got", 4), new(Near: "sand", Who: "tank", Least: 1)], Done("home"), Goal("guard"), new(Join: "tank", Player: 1), new(Order: "tank", Task: MissionTask.Guard), d.Say(d.Pal, "turn"));
         d.On("why", [After("turn", 7)], d.Say(d.Pal, "why"));
-        d.Waves("chase", "turn", 5, 18, 2, 1_900, ["behind"], "sand", "leave-it");
+        d.Waves("chase", "turn", 5, 20, 3, 1_800, ["behind"], "sand", "leave-it");
         // The great crowd is on its way before the sea turns, and never looks at it.
         d.On("crowd", [After("turn", 12)], d.Foes("behind", 7_500, "sand", "crowd", bold: true, parts: Heavy));
         d.On("crowd-too", [After("turn", 20)], d.Foes("behind", 7_500, "sand", "crowd", bold: true, parts: Heavy));
-        d.On("leave-it", [After("turn", 32)], [new(Skip: All(150)), Done("guard"), Goal("leave"), d.Say(d.Pal, "leave"), Show("sand", 100)]);
+        d.On("leave-it", [After("turn", Math.Clamp(found.Yard == null ? 0 : d.Coast.Between(found.Behind, found.Yard)!.Dry + found.Way.Low / 2 - 4, 32, 66))], [new(Skip: All(150)), Done("guard"), Goal("leave"), d.Say(d.Pal, "leave"), Show("sand", 100)]);
         d.On("laughs", [After("leave-it", 8)], d.Say(d.Foe, "leave-foe"));
         d.On("swims", [After("leave-it"), Sea(TidePhase.Flood)], [Done("leave"), Goal("wait"), new(Order: "tank", Task: MissionTask.Move, To: "home"), d.Say(d.Pal, "swims"), .. d.Foes("behind", 2_600, "home", "raiders", swims: true)]);
         d.On("swims-foe", [After("swims", 7)], d.Say(d.Foe, "swims-foe"));
