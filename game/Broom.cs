@@ -29,6 +29,8 @@ public partial class Broom : Node
     private int _times;
     private double _picture = 1000 / 60.0;      // ms between two pictures
     private bool _began;
+    private double _asks;
+    private float _screen; // pictures a second, 0 without an answer
 
     public override void _EnterTree()
     {
@@ -49,7 +51,9 @@ public partial class Broom : Node
     public override void _Process(double delta)
     {
         // The screen sets the time, or the limit that the player chose. Without either there is no gap to find, and a picture is as long as it takes.
-        float screen = _drawn && DisplayServer.WindowGetVsyncMode() != DisplayServer.VSyncMode.Disabled ? DisplayServer.ScreenGetRefreshRate() : 0;
+        // The system answers, and that takes a while: twice a second is enough.
+        if ((_asks -= delta) < 0) (_asks, _screen) = (0.5, _drawn && DisplayServer.WindowGetVsyncMode() != DisplayServer.VSyncMode.Disabled ? DisplayServer.ScreenGetRefreshRate() : 0);
+        float screen = _screen;
         double rate = Math.Min(screen > 0 ? screen : 1000, Engine.MaxFps > 0 ? Engine.MaxFps : 1000);
         _picture = rate < 1000 ? 1000 / rate : delta * 1000;
         if (!_drawn) Callable.From(Look).CallDeferred(); // nobody says then that a picture is drawn
