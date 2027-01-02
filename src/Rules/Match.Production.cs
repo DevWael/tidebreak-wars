@@ -15,6 +15,8 @@ public sealed partial class Match
     /// <summary>The slot of the extractor on each vent, or -1. Nobody can take a vent with an extractor on it.</summary>
     public int[] Extractors { get; private set; } = [];
 
+    private const int HomeVentReach = 75_000; // mm, from the middle of the command structure
+
     private void StartBases()
     {
         int players = Setup.Players.Length;
@@ -33,8 +35,27 @@ public sealed partial class Match
             World.Add(Own(player, Role.Turret), player, (!turned ? step : -step) + World.Map.Front(start) + Shift(Role.Turret)); // between the two ramps
             World.Add(Own(player, Role.Tank), player, At(14));
             for (int raiders = 0; raiders < 2; raiders++) World.Add(Own(player, Role.Raider), player, At(14));
+            if (Setup.Players[player].Computer == null && Setup.Mission == null) HoldHomeVent(player);
         }
         CountPower();
+    }
+
+    /// <summary>
+    /// The vent beside his command structure is a person's from the first second. On some starts his units stand on its other side, and his first extractor was
+    /// refused in the middle of his own base. Computers send somebody, as before.
+    /// </summary>
+    private void HoldHomeVent(int player)
+    {
+        int command = World.Count - 1;
+        while (command >= 0 && !(World.Player[command] == player && World.TypeOf(command).Role == Role.Command)) command--;
+        int near = -1;
+        long least = (long)HomeVentReach * HomeVentReach;
+        for (int v = 0; command >= 0 && v < Owner.Length; v++)
+        {
+            long dx = World.Map.Vents[v].X - World.X[command], dy = World.Map.Vents[v].Y - World.Y[command];
+            if (Owner[v] < 0 && dx * dx + dy * dy <= least) (near, least) = (v, dx * dx + dy * dy);
+        }
+        if (near >= 0) (Owner[near], Taker[near], Capture[near]) = (World.SideOf(player), World.SideOf(player), CaptureTime);
     }
 
     /// <summary>Sums up the power and the army of each player. A building that the sea has stopped makes nothing and uses nothing.</summary>

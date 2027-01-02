@@ -161,11 +161,29 @@ public class EconomyTests
         Assert.Equal((1, 1), (World.Events.Count(e => e.Kind == EventKind.LowPower), World.Events.Count(e => e.Kind == EventKind.PowerBack)));
     }
 
+    [Theory]
+    [InlineData("Storm Coast"), InlineData("Salt Coast"), InlineData("Great Delta"), InlineData("Northern Fjords"), InlineData("Coral Isles"), InlineData("Amber Estuary"), InlineData("Ember Island"), InlineData("Sunken Harbour")]
+    public void The_vent_beside_his_base_is_a_persons_from_the_start(string coast)
+    {
+        for (int start = 0; start < new Match(MatchSetup.Bases(1) with { Map = coast }).World.Map.Plan.Starts.Length; start++)
+        {
+            MatchSetup setup = MatchSetup.Bases(1, null, BotLevel.Hard) with { Map = coast };
+            int other = start == 0 ? 1 : 0;
+            var match = new Match(setup with { Players = [setup.Players[0] with { Start = start }, setup.Players[1] with { Start = other }] });
+            int mine = Array.IndexOf(match.Owner, 0);
+            int hall = Enumerable.Range(0, match.World.Count).First(i => match.World.Player[i] == 0 && match.World.TypeOf(i).Role == Role.Command);
+            Assert.True(mine >= 0, $"{coast}, start {start}: " + string.Join(" ", match.World.Map.Vents.Select(v => (int)Math.Sqrt(Math.Pow(v.X - match.World.X[hall], 2) + Math.Pow(v.Y - match.World.Y[hall], 2)) / 1000).Order().Take(3)) + " m");
+            Assert.Single(match.Owner, o => o == 0);
+            Assert.DoesNotContain(1, match.Owner);
+        }
+    }
+
     [Fact]
     public void A_held_vent_with_an_extractor_earns_and_nobody_can_take_it()
     {
         Alone();
         int vent = Vent("North Terrace"), cell = Map_.Vents[vent].Cell;
+        (_match.Owner[vent], _match.Taker[vent], _match.Capture[vent]) = (-1, -1, 0);
         Assert.Equal(Site.NeedsVent, _match.CheckPlace(0, Extractor, cell, false));
         _match.Owner[vent] = 0;
         (_match.Taker[vent], _match.Capture[vent]) = (0, Match.CaptureTime);
