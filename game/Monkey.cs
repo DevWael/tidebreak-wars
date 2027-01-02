@@ -204,9 +204,10 @@ internal sealed partial class Monkey(Main main, int seed) : Node
         while (Time.GetTicksMsec() < end)
         {
             await Frames(10);
-            if (main.Loads) continue;
+            BaseButton? asks = Buttons(GetTree().Root).FirstOrDefault(b => b.IsVisibleInTree() && (string)b.Name == "Unsaved"); // the question whether to go without a save lies over all else
+            if (main.Loads && asks == null) continue;
             if (main.ScreenName == "HomeScreen" && main.Running == null) { Say("is at home"); return; } // no text
-            BaseButton? leave = Buttons(GetTree().Root).FirstOrDefault(b => b.IsVisibleInTree() && !b.Disabled && (b.Name.ToString().StartsWith("Leave") || (b as Button)?.Text is { } text && (text.Contains("LEAVE", StringComparison.OrdinalIgnoreCase) || text.Contains("without it") || text.Equals("Menu", StringComparison.OrdinalIgnoreCase) || text.Equals("Main menu", StringComparison.OrdinalIgnoreCase) || text.Equals("Skip", StringComparison.OrdinalIgnoreCase))));
+            BaseButton? leave = asks ?? Buttons(GetTree().Root).FirstOrDefault(b => b.IsVisibleInTree() && !b.Disabled && (b.Name.ToString().StartsWith("Leave") || (b as Button)?.Text is { } text && (text.Contains("LEAVE", StringComparison.OrdinalIgnoreCase) || text.Equals("Menu", StringComparison.OrdinalIgnoreCase) || text.Equals("Main menu", StringComparison.OrdinalIgnoreCase) || text.Equals("Skip", StringComparison.OrdinalIgnoreCase))));
             if (leave != null && (main.ScreenName != "HomeScreen")) Click(leave.GetGlobalRect().GetCenter(), MouseButton.Left, $"home {main.ScreenName} '{(leave as Button)?.Text}'", false); // no text
             else { Say($"home from {main.ScreenName}, paused {main.Running?.Paused}, photo {main.Photo != null}, won by {main.Running?.Now.Winner}, frozen {main.Running?.Frozen}"); Tap(Key.Escape, false, false, false); } // no text
         }
