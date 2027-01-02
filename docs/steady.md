@@ -1,7 +1,6 @@
 # Steady
 
 Does the game stay up, for hours, in everything that goes wrong around it? [breaker.md](breaker.md) tells of the first round and of the tools. This is the second one, on version 0.38.
-Some long runs are still going; their rows are missing here.
 All of it ran on one machine with 4 processors and no graphics card, against our own game.
 
 **In short.** One fault could end the program for any player at any moment, rarely: it lies in the C# library of the engine and is repaired. The smaller ones in the table are repaired too, each with a test where one is possible. One more lies in the engine itself and stays.
@@ -17,6 +16,7 @@ All of it ran on one machine with 4 processors and no graphics card, against our
 | **Hands that do nonsense**, on 15 kinds of pages and matches, also names, gates and walls, the isle, the harbour and wild weather | 30 runs of 2,000 deeds and more | A picture in a narrow tile ended the drawing of its page. A long name of faces was cut through the middle of a face | Repaired. |
 | **Orders without sense** in the rules | 60 seeds, in two kinds of matches | Nothing. But the old test was nearly empty: most of its matches were over after a few seconds, because somebody gave up | 137 tests of at least 75 s of a match |
 | **Eight sides for three hours** | 3 h of the match, 51 minutes of ours | A building that is hit before its first picture broke off the drawing | Three hours. What the game holds does not grow any more after minute 50 |
+| **Forty matches of ten kinds** in one program | 6 minutes each, 21 minutes of ours | The program got about 10 MB larger with each match, for good | About 6 MB. What the engine counts stops growing after 20 matches. See below |
 | **The clean-up of C# without a pause**, pages and matches | 14 runs of 5 minutes | It died in 3 of 6 | 7 of 8 live. The eighth died of the fault that stays, see below |
 
 ## The fault that could end the game
@@ -31,6 +31,16 @@ It is the only such place in the library. Our copy of the library puts the name 
 | Now | 0 of 265 |
 
 How often a player has met it cannot be said: it needs a clean-up in exactly the moment in which a page or a kind of thing opens for the first time.
+
+## What stays in the memory
+
+![Eight sides for three hours: the whole program, the engine and C#, every ten minutes](steady/hours.jpg)
+
+Nodes, objects and resources stay where they are too: 10,025 nodes and 27,795 objects at the end, 9,980 and 27,699 in minute 50.
+
+![Forty matches in one program: memory after each, before and now](steady/matches.jpg)
+
+After a match a part of its memory lies in holes between pieces that are still used, and the C library of the system keeps the holes. `GiveBack.cs` asks it to return them behind the loading screen. Some growth is left, and where it comes from is not known: the engine and C# do not count it as theirs.
 
 ## The stop once a minute
 
