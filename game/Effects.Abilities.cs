@@ -195,11 +195,11 @@ public partial class Effects
     {
         float lasts = Math.Max(0.05f, delta * 1.5f);
         Color blue = new Color(0.45f, 1.15f, 2.0f) * strength;
-        Add(Kind.Light, lamp, Vector3.Zero, 2.4f, 0, lasts, blue);
+        Add(Kind.Light, lamp, Vector3.Zero, 3.6f, 0, lasts, blue);
         Add(Kind.Light, lamp, Vector3.Zero, 1, 0, lasts, Colors.White * strength);
         Vector3 way = spot - lamp, side = new Vector3(way.Z, 0, -way.X).Normalized() * 5;
-        for (int n = -1; n <= 1; n++) Add(Kind.Beam, lamp, way + side * n, 0.45f, 0, lasts, (blue * (n == 0 ? 0.35f : 0.5f)) with { A = Spindle });
+        for (int n = -1; n <= 1; n++) Add(Kind.Beam, lamp, way + side * n, 0.9f, 0, lasts, (blue * (n == 0 ? 0.6f : 0.9f)) with { A = Spindle });
         Add(Kind.Glow, spot + Vector3.Up * 0.3f, Vector3.Zero, 11, 0, lasts, blue * 0.8f);
-        Add(Kind.Light, spot + Vector3.Up, Vector3.Zero, 6, 0, lasts, blue * 0.3f);
+        Add(Kind.Light, spot + Vector3.Up, Vector3.Zero, 7, 0, lasts, blue * 0.65f);
     }
 }
