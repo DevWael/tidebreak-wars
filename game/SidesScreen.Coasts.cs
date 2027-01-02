@@ -35,20 +35,26 @@ public abstract partial class SidesScreen
         left.AddChild(room);
         AddSign(room, _drawing.Count > 0 && _drawing[0].Visible);
 
-        var shores = new GridContainer { Columns = 3, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        // The two that one makes stand above those that are there. Together they are as high as the large picture, and no row has a hole.
+        VBoxContainer all = Menu.Column(both, 8, true);
+        HBoxContainer first = Menu.Row(all, 8);
+        int count = MatchChoice.Open.Length;
+        var shores = new GridContainer { Columns = new[] { 4, 3, 5 }.MinBy(c => (c - count % c) % c), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+        first.SizeFlagsVertical = SizeFlags.ExpandFill;
+        shores.SizeFlagsStretchRatio = (count + shores.Columns - 1) / shores.Columns;
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 8); // no text
-        both.AddChild(shores);
-        Shore(null, () => { if (!MatchChoice.OnCoast) ChooseCoast(); }).Name = "NewCoast"; // no text
-        AddOwn(shores, room, high);
-        foreach (MapPlan plan in MatchChoice.Open) Shore(plan, () => MatchChoice.SetMap(plan.Title)).Name = $"Coast{plan.Id}"; // no text
+        all.AddChild(shores);
+        Shore(first, null, () => { if (!MatchChoice.OnCoast) ChooseCoast(); }).Name = "NewCoast"; // no text
+        AddOwn(first, room, high);
+        foreach (MapPlan plan in MatchChoice.Open) Shore(shores, plan, () => MatchChoice.SetMap(plan.Title)).Name = $"Coast{plan.Id}"; // no text
         Refresh();
         Reach(_window);
 
-        SetupScreen.ShoreKey Shore(MapPlan? plan, Action choose)
+        SetupScreen.ShoreKey Shore(Container into, MapPlan? plan, Action choose)
         {
-            var key = new SetupScreen.ShoreKey(plan) { CustomMinimumSize = new Vector2(0, high), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            var key = new SetupScreen.ShoreKey(plan) { CustomMinimumSize = new Vector2(0, high), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
             key.Pressed += () => { Main.Click(); choose(); ShowMap(); };
-            shores.AddChild(key);
+            into.AddChild(key);
             _shores.Add(key);
             return key;
         }
@@ -83,7 +89,7 @@ public abstract partial class SidesScreen
         if (_head is not { } head || !IsInstanceValid(head) || _shores.Count == 0) return;
         head.Show(Shown(MatchChoice.Map).Caps(), MatchChoice.OnCoast ? MatchChoice.CoastNumber : null, OffersAnother);
         // The arrows would jump over them.
-        foreach (SetupScreen.ShoreKey key in _shores) key.FocusNeighborTop = MatchChoice.OnCoast && key.GetIndex() < 3 ? key.GetPathTo(head.Another) : "";
+        foreach (SetupScreen.ShoreKey key in _shores) key.FocusNeighborTop = MatchChoice.OnCoast && key.GetParent() == _shores[0].GetParent() ? key.GetPathTo(head.Another) : "";
         head.Below(_shores[0]);
     }
 
