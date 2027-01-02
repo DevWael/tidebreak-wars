@@ -26,7 +26,7 @@ internal sealed class ItSwims : Situation
         d.Aim(new("get", d.Words("goal-get"), "shed"));
         d.Aim(new("home", d.Words("goal-home"), "sand", Escort: "tank", Carry: "tank"));
         d.Aim(new("guard", d.Words("goal-guard"), "sand", Until: TidePhase.Rising));
-        d.Aim(new("leave", d.Words("goal-leave"), "home", Until: TidePhase.Flood));
+        d.Aim(new("leave", d.Words("goal-leave"), "home", Until: TidePhase.Flood, Runs: true));
         d.Aim(new("wait", d.Words("goal-wait"), "home"));
 
         d.On("start", [], Goal("get"), d.Say(d.Pal, "start"));
@@ -36,10 +36,11 @@ internal sealed class ItSwims : Situation
         // It stops for its own reasons, in the middle of the sea floor.
         d.On("turn", [After("got", 4), new(Near: "sand", Who: "tank", Least: 1)], Done("home"), Goal("guard"), new(Join: "tank", Player: 1), new(Order: "tank", Task: MissionTask.Guard), d.Say(d.Pal, "turn"));
         d.On("why", [After("turn", 7)], d.Say(d.Pal, "why"));
-        d.Waves("chase", "turn", 6, 24, 5, 2_000, ["behind"], "sand", "leave-it");
-        // If the sea is far away they do not wait for it until they are old.
-        d.On("hurry", [After("turn", 30), Sea(TidePhase.Ebb)], new MissionDeed(Skip: All(50)));
-        d.On("leave-it", [After("turn", 14), Sea(TidePhase.Rising)], [Done("guard"), Goal("leave"), d.Say(d.Pal, "leave"), Show("sand", 90), .. d.Foes("behind", 7_500, "sand", "crowd", bold: true, parts: Heavy)]);
+        d.Waves("chase", "turn", 5, 18, 2, 1_900, ["behind"], "sand", "leave-it");
+        // The great crowd is on its way before the sea turns, and never looks at it.
+        d.On("crowd", [After("turn", 12)], d.Foes("behind", 7_500, "sand", "crowd", bold: true, parts: Heavy));
+        d.On("crowd-too", [After("turn", 20)], d.Foes("behind", 7_500, "sand", "crowd", bold: true, parts: Heavy));
+        d.On("leave-it", [After("turn", 32)], [new(Skip: All(150)), Done("guard"), Goal("leave"), d.Say(d.Pal, "leave"), Show("sand", 100)]);
         d.On("laughs", [After("leave-it", 8)], d.Say(d.Foe, "leave-foe"));
         d.On("swims", [After("leave-it"), Sea(TidePhase.Flood)], [Done("leave"), Goal("wait"), new(Order: "tank", Task: MissionTask.Move, To: "home"), d.Say(d.Pal, "swims"), .. d.Foes("behind", 2_600, "home", "raiders", swims: true)]);
         d.On("swims-foe", [After("swims", 7)], d.Say(d.Foe, "swims-foe"));

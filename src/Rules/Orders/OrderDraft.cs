@@ -6,7 +6,7 @@ internal enum Twist { None, NoTanks, Afloat, LongGuns, OneGiant, Night, Fog, Hun
 /// <summary>A situation: a beginning, a turn in the middle, and an end that looks back at the beginning. There is a file for each.</summary>
 internal abstract class Situation
 {
-    public static readonly Situation[] All = [new LastShip(), new WrongWay(), new ItSwims(), new RedLight(), new TwoVoices()];
+    public static readonly Situation[] All = [new LastShip(), new WrongWay(), new ItSwims(), new RedLight(), new TwoVoices(), new TheTap(), new SevenTrucks(), new TowRope(), new BothAreRight(), new ThreeTenants(), new SameAccount(), new TheBailiff(), new LetHimSleep(), new TheTable()];
 
     public abstract string Id { get; }
     /// <summary>What may be different in it.</summary>
@@ -39,6 +39,8 @@ internal sealed class OrderDraft
     public readonly List<MissionPlayer> Players = [];
     public readonly List<string> Forbidden = [];
     public int SeaFrom, Money, Minutes = 10;
+    /// <summary>The forts of the map can be held, and their guns shoot for whoever has them.</summary>
+    public bool Forts;
     public MissionQuiet? Quiet;
     public MissionTruce? Truce;
     public DayChoice Hour = DayChoice.Day;
@@ -173,7 +175,7 @@ internal sealed class OrderDraft
     public static MissionQuestion Sea(TidePhase phase) => new(Tide: phase);
 
     public void On(string id, MissionQuestion[] when, params MissionDeed[] does) => Events.Add(new(id, does, when));
-    public void On(string id, MissionQuestion[] when, int wait, params MissionDeed[] does) => Events.Add(new(id, does, when, All(wait)));
+    public void Later(string id, MissionQuestion[] when, int wait, params MissionDeed[] does) => Events.Add(new(id, does, when, All(wait)));
     public void Often(string id, MissionQuestion[] when, int every, int times, string? until, params MissionDeed[] does) => Events.Add(new(id, does, when, Every: All(every), Times: times, Until: until));
 
     /// <summary>Waves one after the other, each with other people, from the places in turn.</summary>
@@ -206,7 +208,7 @@ internal sealed class OrderDraft
         On("won", [After("over", words.Length * 5 + 1)], new MissionDeed(End: "won"));
     }
 
-    public void Lost(string id, string moment, params MissionQuestion[] when) => On(id, [.. when, Not("over")], 6, new MissionDeed(End: "lost", Text: Words(moment)));
+    public void Lost(string id, string moment, params MissionQuestion[] when) => Later(id, [.. when, Not("over")], 6, new MissionDeed(End: "lost", Text: Words(moment)));
 
     /// <summary>Whoever has hardly anybody left gets somebody: a mission cannot become impossible.</summary>
     public void Help(string at, int money, string until = "over")
@@ -235,7 +237,7 @@ internal sealed class OrderDraft
         string mood = Code.Mood switch { 1 => "beaten", 2 => "won", 3 => "twice", _ => "first" };
         MissionDeed greets = Say(Foe, mood, "any"), asks = Say(Pal, "order");
         return new MissionPlan(FieldOrder.IdOf(_number, two), "orders", 0, Words("title"), Coast.Map, Long ? Minutes * 2 : Minutes, [new(Pal, asks.Text!, asks.Mood), new(Foe, greets.Text!, greets.Mood)], [.. Players], Places, [.. Goals], [.. Events], [.. Units],
-            Sea: Long ? SeaSpeed.Slow : SeaSpeed.Normal, Hour: Hour, Weather: Weather, Money: Money > 0 ? All(Money) : null, Forbidden: Forbidden.Count > 0 ? [.. Forbidden] : null, Seed: Code.Seed + 1, Things: Things.Count > 0 ? [.. Things] : null, SeaFrom: SeaFrom, Look: Look, Quiet: Quiet, Truce: Truce,
+            Sea: Long ? SeaSpeed.Slow : SeaSpeed.Normal, Hour: Hour, Weather: Weather, Landmarks: Forts, Money: Money > 0 ? All(Money) : null, Forbidden: Forbidden.Count > 0 ? [.. Forbidden] : null, Seed: Code.Seed + 1, Things: Things.Count > 0 ? [.. Things] : null, SeaFrom: SeaFrom, Look: Look, Quiet: Quiet, Truce: Truce,
             Friend: two ? 1 : 0, Of: two ? FieldOrder.IdOf(_number) : null, Parts: two ? Parts : null, Order: new(_number, _situation.Id, Code.Hard, Code.Mood, Code.Wear, sign, words, Foe, Pal, Coast.Number));
     }
 }

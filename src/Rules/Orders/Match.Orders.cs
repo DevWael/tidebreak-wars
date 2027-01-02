@@ -9,7 +9,7 @@ public sealed partial class Match
     private void Mirror(MissionDeed deed)
     {
         HashSet<int> given = [.. Mission!.Units.Select(u => u.Id)];
-        string tag = deed.Order ?? "";
+        const string tag = "";
         foreach (IGrouping<int, int> kind in Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.Kind[i] is not (Mover.Fixed or Mover.Air or Mover.Ship) && World.TypeOf(i).Damage > 0 && !World.TypeOf(i).IsGiant && !given.Contains(World.IdOf(i))).GroupBy(i => World.Type[i]).OrderBy(g => g.Key).ToArray())
             Send(new MissionGroup(World.Types[kind.Key].Id, deed.Player, deed.At!, OrderDraft.All(Math.Min(MostCopies, (kind.Count() * deed.Mirror + 50) / 100)), tag, MissionTask.Attack, deed.To), quietly: false);
     }

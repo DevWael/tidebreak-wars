@@ -338,3 +338,379 @@ end-last | | happy | Your shoes are fine. Come home.
 end-last | | calm | I have looked. They are not open.
 lost | | | Nobody was there to help in time.
 lost-slow | | | It took too long, and both voices are silent.
+
+[tap]
+title | | | Who Turned Off the Sea?
+title | | | Crates on the Sea Floor
+title | | | The Sea Is Out
+title | | | Please Do Not Touch
+order | | calm | The sea left last night and has not come back. There are crates on its floor.
+order | | happy | No sea since yesterday! Nobody knows why. Open what it has left behind.
+goal | | | Open the crates
+goal-run | | | Home, off the sea floor!
+goal-hold | | | Hold the shore
+start | | calm | No water since last night, and nobody has signed for it. Open the crates, near ones first.
+start | | happy | It is as if somebody had turned it off. Take what you find, all crates are open to everybody.
+start-foe | | happy | Crates without an owner? I am an owner! Everybody, to the beach!
+start-foe | | calm | I count six crates. I shall take seven.
+start-foe | russia | calm | Crates. Mine.
+start-foe | germany | calm | I have a form for lost property. I fill it in first, and then I take it.
+start-foe | iran | calm | The gulls walk today. That is a bad sign, but the crates look good.
+box1 | | happy | There were people in it! They say that it was warm and a little dull.
+box1 | | amused | Three teams with rockets, and a note: do not stack.
+box2 | | happy | Tanks! In a crate! Somebody has packed them very well.
+box2 | | happy | That one was heavy. Two tanks, still with paper around them.
+box3 | | amused | That one was mine, and I was in it. Good morning!
+box3 | | happy | Surprise! My people have waited in there since Tuesday.
+box4 | | happy | The further out, the better. But it is a long way back, if the sea has an idea.
+box4 | | happy | Good ones! One more, out there. It hums. Do you hear that?
+turn | | worried | That is no crate, that is a tap. Who has turned it on? You? Then RUN!
+turn | | worried | It says: main tap, sea, please do not touch. And now it is open. Home! Home!
+turn-foe | | worried | What have you touched? Why is my left foot wet?
+turn-foe | | happy | They run away and leave us everything? All of you, forward! What is that noise?
+turn-foe | north-korea | worried | My floor was dry this morning. I had it in writing.
+water | | happy | There it is again, all of it. I had missed it a little.
+water | | calm | The sea is back, and it does not look as if it wanted to talk about it.
+end | | happy | So that was it. Somebody had turned off the sea, and you have turned it on.
+end | | happy | The mystery of last night is solved. I write down: it was the tap.
+end-foe | | embarrassed | It was me. Last night, by mistake. I thought that it was for the heating.
+end-foe | | embarrassed | I only wanted to see what was under it. Please do not tell the fish.
+end-last | | happy | We hang up a sign. It says: please do not touch, and thank you.
+end-last | | calm | I keep the handle in my desk from now on.
+lost | | | The shore was lost.
+lost-old | | | The others were quicker, and they have all the crates.
+
+[seven]
+title | | | Six Trucks
+title | | | One Too Many
+title | | | Count Again
+title | | | The Long Road with Six Trucks
+name | | | Post Truck
+name | | | Bread Truck
+name | | | Circus Truck
+order | | calm | Six trucks have to get through. Six. I have counted them myself.
+order | | calm | Bring six trucks to the other end of this road. The road has opinions.
+goal | | | Bring the trucks through
+goal-look | | | Stand beside each truck
+goal-catch | | | Stop the seventh truck
+goal-hold | | | Hold out at the end
+start | | calm | Six trucks. One, two, three, four, five, six. They follow you.
+start | | happy | Six drivers, six thermos flasks. I have counted both. They drive when you drive.
+start | germany | calm | Six trucks. Counted, listed, stamped. Six.
+start | russia | calm | Six.
+arrive | | calm | First stop. Five minutes, then on. I count, as one does. One, two, three...
+arrive | | calm | A short rest. Everybody stays near his truck while I count.
+turn | | worried | ...six, seven. Seven? Why are there seven?
+turn | | worried | Seven. I have counted from the left and from the right. There are seven.
+how | | calm | They all look the same. Put somebody beside each one, and let him look in.
+how | | calm | One of them is not ours. Go close to each, one after the other.
+honest1 | | calm | This one is honest. Flour, and a cat.
+honest1 | | amused | This one is ours. He shows me photographs of his children. All of them.
+honest2 | | calm | That one is ours too. He sings, but that is not forbidden.
+honest2 | | calm | Ours. I know that dent, it is from me.
+found | | embarrassed | Oh. Good day. Is this not the road to the beach? Then I am off!
+found | | worried | They have seen me! Drive! No, the other pedal!
+found | pakistan | embarrassed | I only wanted to ask whether you had sugar. I am going, I am going.
+caught | | happy | That was the seventh. Now there are six again. I count once more, to be sure.
+caught | | happy | Got him! In the back was a radio as large as a cupboard. On we go.
+gone | | happy | Thank you for the ride! Now I know your road, and my friends know it too.
+gone | | happy | Your bread is good. And your secrets are in my notebook. Goodbye!
+bend | | calm | Half way. I do not count now. I do not want to know.
+bend | | calm | Still on the road. Somebody waits for us at the end, I would bet a tyre on it.
+in | | happy | They are in! Shut the gate, and keep everybody out while we unload.
+in | | happy | We are there! Put the kettle on, and somebody hold the door.
+end | | calm | And now I count. One, two, three, four, five, six. That was all I wanted.
+end | | happy | Six left, six arrived. In between I have aged a little.
+end-foe | | calm | Your trucks have no radio and no heating. I have sat in better ones.
+end-foe | | amused | I liked it with you. Do you need a driver? I have my own truck.
+end-last | | calm | Wait. Why are there six cups and seven people?
+end-last | | happy | Next time I paint numbers on them. Large ones.
+lost | | | All the trucks were lost.
+lost-slow | | | Nobody wanted the bread any more.
+
+[rope]
+title | | | The Tow Rope
+title | | | First One Up Wins
+title | | | The Short Way
+title | | | Who Brings a Rope?
+order | | happy | A race to the hill. You have the road, and the others know a short way.
+order | | calm | Whoever is first on that hill has it. Please be first.
+goal | | | Be first on the hill
+goal-pull | | | Pull them out, or stay here
+goal-hold | | | Hold the hill
+start-foe | | happy | The one who loses pays for lunch! I take the short way, over the sand.
+start-foe | | happy | You take the road? How sweet. I know a short way. See you up there!
+start-foe | russia | calm | Race. I go straight.
+start-foe | ukraine | happy | A race? With ME? Oh, this is the best day of my life!
+start-foe | germany | calm | The short way saves four minutes. I have measured it, on paper.
+start | | calm | The short way? Over there? I would not. But nobody asks me.
+start | | calm | Let them go. I have seen that sand, and that sand has seen tanks.
+sit | | calm | Somebody already sits on the hill. Nobody has invited them. Ask them to leave.
+sit | | calm | Careful. There are people up there, and they do not race.
+first | | happy | You are first! And where are the others? They should have been here long ago.
+first | | happy | We have won! I can see nobody. That is strange. They had the short way.
+turn | | embarrassed | This is embarrassing. We are stuck. In the sand. The sea is coming, is it not?
+turn | | embarrassed | I do not ask you for anything. I only ask whether you have a rope.
+turn | russia | embarrassed | Stuck. Hm. Rope?
+turn | ukraine | embarrassed | All right, laugh. Are you done? Now come and pull, PLEASE, it is getting wet!
+turn | germany | embarrassed | The sand was not on my plan. Would you have a rope? I return everything.
+advice | | calm | You could go down and help. Or you stay and say nothing. I have not seen anything.
+advice | | calm | Nobody would blame you if you stay up here. Except me, a little.
+helped | | touched | You have come down for us? I would have had a hundred reasons not to.
+helped | | touched | We are out! Say nothing. I know it. I pay for lunch.
+up | | worried | And now back up, quickly! Others have seen that the hill is empty.
+up | | worried | That was kind, and it was seen. Somebody else wants our hill now.
+alone | | tired | We have left the tanks and swim. The water is cold, and so are you.
+alone | | tired | No rope, then. I shall remember it. I have time to think, I am swimming.
+returns | | happy | You have trouble up there? Wait. Now it is me who brings the rope!
+returns | | happy | Is that hill still free? We come from below, and this time over the road!
+returned | | touched | They have come back. All of them. And they are on our side.
+returned | | happy | Look at that. They are still full of mud, and they fight for us.
+end | | happy | The hill is ours. And lunch is paid for. What was the rope worth? Everything.
+end | | happy | First on the hill, last in the mud. A good day for a rope.
+end-foe | | happy | So we are even. Tomorrow we race again. I have bought a longer rope.
+end-foe | | happy | I still say that it was the short way. Only a little deep.
+end-foe | russia | calm | Good rope. Even now.
+end-last | | happy | They want to know whether they may keep the rope, for luck.
+end-alone | | calm | We have the hill. It is quiet up here. Very quiet.
+end-wet | | tired | I have won too. I have learned who has a rope and says nothing.
+lost | | | The hill was lost.
+lost-slow | | | Nobody waits for the second one on the hill.
+
+[both]
+title | | | Nobody Wins Today
+title | | | Both of Them Are Right
+title | | | The Scales
+title | | | Keep Them Even
+order | | calm | Two enemies fight over one field. If one of them wins, we are next.
+order | | calm | They fight each other, and that suits us. See to it that it stays so.
+goal | | | Keep both of them alive
+goal-hit | usa | | Stop the Americans
+goal-hit | france | | Stop the French
+goal-hit | germany | | Stop the Germans
+goal-hit | pakistan | | Stop the Pakistanis
+goal-hit | ukraine | | Stop the Ukrainians
+goal-hit | russia | | Stop the Russians
+goal-hit | china | | Stop the Chinese
+goal-hit | egypt | | Stop the Egyptians
+goal-hit | north-korea | | Stop the North Koreans
+goal-hit | iran | | Stop the Iranians
+start | | calm | When the water is high, both go home. Until then: always hit whoever is winning.
+start | | calm | It is like a seesaw. Sit down where it goes up. At high water they all go home.
+offer | | happy | You there! Help me against the other one, and you have a friend for life.
+offer | | calm | I have nothing against you. Those over there, that is another matter. Shall we?
+offer | russia | calm | You. Me. Against them. Yes?
+offer | pakistan | happy | Drink a cup with me, and then help me. In this order.
+offer | germany | calm | I have made a contract for the two of us. You only have to sign.
+offer | france | calm | One of them has no style. I am the other one. The choice is easy.
+offer | egypt | happy | My friend! You have come to help ME, I see it in your eyes!
+thanks1 | | happy | You shoot at them? I knew it, you are on my side! Here, take this.
+thanks1 | | happy | That was for me? I shall not forget it. I send you something with tracks.
+thanks1 | russia | happy | You help. Good. Tank for you.
+thanks2 | | happy | Again you have saved me. We two against the world! Another present.
+thanks2 | | touched | I tell everybody about you. My best friend, I say. Take these.
+turn | | worried | They both think that you are their friend. Keep smiling, and keep shooting.
+turn | | amused | I have had two calls. Both thank you for the same thing. I said: you are welcome.
+toast | | happy | Tonight we celebrate, you and I! I have put you beside me.
+toast | | happy | Come at eight, my friend. Bring nobody. Above all, nobody from over there.
+end | | happy | I have won! Well, the others have not. And it was you who helped me.
+end | | happy | A victory! Mine! You come tonight, do you not? At eight.
+end | russia | happy | I won. You helped. Eat with me. Eight.
+end-last | | worried | Both have invited you, at eight, to the same place. I would be ill.
+end-last | | amused | Two dinners at eight, and both hosts believe that they have won. Wear good shoes.
+lost | | | One of them has won, and now comes for you.
+
+[fort]
+title | | | A Fort for One Tide
+title | | | Let Twice
+title | | | The Third Key
+title | | | Please Return It Clean
+order | | happy | I lend you my fort for one tide. Be out at low water, and mind the glasses.
+order | | calm | You need a fort? I have one free. From now until the water is gone again.
+goal-in | | | Go in before the sea comes
+goal-keep | | | Hold the fort until high water
+goal-tenant | | | Hold the fort
+goal-all | | | Hold it together until low water
+start | | calm | Drive over while it is dry. When the sea is there, nobody gets in any more. In theory.
+start | | happy | Over the sand, through the gate, then it is yours. At high water you have your peace.
+key | | calm | The key lies under the mat. Under the second mat. Nobody else knows about it.
+key | | happy | There is only this one key. I give it to very few people.
+inside | | happy | Welcome! The guns are on the left, the glasses are on the right. Use the left.
+inside | | calm | It is yours for one tide. I have written it in my book. Somewhere.
+second | | happy | Good evening! I have the key too. We have booked for tonight. And who are you?
+second | | worried | Somebody sits in my fort! I have paid for it! It says so, for this tide!
+second | france | calm | There are people in my box. I have tickets for this evening.
+second | germany | worried | This is my fort, from nineteen hours on. I have it in writing. Out!
+sorry | | embarrassed | Oh. Yes. I may have let it twice. Two people asked so nicely.
+sorry | | embarrassed | One fort, two bookings. That can happen. Do not open the door.
+turn | | worried | Wait! Stop shooting! Who are THEY? They have a key as well!
+turn | | worried | A moment. I count three of us. Is that still your fort or already theirs?
+three | | ashamed | Three. I have let it three times. The third one paid double. I am so sorry.
+three | | ashamed | That is the third one. I had hoped that nobody would notice. Hold together, you two!
+end | | embarrassed | The water leaves, and so does the rent. You get your money back. Both of you.
+end | | happy | One tide, as agreed. And not one glass is broken! Two. Two glasses.
+end-foe | | calm | It was nicer with two. Next time I ask who else has a key.
+end-foe | | happy | Good neighbours are rare. Same fort next month? We split the price.
+end-foe | russia | calm | Good walls. Good neighbour. Bad landlord.
+end-last | | happy | The mat is free again. I only ask: does anybody need a fort on Thursday?
+end-last | | calm | I have bought a new book for the bookings. And a second fort.
+lost | | | Somebody else has the fort now.
+lost-slow | | | The sea was there first, and the gate is shut.
+
+[bank]
+title | | | A Mistake at the Bank
+title | | | Four Golden Minutes
+title | | | The Same Account
+title | | | Rich Until Ten Past
+order | | happy | The bank has made a mistake, and it is in our favour. Spend it before they call.
+order | | happy | For four minutes we have money without end. Do not ask. Buy!
+goal | | | Buy what you like
+goal-bill | | | Hold the base
+start | | happy | Look at the account! Look at it! No, do not call them. Buy something!
+start | | happy | There is no end to this number. Four minutes, somebody at the bank is at lunch.
+hint | | calm | Something strange: each time that you buy, somebody else there says thank you.
+hint | | calm | Guns, walls, tanks, all of it. I only wonder whose money it really is.
+start-foe | | happy | A wonderful day! I have just become very rich. You too? What a coincidence.
+start-foe | | happy | My bank is so kind today. I have ordered. And ordered.
+soon | | worried | The telephone rings. It is the bank. I say that you are not at home.
+soon | | worried | The bank calls. I let it ring. Quick, one more thing!
+turn | | worried | That was the bank. One account, for both of you. They have bought what you have bought.
+turn | | worried | The money is gone. It was one account for two. Whatever you ordered, they have it too.
+turn-foe | | happy | So it was you who chose all this? You have taste. I bring it along.
+turn-foe | | happy | I had wondered who picks such good tanks. I show them to you. From near.
+mine | | amused | Do you know these? They are yours. They are also mine.
+mine | | happy | The same colour inside! The same smell! Only the other direction.
+last | | tired | That was the last of our shopping. I have only the receipts left.
+last | | worried | I have spent everything that you have spent. It was fun until just now.
+end | | happy | The account is closed. We have beaten our own shopping list.
+end | | happy | The bank apologises. It sends each of you a calendar.
+end-foe | | tired | We both owe them eleven millions. Shall we go there together?
+end-foe | | amused | Next time buy something slower. I could hardly keep up with us.
+end-last | | calm | The bank asks whether you are satisfied with its service. I have said: for four minutes.
+end-last | | happy | The one who was at lunch has come back. He sends his regards.
+
+[paper]
+title | | | One Thing After the Other
+title | | | Somebody with a Paper
+title | | | Number Twelve
+title | | | It Is Only a Formality
+order | | happy | You have everything today: guns, tanks, a colossus. What could go wrong?
+order | | calm | The largest army on this coast is yours. Hold this place with it. Easy.
+goal | | | Hold this place
+goal-last | | | Hold it with what is left
+start | | happy | Look at all that! I could stand here all day and count it.
+start | | happy | So many tanks that I have run out of fingers. Nothing can happen to us.
+start-foe | | calm | Good morning. I am not here to fight. I have a paper, and it is for you.
+start-foe | | calm | Please do not get up. I only have a small paper here, with a stamp.
+start-foe | russia | calm | I have paper. Read.
+start-foe | germany | happy | Good morning. Form eleven, in three copies. This will not hurt.
+takes-heavy | | calm | Point one: one colossus. I take it with me. Thank you, just leave the key in it.
+takes-heavy | | calm | It says here: the large one. Please step back, it turns badly.
+takes-guns | | calm | Next point: all long guns. You still have your hands.
+takes-guns | | calm | The long guns are on my list too. Sign here. And here. And here.
+takes-tanks | | calm | The tanks, please. All of them. You get a receipt, a very nice one.
+takes-tanks | | calm | Then the tanks. I am sorry. That is only how one says it.
+takes-own | | calm | And these. They look like your favourites. It says so, here at the bottom.
+takes-own | | calm | The last point: the ones that you like best. I do not make the rules.
+sigh | | worried | I can count it on my fingers again. I did not want that.
+sigh | | worried | Is there anything left that is not on that paper? Do not say it aloud.
+crowd | | worried | And THEY come now. All of them. We have some soldiers and a receipt.
+crowd | | worried | There they come. The large ones. And what have we? Three copies of form eleven.
+turn | | embarrassed | One moment. It says number twelve here. You are number twenty-one. Oh dear.
+turn | | embarrassed | May I see your number? Twenty-one? I had the paper upside down.
+turn | russia | embarrassed | Hm. Wrong house.
+sorry | | embarrassed | You get everything back, at once! And some of mine, for the trouble.
+sorry | | ashamed | All of it, back, washed! And these are from me. Do not tell my office.
+end-foe | | embarrassed | I have a form for this as well. It says: sorry. Three copies.
+end-foe | | calm | It was a pleasure to take it from you. And a greater one to bring it back.
+end | | happy | We have everything again. I have counted it, and I have run out of fingers.
+end | | happy | It is all there. Somebody has even cleaned the colossus.
+end-last | | calm | Now I have to go. Number twelve is waiting, and he knows nothing yet.
+end-last | | happy | I still need a signature. Nothing bad. Only that I was here.
+lost | | | The place was lost, and the paper was for somebody else.
+
+[sleep]
+title | | | Do Not Wake It
+title | | | Shh
+title | | | Somebody Sleeps Here
+title | | | On Tiptoe
+order | | calm | Beside the way sleeps something very large. Fetch my crate, and be quiet about it.
+order | | calm | There is a crate behind the giant. Every shot near it is one too many.
+goal | | | Fetch the crate, quietly
+goal-home | | | Home, on tiptoe
+goal-far | | | Stay away from the giant
+start | | calm | Shh. It has slept for two years. My crate lies right behind it. Who put it there?
+start | | calm | Quiet now. We go past it, fetch the crate, and go home. Nobody sneezes.
+warn | | worried | Every shot near it makes it turn over. It must not turn over too often.
+warn | | calm | If you have to shoot, do it far away from it. It is a light sleeper.
+got | | happy | You have the crate! Now back, on tiptoe. Tanks too.
+got | | happy | That is it. Nobody has noticed. Home, and do not touch anything.
+come | | happy | THERE you are! I have looked for you everywhere! I have brought music!
+come | | happy | HELLO! Why do you all walk so strangely?
+come | russia | happy | HELLO.
+come | germany | calm | Attention! Everybody in step! Left! Left! Louder!
+hush | | worried | No, no, no. Not here. Not so loud. Tell them. No, do not shout it!
+hush | | worried | They stand right beside it. I cannot look. Walk on, slowly, and do not stop.
+turn | | happy | What a beautiful statue! Soldiers! A salute, with everything that we have!
+turn | | happy | Is that a monument? For me? All guns: fire into the air!
+awake | | worried | It is awake. And it is not in a good mood. Away from it! Let them explain.
+awake | | worried | It gets up. It looks for whoever did that. That was not us! Go!
+early | | worried | You have woken it up! It is not in a good mood. Keep away from it!
+song | | calm | La, la, la. Shh. There. It likes that song. I learned it from my grandmother.
+song | | calm | I have read it a story over the loudspeaker. It is yawning. It sits down.
+end | | calm | It sleeps again. And in the crate? Two hundred pairs of slippers.
+end | | calm | Shh. All is as it was. Nearly. Of them there is not so much left.
+end-foe | | small voice | I would like to go home now. Quietly.
+end-foe | | small voice | That was no monument. I whisper now. I always whisper from now on.
+end-last | | calm | Good night. And nobody slams the door.
+end-last | | calm | Slippers for everybody. From tomorrow on we fight in slippers.
+lost | | | The crate and the shore were lost.
+lost-slow | | | It was quiet for too long, and the crate is gone.
+
+[table]
+title | | | A Table on the Sand
+title | | | Peace at Low Water
+title | | | Who Brings the Pen?
+title | | | Halfway
+name | | | The Table
+order | | calm | We sign for peace today. Halfway, on the sand, because neither goes to the other.
+order | | calm | There is a table in the middle of the sea floor, and nobody shoots beside it.
+goal | | | Go to the table
+goal-wait | | | Stand by, they are talking
+goal-guard | | | Protect the table
+goal-bring | | | Bring the table home
+goal-hold | | | Hold the shore, they are signing
+start | | calm | I have brought a table, two chairs and a clean cloth. Come and stand beside it.
+start | | calm | The table stands exactly in the middle. I have measured it twice, and so have they.
+start-foe | | calm | I come to the middle, not one step further. I have brought biscuits.
+start-foe | | calm | Good. Your people there, my people here. And nobody steps on the cloth.
+start-foe | russia | calm | I come. I sit. I sign. Maybe.
+start-foe | pakistan | happy | I bring the tea. A peace without tea is only a pause.
+sit | | calm | We sit. I have the worse chair. I say nothing. For the sake of peace.
+sit | | calm | So. Everybody is here. Who speaks first? Nobody? Good, that is a start.
+talk1 | | calm | Point one: you stop. Point two: we stop. Who wrote point three?
+talk1 | | calm | I want the hill. You may have the view.
+talk2 | | calm | Point three is the biscuits. They are in the middle, and they stay there.
+talk2 | | calm | You want the hill? Then we want it back on Sundays.
+talk3 | | happy | Agreed. I did not think that it would be so easy. Give me the pen.
+talk3 | | happy | Good. That is fair, and I am a little disappointed. Where do I sign?
+turn | | worried | Who are they? Did you invite them? I did not. Under the table!
+turn | | worried | Those are not ours. And not yours either? Somebody does not want this peace!
+join | | worried | Nobody shoots at my biscuits! My people, help them! Yes, THEM!
+join | | worried | This is OUR peace, and nobody breaks it but us! Everybody, together!
+water | | worried | And now the sea, as well. The table has to get out of here. Lift it!
+water | | worried | My shoes are wet. Halfway was a bad idea. Take the table to your shore, quickly!
+wheel | | calm | I hold the cups, you hold the cloth. Left. LEFT. The other left.
+wheel | | calm | Careful with the corner! I have only just agreed to all this.
+dry | | happy | Dry ground! Put it down. It is your side, I see that. I let it pass.
+dry | | happy | We are there. Now quickly, before somebody thinks it over. Me, for example.
+pen | | embarrassed | Small question. Who has the pen? I had it on the sand.
+pen | | embarrassed | The paper is wet. We can read it from behind. It is still a good peace.
+end-foe | | happy | Signed, with lipstick and jam. It is the best peace that I have ever made.
+end-foe | | happy | I have signed on your side of the sea. Nobody tells my people.
+end | | happy | Now it is done. And the better chair has gone home with the other side.
+end | | happy | There it stands, in writing: we stop. And we share the biscuits.
+end-last | | calm | It counts until the next low water, does it not? I only ask.
+end-last | | calm | I have read it once more. What is point three?
+lost | | | The table was lost, and the peace with it.
+lost-slow | | | They waited at the table, and nobody came.

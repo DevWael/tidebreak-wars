@@ -9,6 +9,7 @@ internal static class Orders
         string? Word(string name) => words.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         if (words is ["ground", ..]) { OrderGround.Write(words.Length > 1 ? words[1] : "data/orders/ground.json"); return 0; }
         if (words is ["play", ..]) { foreach (string number in words.Skip(1).Where(w => w.All(char.IsDigit))) Missions.PlayOrder(FieldOrder.Find(int.Parse(number))!, words.Contains("story"), words.Contains("trace"), int.Parse(Word("skill") ?? "100")); return 0; }
+        if (words is ["places", var which]) { MissionPlan plan = FieldOrder.Find(int.Parse(which))!; Console.WriteLine($"{plan.Title}, {plan.Map}: " + string.Join("  ", plan.Places.Select(p => $"{p.Key} {string.Join(",", p.Value)}"))); return 0; }
         if (words is ["make", var many, ..]) return Make(int.Parse(many), Word("only"), int.Parse(Word("hard") ?? "-1"), int.Parse(Word("from") ?? "0"), words.Contains("run"), words.Contains("all"), int.Parse(Word("skill") ?? "100"));
         return 1;
     }
