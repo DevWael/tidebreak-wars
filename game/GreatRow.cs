@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: the great moments of a match as one row (docs/great-moments.md, tools/great.sh). Each one happens in a match between two computers
 /// that has gone on for some minutes, and is seen from the usual height. --great=FOLDER --moment=KIND[:ID] with KIND strike, giant, felled, main, airship, wild, sea or
-/// victory, or walk, wade, fires or loses with a giant (GreatRow.Giants.cs), --ages=SECONDS,... around the blow, --minute=N when it begins, --map=NAME, --seed=N, --countries=ID,ID, --zoom=M, --aside=X,Z how far the view looks beside it.
+/// victory, or walk, wade, fires or loses with a giant (GreatRow.Giants.cs), --ages=SECONDS,... around the blow, --minute=N when it begins, --map=NAME, --seed=N, --countries=ID,ID, --zoom=M, --aside=X,Z how far the view looks beside it, --aside=weapon at the building that fires, and the ages are counted from the order.
 /// --hurt=25: a giant has only 25 % of its health before it falls. Use it with --fixed-fps 15. --preset=0 is Low. --teams=1v1v1v1v1v1v1v1 fills the field with other computers. --cost=1 says how long our own work for one picture took at most, --hear=1 (headless, without --fixed-fps) how loud it is.
 /// </summary>
 public sealed partial class GreatRow(Main main, string folder) : Node
@@ -22,6 +22,8 @@ public sealed partial class GreatRow(Main main, string folder) : Node
         catch (Exception problem) { GD.PrintErr(problem); }
         System.Environment.Exit(0); // it only takes pictures, so nothing has to be put away
     }
+
+    private Vector2 _weapon; // where the building stands that fires
 
     private int Type(string name) => World.Types.Find(name);
     private Vector2 Of(int unit) => new(World.X[unit] / 1000f, World.Y[unit] / 1000f);
@@ -76,17 +78,18 @@ public sealed partial class GreatRow(Main main, string folder) : Node
             {
                 case "strike":
                     int weapon = Put(id, 0, Of(MainOf(0)), 14);
+                    _weapon = Of(weapon);
                     World.Charge(weapon);
                     foreach (int _ in new int[3]) Put(own is "russia" or "china" or "iran" or "north-korea" or "egypt" ? "heat-plant" : "fusion-plant", 0, Of(MainOf(0)), 14);
                     _battle.SkipTo(World.Tick + 2);
                     typeof(PlayerState).GetProperty("Charge")!.SetValue(_battle.Match.Players[0], _battle.Match.ChargeNeeded(0)); // no text
-                    int to = CellAt(middle), side = CellAt(middle + new Vector2(-60, 25));
+                    int to = CellAt(middle), side = CellAt(middle + new Vector2(-60, 25)), steered = CellAt(middle + new Vector2(45, 20));
                     int before = _battle.Match.Strikes.Count;
                     blow = World.Tick + power!.Warning + 1;
                     _battle.Match.Give(new Command(0, OrderKind.Strike, power.Aim == Aim.Way ? side : to, -1, power.Aim == Aim.Places ? [to, to - 24, side] : [], CellEnd: power.Aim == Aim.Way ? to : side, Type: Type(id)));
                     _battle.SkipTo(World.Tick + 2);
                     if (_battle.Match.Strikes.Count == before) GD.Print("it did not start"); // no text
-                    if (power.Aim == Aim.Steered) act = () => { while (!_battle.CanHandOn) System.Threading.Thread.Yield(); if (World.Tick > blow + 40 && World.Tick % 10 == 0) _battle.Match.Give(new Command(0, OrderKind.Steer, CellAt(middle + new Vector2(45, 20)), -1, [])); };
+                    if (power.Aim == Aim.Steered) act = () => { while (!_battle.CanHandOn) System.Threading.Thread.Yield(); if (World.Tick > blow + 40 && World.Tick % 10 == 0) _battle.Match.Give(new Command(0, OrderKind.Steer, steered, -1, [])); };
                     break;
                 case "giant": // it gets up out of its dock
                     int dock = Put(id == "domna" ? "casting-pit" : "deep-cradle", 0, Of(MainOf(0)), 16);
@@ -126,7 +129,8 @@ public sealed partial class GreatRow(Main main, string folder) : Node
                     break;
             }
         }
-        if (Option("aside")?.Split(',') is { Length: 2 } aside) middle += new Vector2(aside[0].ToFloat(), aside[1].ToFloat());
+        if (Option("aside") == "weapon") (middle, blow) = (_weapon, _battle.Match.Strikes[^1].Start); // the side that fires
+        else if (Option("aside")?.Split(',') is { Length: 2 } aside) middle += new Vector2(aside[0].ToFloat(), aside[1].ToFloat());
         GD.Print($"{Option("moment")}: at {middle}, {watch.Elapsed.TotalSeconds:F0} s to get there"); // no text
         if (blow >= 0) _battle.SkipTo(Math.Max(World.Tick, blow + (int)(ages[0] * 20) - 100));
         _battle.ReadForShow();
