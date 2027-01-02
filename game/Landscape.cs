@@ -141,6 +141,7 @@ public sealed partial class Landscape
         Air = drawn.Look.Length > 0 ? System.Text.Json.JsonSerializer.Deserialize<Air>(drawn.Look, Air.Names)! : new Air();
         Parallel.For(0, High, row => { for (int n = row * Wide; n < (row + 1) * Wide; n++) _height[n] = drawn.Heights[n] / 100f; });
         Things = [.. Things.Where(t => !IsStranded(t))];
+        Things = OffVents(Things, MapFile.Plan(title));
         LeanAll();
     }
 
@@ -278,6 +279,15 @@ public sealed partial class Landscape
         var things = new Thing[reader.ReadInt32()];
         for (int n = 0; n < things.Length; n++) things[n] = new Thing(names[reader.ReadByte()], reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
         return things;
+    }
+
+    private const float OpenAround = 15;            // m: nearly the ring of a vent
+
+    /// <summary>No tree stands on a vent: some vents were moved after their coast was painted, into a grove.</summary>
+    private static Thing[] OffVents(Thing[] things, MapPlan plan)
+    {
+        (float X, float Z)[] vents = [.. plan.Vents.SelectMany(v => v.Places).SelectMany(p => p).Select(p => (p[0] / 1000f, p[1] / 1000f))];
+        return [.. things.Where(t => !Flora.IsPlant(t.Name) || !Array.Exists(vents, v => (v.X - t.X) * (v.X - t.X) + (v.Z - t.Z) * (v.Z - t.Z) < OpenAround * OpenAround))];
     }
 
     /// <summary>What belongs to the sea and lies in a meadow: no high water comes near it. Some map files have a few, from before their land was moved.</summary>

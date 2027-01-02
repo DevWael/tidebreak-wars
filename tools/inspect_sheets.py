@@ -3,6 +3,7 @@
 
   tools/inspect_sheets.py FOLDER [NAME ...] [--jobs=2] [--only=grass,sand,snow] [--missing] [--sheets]
      --still: only from the front, from behind, from 205 m and twice from very near, and no sheets: a minute for four buildings
+     --take=FILE: only these pictures, a line for each piece: halberd front shot-2. No sheets, and what is there already is not taken again
      --missing: only what has no pictures yet, to go on after a stop. --sheets: only the sheets, from pictures that are there
 """
 import csv, os, pathlib, subprocess, sys, time
@@ -13,6 +14,8 @@ folder = pathlib.Path(sys.argv[1]).resolve()
 wanted = [w for a in sys.argv[2:] if not a.startswith('--') for w in a.split(',')]
 options = dict((a[2:].split('=', 1) + [''])[:2] for a in sys.argv[2:] if a.startswith('--'))
 jobs, only = int(options.get('jobs', 2)), options.get('only', 'grass,sand,snow').split(',')
+take = {w[0]: w[1:] for line in open(options['take']) if (w := line.split())} if 'take' in options else None
+if take: wanted = wanted or list(take); options['missing'] = ''
 units = {u['id']: u for u in csv.DictReader(open(root / 'data/game/units.csv'))}
 if missing := [w for w in wanted if w not in units]: sys.exit('unknown: ' + ' '.join(missing))
 # The parts of the walking island only stand on the island (docs/walking-island.md), and the grounded aircraft are bodies for the rules that nobody sees.
@@ -29,6 +32,7 @@ LAST = {'grass': 'broken', 'sand': 'sand', 'snow': 'snow'}
 
 def done(ground, name):
     """Whether everything of this piece is there. The last picture of a flight of pictures tells it."""
+    if take: return all((pictures / f'{name}-{k}.png').exists() for k in take[name] if (k in ('sand', 'snow')) == (ground != 'grass') and (k == ground or ground == 'grass'))
     last = 'close-2' if ground == 'grass' and 'still' in options else 'fall-5' if ground == 'grass' and units[name]['weapon'] == '' else 'go-2' if ground == 'grass' and units[name]['mover'] != 'fixed' else LAST[ground]
     return (pictures / f'{name}-{last}.png').exists()
 
@@ -55,7 +59,7 @@ def run():
                 running = [r for r in running if r.poll() is None]
             running.append(subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 960x540x24', 'timeout', '-k', '5', os.environ.get('LIMIT', str(200 + 150 * len(who))), os.environ['GODOT'], '--path', str(root / 'game'),
                 '--audio-driver', 'Dummy', '--fixed-fps', '30', '--rendering-method', 'forward_plus', '--windowed', '--resolution', '960x540', '--',
-                f'--inspect={pictures}', '--rough', '--plain', '--quality=High', '--page-room=900', f'--ground={ground}', '--who=' + ','.join(who), *(['--still=yes'] if 'still' in options else [])], stdout=open(folder / f'log-{ground}-{number}.txt', 'w'), stderr=subprocess.STDOUT, env=lean))
+                f'--inspect={pictures}', '--rough', '--plain', '--quality=High', '--page-room=900', f'--ground={ground}', '--who=' + ','.join(who), *(['--still=yes'] if 'still' in options else []), *([f"--take={pathlib.Path(options['take']).resolve()}"] if take else [])], stdout=open(folder / f'log-{ground}-{number}.txt', 'w'), stderr=subprocess.STDOUT, env=lean))
         for one in running: one.wait()
 
 
@@ -100,6 +104,6 @@ def sheet(name):
 
 began = time.time()
 if 'sheets' not in options: run()
-if 'still' not in options:
+if 'still' not in options and not take:
     for name in ids: sheet(name)
 print(f'{len(ids)} pieces in {time.time() - began:.0f} s')

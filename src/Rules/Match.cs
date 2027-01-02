@@ -59,7 +59,7 @@ public sealed partial class Match
         _firstStrikeAt = AfterHighWater(map.Clock);
         World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Hour) };
         World.MoneyIsFree = UnlimitedMoney;
-        if (MissionPlan != null) Array.Fill(World.Wits, Wit.All & ~(Wit.Room | Wit.Musters | Wit.HelpsFar | Wit.Shelters | Wit.LeavesFire | (MissionPlan.IsSharp ? Wit.Queues : 0))); // missions are laid out by hand, and some became harder with it: docs/battle-look.md, docs/player.md, docs/veteran.md
+        if (MissionPlan != null) Array.Fill(World.Wits, Wit.All & ~(Wit.Passes | Wit.Room | Wit.Musters | Wit.HelpsFar | Wit.Shelters | Wit.LeavesFire | (MissionPlan.IsSharp ? Wit.Queues : 0))); // missions are laid out by hand, and some became harder with it: docs/battle-look.md, docs/player.md, docs/veteran.md
         if (MissionPlan is { } laid)
         {
             // Whom the story moves goes right to where the story says, and so does everybody in a sharp battle. Where something has to be brought to a

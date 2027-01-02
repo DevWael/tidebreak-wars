@@ -91,6 +91,27 @@ public partial class SelfTest
         float wobbles = 0, still = 1;
         for (int n = 0; n < 200; n++) { Basis now = Fly(Math.Min(1, n / 30f)); if (n is > 31 and < 50) wobbles = Math.Max(wobbles, Math.Abs(now.Z.Y)); still = Math.Abs(now.Z.Y) + Math.Abs(now.X.Y); }
         Check("an aircraft puts its nose down to start and up to stop, lies into a curve, and wobbles when it touches down", starts is < -0.08f and > -0.6f && stops > 0.03f && curve > 0.06f && wobbles > 0.01f && still < 0.004f, $"starts {starts:F2}, stops {stops:F2}, curve {curve:F2}, wobbles {wobbles:F3}, still {still:F4}");
+        // Jets: first it rolls, and then its nose comes around. A fighter is there before a bomber has begun.
+        float Rolls(string id)
+        {
+            UnitType jet = types.All.First(t => t.Id == id);
+            (var sky, float way, float x, float z, int first, float most_) = (new Soaring(), 0, 0, 0, 0, 0);
+            for (int n = 0; n < 90; n++)
+            {
+                clock += dt;
+                if (n > 30) way += jet.Turn * Tide.TicksPerSecond / 1000f * dt;
+                (x, z) = (x + Mathf.Sin(way) * jet.Speed * 0.02f * dt, z + Mathf.Cos(way) * jet.Speed * 0.02f * dt);
+                Basis now = sky.Lean(3, jet, new Vector3(x, 20, z), way, 0, false, clock, dt, out _, 20);
+                most_ = Math.Max(most_, Math.Abs(now.X.Y));
+                if (first == 0 && Math.Abs(now.X.Y) > 0.3f) first = n - 30;
+                if (Math.Abs(Mathf.AngleDifference(Mathf.Atan2(now.Z.X, now.Z.Z), way)) > 0.36f) first = 999;
+            }
+            return first == 0 || most_ < 0.3f ? 998 : first * dt;
+        }
+        (float quick, float slow) = (Rolls("kestrel"), Rolls("nightjar"));
+        Check("a fighter snaps into its curve, a bomber takes its time, and both look where they fly", quick < 0.3f && slow > quick * 1.3f && slow < 2, $"{quick:F2} s and {slow:F2} s");
+        string[] stiff_ = [.. UnitModels.WithoutTheirSurfaces()];
+        Check("every aircraft has the flaps and rudders of the table in its file", stiff_.Length == 0, string.Join(" ", stiff_));
         Basis lies = Basis.Identity;
         for (int n = 0; n < 150; n++) lies = air.Lists(1, ship, true, false, dt);
         bool tilted = Math.Abs(lies.X.Y) > 0.06f;

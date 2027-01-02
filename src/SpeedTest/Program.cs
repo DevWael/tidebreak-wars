@@ -145,6 +145,8 @@ if (mode == "shores") return LandingCheck.Shores();
 if (mode == "landings") return LandingCheck.Show(named ?? "Wadden Sea", Number(1, 6), Level(2), sea, args);
 if (mode == "room") { Room.Show(args.Skip(1).FirstOrDefault()); return 0; }
 if (mode == "economy") return Economy.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), args);
+if (mode == "fronts" && args.Length > 1 && args[1] == "arrive") return Fronts.Arrive(named ?? "Storm Coast", Number(2, 7), Level(3), args);
+if (mode == "fronts") return Fronts.Show(Number(1, 12000), args[1..]);
 if (mode == "armies") return Armies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "1v1", Number(2, 12), Level(3), args);
 if (mode == "gold") return GoldCheck.Show(named, Number(1, 6), args.Contains("story"));
 if (mode == "walls") { WallCheck.Show(named); return 0; }
