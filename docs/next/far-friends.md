@@ -14,6 +14,7 @@ Friends play together over the internet without an account, without a server of 
 
 - **Everybody near me:** as today. The match stands in the list of the house, and whoever has the code can come too.
 - **Only with the code:** it stands in no list, nobody can join, watch or take an army without the code, and the large key of somebody else never points to it (`TogetherScreen.LookBeside`).
+- **Everybody:** the match stands in a list of open matches for everybody in the world with the same version. One press joins, without a code and without a knock. Built last, and only when codes work well. Strangers see each other's internet address, so the page asks once before the first time. The host can send somebody away. No chat.
 
 ## How they find each other
 
