@@ -21,8 +21,11 @@ from places import Finder
 NAME = "ember"
 WIDE, HIGH = 1980, 1960
 SEED = 7307
-# Start 4 held 3 vents at minute 10 where start 5 held 8, and won 4 of 28 (docs/fair-countries.md). Two vents in the middle that hardly anybody used lie near it now.
-FAIRER = {"vents": {"Crater Vent": ("Valley Vent", (1525, 997)), "Sulphur Floor Vent": ("Fell Vent", (1357, 685))}}
+# Starts 3 and 4 held 3 to 5 vents at minute 10 where their neighbours held 7 or 8, and start 8 lost to 1 (docs/fair-countries.md). So vents of nobody lie near them now.
+FAIRER = {"vents": {
+    "Crater Vent": ("Valley Vent", (1525, 997)), "Sulphur Floor Vent": ("Fell Vent", (1357, 685)), "Gorge Mouth Vent": ("Headland Vent", (1309, 469)),
+    "Steam Floor Vent": ("Village Vent", (1477, 709)), "Battery Vent": ("Quarry Vent", (637, 1093)),
+}}
 LOOK = {"sun": [-42, -66], "sun_colour": "fff0dc", "sun_energy": 2.0, "sky_top": "5c86a6", "sky_horizon": "dfe4e0", "exposure": 0.92, "saturation": 0.98, "snow": 0.0, "water": [0.86, 1.06, 1.04]}
 MIDDLE_AT = (985, 975)
 

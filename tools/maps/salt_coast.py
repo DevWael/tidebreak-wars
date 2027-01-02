@@ -35,7 +35,7 @@ FAIRER = {
         "Island Vent": ("Village Vent", (827, 221)),
         "East Canyon Vent": ("Beach Vent", (551, 421)),
     },
-    "salvage": [(827, 173), (1127, 207), (953, 139), (1055, 577), (813, 519), (333, 249), (555, 573), (609, 277), (211, 455)],
+    "salvage": [(827, 173), (1127, 207), (953, 139), (1055, 577), (813, 519), (333, 249), (555, 573), (609, 277), (1093, 157)],  # the last one lay at (211, 455): docs/fair-countries.md
 }
 
 # ---- The plan, drawn by hand. x goes east, z goes south ----

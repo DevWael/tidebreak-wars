@@ -452,7 +452,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Pike** | 1,100 | 18 s | 1,400 hull | 7.6 m/s | 95 m | Dry Dock | Tech Works |
 | **Splinter** | 480 | 10 s | 460 hull | 13 m/s | 95 m | Dry Dock | — |
 | **Bristler** | 1,200 | 17 s | 1,300 hull | 8 m/s | 115 m | Dry Dock | Drill Hall |
-| **Groundswell** | 2,700 | 32 s | 3,300 hull | 5.2 m/s | 90 m | Dry Dock | Tech Works |
+| **Groundswell** | 3,000 | 32 s | 3,300 hull | 5.2 m/s | 90 m | Dry Dock | Tech Works |
 | **Oxcart** | 1,000 | 16 s | 2,700 hull | 12.5 m/s | 85 m | Dry Dock | — |
 
 - **Pike.** Submarine. Enemies cannot see it under water. It also has a gun for targets on land.
@@ -489,7 +489,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Command Bastion** | 3,500 | 65 s | 6,000 heavy | — | 140 m | Command Bastion | Foundry |
 | **Heat Plant** | 650 | 16 s | 2,000 heavy | — | 60 m | Command Bastion | — |
-| **Extractor Bunker** | 1,450 | 22 s | 3,200 heavy | — | 60 m | Command Bastion | — |
+| **Extractor Bunker** | 1,350 | 22 s | 3,200 heavy | — | 60 m | Command Bastion | — |
 | **Drill Hall** | 450 | 15 s | 2,200 heavy | — | 60 m | Command Bastion | Heat Plant |
 | **Foundry** | 1,750 | 32 s | 3,700 heavy | — | 60 m | Command Bastion | Heat Plant |
 | **Dry Dock** | 1,550 | 30 s | 3,500 hull | — | 60 m | Command Bastion | Heat Plant |
@@ -759,7 +759,7 @@ What a country has besides that of its union, or instead of it. Where a building
 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Steppe Raider** | 640 | 9 s | 385 light | 14.5 m/s | 105 m | War Hangar | — |
+| **Steppe Raider** | 720 | 9 s | 385 light | 14.5 m/s | 105 m | War Hangar | — |
 | **Windmill Coil** | 900 | 17 s | 1,200 heavy | — | 110 m | Harbour Command | Barracks |
 | **Wind Rider** | 380 | 10 s | 620 infantry | 9.5 m/s | 90 m | Barracks | — |
 | **Wagon Fort** | 650 | 12 s | 1,200 light | 7.6 m/s | 80 m | War Hangar | Radar Uplink |

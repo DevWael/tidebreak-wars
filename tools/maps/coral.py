@@ -18,6 +18,8 @@ from places import Finder
 NAME = "coral"
 WIDE, HIGH = 2000, 1880
 SEED = 5113
+# Start 3 won 72 of 100 against 2 (docs/fair-countries.md): the vent between 3 and 4 lies near 2 now.
+FAIRER = {"vents": {"Lantern Gap Vent": ("Hill Vent", (757, 469))}}
 LOOK = {"sun": [-56, -64], "sun_colour": "fff2d8", "sun_energy": 2.05, "sky_top": "4a86b8", "sky_horizon": "d6e6e4", "exposure": 0.83, "saturation": 1.05, "water": [1.12, 1.26, 1.14]}
 
 # ---- The plan, drawn by hand, in metres ----
