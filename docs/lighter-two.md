@@ -142,3 +142,4 @@ Same seed, same moment, 1600 x 900, drawn without a graphics card: a base, the b
 - **A Mac and a real graphics card.** All of this was measured in the cloud without a screen. `tools/mac_speed.sh` tells on a Mac.
 - **A match together** was only played by the tests, not by people over a slow line.
 - **The large clean-up of 8 to 10 ms** was not looked into further: which lists live long enough to get into it is not known.
+- **The six rounds were measured before two small repairs and before the new walls and guns were joined.** After both, one round alone showed nothing worse than before, and one round says little.
