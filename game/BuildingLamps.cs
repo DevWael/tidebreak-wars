@@ -30,7 +30,7 @@ public partial class BuildingLamps : Node3D
         using Godot.FileAccess? file = Godot.FileAccess.Open("res://assets/buildings/places.lamps", Godot.FileAccess.ModeFlags.Read);
         if (file == null) return [];
         // The Fort Gun has no lamp in its model: its crew hang two lanterns on the carriage, or nobody finds it at night.
-        Lamp Lantern(float side) => new(new Vector3(side * 1.55f, 2.9f, -1.3f), new Vector3(side * 0.1f, 0, 0), new Color(1, 0.60f, 0.24f), 0.5f, true);
+        Lamp Lantern(float side) => new(new Vector3(side * 1.25f, 2.35f, -1.5f), new Vector3(side * 0.1f, 0, 0), new Color(1, 0.60f, 0.24f), 0.5f, true);
         Dictionary<string, Lamp[]> read = file.GetAsText().Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(l => l.Split(',')).GroupBy(l => l[0]).ToDictionary(g => g.Key, g => g.Select(l =>
         {
             float N(int n) => float.Parse(l[n], CultureInfo.InvariantCulture);

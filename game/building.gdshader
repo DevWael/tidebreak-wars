@@ -187,7 +187,7 @@ void fragment() {
 	// Fires breathe and flicker, each at its own pace, and higher while something is made. What is blue in the works of NATO beats slowly.
 	if (glow > 0.02) {
 		float own = floor(body.x * 0.45) * 1.7 + floor(body.z * 0.45) * 2.9 + MODEL_MATRIX[3].x;
-		if (colour.r > 2.2 * colour.g) glow *= mix(0.72, 1.30, busy) + 0.20 * sin(TIME * 6.1 + own) * sin(TIME * 2.7 + own * 1.9) + 0.14 * sin(TIME * 1.1 + own);
+		if (colour.r > 2.2 * colour.g) glow *= mix(0.80, 1.30, busy) + 0.34 * sin(TIME * 6.1 + own) * sin(TIME * 2.7 + own * 1.9) + 0.26 * sin(TIME * 1.1 + own);
 		else if (colour.b > 1.4 * colour.r) glow *= 0.95 + 0.22 * sin(TIME * 1.6 + MODEL_MATRIX[3].x);
 	}
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
