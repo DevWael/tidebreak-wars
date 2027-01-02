@@ -32,10 +32,9 @@ internal sealed partial class HomeDoor
         if (Interlocked.CompareExchange(ref _outside, outside, null) == null) _note($"the router has opened a door ({how})");
     }
 
-    private HomeDoor(int port, Action<string> note, IPAddress[] gateways) { (_port, _note) = (port, note); _all = Task.WhenAll([.. gateways.Select(g => Guard(() => ByPort(g))), Guard(() => ByUpnp(gateways))]); }
+    public HomeDoor(int port, Action<string> note) { (_port, _note) = (port, note); _all = Task.Run(Ask); }
 
-    /// <summary>Null when this computer is behind no router.</summary>
-    public static HomeDoor? Ask(int port, Action<string> note)
+    private async Task Ask()
     {
         IPAddress[] gateways;
         try
@@ -43,8 +42,8 @@ internal sealed partial class HomeDoor
             gateways = [.. NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback).SelectMany(n => n.GetIPProperties().GatewayAddresses)
                 .Select(g => g.Address).Where(a => a.AddressFamily == AddressFamily.InterNetwork && HouseCall.IsOfHouse(a)).Distinct().Take(3)];
         }
-        catch (Exception problem) when (problem is NetworkInformationException or PlatformNotSupportedException) { return null; }
-        return gateways.Length == 0 ? null : new HomeDoor(port, note, gateways);
+        catch (Exception problem) when (problem is NetworkInformationException or PlatformNotSupportedException) { return; }
+        if (gateways.Length > 0) await Task.WhenAll([.. gateways.Select(g => Guard(() => ByPort(g))), Guard(() => ByUpnp(gateways))]).ConfigureAwait(false); // else this computer is behind no router
     }
 
     private async Task Guard(Func<Task> work)

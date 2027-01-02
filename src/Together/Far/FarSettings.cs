@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.NetworkInformation;
 using System.Net.Sockets;
 
 namespace TidebreakWars.Together;
@@ -31,7 +30,7 @@ public sealed record FarSettings
 
     internal IPAddress[] Here()
     {
-        try { return [.. (Own?.Invoke() ?? HouseCall.AllOwn()).Distinct().Take(8)]; } catch (NetworkInformationException) { return []; }
+        return [.. (Own?.Invoke() ?? HouseCall.OwnNow()).Distinct().Take(8)];
     }
 
     /// <summary>Whether somebody far away can have this address. What a stranger tells must not lead into the own house, or to a service that answers with much.</summary>

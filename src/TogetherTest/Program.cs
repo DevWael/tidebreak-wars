@@ -139,7 +139,8 @@ end:
     Match? end = one.Match;
     double seconds = (over - began) / 1000.0;
     if (args.Contains("--ways")) foreach (string line in session.FarReport()) Say(line);
-    FarCarrier.LastWords();
+    session.Dispose();
+    FarCarrier.LastWords(3000); // the router closes its door
     if (end != null) Say($"{me.Name}: player {session.Player}, {end.World.Tick} ticks, winner {end.Winner}, {end.Log.Count} orders, {thefts.Count} thefts, print {end.Fingerprint():x16}, loads {one.Loads}, repairs {one.Repairs}, {seconds:F0} s, sent {((BadCarrier)way).Sent / Math.Max(1, end.World.Tick / 20.0):F0} bytes per second of the match, delay of an order {session.Delay:F0} ms, stood {one.Stood} ms");
     if (Text("out", "") is { Length: > 0 } file) File.WriteAllLines(file, prints.Concat(session.Log.Concat(session.FarReport()).Select(l => "# " + l)));
     return session.Stage == Stage.Refused ? 1 : 0;

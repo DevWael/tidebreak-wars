@@ -192,7 +192,7 @@ public sealed partial class FarCarrier
             _book.Begin(role == 3 ? _keys!.GuestName : _keys!.HostName, role switch { 1 => [_keys.GuestName], 2 => [_keys.GuestName, _keys.HostName], _ => [_keys.HostName] }, six, now);
         }
         else if (!wants && _book.Runs) _book.End();
-        if (wants && _settings.AsksRouter && !_doorAsked) { _doorAsked = true; _door = HomeDoor.Ask(Port, NoteLater); }
+        if (wants && _settings.AsksRouter && !_doorAsked) { _doorAsked = true; _door = new HomeDoor(Port, NoteLater); }
         while (_later.TryDequeue(out string? said)) Note(said);
         if (_door?.Outside is { } outside && !_doorKnown) { _doorKnown = true; _book.Door = outside.Port; _book.SayAgain(); }
         // Somebody of the house whom a friend far away cannot reach: for that one he has to know how he looks from outside.

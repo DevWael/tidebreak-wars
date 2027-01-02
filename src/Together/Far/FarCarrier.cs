@@ -172,6 +172,7 @@ public sealed partial class FarCarrier : ICarrier
     /// <summary>Two friends meet in no network at all, beside the game. The first time all of this runs it takes thirty milliseconds, and nobody shall see them.</summary>
     public static void Warm()
     {
+        _ = HouseCall.OwnNow();
         var village = new Village();
         TableCode code = TableCode.Draw();
         code.Keys.Wait();
@@ -184,7 +185,7 @@ public sealed partial class FarCarrier : ICarrier
     }
 
     /// <summary>When the game ends: a moment for the routers, to close what they have opened.</summary>
-    public static void LastWords() => HomeDoor.LastOnes();
+    public static void LastWords(int milliseconds = 1500) => HomeDoor.LastOnes(milliseconds);
 
     /// <summary>The same table once more, after a break: it begins with the addresses where everybody was.</summary>
     public FarCarrier Again(ICarrier inner, IPEndPoint? host = null) => new(inner, Code, _clock, _settings, _friends.Values.SelectMany(f => f.Ways.Where(w => w.AnsweredAt >= 0 && w.At != null).Select(w => w.At!)).Take(MostCalls)) { Seeks = Seeks, Prefers = host };

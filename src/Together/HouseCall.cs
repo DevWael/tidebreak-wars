@@ -110,18 +110,43 @@ public static class HouseCall
         if (IPAddress.IsLoopback(address)) return true;
         if (address.AddressFamily != AddressFamily.InterNetwork) return false;
         byte[] a = address.GetAddressBytes();
-        foreach ((UnicastIPAddressInformation way, _) in Ways())
+        foreach ((byte[] own, byte[] mask) in Here().Nets)
         {
-            byte[] own = way.Address.GetAddressBytes(), mask;
-            try { mask = way.IPv4Mask.GetAddressBytes(); } catch (PlatformNotSupportedException) { continue; }
             if (own[0] == 100 && own[1] is >= 64 and < 128) { if (mask.All(m => m == 255) && a[0] == 100 && a[1] is >= 64 and < 128) return true; continue; }
             if (mask[0] != 0 && IsOfHouse(address) && Enumerable.Range(0, 4).All(n => (own[n] & mask[n]) == (a[n] & mask[n]))) return true;
         }
         return false;
     }
 
+    private sealed record Place(IPAddress[] Own, (byte[] Own, byte[] Mask)[] Nets);
+    private static Place? _here;
+    private static long _hereAt;
+    private static Task? _looks;
+
+    // To ask the system for its networks can take longer than a picture, so it is asked beside the game, every five seconds at most.
+    private static Place Here()
+    {
+        if (_here == null) { (_hereAt, _here) = (Environment.TickCount64, Ask()); return _here; }
+        if (Environment.TickCount64 - Volatile.Read(ref _hereAt) > 5000 && _looks is null or { IsCompleted: true })
+        {
+            Volatile.Write(ref _hereAt, Environment.TickCount64);
+            _looks = Task.Run(() => Volatile.Write(ref _here, Ask()));
+            FarSettings.Usual.Works?.Invoke(_looks);
+        }
+        return _here;
+
+        static Place Ask()
+        {
+            try { return new Place([.. AllOwn()], [.. Ways().Select(w => { try { return (w.Address.Address.GetAddressBytes(), w.Address.IPv4Mask.GetAddressBytes()); } catch (PlatformNotSupportedException) { return ([0, 0, 0, 0], [0, 0, 0, 0]); } })]); }
+            catch (NetworkInformationException) { return new Place([], []); }
+        }
+    }
+
+    /// <summary>The addresses of this computer, as they were a moment ago.</summary>
+    internal static IPAddress[] OwnNow() => Here().Own;
+
     /// <summary>All addresses under which this computer may be reached: those of the house, of a private network, and the long ones that count everywhere.</summary>
-    internal static IEnumerable<IPAddress> AllOwn()
+    private static IEnumerable<IPAddress> AllOwn()
     {
         foreach (NetworkInterface one in NetworkInterface.GetAllNetworkInterfaces())
         {
