@@ -172,6 +172,31 @@ Still weak: **Quick Load** of soldiers is small, **Cover Tracks** is small (a sp
 
 **Sounds.** 17 short sounds, each in two forms, one for each kind of ability. Repairs, the star shell, the crate, the turret, the snare and the copies keep the sounds that they had. Measured, two different ones are never closer than 0.17, and two forms of the same one are at most 0.04 apart. Nobody has listened to them yet.
 
+## Balance at the end
+
+Hard against Hard, one against one, matches with an end only. By chance alone a number for one coast can be 5 points off with 90 matches, and twice that is possible.
+
+| Coast | After the work on abilities | With the new prices, fresh matches |
+| --- | --- | --- |
+| Great Delta | 100 of 215 (47 %) | 43 of 89 (48 %) |
+| Storm Coast | 118 of 210 (56 %) | 41 of 85 (48 %) |
+| Northern Fjords | 64 of 105 (61 %) | 33 of 80 (41 %) |
+| Salt Coast | 59 of 110 (54 %) | 49 of 86 (57 %) |
+| Amber Estuary | 55 of 92 (60 %) | 55 of 88 (62 %) |
+| Coral Isles | 71 of 115 (62 %) | 53 of 92 (58 %) |
+| Ember Island | 55 of 98 (56 %) | 51 of 97 (53 %) |
+| Sunken Harbour | 58 of 99 (59 %) | 51 of 99 (52 %) |
+| **All eight** | **580 of 1,044 (56 %)** | **376 of 716 (53 %)** |
+
+- **The abilities are not the reason.** The same 360 matches on the four small coasts went to NATO in 60 % with the old rules and in 59 % with the new ones.
+- **Great Delta** was 42 % in an earlier count of 179 matches and is 47 % and 48 % here. We found no cause in the coast itself, and the difference can be chance.
+- **What was wrong: money in the first five minutes.** At minute 5 the Soviet side had a quarter less army and earned 8 to 15 % less, with as many vents. Russia won 37 %, the United States 63 %.
+- **Cheaper buildings alone did nothing** (59 to 61 %, 354 matches).
+- **What moved it:** a cheaper Mule and a larger load for the Gold Crawler. With 800 in the crawler and the Mule at 720 on the small coasts and 740 on the large ones NATO fell from 60 to 50 % on the small coasts, but from 54 to 42 % on the large ones. So half of it was taken: Mule 765 (was 790), Gold Crawler 750 (was 700), buildings of Russia 99 (101), of Egypt 96 (97) and of Iran 96 (97), extractors of Russia 102.
+- **The countries stand closer:** 42 to 56 % with 135 to 151 matches each, before 37 to 63 %.
+
+**Not reached:** four of the eight coasts lie between 45 and 55 %. Amber Estuary, Coral Isles and Salt Coast are above, Northern Fjords is below. The new prices were counted with 100 matches for each coast and not with 240, so for these four nobody can say yet whether it is the coast or chance. What helps the small coasts hurts the large ones: the next step is the coasts themselves, not another price.
+
 ## For the player
 
 - **How many keys:** one, F. No place has to be clicked.
