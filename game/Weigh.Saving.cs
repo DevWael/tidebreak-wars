@@ -20,7 +20,7 @@ public partial class Weigh
     private async Task Saving()
     {
         int times = Option("times", "8").ToInt(); // no text
-        string map = Main.WantedMap ?? "Great Delta";
+        string map = Main.WantedMap ?? "Great Delta"; // no text
         MatchSetup setup = MatchSetup.Teams(3, map, "1v1v1v1v1v1v1v1", BotLevel.Admiral) with { UnlimitedMoney = true, PointsToWin = 1_000_000 }; // no text
         setup.Players[0] = setup.Players[0] with { Computer = null };
         _battle = main.StartMatch(setup);

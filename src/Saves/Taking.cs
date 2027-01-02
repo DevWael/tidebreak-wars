@@ -22,8 +22,8 @@ internal sealed class Taking
     private static readonly ConcurrentBag<byte[]> _chunks = []; // what older saves were written into
     private static List<Mark>? _oldMarks;
 
-    /// <summary>Something in the bytes that is only known at the end. When <see cref="Thing"/> is an array <see cref="To"/> says where it ends.</summary>
-    private readonly record struct Mark(Kind What, int At, int To, object? Thing);
+    /// <summary>Something in the bytes that is only known at the end. When <see cref="Thing"/> is an array <see cref="To"/> says where it ends, and <see cref="Last"/> which notes were made inside it: up to this one.</summary>
+    private readonly record struct Mark(Kind What, int At, int To, object? Thing, int Last = 0);
     private enum Kind : byte { New, Before, List, Later }
 
     /// <summary>A large list that the others look through. Every part of it has its own place.</summary>
@@ -65,7 +65,7 @@ internal sealed class Taking
         _marks.Add(new(Kind.New, pen.Length, 0, thing is Array ? thing : null)); // only arrays can be a part of what never changes, and so be known already
         return _marks.Count - 1;
     }
-    public void EndOf(int mark, Pen pen) { if (_marks[mark].Thing != null) _marks[mark] = _marks[mark] with { To = pen.Length }; }
+    public void EndOf(int mark, Pen pen) { if (_marks[mark].Thing != null) _marks[mark] = _marks[mark] with { To = pen.Length, Last = _marks.Count }; }
     /// <summary>The number of an object that was there before follows. It can get another one.</summary>
     public void Before(Pen pen) => _marks.Add(new(Kind.Before, pen.Length, 0, null));
     public void Later(Pen pen, Waiting things) => _marks.Add(new(Kind.Later, pen.Length, 0, things));
@@ -158,7 +158,7 @@ internal sealed class Taking
                     into(four);
                     numbers.Add(known);
                     // Whatever lies in it came with it.
-                    for (; m + 1 < _marks.Count && _marks[m + 1].At < mark.To; m++) if (_marks[m + 1] is { What: Kind.New, Thing: { } inside }) numbers.Add(late.Met[inside]);
+                    for (; m + 1 < mark.Last; m++) if (_marks[m + 1] is { What: Kind.New, Thing: { } inside }) numbers.Add(late.Met[inside]);
                     from = mark.To;
                     break;
                 case Kind.New:

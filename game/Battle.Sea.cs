@@ -28,10 +28,10 @@ public partial class Battle
     }
 
     // Three ask for the ground under each unit in each picture, one right after the other.
-    private (float X, float Z, float Y) _landAt = (float.NaN, 0, 0);
+    private (float X, float Z, float Y, int Changes) _landAt = (float.NaN, 0, 0, 0);
     private float LandAt(Vector3 place)
     {
-        if (_landAt.X != place.X || _landAt.Z != place.Z) _landAt = (place.X, place.Z, _terrain.Land.HeightAt(place.X, place.Z));
+        if (_landAt.X != place.X || _landAt.Z != place.Z || _landAt.Changes != _terrain.Land.Changes) _landAt = (place.X, place.Z, _terrain.Land.HeightAt(place.X, place.Z), _terrain.Land.Changes);
         return _landAt.Y;
     }
 

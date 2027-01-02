@@ -173,7 +173,7 @@ public partial class UnitModels
     private Man _posed; // the one who is drawn now, for a photo
     private readonly Stood[] _stood = new Stood[Snapshot.Capacity];
     private readonly Vector3[] _posts = new Vector3[Snapshot.Capacity * MostFigures];
-    private readonly (float X, float Z, float Y)[] _feet = new (float, float, float)[Snapshot.Capacity * MostFigures]; // where each man was last, and the ground there
+    private readonly (float X, float Z, float Y, float Squad)[] _feet = new (float, float, float, float)[Snapshot.Capacity * MostFigures]; // where each man was last, the ground there, and how high his squad stood
 
     private void DrawSquad(int unit, int m, UnitType type, Vector3 place, float heading, float? aim, bool moves, float burnt, int figures, Color colour, Func<float, float, float>? ground)
     {
@@ -215,10 +215,10 @@ public partial class UnitModels
             if (!seen) continue;
             Vector3 at = man.At;
             // Who stands still stands on the same ground, and it is asked again with the place of the squad. Not in the water, which rises.
-            ref (float X, float Z, float Y) foot = ref _feet[own];
+            ref (float X, float Z, float Y, float Squad) foot = ref _feet[own];
             if (ground == null) at.Y = place.Y;
-            else if (stands && foot.X == at.X && foot.Z == at.Z && foot.Y > place.Y - 1) at.Y = foot.Y;
-            else foot = (at.X, at.Z, at.Y = ground(at.X, at.Z));
+            else if (stands && foot.X == at.X && foot.Z == at.Z && foot.Squad == place.Y && foot.Y > place.Y - 1) at.Y = foot.Y;
+            else foot = (at.X, at.Z, at.Y = ground(at.X, at.Z), place.Y);
             if (OnRope(unit, n) is { } down)
             {
                 if (down <= 0) continue; // he is still inside
