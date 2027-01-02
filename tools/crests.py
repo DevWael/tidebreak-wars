@@ -110,7 +110,7 @@ def main():
         # A little larger than a capital letter, as the signs of a controller are.
         path.draw(TransformPen(Cu2QuPen(pen, 1.0, reverse_direction=True), (scale, 0, 0, -scale, side, 340 + 12 * scale)))
         glyphs[name] = pen.glyph()
-        widths[name] = (round(24 * scale + 2 * side), 0)
+        widths[name] = (round(24 * scale + 2 * side) + 150, 0)  # and the gap to the name
     font = FontBuilder(1000, isTTF=True)
     font.setupGlyphOrder(list(glyphs))
     font.setupCharacterMap({FIRST + n: f"uni{FIRST + n:04X}" for n in range(len(shapes))})

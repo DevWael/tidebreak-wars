@@ -23,7 +23,7 @@ public partial class Screens
             await Save("names-window", 6);
             main.Preview("gameplay");
             await Save("names-settings", 6);
-            main.Preview("together-list");
+            main.Preview("together");
             await Save("names-door", 10);
             main.Preview("together-host");
             await Save("names-table", 10);
@@ -37,18 +37,21 @@ public partial class Screens
             Sides.Persons = persons;
             MatchSetup setup = MatchSetup.SurviveTogether(8, "Storm Coast", BotLevel.Medium, null, null).With("egypt", "egypt", "russia") with { MapKnown = true }; // no text
             int[] colours = [0, 6, 1];
+            GetViewport().Disable3D = true; // the world is only drawn for the picture itself
             _battle = main.StartMatch(setup with { Players = [.. setup.Players.Select((p, n) => p with { Colour = colours[n], Start = n < 2 ? n + 3 : null })] });
             Sides.Persons = persons;
+            RenderingServer.RenderLoopEnabled = false; // nothing is drawn while the match runs: needs --fixed-fps
             await Settle();
             for (byte p = 0; p < 2; p++) _battle.Match.StandIn(p, BotLevel.Hard);
-            _battle.SkipTo(150 * Tide.TicksPerSecond);
+            _battle.SkipTo(45 * Tide.TicksPerSecond);
             for (byte p = 0; p < 2; p++) _battle.Match.StandAside(p);
             int[] bases = [.. Enumerable.Range(0, _battle.Now.Count).Where(i => _battle.Now.Alive[i] && Flags.FliesOn(_battle.Match.World.Types[_battle.Now.Type[i]])).OrderBy(i => _battle.Now.Player[i]).Take(2)];
             Vector2 At(int n) => new(_battle.Now.Place[bases[n]].X, _battle.Now.Place[bases[n]].Z);
             _battle.LookFrom((At(0) + At(1)) / 2, Math.Clamp(At(0).DistanceTo(At(1)) * 0.9f, 110, 420), 0);
-            await Pass(2);
+            await Pass(1);
+            RenderingServer.RenderLoopEnabled = true;
             await Save("names-battle");
-            for (int n = 0; n < 2; n++) { _battle.LookFrom(At(n), 75, 0); await Pass(1); await Save($"names-base-{n}"); } // no text
+            for (int n = 0; n < 2; n++) { _battle.LookFrom(At(n), 75, 0); await Frames(2); await Save($"names-base-{n}"); } // no text
             Minimap map = main.Hud!.Part<Minimap>();
             await Mouse(map.Frame.GetCenter().X, map.Frame.GetCenter().Y);
             await Frames(3);
